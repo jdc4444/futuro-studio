@@ -26,10 +26,17 @@ export function drawLogoC(ctx, size, t, { turn = 0, elev = 0.62, zoom = 1, still
   const depth = (x, y) => x * sin + y * cos;
   // At elev 0.62 and zoom 1 this is exactly the approved projection: (23.04 + 11.6·across, 31.05 − 11.6·(0.62·depth + 0.5·height))
   const cx = size / 2, cy = size / 2;
-  const project = ([x, y]) => [cx + (11.6 * (x * cos - y * sin) - 0.96) * s, cy - (11.6 * (depth(x, y) * elev + sample.height(x, y) * 0.5) - 7.05) * s];
+  // Pinned (Jos, 29 Nov): the drawing is re-centred on its own middle every frame, so the basin turns and breathes in
+  // place instead of sliding around the frame as its low point and depth change
+  const raw = ([x, y]) => [(11.6 * (x * cos - y * sin)) * s, -(11.6 * (depth(x, y) * elev + sample.height(x, y) * 0.5)) * s];
+  let mx = 0, my = 0;
+  for (const q of QUADS) { const [px, py] = raw([q.x, q.y]); mx += px; my += py; }
+  const ox = cx - mx / QUADS.length, oy = cy - my / QUADS.length;
+  const project = (point) => { const [px, py] = raw(point); return [px + ox, py + oy]; };
   ctx.clearRect(0, 0, size, size);
   const ordered = [...QUADS].sort((a, b) => depth(b.x, b.y) - depth(a.x, a.y));
-  const seam = 0.6 * (s / 9), edge = Math.max(0.5, 0.12 * s); // the reference draws at s = 9 (432 px)
+  // Fine grid lines (Jos, 29 Nov): half the reference width and a lighter line, which read as hatching at site size
+  const seam = 0.6 * (s / 9), edge = Math.max(0.5, 0.06 * s);
   for (const q of ordered) {
     const z = sample.height(q.x, q.y);
     const fill = `rgb(${sample.rgb(q.x, q.y, z).map((c) => Math.round(c * 255)).join(',')})`;
@@ -39,6 +46,6 @@ export function drawLogoC(ctx, size, t, { turn = 0, elev = 0.62, zoom = 1, still
     ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
     ctx.strokeStyle = fill; ctx.lineWidth = seam; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(p[1][0], p[1][1]);
-    ctx.strokeStyle = 'rgba(0,0,0,.3)'; ctx.lineWidth = edge; ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = edge; ctx.stroke();
   }
 }

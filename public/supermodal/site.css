@@ -56,7 +56,13 @@ html.scenes .scene > .pin { position: sticky; top: 0; height: 100vh; height: 100
 }
 html.scenes .hero { position: absolute; inset: 0; min-height: 0; z-index: 3; }
 html.scenes .hero > * { will-change: transform, opacity; }
+/* lockup O1b (Jos, 29 Nov): the name across the middle of the logo, the tagline under it; sizes follow the logo */
+.hero { --logo: min(58vh, 84vw); }
+.mark { position: relative; width: var(--logo); aspect-ratio: 1; display: grid; place-items: center; }
 .logo { width: min(58vh, 84vw); aspect-ratio: 1; margin: -4vh 0 -7vh; touch-action: pan-y; }
+.mark .logo { position: absolute; inset: 0; width: 100%; margin: 0; }
+.hero .wordmark { font-size: calc(var(--logo) * .171); letter-spacing: -.014em; line-height: 1; }
+.hero .tag { margin: calc(var(--logo) * -.12) 0 0; font-size: calc(var(--logo) * .062); font-weight: 500; color: #555; letter-spacing: 0; }
 .logo.small { width: min(36vh, 64vw); margin: 0 0 -4vh; }
 .wordmark { margin: 0; font-size: clamp(56px, 10.6vw, 168px); font-weight: 500; letter-spacing: -.045em; line-height: .95; position: relative; }
 .tag { margin: .32em 0 0; font-size: clamp(20px, 2.7vw, 42px); font-weight: 500; letter-spacing: -.015em; position: relative; }

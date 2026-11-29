@@ -2,7 +2,7 @@
 // out from the scroll position alone, so it holds going back up, after a jump and on reload. Smooth wheel scrolling (Lenis;
 // touch stays native). Clips play only while on screen, captions follow their clip's clock, pictures compare under the
 // pointer, and the logo (draft C) is live.
-import { mountLogo } from './logo.js?v=3';
+import { mountLogo } from './logo.js?v=4';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -24,7 +24,7 @@ function scrollToY(y, immediate = false) {
 }
 
 // ── the logo, top and bottom ──
-const logo1 = mountLogo($('#logo'));
+const logo1 = mountLogo($('#logo'), { zoom: 1.3 }); // O1b: the basin fills more of its frame, as in the mockup
 mountLogo($('#logo2'));
 
 // ── the bar: solid once the page moves; the chapter in view is underlined ──
