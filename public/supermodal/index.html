@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="site.css?v=8">
+<link rel="stylesheet" href="site.css?v=9">
 <script>document.documentElement.classList.add('js')</script>
 <script type="importmap">{ "imports": { "three": "./js/vendor/three.module.min.js" } }</script>
 </head>
@@ -74,9 +74,9 @@
   <article class="shot">
     <div class="col lines" data-for="combine">
       <h2 class="line" data-t="0">Combine references.</h2>
-      <h2 class="line" data-t="5.7">Place any object.</h2>
+      <h2 class="line" data-t="4.5">Say where everything goes.</h2>
     </div>
-    <div class="clip" style="aspect-ratio:16/9"><video data-clip id="combine" muted playsinline loop preload="none" poster="m/r/combine.webp" data-src="m/r/combine.mp4"></video></div>
+    <div class="clip" style="aspect-ratio:1360/1080"><video data-clip id="combine" muted playsinline loop preload="none" poster="m/r/combine.webp" data-src="m/r/combine.mp4"></video></div>
   </article>
 
   <p class="hint">Drag across a picture to compare.</p>
@@ -114,10 +114,6 @@
       </div>
       <figcaption><b>Every angle.</b></figcaption>
     </figure>
-    <figure class="cmp" style="--ar:1.75">
-      <div class="pair" data-cmp><img src="m/i/C01-I04.webp" alt="A young woman with a black bob in profile on a golden-hour street" loading="lazy"><img class="after" src="m/i/C01-I19.webp" alt="The same picture as a real phone photo" loading="lazy"><i class="cut"></i></div>
-      <figcaption><b>Make it real.</b></figcaption>
-    </figure>
     <figure class="cmp" style="--ar:1">
       <div class="pair" data-cmp><img src="m/i/C12-I19.webp" alt="Two hands holding a pomegranate, one of them with six fingers" loading="lazy"><img class="after" src="m/i/C12-I20.webp" alt="The same picture with five fingers and clean seeds" loading="lazy"><i class="cut"></i></div>
       <figcaption><b>Fix the details.</b></figcaption>
@@ -154,7 +150,20 @@
       <div class="pair" data-cmp><img src="m/i/C05-I09.webp" alt="A pale-grey air-quality monitor with an amber display" loading="lazy"><img class="after" src="m/i/C05-I17.webp" alt="The same monitor in brushed terracotta ceramic" loading="lazy"><i class="cut"></i></div>
       <figcaption><b>Change the material.</b><q>Make the grey body brushed terracotta ceramic</q></figcaption>
     </figure>
+    <figure class="cmp" style="--ar:.6667">
+      <div class="pair" data-cmp><img src="m/i/C11-I01.webp" alt="A SUN FAIR poster: a hot-pink sun over cobalt hills, the headline across the sun" loading="lazy"><img class="after" src="m/i/C11-I09.webp" alt="The same poster with the headline at the bottom, an ochre sun and bottle-green hills" loading="lazy"><i class="cut"></i></div>
+      <figcaption><b>Move things around.</b><q>Move the headline to the bottom, make the sun ochre and the hills bottle green</q></figcaption>
+    </figure>
   </div>
+
+  <article class="shot">
+    <div class="col lines" data-for="tools">
+      <h2 class="line" data-t="0">Every tool, one page.</h2>
+      <h2 class="line" data-t="5.0">Pin the ones you use.</h2>
+      <h2 class="line" data-t="7.2">Train your own.</h2>
+    </div>
+    <div class="clip" style="aspect-ratio:1360/1080"><video data-clip id="tools" muted playsinline loop preload="none" poster="m/r/tools.webp" data-src="m/r/tools.mp4"></video></div>
+  </article>
 </section>
 
 <!-- ───────────────────────────── 02 Control ───────────────────────────── -->
@@ -167,10 +176,10 @@
       <article class="step" data-shot="ctl-name"><h2>Or name it.</h2><p>Name it in quotes. Only that changes.</p><p class="prompt"><small>Prompt</small>Remove “the crumpled tissue paper”</p><div class="clip m"></div></article>
       <article class="step" data-shot="ctl-frame"><h2>Frame it any way.</h2><p>Change the shape. It paints past the edges.</p><div class="clip m"></div></article>
       <article class="step" data-shot="ctl-zoom"><h2>Zoom out.</h2><p>It draws what was outside the frame.</p><div class="clip m"></div></article>
-      <article class="step" data-shot="ctl-drafts"><h2>Every draft, kept.</h2><p>Right-click a picture for its drafts. In the Editor, scroll through them.</p><div class="clip m"></div></article>
-      <article class="step" data-shot="ctl-undo"><h2>Undo anything.</h2><p>Deleted something? ⌘Z brings it back.</p><div class="clip m"></div></article>
-      <article class="step" data-shot="ctl-modes"><h2>One picture, or every one.</h2><p>Edit one, blend them, or render each on its own.</p><p class="prompt"><small>Prompt</small>The same object in glossy white porcelain</p><div class="clip m"></div></article>
-      <article class="step" data-shot="ctl-combos"><h2>Mix and match.</h2><p>Three people × three outfits: nine renders.</p><p class="prompt"><small>Prompt</small>The person from image A wearing the outfit from image B</p><div class="clip m"></div></article>
+      <article class="step" data-shot="ctl-drafts"><h2>Nothing is ever lost.</h2><p>Every draft is kept. Right-click a picture for its history, or scroll through it in the Editor.</p><div class="clip m"></div></article>
+      <article class="step" data-shot="ctl-modes"><h2>One prompt, every picture.</h2><p>Choose Batch. Each picture gets the prompt on its own: four in, four out.</p><p class="prompt"><small>Prompt</small>The same object in glossy white porcelain</p><div class="clip m"></div></article>
+      <article class="step" data-shot="ctl-collect"><h2>Collect anything.</h2><p>Drop pictures on the board to start a collection. Shuffle it, copy it, or train a LoRA on it.</p><div class="clip m"></div></article>
+      <article class="step" data-shot="ctl-combos"><h2>Mix and match collections.</h2><p>Three people in one collection, three outfits in another: every combination, nine renders.</p><p class="prompt"><small>Prompt</small>The person from image A wearing the outfit from image B</p><div class="clip m"></div></article>
       <article class="step" data-shot="ctl-change"><h2>Change them all at once.</h2><p>Pick several, change a setting, apply to all.</p><div class="clip m"></div></article>
       <article class="step" data-shot="ctl-queue"><h2>Queue it up.</h2><p>Everything waits its turn. Pull one to the front.</p><div class="clip m"></div></article>
     </div>
@@ -193,7 +202,7 @@
 
   <article class="shot wide">
     <div class="col lines" data-for="people">
-      <h2 class="line" data-t="0">Faces, found and grouped.</h2>
+      <h2 class="line" data-t="0">Characters, found and grouped.</h2>
       <h2 class="line" data-t="3.7">Teach it a face, or an object.</h2>
       <h2 class="line" data-t="6.3">Then use them together.</h2>
     </div>
@@ -204,15 +213,15 @@
     <div class="col lines" data-for="agents">
       <h2 class="line" data-t="0">Drop photos in a folder.</h2>
       <h2 class="line" data-t="1.9">Agents pick them up.</h2>
-      <h2 class="line" data-t="5.7">And restyle each one.</h2>
+      <h2 class="line" data-t="5.7">And run whole workflows on each.</h2>
     </div>
     <div class="clip" style="aspect-ratio:16/9"><video data-clip id="agents" muted playsinline loop preload="none" poster="m/r/agents.webp" data-src="m/r/agents.mp4"></video></div>
   </article>
 
   <article class="shot wide">
     <div class="col lines" data-for="voices">
-      <h2 class="line" data-t="0">Pick a voice.</h2>
-      <h2 class="line" data-t="1.3">Write the line.</h2>
+      <h2 class="line" data-t="0">Find a voice.</h2>
+      <h2 class="line" data-t="1.3">Bring text to life.</h2>
     </div>
     <div class="clip" style="aspect-ratio:16/9"><video data-clip id="voices" muted playsinline loop preload="none" poster="m/r/voices.webp" data-src="m/r/voices.mp4"></video></div>
   </article>
@@ -231,6 +240,13 @@
   </article>
 
   <div class="bento">
+    <figure class="tile camera">
+      <div class="media replace-grid">
+        <span class="in"><img src="m/i/C07-I03.webp" alt="A green spiral stairwell seen from below" loading="lazy"><em>Picture</em></span>
+        <span class="out"><video data-clip muted playsinline loop preload="none" poster="m/v/C07-V1.webp" data-src="m/v/C07-V1.mp4" aria-label="The camera rising up the green stairwell toward the skylight"></video></span>
+      </div>
+      <figcaption><b>Direct the camera.</b><q>The camera rises up the green spiral stairwell toward the skylight</q></figcaption>
+    </figure>
     <figure class="tile t2v">
       <div class="media" style="aspect-ratio:832/480"><video data-clip muted playsinline loop preload="none" poster="m/v/C08-V3.webp" data-src="m/v/C08-V3.mp4" aria-label="A hot-pink bus winding along a mountain road"></video></div>
       <figcaption><b>Text to video.</b><q>A hot-pink bus winds along a mountain road</q></figcaption>
@@ -260,10 +276,10 @@
 
     <figure class="tile cast">
       <div class="media cast-grid">
-        <span class="in" style="--ar:.8"><img src="m/i/C01-I01.webp" alt="Inés" loading="lazy"><em>Character</em></span>
-        <span class="c" style="--ar:.5769"><video data-clip muted playsinline loop preload="none" poster="m/v/C02-V1.webp" data-src="m/v/C02-V1.mp4" aria-label="Inés turning by a pink wall"></video></span>
-        <span class="c" style="--ar:.8"><video data-clip muted playsinline loop preload="none" poster="m/v/C08-V1.webp" data-src="m/v/C08-V1.mp4" aria-label="Inés on a train platform"></video></span>
-        <span class="c" style="--ar:1.7333"><video data-clip muted playsinline loop preload="none" poster="m/v/C03-V1.webp" data-src="m/v/C03-V1.mp4" aria-label="Inés at a potter’s wheel"></video></span>
+        <span class="in" style="--ar:.75"><img src="m/i/C01-I02.webp" alt="Teo" loading="lazy"><em>Character</em></span>
+        <span class="c" style="--ar:1.7333"><video data-clip muted playsinline loop preload="none" poster="m/v/C01-V3.webp" data-src="m/v/C01-V3.mp4" aria-label="Teo in his tailor’s shop"></video></span>
+        <span class="c" style="--ar:.5769"><video data-clip muted playsinline loop preload="none" poster="m/v/C02-V4.webp" data-src="m/v/C02-V4.mp4" aria-label="Teo walking out of his green doorway"></video></span>
+        <span class="c" style="--ar:.8"><video data-clip muted playsinline loop preload="none" poster="m/v/C08-V5.webp" data-src="m/v/C08-V5.mp4" aria-label="Teo on a ferry deck"></video></span>
       </div>
       <figcaption><b>Same cast, every clip.</b></figcaption>
     </figure>
@@ -271,9 +287,8 @@
 
   <article class="shot">
     <div class="col lines" data-for="vtools">
-      <h2 class="line" data-t="0">Set the first frame.</h2>
-      <h2 class="line" data-t="1.9">Cut and extend.</h2>
-      <h2 class="line" data-t="3.8">Upscale and finish.</h2>
+      <h2 class="line" data-t="0">Trim and extend.</h2>
+      <h2 class="line" data-t="1.9">Upscale and finish.</h2>
     </div>
     <div class="clip" style="aspect-ratio:16/9"><video data-clip id="vtools" muted playsinline loop preload="none" poster="m/r/vtools.webp" data-src="m/r/vtools.mp4"></video></div>
   </article>
@@ -313,6 +328,6 @@
 </main>
 
 <script src="js/vendor/lenis.min.js"></script>
-<script type="module" src="js/site.js?v=8"></script>
+<script type="module" src="js/site.js?v=9"></script>
 </body>
 </html>

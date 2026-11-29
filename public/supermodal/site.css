@@ -161,8 +161,11 @@ q { quotes: "“" "”"; }
 /* ── video: compositions of the real clips ── */
 .bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(44px, 6vw, 96px) clamp(18px, 2.4vw, 40px); align-items: end; margin: 0 0 14vh; }
 .tile { margin: 0; min-width: 0; }
-.t2v { grid-column: 1 / span 5; }
-.copy { grid-column: 6 / span 7; }
+/* v7: Direct the camera opens the row (its picture, then the clip); Copy gets a row of its own */
+.camera { grid-column: 1 / span 5; }
+.t2v { grid-column: 6 / span 7; }
+.copy { grid-column: 2 / span 10; }
+.camera .out video { display: block; width: 100%; aspect-ratio: 480 / 832; border-radius: 10px; box-shadow: var(--card); background: #e6e4e0; object-fit: cover; }
 .replace { grid-column: 1 / span 5; }
 .cast { grid-column: 6 / span 7; }
 .media { position: relative; }

@@ -372,12 +372,21 @@ function gLayout() {
         gx: x0 + col * (bw + bgap) + (i % 5) * (T + gap) + T / 2, gy: y0 + row * (bw + bgap) + Math.floor(i / 5) * (T + gap) + T / 2,
         fx: Math.cos(th) * rr * gW * 0.56, fy: Math.sin(th) * rr * gH * 0.52, fs: (34 + 40 * rnd()) * scale,
         land, born: land - 0.13 - (0.06 + 0.2 * rnd()),
+        v: lib.vstart && i >= lib.vstart[c] ? [(i - lib.vstart[c]) * lib.cell, c * lib.cell] : null, // a clip: its cell in clips.mp4
       });
     }
   });
   gTiles.sort((a, b) => a.fs - b.fs);
   gLast = -1;
 }
+// v7 (Jos: "it's all images"): the clips among the tiles play, drawn from one looping video sprite (m/lib/clips.mp4,
+// a row per collection) while the finale is on screen; with reduced motion, or until it can play, they are stills
+const gVid = document.createElement('video'); gVid.muted = true; gVid.loop = true; gVid.playsInline = true; gVid.preload = 'none';
+gVid.setAttribute('aria-hidden', 'true'); Object.assign(gVid.style, { position: 'absolute', width: '1px', height: '1px', opacity: '0', pointerEvents: 'none' });
+let gVidOn = false, gRaf = 0;
+const blit = (t, x, y, s) => (t.v && gVidOn && gVid.readyState >= 2
+  ? g2.drawImage(gVid, t.v[0], t.v[1], lib.cell, lib.cell, x, y, s, s)
+  : g2.drawImage(atlas, t.sx, t.sy, lib.cell, lib.cell, x, y, s, s));
 function gDraw(p) {
   if (!lib || !atlas.complete || !atlas.naturalWidth || !gW) return;
   if (p === gLast) return; gLast = p;
@@ -387,7 +396,7 @@ function gDraw(p) {
   for (const t of gTiles) {
     if (p < t.born) continue;
     const u = outQuart(span(p, t.land - 0.13, t.land));
-    if (u >= 1) { const s = gT * push; g2.drawImage(atlas, t.sx, t.sy, lib.cell, lib.cell, cx + t.gx * push - s / 2, cy + t.gy * push - s / 2, s, s); continue; }
+    if (u >= 1) { const s = gT * push; blit(t, cx + t.gx * push - s / 2, cy + t.gy * push - s / 2, s); continue; }
     fly.push([t, u]);
   }
   // the ones still in the air go over the wall
@@ -396,7 +405,7 @@ function gDraw(p) {
     const fx = t.fx * (1 + 0.35 * d), fy = t.fy * (1 + 0.35 * d), fs = t.fs * (1 + 1.1 * d);
     const x = mix(fx, t.gx * push, u), y = mix(fy, t.gy * push, u), s = mix(fs, gT * push, u);
     g2.globalAlpha = clamp((p - t.born) / 0.03);
-    g2.drawImage(atlas, t.sx, t.sy, lib.cell, lib.cell, cx + x - s / 2, cy + y - s / 2, s, s);
+    blit(t, cx + x - s / 2, cy + y - s / 2, s);
   }
   g2.globalAlpha = 1;
 }
@@ -404,6 +413,13 @@ let gP = 1;
 fetch('m/lib/index.json').then((r) => r.json()).then((j) => { lib = j; gLayout(); gDraw(reduced ? 1 : gP); });
 atlas.onload = () => { gLast = -1; gDraw(reduced ? 1 : gP); };
 new IntersectionObserver(([e]) => { if (e.isIntersecting && !atlas.src) atlas.src = 'm/lib/atlas.webp'; }, { rootMargin: '1500px 0px' }).observe(gSec);
+const gTick = () => { gRaf = 0; if (!gVidOn) return; gLast = -1; gDraw(reduced ? 1 : gP); gRaf = requestAnimationFrame(gTick); };
+if (!reduced) new IntersectionObserver(([e]) => {
+  if (e.isIntersecting) {
+    if (!gVid.src) { gSec.append(gVid); gVid.src = 'm/lib/clips.mp4'; }
+    gVid.play().then(() => { gVidOn = true; if (!gRaf) gRaf = requestAnimationFrame(gTick); }).catch(() => {});
+  } else { gVid.pause(); gVidOn = false; gLast = -1; gDraw(gP); }
+}).observe(gSec);
 scene(gSec, (p, near) => { gP = reduced ? 1 : p; if (near) gDraw(gP); }, () => { gLayout(); gDraw(gP); });
 
 // ── the promise lights word by word as the scroll goes through it ──
