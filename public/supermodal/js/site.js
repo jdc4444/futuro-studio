@@ -1,8 +1,8 @@
 // SuperModal page. Scroll scenes: a tall section whose stage is pinned while the scroll drives it; every state is worked
 // out from the scroll position alone, so it holds going back up, after a jump and on reload. Smooth wheel scrolling (Lenis;
 // touch stays native). Clips play only while on screen, captions follow their clip's clock, pictures compare under the
-// pointer, and the silk logo is live.
-import { mountLogo } from './logo.js?v=2';
+// pointer, and the logo (draft C) is live.
+import { mountLogo } from './logo.js?v=3';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
