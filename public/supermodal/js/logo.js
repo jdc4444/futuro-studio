@@ -74,7 +74,7 @@ export function mountLogo(canvas, { zoom = 1, interactive = true } = {}) {
   resize();
 
   const stride = CELLS + 1, spacing = 2 / CELLS, color = new THREE.Color(), grad = { dx: 0, dy: 0 };
-  let clock = 0, last = performance.now(), visible = true, raf = 0;
+  let clock = 0, last = performance.now(), visible = true, raf = 0, hidden = false; // hidden: a scroll scene has faded it out
   function draw(dt) {
     const still = reduced.matches;
     let want = 0;
@@ -114,10 +114,10 @@ export function mountLogo(canvas, { zoom = 1, interactive = true } = {}) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     if (!reduced.matches) clock += dt;
     draw(dt);
-    if (visible && !document.hidden && !reduced.matches) raf = requestAnimationFrame(frame);
+    if (visible && !hidden && !document.hidden && !reduced.matches) raf = requestAnimationFrame(frame);
   }
   function wake() {
-    if (!raf && visible && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (!raf && visible && !hidden && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }, { rootMargin: '80px' }).observe(canvas);
   document.addEventListener('visibilitychange', wake);
@@ -125,5 +125,5 @@ export function mountLogo(canvas, { zoom = 1, interactive = true } = {}) {
   clock = 6; // start mid-swell rather than at rest
   draw(0);
   wake();
-  return { renderer };
+  return { renderer, setHidden(v) { if (v === hidden) return; hidden = v; wake(); } };
 }

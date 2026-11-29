@@ -11,8 +11,11 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 56px; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 56px; }
+/* Lenis (smooth wheel scrolling; its own stylesheet, inlined) */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font-family: Raleway, "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -35,49 +38,69 @@ button { font: inherit; }
 .bar nav { display: flex; gap: clamp(14px, 2vw, 28px); }
 .brand { font-size: 15px; font-weight: 600; letter-spacing: -.01em; opacity: 0; transition: opacity .3s; }
 .bar.solid .brand { opacity: 1; }
+html.scenes .bar.solid .brand { opacity: 0; }
+html.scenes .bar.brand-on .brand { opacity: 1; } /* once the big wordmark has gone */
 @media (max-width: 760px) { .bar nav a[data-nav] { display: none; } }
 
-/* ── hero: the logo open ── */
+/* ── scroll scenes: a tall section, its stage pinned while the scroll drives it (html.scenes, set by the script;
+   without it, or with reduced motion, every scene is ordinary flow) ── */
+html.scenes .scene { position: relative; height: var(--len, 250vh); }
+html.scenes .scene > .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+
+/* ── the opening: the logo, then the three words among the library ── */
+.intro { --len: 330vh; }
+.intro .pin { position: relative; }
 .hero {
   position: relative; min-height: 100svh; padding: 72px var(--pad) 72px; text-align: center;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
+html.scenes .hero { position: absolute; inset: 0; min-height: 0; z-index: 3; }
+html.scenes .hero > * { will-change: transform, opacity; }
 .logo { width: min(58vh, 84vw); aspect-ratio: 1; margin: -4vh 0 -7vh; touch-action: pan-y; }
 .logo.small { width: min(36vh, 64vw); margin: 0 0 -4vh; }
 .wordmark { margin: 0; font-size: clamp(56px, 10.6vw, 168px); font-weight: 500; letter-spacing: -.045em; line-height: .95; position: relative; }
 .tag { margin: .32em 0 0; font-size: clamp(20px, 2.7vw, 42px); font-weight: 500; letter-spacing: -.015em; position: relative; }
 .kinds { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
 .hero .kinds { position: absolute; left: 0; right: 0; bottom: 28px; }
-
-/* ── the opener: three words among the library ── */
-.open { position: relative; height: 210vh; }
-.scatter { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
+.scatter { display: none; }
+html.scenes .scatter { display: block; position: absolute; inset: 0; overflow: hidden; z-index: 1; }
 .scatter img { position: absolute; left: 0; top: 0; border-radius: 6px; box-shadow: 0 18px 40px rgba(0, 0, 0, .16); will-change: transform; background: #e6e4e0; }
 .words {
-  position: sticky; top: 0; height: 100vh; height: 100svh; margin: 0; z-index: 2; pointer-events: none;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  margin: 0; padding: 14vh var(--pad); display: flex; flex-direction: column; align-items: center; justify-content: center;
   font-size: clamp(64px, 14vw, 230px); font-weight: 500; letter-spacing: -.045em; line-height: .98;
 }
-.words span { color: var(--soft); transition: color .5s; }
-.words span.on { color: var(--ink); }
+html.scenes .words { position: absolute; inset: 0; padding: 0; z-index: 2; pointer-events: none; opacity: 0; }
+html.scenes .words span { color: var(--soft); transition: color .5s; }
+html.scenes .words span.on { color: var(--ink); }
 
-/* ── the film ── */
-.film { padding: 10vh var(--pad) 6vh; }
+/* ── the film: a card that grows until it fills the screen at its own shape ── */
+.film { padding: 10vh var(--pad) 6vh; --len: 240vh; }
+html.scenes .film { padding: 0; }
+html.scenes .film .pin { display: grid; place-items: center; }
 .player {
   position: relative; max-width: 1600px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
   background: #e8e7e3; box-shadow: 0 50px 120px rgba(0, 0, 0, .18), 0 0 0 1px rgba(0, 0, 0, .05);
 }
+/* laid out at its full size and scaled down, so the poster and the controls stay sharp */
+html.scenes .player { max-width: none; width: min(100vw, calc((100svh - 112px) * 16 / 9)); margin: 28px 0 0; transform: scale(var(--s, 1)); border-radius: var(--r, 14px); will-change: transform; box-shadow: 0 50px 120px rgba(0, 0, 0, calc(.18 * var(--sh, 1))), 0 0 0 1px rgba(0, 0, 0, .05); }
 .player video { width: 100%; height: 100%; object-fit: cover; background: var(--bg); }
+.film .pin { position: relative; }
 .play {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 14px;
   padding: 18px 28px 18px 24px; border: 0; border-radius: 999px; background: #111; color: #fff; cursor: pointer;
-  font-size: 17px; font-weight: 600; white-space: nowrap; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); transition: transform .2s;
+  font-size: 17px; font-weight: 600; white-space: nowrap; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); transition: transform .2s, opacity .3s;
 }
+html.scenes .play { top: calc(50% + 14px); }
 .play:hover { transform: translate(-50%, -50%) scale(1.04); }
 .play .dur { font-weight: 500; color: rgba(255, 255, 255, .6); }
 .play .tri { width: 0; height: 0; border-left: 13px solid #fff; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
-.player.playing .play { display: none; }
+.film.playing .play { opacity: 0; pointer-events: none; }
 @media (max-width: 560px) { .play { font-size: 15px; padding: 14px 20px 14px 18px; gap: 10px; } .play .dur { display: none; } }
+
+/* ── headings rise into place, word by word, as they come on screen ── */
+html.scenes .rw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+html.scenes .ri { display: inline-block; transform: translateY(110%); transition: transform 1s cubic-bezier(.2, .75, .1, 1); transition-delay: calc(var(--i, 0) * 50ms); }
+html.scenes .rolled .ri { transform: none; }
 
 /* ── chapters ── */
 .chapter { padding: 16vh var(--pad) 4vh; }
@@ -119,7 +142,7 @@ button { font: inherit; }
 
 figcaption { margin-top: 14px; font-size: 15px; line-height: 1.38; }
 figcaption b { display: block; font-size: clamp(18px, 1.55vw, 24px); font-weight: 500; letter-spacing: -.02em; }
-figcaption q, figcaption span { display: block; margin-top: 4px; color: var(--mute); max-width: 34em; }
+figcaption > q, figcaption > span { display: block; margin-top: 4px; color: var(--mute); max-width: 34em; }
 q { quotes: "“" "”"; }
 
 /* ── control: the film's text column beside one sticky stage ── */
@@ -138,8 +161,8 @@ q { quotes: "“" "”"; }
 /* ── video: compositions of the real clips ── */
 .bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(44px, 6vw, 96px) clamp(18px, 2.4vw, 40px); align-items: end; margin: 0 0 14vh; }
 .tile { margin: 0; min-width: 0; }
-.t2v { grid-column: 1 / span 7; }
-.copy { grid-column: 8 / span 5; }
+.t2v { grid-column: 1 / span 5; }
+.copy { grid-column: 6 / span 7; }
 .replace { grid-column: 1 / span 5; }
 .cast { grid-column: 6 / span 7; }
 .media { position: relative; }
@@ -148,11 +171,12 @@ q { quotes: "“" "”"; }
 .in, .out, .c { display: block; position: relative; }
 .in video, .in img, .out video, .c video { height: auto; border-radius: 8px; box-shadow: var(--card); background: #e6e4e0; }
 .in em { display: block; margin-top: 8px; color: rgba(17, 17, 17, .45); }
-.copy-grid { display: grid; grid-template-columns: .44fr 1fr; gap: 14px; align-items: end; }
-.copy-grid .inputs { display: grid; gap: 12px; }
-.copy-grid .in:first-child video { aspect-ratio: 480 / 832; }
-.copy-grid .in:last-child img { aspect-ratio: .75; }
-.copy-grid .out video { aspect-ratio: 576 / 768; }
+/* Copy: the dance clip, then its three copies on one row, equal heights (width in proportion to each aspect) */
+.copy-grid { display: flex; gap: 10px; align-items: flex-start; }
+.copy-grid > span { flex: var(--ar) 1 0; min-width: 0; }
+.copy-grid > span > video { aspect-ratio: var(--ar); }
+.copy-grid .in { margin-right: 12px; }
+.copy-grid .pic { position: absolute; top: 6px; right: 6px; width: auto; height: 20%; aspect-ratio: var(--par, .8); object-fit: cover; border-radius: 5px; box-shadow: 0 0 0 2px #fff, 0 6px 16px rgba(0, 0, 0, .25); }
 .replace-grid { display: grid; grid-template-columns: .34fr 1fr; gap: 14px; align-items: end; }
 .replace-grid .in img { aspect-ratio: 768 / 1344; }
 .swap { position: relative; border-radius: 10px; overflow: hidden; box-shadow: var(--card); background: #e6e4e0; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
@@ -171,15 +195,24 @@ q { quotes: "“" "”"; }
 }
 .snd[aria-pressed="true"] { background: #fff; color: #111; }
 
-/* ── the wall, the promise, the lock-up ── */
-.montage { margin: 4vh 0 0; }
-.montage video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-.promise { padding: 22vh var(--pad) 18vh; text-align: center; }
+/* ── the finale: the library gathers into its wall; the promise lights word by word; the lock-up ── */
+.gather { --len: 330vh; display: none; }
+html.js .gather { display: block; }
+html.js:not(.scenes) .gather { height: 80vh; }
+.gather .pin { height: 100%; }
+#gatherCanvas { width: 100%; height: 100%; }
+.promise { padding: 22vh var(--pad) 18vh; text-align: center; --len: 230vh; }
+html.scenes .promise { padding: 0; }
+html.scenes .promise .pin { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 var(--pad); }
 .promise p { margin: 0; font-weight: 500; letter-spacing: -.035em; line-height: 1.08; text-wrap: balance; }
 .p1 { font-size: clamp(28px, 4.2vw, 70px); }
 .p1 span { color: var(--mute); }
 .promise .p2 { margin-top: 16vh; font-size: clamp(40px, 6.8vw, 116px); }
-.lockup { padding: 4vh var(--pad) 10vh; text-align: center; display: flex; flex-direction: column; align-items: center; }
+html.scenes .promise .p2 { margin-top: 10vh; }
+html.scenes .promise .mw { color: var(--soft); transition: color .3s; }
+html.scenes .promise .mw.lit { color: var(--ink); }
+html.scenes .promise .p1 span .mw.lit { color: var(--mute); }
+.lockup { padding: 12vh var(--pad) 10vh; text-align: center; display: flex; flex-direction: column; align-items: center; }
 .lockup .wordmark { font-size: clamp(48px, 8vw, 128px); }
 .lockup .tag { font-size: clamp(18px, 2vw, 30px); }
 .lockup .kinds { margin-top: 22px; }
@@ -198,8 +231,13 @@ q { quotes: "“" "”"; }
   .step .clip.m video { width: 100%; height: auto; }
   .bento { grid-template-columns: 1fr; gap: 12vh; }
   .bento .tile { grid-column: auto; }
+  .copy-grid { flex-wrap: wrap; row-gap: 14px; }
+  .copy-grid > span { flex-basis: calc(var(--ar) * 200px); }
   .sound { grid-template-columns: 1fr; gap: 12vh; }
-  .open { height: 170vh; }
+  .intro { --len: 290vh; }
+  .film { --len: 190vh; }
+  .gather { --len: 280vh; }
+  .promise { --len: 200vh; }
   .chapter { padding-top: 12vh; }
 }
 @media (max-width: 560px) {

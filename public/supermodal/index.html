@@ -14,13 +14,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="site.css?v=3">
+<link rel="stylesheet" href="site.css?v=8">
+<script>document.documentElement.classList.add('js')</script>
 <script type="importmap">{ "imports": { "three": "./js/vendor/three.module.min.js" } }</script>
 </head>
 <body>
 
 <header class="bar" id="bar">
-  <a class="brand" href="#top">SuperModal</a>
+  <a class="brand" href="#intro">SuperModal</a>
   <nav>
     <a href="#images" data-nav="images">Images</a>
     <a href="#control" data-nav="control">Control</a>
@@ -32,25 +33,28 @@
 
 <main id="top">
 
-<!-- the film's logo open: the silk logo, live -->
-<section class="hero" data-logo-area>
-  <canvas class="logo" id="logo" aria-label="The SuperModal logo, a sheet of silk that turns and follows your pointer"></canvas>
-  <h1 class="wordmark">SuperModal</h1>
-  <p class="tag">Your local AI studio.</p>
-  <p class="kinds">Images · Video · Sound · Characters</p>
+<!-- the opening as one held scene: the silk logo, then the three words among the library -->
+<section class="intro scene" id="intro" aria-label="SuperModal. Your local AI studio. Images. Video. Sound.">
+  <div class="pin" data-logo-area>
+    <div class="scatter" id="scatter" aria-hidden="true"></div>
+    <div class="hero" id="hero">
+      <canvas class="logo" id="logo" aria-label="The SuperModal logo, a sheet of silk that turns and follows your pointer"></canvas>
+      <h1 class="wordmark">SuperModal</h1>
+      <p class="tag">Your local AI studio.</p>
+      <p class="kinds">Images · Video · Sound · Characters</p>
+    </div>
+    <p class="words" id="words"><span>Images.</span><span>Video.</span><span>Sound.</span></p>
+  </div>
 </section>
 
-<!-- the film's opener: three words among the library -->
-<section class="open" id="open" aria-label="Images. Video. Sound.">
-  <div class="scatter" id="scatter" aria-hidden="true"></div>
-  <p class="words"><span>Images.</span><span>Video.</span><span>Sound.</span></p>
-</section>
-
-<section class="film" id="film">
-  <div class="player" id="player">
-    <video id="filmVideo" playsinline preload="none" poster="m/film.webp" aria-label="The SuperModal film, 2 minutes 53 seconds">
-      <source src="m/film.mp4" type="video/mp4">
-    </video>
+<!-- the film: a card that grows to full size as you scroll -->
+<section class="film scene" id="film">
+  <div class="pin">
+    <div class="player" id="player">
+      <video id="filmVideo" playsinline preload="none" poster="m/film.webp" aria-label="The SuperModal film, 2 minutes 53 seconds">
+        <source src="m/film.mp4" type="video/mp4">
+      </video>
+    </div>
     <button class="play" id="filmPlay" type="button"><span class="tri" aria-hidden="true"></span>Play the film<span class="dur">2:53 · sound on</span></button>
   </div>
 </section>
@@ -234,13 +238,12 @@
 
     <figure class="tile copy">
       <div class="media copy-grid" data-sync>
-        <div class="inputs">
-          <span class="in"><video data-follow muted playsinline preload="none" poster="m/v/M-dance2.webp" data-src="m/v/M-dance2.mp4" aria-label="The dance clip: a young woman dancing at a pink wall"></video><em>Motion</em></span>
-          <span class="in"><img src="m/i/C04-I06.webp" alt="A boxer in a gym" loading="lazy"><em>Picture</em></span>
-        </div>
-        <span class="out"><video data-clip data-lead muted playsinline loop preload="none" poster="m/v/C04-V3.webp" data-src="m/v/C04-V3.mp4" aria-label="The boxer doing the same dance"></video></span>
+        <span class="in" style="--ar:.577"><video data-follow muted playsinline preload="none" poster="m/v/M-dance.webp" data-src="m/v/M-dance.mp4" aria-label="The dance clip: a young woman dancing at a pink wall"></video><em>Motion</em></span>
+        <span class="out" style="--ar:.818"><video data-clip data-lead muted playsinline loop preload="none" poster="m/v/C10-V5.webp" data-src="m/v/C10-V5.mp4" aria-label="The dancer from a risograph poster doing the same dance, in the poster's own inks"></video><img class="pic" style="--par:.8" src="m/i/C10-I18.webp" alt="Its picture: a risograph poster of a dancer in hot-pink and blue inks" loading="lazy"></span>
+        <span class="out" style="--ar:.577"><video data-follow muted playsinline preload="none" poster="m/v/C02-V3.webp" data-src="m/v/C02-V3.mp4" aria-label="The dancer from a cobalt studio photograph doing the same dance on the blue backdrop"></video><img class="pic" style="--par:.75" src="m/i/C02-I03.webp" alt="Its picture: a dancer mid-step on a cobalt backdrop" loading="lazy"></span>
+        <span class="out" style="--ar:.8"><video data-follow muted playsinline preload="none" poster="m/v/C04-V2.webp" data-src="m/v/C04-V2.mp4" aria-label="The dancer from a sunlit dance-hall photograph doing the same dance on the wooden floor"></video><img class="pic" style="--par:.8" src="m/i/C04-I02.webp" alt="Its picture: a dancer spinning in a sunlit dance hall" loading="lazy"></span>
       </div>
-      <figcaption><b>Copy any motion.</b><span>A dance clip and a picture. Now he dances.</span></figcaption>
+      <figcaption><b>Copy any motion.</b><span>One dance clip. Three pictures, each in its own world.</span></figcaption>
     </figure>
 
     <figure class="tile replace">
@@ -287,14 +290,16 @@
   </div>
 </section>
 
-<!-- the montage: the whole library as one wall -->
-<section class="montage" aria-label="The whole library">
-  <video data-clip muted playsinline loop preload="none" poster="m/r/wall.webp" data-src="m/r/wall.mp4"></video>
+<!-- the finale: the library floats in, then gathers into its wall as you scroll -->
+<section class="gather scene" id="gather" aria-label="The whole library, every collection in one wall">
+  <div class="pin"><canvas id="gatherCanvas" aria-hidden="true"></canvas></div>
 </section>
 
-<section class="promise">
-  <p class="p1">Render on your GPU, <span>or in the cloud.</span></p>
-  <p class="p2">Runs on your Mac.<br>Learns from your pictures.</p>
+<section class="promise scene" id="promise">
+  <div class="pin">
+    <p class="p1">Render on your GPU, <span>or in the cloud.</span></p>
+    <p class="p2">Runs on your Mac.<br>Learns from your pictures.</p>
+  </div>
 </section>
 
 <footer class="lockup" data-logo-area>
@@ -307,6 +312,7 @@
 
 </main>
 
-<script type="module" src="js/site.js?v=4"></script>
+<script src="js/vendor/lenis.min.js"></script>
+<script type="module" src="js/site.js?v=8"></script>
 </body>
 </html>
