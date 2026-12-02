@@ -2,7 +2,7 @@
 // out from the scroll position alone, so it holds going back up, after a jump and on reload. Smooth wheel scrolling (Lenis;
 // touch stays native). Clips play only while on screen, captions follow their clip's clock, pictures compare under the
 // pointer, and the logo (draft C) is live.
-import { mountLogo } from './logo.js?v=4';
+import { mountLogo } from './logo.js?v=6';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

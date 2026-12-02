@@ -1,5 +1,5 @@
 // The SuperModal logo, draft C "Shape flow" (local-llm-chat/design/logo-drafts, and Modal's startup animation):
-// a 36×36 mesh over the loss basin, one flat colour per cell and one fine edge per cell, turning once every 18 s
+// a 36×36 mesh over the loss basin, one flat colour per cell (no drawn lines: Illusion), turning once every 18 s
 // while the basin's depth, curvature and low point drift on the same 18 s cycle. This is the review stage's
 // approved raster renderer (viewer.js drawReference), generalised to any canvas size, camera elevation and zoom.
 // Shared by the site (public/supermodal/js) and the film (supermodal-demo/video/v2/src/logo3d): keep both copies equal.
@@ -10,7 +10,7 @@ const CELLS = 36, HALF = 1 / CELLS;
 const QUADS = [];
 for (let i = 0; i < CELLS; i++) for (let j = 0; j < CELLS; j++) {
   const x = -1 + (2 * (i + 0.5)) / CELLS, y = -1 + (2 * (j + 0.5)) / CELLS;
-  QUADS.push({ x, y, corners: [[x - HALF, y - HALF], [x + HALF, y - HALF], [x + HALF, y + HALF], [x - HALF, y + HALF]] });
+  QUADS.push({ x, y, j, corners: [[x - HALF, y - HALF], [x + HALF, y - HALF], [x + HALF, y + HALF], [x - HALF, y + HALF]] });
 }
 
 /**
@@ -35,8 +35,10 @@ export function drawLogoC(ctx, size, t, { turn = 0, elev = 0.62, zoom = 1, still
   const project = (point) => { const [px, py] = raw(point); return [px + ox, py + oy]; };
   ctx.clearRect(0, 0, size, size);
   const ordered = [...QUADS].sort((a, b) => depth(b.x, b.y) - depth(a.x, a.y));
-  // Fine grid lines (Jos, 29 Nov): half the reference width and a lighter line, which read as hatching at site size
-  const seam = 0.6 * (s / 9), edge = Math.max(0.5, 0.06 * s);
+  // Illusion (Jos, 2 Dec): no drawn stripe lines. The stripes are only the steps between the cells' flat colours, the
+  // look the logo had while its lines were painted over ("the lines appear more like an illusion than actual lines").
+  // Each cell is stroked in its own colour to close the seams between cells.
+  const seam = 0.6 * (s / 9);
   for (const q of ordered) {
     const z = sample.height(q.x, q.y);
     const fill = `rgb(${sample.rgb(q.x, q.y, z).map((c) => Math.round(c * 255)).join(',')})`;
@@ -45,7 +47,5 @@ export function drawLogoC(ctx, size, t, { turn = 0, elev = 0.62, zoom = 1, still
     for (let k = 1; k < 4; k++) ctx.lineTo(p[k][0], p[k][1]);
     ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
     ctx.strokeStyle = fill; ctx.lineWidth = seam; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(p[1][0], p[1][1]);
-    ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = edge; ctx.stroke();
   }
 }

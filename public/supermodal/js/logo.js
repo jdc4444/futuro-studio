@@ -1,7 +1,7 @@
 // The SuperModal logo, live: draft C "Shape flow" (local-llm-chat/design/logo-drafts, Modal's startup animation),
 // drawn by the review stage's approved renderer (logo-c.js). It turns once every 18 s while the basin breathes.
 // Framing as in the film (video/v2/src/logo3d/Logo3D.tsx). Reduced motion shows the still basin.
-import { drawLogoC } from './logo-c.js?v=4';
+import { drawLogoC } from './logo-c.js?v=6';
 
 export function mountLogo(canvas, { zoom = 1 } = {}) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
