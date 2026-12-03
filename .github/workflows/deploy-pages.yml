@@ -40,7 +40,14 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist/client
+          name: github-pages-${{ github.run_attempt }}
+
+      # An upload can succeed before Pages can list the artifact.
+      - name: Allow artifact metadata to propagate
+        run: sleep 20
 
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
