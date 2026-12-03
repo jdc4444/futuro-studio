@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Estuary Cover Study</title>
 <meta name="robots" content="noindex, nofollow">
-<script>const modes = new URLSearchParams(location.search); if (modes.has("study")) document.documentElement.classList.add("study"); if (modes.has("cover")) document.documentElement.classList.add("cover");</script>
+<script>const modes = new URLSearchParams(location.search); if (modes.has("study")) document.documentElement.classList.add("study"); if (modes.has("cover") || new URLSearchParams(location.hash.slice(1)).has("title")) document.documentElement.classList.add("cover");</script>
 <!-- Background plate generated with the built-in ImageGen tool.
 Prompt: Use case: photorealistic-natural. Generate an ORIGINAL portrait 9:16 clean landscape plate for a browser animation, a quiet North Atlantic tidal estuary at late blue hour. A distinctly asymmetric composition: a low dark rocky headland with heather enters from the left and tapers into the estuary around one third of the frame; very faint layered hills sit far back on the right with a slender water channel between. Keep the waterline level at about 59 percent down the frame. A single broad diagonal shelf of charcoal-indigo cloud sweeps down from the upper left. Through the right side, a soft high opening of pale silver and faint lavender lights the water, with a broken vertical column of silver on the right half. The rest is cool muted indigo, steel and a restrained violet gray, with almost-black peat on the point. The water is a glassy broad foreground with occasional long parallel tidal ripples. Keep a clear midtone pocket of sky immediately above the shoreline and the headland across the middle for foreground animation to be added later. Observational landscape photography, subtle natural grain, no nearby objects or vegetation. Empty sky and water with no birds, no animals, no people, no swarm, no boats, no structures, no text. No dramatic sunset colors, rays, symmetrical tree line, or perfumed commercial look.
 -->
@@ -76,11 +76,11 @@ Prompt: Use case: photorealistic-natural. Generate an ORIGINAL portrait 9:16 cle
   .controls { display:flex; align-items:center; justify-content:center; gap:13px; }
   .controls label { display:flex; align-items:center; gap:4px; min-height:32px; }
   .controls svg, .moves svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.45; stroke-linecap:round; stroke-linejoin:round; }
-  .controls input { appearance:none; background:transparent; width:clamp(39px,12vw,84px); margin:0; height:30px; touch-action:none; cursor:ew-resize; }
+  .controls input { appearance:none; background:transparent; width:clamp(64px,17vw,120px); margin:0; height:40px; touch-action:none; cursor:ew-resize; }
   .controls input::-webkit-slider-runnable-track { height:2px; background:var(--ink); }
-  .controls input::-webkit-slider-thumb { appearance:none; height:8px; width:8px; border-radius:50%; background:var(--ink); margin-top:-3px; }
+  .controls input::-webkit-slider-thumb { appearance:none; height:10px; width:10px; border-radius:50%; background:var(--ink); margin-top:-4px; }
   .controls input::-moz-range-track { height:2px; background:var(--ink); }
-  .controls input::-moz-range-thumb { height:8px; width:8px; border:0; border-radius:50%; background:var(--ink); }
+  .controls input::-moz-range-thumb { height:10px; width:10px; border:0; border-radius:50%; background:var(--ink); }
   .moves { margin:0; gap:0; }
   .moves button, .moves a { display:grid; place-items:center; background:none; color:var(--ink); border:0; border-radius:0; min-width:28px; min-height:32px; padding:0 5px; font-family:inherit; font-size:15px; }
   .moves button:hover, .moves a:hover { text-decoration:underline; }
@@ -102,18 +102,14 @@ Prompt: Use case: photorealistic-natural. Generate an ORIGINAL portrait 9:16 cle
 </main>
 <section class="review" aria-label="Cover comparison">
   <div class="board" tabindex="0" aria-label="Cover grid. Horizontal for artwork, vertical for layout."><div class="grid"></div></div>
-  
+
   <footer class="guide">
     <p id="where" class="sr-only" aria-live="polite">Preparing artwork</p>
     <div class="dock">
       <div class="controls">
         <label title="Sky: blue hour to golden hour">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.1"/><path d="M10 1v2m0 14v2M1 10h2m14 0h2M3.7 3.7l1.4 1.4m9.8 9.8 1.4 1.4m0-12.6-1.4 1.4m-9.8 9.8-1.4 1.4"/></svg>
-          <input id="sky" type="range" min="0" max="100" value="48" aria-label="Sky: blue hour to golden hour">
-        </label>
-        <label title="Bird density: sparse to dense">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="7" r="1"/><circle cx="10" cy="4" r="1"/><circle cx="16" cy="7" r="1"/><circle cx="8" cy="11" r="1"/><circle cx="14" cy="13" r="1"/><circle cx="5" cy="16" r="1"/></svg>
-          <input id="density" type="range" min="0" max="100" value="62" aria-label="Bird density: sparse to dense">
+          <input id="sky" type="range" aria-valuetext="Late afternoon" min="0" max="100" value="48" aria-label="Sky: blue hour to golden hour">
         </label>
         <label title="Flock shape: loose to folded ribbons">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6c3-5 6 9 10 4s4-6 6-4M2 11c3-5 6 9 10 4s4-6 6-4"/></svg>
@@ -126,7 +122,6 @@ Prompt: Use case: photorealistic-natural. Generate an ORIGINAL portrait 9:16 cle
         <button data-d="-1,0" aria-label="Previous template crop" title="Previous template crop">↑</button>
         <button data-d="1,0" aria-label="Next template crop" title="Next template crop">↓</button>
         <button type="button" id="motion" aria-label="Pause motion" title="Pause motion">Ⅱ</button>
-        <a id="view-mode" href="?cover=1" aria-label="Show cover frame" title="Show cover frame">▣</a>
       </div>
     </div>
   </footer>
@@ -4425,7 +4420,7 @@ const phase = { value: 0 };
 const sunlight = { value: 0 };
 const hour = { value: -.01 };
 const ribbons = { value: 0 };
-const density = { value: 1 };
+const coverDensity = .12 + .88 * .62;
 const distortion = { value: 1 };
 const reflectivity = { value: 1 };
 const study = document.documentElement.classList.contains('study');
@@ -4462,11 +4457,6 @@ function go(dy,dx) {
 }
 if (!study) {
   const copy = new URLSearchParams(location.hash.slice(1));
-  const framed = document.documentElement.classList.contains('cover');
-  const toggle = document.querySelector('#view-mode');
-  toggle.href = (framed ? '?' : '?cover=1') + location.hash;
-  toggle.setAttribute('aria-label', framed ? 'Show artwork only' : 'Show cover frame');
-  toggle.title = toggle.getAttribute('aria-label');
   const title = (copy.get('title') || 'Cover Study').slice(0,100);
   const subtitle = (copy.get('subtitle') || 'Working subtitle').slice(0,180);
   const author = (copy.get('author') || 'Author name').slice(0,80);
@@ -4511,7 +4501,6 @@ const flockVertex = `
   uniform float phase;
   uniform float pixels;
   uniform float ribbons;
-  uniform float density;
   varying float opacity;
   varying float angle;
   varying float gleam;
@@ -4551,16 +4540,25 @@ const flockVertex = `
     opacity *= (1.18 - .49 * abs(layer)) * (.88 + .12 * gathering);
     angle = .42 * sin(wave + depth) + .30 * cos(phase * 56.0 + individual * 71.0);
     float z = -104.0 + 19.0 * depth + 8.0 * sin(wave + layer);
-    float arc = section * 1.18 + .42 * sin(phase) + layer * .65;
-    float width = .016 + .033 * edge;
-    float ribbonY = .527 + .073*sin(arc - .7) + .032*sin(2.0*arc + .4)
-                   + (.042 + .025*cos(arc)) * layer * edge
-                   + width * (spread*.74 + depth*.38) * cos(arc + layer);
-    float ribbonX = .50 + (lane - .5) * .83 - .070*sin(arc) + .033*layer + .025*depth;
-    x = mix(x,ribbonX,ribbons);
-    y = mix(y,ribbonY,ribbons);
-    z += 14.0 * ribbons * sin(arc + layer * 1.26);
-    opacity *= step(individual,density);
+    // Keep a bird in its original lane as that lane rolls into a folded sheet.
+    // Give the sheet thickness even edge-on, so it does not collapse into a line.
+    if (ribbons > .001) {
+      float arc = section * 1.14 - .42 * sin(phase) + layer * .42;
+      float twist = arc + layer * .79;
+      float width = .013 + .040 * edge;
+      float across = (spread * .72 + depth * .32) * width;
+      float ribbonY = .535 + .083 * sin(arc - .64) + .033 * sin(2.0 * arc + .4)
+                    + (.039 + .022 * cos(arc)) * layer * edge
+                    + across * cos(twist) + .012 * depth * sin(twist);
+      float ribbonX = .50 + (lane - .5) * .81 - .046 * sin(arc)
+                    + .021 * layer * edge + .018 * depth;
+      float ribbonZ = -104.0 + 17.0 * sin(arc + layer * .76)
+                    + 210.0 * across * sin(twist) + 8.0 * depth;
+      x = mix(x, ribbonX, ribbons);
+      y = mix(y, ribbonY, ribbons);
+      z = mix(z, ribbonZ, ribbons);
+    }
+    float arc = section * 1.14 - .42 * sin(phase) + layer * .42;
     gleam = ribbons * (.35 + .65 * max(sin(arc + layer),0.0)) * smoothstep(.53,1.0,individual);
     vec3 bird = vec3((x - .50) * 51.5, 17.5 + (y - .53) * 94.0, z);
     vec4 eye = viewMatrix * vec4(bird, 1.0);
@@ -4594,19 +4592,26 @@ function flockGeometry() {
     return state / 4294967296;
   }
 
+  let visible = 0;
   for (let bird = 0; bird < count; bird++) {
-    const offset = bird * 4;
     const lane = random();
     const tier = random();
+    const spread = (random() + random() + random() - 1.5) * (tier < .57 ? 1.06 : 3.35) / 1.5;
+    const depth = random() + random() - 1;
+    const individual = random();
+    // Skip the birds that would previously have drawn with zero alpha.
+    // Preserve the deterministic seed stream and the unfiltered original study.
+    if (!study && individual > coverDensity) continue;
+    const offset = visible * 4;
     seeds[offset] = .68 * lane + .32 * (.5 + .5 * Math.sin((lane - .5) * Math.PI));
-    seeds[offset + 1] = (random() + random() + random() - 1.5) * (tier < .57 ? 1.06 : 3.35) / 1.5;
-    seeds[offset + 2] = (random() + random()) - 1;
-    seeds[offset + 3] = random();
-    layers[bird] = tier < .57 ? 0 : tier < .78 ? -1 : 1;
+    seeds[offset + 1] = spread;
+    seeds[offset + 2] = depth;
+    seeds[offset + 3] = individual;
+    layers[visible++] = tier < .57 ? 0 : tier < .78 ? -1 : 1;
   }
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(count * 3), 3));
-  geometry.setAttribute('seed', new BufferAttribute(seeds, 4));
-  geometry.setAttribute('layer', new BufferAttribute(layers, 1));
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(visible * 3), 3));
+  geometry.setAttribute('seed', new BufferAttribute(seeds.subarray(0, visible * 4), 4));
+  geometry.setAttribute('layer', new BufferAttribute(layers.subarray(0, visible), 1));
   return geometry;
 }
 
@@ -4664,7 +4669,13 @@ function makeSky(texture) {
         float opening = smoothstep(.29,.66,color.r);
         color += vec3(.35,.207,.088) * sunlight * glow * (.46 + .54 * opening);
         color += vec3(.065,.044,.024) * sunlight;
-        if (hour >= 0.0) color = mix(color * vec3(.79,.91,1.07), color * vec3(1.15,1.035,.86) + vec3(.088,.044,.018) * glow, hour);
+        if (hour >= 0.0) {
+          float warm = smoothstep(0.0, 1.0, hour);
+          vec3 cool = color * vec3(.76,.88,1.04);
+          vec3 gold = color * vec3(1.15,1.02,.90) + vec3(.075,.039,.012) * glow;
+          color = mix(cool, gold, warm);
+          color = mix(color, vec3(1.0,.86,.62), .13 * warm * warm * glow * opening);
+        }
         gl_FragColor = vec4(color, 1.0);
       }
     `
@@ -4846,7 +4857,7 @@ async function start() {
   const size = new Vector2(1, 1);
   const aim = new Vector3();
   const flockMaterial = new ShaderMaterial({
-    uniforms: { phase, pixels: { value: 1 }, ribbons, density },
+    uniforms: { phase, pixels: { value: 1 }, ribbons },
     vertexShader: flockVertex,
     fragmentShader: flockFragment,
     transparent: true,
@@ -4863,6 +4874,17 @@ async function start() {
   let lastFrame = performance.now();
   let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let animationFrame = 0;
+  let shapeTarget = ribbons.value;
+
+  function advanceShape(dt) {
+    const remaining = shapeTarget - ribbons.value;
+    if (Math.abs(remaining) < .001) {
+      ribbons.value = shapeTarget;
+      return false;
+    }
+    ribbons.value += remaining * (1 - Math.exp(-dt / 36));
+    return true;
+  }
 
   function render() {
     phase.value = (seconds % duration) / duration * Math.PI * 2;
@@ -4891,9 +4913,13 @@ async function start() {
     render();
   }
 
+  let advanceSky = () => false;
   function tick(now) {
-    seconds = (seconds + Math.min((now - lastFrame) / 1000, .1)) % duration;
+    const dt = Math.min(Math.max(now - lastFrame, 0), 100);
+    seconds = (seconds + dt / 1000) % duration;
     lastFrame = now;
+    advanceShape(dt);
+    advanceSky(dt);
     render();
     animationFrame = requestAnimationFrame(tick);
   }
@@ -4938,18 +4964,20 @@ async function start() {
   });
 
   if (!study) {
-    const sky = document.querySelector('#sky'), birds = document.querySelector('#density'), shape = document.querySelector('#shape');
+    const sky = document.querySelector('#sky'), shape = document.querySelector('#shape');
+    shapeTarget = ribbons.value = +shape.value / 100;
+    let skyTarget = hour.value = +sky.value / 100;
     const motion = document.querySelector('#motion');
     const canvas = renderer.domElement;
     canvas.setAttribute('role','img');
     function tune() {
       const alt = art[col];
-      hour.value = +sky.value / 100;
-      sunlight.value = alt.sun * (.34 + 1.35 * hour.value);
+      const light = hour.value;
+      sunlight.value = (.12 + .76 * light + .20 * light * light) * (.55 + .6 * alt.sun);
+      const label = skyTarget < .25 ? 'Blue hour' : skyTarget < .65 ? 'Late afternoon' : 'Golden hour';
+      if (sky.getAttribute('aria-valuetext') !== label) sky.setAttribute('aria-valuetext', label);
       distortion.value = alt.distortion;
       reflectivity.value = alt.mirror;
-      ribbons.value = +shape.value / 100;
-      density.value = .12 + .88*(+birds.value / 100);
     }
     const record = () => {
       if (!canvas.parentElement?.classList.contains('picture')) return;
@@ -4993,17 +5021,39 @@ async function start() {
     relocate(false);
     gridSelectionChanged = () => relocate(true);
     window.addEventListener('resize',fitArt,{passive:true});
-    const framing = document.querySelector('#view-mode');
-    framing.addEventListener('click',event=>{
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      const on = document.documentElement.classList.toggle('cover');
-      framing.setAttribute('aria-label',on?'Show artwork only':'Show cover frame');
-      framing.title=framing.getAttribute('aria-label');
-      framing.href=(on?'?':'?cover=1')+location.hash;
-      requestAnimationFrame(fitArt);
+    advanceSky = dt => {
+      const delta = skyTarget - hour.value;
+      if (!delta) return false;
+      hour.value = Math.abs(delta) < .002 ? skyTarget : hour.value + delta * (1 - Math.exp(-dt / 41));
+      tune();
+      return hour.value !== skyTarget;
+    };
+    let controlsFrame = 0, controlsTime = 0;
+    function samplePausedControls(now) {
+      controlsFrame = 0;
+      if (!paused) return;
+      const dt = Math.min(Math.max(now - controlsTime, 0), 100);
+      const moreShape = advanceShape(dt);
+      const moreSky = advanceSky(dt);
+      controlsTime = now;
+      render();
+      if (moreShape || moreSky) controlsFrame = requestAnimationFrame(samplePausedControls);
+    }
+    const requestControlFrame = () => {
+      if (paused && !controlsFrame) {
+        controlsTime = performance.now();
+        controlsFrame = requestAnimationFrame(samplePausedControls);
+      }
+    };
+    sky.addEventListener('input', () => {
+      skyTarget = +sky.value / 100;
+      tune();
+      requestControlFrame();
     });
-    [sky,birds,shape].forEach(input => input.addEventListener('input', () => { tune(); if(paused) render(); }));
+    shape.addEventListener('input', () => {
+      shapeTarget = +shape.value / 100;
+      requestControlFrame();
+    });
     const updateMotion = () => {
       motion.textContent = paused ? '▷' : 'Ⅱ';
       motion.setAttribute('aria-label', paused ? 'Play motion' : 'Pause motion');
