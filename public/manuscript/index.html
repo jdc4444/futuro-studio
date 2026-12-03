@@ -63,7 +63,8 @@ Prompt: Use case: photorealistic-natural. Generate an ORIGINAL portrait 9:16 cle
   html:not(.study) { color-scheme:light; }
   html:not(.study) body { background:var(--paper); color:var(--ink); font-family:"Raleway","Helvetica Neue",Arial,sans-serif; font-variant-numeric:lining-nums tabular-nums; }
   .review { color:var(--ink); }
-  .board { touch-action:pan-x pan-y; }
+  .board { touch-action:pinch-zoom; }
+  .board.is-swiping { scroll-snap-type:none; }
   .cell { background:var(--paper); padding:18px 18px max(113px,calc(98px + env(safe-area-inset-bottom))); }
   .book { width:min(100%,calc(max(155px,100dvh - 142px)*.68)); box-shadow:0 0 0 1px var(--line); }
   html:not(.cover) .book { width:min(100%, 1160px); height:100%; aspect-ratio:auto; box-shadow:none; background:var(--warm); }
@@ -4438,11 +4439,12 @@ const where = document.querySelector('#where');
 let cells = [];
 let row = 0, col = 0;
 let gridSelectionChanged = () => {};
-function updateLocation() {
+function updateLocation(skipSnapshot=false) {
+  if (swipe || swipeTarget) return;
   const before = row*3+col;
   col = Math.min(2, Math.max(0, Math.round(board.scrollLeft / board.clientWidth)));
   row = Math.min(2, Math.max(0, Math.round(board.scrollTop / board.clientHeight)));
-  if (before !== row*3+col) gridSelectionChanged();
+  if (before !== row*3+col) gridSelectionChanged(skipSnapshot !== true);
   const label = layouts[row].name + ' · ' + art[col].name + ' · ' + (col + 1) + '/3';
   if (where.textContent !== label) where.textContent = label;
   document.querySelectorAll('[data-d]').forEach(btn => {
@@ -4451,10 +4453,75 @@ function updateLocation() {
   });
 }
 function go(dy,dx) {
+  if (swipe) return;
+  if (swipeTarget) finishSwipe(swipeTarget.r,swipeTarget.c);
   board.scrollTo({top:Math.min(2,Math.max(0,row+dy))*board.clientHeight,
     left:Math.min(2,Math.max(0,col+dx))*board.clientWidth,
     behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
+let swipe = null, swipeFrame = 0, swipeTarget = null;
+const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function swipeAxis(dx,dy) {
+  const x=Math.abs(dx), y=Math.abs(dy), distance=Math.max(x,y);
+  if (distance < 12 || (distance < 23 && Math.min(x,y) > .80*distance)) return null;
+  return x >= y ? 'x' : 'y';
+}
+function swipeStep(delta,ms,page) {
+  const d=Math.abs(delta);
+  const enough = d >= clamp(page * .12, 42, 70) || (d >= 24 && ms <= 240 && d/Math.max(ms,1) >= .42);
+  return enough ? -Math.sign(delta) : 0;
+}
+function setBoardPosition(r,c) {
+  board.scrollTo({left:c*board.clientWidth,top:r*board.clientHeight,behavior:'auto'});
+}
+function finishSwipe(r,c) {
+  cancelAnimationFrame(swipeFrame);
+  swipeFrame=0;
+  setBoardPosition(r,c);
+  swipeTarget=null;
+  board.classList.remove('is-swiping');
+  updateLocation(true);
+}
+function pointerDown(e) {
+  if (!e.isPrimary || (e.pointerType !== 'touch' && e.pointerType !== 'pen')) return;
+  if (swipeTarget) finishSwipe(swipeTarget.r,swipeTarget.c);
+  swipe={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,r:row,c:col,axis:null};
+  board.classList.add('is-swiping');
+  board.setPointerCapture(e.pointerId);
+}
+function pointerMove(e) {
+  if (!swipe || swipe.id !== e.pointerId) return;
+  const dx=e.clientX-swipe.x, dy=e.clientY-swipe.y;
+  swipe.axis ||= swipeAxis(dx,dy);
+  if (!swipe.axis) return;
+  const x = swipe.axis === 'x' ? clamp(swipe.c-dx/board.clientWidth,Math.max(0,swipe.c-1),Math.min(2,swipe.c+1)) : swipe.c;
+  const y = swipe.axis === 'y' ? clamp(swipe.r-dy/board.clientHeight,Math.max(0,swipe.r-1),Math.min(2,swipe.r+1)) : swipe.r;
+  setBoardPosition(y,x);
+}
+function pointerEnd(e) {
+  if (!swipe || swipe.id !== e.pointerId) return;
+  const g=swipe;
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  const axis=g.axis || swipeAxis(dx,dy);
+  const change=e.type === 'pointerup' && axis ? swipeStep(axis==='x'?dx:dy, e.timeStamp-g.time, axis==='x'?board.clientWidth:board.clientHeight) : 0;
+  const r=clamp(g.r+(axis==='y'?change:0),0,2);
+  const c=clamp(g.c+(axis==='x'?change:0),0,2);
+  swipe=null;
+  swipeTarget={r,c};
+  if (reducedMotion.matches) return finishSwipe(r,c);
+  const x0=board.scrollLeft/board.clientWidth,y0=board.scrollTop/board.clientHeight;
+  if (Math.abs(x0-c)<.002 && Math.abs(y0-r)<.002) return finishSwipe(r,c);
+  const start=performance.now();
+  function settle(now) {
+    const t=clamp((now-start)/200,0,1), k=1-Math.pow(1-t,3);
+    if (t===1) return finishSwipe(r,c);
+    setBoardPosition(y0+(r-y0)*k,x0+(c-x0)*k);
+    swipeFrame=requestAnimationFrame(settle);
+  }
+  swipeFrame=requestAnimationFrame(settle);
+}
+
 if (!study) {
   const copy = new URLSearchParams(location.hash.slice(1));
   const title = (copy.get('title') || 'Cover Study').slice(0,100);
@@ -4480,12 +4547,19 @@ if (!study) {
     cells.push(item);
   }
   board.addEventListener('scroll', updateLocation, {passive:true});
+  board.addEventListener('pointerdown',pointerDown);
+  board.addEventListener('pointermove',pointerMove,{passive:true});
+  board.addEventListener('pointerup',pointerEnd);
+  board.addEventListener('pointercancel',pointerEnd);
+  board.addEventListener('lostpointercapture',pointerEnd);
   document.querySelectorAll('[data-d]').forEach(btn => btn.addEventListener('click', () => go(...btn.dataset.d.split(',').map(Number))));
   document.addEventListener('keydown', e => {
     const dir = {ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
     if (dir && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); go(...dir); }
   });
   new ResizeObserver(() => {
+    if (swipe) { swipe=null; finishSwipe(row,col); }
+    else if (swipeTarget) finishSwipe(swipeTarget.r,swipeTarget.c);
     board.scrollTo({top:row*board.clientHeight,left:col*board.clientWidth});
     updateLocation();
   }).observe(board);
@@ -5019,7 +5093,7 @@ async function start() {
     }
     row=0; col=0;
     relocate(false);
-    gridSelectionChanged = () => relocate(true);
+    gridSelectionChanged = remember => relocate(remember);
     window.addEventListener('resize',fitArt,{passive:true});
     advanceSky = dt => {
       const delta = skyTarget - hour.value;
