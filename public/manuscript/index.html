@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Estuary Cover Study</title>
+<title>Real Trauma | Cover Preview</title>
 <meta name="robots" content="noindex, nofollow">
-<script>const modes = new URLSearchParams(location.search); if (modes.has("study")) document.documentElement.classList.add("study"); if (modes.has("cover") || new URLSearchParams(location.hash.slice(1)).has("title")) document.documentElement.classList.add("cover");</script>
+<script>const modes = new URLSearchParams(location.search); if (modes.has("study")) document.documentElement.classList.add("study"); if (!modes.has("study")) document.documentElement.classList.add("cover");</script>
 <!-- Background plate generated with the built-in ImageGen tool.
 Prompt: Use case: photorealistic-natural. Generate an ORIGINAL portrait 9:16 clean landscape plate for a browser animation, a quiet North Atlantic tidal estuary at late blue hour. A distinctly asymmetric composition: a low dark rocky headland with heather enters from the left and tapers into the estuary around one third of the frame; very faint layered hills sit far back on the right with a slender water channel between. Keep the waterline level at about 59 percent down the frame. A single broad diagonal shelf of charcoal-indigo cloud sweeps down from the upper left. Through the right side, a soft high opening of pale silver and faint lavender lights the water, with a broken vertical column of silver on the right half. The rest is cool muted indigo, steel and a restrained violet gray, with almost-black peat on the point. The water is a glassy broad foreground with occasional long parallel tidal ripples. Keep a clear midtone pocket of sky immediately above the shoreline and the headland across the middle for foreground animation to be added later. Observational landscape photography, subtle natural grain, no nearby objects or vegetation. Empty sky and water with no birds, no animals, no people, no swarm, no boats, no structures, no text. No dramatic sunset colors, rays, symmetrical tree line, or perfumed commercial look.
 -->
@@ -4524,9 +4524,9 @@ function pointerEnd(e) {
 
 if (!study) {
   const copy = new URLSearchParams(location.hash.slice(1));
-  const title = (copy.get('title') || 'Cover Study').slice(0,100);
-  const subtitle = (copy.get('subtitle') || 'Working subtitle').slice(0,180);
-  const author = (copy.get('author') || 'Author name').slice(0,80);
+  const title = (copy.get('title') || 'Real Trauma').slice(0,100);
+  const subtitle = (copy.get('subtitle') || 'How It Works, Why It Persists, and What Helps It Resolve').slice(0,180);
+  const author = (copy.get('author') || 'Antonieta Contreras').slice(0,80);
   for (const layout of layouts) for (const alt of art) {
     const item = document.createElement('article');
     item.className = 'cell';
