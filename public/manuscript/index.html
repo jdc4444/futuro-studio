@@ -4480,7 +4480,10 @@ if (!study) {
     const by = h.querySelector('.author');
     if (layout.cls === 'c31') h.prepend(by);
     h.querySelector('h2').textContent = title;
-    h.querySelector('.subtitle').textContent = subtitle;
+    const sub = h.querySelector('.subtitle');
+    const clauses = subtitle.match(/^(.*?\bpersists,)\s+(and\s+.+)$/i);
+    if (clauses) sub.append(clauses[1], document.createElement('br'), clauses[2]);
+    else sub.textContent = subtitle;
     by.textContent = author;
     item.querySelector('img').alt = 'Starlings over an estuary; ' + alt.name.toLowerCase();
     grid.append(item);
