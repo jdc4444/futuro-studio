@@ -110,6 +110,16 @@ Prompt: Use case: photorealistic-natural. Generate an ORIGINAL portrait 9:16 cle
   .contact-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(7px,1.2vw,16px); max-width:1080px; margin:auto; }
   .contact-tile { display:block; padding:0; border:0; background:none; border-radius:0; min-width:0; text-align:left; touch-action:manipulation; }
   .contact-tile .book { width:100%; pointer-events:none; }
+  .catalog-cover { position:relative; aspect-ratio:var(--catalogue-ratio,.68); }
+  .catalog-cover header { display:contents; }
+  .catalog-cover .picture, .catalog-cover .catalogue-panel, .catalog-cover h2,
+  .catalog-cover .subtitle, .catalog-cover .author { position:absolute; margin:0; padding:0; }
+  .catalog-cover .picture { overflow:hidden; }
+  .catalog-cover h2, .catalog-cover .subtitle, .catalog-cover .author { z-index:2; letter-spacing:normal; }
+  .catalog-cover .catalogue-panel { pointer-events:none; }
+  .cover-canvas.is-embedded { position:absolute; }
+  .contact-count { max-width:1080px; margin:0 auto 12px; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
+  .contact-tile .picture img:not([src]), .book .picture img:not([src]) { visibility:hidden; }
   .contact-tile:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
   .contact-tile[aria-current="true"] { outline:1px solid var(--ink); outline-offset:2px; }
   .contact-tile.is-zoom-target .book, .cell.is-zoom-target .book { visibility:hidden; }
@@ -117,8 +127,11 @@ Prompt: Use case: photorealistic-natural. Generate an ORIGINAL portrait 9:16 cle
   .contact-footer .moves button { min-width:42px; }
   .overview-open.cover-canvas { visibility:hidden!important; }
   .zoom-cover { position:fixed; pointer-events:none; z-index:1; margin:0; transform-origin:top left; overflow:hidden; }
-  @media (min-width:850px) {
-    .contact-grid { grid-template-columns:repeat(7,minmax(0,1fr)); grid-template-rows:repeat(3,auto); grid-auto-flow:column; }
+  @media (min-width:720px) {
+    .contact-grid { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  }
+  @media (min-width:1150px) {
+    .contact-grid { grid-template-columns:repeat(9,minmax(0,1fr)); }
   }
   .dock { display:flex; gap:6px 11px; align-items:center; justify-content:center; flex-wrap:wrap; border:1px solid var(--line); border-radius:9px; padding:3px 9px; background:var(--dock); box-shadow:0 4px 18px #18263508; pointer-events:auto; }
   .controls { display:flex; align-items:center; justify-content:center; gap:13px; }
@@ -208,6 +221,7 @@ Prompt: Use case: photorealistic-natural. Generate an ORIGINAL portrait 9:16 cle
   <div class="contact-frame">
     <div class="contact-scroll">
       <h2 id="contact-title" class="sr-only">Extended gallery</h2>
+      <p class="contact-count" aria-live="off"></p>
       <div class="contact-grid"></div>
     </div>
     <footer class="contact-footer">
@@ -4516,7 +4530,7 @@ const distortion = { value: 1 };
 const reflectivity = { value: 1 };
 const study = document.documentElement.classList.contains('study');
 const galleryMode = modes.has('gallery');
-const initialCell = /^\d+$/.test(modes.get('cell') || '') ? Math.min(20,Number(modes.get('cell'))) : 0;
+const requestedCell = /^\d+$/.test(modes.get('cell') || '') ? Number(modes.get('cell')) : 0;
 const art = [
   { name: 'Low sun', sun: .30, distortion: .80, mirror: 1.14, grade: [.94,.985,1.053] },
   { name: 'Broken reflection', sun: .51, distortion: 3.55, mirror: 1.34, grade: [.985,1.045,1.019] },
@@ -4536,8 +4550,15 @@ const extraLayouts = [
   {name:'C24B', cls:'c24', fov:42, pitch:-.3},
   {name:'C41D', cls:'c41', fov:42, pitch:.5}
 ];
-const layouts = [...regularLayouts,...extraLayouts];
+const catalogue = [{"id":"C02A","aspect":0.68,"base":"#202524","art":[0.0,0.0,100.0,89.0],"bands":[{"box":[0.0,0.0,100.0,39.0],"fill":"#202524"},{"box":[0.0,88.0,100.0,12.0],"fill":"#202524"}],"title":{"x":45,"y":11,"w":49,"size":6.66,"color":"#fff","align":"right","serif":false,"bold":true,"upper":false},"subtitle":{"x":45,"y":21,"w":49,"size":3.16,"color":"#fff","align":"right","serif":false,"bold":false,"upper":false},"author":{"x":45,"y":32,"w":49,"size":3.46,"color":"#fff","align":"right","serif":false,"bold":true,"upper":true},"page":1},{"id":"C03A","aspect":0.68,"base":"#293358","art":[0.0,0.0,100.0,100.0],"bands":[{"box":[0.0,56.0,90.0,20.0],"fill":"#28336c"},{"box":[14.0,80.0,86.0,15.0],"fill":"#b8154d"}],"title":{"x":7,"y":59,"w":84,"size":10,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":7,"y":68,"w":84,"size":4.55,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":7,"y":83,"w":84,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":2},{"id":"C04A","aspect":0.68,"base":"#201717","art":[0.0,0.0,100.0,100.0],"bands":[{"box":[0.0,4.0,100.0,8.0],"fill":"#940c16"},{"box":[5.0,70.0,90.0,28.0],"fill":"#9e101b"}],"title":{"x":10,"y":73,"w":80,"size":8.97,"color":"#fff","align":"center","serif":true,"bold":true,"upper":false},"subtitle":{"x":10,"y":80,"w":80,"size":4.55,"color":"#fff","align":"center","serif":true,"bold":false,"upper":false},"author":{"x":10,"y":92,"w":80,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":2},{"id":"C06A","aspect":0.68,"base":"#fbf7ee","art":[0.0,0.0,100.0,54.0],"bands":[{"box":[0.0,54.0,100.0,5.0],"fill":"#9e2027"},{"box":[0.0,84.0,100.0,16.0],"fill":"#9e2027"}],"title":{"x":7,"y":61,"w":86,"size":10,"color":"#891922","align":"center","serif":false,"bold":true,"upper":false},"subtitle":{"x":7,"y":69,"w":86,"size":4.55,"color":"#891922","align":"center","serif":false,"bold":false,"upper":false},"author":{"x":7,"y":89,"w":86,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":3},{"id":"C07A","aspect":0.68,"base":"#91801d","art":[0.0,32.0,100.0,57.0],"bands":[{"box":[0.0,89.0,100.0,8.0],"fill":"#292b21"}],"title":{"x":7,"y":11,"w":86,"size":11.69,"color":"#fff6dc","align":"center","serif":false,"bold":true,"upper":false},"subtitle":{"x":7,"y":21,"w":86,"size":4.55,"color":"#fff","align":"center","serif":false,"bold":false,"upper":false},"author":{"x":7,"y":91,"w":86,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":4},{"id":"C08A","aspect":0.68,"base":"#232525","art":[0.0,31.0,100.0,53.0],"bands":[{"box":[0.0,29.0,100.0,4.0],"fill":"#9d583b"},{"box":[0.0,84.0,100.0,16.0],"fill":"#1a1c1b"}],"title":{"x":8,"y":9,"w":84,"size":11.42,"color":"#fff","align":"center","serif":false,"bold":true,"upper":false},"subtitle":{"x":8,"y":19,"w":84,"size":4.55,"color":"#fff","align":"center","serif":false,"bold":false,"upper":false},"author":{"x":8,"y":88,"w":84,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":4},{"id":"C09A","aspect":0.68,"base":"#1d1f20","art":[0.0,36.0,100.0,52.0],"bands":[{"box":[0.0,0.0,100.0,4.0],"fill":"#d38a2b"},{"box":[0.0,87.0,100.0,13.0],"fill":"#ac402e"}],"title":{"x":7,"y":10,"w":86,"size":11.69,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":7,"y":20,"w":86,"size":4.55,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":7,"y":91,"w":86,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":5},{"id":"C10A","aspect":0.68,"base":"#9b8641","art":[0.0,51.0,100.0,49.0],"bands":[{"box":[0.0,5.0,100.0,4.0],"fill":"#984d32"}],"title":{"x":8,"y":15,"w":84,"size":11,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":8,"y":24,"w":84,"size":4.55,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":8,"y":41,"w":84,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":5},{"id":"C12A","aspect":0.68,"base":"#f4eee3","art":[0.0,43.0,100.0,57.0],"bands":[{"box":[0.0,0.0,100.0,36.0],"fill":"#a42824"}],"title":{"x":7,"y":10,"w":86,"size":11.69,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":7,"y":20,"w":86,"size":4.55,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":7,"y":30,"w":86,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":6},{"id":"C13A","aspect":0.68,"base":"#333b69","art":[0.0,0.0,100.0,76.0],"bands":[{"box":[56.0,71.0,44.0,5.0],"fill":"#ede7dc"}],"title":{"x":7,"y":78,"w":86,"size":8.97,"color":"#fff","align":"center","serif":true,"bold":true,"upper":false},"subtitle":{"x":7,"y":85,"w":86,"size":4.35,"color":"#fff","align":"center","serif":true,"bold":false,"upper":false},"author":{"x":7,"y":93,"w":86,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":7},{"id":"C14A","aspect":0.68,"base":"#174760","art":[0.0,54.0,100.0,46.0],"bands":[{"box":[0.0,53.0,100.0,1.0],"fill":"#bab09f"}],"title":{"x":8,"y":16,"w":84,"size":11.42,"color":"#fff","align":"center","serif":false,"bold":true,"upper":false},"subtitle":{"x":8,"y":27,"w":84,"size":4.55,"color":"#fff","align":"center","serif":false,"bold":false,"upper":false},"author":{"x":8,"y":43,"w":84,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":7},{"id":"C15A","aspect":0.68,"base":"#171c20","art":[0.0,40.0,100.0,52.0],"bands":[{"box":[0.0,0.0,100.0,2.0],"fill":"#b95c63"},{"box":[0.0,92.0,100.0,8.0],"fill":"#9c4856"}],"title":{"x":8,"y":11,"w":84,"size":10.44,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":8,"y":19,"w":84,"size":4.55,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":8,"y":31,"w":84,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":8},{"id":"C16A","aspect":0.68,"base":"#6a637b","art":[0.0,46.0,100.0,54.0],"bands":[{"box":[0.0,0.0,100.0,13.0],"fill":"#242425"},{"box":[0.0,29.0,100.0,0.4],"fill":"#a29aab"}],"title":{"x":26,"y":17,"w":68,"size":9.25,"color":"#fff","align":"right","serif":false,"bold":true,"upper":false},"subtitle":{"x":26,"y":30,"w":68,"size":4.39,"color":"#fff","align":"right","serif":false,"bold":false,"upper":false},"author":{"x":26,"y":40,"w":68,"size":3.9,"color":"#fff","align":"right","serif":false,"bold":true,"upper":true},"page":8},{"id":"C17A","aspect":0.68,"base":"#293d5d","art":[0.0,29.0,100.0,44.0],"bands":[{"box":[5.0,6.0,90.0,0.4],"fill":"#75819c"}],"title":{"x":7,"y":9,"w":86,"size":11.69,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":7,"y":18,"w":86,"size":4.55,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":7,"y":77,"w":86,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":9},{"id":"C18A","aspect":0.68,"base":"#115882","art":[0.0,38.0,100.0,62.0],"bands":[{"box":[8.0,36.0,82.0,4.0],"fill":"#c48b3d"}],"title":{"x":8,"y":15,"w":84,"size":10.44,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":8,"y":23,"w":84,"size":4.55,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":8,"y":32,"w":84,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":9},{"id":"C19A","aspect":0.68,"base":"#197a70","art":[0.0,0.0,100.0,41.0],"bands":[{"box":[89.0,46.0,2.0,42.0],"fill":"#91b4a7"}],"title":{"x":8,"y":46,"w":80,"size":10.88,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":8,"y":56,"w":80,"size":4.55,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":8,"y":91,"w":80,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":10},{"id":"C20A","aspect":0.68,"base":"#272823","art":[0.0,30.0,100.0,70.0],"bands":[{"box":[24.0,94.0,52.0,6.0],"fill":"#9a9c4c"}],"title":{"x":8,"y":12,"w":84,"size":10.44,"color":"#fff","align":"center","serif":false,"bold":true,"upper":false},"subtitle":{"x":8,"y":20,"w":84,"size":4.55,"color":"#fff","align":"center","serif":false,"bold":false,"upper":false},"author":{"x":8,"y":4,"w":84,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":10},{"id":"C21A","aspect":0.68,"base":"#19597b","art":[0.0,11.0,100.0,89.0],"bands":[{"box":[5.0,63.0,90.0,27.0],"fill":"#145574"},{"box":[0.0,11.0,100.0,2.0],"fill":"#c69c4b"}],"title":{"x":15,"y":65,"w":70,"size":9.52,"color":"#fff","align":"center","serif":false,"bold":true,"upper":false},"subtitle":{"x":15,"y":74,"w":70,"size":4.52,"color":"#fff","align":"center","serif":false,"bold":false,"upper":false},"author":{"x":15,"y":84,"w":70,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":11},{"id":"C22A","aspect":0.68,"base":"#537a9b","art":[0.0,41.0,100.0,51.0],"bands":[{"box":[0.0,17.0,100.0,23.0],"fill":"#343434"},{"box":[0.0,92.0,100.0,8.0],"fill":"#343434"}],"title":{"x":7,"y":21,"w":86,"size":10.44,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":7,"y":29,"w":86,"size":4.55,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":7,"y":93,"w":86,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":11},{"id":"C23A","aspect":0.68,"base":"#513746","art":[0.0,0.0,100.0,53.0],"bands":[{"box":[0.0,53.0,100.0,17.0],"fill":"#f2e9df"}],"title":{"x":8,"y":56,"w":84,"size":11.2,"color":"#211a1c","align":"center","serif":true,"bold":true,"upper":false},"subtitle":{"x":8,"y":65,"w":84,"size":4.55,"color":"#211a1c","align":"center","serif":true,"bold":false,"upper":false},"author":{"x":8,"y":74,"w":84,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":12},{"id":"C25A","aspect":0.68,"base":"#d6c7bd","art":[0.0,0.0,100.0,100.0],"bands":[{"box":[4.0,19.0,92.0,19.0],"fill":"#f2ebe2"},{"box":[4.0,36.0,92.0,7.0],"fill":"#ae8066"}],"title":{"x":10,"y":22,"w":80,"size":10.88,"color":"#292026","align":"center","serif":false,"bold":true,"upper":false},"subtitle":{"x":10,"y":31,"w":80,"size":4.55,"color":"#292026","align":"center","serif":false,"bold":false,"upper":false},"author":{"x":10,"y":40,"w":80,"size":3.9,"color":"#292026","align":"center","serif":false,"bold":true,"upper":true},"page":13},{"id":"C26A","aspect":0.68,"base":"#561f28","art":[0.0,0.0,100.0,100.0],"bands":[{"box":[0.0,26.0,74.0,18.0],"fill":"#8d2630"},{"box":[3.0,89.0,61.0,9.0],"fill":"#681e2a"}],"title":{"x":7,"y":29,"w":64,"size":8.7,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":7,"y":37,"w":64,"size":4.13,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":7,"y":90,"w":64,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":13},{"id":"C27A","aspect":0.68,"base":"#233143","art":[0.0,0.0,100.0,100.0],"bands":[{"box":[0.0,0.0,100.0,100.0],"fill":"#0008"},{"box":[0.0,0.0,3.0,100.0],"fill":"#34516b"}],"title":{"x":8,"y":28,"w":84,"size":11.42,"color":"#fff","align":"center","serif":false,"bold":true,"upper":false},"subtitle":{"x":8,"y":39,"w":84,"size":4.55,"color":"#fff","align":"center","serif":false,"bold":false,"upper":false},"author":{"x":8,"y":89,"w":84,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":14},{"id":"C28A","aspect":0.68,"base":"#1b2a2c","art":[0.0,0.0,100.0,100.0],"bands":[{"box":[10.0,26.0,80.0,52.0],"fill":"#182223"},{"box":[10.0,75.0,80.0,4.0],"fill":"#b56e36"}],"title":{"x":15,"y":33,"w":70,"size":9.34,"color":"#fff","align":"center","serif":true,"bold":true,"upper":false},"subtitle":{"x":15,"y":43,"w":70,"size":4.34,"color":"#fff","align":"center","serif":true,"bold":false,"upper":false},"author":{"x":15,"y":68,"w":70,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":14},{"id":"C29A","aspect":0.68,"base":"#44343b","art":[0.0,0.0,100.0,100.0],"bands":[{"box":[0.0,69.0,78.0,17.0],"fill":"#d3ae9c"},{"box":[0.0,4.0,68.0,5.0],"fill":"#bb9488"}],"title":{"x":9,"y":71,"w":69,"size":9.2,"color":"#30242a","align":"left","serif":true,"bold":true,"upper":false},"subtitle":{"x":9,"y":81,"w":69,"size":4.28,"color":"#30242a","align":"left","serif":true,"bold":false,"upper":false},"author":{"x":9,"y":5,"w":69,"size":3.9,"color":"#32282a","align":"left","serif":false,"bold":true,"upper":true},"page":15},{"id":"C33A","aspect":0.68,"base":"#222d2b","art":[0.0,0.0,100.0,100.0],"bands":[{"box":[0.0,0.0,100.0,100.0],"fill":"#0008"}],"title":{"x":8,"y":48,"w":84,"size":11.42,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":8,"y":60,"w":84,"size":4.55,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":8,"y":6,"w":84,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":17},{"id":"C34A","aspect":0.68,"base":"#262426","art":[0.0,0.0,100.0,100.0],"bands":[{"box":[0.0,0.0,100.0,100.0],"fill":"#0008"},{"box":[0.0,80.0,100.0,0.5],"fill":"#ffffff7a"}],"title":{"x":8,"y":57,"w":84,"size":11.42,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":8,"y":68,"w":84,"size":4.55,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":8,"y":6,"w":84,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":17},{"id":"C35A","aspect":0.68,"base":"#e1d9c7","art":[0.0,0.0,100.0,100.0],"bands":[{"box":[0.0,0.0,100.0,100.0],"fill":"#eee6d3aa"}],"title":{"x":7,"y":49,"w":86,"size":11.69,"color":"#201e1b","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":7,"y":61,"w":86,"size":4.55,"color":"#201e1b","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":7,"y":5,"w":86,"size":3.9,"color":"#201e1b","align":"left","serif":false,"bold":true,"upper":true},"page":18},{"id":"C36A","aspect":0.68,"base":"#e8e4dc","art":[0.0,0.0,100.0,100.0],"bands":[{"box":[0.0,0.0,100.0,100.0],"fill":"#f4eee3cf"},{"box":[0.0,90.0,100.0,10.0],"fill":"#f5eee4ad"}],"title":{"x":10,"y":16,"w":80,"size":10.88,"color":"#242524","align":"center","serif":false,"bold":true,"upper":false},"subtitle":{"x":10,"y":28,"w":80,"size":4.55,"color":"#242524","align":"center","serif":false,"bold":false,"upper":false},"author":{"x":10,"y":39,"w":80,"size":3.9,"color":"#242524","align":"center","serif":false,"bold":true,"upper":true},"page":18},{"id":"C37A","aspect":0.68,"base":"#777b78","art":[6.0,38.0,88.0,53.0],"bands":[{"box":[0.0,91.0,100.0,9.0],"fill":"#707570"}],"title":{"x":12,"y":7,"w":76,"size":10.33,"color":"#fff","align":"center","serif":false,"bold":true,"upper":false},"subtitle":{"x":12,"y":19,"w":76,"size":4.55,"color":"#fff","align":"center","serif":false,"bold":false,"upper":false},"author":{"x":12,"y":28,"w":76,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":19},{"id":"C38A","aspect":0.68,"base":"#1b334d","art":[0.0,0.0,100.0,100.0],"bands":[{"box":[0.0,0.0,100.0,100.0],"fill":"#0008"},{"box":[0.0,0.0,7.0,100.0],"fill":"#2d536f"}],"title":{"x":9,"y":29,"w":82,"size":10.94,"color":"#fff","align":"center","serif":true,"bold":true,"upper":false},"subtitle":{"x":9,"y":43,"w":82,"size":4.55,"color":"#fff","align":"center","serif":true,"bold":false,"upper":false},"author":{"x":9,"y":88,"w":82,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":19},{"id":"C39A","aspect":0.68,"base":"#394f3a","art":[0.0,0.0,100.0,100.0],"bands":[{"box":[3.0,68.0,68.0,17.0],"fill":"#405d39"},{"box":[3.0,3.0,74.0,6.0],"fill":"#516f44"}],"title":{"x":7,"y":70,"w":63,"size":8.4,"color":"#fff","align":"left","serif":true,"bold":true,"upper":false},"subtitle":{"x":7,"y":80,"w":63,"size":3.9,"color":"#fff","align":"left","serif":true,"bold":false,"upper":false},"author":{"x":7,"y":5,"w":63,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":20},{"id":"C42A","aspect":0.68,"base":"#171b1c","art":[0.0,0.0,100.0,100.0],"bands":[{"box":[0.0,0.0,100.0,100.0],"fill":"#0007"},{"box":[0.0,0.0,9.0,100.0],"fill":"#1a1a1a"}],"title":{"x":13,"y":68,"w":81,"size":11.01,"color":"#fff","align":"center","serif":false,"bold":true,"upper":false},"subtitle":{"x":13,"y":80,"w":81,"size":4.55,"color":"#fff","align":"center","serif":false,"bold":false,"upper":false},"author":{"x":13,"y":6,"w":81,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":21},{"id":"C44A","aspect":0.68,"base":"#221e23","art":[0.0,6.0,100.0,38.0],"bands":[{"box":[0.0,0.0,100.0,6.0],"fill":"#f2eee7"}],"title":{"x":9,"y":56,"w":82,"size":10,"color":"#fff","align":"center","serif":false,"bold":true,"upper":false},"subtitle":{"x":9,"y":68,"w":82,"size":4.55,"color":"#fff","align":"center","serif":false,"bold":false,"upper":false},"author":{"x":9,"y":82,"w":82,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":22},{"id":"C45A","aspect":0.68,"base":"#242529","art":[0.0,0.0,78.0,41.0],"bands":[{"box":[81.0,0.0,19.0,100.0],"fill":"#363c46"},{"box":[80.0,67.0,20.0,33.0],"fill":"#343f73"}],"title":{"x":7,"y":51,"w":66,"size":8.98,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":7,"y":64,"w":66,"size":4.26,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":7,"y":80,"w":66,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":23},{"id":"C46A","aspect":0.68,"base":"#1f1c24","art":[0.0,47.0,65.0,53.0],"bands":[{"box":[65.0,7.0,35.0,93.0],"fill":"#343f71"},{"box":[63.0,0.0,37.0,9.0],"fill":"#233042"}],"title":{"x":7,"y":15,"w":52,"size":7.07,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":7,"y":28,"w":52,"size":3.36,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":7,"y":70,"w":52,"size":3.67,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":23},{"id":"C47A","aspect":0.68,"base":"#202d62","art":[22.0,39.0,56.0,35.0],"bands":[{"box":[0.0,11.0,100.0,0.6],"fill":"#797c99"},{"box":[0.0,90.0,100.0,0.6],"fill":"#797c99"}],"title":{"x":12,"y":15,"w":76,"size":10,"color":"#fff","align":"center","serif":false,"bold":true,"upper":false},"subtitle":{"x":12,"y":25,"w":76,"size":4.55,"color":"#fff","align":"center","serif":false,"bold":false,"upper":false},"author":{"x":12,"y":79,"w":76,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":24},{"id":"C48A","aspect":0.68,"base":"#f0ebf0","art":[25.0,41.0,57.0,36.0],"bands":[{"box":[0.0,0.0,19.0,47.0],"fill":"#455285"},{"box":[0.0,92.0,100.0,8.0],"fill":"#434d7f"}],"title":{"x":25,"y":16,"w":63,"size":8.57,"color":"#1b2350","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":25,"y":28,"w":63,"size":4.07,"color":"#1b2350","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":25,"y":81,"w":63,"size":3.9,"color":"#1b2350","align":"left","serif":false,"bold":true,"upper":true},"page":24},{"id":"C49A","aspect":0.68,"base":"#26305c","art":[0.0,10.0,100.0,90.0],"bands":[{"box":[17.0,26.0,66.0,52.0],"fill":"#202b54d9"}],"title":{"x":19,"y":31,"w":62,"size":8.27,"color":"#fff","align":"center","serif":true,"bold":true,"upper":false},"subtitle":{"x":19,"y":43,"w":62,"size":3.84,"color":"#fff","align":"center","serif":true,"bold":false,"upper":false},"author":{"x":19,"y":57,"w":62,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":25},{"id":"C50A","aspect":0.68,"base":"#1e264d","art":[21.0,38.0,58.0,34.0],"bands":[{"box":[0.0,9.0,100.0,0.5],"fill":"#656b8e"},{"box":[0.0,89.0,100.0,0.5],"fill":"#656b8e"}],"title":{"x":10,"y":14,"w":80,"size":10.67,"color":"#fff","align":"center","serif":true,"bold":true,"upper":false},"subtitle":{"x":10,"y":26,"w":80,"size":4.55,"color":"#fff","align":"center","serif":true,"bold":false,"upper":false},"author":{"x":10,"y":77,"w":80,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":25},{"id":"C51A","aspect":0.68,"base":"#d5d1ce","art":[8.0,8.0,74.0,46.0],"bands":[{"box":[8.0,53.0,74.0,40.0],"fill":"#323e77"}],"title":{"x":13,"y":57,"w":64,"size":8.7,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":13,"y":69,"w":64,"size":4.13,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":13,"y":80,"w":64,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":26},{"id":"C52A","aspect":0.68,"base":"#293779","art":[0.0,46.0,100.0,54.0],"bands":[{"box":[12.0,5.0,76.0,0.7],"fill":"#8996c6"}],"title":{"x":8,"y":16,"w":84,"size":11.2,"color":"#fff","align":"center","serif":true,"bold":true,"upper":false},"subtitle":{"x":8,"y":28,"w":84,"size":4.55,"color":"#fff","align":"center","serif":true,"bold":false,"upper":false},"author":{"x":8,"y":39,"w":84,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":26},{"id":"C53A","aspect":0.68,"base":"#153d55","art":[0.0,0.0,100.0,45.0],"bands":[{"box":[0.0,44.0,62.0,5.0],"fill":"#e3ddd1"}],"title":{"x":9,"y":52,"w":82,"size":11.15,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":9,"y":65,"w":82,"size":4.55,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":9,"y":81,"w":82,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":27},{"id":"C54A","aspect":0.68,"base":"#efebe0","art":[0.0,43.0,100.0,38.0],"bands":[{"box":[0.0,42.0,100.0,4.0],"fill":"#284369"}],"title":{"x":8,"y":17,"w":84,"size":11.42,"color":"#1e3150","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":8,"y":30,"w":84,"size":4.55,"color":"#1e3150","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":8,"y":85,"w":84,"size":3.9,"color":"#1e3150","align":"left","serif":false,"bold":true,"upper":true},"page":27},{"id":"C55A","aspect":0.68,"base":"#201f25","art":[0.0,58.0,100.0,24.0],"bands":[{"box":[0.0,0.0,100.0,10.0],"fill":"#202b53"}],"title":{"x":9,"y":17,"w":82,"size":11.15,"color":"#fff","align":"center","serif":false,"bold":true,"upper":false},"subtitle":{"x":9,"y":28,"w":82,"size":4.55,"color":"#fff","align":"center","serif":false,"bold":false,"upper":false},"author":{"x":9,"y":44,"w":82,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":28},{"id":"C56A","aspect":0.68,"base":"#f3f1ea","art":[0.0,55.0,100.0,45.0],"bands":[{"box":[0.0,49.0,100.0,7.0],"fill":"#67bbce"},{"box":[0.0,54.0,100.0,3.0],"fill":"#1f8fb7"}],"title":{"x":8,"y":11,"w":80,"size":10.88,"color":"#222932","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":8,"y":22,"w":80,"size":4.55,"color":"#222932","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":8,"y":34,"w":80,"size":3.9,"color":"#222932","align":"left","serif":false,"bold":true,"upper":true},"page":28,"clip":"polygon(0 21%,15% 6%,34% 0%,55% 5%,78% 21%,92% 42%,100% 74%,100% 100%,0 100%)"},{"id":"C57A","aspect":0.68,"base":"#f7f3ec","art":[0.0,4.0,100.0,58.0],"bands":[{"box":[0.0,0.0,100.0,6.0],"fill":"#f7f3ec"}],"title":{"x":9,"y":64,"w":82,"size":11.15,"color":"#293758","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":9,"y":77,"w":82,"size":4.55,"color":"#293758","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":9,"y":87,"w":82,"size":3.9,"color":"#293758","align":"left","serif":false,"bold":true,"upper":true},"page":29,"clip":"polygon(0 18%,100% 0,100% 80%,0 100%)"},{"id":"C58A","aspect":0.68,"base":"#f5f1e8","art":[0.0,36.0,88.0,38.0],"bands":[{"box":[0.0,0.0,100.0,11.0],"fill":"#263861"},{"box":[89.0,0.0,11.0,74.0],"fill":"#2c3356"},{"box":[0.0,93.0,100.0,7.0],"fill":"#1f2526"}],"title":{"x":10,"y":14,"w":80,"size":10.88,"color":"#20272b","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":10,"y":27,"w":80,"size":4.55,"color":"#20272b","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":10,"y":77,"w":80,"size":3.9,"color":"#20272b","align":"left","serif":false,"bold":true,"upper":true},"page":29},{"id":"C59A","aspect":0.68,"base":"#171d21","art":[0.0,0.0,100.0,58.0],"bands":[{"box":[46.0,7.0,54.0,5.0],"fill":"#25302b"}],"title":{"x":8,"y":63,"w":84,"size":11.42,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":8,"y":75,"w":84,"size":4.55,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":8,"y":86,"w":84,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":30},{"id":"C60A","aspect":0.68,"base":"#25305c","art":[0.0,34.0,100.0,41.0],"bands":[{"box":[0.0,0.0,100.0,3.0],"fill":"#ad5436"},{"box":[0.0,74.0,100.0,4.0],"fill":"#aa523b"}],"title":{"x":8,"y":11,"w":84,"size":11.42,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":8,"y":23,"w":84,"size":4.55,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":8,"y":83,"w":84,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":30},{"id":"C61A","aspect":0.68,"base":"#232c63","art":[0.0,0.0,100.0,100.0],"bands":[{"box":[0.0,48.0,100.0,52.0],"fill":"#171e45ed"},{"box":[0.0,44.0,100.0,4.0],"fill":"#f0ebdd"}],"title":{"x":9,"y":53,"w":82,"size":10.94,"color":"#fff","align":"center","serif":true,"bold":true,"upper":false},"subtitle":{"x":9,"y":65,"w":82,"size":4.55,"color":"#fff","align":"center","serif":true,"bold":false,"upper":false},"author":{"x":9,"y":81,"w":82,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":31},{"id":"C62A","aspect":0.68,"base":"#2a251e","art":[0.0,0.0,100.0,100.0],"bands":[{"box":[30.0,23.0,70.0,40.0],"fill":"#171f24ed"},{"box":[30.0,47.0,70.0,3.0],"fill":"#604326"}],"title":{"x":35,"y":26,"w":60,"size":8.16,"color":"#fff","align":"left","serif":false,"bold":true,"upper":false},"subtitle":{"x":35,"y":37,"w":60,"size":3.87,"color":"#fff","align":"left","serif":false,"bold":false,"upper":false},"author":{"x":35,"y":51,"w":60,"size":3.9,"color":"#fff","align":"left","serif":false,"bold":true,"upper":true},"page":31},{"id":"C63A","aspect":0.68,"base":"#2a345b","art":[0.0,0.0,100.0,100.0],"bands":[{"box":[13.0,35.0,74.0,42.0],"fill":"#222b57"},{"box":[13.0,62.0,74.0,15.0],"fill":"#c4bbc6"}],"title":{"x":18,"y":39,"w":64,"size":8.54,"color":"#fff","align":"center","serif":true,"bold":true,"upper":false},"subtitle":{"x":18,"y":50,"w":64,"size":3.97,"color":"#fff","align":"center","serif":true,"bold":false,"upper":false},"author":{"x":18,"y":66,"w":64,"size":3.9,"color":"#29304b","align":"center","serif":false,"bold":true,"upper":true},"page":32},{"id":"C64A","aspect":0.68,"base":"#172448","art":[20.0,48.0,60.0,29.0],"bands":[{"box":[0.0,44.0,100.0,1.0],"fill":"#667099"},{"box":[0.0,75.0,100.0,1.0],"fill":"#a75389"}],"title":{"x":10,"y":12,"w":80,"size":10.88,"color":"#fff","align":"center","serif":false,"bold":true,"upper":false},"subtitle":{"x":10,"y":25,"w":80,"size":4.55,"color":"#fff","align":"center","serif":false,"bold":false,"upper":false},"author":{"x":10,"y":80,"w":80,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":32},{"id":"C65A","aspect":0.68,"base":"#153f4d","art":[22.0,49.0,56.0,27.0],"bands":[{"box":[0.0,3.0,100.0,6.0],"fill":"#1b354f"},{"box":[0.0,89.0,100.0,1.0],"fill":"#44838d"}],"title":{"x":11,"y":13,"w":78,"size":10.61,"color":"#fff","align":"center","serif":false,"bold":true,"upper":false},"subtitle":{"x":11,"y":26,"w":78,"size":4.55,"color":"#fff","align":"center","serif":false,"bold":false,"upper":false},"author":{"x":11,"y":81,"w":78,"size":3.9,"color":"#fff","align":"center","serif":false,"bold":true,"upper":true},"page":33}];
+const family = code => code.slice(0,3);
+const favorites = [...regularLayouts,...extraLayouts];
+const favoriteFamilies = new Set(favorites.map(x=>family(x.name)));
+const layouts = [...favorites,...catalogue
+  .filter(spec=>!favoriteFamilies.has(family(spec.id)))
+  .map(spec=>({name:spec.id,cls:'catalog-cover',fov:spec.fov||42,pitch:spec.pitch||0,spec}))];
 const cols = art.length, lastCol = cols - 1;
+const initialCell = Math.min(layouts.length*cols-1,requestedCell);
 let expanded = modes.has('extended') || initialCell >= regularLayouts.length * cols;
 let lastRow = (expanded ? layouts : regularLayouts).length - 1;
 const board = document.querySelector('.board');
@@ -4545,6 +4566,8 @@ const grid = document.querySelector('.grid');
 const where = document.querySelector('#where');
 const contact = document.querySelector('.contact-sheet');
 const contactGrid = document.querySelector('.contact-grid');
+const contactScroll = document.querySelector('.contact-scroll');
+const contactCount = document.querySelector('.contact-count');
 const contactFrame = document.querySelector('.contact-frame');
 const contactOpen = document.querySelector('#show-contact');
 const contactClose = document.querySelector('#close-contact');
@@ -4649,6 +4672,44 @@ function pointerEnd(e) {
   swipeFrame=requestAnimationFrame(settle);
 }
 
+function positionBox(node,box) {
+  const [x,y,width,height] = box;
+  Object.assign(node.style,{left:x+'%',top:y+'%',width:width+'%'});
+  if (height != null) node.style.height = height+'%';
+}
+function renderCatalogueCover(book,spec) {
+  const picture=book.querySelector('.picture');
+  const [ax,ay,aw,ah]=spec.art;
+  const ratio=spec.aspect || .68;
+  book.style.setProperty('--catalogue-ratio',ratio);
+  book.style.backgroundColor=spec.base || '#282735';
+  positionBox(picture,[ax,ay,aw,ah]);
+  picture.style.zIndex=String(spec.artZ??0);
+  if (spec.clip) picture.style.clipPath=spec.clip;
+  for (const panel of spec.bands || []) {
+    const block = document.createElement('span');
+    block.className='catalogue-panel';
+    block.setAttribute('aria-hidden','true');
+    positionBox(block,panel.box);
+    block.style.background=panel.fill;
+    block.style.zIndex=String(panel.z ?? 1);
+    if(panel.clip)block.style.clipPath=panel.clip;
+    book.append(block);
+  }
+  for(const [role,sel] of [['title','h2'],['subtitle','.subtitle'],['author','.author']]){
+    const p=spec[role];
+    const node=book.querySelector(sel);
+    if(!p){node.style.display='none';continue;}
+    positionBox(node,[p.x,p.y,p.w]);
+    const size=role==='subtitle' ? Math.min(p.size,p.w/15.8) : p.size;
+    Object.assign(node.style,{
+      fontFamily:p.serif?'Georgia,serif':'system-ui,sans-serif',
+      fontSize:size+'cqw',lineHeight:role==='subtitle'?'1.11':'1.04',
+      fontWeight:p.bold?'650':'450',fontStyle:p.italic?'italic':'normal',
+      color:p.color || '#fff',textAlign:p.align || 'left',textTransform:p.upper?'uppercase':'none'
+    });
+  }
+}
 if (!study) {
   const copy = new URLSearchParams(location.hash.slice(1));
   const title = (copy.get('title') || 'Real Trauma').slice(0,100);
@@ -4661,6 +4722,7 @@ if (!study) {
     item.innerHTML = '<figure class="book"><header><h2></h2><p class="subtitle"></p><p class="author"></p></header><div class="picture"><img draggable="false"></div></figure>';
     item.firstElementChild.classList.add(layout.cls);
     item.firstElementChild.dataset.art = art.indexOf(alt);
+    if (layout.spec) renderCatalogueCover(item.firstElementChild,layout.spec);
     const h = item.querySelector('header');
     const by = h.querySelector('.author');
     if (layout.cls === 'c31') h.prepend(by);
@@ -4692,6 +4754,7 @@ if (!study) {
     contactTiles.push(tile);
     contactImages.push(thumbnail);
   }
+  contactCount.textContent = cells.length + ' mockups · ' + layouts.length + ' layouts';
   applyScope(expanded);
   setBoardPosition(Math.floor(initialCell/cols),initialCell%cols);
   updateLocation();
@@ -5243,20 +5306,29 @@ async function start() {
     // independent CSS, and the canvas cannot cover the C40 bottom band. Stills
     // use precisely the same camera/crop as the live scene on activation.
     const cache = new Array(cells.length);
+    const visibleTiles = new Set(), refined = new Map();
+    const fallbacks = new Array(cols);
     let active = null, generation = 0, pending = [], stillJob = 0, skyDirty = false, stillDeferredUntil = 0, graphicsLost = false;
     let overviewAnimating = false, historySync = false, navVersion = 0, cancelZoom = () => {};
     const cellPicture = index => cells[index].querySelector('.picture');
     const dimensions = picture => [picture.clientWidth, picture.clientHeight];
     function placeCanvas() {
       if (!active) return;
+      // Catalogue covers may have typography or decorative plates over the
+      // image. For those covers keep the live surface in the artwork's own
+      // stacking/clipping context. The hand-tuned covers retain fixed tracking.
+      const embedded=Boolean(layouts[row].spec);
+      const parent=embedded?active:document.body;
+      if (canvas.parentElement!==parent) parent.append(canvas);
+      canvas.classList.toggle('is-embedded',embedded);
       const rect = active.getBoundingClientRect();
-      canvas.style.left = rect.left + 'px';
-      canvas.style.top = rect.top + 'px';
+      canvas.style.left = (embedded?0:rect.left) + 'px';
+      canvas.style.top = (embedded?0:rect.top) + 'px';
     }
     function configure(picture, snapshot) {
       const [width,height] = dimensions(picture);
       if (width < 1 || height < 1) return false;
-      const ratio = snapshot ? Math.min(1, 460/Math.max(width,height)) :
+      const ratio = snapshot ? Math.min(1, (layouts[row].spec?270:460)/Math.max(width,height)) :
         Math.min(1.35,devicePixelRatio||1,1250/Math.max(width,height));
       camera.aspect = width / height;
       camera.fov = layouts[row].fov;
@@ -5277,48 +5349,94 @@ async function start() {
       render();
       canvas.style.visibility = 'visible';
     }
+    function setStill(index,image,meta) {
+      cellPicture(index).querySelector('img').src = image;
+      contactImages[index].src = image;
+      if (meta) cache[index] = meta;
+    }
     function capture(index) {
       const oldRow = row, oldCol = col;
       row = Math.floor(index/cols);
       col = index%cols;
       const picture = cellPicture(index);
-      if (configure(picture,true)) {
+      // Similar-sized catalogue image windows can share a single low-DPR
+      // preview; the selected cover always receives its exact live camera.
+      const [width,height] = dimensions(picture);
+      const bucket = layouts[row].spec && width>0 && height>0 ?
+        col+'/'+Math.round((width/height)*8)+'/'+layouts[row].fov+'/'+layouts[row].pitch : null;
+      let rendered = false;
+      if (bucket && refined.has(bucket)) {
+        const saved = refined.get(bucket);
+        setStill(index,saved.image,saved.meta);
+      } else if (configure(picture,true)) {
         tune();
         render();
         const image = canvas.toDataURL('image/webp', .82);
-        picture.querySelector('img').src = image;
-        contactImages[index].src = image;
-        cache[index] = {generation, seconds};
+        const meta = {generation, seconds};
+        setStill(index,image,meta);
+        if (row===0) fallbacks[col]=image;
+        if (bucket) refined.set(bucket,{image,meta});
+        rendered = true;
       }
       row = oldRow;
       col = oldCol;
+      return rendered;
+    }
+    function scheduleStills(ms=35) {
+      if (!graphicsLost && !stillJob && pending.length) stillJob = setTimeout(nextStill,ms);
+    }
+    function prioritizeStills() {
+      const center = row*cols+col;
+      const nearby = [center,center-1,center+1,center-cols,center+cols]
+        .filter(i=>i>=0&&i<cells.length);
+      const regular = !contact.open && !expanded ? Array.from({length:regularLayouts.length*cols},(_,i)=>i) : [];
+      pending = [...new Set([...(contact.open?visibleTiles:[]),...nearby,...regular])]
+        .filter(i=>cache[i]?.generation!==generation);
+      scheduleStills();
     }
     function refreshStills(initial = false) {
       if (graphicsLost) return;
       generation++;
-      const priority = index => Math.abs(row - Math.floor(index/cols)) + Math.abs(col - index%cols);
-      const indices = Array.from(cells.keys()).sort((a,b) => priority(a)-priority(b));
-      const immediate = initial ? 4 : 0;
-      for (const index of indices.slice(0,immediate)) capture(index);
-      pending = indices.slice(immediate);
-      if (immediate && active) { tune(); fitArt(); }
-      if (!stillJob && pending.length) stillJob = setTimeout(nextStill,35);
+      refined.clear();
+      if (initial) {
+        // Seed all 186 thumbnails with our three real artwork previews.
+        // True per-plate thumbnails are refined only around the reader.
+        for (let i=0;i<cols;i++) capture(i);
+        const center=row*cols+col;
+        if (center>=cols) capture(center);
+        for (let i=0; i<cells.length; i++) if (!cache[i] && fallbacks[i%cols]) setStill(i,fallbacks[i%cols]);
+        if (active) {tune(); fitArt();}
+      }
+      prioritizeStills();
     }
     function nextStill() {
       stillJob = 0;
       if (graphicsLost || !pending.length) return;
       if (swipe || swipeTarget || skyDirty || overviewAnimating || performance.now() < stillDeferredUntil) {
-        stillJob = setTimeout(nextStill,95);
+        scheduleStills(95);
         return;
       }
       const index = pending.shift();
-      if (cache[index]?.generation !== generation) {
-        capture(index);
+      if (cache[index]?.generation!==generation && capture(index)) {
         tune();
         fitArt();
       }
-      if (pending.length) stillJob = setTimeout(nextStill,65);
+      scheduleStills(65);
     }
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries=>{
+        for(const entry of entries){
+          const n=Number(entry.target.dataset.cell);
+          if(entry.isIntersecting)visibleTiles.add(n);
+          else visibleTiles.delete(n);
+        }
+        if(contact.open)prioritizeStills();
+      },{root:contactScroll,rootMargin:'170px 0px'});
+      contactTiles.forEach(tile=>observer.observe(tile));
+    }
+    contactScroll.addEventListener('scroll',() => {
+      stillDeferredUntil = performance.now() + 150;
+    },{passive:true});
     const relocate = () => {
       const index = row*cols+col;
       const frame = cache[index];
@@ -5327,6 +5445,7 @@ async function start() {
       if (frame?.generation === generation && !skyDirty) seconds = frame.seconds;
       tune();
       fitArt();
+      prioritizeStills();
       lastFrame = performance.now();
     };
     function applyFormation(value) {
@@ -5477,6 +5596,7 @@ async function start() {
       canvas.classList.add('overview-open');
       if (!wasOpen) contact.showModal();
       updateMotion();
+      prioritizeStills();
       if (skyDirty) {
         hour.value = skyTarget;
         skyDirty = false;
@@ -5531,7 +5651,7 @@ async function start() {
     contact.addEventListener('cancel',event=>{event.preventDefault();closeOverview();});
     contactGrid.addEventListener('click',event=>{
       const tile=event.target.closest('.contact-tile');
-      if (!tile || overviewAnimating) return;
+      if (!tile || contact.classList.contains('is-closing')) return;
       const state={view:'cover',index:Number(tile.dataset.cell),expanded:true};
       saveState({...stateAtPage(),index:state.index,expanded:true},'replaceState');
       saveState(state,'pushState');
@@ -5540,15 +5660,14 @@ async function start() {
     contactGrid.addEventListener('keydown',event=>{
       const tile=event.target.closest('.contact-tile');
       if (!tile) return;
-      const large = matchMedia('(min-width:850px)').matches;
-      const dir = (large ? {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]} :
-        {ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]})[event.key];
+      const width = matchMedia('(min-width:1150px)').matches ? 9 : matchMedia('(min-width:720px)').matches ? 6 : 3;
+      const dir = {ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[event.key];
       if (!dir) return;
       event.preventDefault();
       const index = Number(tile.dataset.cell);
-      const y = clamp(Math.floor(index/cols)+dir[0],0,layouts.length-1);
-      const x = clamp(index%cols+dir[1],0,lastCol);
-      contactTiles[y*cols+x].focus();
+      const y = clamp(Math.floor(index/width)+dir[0],0,Math.ceil(contactTiles.length/width)-1);
+      const x = clamp(index%width+dir[1],0,width-1);
+      contactTiles[Math.min(y*width+x,contactTiles.length-1)].focus();
     });
     window.addEventListener('popstate',()=>{
       const state = stateAtPage();
