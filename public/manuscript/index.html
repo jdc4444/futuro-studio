@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Real Trauma | Cover Preview</title>
+<title>Manuscript</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Manuscript">
+<meta property="og:url" content="https://futuro.studio/manuscript/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Manuscript">
 <meta name="robots" content="noindex, nofollow">
 <script>const modes = new URLSearchParams(location.search); if (modes.has("study")) document.documentElement.classList.add("study"); if (!modes.has("study")) document.documentElement.classList.add("cover");</script>
 <!-- Background plate generated with the built-in ImageGen tool.
@@ -4689,6 +4694,266 @@ function flockGeometry() {
   return geometry;
 }
 
+/* Neighbor-driven flocks in overlapping estuary air currents. */
+function makeEstuaryFlock(N=1728,seed=18403,initialMode=.56){
+  const TAU=Math.PI*2,S=96,TUBE=3;
+  const STEP=1/32;
+  const D=0.63, NX=32, NY=19, NZ=25,XY=NX*NY;
+  const heads=new Int32Array(XY*NZ),links=new Int32Array(N),bucket=new Int32Array(N);
+  const pos=new Float32Array(N*3),vel=new Float32Array(N*3),newVel=new Float32Array(N*3);
+  const phase=new Uint8Array(N),branch=new Uint8Array(N),bias=new Float32Array(N*3);
+  const field=new Float32Array(TUBE*S*3),sides=new Float32Array(field.length),fwd=new Float32Array(field.length),norm=new Float32Array(field.length);
+  let clock=0, accumulator=0, mode=initialMode;
+  function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+  function fieldPoint(b,a){
+    // Currents bank around two shared openings; the third is a higher
+    // peel-off that crosses the projected silhouette at another depth.
+    const l=b===0?-1:1;
+    const broad=b===2?2.20:b===0?2.68:2.06;
+    const ax=(b===0?-1.67:b===1?1.49:.16)+.22*Math.sin(clock*.39+l);
+    const ay=(b===0?.35:b===1?-.25:.78)+.13*Math.sin(clock*.52+1.2*b);
+    const az=b===0?-.37:b===1?.58:-1.41;
+    const bank=(b===0?.14:b===1?-.22:.06)+.17*Math.sin(clock*.36+1.4*b);
+    const x= ax + broad*Math.cos(a) + .29*Math.sin(2*a+.64*l);
+    const lift=(b===0?1.24:b===1?1.15:1.13) + (b===0?.36:-.29)*Math.cos(a+.38);
+    const y= ay + lift*Math.sin(a) + .34*Math.sin(2*a+.6+b*.59) + .11*Math.sin(3*a-1.6*b) + bank*(x-ax);
+    const z= az + (b===2?1.46:1.06)*Math.sin(a+.62*l) + .44*Math.cos(2*a-.4) + .38*Math.cos(a);
+    return [x,y,z];
+  }
+  function currents(){
+    for(let b=0;b<TUBE;b++) for(let k=0;k<S;k++){
+      const a=k*TAU/S;
+      const [x,y,z]=fieldPoint(b,a);
+      let j=(b*S+k)*3;
+      field[j]=x;field[j+1]=y;field[j+2]=z;
+    }
+    for(let b=0;b<TUBE;b++) for(let k=0;k<S;k++){
+      const j=(b*S+k)*3;
+      const u=(b*S+(k+S-1)%S)*3,v=(b*S+(k+1)%S)*3;
+      let tx=field[v]-field[u],ty=field[v+1]-field[u+1],tz=field[v+2]-field[u+2];
+      const len=Math.hypot(tx,ty,tz); tx/=len;ty/=len;tz/=len;
+      fwd[j]=tx;fwd[j+1]=ty;fwd[j+2]=tz;
+      // The bank tilts the broad cross-section from facing the camera to edge on.
+      // The sheet can look paper-thin locally without ever degenerating into a line.
+      const a=k*TAU/S,t=.24+ .91*Math.sin(a-.52+b*.93+clock*.41);
+      const rx=Math.cos(a),ry=Math.sin(a),rz=0;
+      const along=rx*tx+ry*ty+rz*tz;
+      let sx=rx-along*tx,sy=ry-along*ty,sz=rz-along*tz;
+      const sl=Math.hypot(sx,sy,sz);sx/=sl;sy/=sl;sz/=sl;
+      const nx=ty*sz-tz*sy,ny=tz*sx-tx*sz,nz=tx*sy-ty*sx;
+      const c=Math.cos(t),ss=Math.sin(t);
+      sides[j]=sx*c+nx*ss;sides[j+1]=sy*c+ny*ss;sides[j+2]=sz*c+nz*ss;
+      norm[j]=nx*c-sx*ss;norm[j+1]=ny*c-sy*ss;norm[j+2]=nz*c-sz*ss;
+    }
+  }
+  currents();
+  for(let i=0;i<N;i++){
+    const j=i*3,r=rand(), b=r<.4?0:r<.82?1:2;
+    // Initial dense lobes and tapered tips, independent of the guide phase.
+    const t=rand(),k=Math.floor((t+.089*Math.sin(TAU*t+b*.6)+1)%1*S);
+    const q=(b*S+k)*3;branch[i]=b;phase[i]=k;
+    const lateral=(rand()+rand()-1)*.98,thickness=(rand()+rand()-1)*.28;
+    const speed=.84+rand()*.50;
+    for(let p=0;p<3;p++){
+      pos[j+p]=field[q+p]+sides[q+p]*lateral+norm[q+p]*thickness;
+      vel[j+p]=fwd[q+p]*speed+(rand()-.5)*.22;
+      bias[j+p]=rand()*2-1;
+    }
+  }
+  function step(target){
+    clock+=STEP;
+    mode+=(target-mode)*.047;
+    currents();
+    heads.fill(-1);
+    for(let i=0,j=0;i<N;i++,j+=3){
+      const x=Math.min(NX-1,Math.max(0,Math.floor(pos[j]/D+NX/2))),
+            y=Math.min(NY-1,Math.max(0,Math.floor(pos[j+1]/D+NY/2))),
+            z=Math.min(NZ-1,Math.max(0,Math.floor(pos[j+2]/D+NZ/2)));
+      const key=x+NX*y+XY*z;links[i]=heads[key];heads[key]=i;bucket[i]=key;
+    }
+    const loose=1-mode, align=.94+1.28*mode, coh=.46+1.26*mode;
+    const wingNormal=.16+.67*loose, wingWide=.91+.15*loose;
+    for(let i=0,j=0;i<N;i++,j+=3){
+      const x=pos[j],y=pos[j+1],z=pos[j+2],vx=vel[j],vy=vel[j+1],vz=vel[j+2];
+      let b=branch[i],k0=phase[i],best=1e10,bk=k0,bb=b;
+      // Find each bird's current, not an assigned target point. At a confluence
+      // nearby birds can switch currents if the velocity carries them into it.
+      for(let dk=-4;dk<=4;dk++){
+        const k=(k0+dk+S)%S,q=(b*S+k)*3;
+        const dx=x-field[q],dy=y-field[q+1],dz=z-field[q+2],d=dx*dx+dy*dy+dz*dz;
+        if(d<best){best=d;bk=k;}
+      }
+      if ((i+(clock/STEP|0))%23===0 && Math.abs(x)<1.35){
+        for(let ob=0;ob<TUBE;ob++) if(ob!==b){
+          for(let k=0;k<S;k+=2){
+            const q=(ob*S+k)*3,dx=x-field[q],dy=y-field[q+1],dz=z-field[q+2];
+            const d=dx*dx+dy*dy+dz*dz+.13;
+            if(d<best&&vx*fwd[q]+vy*fwd[q+1]+vz*fwd[q+2]>.53){best=d;bk=k;bb=ob;}
+          }
+        }
+      }
+      branch[i]=bb;phase[i]=bk;
+      const q=(bb*S+bk)*3;
+      const ox=x-field[q],oy=y-field[q+1],oz=z-field[q+2];
+      const sx=sides[q],sy=sides[q+1],sz=sides[q+2],nx=norm[q],ny=norm[q+1],nz=norm[q+2];
+      const side=ox*sx+oy*sy+oz*sz,nn=ox*nx+oy*ny+oz*nz;
+      const spread=wingWide*(.84+.35*Math.cos(bk*TAU/S+1.28*bb-clock*.29) + .07*Math.sin(bk*TAU/S*2+bb));
+      const roof= wingNormal*(.76+.30*Math.cos(bk*TAU/S-.93+bb));
+      const pushS=(Math.abs(side)>spread? (side-Math.sign(side)*spread)*4.1:side*(.29-.72*mode));
+      const pushN=(Math.abs(nn)>roof? (nn-Math.sign(nn)*roof)*(3.6+2*mode):nn*(.55+mode));
+      const sp=.99 + .16*bias[j]+.13*Math.sin(bk*TAU/S-1.5*bb-clock*.49);
+      const ff=1.39+.51*mode;
+      let ax=(fwd[q]*sp-vx)*ff-pushS*sx-pushN*nx;
+      let ay=(fwd[q+1]*sp-vy)*ff-pushS*sy-pushN*ny;
+      let az=(fwd[q+2]*sp-vz)*ff-pushS*sz-pushN*nz;
+
+      let avx=0,avy=0,avz=0,cx=0,cy=0,cz=0,rx=0,ry=0,rz=0,weight=0,seen=0;
+      const key=bucket[i],kz=(key/XY)|0,ky=((key-kz*XY)/NX)|0,kx=key%NX;
+      cells: for(let dz=-1;dz<=1;dz++){
+        const zz=kz+dz;if(zz<0||zz>=NZ)continue;
+        for(let dy=-1;dy<=1;dy++){
+          const yy=ky+dy;if(yy<0||yy>=NY)continue;
+          for(let dx=-1;dx<=1;dx++){
+            const xx=kx+dx;if(xx<0||xx>=NX)continue;
+            let near=heads[xx+NX*yy+XY*zz];
+            for(let checked=0; near>=0 && checked<12;checked++,near=links[near]){
+              if(near===i)continue;
+              const k=near*3,px=pos[k]-x,py=pos[k+1]-y,pz=pos[k+2]-z;
+              const distance=px*px+py*py+pz*pz;
+              if(distance>.393 || distance<1e-7)continue;
+              if(distance<.071){
+                const f=(.071-distance)*5/(distance+.026);
+                rx-=f*px;ry-=f*py;rz-=f*pz;
+              }
+              const compatible=vx*vel[k]+vy*vel[k+1]+vz*vel[k+2];
+              const w=(1-distance/.393)*Math.min(1,Math.max(0,(compatible+.2)*1.45));
+              cx+=w*px;cy+=w*py;cz+=w*pz;
+              avx+=w*(vel[k]-vx);avy+=w*(vel[k+1]-vy);avz+=w*(vel[k+2]-vz);
+              weight+=w;
+              if(++seen===28)break cells;
+            }
+          }
+        }
+      }
+      if(weight>.06){
+        const n=1/weight;
+        ax+=(avx*align+cx*coh)*n;
+        ay+=(avy*align+cy*coh)*n;
+        az+=(avz*align+cz*coh)*n;
+      }
+      const rep= .95 / (1 + .045*seen);
+      const gust=(.20+.37*loose);
+      const w=clock*1.11+x*.66+z*.81;
+      ax+=rx*rep+gust*bias[j]*Math.sin(w+bias[j+1]*1.6);
+      ay+=ry*rep+gust*bias[j+1]*Math.cos(w*.71+y*.85);
+      az+=rz*rep+gust*bias[j+2]*Math.sin(w*.92-y*.9);
+      let ux=vx+STEP*ax,uy=vy+STEP*ay,uz=vz+STEP*az;
+      const mag=Math.hypot(ux,uy,uz);
+      if(mag>1.76){const f=1.76/mag;ux*=f;uy*=f;uz*=f;}
+      newVel[j]=ux;newVel[j+1]=uy;newVel[j+2]=uz;
+    }
+    vel.set(newVel);
+    for(let k=0;k<pos.length;k++) pos[k]+=STEP*vel[k];
+  }
+  return {
+    pos,vel,branch,phase,count:N,step,
+    get mode(){return mode;},get time(){return clock;},
+    advance(elapsed,target){ accumulator=Math.min(accumulator+elapsed,STEP*3);while(accumulator>=STEP){step(target);accumulator-=STEP;}return accumulator; },
+    get remainder(){return accumulator;}
+  };
+}
+
+function bindEstuaryFlock(){
+  const sim = makeEstuaryFlock();
+  const uniforms = {
+    pixels: {value:1}, motionOffset: {value:0}, shape: {value:.56},
+    skyHour: hour, stageAspect: {value:1}
+  };
+  const geometry = new BufferGeometry(), copies=20;
+  const positions = new Float32Array(sim.count * copies * 3);
+  const motion = new Float32Array(sim.count * copies * 4);
+  const tags = new Float32Array(sim.count * copies * 4);
+  let state=222019;
+  function rand(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;}
+  for(let i=0;i<sim.count;i++)for(let j=0;j<copies;j++){
+    const k=(i*copies+j)*4;
+    tags[k]=i;tags[k+1]=rand();tags[k+2]=rand();tags[k+3]=rand();
+  }
+  const centers = new BufferAttribute(positions,3).setUsage(35048); // GL_DYNAMIC_DRAW
+  const velocities = new BufferAttribute(motion,4).setUsage(35048);
+  geometry.setAttribute('position',centers);
+  geometry.setAttribute('movement',velocities);
+  geometry.setAttribute('cluster',new BufferAttribute(tags,4));
+  const material = new ShaderMaterial({
+    uniforms,transparent:true,depthWrite:false,
+    vertexShader:`
+      attribute vec4 cluster;
+      attribute vec4 movement;
+      uniform float pixels,motionOffset,shape,stageAspect;
+      varying float grain,ink,tone,wingAngle,glint;
+      void main(){
+        float i=cluster.x, r=cluster.y, a=cluster.z, u=cluster.w;
+        vec3 vel=movement.xyz;
+        // Distinct silhouettes are steered by small local neighborhoods. These
+        // points render a cloud around an agent, never a continuous surface.
+        vec3 axis=normalize(vel+vec3(.0001,.00001,0.));
+        vec3 lateral=normalize(cross(axis,vec3(0.0,0.0,1.0))+vec3(.0002,0.,0.));
+        vec3 up=cross(axis,lateral);
+        float rad=sqrt(r), angle=a*6.283185;
+        float flutter=sin(u*37.0+i*.144+motionOffset*7.2);
+        vec3 p=position+vel*motionOffset
+          +axis*((u-.5)*(.40-.10*shape))
+          +lateral*cos(angle)*rad*(.32+.09*(1.0-shape))
+          +up*(sin(angle)*rad*(.18+.10*(1.0-shape))+.016*flutter);
+        float width=clamp(.64+.40*stageAspect,.84,1.0);
+        vec3 world=vec3(p.x*7.8*width,25.0+p.y*8.35,-106.0+p.z*8.8);
+        vec4 eye=viewMatrix*vec4(world,1.);
+        gl_Position=projectionMatrix*eye;
+        float pe=clamp(130.0/-eye.z,.71,1.48);
+        gl_PointSize=clamp(pixels*pe*(.00114+.00104*u),1.03,2.9);
+        ink=.48+.23*u;
+        tone=movement.w;
+        grain=r;
+        wingAngle=atan((mat3(viewMatrix)*axis).y,(mat3(viewMatrix)*axis).x);
+        glint=max(0.,sin(a*21.0-i*.39+motionOffset*12.0));
+      }
+    `,
+    fragmentShader:`
+      uniform float skyHour;
+      varying float grain,ink,tone,wingAngle,glint;
+      void main(){
+        vec2 p=gl_PointCoord-.5;
+        p=mat2(cos(wingAngle),-sin(wingAngle),sin(wingAngle),cos(wingAngle))*p;
+        float body=1.0-smoothstep(.13,.5,length(p*vec2(1.,1.55)));
+        vec3 base=mix(vec3(.038,.049,.070),vec3(.064,.116,.136),tone);
+        vec3 tip=mix(vec3(.26,.45,.51),vec3(.43,.32,.22),skyHour);
+        float bank=pow(glint,6.)*(.34+.32*tone);
+        gl_FragColor=vec4(mix(base,tip,bank),body*ink*(.91+.09*grain));
+      }
+    `
+  });
+  const points=new Points(geometry,material);
+  points.frustumCulled=false;
+  let lastUpload=-1;
+  function sample(elapsed,target){
+    const remainder=sim.advance(elapsed,target);
+    if(sim.time!==lastUpload){
+      for(let i=0,j=0,p=0,m=0;i<sim.count;i++,j+=3){
+        const x=sim.pos[j],y=sim.pos[j+1],z=sim.pos[j+2],vx=sim.vel[j],vy=sim.vel[j+1],vz=sim.vel[j+2],tone=(sim.branch[i]+.3)/2.6;
+        for(let k=0;k<copies;k++){
+          positions[p++]=x;positions[p++]=y;positions[p++]=z;
+          motion[m++]=vx;motion[m++]=vy;motion[m++]=vz;motion[m++]=tone;
+        }
+      }
+      centers.needsUpdate=velocities.needsUpdate=true;
+      lastUpload=sim.time;
+    }
+    uniforms.motionOffset.value=remainder;
+    uniforms.shape.value=sim.mode;
+  }
+  return {points, material, uniforms, sim, sample};
+}
+
 const vertexWorld = `
   varying vec3 world;
   void main() {
@@ -4937,8 +5202,11 @@ async function start() {
     transparent: true,
     depthWrite: false
   });
-  const flock = new Points(flockGeometry(), flockMaterial);
+  const simulation = study ? null : bindEstuaryFlock();
+  const flock = simulation?.points || new Points(flockGeometry(), flockMaterial);
+  const activeFlockMaterial = simulation?.material || flockMaterial;
   flock.frustumCulled = false;
+  let settleFlock = 0;
   scene.add(makeSky(landscape), flock);
   makeTerrain(scene);
   const water = makeWater();
@@ -4983,7 +5251,7 @@ async function start() {
     renderer.setSize(width, height, false);
     renderer.getDrawingBufferSize(size);
     water.getRenderTarget().setSize(Math.round(size.x * .86), Math.round(size.y * .86));
-    flockMaterial.uniforms.pixels.value = size.y;
+    activeFlockMaterial.uniforms.pixels.value = size.y;
     render();
   }
 
@@ -4994,6 +5262,7 @@ async function start() {
     lastFrame = now;
     advanceShape(dt);
     advanceSky(dt);
+    simulation?.sample(dt / 1000,shapeTarget);
     render();
     animationFrame = requestAnimationFrame(tick);
   }
@@ -5062,13 +5331,14 @@ async function start() {
       const {width,height} = picture.getBoundingClientRect();
       if (width < 1 || height < 1) return;
       camera.aspect = width / height;
+      simulation.uniforms.stageAspect.value = camera.aspect;
       camera.fov = 39 + (row===1 ? -2 : row===2 ? 4 : 0);
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(1.35,devicePixelRatio||1,1250/Math.max(width,height)));
       renderer.setSize(width,height,false);
       renderer.getDrawingBufferSize(size);
       water.getRenderTarget().setSize(Math.max(1,Math.round(size.x * .72)),Math.max(1,Math.round(size.y * .72)));
-      flockMaterial.uniforms.pixels.value = size.y;
+      activeFlockMaterial.uniforms.pixels.value = size.y;
       render();
     };
     const relocate = (remember) => {
@@ -5085,7 +5355,8 @@ async function start() {
     camera.aspect = 470/480;
     camera.updateProjectionMatrix();
     water.getRenderTarget().setSize(470,480);
-    flockMaterial.uniforms.pixels.value = 480;
+    activeFlockMaterial.uniforms.pixels.value = 480;
+    simulation.sample(0,shapeTarget);
     for (let i=0;i<3;i++){
       col=i; tune(); seconds=art[i].seconds; render();
       const still=canvas.toDataURL('image/webp',.82);
@@ -5110,8 +5381,12 @@ async function start() {
       const moreShape = advanceShape(dt);
       const moreSky = advanceSky(dt);
       controlsTime = now;
+      if (settleFlock > 0) {
+        simulation.sample(dt / 1000,shapeTarget);
+        settleFlock -= dt;
+      }
       render();
-      if (moreShape || moreSky) controlsFrame = requestAnimationFrame(samplePausedControls);
+      if (moreShape || moreSky || settleFlock > 0) controlsFrame = requestAnimationFrame(samplePausedControls);
     }
     const requestControlFrame = () => {
       if (paused && !controlsFrame) {
@@ -5126,6 +5401,7 @@ async function start() {
     });
     shape.addEventListener('input', () => {
       shapeTarget = +shape.value / 100;
+      settleFlock = paused ? 2100 : 0;
       requestControlFrame();
     });
     const updateMotion = () => {
@@ -5145,6 +5421,18 @@ async function start() {
     updateMotion();
     updateLocation();
     document.documentElement.dataset.artReady = 'true';
+    if(new URLSearchParams(location.search).has('flockDebug')){
+      window.flockStudy={
+        inspect(){return {mode:simulation.sim.mode,time:simulation.sim.time,agents:simulation.sim.count};},
+        hold(target,steps=64){
+          paused=true;updateMotion();
+          shapeTarget=+target;shape.value=String(100*shapeTarget);
+          for(let i=0;i<steps;i++) simulation.sim.step(shapeTarget);
+          simulation.sample(0,shapeTarget);
+          render();
+        }
+      };
+    }
     return;
   }
   resize();
