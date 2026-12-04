@@ -4572,6 +4572,7 @@ const contactFrame = document.querySelector('.contact-frame');
 const contactOpen = document.querySelector('#show-contact');
 const contactClose = document.querySelector('#close-contact');
 const contactTiles = [], contactImages = [];
+let contactColumn = initialCell % cols;
 let viewerPositionChanged = () => {};
 function applyScope(nextExpanded) {
   expanded = nextExpanded;
@@ -4740,21 +4741,23 @@ if (!study) {
     item.querySelector('img').alt = 'Starlings over an estuary; ' + alt.name.toLowerCase();
     grid.append(item);
     cells.push(item);
-    const tile = document.createElement('button');
-    tile.type = 'button';
-    tile.className = 'contact-tile';
-    tile.dataset.cell = cells.length - 1;
-    tile.setAttribute('aria-label', item.getAttribute('aria-label'));
-    const thumb = item.firstElementChild.cloneNode(true);
-    thumb.setAttribute('aria-hidden','true');
-    const thumbnail = thumb.querySelector('img');
-    thumbnail.alt = '';
-    tile.append(thumb);
-    contactGrid.append(tile);
-    contactTiles.push(tile);
-    contactImages.push(thumbnail);
+    if (alt===art[0]) {
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'contact-tile';
+      tile.dataset.row = contactTiles.length;
+      tile.setAttribute('aria-label', item.getAttribute('aria-label'));
+      const thumb = item.firstElementChild.cloneNode(true);
+      thumb.setAttribute('aria-hidden','true');
+      const thumbnail = thumb.querySelector('img');
+      thumbnail.alt = '';
+      tile.append(thumb);
+      contactGrid.append(tile);
+      contactTiles.push(tile);
+      contactImages.push(thumbnail);
+    }
   }
-  contactCount.textContent = cells.length + ' mockups · ' + layouts.length + ' layouts';
+  contactCount.textContent = layouts.length + ' layouts · ' + cols + ' artwork treatments';
   applyScope(expanded);
   setBoardPosition(Math.floor(initialCell/cols),initialCell%cols);
   updateLocation();
@@ -5351,8 +5354,20 @@ async function start() {
     }
     function setStill(index,image,meta) {
       cellPicture(index).querySelector('img').src = image;
-      contactImages[index].src = image;
+      if (index%cols===contactColumn) contactImages[Math.floor(index/cols)].src = image;
       if (meta) cache[index] = meta;
+    }
+    function setContactColumn(nextColumn) {
+      contactColumn = nextColumn;
+      for (let i=0; i<contactTiles.length; i++) {
+        const index=i*cols+contactColumn;
+        const source=cellPicture(index).querySelector('img');
+        const image=source.getAttribute('src');
+        if (image) contactImages[i].src=image;
+        else contactImages[i].removeAttribute('src');
+        contactTiles[i].firstElementChild.dataset.art=String(contactColumn);
+        contactTiles[i].setAttribute('aria-label',cells[index].getAttribute('aria-label'));
+      }
     }
     function capture(index) {
       const oldRow = row, oldCol = col;
@@ -5362,7 +5377,7 @@ async function start() {
       // Similar-sized catalogue image windows can share a single low-DPR
       // preview; the selected cover always receives its exact live camera.
       const [width,height] = dimensions(picture);
-      const bucket = layouts[row].spec && width>0 && height>0 ?
+      const bucket = !contact.open && layouts[row].spec && width>0 && height>0 ?
         col+'/'+Math.round((width/height)*8)+'/'+layouts[row].fov+'/'+layouts[row].pitch : null;
       let rendered = false;
       if (bucket && refined.has(bucket)) {
@@ -5372,7 +5387,7 @@ async function start() {
         tune();
         render();
         const image = canvas.toDataURL('image/webp', .82);
-        const meta = {generation, seconds};
+        const meta = {generation, seconds, exact:!bucket};
         setStill(index,image,meta);
         if (row===0) fallbacks[col]=image;
         if (bucket) refined.set(bucket,{image,meta});
@@ -5387,12 +5402,13 @@ async function start() {
     }
     function prioritizeStills() {
       const center = row*cols+col;
-      const nearby = [center,center-1,center+1,center-cols,center+cols]
+      const nearby = (contact.open ? [center,center-cols,center+cols] : [center,center-1,center+1,center-cols,center+cols])
         .filter(i=>i>=0&&i<cells.length);
       const regular = !contact.open && !expanded ? Array.from({length:regularLayouts.length*cols},(_,i)=>i) : [];
-      pending = [...new Set([...(contact.open?visibleTiles:[]),...nearby,...regular])]
-        .filter(i=>cache[i]?.generation!==generation);
-      scheduleStills();
+      const visible = contact.open ? [...visibleTiles].sort((a,b)=>Math.abs(row-a)-Math.abs(row-b))
+        .map(i=>i*cols+contactColumn) : [];
+      pending = [...new Set([...visible,...nearby,...regular])].filter(needsStill);
+      scheduleStills(contact.open?18:35);
     }
     function refreshStills(initial = false) {
       if (graphicsLost) return;
@@ -5409,6 +5425,9 @@ async function start() {
       }
       prioritizeStills();
     }
+    function needsStill(index) {
+      return cache[index]?.generation!==generation || (contact.open && !cache[index]?.exact);
+    }
     function nextStill() {
       stillJob = 0;
       if (graphicsLost || !pending.length) return;
@@ -5417,16 +5436,16 @@ async function start() {
         return;
       }
       const index = pending.shift();
-      if (cache[index]?.generation!==generation && capture(index)) {
+      if (needsStill(index) && capture(index)) {
         tune();
         fitArt();
       }
-      scheduleStills(65);
+      scheduleStills(contact.open?40:65);
     }
     if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver(entries=>{
         for(const entry of entries){
-          const n=Number(entry.target.dataset.cell);
+          const n=Number(entry.target.dataset.row);
           if(entry.isIntersecting)visibleTiles.add(n);
           else visibleTiles.delete(n);
         }
@@ -5589,11 +5608,13 @@ async function start() {
       cancelZoom();
       contact.classList.remove('is-closing');
       const index = positionFor(state);
+      const familyRow = Math.floor(index/cols);
       const source = cells[index].firstElementChild;
       const from = source.getBoundingClientRect();
       overviewAnimating = true;
       // Re-use the cached frame. No synchronous gallery renders during zoom.
       canvas.classList.add('overview-open');
+      setContactColumn(index%cols);
       if (!wasOpen) contact.showModal();
       updateMotion();
       prioritizeStills();
@@ -5604,8 +5625,8 @@ async function start() {
         fitArt();
         refreshStills();
       }
-      contactTiles.forEach((tile,i) => {if(i===index)tile.setAttribute('aria-current','true');else tile.removeAttribute('aria-current');});
-      const tile = contactTiles[index];
+      contactTiles.forEach((tile,i) => {if(i===familyRow)tile.setAttribute('aria-current','true');else tile.removeAttribute('aria-current');});
+      const tile = contactTiles[familyRow];
       tile.focus({preventScroll:true});
       tile.scrollIntoView({block:'center',inline:'nearest',behavior:'auto'});
       if (animate && !wasOpen) await zoom(source,from,tile.firstElementChild.getBoundingClientRect(),1,tile);
@@ -5617,16 +5638,17 @@ async function start() {
       const index = positionFor(state);
       if (!contact.open) { overviewAnimating = false; return; }
       overviewAnimating = true;
-      const tile = contactTiles[index], target = cells[index];
+      const tile = contactTiles[Math.floor(index/cols)], target = cells[index];
       const from = tile.firstElementChild.getBoundingClientRect(), to = target.firstElementChild.getBoundingClientRect();
       contact.classList.add('is-closing');
-      if (animate && from.bottom>0 && from.top<window.innerHeight) await zoom(tile.firstElementChild,from,to,0,target);
+      if (animate && index%cols===contactColumn && from.bottom>0 && from.top<window.innerHeight) await zoom(tile.firstElementChild,from,to,0,target);
       if (version !== navVersion) return;
       contact.classList.remove('is-closing');
       contact.close();
       canvas.classList.remove('overview-open');
       contactOpen.focus({preventScroll:true});
       overviewAnimating = false;
+      prioritizeStills();
       updateMotion();
     }
     function closeOverview() {
@@ -5652,7 +5674,7 @@ async function start() {
     contactGrid.addEventListener('click',event=>{
       const tile=event.target.closest('.contact-tile');
       if (!tile || contact.classList.contains('is-closing')) return;
-      const state={view:'cover',index:Number(tile.dataset.cell),expanded:true};
+      const state={view:'cover',index:Number(tile.dataset.row)*cols+contactColumn,expanded:true};
       saveState({...stateAtPage(),index:state.index,expanded:true},'replaceState');
       saveState(state,'pushState');
       showViewer(state,true);
@@ -5664,7 +5686,7 @@ async function start() {
       const dir = {ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[event.key];
       if (!dir) return;
       event.preventDefault();
-      const index = Number(tile.dataset.cell);
+      const index = Number(tile.dataset.row);
       const y = clamp(Math.floor(index/width)+dir[0],0,Math.ceil(contactTiles.length/width)-1);
       const x = clamp(index%width+dir[1],0,width-1);
       contactTiles[Math.min(y*width+x,contactTiles.length-1)].focus();
