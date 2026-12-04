@@ -5196,9 +5196,9 @@ async function start() {
   const size = new Vector2(1, 1);
   const aim = new Vector3();
   const neighborMix = { value: study ? 0 : 1 };
-  // The left endpoint restores the original cover's default formation.
+  // The left endpoint uses the original soft formation before the ribbon fold.
   const originalMaterial = new ShaderMaterial({
-    uniforms: { phase, pixels: { value: 1 }, ribbons: { value: study ? 0 : .56 }, neighborMix },
+    uniforms: { phase, pixels: { value: 1 }, ribbons: { value: 0 }, neighborMix },
     vertexShader: flockVertex,
     fragmentShader: flockFragment,
     transparent: true,
