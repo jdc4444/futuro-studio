@@ -117,9 +117,9 @@ Prompt: Use case: photorealistic-natural. Generate an ORIGINAL portrait 9:16 cle
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.1"/><path d="M10 1v2m0 14v2M1 10h2m14 0h2M3.7 3.7l1.4 1.4m9.8 9.8 1.4 1.4m0-12.6-1.4 1.4m-9.8 9.8-1.4 1.4"/></svg>
           <input id="sky" type="range" aria-valuetext="Late afternoon" min="0" max="100" value="48" aria-label="Sky: blue hour to golden hour">
         </label>
-        <label title="Flock shape: loose to folded ribbons">
+        <label title="Flock shape: original birds to folded ribbons">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6c3-5 6 9 10 4s4-6 6-4M2 11c3-5 6 9 10 4s4-6 6-4"/></svg>
-          <input id="shape" type="range" min="0" max="100" value="56" aria-label="Flock shape: loose to folded ribbons">
+          <input id="shape" type="range" min="0" max="100" value="56" aria-label="Flock shape: original birds to folded ribbons">
         </label>
       </div>
       <div class="moves">
@@ -4425,7 +4425,6 @@ const aspect = 9 / 16;
 const phase = { value: 0 };
 const sunlight = { value: 0 };
 const hour = { value: -.01 };
-const ribbons = { value: 0 };
 const coverDensity = .12 + .88 * .62;
 const distortion = { value: 1 };
 const reflectivity = { value: 1 };
@@ -4648,6 +4647,7 @@ const flockVertex = `
 `;
 
 const flockFragment = `
+  uniform float neighborMix;
   varying float opacity;
   varying float angle;
   varying float gleam;
@@ -4656,7 +4656,7 @@ const flockFragment = `
     vec2 p = gl_PointCoord - .5;
     p = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * p;
     float shape = 1.0 - smoothstep(.12, .49, length(p * vec2(1.0, 1.52)));
-    gl_FragColor = vec4(mix(vec3(.031,.038,.058),vec3(.30,.55,.62),gleam*.58), shape * opacity);
+    gl_FragColor = vec4(mix(vec3(.031,.038,.058),vec3(.30,.55,.62),gleam*.58), shape * opacity * (1.0 - neighborMix));
   }
 `;
 
@@ -4863,11 +4863,11 @@ function makeEstuaryFlock(N=1728,seed=18403,initialMode=.56){
   };
 }
 
-function bindEstuaryFlock(){
+function bindEstuaryFlock(neighborMix){
   const sim = makeEstuaryFlock();
   const uniforms = {
     pixels: {value:1}, motionOffset: {value:0}, shape: {value:.56},
-    skyHour: hour, stageAspect: {value:1}
+    skyHour: hour, stageAspect: {value:1}, neighborMix
   };
   const geometry = new BufferGeometry(), copies=20;
   const positions = new Float32Array(sim.count * copies * 3);
@@ -4919,7 +4919,7 @@ function bindEstuaryFlock(){
       }
     `,
     fragmentShader:`
-      uniform float skyHour;
+      uniform float skyHour,neighborMix;
       varying float grain,ink,tone,wingAngle,glint;
       void main(){
         vec2 p=gl_PointCoord-.5;
@@ -4928,7 +4928,7 @@ function bindEstuaryFlock(){
         vec3 base=mix(vec3(.038,.049,.070),vec3(.064,.116,.136),tone);
         vec3 tip=mix(vec3(.26,.45,.51),vec3(.43,.32,.22),skyHour);
         float bank=pow(glint,6.)*(.34+.32*tone);
-        gl_FragColor=vec4(mix(base,tip,bank),body*ink*(.91+.09*grain));
+        gl_FragColor=vec4(mix(base,tip,bank),body*ink*(.91+.09*grain)*neighborMix);
       }
     `
   });
@@ -4951,7 +4951,7 @@ function bindEstuaryFlock(){
     uniforms.motionOffset.value=remainder;
     uniforms.shape.value=sim.mode;
   }
-  return {points, material, uniforms, sim, sample};
+  return {points, uniforms, sim, sample};
 }
 
 const vertexWorld = `
@@ -5195,19 +5195,21 @@ async function start() {
   const camera = new PerspectiveCamera(39, aspect, .12, 2300);
   const size = new Vector2(1, 1);
   const aim = new Vector3();
-  const flockMaterial = new ShaderMaterial({
-    uniforms: { phase, pixels: { value: 1 }, ribbons },
+  const neighborMix = { value: study ? 0 : 1 };
+  // The left endpoint restores the original cover's default formation.
+  const originalMaterial = new ShaderMaterial({
+    uniforms: { phase, pixels: { value: 1 }, ribbons: { value: study ? 0 : .56 }, neighborMix },
     vertexShader: flockVertex,
     fragmentShader: flockFragment,
     transparent: true,
     depthWrite: false
   });
-  const simulation = study ? null : bindEstuaryFlock();
-  const flock = simulation?.points || new Points(flockGeometry(), flockMaterial);
-  const activeFlockMaterial = simulation?.material || flockMaterial;
-  flock.frustumCulled = false;
+  const originalFlock = new Points(flockGeometry(), originalMaterial);
+  originalFlock.frustumCulled = false;
+  const simulation = study ? null : bindEstuaryFlock(neighborMix);
   let settleFlock = 0;
-  scene.add(makeSky(landscape), flock);
+  scene.add(makeSky(landscape), originalFlock);
+  if (simulation) scene.add(simulation.points);
   makeTerrain(scene);
   const water = makeWater();
   scene.add(water);
@@ -5216,16 +5218,24 @@ async function start() {
   let lastFrame = performance.now();
   let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let animationFrame = 0;
-  let shapeTarget = ribbons.value;
+  const originalEnd = .05;
+  const neighborStart = .35;
+  let shapePosition = 0;
+  let shapeTarget = 0;
 
   function advanceShape(dt) {
-    const remaining = shapeTarget - ribbons.value;
+    const remaining = shapeTarget - shapePosition;
     if (Math.abs(remaining) < .001) {
-      ribbons.value = shapeTarget;
+      shapePosition = shapeTarget;
       return false;
     }
-    ribbons.value += remaining * (1 - Math.exp(-dt / 36));
+    shapePosition += remaining * (1 - Math.exp(-dt / 36));
     return true;
+  }
+
+  function updateBirdSizes(pixels) {
+    originalMaterial.uniforms.pixels.value = pixels;
+    if (simulation) simulation.uniforms.pixels.value = pixels;
   }
 
   function render() {
@@ -5239,6 +5249,12 @@ async function start() {
     );
     aim.set(1.5 + 2.1 * Math.sin(angle + .12), 14.7 + 1.1 * Math.cos(angle) - (study?0:vertical) - (!study && row===1 ? 3.4 : 0) + (!study && row===2 ? 2.1 : 0), -65);
     camera.lookAt(aim);
+    if (simulation) {
+      const blend = clamp((shapePosition - originalEnd) / (neighborStart - originalEnd), 0, 1);
+      neighborMix.value = blend * blend * (3 - 2 * blend);
+      originalFlock.visible = blend < 1;
+      simulation.points.visible = blend > 0;
+    }
     renderer.render(scene, camera);
   }
 
@@ -5251,7 +5267,7 @@ async function start() {
     renderer.setSize(width, height, false);
     renderer.getDrawingBufferSize(size);
     water.getRenderTarget().setSize(Math.round(size.x * .86), Math.round(size.y * .86));
-    activeFlockMaterial.uniforms.pixels.value = size.y;
+    updateBirdSizes(size.y);
     render();
   }
 
@@ -5262,7 +5278,9 @@ async function start() {
     lastFrame = now;
     advanceShape(dt);
     advanceSky(dt);
-    simulation?.sample(dt / 1000,shapeTarget);
+    if (simulation && Math.max(shapePosition, shapeTarget) > originalEnd) {
+      simulation.sample(dt / 1000,shapeTarget);
+    }
     render();
     animationFrame = requestAnimationFrame(tick);
   }
@@ -5308,7 +5326,7 @@ async function start() {
 
   if (!study) {
     const sky = document.querySelector('#sky'), shape = document.querySelector('#shape');
-    shapeTarget = ribbons.value = +shape.value / 100;
+    shapeTarget = shapePosition = +shape.value / 100;
     let skyTarget = hour.value = +sky.value / 100;
     const motion = document.querySelector('#motion');
     const canvas = renderer.domElement;
@@ -5338,7 +5356,7 @@ async function start() {
       renderer.setSize(width,height,false);
       renderer.getDrawingBufferSize(size);
       water.getRenderTarget().setSize(Math.max(1,Math.round(size.x * .72)),Math.max(1,Math.round(size.y * .72)));
-      activeFlockMaterial.uniforms.pixels.value = size.y;
+      updateBirdSizes(size.y);
       render();
     };
     const relocate = (remember) => {
@@ -5355,7 +5373,7 @@ async function start() {
     camera.aspect = 470/480;
     camera.updateProjectionMatrix();
     water.getRenderTarget().setSize(470,480);
-    activeFlockMaterial.uniforms.pixels.value = 480;
+    updateBirdSizes(480);
     simulation.sample(0,shapeTarget);
     for (let i=0;i<3;i++){
       col=i; tune(); seconds=art[i].seconds; render();
@@ -5401,7 +5419,7 @@ async function start() {
     });
     shape.addEventListener('input', () => {
       shapeTarget = +shape.value / 100;
-      settleFlock = paused ? 2100 : 0;
+      settleFlock = paused && shapeTarget > originalEnd ? 2100 : 0;
       requestControlFrame();
     });
     const updateMotion = () => {
@@ -5426,7 +5444,7 @@ async function start() {
         inspect(){return {mode:simulation.sim.mode,time:simulation.sim.time,agents:simulation.sim.count};},
         hold(target,steps=64){
           paused=true;updateMotion();
-          shapeTarget=+target;shape.value=String(100*shapeTarget);
+          shapeTarget=shapePosition=+target;shape.value=String(100*shapeTarget);
           for(let i=0;i<steps;i++) simulation.sim.step(shapeTarget);
           simulation.sample(0,shapeTarget);
           render();
