@@ -4430,9 +4430,9 @@ const distortion = { value: 1 };
 const reflectivity = { value: 1 };
 const study = document.documentElement.classList.contains('study');
 const art = [
-  { name: 'Low sun', sun: .38, distortion: 1.75, mirror: 1.19, seconds: 2.3 },
-  { name: 'Broken reflection', sun: .51, distortion: 3.25, mirror: 1.30, seconds: 5.8 },
-  { name: 'Sun through cloud', sun: .80, distortion: 2.35, mirror: 1.24, seconds: 8.4 }
+  { name: 'Low sun', sun: .38, distortion: 1.75, mirror: 1.19 },
+  { name: 'Broken reflection', sun: .51, distortion: 3.25, mirror: 1.30 },
+  { name: 'Sun through cloud', sun: .80, distortion: 2.35, mirror: 1.24 }
 ];
 const layouts = [
   {name:'C31B', cls:'c31'}, {name:'C01A',cls:'c01'}, {name:'C40B',cls:'c40'}
@@ -5025,22 +5025,35 @@ function makeSky(texture) {
 }
 
 const landMaterial = new ShaderMaterial({
-  vertexShader: vertexWorld,
+  vertexShader: `
+    varying vec3 world;
+    varying vec3 slopeNormal;
+    void main() {
+      world = (modelMatrix * vec4(position, 1.0)).xyz;
+      slopeNormal = mat3(modelMatrix) * normal;
+      gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
+    }
+  `,
   fragmentShader: `
     varying vec3 world;
+    varying vec3 slopeNormal;
     ${noiseShader}
     void main() {
-      vec3 normal = normalize(cross(dFdx(world), dFdy(world)));
-      if (normal.y < 0.0) normal *= -1.0;
+      vec3 faceNormal = normalize(cross(dFdx(world), dFdy(world)));
+      if (faceNormal.y < 0.0) faceNormal *= -1.0;
+      vec3 normal = normalize(mix(slopeNormal, faceNormal, .15));
       vec2 xy = world.xz;
       float ridges = fbm(vec2(xy.x * .36 + xy.y * .18, xy.y * 1.1 + world.y * 2.1));
-      float grain = noise(xy * 4.7 + world.y);
-      float strata = sin(world.y * 7.3 + xy.x * .89 + xy.y * .78 + 7.0 * ridges) * .5 + .5;
+      vec2 grainCoord = xy * 4.7 + world.y;
+      vec2 grainFootprint = fwidth(grainCoord);
+      float grain = mix(noise(grainCoord), .5, smoothstep(.3,1.2,max(grainFootprint.x,grainFootprint.y)));
+      float stratum = world.y * 7.3 + xy.x * .89 + xy.y * .78 + 7.0 * ridges;
+      float strata = .5 + .5 * sin(stratum) * (1.0 - smoothstep(.7,2.5,fwidth(stratum)));
       vec3 shale = mix(vec3(.062,.071,.087), vec3(.192,.200,.227), ridges * .69 + strata * .31);
       float grass = smoothstep(.43,.69,fbm(xy * .23)) * smoothstep(.68,.97,normal.y);
       vec3 heather = mix(vec3(.105,.101,.109), vec3(.232,.194,.198), ridges);
       vec3 rock = mix(shale, heather, grass * smoothstep(.35,1.5,world.y));
-      rock *= .60 + max(0.0,dot(normal, normalize(vec3(.68,.59,-.38)))) * .52 + .13 * grain;
+      rock *= .64 + max(0.0,dot(normal, normalize(vec3(.68,.59,-.38)))) * .45 + .11 * grain;
       vec3 wetRock = rock * vec3(.53,.62,.77) + vec3(.013,.017,.026);
       rock = mix(wetRock, rock, smoothstep(.06,.70,world.y));
       float distanceFog = 1.0 - exp(-length(cameraPosition.xz - xy) * .0038);
@@ -5074,6 +5087,7 @@ function terrain(width, depth, x, z, divisions, heightAt) {
   for (let i = 0; i < vertices.count; i++) {
     vertices.setY(i, heightAt(vertices.getX(i), vertices.getZ(i)));
   }
+  geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   return new Mesh(geometry, landMaterial);
 }
@@ -5134,23 +5148,26 @@ function makeWater() {
         varying vec4 reflectionUv;
         varying vec3 world;
         ${noiseShader}
+        // Attenuate each ripple once its projected period is smaller than a pixel.
+        float filteredWave(float cycle) {
+          return sin(cycle) * (1.0 - smoothstep(.60,2.55,fwidth(cycle)));
+        }
         void main() {
           vec2 p = world.xz;
           vec3 toCamera = cameraPosition - world;
           float distanceToCamera = length(toCamera);
           float grazing = clamp(toCamera.y / distanceToCamera, 0.0, 1.0);
-          float ripple = sin(p.y * 1.93 + p.x * .29 - phase * 6.0 + sin(p.x * .24 + phase) * .8);
-          float crossWave = sin(p.y * 3.77 - p.x * .41 + phase * 9.0 + 1.9 * noise(p * .17));
-          float wavelet = sin(p.y * 9.36 + p.x * .63 - phase * 15.0);
-          float longWave = sin(p.y * .49 + p.x * .19 - phase * 3.0);
-          float fade = 1.0 - smoothstep(160.0, 440.0, distanceToCamera);
-          float texelFade = 1.0 - smoothstep(.14, .86, fwidth(p.y));
-          float amplitude = .0014 + .012 * pow(grazing, .64);
+          float ripple = filteredWave(p.y * 1.65 + p.x * .26 - phase * 3.0 + sin(p.x * .24 + phase) * .8);
+          float crossWave = filteredWave(p.y * 3.18 - p.x * .41 + phase * 5.0 + 1.9 * noise(p * .17));
+          float wavelet = filteredWave(p.y * 8.27 + p.x * .63 - phase * 9.0);
+          float longWave = filteredWave(p.y * .49 + p.x * .19 - phase * 2.0);
+          float fade = 1.0 - smoothstep(86.0, 235.0, distanceToCamera);
+          float amplitude = .0010 + .0068 * pow(grazing, .64);
           vec2 uv = reflectionUv.xy / reflectionUv.w;
           uv += vec2(.19 * ripple + .31 * crossWave + .21 * longWave,
-                     .48 * ripple + .21 * longWave + .17 * crossWave + .08 * wavelet * texelFade)
+                     .48 * ripple + .21 * longWave + .17 * crossWave + .08 * wavelet)
                 * amplitude * fade * distortion;
-          uv.x += (distortion - 1.0) * .008 * longWave * fade;
+          uv.x += (distortion - 1.0) * .003 * longWave * fade;
           float spread = (.0014 + .0040 * grazing) * mix(1.0, distortion, .30);
           vec3 mirror = texture2D(tDiffuse, uv).rgb * .36;
           mirror += texture2D(tDiffuse, uv + vec2(spread,.0005)).rgb * .24;
@@ -5159,10 +5176,12 @@ function makeWater() {
           mirror += texture2D(tDiffuse, uv - vec2(spread * 2.4,-.0012)).rgb * .08;
           float fresnel = .29 + .70 * pow(1.0 - grazing, 2.1);
           vec3 deep = vec3(.092,.117,.162);
-          float texture = (crossWave * .53 + wavelet * .18 + ripple * .29) * texelFade;
-          vec3 color = mix(deep, mirror * mix(vec3(.89,.91,.97),vec3(.99,.98,1.01),clamp(reflectivity-1.0,0.0,1.0)), clamp(fresnel * reflectivity,0.0,1.0));
-          color += vec3(.017,.020,.029) * texture * fade;
-          color += vec3(.011,.013,.018) * (noise(p * vec2(.5,1.5)) - .5) * fade;
+          float texture = crossWave * .53 + wavelet * .18 + ripple * .29;
+          float mirrorAmount = clamp(fresnel * (.92 + .62 * (reflectivity - 1.0)), 0.0, .96);
+          vec3 color = mix(deep, mirror * mix(vec3(.89,.91,.97),vec3(.99,.98,1.01),clamp(reflectivity-1.0,0.0,1.0)), mirrorAmount);
+          color += vec3(.012,.015,.022) * texture * fade;
+          float grainFade = 1.0 - smoothstep(.3,1.1,fwidth(p.y));
+          color += vec3(.008,.010,.014) * (noise(p * vec2(.5,1.5)) - .5) * fade * grainFade;
           gl_FragColor = vec4(color, 1.0);
         }
       `
@@ -5186,7 +5205,7 @@ async function start() {
   landscape.generateMipmaps = false;
   landscape.needsUpdate = true;
 
-  const renderer = new WebGLRenderer({ alpha: false, antialias: false });
+  const renderer = new WebGLRenderer({ alpha: false, antialias: true });
   renderer.setClearColor(0x000000, 0);
   renderer.domElement.setAttribute('aria-label', 'Camera gliding over a rocky estuary with a starling murmuration and its reflection');
   frame.prepend(renderer.domElement);
@@ -5214,7 +5233,7 @@ async function start() {
   const water = makeWater();
   scene.add(water);
 
-  let seconds = 0;
+  let seconds = study ? 0 : 2.3;
   let lastFrame = performance.now();
   let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let animationFrame = 0;
@@ -5241,13 +5260,10 @@ async function start() {
   function render() {
     phase.value = (seconds % duration) / duration * Math.PI * 2;
     const angle = phase.value;
-    const vertical = Math.max(0, 1-camera.aspect) * 2.8;
-    camera.position.set(
-      5.7 * Math.sin(angle - .29),
-      9.6 + 1.78 * Math.sin(angle + .75),
-      31 + 4.1 * Math.cos(angle)
-    );
-    aim.set(1.5 + 2.1 * Math.sin(angle + .12), 14.7 + 1.1 * Math.cos(angle) - (study?0:vertical) - (!study && row===1 ? 3.4 : 0) + (!study && row===2 ? 2.1 : 0), -65);
+    const cropPitch = study ? 0 : -Math.max(0,1-camera.aspect) * 2.8 + [0,-3.4,2.1][row];
+    // Translate the camera on a shallow track with a constant heading and pitch.
+    camera.position.set(2.7 * Math.sin(angle - .29), 10.6, 33 + 1.15 * Math.cos(angle));
+    aim.set(camera.position.x + 1.0, camera.position.y + 4.6 + cropPitch, camera.position.z - 100);
     camera.lookAt(aim);
     if (simulation) {
       const blend = clamp((shapePosition - originalEnd) / (neighborStart - originalEnd), 0, 1);
@@ -5363,7 +5379,6 @@ async function start() {
       if (remember) record();
       const picture = cells[row*3+col].querySelector('.picture');
       picture.append(canvas);
-      seconds = art[col].seconds;
       tune();
       fitArt();
       lastFrame = performance.now();
@@ -5376,7 +5391,7 @@ async function start() {
     updateBirdSizes(480);
     simulation.sample(0,shapeTarget);
     for (let i=0;i<3;i++){
-      col=i; tune(); seconds=art[i].seconds; render();
+      col=i; tune(); render();
       const still=canvas.toDataURL('image/webp',.82);
       for(let r=0;r<3;r++) cells[r*3+i].querySelector('img').src=still;
     }
