@@ -78,6 +78,9 @@ Prompt: Use case: photorealistic-natural. Generate an ORIGINAL portrait 9:16 cle
   .picture img { object-fit:contain; }
   .picture canvas { position:absolute; inset:0; }
   .guide { bottom:max(8px,env(safe-area-inset-bottom)); }
+  .extended-gallery-link { position:fixed; z-index:2; top:max(10px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); color:var(--ink); background:var(--dock); border:1px solid var(--line); border-radius:6px; padding:8px 11px; font-size:12px; text-decoration:none; }
+  .extended-gallery-link:hover { text-decoration:underline; }
+  .extended-gallery-link:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
   .dock { display:flex; gap:6px 11px; align-items:center; justify-content:center; flex-wrap:wrap; border:1px solid var(--line); border-radius:9px; padding:3px 9px; background:var(--dock); box-shadow:0 4px 18px #18263508; pointer-events:auto; }
   .controls { display:flex; align-items:center; justify-content:center; gap:13px; }
   .controls label { display:flex; align-items:center; gap:4px; min-height:32px; }
@@ -97,6 +100,16 @@ Prompt: Use case: photorealistic-natural. Generate an ORIGINAL portrait 9:16 cle
   .moves button:hover, .moves a:hover { text-decoration:underline; }
   .dock :focus-visible { outline:2px solid var(--ink); outline-offset:1px; }
   .sr-only { position:absolute!important; width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0; }
+  @media (max-width:460px) {
+    .dock { gap:4px 8px; padding-inline:6px; }
+    .controls { gap:7px; }
+    .flock-options span { width:29px; }
+    .moves button { min-width:25px; }
+  }
+  @media (max-width:360px) and (orientation:portrait) {
+    .cell { padding-bottom:max(143px,calc(125px + env(safe-area-inset-bottom))); }
+    .book { width:min(100%,calc(max(155px,100dvh - 172px)*.68)); }
+  }
   @media (max-height:530px) and (orientation:landscape) {
     .cell { padding:10px 16px 52px; } .cover .book { width:min(100%,calc((100dvh - 62px)*.68)); }
     .guide { left:50%;right:auto;transform:translateX(-50%);max-width:calc(100% - 24px); }
@@ -112,6 +125,7 @@ Prompt: Use case: photorealistic-natural. Generate an ORIGINAL portrait 9:16 cle
   </nav>
 </main>
 <section class="review" aria-label="Cover comparison">
+  <a class="extended-gallery-link" href="./gallery/">Extended gallery</a>
   <div class="board" tabindex="0" aria-label="Cover grid. Horizontal for artwork, vertical for layout."><div class="grid"></div></div>
 
   <footer class="guide">
@@ -132,9 +146,13 @@ Prompt: Use case: photorealistic-natural. Generate an ORIGINAL portrait 9:16 cle
             <input type="radio" class="sr-only" name="formation" value="2" aria-label="2. Simulated flock">
             <span aria-hidden="true">2</span>
           </label>
-          <label title="Denser original flock">
-            <input type="radio" class="sr-only" name="formation" value="3" aria-label="3. Denser original flock">
+          <label title="Fuller original flock">
+            <input type="radio" class="sr-only" name="formation" value="3" aria-label="3. Fuller original flock">
             <span aria-hidden="true">3</span>
+          </label>
+          <label title="Fuller flock with lighting variation">
+            <input type="radio" class="sr-only" name="formation" value="4" aria-label="4. Fuller flock with lighting variation">
+            <span aria-hidden="true">4</span>
           </label>
         </fieldset>
       </div>
@@ -4443,7 +4461,7 @@ const sunlight = { value: 0 };
 const hour = { value: -.01 };
 const coverDensity = .12 + .88 * .62;
 const denseCount = 76000;
-const neighborShape = .78;
+const neighborShape = .91;
 const distortion = { value: 1 };
 const reflectivity = { value: 1 };
 const study = document.documentElement.classList.contains('study');
@@ -4598,6 +4616,7 @@ const flockVertex = `
   uniform float pixels;
   varying float opacity;
   varying float angle;
+  varying float bankLight;
 
   void main() {
     float lane = seed.x;
@@ -4633,6 +4652,7 @@ const flockVertex = `
     opacity = mix(.10, .64, individual) * glint * mix(.72, 1.0, nearSide);
     opacity *= (1.18 - .49 * abs(layer)) * (.88 + .12 * gathering);
     angle = .42 * sin(wave + depth) + .30 * cos(phase * 56.0 + individual * 71.0);
+    bankLight = (.5 + .5 * sin(wave - phase + layer * .81 + depth * 1.35)) * (.68 + .32 * glint);
     float z = -104.0 + 19.0 * depth + 8.0 * sin(wave + layer);
     vec3 bird = vec3((x - .50) * 51.5, 17.5 + (y - .53) * 94.0, z);
     vec4 eye = viewMatrix * vec4(bird, 1.0);
@@ -4643,14 +4663,23 @@ const flockVertex = `
 `;
 
 const flockFragment = `
+  uniform bool shadeBank;
+  uniform float skyHour;
   varying float opacity;
   varying float angle;
+  varying float bankLight;
 
   void main() {
     vec2 p = gl_PointCoord - .5;
     p = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * p;
     float shape = 1.0 - smoothstep(.12, .49, length(p * vec2(1.0, 1.52)));
-    gl_FragColor = vec4(.031,.038,.058, shape * opacity);
+    vec3 color = vec3(.031,.038,.058);
+    if (shadeBank) {
+      vec3 shadow = mix(vec3(.046,.056,.078), vec3(.110,.144,.177), bankLight);
+      vec3 sheen = mix(vec3(.26,.37,.45),vec3(.42,.34,.28),smoothstep(.38,.96,skyHour));
+      color = mix(shadow, sheen, .37 * smoothstep(.60,.94,bankLight));
+    }
+    gl_FragColor = vec4(color, shape * opacity);
   }
 `;
 
@@ -4688,7 +4717,7 @@ function flockGeometry(population = count, cutoff = study ? 1 : coverDensity) {
 }
 
 /* Neighbor-driven flocks in overlapping estuary air currents. */
-function makeEstuaryFlock(N=1728,seed=18403,initialMode=neighborShape){
+function makeEstuaryFlock(N=2048,seed=18403,initialMode=neighborShape){
   const TAU=Math.PI*2,S=96,TUBE=3;
   const STEP=1/32;
   const D=0.63, NX=32, NY=19, NZ=25,XY=NX*NY;
@@ -4698,19 +4727,37 @@ function makeEstuaryFlock(N=1728,seed=18403,initialMode=neighborShape){
   const field=new Float32Array(TUBE*S*3),sides=new Float32Array(field.length),fwd=new Float32Array(field.length),norm=new Float32Array(field.length);
   let clock=0, accumulator=0, mode=initialMode;
   function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+  // Three closely spaced sheets follow this rising sweep, inward fold and low return.
+  const guide = [
+    [-4.52,-1.35,.45], [-3.22,.36,.24], [-1.50,1.22,-.02], [.53,2.0,-.48],
+    [1.31,1.33,-1.03], [.91,.30,-1.46], [1.75,-.50,-1.05], [3.32,-.07,-.41],
+    [4.17,.92,.27], [4.12,-.48,.93], [3.05,-1.45,.93], [1.42,-1.13,.35],
+    [-.40,-.55,.21], [-2.29,-.88,.66], [-3.91,-1.78,.86]
+  ];
   function fieldPoint(b,a){
-    // Currents bank around two shared openings; the third is a higher
-    // peel-off that crosses the projected silhouette at another depth.
-    const l=b===0?-1:1;
-    const broad=b===2?2.20:b===0?2.68:2.06;
-    const ax=(b===0?-1.67:b===1?1.49:.16)+.22*Math.sin(clock*.39+l);
-    const ay=(b===0?.35:b===1?-.25:.78)+.13*Math.sin(clock*.52+1.2*b);
-    const az=b===0?-.37:b===1?.58:-1.41;
-    const bank=(b===0?.14:b===1?-.22:.06)+.17*Math.sin(clock*.36+1.4*b);
-    const x= ax + broad*Math.cos(a) + .29*Math.sin(2*a+.64*l);
-    const lift=(b===0?1.24:b===1?1.15:1.13) + (b===0?.36:-.29)*Math.cos(a+.38);
-    const y= ay + lift*Math.sin(a) + .34*Math.sin(2*a+.6+b*.59) + .11*Math.sin(3*a-1.6*b) + bank*(x-ax);
-    const z= az + (b===2?1.46:1.06)*Math.sin(a+.62*l) + .44*Math.cos(2*a-.4) + .38*Math.cos(a);
+    const sample = a * guide.length / TAU;
+    const index = Math.floor(sample);
+    const u = sample - index;
+    const before = guide[(index + guide.length - 1) % guide.length];
+    const start = guide[index];
+    const end = guide[(index + 1) % guide.length];
+    const after = guide[(index + 2) % guide.length];
+    function interpolate(axis, tangent = false) {
+      const p=before[axis], q=start[axis], r=end[axis], s=after[axis];
+      const linear = r-p, quadratic = 2*p-5*q+4*r-s, cubic = 3*q-3*r+s-p;
+      return tangent
+        ? .5 * (linear + u * (2*quadratic + u * 3*cubic))
+        : q + .5 * u * (linear + u * (quadratic + u * cubic));
+    }
+    const sheet = b - 1;
+    const turn = a + .26 * Math.sin(clock * .43);
+    const dx = interpolate(0, true), dy = interpolate(1, true);
+    const cross = sheet * (.39 + .17 * Math.sin(turn + .52) + .07 * Math.cos(turn * 2))
+                  / Math.max(.05, Math.hypot(dx, dy));
+    const x = interpolate(0) * (1 + .065 * Math.sin(clock * .37)) - dy * cross;
+    const y = interpolate(1) + .20 * Math.sin(turn * 2 - clock * .57) + .13 * Math.sin(turn * 3 + clock * .34)
+            + dx * cross;
+    const z = interpolate(2) + .32 * Math.sin(turn + clock * .39) + sheet * (.45 + .24 * Math.cos(turn));
     return [x,y,z];
   }
   function currents(){
@@ -4728,11 +4775,9 @@ function makeEstuaryFlock(N=1728,seed=18403,initialMode=neighborShape){
       fwd[j]=tx;fwd[j+1]=ty;fwd[j+2]=tz;
       // The bank tilts the broad cross-section from facing the camera to edge on.
       // The sheet can look paper-thin locally without ever degenerating into a line.
-      const a=k*TAU/S,t=.24+ .91*Math.sin(a-.52+b*.93+clock*.41);
-      const rx=Math.cos(a),ry=Math.sin(a),rz=0;
-      const along=rx*tx+ry*ty+rz*tz;
-      let sx=rx-along*tx,sy=ry-along*ty,sz=rz-along*tz;
-      const sl=Math.hypot(sx,sy,sz);sx/=sl;sy/=sl;sz/=sl;
+      const a=k*TAU/S,t=.22+.61*Math.sin(a-.52+b*.3+clock*.41);
+      const sl=Math.max(.0001,Math.hypot(tx,ty));
+      const sx=-ty/sl, sy=tx/sl, sz=0;
       const nx=ty*sz-tz*sy,ny=tz*sx-tx*sz,nz=tx*sy-ty*sx;
       const c=Math.cos(t),ss=Math.sin(t);
       sides[j]=sx*c+nx*ss;sides[j+1]=sy*c+ny*ss;sides[j+2]=sz*c+nz*ss;
@@ -4743,10 +4788,10 @@ function makeEstuaryFlock(N=1728,seed=18403,initialMode=neighborShape){
   for(let i=0;i<N;i++){
     const j=i*3,r=rand(), b=r<.4?0:r<.82?1:2;
     // Initial dense lobes and tapered tips, independent of the guide phase.
-    const t=rand(),k=Math.floor((t+.089*Math.sin(TAU*t+b*.6)+1)%1*S);
+    const t=rand(),k=Math.floor((t-.086*Math.sin(TAU*t+.2+b*.30)+1)%1*S);
     const q=(b*S+k)*3;branch[i]=b;phase[i]=k;
-    const lateral=(rand()+rand()-1)*.98,thickness=(rand()+rand()-1)*.28;
-    const speed=.84+rand()*.50;
+    const lateral=(rand()+rand()-1)*.73,thickness=(rand()+rand()-1)*.16;
+    const speed=.73+rand()*.37;
     for(let p=0;p<3;p++){
       pos[j+p]=field[q+p]+sides[q+p]*lateral+norm[q+p]*thickness;
       vel[j+p]=fwd[q+p]*speed+(rand()-.5)*.22;
@@ -4765,7 +4810,7 @@ function makeEstuaryFlock(N=1728,seed=18403,initialMode=neighborShape){
       const key=x+NX*y+XY*z;links[i]=heads[key];heads[key]=i;bucket[i]=key;
     }
     const loose=1-mode, align=.94+1.28*mode, coh=.46+1.26*mode;
-    const wingNormal=.16+.67*loose, wingWide=.91+.15*loose;
+    const wingNormal=.13+.48*loose, wingWide=.77+.15*loose;
     for(let i=0,j=0;i<N;i++,j+=3){
       const x=pos[j],y=pos[j+1],z=pos[j+2],vx=vel[j],vy=vel[j+1],vz=vel[j+2];
       let b=branch[i],k0=phase[i],best=1e10,bk=k0,bb=b;
@@ -4790,12 +4835,14 @@ function makeEstuaryFlock(N=1728,seed=18403,initialMode=neighborShape){
       const ox=x-field[q],oy=y-field[q+1],oz=z-field[q+2];
       const sx=sides[q],sy=sides[q+1],sz=sides[q+2],nx=norm[q],ny=norm[q+1],nz=norm[q+2];
       const side=ox*sx+oy*sy+oz*sz,nn=ox*nx+oy*ny+oz*nz;
-      const spread=wingWide*(.84+.35*Math.cos(bk*TAU/S+1.28*bb-clock*.29) + .07*Math.sin(bk*TAU/S*2+bb));
+      const spread=wingWide*(.91+.26*Math.cos(bk*TAU/S+.44*bb-clock*.29) + .09*Math.sin(bk*TAU/S*2+bb));
       const roof= wingNormal*(.76+.30*Math.cos(bk*TAU/S-.93+bb));
-      const pushS=(Math.abs(side)>spread? (side-Math.sign(side)*spread)*4.1:side*(.29-.72*mode));
-      const pushN=(Math.abs(nn)>roof? (nn-Math.sign(nn)*roof)*(3.6+2*mode):nn*(.55+mode));
-      const sp=.99 + .16*bias[j]+.13*Math.sin(bk*TAU/S-1.5*bb-clock*.49);
-      const ff=1.39+.51*mode;
+      const pushS=(Math.abs(side)>spread? (side-Math.sign(side)*spread)*6.2:side*(.40+.28*mode));
+      const pushN=(Math.abs(nn)>roof? (nn-Math.sign(nn)*roof)*(4.2+2*mode):nn*(.76+1.5*mode));
+      const turn=bk*TAU/S;
+      const sp=.86 + .12*bias[j]+.11*Math.sin(turn-1.5*bb-clock*.49)
+             - .15*Math.max(0, Math.cos(turn-.65));
+      const ff=2.12+.52*mode;
       let ax=(fwd[q]*sp-vx)*ff-pushS*sx-pushN*nx;
       let ay=(fwd[q+1]*sp-vy)*ff-pushS*sy-pushN*ny;
       let az=(fwd[q+2]*sp-vz)*ff-pushS*sz-pushN*nz;
@@ -4834,8 +4881,8 @@ function makeEstuaryFlock(N=1728,seed=18403,initialMode=neighborShape){
         ay+=(avy*align+cy*coh)*n;
         az+=(avz*align+cz*coh)*n;
       }
-      const rep= .95 / (1 + .045*seen);
-      const gust=(.20+.37*loose);
+      const rep= .76 / (1 + .045*seen);
+      const gust=.13+.22*loose;
       const w=clock*1.11+x*.66+z*.81;
       ax+=rx*rep+gust*bias[j]*Math.sin(w+bias[j+1]*1.6);
       ay+=ry*rep+gust*bias[j+1]*Math.cos(w*.71+y*.85);
@@ -4862,7 +4909,7 @@ function bindEstuaryFlock(){
     pixels: {value:1}, motionOffset: {value:0}, shape: {value:sim.mode},
     skyHour: hour, stageAspect: {value:1}
   };
-  const geometry = new BufferGeometry(), copies=20;
+  const geometry = new BufferGeometry(), copies=44;
   const positions = new Float32Array(sim.count * copies * 3);
   const motion = new Float32Array(sim.count * copies * 4);
   const tags = new Float32Array(sim.count * copies * 4);
@@ -4895,16 +4942,16 @@ function bindEstuaryFlock(){
         float rad=sqrt(r), angle=a*6.283185;
         float flutter=sin(u*37.0+i*.144+motionOffset*7.2);
         vec3 p=position+vel*motionOffset
-          +axis*((u-.5)*(.40-.10*shape))
-          +lateral*cos(angle)*rad*(.32+.09*(1.0-shape))
-          +up*(sin(angle)*rad*(.18+.10*(1.0-shape))+.016*flutter);
+          +axis*((u-.5)*(.46-.10*shape))
+          +lateral*cos(angle)*rad*(.28+.08*(1.0-shape))
+          +up*(sin(angle)*rad*(.155+.09*(1.0-shape))+.014*flutter);
         float width=clamp(.64+.40*stageAspect,.84,1.0);
-        vec3 world=vec3(p.x*7.8*width,25.0+p.y*8.35,-106.0+p.z*8.8);
+        vec3 world=vec3(p.x*7.0*width,26.0+p.y*8.65,-106.0+p.z*9.7);
         vec4 eye=viewMatrix*vec4(world,1.);
         gl_Position=projectionMatrix*eye;
         float pe=clamp(130.0/-eye.z,.71,1.48);
         gl_PointSize=clamp(pixels*pe*(.00114+.00104*u),1.03,2.9);
-        ink=.48+.23*u;
+        ink=.58+.24*u;
         tone=movement.w;
         grain=r;
         wingAngle=atan((mat3(viewMatrix)*axis).y,(mat3(viewMatrix)*axis).x);
@@ -5207,15 +5254,16 @@ async function start() {
   const camera = new PerspectiveCamera(39, aspect, .12, 2300);
   const size = new Vector2(1, 1);
   const aim = new Vector3();
+  const shadeBank = { value: false };
   const originalMaterial = new ShaderMaterial({
-    uniforms: { phase, pixels: { value: 1 } },
+    uniforms: { phase, pixels: { value: 1 }, shadeBank, skyHour: hour },
     vertexShader: flockVertex,
     fragmentShader: flockFragment,
     transparent: true,
     depthWrite: false
   });
   const originalGeometry = flockGeometry();
-  const denseGeometry = study ? null : flockGeometry(denseCount, 1);
+  const denseGeometry = study ? null : flockGeometry(denseCount, coverDensity);
   const originalFlock = new Points(originalGeometry, originalMaterial);
   originalFlock.frustumCulled = false;
   const simulation = study ? null : bindEstuaryFlock();
@@ -5382,7 +5430,9 @@ async function start() {
     }
     function applyFormation(value) {
       const useSimulation = value === '2';
-      originalFlock.geometry = value === '3' ? denseGeometry : originalGeometry;
+      const useDenserFlock = value === '3' || value === '4';
+      originalFlock.geometry = useDenserFlock ? denseGeometry : originalGeometry;
+      shadeBank.value = value === '4';
       originalFlock.visible = !useSimulation;
       simulation.points.visible = useSimulation;
       if (useSimulation) simulation.sample(0, neighborShape);
