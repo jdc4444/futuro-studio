@@ -82,11 +82,16 @@ Prompt: Use case: photorealistic-natural. Generate an ORIGINAL portrait 9:16 cle
   .controls { display:flex; align-items:center; justify-content:center; gap:13px; }
   .controls label { display:flex; align-items:center; gap:4px; min-height:32px; }
   .controls svg, .moves svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.45; stroke-linecap:round; stroke-linejoin:round; }
-  .controls input { appearance:none; background:transparent; width:clamp(64px,17vw,120px); margin:0; height:40px; touch-action:none; cursor:ew-resize; }
-  .controls input::-webkit-slider-runnable-track { height:2px; background:var(--ink); }
-  .controls input::-webkit-slider-thumb { appearance:none; height:10px; width:10px; border-radius:50%; background:var(--ink); margin-top:-4px; }
-  .controls input::-moz-range-track { height:2px; background:var(--ink); }
-  .controls input::-moz-range-thumb { height:10px; width:10px; border:0; border-radius:50%; background:var(--ink); }
+  .controls input[type="range"] { appearance:none; background:transparent; width:clamp(64px,17vw,120px); margin:0; height:40px; touch-action:none; cursor:ew-resize; }
+  .controls input[type="range"]::-webkit-slider-runnable-track { height:2px; background:var(--ink); }
+  .controls input[type="range"]::-webkit-slider-thumb { appearance:none; height:10px; width:10px; border-radius:50%; background:var(--ink); margin-top:-4px; }
+  .controls input[type="range"]::-moz-range-track { height:2px; background:var(--ink); }
+  .controls input[type="range"]::-moz-range-thumb { height:10px; width:10px; border:0; border-radius:50%; background:var(--ink); }
+  .flock-options { display:flex; align-items:center; min-inline-size:0; padding:0; margin:0; border:0; }
+  .flock-options label { position:relative; cursor:pointer; }
+  .flock-options span { display:grid; place-items:center; width:34px; height:40px; border-radius:5px; }
+  .flock-options input:checked + span { color:white; background:var(--ink); }
+  .flock-options input:focus-visible + span { outline:2px solid var(--ink); outline-offset:2px; }
   .moves { margin:0; gap:0; }
   .moves button, .moves a { display:grid; place-items:center; background:none; color:var(--ink); border:0; border-radius:0; min-width:28px; min-height:32px; padding:0 5px; font-family:inherit; font-size:15px; }
   .moves button:hover, .moves a:hover { text-decoration:underline; }
@@ -117,10 +122,21 @@ Prompt: Use case: photorealistic-natural. Generate an ORIGINAL portrait 9:16 cle
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.1"/><path d="M10 1v2m0 14v2M1 10h2m14 0h2M3.7 3.7l1.4 1.4m9.8 9.8 1.4 1.4m0-12.6-1.4 1.4m-9.8 9.8-1.4 1.4"/></svg>
           <input id="sky" type="range" aria-valuetext="Late afternoon" min="0" max="100" value="48" aria-label="Sky: blue hour to golden hour">
         </label>
-        <label title="Flock shape: original birds to folded ribbons">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6c3-5 6 9 10 4s4-6 6-4M2 11c3-5 6 9 10 4s4-6 6-4"/></svg>
-          <input id="shape" type="range" min="0" max="100" value="0" aria-label="Flock shape: original birds to folded ribbons">
-        </label>
+        <fieldset class="flock-options">
+          <legend class="sr-only">Flock formation</legend>
+          <label title="Original flock">
+            <input type="radio" class="sr-only" name="formation" value="1" aria-label="1. Original flock" checked>
+            <span aria-hidden="true">1</span>
+          </label>
+          <label title="Simulated flock">
+            <input type="radio" class="sr-only" name="formation" value="2" aria-label="2. Simulated flock">
+            <span aria-hidden="true">2</span>
+          </label>
+          <label title="Denser original flock">
+            <input type="radio" class="sr-only" name="formation" value="3" aria-label="3. Denser original flock">
+            <span aria-hidden="true">3</span>
+          </label>
+        </fieldset>
       </div>
       <div class="moves">
         <button data-d="0,-1" aria-label="Previous artwork" title="Previous artwork">←</button>
@@ -4426,6 +4442,8 @@ const phase = { value: 0 };
 const sunlight = { value: 0 };
 const hour = { value: -.01 };
 const coverDensity = .12 + .88 * .62;
+const denseCount = 76000;
+const neighborShape = .78;
 const distortion = { value: 1 };
 const reflectivity = { value: 1 };
 const study = document.documentElement.classList.contains('study');
@@ -4578,10 +4596,8 @@ const flockVertex = `
   attribute float layer;
   uniform float phase;
   uniform float pixels;
-  uniform float ribbons;
   varying float opacity;
   varying float angle;
-  varying float gleam;
 
   void main() {
     float lane = seed.x;
@@ -4618,26 +4634,6 @@ const flockVertex = `
     opacity *= (1.18 - .49 * abs(layer)) * (.88 + .12 * gathering);
     angle = .42 * sin(wave + depth) + .30 * cos(phase * 56.0 + individual * 71.0);
     float z = -104.0 + 19.0 * depth + 8.0 * sin(wave + layer);
-    // Keep a bird in its original lane as that lane rolls into a folded sheet.
-    // Give the sheet thickness even edge-on, so it does not collapse into a line.
-    if (ribbons > .001) {
-      float arc = section * 1.14 - .42 * sin(phase) + layer * .42;
-      float twist = arc + layer * .79;
-      float width = .013 + .040 * edge;
-      float across = (spread * .72 + depth * .32) * width;
-      float ribbonY = .535 + .083 * sin(arc - .64) + .033 * sin(2.0 * arc + .4)
-                    + (.039 + .022 * cos(arc)) * layer * edge
-                    + across * cos(twist) + .012 * depth * sin(twist);
-      float ribbonX = .50 + (lane - .5) * .81 - .046 * sin(arc)
-                    + .021 * layer * edge + .018 * depth;
-      float ribbonZ = -104.0 + 17.0 * sin(arc + layer * .76)
-                    + 210.0 * across * sin(twist) + 8.0 * depth;
-      x = mix(x, ribbonX, ribbons);
-      y = mix(y, ribbonY, ribbons);
-      z = mix(z, ribbonZ, ribbons);
-    }
-    float arc = section * 1.14 - .42 * sin(phase) + layer * .42;
-    gleam = ribbons * (.35 + .65 * max(sin(arc + layer),0.0)) * smoothstep(.53,1.0,individual);
     vec3 bird = vec3((x - .50) * 51.5, 17.5 + (y - .53) * 94.0, z);
     vec4 eye = viewMatrix * vec4(bird, 1.0);
     gl_Position = projectionMatrix * eye;
@@ -4647,23 +4643,21 @@ const flockVertex = `
 `;
 
 const flockFragment = `
-  uniform float neighborMix;
   varying float opacity;
   varying float angle;
-  varying float gleam;
 
   void main() {
     vec2 p = gl_PointCoord - .5;
     p = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * p;
     float shape = 1.0 - smoothstep(.12, .49, length(p * vec2(1.0, 1.52)));
-    gl_FragColor = vec4(mix(vec3(.031,.038,.058),vec3(.30,.55,.62),gleam*.58), shape * opacity * (1.0 - neighborMix));
+    gl_FragColor = vec4(.031,.038,.058, shape * opacity);
   }
 `;
 
-function flockGeometry() {
+function flockGeometry(population = count, cutoff = study ? 1 : coverDensity) {
   const geometry = new BufferGeometry();
-  const seeds = new Float32Array(count * 4);
-  const layers = new Float32Array(count);
+  const seeds = new Float32Array(population * 4);
+  const layers = new Float32Array(population);
   let state = 87321;
 
   function random() {
@@ -4672,15 +4666,14 @@ function flockGeometry() {
   }
 
   let visible = 0;
-  for (let bird = 0; bird < count; bird++) {
+  for (let bird = 0; bird < population; bird++) {
     const lane = random();
     const tier = random();
     const spread = (random() + random() + random() - 1.5) * (tier < .57 ? 1.06 : 3.35) / 1.5;
     const depth = random() + random() - 1;
     const individual = random();
-    // Skip the birds that would previously have drawn with zero alpha.
-    // Preserve the deterministic seed stream and the unfiltered original study.
-    if (!study && individual > coverDensity) continue;
+    // Keep the same deterministic birds in the original, sparser cover.
+    if (individual > cutoff) continue;
     const offset = visible * 4;
     seeds[offset] = .68 * lane + .32 * (.5 + .5 * Math.sin((lane - .5) * Math.PI));
     seeds[offset + 1] = spread;
@@ -4695,7 +4688,7 @@ function flockGeometry() {
 }
 
 /* Neighbor-driven flocks in overlapping estuary air currents. */
-function makeEstuaryFlock(N=1728,seed=18403,initialMode=.56){
+function makeEstuaryFlock(N=1728,seed=18403,initialMode=neighborShape){
   const TAU=Math.PI*2,S=96,TUBE=3;
   const STEP=1/32;
   const D=0.63, NX=32, NY=19, NZ=25,XY=NX*NY;
@@ -4863,11 +4856,11 @@ function makeEstuaryFlock(N=1728,seed=18403,initialMode=.56){
   };
 }
 
-function bindEstuaryFlock(neighborMix){
+function bindEstuaryFlock(){
   const sim = makeEstuaryFlock();
   const uniforms = {
-    pixels: {value:1}, motionOffset: {value:0}, shape: {value:.56},
-    skyHour: hour, stageAspect: {value:1}, neighborMix
+    pixels: {value:1}, motionOffset: {value:0}, shape: {value:sim.mode},
+    skyHour: hour, stageAspect: {value:1}
   };
   const geometry = new BufferGeometry(), copies=20;
   const positions = new Float32Array(sim.count * copies * 3);
@@ -4919,7 +4912,7 @@ function bindEstuaryFlock(neighborMix){
       }
     `,
     fragmentShader:`
-      uniform float skyHour,neighborMix;
+      uniform float skyHour;
       varying float grain,ink,tone,wingAngle,glint;
       void main(){
         vec2 p=gl_PointCoord-.5;
@@ -4928,7 +4921,7 @@ function bindEstuaryFlock(neighborMix){
         vec3 base=mix(vec3(.038,.049,.070),vec3(.064,.116,.136),tone);
         vec3 tip=mix(vec3(.26,.45,.51),vec3(.43,.32,.22),skyHour);
         float bank=pow(glint,6.)*(.34+.32*tone);
-        gl_FragColor=vec4(mix(base,tip,bank),body*ink*(.91+.09*grain)*neighborMix);
+        gl_FragColor=vec4(mix(base,tip,bank),body*ink*(.91+.09*grain));
       }
     `
   });
@@ -5214,21 +5207,23 @@ async function start() {
   const camera = new PerspectiveCamera(39, aspect, .12, 2300);
   const size = new Vector2(1, 1);
   const aim = new Vector3();
-  const neighborMix = { value: study ? 0 : 1 };
-  // The left endpoint uses the original soft formation before the ribbon fold.
   const originalMaterial = new ShaderMaterial({
-    uniforms: { phase, pixels: { value: 1 }, ribbons: { value: 0 }, neighborMix },
+    uniforms: { phase, pixels: { value: 1 } },
     vertexShader: flockVertex,
     fragmentShader: flockFragment,
     transparent: true,
     depthWrite: false
   });
-  const originalFlock = new Points(flockGeometry(), originalMaterial);
+  const originalGeometry = flockGeometry();
+  const denseGeometry = study ? null : flockGeometry(denseCount, 1);
+  const originalFlock = new Points(originalGeometry, originalMaterial);
   originalFlock.frustumCulled = false;
-  const simulation = study ? null : bindEstuaryFlock(neighborMix);
-  let settleFlock = 0;
+  const simulation = study ? null : bindEstuaryFlock();
   scene.add(makeSky(landscape), originalFlock);
-  if (simulation) scene.add(simulation.points);
+  if (simulation) {
+    simulation.points.visible = false;
+    scene.add(simulation.points);
+  }
   makeTerrain(scene);
   const water = makeWater();
   scene.add(water);
@@ -5237,20 +5232,6 @@ async function start() {
   let lastFrame = performance.now();
   let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let animationFrame = 0;
-  const originalEnd = .05;
-  const neighborStart = .35;
-  let shapePosition = 0;
-  let shapeTarget = 0;
-
-  function advanceShape(dt) {
-    const remaining = shapeTarget - shapePosition;
-    if (Math.abs(remaining) < .001) {
-      shapePosition = shapeTarget;
-      return false;
-    }
-    shapePosition += remaining * (1 - Math.exp(-dt / 36));
-    return true;
-  }
 
   function updateBirdSizes(pixels) {
     originalMaterial.uniforms.pixels.value = pixels;
@@ -5265,12 +5246,6 @@ async function start() {
     camera.position.set(2.7 * Math.sin(angle - .29), 10.6, 33 + 1.15 * Math.cos(angle));
     aim.set(camera.position.x + 1.0, camera.position.y + 4.6 + cropPitch, camera.position.z - 100);
     camera.lookAt(aim);
-    if (simulation) {
-      const blend = clamp((shapePosition - originalEnd) / (neighborStart - originalEnd), 0, 1);
-      neighborMix.value = blend * blend * (3 - 2 * blend);
-      originalFlock.visible = blend < 1;
-      simulation.points.visible = blend > 0;
-    }
     renderer.render(scene, camera);
   }
 
@@ -5292,11 +5267,8 @@ async function start() {
     const dt = Math.min(Math.max(now - lastFrame, 0), 100);
     seconds = (seconds + dt / 1000) % duration;
     lastFrame = now;
-    advanceShape(dt);
     advanceSky(dt);
-    if (simulation && Math.max(shapePosition, shapeTarget) > originalEnd) {
-      simulation.sample(dt / 1000,shapeTarget);
-    }
+    if (simulation?.points.visible) simulation.sample(dt / 1000,neighborShape);
     render();
     animationFrame = requestAnimationFrame(tick);
   }
@@ -5326,12 +5298,12 @@ async function start() {
     fullscreen.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
   });
   document.addEventListener('keydown', event => {
-    if (event.code === 'Space' && !event.repeat && !(event.target instanceof HTMLButtonElement)) {
+    if (study && event.code === 'Space' && !event.repeat && !(event.target instanceof HTMLButtonElement)) {
       event.preventDefault();
       togglePlayback();
     }
   });
-  window.addEventListener('resize', resize);
+  if (study) window.addEventListener('resize', resize);
   renderer.domElement.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     paused = true;
@@ -5341,8 +5313,8 @@ async function start() {
   });
 
   if (!study) {
-    const sky = document.querySelector('#sky'), shape = document.querySelector('#shape');
-    shapeTarget = shapePosition = +shape.value / 100;
+    const sky = document.querySelector('#sky');
+    const formations = document.querySelector('.flock-options');
     let skyTarget = hour.value = +sky.value / 100;
     const motion = document.querySelector('#motion');
     const canvas = renderer.domElement;
@@ -5383,19 +5355,40 @@ async function start() {
       fitArt();
       lastFrame = performance.now();
     };
-    // Hold a still in the neighboring cells while the single renderer follows the active cell.
-    renderer.setSize(470,480,false);
-    camera.aspect = 470/480;
-    camera.updateProjectionMatrix();
-    water.getRenderTarget().setSize(470,480);
-    updateBirdSizes(480);
-    simulation.sample(0,shapeTarget);
-    for (let i=0;i<3;i++){
-      col=i; tune(); render();
-      const still=canvas.toDataURL('image/webp',.82);
-      for(let r=0;r<3;r++) cells[r*3+i].querySelector('img').src=still;
+    // Keep the stills in neighboring cells on the same formation as the active artwork.
+    function renderStills() {
+      const currentColumn = col;
+      const currentRow = row;
+      row = 0;
+      renderer.setPixelRatio(1);
+      renderer.setSize(470,480,false);
+      camera.aspect = 470/480;
+      camera.fov = 39;
+      camera.updateProjectionMatrix();
+      simulation.uniforms.stageAspect.value = camera.aspect;
+      water.getRenderTarget().setSize(470,480);
+      updateBirdSizes(480);
+      for (let column = 0; column < art.length; column++) {
+        col = column;
+        tune();
+        render();
+        const still = canvas.toDataURL('image/webp', .82);
+        for (let layout = 0; layout < layouts.length; layout++) {
+          cells[layout * art.length + column].querySelector('img').src = still;
+        }
+      }
+      col = currentColumn;
+      row = currentRow;
     }
-    row=0; col=0;
+    function applyFormation(value) {
+      const useSimulation = value === '2';
+      originalFlock.geometry = value === '3' ? denseGeometry : originalGeometry;
+      originalFlock.visible = !useSimulation;
+      simulation.points.visible = useSimulation;
+      if (useSimulation) simulation.sample(0, neighborShape);
+    }
+    applyFormation(formations.querySelector(':checked').value);
+    renderStills();
     relocate(false);
     gridSelectionChanged = remember => relocate(remember);
     window.addEventListener('resize',fitArt,{passive:true});
@@ -5411,15 +5404,10 @@ async function start() {
       controlsFrame = 0;
       if (!paused) return;
       const dt = Math.min(Math.max(now - controlsTime, 0), 100);
-      const moreShape = advanceShape(dt);
       const moreSky = advanceSky(dt);
       controlsTime = now;
-      if (settleFlock > 0) {
-        simulation.sample(dt / 1000,shapeTarget);
-        settleFlock -= dt;
-      }
       render();
-      if (moreShape || moreSky || settleFlock > 0) controlsFrame = requestAnimationFrame(samplePausedControls);
+      if (moreSky) controlsFrame = requestAnimationFrame(samplePausedControls);
     }
     const requestControlFrame = () => {
       if (paused && !controlsFrame) {
@@ -5432,10 +5420,12 @@ async function start() {
       tune();
       requestControlFrame();
     });
-    shape.addEventListener('input', () => {
-      shapeTarget = +shape.value / 100;
-      settleFlock = paused && shapeTarget > originalEnd ? 2100 : 0;
-      requestControlFrame();
+    formations.addEventListener('change', event => {
+      applyFormation(event.target.value);
+      renderStills();
+      tune();
+      fitArt();
+      lastFrame = performance.now();
     });
     const updateMotion = () => {
       motion.textContent = paused ? '▷' : 'Ⅱ';
@@ -5459,10 +5449,13 @@ async function start() {
         inspect(){return {mode:simulation.sim.mode,time:simulation.sim.time,agents:simulation.sim.count};},
         hold(target,steps=64){
           paused=true;updateMotion();
-          shapeTarget=shapePosition=+target;shape.value=String(100*shapeTarget);
-          for(let i=0;i<steps;i++) simulation.sim.step(shapeTarget);
-          simulation.sample(0,shapeTarget);
-          render();
+          formations.querySelector('[value="2"]').checked = true;
+          applyFormation('2');
+          for(let i=0;i<steps;i++) simulation.sim.step(+target);
+          simulation.sample(0,+target);
+          renderStills();
+          tune();
+          fitArt();
         }
       };
     }
