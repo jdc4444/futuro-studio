@@ -1,0 +1,890 @@
+// Live reconstructions of the film archive. Captions retain their individual sources.
+// A turn and its fractional phase are the only time inputs. The archived frame buffers
+// and film assets are never requested. All geometry is submitted to the shared camera.
+const TAU = 2 * Math.PI;
+const origin = [0,0,0];
+const unit = p => { const n = Math.hypot(...p) || 1; return p.map(x => x / n); };
+const mix = (x,y,t) => x+(y-x)*t;
+const blend = (a,b,t) => a.map((x,k) => mix(x,b[k],t));
+const clip = x => Math.max(0,Math.min(1,x));
+function smooth(a,b,x) { const t=clip((x-a)/(b-a)); return t*t*(3-2*t); }
+function sample(times, values, t) {
+  let i=1; while (i<times.length-1 && t>times[i]) i++;
+  return mix(values[i-1],values[i],clip((t-times[i-1])/(times[i]-times[i-1])));
+}
+const material = alpha => 'rgba(127,127,127,'+clip(alpha)+')';
+const shortTimes = [0,1.92,4.55,5.10,5.38,7.18,8.13,10.63,11.60,16.63,17.85,18.35,19.01,19.52,19.70];
+const longTimes = [0,1.92,5.05,6.95,7.3,9.1,11.5,14,16.43,23.1,29.65,30.35,31.05,31.85,32];
+const canon = [
+ [0,'Dao De Jing · 42','道','The Dao'],
+ [.3,'Dao De Jing · 42','道生一','The Dao gives rise to one.'],
+ [4.76,'Dao De Jing · 42','一生二','One gives rise to two.'],
+ [8.13,'Dao De Jing · 42','二生三','Two gives rise to three.'],
+ [11.6,'Dao De Jing · 42','三生萬物','Three gives rise to all things.'],
+ [18.7,'Dao De Jing · 42','道','The Dao']
+];
+function regular(n,phase=0,r=1) {
+ return Array.from({length:n},(_,i)=>{const a=Math.PI/2 + phase - TAU*i/n;return [r*Math.cos(a),r*Math.sin(a),0]});
+}
+function stroke(api,pts,closed=true,ink=null,width=1.4){
+ if(!api.flag('edges')||pts.length<2)return;
+ for(let i=1;i<pts.length;i++)api.line(pts[i-1],pts[i],ink,width);
+ if(closed)api.line(pts.at(-1),pts[0],ink,width);
+}
+function softDot(api,p,r=3){api.dot(p,r);}
+function disc(api,r,level,iris,grain){
+ const pts=regular(64,0,r);
+ if(level>.001&&api.flag('faces')){
+   const ink=level>=.999?null:material(level);
+   if(!iris||level>=.999)api.face(pts,ink);
+   else for(let i=0;i<pts.length;i++){
+      const j=(i+1)%pts.length, scale=(1-level)*.986;
+      api.face([pts[i],pts[j],pts[j].map(x=>x*scale),pts[i].map(x=>x*scale)],null);
+   }
+ }
+ stroke(api,pts,true,null,1.5);
+ if(!api.flag('edges')&&!api.flag('faces'))softDot(api,origin);
+ if(grain&&level>.2&&api.flag('grain')) {
+   // Material-bound samples retain identity throughout the pullback.
+   for(let i=1;i<=99;i++){
+     const a=i*2.3999632297,rr=r*Math.sqrt(i/101),x=rr*Math.cos(a),y=rr*Math.sin(a);
+     api.dot([x,y,.006],.55,material(.8),true);
+   }
+ }
+}
+const bounds = [[3,11.60,12.32],[4,12.85,13.49],[5,13.98,14.53],[6,14.98,15.35],
+ [7,15.61,15.90],[8,16.08,16.28],[9,16.40,16.57],[10,16.62,16.76],[11,16.8,16.92]];
+let frame=Math.round(16.92*60);
+for(let n=12;n<=64;n++){const span=n<24?2:1;bounds.push([n,frame/60,(frame+span)/60]);frame+=span}
+function familyPhase(n){
+ return -(n%2?0:Math.PI/n) - ({3:0,4:5,5:17,6:-6}[n]??8*Math.sin(n*2.4))*Math.PI/180;
+}
+function centered(points){
+ let area=0,x=0,y=0;
+ for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length],c=a[0]*b[1]-a[1]*b[0];area+=c;x+=(a[0]+b[0])*c;y+=(a[1]+b[1])*c}
+ return points.map(p=>[p[0]-x/(3*area),p[1]-y/(3*area),0]);
+}
+const pairs=new Map();
+function polygonPair(n,kind){
+ const key=kind+n; if(pairs.has(key))return pairs.get(key);
+ const radial=kind!=='polar', a=regular(n,radial?familyPhase(n):-(n%2?0:Math.PI/n));
+ const b=regular(n+1,radial?familyPhase(n+1):-(n%2?Math.PI/(n+1):0));
+ let source,target;
+ if(kind==='minkowski' || kind==='fourth' && n>3){
+   // Sort all edge-normal events. Between events both polygons have a unique support vertex.
+   const breaks=[];
+   for(const poly of [a,b])for(let j=0;j<poly.length;j++){
+      const v=poly[j],w=poly[(j+1)%poly.length]; breaks.push((Math.atan2(w[0]-v[0],v[1]-w[1])+TAU)%TAU);
+   }
+   breaks.sort((x,y)=>x-y); source=[];target=[];
+   function support(poly,angle){let best=-Infinity,point=poly[0];for(const p of poly){const val=p[0]*Math.cos(angle)+p[1]*Math.sin(angle);if(val>best){best=val;point=p}}return point}
+   for(let i=0;i<breaks.length;i++){const w=((breaks[i]+(breaks[i+1]??breaks[0]+TAU))/2);source.push(support(a,w));target.push(support(b,w))}
+ } else if(kind==='polar'){
+   source=n%2?[...a,a[0]]:[blend(a.at(-1),a[0],.5),...a];target=b;
+ } else {
+   // The original split minimizes total squared displacement of a cyclic correspondence.
+   // Minimize for n<=8, where individual corners are legible, then split the closing edge.
+   let best=Infinity;const splits=n===3?[2]:n>8?[n-1]:a.map((_,i)=>i);
+   for(const j of splits){const from=[...a.slice(0,j+1),blend(a[j],a[(j+1)%n],.5),...a.slice(j+1)];
+     for(let shift=0;shift<b.length;shift++){let error=0;for(let k=0;k<b.length;k++){const q=b[(k+shift)%b.length];error+=(q[0]-from[k][0])**2+(q[1]-from[k][1])**2}
+       if(error<best){best=error;source=from;target=b.map((_,k)=>b[(k+shift)%b.length])}
+     }
+   }
+ }
+ const result=[source,target];pairs.set(key,result);return result;
+}
+function polygon(api,time,kind){
+ const [n,a,b]=bounds.find(row=>time<=row[2])||bounds.at(-1),u=smooth(a,b,time);
+ const [from,to]=polygonPair(n,kind);
+ let pts=from.map((p,i)=>blend(p,to[i],u));
+ if(kind==='edge'||kind==='fourth')pts=centered(pts);
+ stroke(api,pts);
+ if(kind!=='polar'&&n>=4&&n<7&&api.flag('edges')){
+   const p=regular(n,familyPhase(n));const links={4:[[0,2]],5:[[2,4],[2,0]],6:[[0,2],[2,4],[4,0]]}[n];
+   for(const [i,j] of links)api.line(p[i],p[j],material(.42*(1-u)),.9);
+ }
+ if(n<7 || !api.flag('edges'))for(const p of pts)softDot(api,p,n<5?2.5:1.15);
+}
+function dyadic(api,progress){
+ const growth=Math.min(progress,.9999)*6,level=Math.floor(growth),n=3*(2**level);
+ const u=smooth(0,1,growth-level), old=regular(n),fine=regular(n*2);
+ const points=old.flatMap((p,i)=>[p,blend(blend(p,old[(i+1)%n],.5),fine[2*i+1],u)]);
+ stroke(api,points); if(n<12||!api.flag('edges'))points.forEach(p=>softDot(api,p,1.8));
+}
+// A triangular excitable lattice, seeded at all three corners. Only edge-neighbors
+// can propagate activity. A seeded sequence replaces NumPy's offline random stream.
+let cellModel;
+function cells(){
+ if(cellModel)return cellModel;
+ const res=20,triangle=regular(3),positions=[],faces=[],v=new Map(),neighbors=[];
+ for(let i=0;i<=res;i++)for(let j=0;j<=res-i;j++){
+   v.set(i+','+j,positions.length);
+   positions.push([0,1,2].map(k=>(triangle[0][k]*(res-i-j)+i*triangle[1][k]+j*triangle[2][k])/res));
+ }
+ const at=(i,j)=>v.get(i+','+j);
+ for(let i=0;i<res;i++)for(let j=0;j<res-i;j++){
+   faces.push([at(i,j),at(i+1,j),at(i,j+1)]);
+   if(i+j<res-1)faces.push([at(i+1,j),at(i+1,j+1),at(i,j+1)]);
+ }
+ const es=new Map();
+ faces.forEach((face,id)=>{neighbors[id]=[];face.forEach((a,j)=>{const b=face[(j+1)%3],edge=a<b?a+','+b:b+','+a;
+    if(es.has(edge)){const peer=es.get(edge);neighbors[id].push(peer);neighbors[peer].push(id)}else es.set(edge,id);
+ })});
+ const centers=faces.map(f=>[0,1,2].map(k=>f.reduce((s,i)=>s+positions[i][k],0)/3));
+ const seeds=triangle.map(q=>centers.reduce((k,p,i)=>Math.hypot(p[0]-q[0],p[1]-q[1])<Math.hypot(centers[k][0]-q[0],centers[k][1]-q[1])?i:k,0));
+ const states=[],len=faces.length;let age=new Uint8Array(len),rng=42006;
+ function rand(){rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296}
+ const latency=Array.from({length:len},()=>rand()>.55?7:4);
+ for(let g=0;g<88;g++){
+   if(g<=4&&g%2===0)age[seeds[g/2]]=1;
+   states.push(age);
+   const next=new Uint8Array(len);
+   for(let i=0;i<len;i++){if(age[i])next[i]=age[i]<latency[i]?age[i]+1:0;
+     else if(neighbors[i].some(j=>age[j]===1)&&rand()<.86)next[i]=1;}
+   age=next;
+ }
+ return cellModel={positions,faces,centers,states};
+}
+function localGrowth(api,u){
+ const m=cells(),g=Math.min(87,Math.floor(87*u)),state=m.states[g];
+ for(let i=0;i<state.length;i++){const age=state[i]; if(!age||age>1&&!api.flag('trails'))continue;
+   const color=age===1?null:material(.38/age);
+   const p=m.centers[i];api.dot(p,age===1?1.8:1,color);
+   if(age===1 && api.flag('faces'))api.face(m.faces[i].map(k=>m.positions[k]),material(.2));
+ }
+}
+const tetBase=regular(3,0,Math.sqrt(8/9)).map(p=>[p[0],p[1],1/3]).concat([[0,0,-1]]);
+const layers=[{v:tetBase,f:[[0,1,2],[0,2,3],[1,3,2],[0,3,1]]}];
+function tetLevel(depth){
+ while(layers.length<=depth){const prev=layers.at(-1),v=prev.v.slice(),f=[],known=new Map();
+   function mid(i,j){const key=i<j?i+','+j:j+','+i;if(known.has(key))return known.get(key);
+     const k=v.length;v.push(unit(blend(v[i],v[j],.5)));known.set(key,k);return k}
+   for(const [a,b,c] of prev.f){const x=mid(a,b),y=mid(b,c),z=mid(c,a);f.push([a,x,z],[b,y,x],[c,z,y],[x,y,z])}
+   layers.push({v,f});
+ }
+ return layers[depth];
+}
+function facets(api,u,cuts){
+ const depth=Math.min(3,Math.floor(smooth(.12,.88,u)*4)),model=tetLevel(depth);
+ const unfold=smooth(.02,.32,u),rot=api.flag('camera') ? .78*Math.sin(Math.PI*u) : 0;
+ const ps=model.v.map(([x,y,z])=>[x*Math.cos(rot)+z*Math.sin(rot)*unfold,y,unfold*(z*Math.cos(rot)-x*Math.sin(rot))]);
+ const edges=new Set();
+ for(const face of model.f){for(let i=0;i<3;i++){const a=face[i],b=face[(i+1)%3],key=a<b?a+','+b:b+','+a;
+   if(api.flag('edges')&&!edges.has(key)){api.line(ps[a],ps[b],material(.45),.85);edges.add(key)}}
+   if(api.flag('faces')){const p=ps[face[0]]; const value=api.flag('shading') ? .10+.18*Math.max(0,p[2]) : .1;api.face(face.map(i=>ps[i]),material(value))}
+ }
+ ps.forEach(p=>softDot(api,p,depth<2?2.4:1.1));
+ if(cuts&&api.flag('edges')&&u>.4&&u<.89){for(const tilt of [-.6,.1,.9]){const r=.86;stroke(api,regular(20,0,r).map(([x,y])=>[x,y*Math.cos(tilt),y*Math.sin(tilt)]),true,material(.48),.8)}}
+}
+const netNodes=[[0,0],[-.34,.03],[.31,-.12],[.01,-.38],[.03,.37],[-.67,-.08],[-.55,.31],[-.31,-.38],[-.14,-.68],[.25,-.59],[.58,-.34],[.73,.01],[.44,.25],[.31,.58],[-.28,.61]];
+const netEdges=[[0,1],[0,2],[0,3],[0,4],[1,5],[1,6],[1,7],[3,7],[7,8],[3,9],[2,9],[2,10],[10,11],[2,12],[12,11],[4,12],[4,13],[4,14],[6,14]];
+function mirrorField(api,t){
+ const s=api.flag('camera')?Math.exp(mix(Math.log(4),Math.log(.9),smooth(.02,.9,t))):.95;
+ function network(x,y,scale,depth){const pts=netNodes.map(([a,b])=>[x+a*scale,y-b*scale,0]);
+   if(api.flag('edges'))for(const [a,b] of netEdges)if(Math.hypot(...pts[a])<1.1&&Math.hypot(...pts[b])<1.1)api.line(pts[a],pts[b],depth?material(.5):null,depth?.6:1.2);
+   pts.forEach(p=>{if(Math.hypot(...p)<1.05){softDot(api,p,depth?1:3);if(!depth)network(p[0],p[1],scale*.121,1)}});
+ }
+ network(0,0,s,0);
+}
+
+const tracks={"Wang Bi":[[2.25,"Wang Bi · gloss on 42","由無乃一","From nonbeing comes one."],[4.76,"Wang Bi · gloss on 42","有言有一，非二如何","Speech and one. Is that not two?"],[8.13,"Wang Bi · gloss on 42","有一有二，遂生乎三","With one and two, three arises."],[11.6,"Dao De Jing · 42","三生萬物","Three gives rise to all things."]],"Liu Hui":[[12,"Liu Hui · Nine Chapters I","割之彌細","The finer the cuts,"],[13.8,"Liu Hui · Nine Chapters I","所失彌少","the less is lost."],[15.4,"Liu Hui · Nine Chapters I","割之又割","Cut and cut again."],[16.78,"Liu Hui · Nine Chapters I","與圓周合體","It coincides with the circle."],[18.7,"Dao De Jing · 42","道","The Dao"]],"Zhuangzi":[[2.25,"Zhuangzi · chapter 2","既已謂之一矣","We have already called it one."],[4.76,"Zhuangzi · chapter 2","一與言為二","One and the word make two."],[8.13,"Zhuangzi · chapter 2","二與一為三","Two and one make three."],[11.6,"Zhuangzi · chapter 2","自此以往","From here on,"],[13.4,"Zhuangzi · chapter 2","巧歷不能得","even a master loses count."],[16,"Dao De Jing · 42","三生萬物","Three gives rise to all things."]],"returning":[[0.3,"Diogenes Laertius · Lives  ·  VIII.25","ἀρχὴν μὲν ἁπάντων μονάδα","The monad is the origin of all."],[4,"Diogenes Laertius · Lives  ·  VIII.25","ἐκ δὲ τῶν ἀριθμῶν τὰ σημεῖα","From numbers come points."],[5.91,"Diogenes Laertius · Lives  ·  VIII.25","ἐκ δὲ τούτων τὰς γραμμάς","From these come lines."],[8.19,"Diogenes Laertius · Lives  ·  VIII.25","ἐξ ὧν τὰ ἐπίπεδα σχήματα","From lines come plane figures."],[11.6,"Nicholas of Cusa · On Learned Ignorance  ·  I.3","quanto inscripta plurium angulorum fuerit","The more angles the inscribed figure has,"],[14.12,"Nicholas of Cusa · On Learned Ignorance  ·  I.3","tanto similior circulo","the more it resembles the circle."],[16.72,"G. W. F. Hegel · Science of Logic  ·  Affirmative Infinity","die sich erreicht habende Linie","the line that has reached itself"],[19.08,"Heart Sutra · Xuanzang  ·  T251","色即是空","Form itself is emptiness."],[20.71,"Heart Sutra · Xuanzang  ·  T251","空即是色","Emptiness itself is form."],[23.63,"Euclid · Elements  ·  I, Definitions","σημεῖόν ἐστιν, οὗ μέρος οὐθέν","A point has no parts."],[25.71,"Euclid · Elements  ·  I, Definitions","γραμμῆς δὲ πέρατα σημεῖα","The ends of a line are points."],[27.83,"Euclid · Elements  ·  I, Definitions","ἐπιφανείας δὲ πέρατα γραμμαί","The bounds of a surface are lines."],[31.31,"Liu Hui · Nine Chapters  ·  I, Circular Field","割之彌細","The finer the cuts,"],[33.35,"Liu Hui · Nine Chapters  ·  I, Circular Field","所失彌少","the less is lost."],[34.94,"Liu Hui · Nine Chapters  ·  I, Circular Field","割之又割","Cut and cut again."],[36.55,"Liu Hui · Nine Chapters  ·  I, Circular Field","與圓周合體","It coincides with the circle."],[38.48,"Mathematical reading · Sets and figures","|∅| = 0","The empty set has no members."],[39.88,"Mathematical reading · Sets and figures","|{∅}| = 1","The set containing it has one."],[43.41,"Mathematical reading · Sets and figures","P","One point."],[45.25,"Mathematical reading · Sets and figures","A ─── B","Two endpoints determine a segment."],[47.57,"Mathematical reading · Sets and figures","A, B, C","Three vertices bound a triangle."],[50.99,"Mathematical reading · Polygonal limit","n = 3, 6, 12, 24, …","Each cut doubles the side count."],[53.3,"Mathematical reading · Polygonal limit","n → ∞       1/n → 0","Each side spans less of a turn."],[55.34,"Mathematical reading · Circle inversion","r′ = R²/r","The circle at radius R stays fixed."],[56.96,"Mathematical reading · Circle inversion","0 ↔ ∞","The center exchanges with infinity."],[58.55,"Diogenes Laertius · Lives  ·  VIII.25","μονάδα","the monad"]],"anglefinal":[[0.64,"Gauḍapāda · Kārikā  I.29","anantamātraḥ","of infinite measure"],[3.06,"Sextus Empiricus · Against the Physicists  II.277–282","τὸ σημεῖον","The point."],[5.17,"Sextus Empiricus · Against the Physicists  II.277–282","κατὰ τὴν δυάδα ἡ γραμμή","The line corresponds to two."],[8.19,"Sextus Empiricus · Against the Physicists  II.277–282","τὸ δὲ ἐπίπεδον κατὰ τὴν τριάδα","The plane figure to three."],[11.54,"Nicholas of Cusa · De theologicis complementis  §5","plurium fuerit angulorum","the more angles it has"],[14.3,"Nicholas of Cusa · De theologicis complementis  §5","tanto similior circulo","the more it resembles a circle"],[16.69,"Nicholas of Cusa · De theologicis complementis  §5","est infinitorum angulorum","it has infinitely many angles"],[18.58,"Nicholas of Cusa · De theologicis complementis  §5","nullum angulum in eo reperis","you find no angle in it"],[21.1,"The Hebrew prophetess · Christianos  ·  VI.v.6","Τὸ ἕν","The one"],[24.55,"The Hebrew prophetess · Christianos  ·  VI.v.6","γίνεται δύο","becomes two,"],[27.53,"The Hebrew prophetess · Christianos  ·  VI.v.6","καὶ τὰ δύο γʹ","and the two, three."],[30.32,"The Hebrew prophetess · Christianos  ·  VI.v.6","καὶ τοῦ τρίτου","And from the third,"],[32.65,"The Hebrew prophetess · Christianos  ·  VI.v.6","τὸ ἓν τέταρτον","the one is fourth."],[34.89,"The Hebrew prophetess · Christianos  ·  VI.v.6","ἓν δύο ἕν","One, two, one."],[36.9,"Emerald Tablet · Latin witness  ·  Arundel 164","quod est superius","what is above"],[39.09,"Emerald Tablet · Latin witness  ·  Arundel 164","est sicut quod est inferius","is like what is below"],[41.61,"Māṇḍūkya Upaniṣad · Verse 1","oṃ","Om"],[43.25,"Māṇḍūkya Upaniṣad · Verse 1","bhūtaṃ bhavad bhaviṣyat","Past, present, future."],[45.53,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","A","Waking"],[47.85,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","U","Dreaming"],[50.06,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","M","Dreamless sleep"],[52.24,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","amātraś caturthaḥ","The fourth is without measure."],[54.5,"Gauḍapāda · Kārikā  I.27","ādir madhyam antas","Beginning, middle, end."],[56.72,"Gauḍapāda · Kārikā  I.29","amātraḥ","without measure"]],"angles":[[0.64,"Gauḍapāda · Kārikā  I.29","anantamātraḥ","of infinite measure"],[3.06,"Sextus Empiricus · Against the Physicists  II.277–282","τὸ σημεῖον","The point."],[5.17,"Sextus Empiricus · Against the Physicists  II.277–282","κατὰ τὴν δυάδα ἡ γραμμή","The line corresponds to two."],[8.19,"Sextus Empiricus · Against the Physicists  II.277–282","τὸ δὲ ἐπίπεδον κατὰ τὴν τριάδα","The plane figure to three."],[11.54,"Nicholas of Cusa · De theologicis complementis  §5","plurium fuerit angulorum","the more angles it has"],[14.3,"Nicholas of Cusa · De theologicis complementis  §5","tanto similior circulo","the more it resembles a circle"],[16.69,"Nicholas of Cusa · De theologicis complementis  §5","est infinitorum angulorum","it has infinitely many angles"],[18.58,"Nicholas of Cusa · De theologicis complementis  §5","nullum angulum in eo reperis","you find no angle in it"],[21.1,"Maria, reported by Christianos · Patai translation  ·  p. 66","","One becomes two,"],[26.21,"Maria, reported by Christianos · Patai translation  ·  p. 66","","two becomes three,"],[29.25,"Maria, reported by Christianos · Patai translation  ·  p. 66","","and by means of the third and fourth"],[32.45,"Maria, reported by Christianos · Patai translation  ·  p. 66","","achieves unity;"],[34.57,"Maria, reported by Christianos · Patai translation  ·  p. 66","","thus two are but one."],[36.9,"Emerald Tablet · Latin witness  ·  Arundel 164","quod est superius","what is above"],[39.09,"Emerald Tablet · Latin witness  ·  Arundel 164","est sicut quod est inferius","is like what is below"],[41.61,"Māṇḍūkya Upaniṣad · Verse 1","oṃ","Om"],[43.25,"Māṇḍūkya Upaniṣad · Verse 1","bhūtaṃ bhavad bhaviṣyat","Past, present, future."],[45.53,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","A","Waking"],[47.85,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","U","Dreaming"],[50.06,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","M","Dreamless sleep"],[52.24,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","amātraś caturthaḥ","The fourth is without measure."],[54.5,"Gauḍapāda · Kārikā  I.27","ādir madhyam antas","Beginning, middle, end."],[56.72,"Gauḍapāda · Kārikā  I.29","amātraḥ","without measure"]],"passages":[[0,"Dao De Jing · 42","道","The Dao"],[11.62,"Dao De Jing · 42","三生萬物","Three gives rise to all things."],[14.37,"Dao De Jing · 42","萬物負陰而抱陽","All things bear yin and embrace yang."],[17.13,"Dao De Jing · 42","沖氣以為和","Their mingling breath makes harmony."],[19.7,"Zhuangzi · Discussion on Equalizing Things  ·  2","天地與我並生","Heaven, earth and I arise together."],[22.68,"Zhuangzi · Discussion on Equalizing Things  ·  2","萬物與我為一","All things and I are one."],[25.48,"Zhuangzi · Discussion on Equalizing Things  ·  2","旣已謂之一矣","Once I have called it one,"],[27.73,"Zhuangzi · Discussion on Equalizing Things  ·  2","且得無言乎","can there have been no saying?"],[30.51,"Zhuangzi · Discussion on Equalizing Things  ·  2","一與言為二","The one and the saying make two."],[33.28,"Zhuangzi · Discussion on Equalizing Things  ·  2","二與一為三","The two and the one make three."],[36.1,"Zhuangzi · Discussion on Equalizing Things  ·  2","自此以往，巧歷不能得","From here, even a master loses count."],[39.4,"The Hebrew prophetess · Christianos  ·  VI.v.6","Τὸ ἕν","The one"],[43.88,"The Hebrew prophetess · Christianos  ·  VI.v.6","γίνεται δύο","becomes two,"],[47.3,"The Hebrew prophetess · Christianos  ·  VI.v.6","καὶ τὰ δύο γʹ","and the two, three."],[50.26,"The Hebrew prophetess · Christianos  ·  VI.v.6","καὶ τοῦ τρίτου","And from the third,"],[52.73,"The Hebrew prophetess · Christianos  ·  VI.v.6","τὸ ἓν τέταρτον","the one is fourth."],[55.81,"The Hebrew prophetess · Christianos  ·  VI.v.6","ἓν δύο ἕν","One, two, one."],[59.1,"Sextus Empiricus · Against the Physicists  II.277–282","ἡ μονὰς ἀδιαίρετόν τι ἐστίν","The unit is indivisible."],[62.33,"Sextus Empiricus · Against the Physicists  II.277–282","οὕτω καὶ τὸ σημεῖον","So too is the point."],[64.34,"Sextus Empiricus · Against the Physicists  II.277–282","κατὰ τὴν δυάδα ἡ γραμμή","The line corresponds to two."],[67.38,"Sextus Empiricus · Against the Physicists  II.277–282","τὸ δὲ ἐπίπεδον κατὰ τὴν τριάδα","The plane figure to three."],[70.94,"Liu Hui · Nine Chapters  ·  The circular field","割之彌細","The finer the division,"],[73.12,"Liu Hui · Nine Chapters  ·  The circular field","所失彌少","the less is lost."],[74.96,"Liu Hui · Nine Chapters  ·  The circular field","割之又割","Cut and cut again."],[76.86,"Liu Hui · Nine Chapters  ·  The circular field","與圓周合體","It coincides with the circumference."],[78.8,"Nicholas of Cusa · De theologicis complementis  §5","omnis polygonia","Every polygon"],[81.24,"Nicholas of Cusa · De theologicis complementis  §5","certo numero angulorum","has a definite number of angles,"],[83.65,"Nicholas of Cusa · De theologicis complementis  §5","trigonum","The word “trigon”"],[86.37,"Nicholas of Cusa · De theologicis complementis  §5","trium angulorum","names a three-angled figure."],[89.27,"Nicholas of Cusa · De theologicis complementis  §5","tanto similior circulo","More angles bring it closer to a circle."],[91.78,"Nicholas of Cusa · De theologicis complementis  §5","si ad polygonias attendis","Look at the polygons."],[93.57,"Nicholas of Cusa · De theologicis complementis  §5","est infinitorum angulorum","The circle has infinitely many angles."],[95.45,"Nicholas of Cusa · De theologicis complementis  §5","ad ipsum circulum","Look at the circle itself."],[96.98,"Nicholas of Cusa · De theologicis complementis  §5","nullum angulum","You find no angle."],[98.5,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","quod est superius","What is above"],[100.84,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","sicut quod est inferius","is like what is below."],[103.55,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","quod est inferius","What is below"],[105.85,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","sicut quod est superius","is like what is above."],[108.79,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","res omnes ab uno fuerunt","All things came from one."],[112.17,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","ascendit a terra","It rises from the earth,"],[115.17,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","descendit in terram","and descends to earth."],[118.2,"Māṇḍūkya Upaniṣad · Verse 1","oṃ","Om"],[120.09,"Māṇḍūkya Upaniṣad · Verse 1","bhūtaṃ bhavad bhaviṣyat","Past, present, future."],[122.22,"Māṇḍūkya Upaniṣad · Verse 1","trikālātītam","Beyond the three times."],[124.33,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","A","Waking"],[126.47,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","U","Dreaming"],[128.66,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","M","Dreamless sleep"],[130.92,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","amātraś caturthaḥ","The fourth is without measure."],[133.4,"Gauḍapāda · Kārikā  I.29","amātraḥ","Without measure"],[135.23,"Gauḍapāda · Kārikā  I.29","anantamātraś ca","and of infinite measure."],[137.31,"Dao De Jing · 42","道","The Dao"]],"chaptered":[[0,"Dao De Jing · 42","道","The Dao"],[11.62,"Dao De Jing · 42","三生萬物","Three gives rise to all things."],[14.37,"Dao De Jing · 42","萬物負陰而抱陽","All things bear yin and embrace yang."],[17.13,"Dao De Jing · 42","沖氣以為和","Their mingling breath makes harmony."],[19.7,"Zhuangzi · Discussion on Equalizing Things  ·  2","天地與我並生","Heaven, earth and I arise together."],[22.68,"Zhuangzi · Discussion on Equalizing Things  ·  2","萬物與我為一","All things and I are one."],[25.48,"Zhuangzi · Discussion on Equalizing Things  ·  2","旣已謂之一矣","Once I have called it one,"],[27.73,"Zhuangzi · Discussion on Equalizing Things  ·  2","且得無言乎","can there have been no saying?"],[30.51,"Zhuangzi · Discussion on Equalizing Things  ·  2","一與言為二","The one and the saying make two."],[33.28,"Zhuangzi · Discussion on Equalizing Things  ·  2","二與一為三","The two and the one make three."],[36.1,"Zhuangzi · Discussion on Equalizing Things  ·  2","自此以往，巧歷不能得","From here, even a master loses count."],[39.4,"The Hebrew prophetess · Christianos  ·  VI.v.6","Τὸ ἕν","The one"],[43.88,"The Hebrew prophetess · Christianos  ·  VI.v.6","γίνεται δύο","becomes two,"],[47.3,"The Hebrew prophetess · Christianos  ·  VI.v.6","καὶ τὰ δύο γʹ","and the two, three."],[50.26,"The Hebrew prophetess · Christianos  ·  VI.v.6","καὶ τοῦ τρίτου","And from the third,"],[52.73,"The Hebrew prophetess · Christianos  ·  VI.v.6","τὸ ἓν τέταρτον","the one is fourth."],[55.81,"The Hebrew prophetess · Christianos  ·  VI.v.6","ἓν δύο ἕν","One, two, one."],[59.1,"Sextus Empiricus · Against the Physicists  II.277–282","ἡ μονὰς ἀδιαίρετόν τι ἐστίν","The unit is indivisible."],[62.33,"Sextus Empiricus · Against the Physicists  II.277–282","οὕτω καὶ τὸ σημεῖον","So too is the point."],[64.34,"Sextus Empiricus · Against the Physicists  II.277–282","κατὰ τὴν δυάδα ἡ γραμμή","The line corresponds to two."],[67.38,"Sextus Empiricus · Against the Physicists  II.277–282","τὸ δὲ ἐπίπεδον κατὰ τὴν τριάδα","The plane figure to three."],[70.94,"Liu Hui · Nine Chapters  ·  The circular field","割之彌細","The finer the division,"],[73.12,"Liu Hui · Nine Chapters  ·  The circular field","所失彌少","the less is lost."],[74.96,"Liu Hui · Nine Chapters  ·  The circular field","割之又割","Cut and cut again."],[76.86,"Liu Hui · Nine Chapters  ·  The circular field","與圓周合體","It coincides with the circumference."],[78.8,"Nicholas of Cusa · De theologicis complementis  §5","omnis polygonia","Every polygon"],[81.24,"Nicholas of Cusa · De theologicis complementis  §5","certo numero angulorum","has a definite number of angles,"],[83.65,"Nicholas of Cusa · De theologicis complementis  §5","trigonum","The word “trigon”"],[86.37,"Nicholas of Cusa · De theologicis complementis  §5","trium angulorum","names a three-angled figure."],[89.27,"Nicholas of Cusa · De theologicis complementis  §5","tanto similior circulo","More angles bring it closer to a circle."],[91.78,"Nicholas of Cusa · De theologicis complementis  §5","si ad polygonias attendis","Look at the polygons."],[93.57,"Nicholas of Cusa · De theologicis complementis  §5","est infinitorum angulorum","The circle has infinitely many angles."],[95.45,"Nicholas of Cusa · De theologicis complementis  §5","ad ipsum circulum","Look at the circle itself."],[96.98,"Nicholas of Cusa · De theologicis complementis  §5","nullum angulum","You find no angle."],[98.5,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","quod est superius","What is above"],[100.84,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","sicut quod est inferius","is like what is below."],[103.55,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","quod est inferius","What is below"],[105.85,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","sicut quod est superius","is like what is above."],[108.79,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","res omnes ab uno fuerunt","All things came from one."],[112.17,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","ascendit a terra","It rises from the earth,"],[115.17,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","descendit in terram","and descends to earth."],[118.2,"Māṇḍūkya Upaniṣad · Verse 1","oṃ","Om"],[120.09,"Māṇḍūkya Upaniṣad · Verse 1","bhūtaṃ bhavad bhaviṣyat","Past, present, future."],[122.22,"Māṇḍūkya Upaniṣad · Verse 1","trikālātītam","Beyond the three times."],[124.33,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","A","Waking"],[126.47,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","U","Dreaming"],[128.66,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","M","Dreamless sleep"],[130.92,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","amātraś caturthaḥ","The fourth is without measure."],[133.4,"Gauḍapāda · Kārikā  I.29","amātraḥ","Without measure"],[135.23,"Gauḍapāda · Kārikā  I.29","anantamātraś ca","and of infinite measure."],[137.9,"Von Neumann ordinals · Modern set notation","|∅| = 0","The empty set has no members."],[139.98,"Von Neumann ordinals · Modern set notation","|{∅}| = 1","The set containing it has one."],[142.93,"Theano · On Piety  ·  Stobaeus I.10.13","πρῶτόν τι καὶ δεύτερον","One thing first, another second."],[146.06,"G. W. F. Hegel · Philosophy of Nature  ·  §256","Die Linie geht daher in Fläche über.","The line thus passes into surface."],[149.55,"Fazang · Treatise on the Golden Lion  ·  §7","同時頓入一毛中","All the lions enter a single hair at once."],[153.52,"Heraclitus · Fragment B103  ·  in Porphyry","ξυνὸν γὰρ ἀρχὴ καὶ πέρας","Beginning and end are shared"],[155.32,"Heraclitus · Fragment B103  ·  in Porphyry","ἐπὶ κύκλου περιφερείας","on a circle’s circumference."],[157.21,"Dao De Jing · 42","道","The Dao"]],"coda":[[0,"Dao De Jing · 42","道","The Dao"],[11.62,"Dao De Jing · 42","三生萬物","Three gives rise to all things."],[14.37,"Dao De Jing · 42","萬物負陰而抱陽","All things bear yin and embrace yang."],[17.13,"Dao De Jing · 42","沖氣以為和","Their mingling breath makes harmony."],[19.7,"Zhuangzi · Discussion on Equalizing Things  ·  2","天地與我並生","Heaven, earth and I arise together."],[22.68,"Zhuangzi · Discussion on Equalizing Things  ·  2","萬物與我為一","All things and I are one."],[25.48,"Zhuangzi · Discussion on Equalizing Things  ·  2","旣已謂之一矣","Once I have called it one,"],[27.73,"Zhuangzi · Discussion on Equalizing Things  ·  2","且得無言乎","can there have been no saying?"],[30.51,"Zhuangzi · Discussion on Equalizing Things  ·  2","一與言為二","The one and the saying make two."],[33.28,"Zhuangzi · Discussion on Equalizing Things  ·  2","二與一為三","The two and the one make three."],[36.1,"Zhuangzi · Discussion on Equalizing Things  ·  2","自此以往，巧歷不能得","From here, even a master loses count."],[39.4,"The Hebrew prophetess · Christianos  ·  VI.v.6","Τὸ ἕν","The one"],[43.88,"The Hebrew prophetess · Christianos  ·  VI.v.6","γίνεται δύο","becomes two,"],[47.3,"The Hebrew prophetess · Christianos  ·  VI.v.6","καὶ τὰ δύο γʹ","and the two, three."],[50.26,"The Hebrew prophetess · Christianos  ·  VI.v.6","καὶ τοῦ τρίτου","And from the third,"],[52.73,"The Hebrew prophetess · Christianos  ·  VI.v.6","τὸ ἓν τέταρτον","the one is fourth."],[55.81,"The Hebrew prophetess · Christianos  ·  VI.v.6","ἓν δύο ἕν","One, two, one."],[59.1,"Sextus Empiricus · Against the Physicists  II.277–282","ἡ μονὰς ἀδιαίρετόν τι ἐστίν","The unit is indivisible."],[62.33,"Sextus Empiricus · Against the Physicists  II.277–282","οὕτω καὶ τὸ σημεῖον","So too is the point."],[64.34,"Sextus Empiricus · Against the Physicists  II.277–282","κατὰ τὴν δυάδα ἡ γραμμή","The line corresponds to two."],[67.38,"Sextus Empiricus · Against the Physicists  II.277–282","τὸ δὲ ἐπίπεδον κατὰ τὴν τριάδα","The plane figure to three."],[70.94,"Liu Hui · Nine Chapters  ·  The circular field","割之彌細","The finer the division,"],[73.12,"Liu Hui · Nine Chapters  ·  The circular field","所失彌少","the less is lost."],[74.96,"Liu Hui · Nine Chapters  ·  The circular field","割之又割","Cut and cut again."],[76.86,"Liu Hui · Nine Chapters  ·  The circular field","與圓周合體","It coincides with the circumference."],[78.8,"Nicholas of Cusa · De theologicis complementis  §5","omnis polygonia","Every polygon"],[81.24,"Nicholas of Cusa · De theologicis complementis  §5","certo numero angulorum","has a definite number of angles,"],[83.65,"Nicholas of Cusa · De theologicis complementis  §5","trigonum","The word “trigon”"],[86.37,"Nicholas of Cusa · De theologicis complementis  §5","trium angulorum","names a three-angled figure."],[89.27,"Nicholas of Cusa · De theologicis complementis  §5","tanto similior circulo","More angles bring it closer to a circle."],[91.78,"Nicholas of Cusa · De theologicis complementis  §5","si ad polygonias attendis","Look at the polygons."],[93.57,"Nicholas of Cusa · De theologicis complementis  §5","est infinitorum angulorum","The circle has infinitely many angles."],[95.45,"Nicholas of Cusa · De theologicis complementis  §5","ad ipsum circulum","Look at the circle itself."],[96.98,"Nicholas of Cusa · De theologicis complementis  §5","nullum angulum","You find no angle."],[98.5,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","quod est superius","What is above"],[100.84,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","sicut quod est inferius","is like what is below."],[103.55,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","quod est inferius","What is below"],[105.85,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","sicut quod est superius","is like what is above."],[108.79,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","res omnes ab uno fuerunt","All things came from one."],[112.17,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","ascendit a terra","It rises from the earth,"],[115.17,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","descendit in terram","and descends to earth."],[118.2,"Māṇḍūkya Upaniṣad · Verse 1","oṃ","Om"],[120.09,"Māṇḍūkya Upaniṣad · Verse 1","bhūtaṃ bhavad bhaviṣyat","Past, present, future."],[122.22,"Māṇḍūkya Upaniṣad · Verse 1","trikālātītam","Beyond the three times."],[124.33,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","A","Waking"],[126.47,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","U","Dreaming"],[128.66,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","M","Dreamless sleep"],[130.92,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","amātraś caturthaḥ","The fourth is without measure."],[133.4,"Gauḍapāda · Kārikā  I.29","amātraḥ","Without measure"],[135.23,"Gauḍapāda · Kārikā  I.29","anantamātraś ca","and of infinite measure."],[137.9,"Von Neumann ordinals · Modern set notation","|∅| = 0","The empty set has no members."],[139.98,"Von Neumann ordinals · Modern set notation","|{∅}| = 1","The set containing it has one."],[142.93,"Theano · On Piety  ·  Stobaeus I.10.13","πρῶτόν τι καὶ δεύτερον","One thing first, another second."],[146.06,"G. W. F. Hegel · Philosophy of Nature  ·  §256","Die Linie geht daher in Fläche über.","The line thus passes into surface."],[149.55,"Fazang · Treatise on the Golden Lion  ·  §7","同時頓入一毛中","All the lions enter a single hair at once."],[153.52,"Heraclitus · Fragment B103  ·  in Porphyry","ξυνὸν γὰρ ἀρχὴ καὶ πέρας","Beginning and end are shared"],[155.32,"Heraclitus · Fragment B103  ·  in Porphyry","ἐπὶ κύκλου περιφερείας","on a circle’s circumference."],[157.21,"Dao De Jing · 42","道","The Dao"]],"mirror":[[0,"Dao De Jing · 42","道","The Dao"],[11.62,"Dao De Jing · 42","三生萬物","Three gives rise to all things."],[14.37,"Dao De Jing · 42","萬物負陰而抱陽","All things bear yin and embrace yang."],[17.13,"Dao De Jing · 42","沖氣以為和","Their mingling breath makes harmony."],[19.7,"Zhuangzi · Discussion on Equalizing Things  ·  2","天地與我並生","Heaven, earth and I arise together."],[22.68,"Zhuangzi · Discussion on Equalizing Things  ·  2","萬物與我為一","All things and I are one."],[25.48,"Zhuangzi · Discussion on Equalizing Things  ·  2","旣已謂之一矣","Once I have called it one,"],[27.73,"Zhuangzi · Discussion on Equalizing Things  ·  2","且得無言乎","can there have been no saying?"],[30.51,"Zhuangzi · Discussion on Equalizing Things  ·  2","一與言為二","The one and the saying make two."],[33.28,"Zhuangzi · Discussion on Equalizing Things  ·  2","二與一為三","The two and the one make three."],[36.1,"Zhuangzi · Discussion on Equalizing Things  ·  2","自此以往，巧歷不能得","From here, even a master loses count."],[39.4,"The Hebrew prophetess · Christianos  ·  VI.v.6","Τὸ ἕν","The one"],[43.88,"The Hebrew prophetess · Christianos  ·  VI.v.6","γίνεται δύο","becomes two,"],[47.3,"The Hebrew prophetess · Christianos  ·  VI.v.6","καὶ τὰ δύο γʹ","and the two, three."],[50.26,"The Hebrew prophetess · Christianos  ·  VI.v.6","καὶ τοῦ τρίτου","And from the third,"],[52.73,"The Hebrew prophetess · Christianos  ·  VI.v.6","τὸ ἓν τέταρτον","the one is fourth."],[55.81,"The Hebrew prophetess · Christianos  ·  VI.v.6","ἓν δύο ἕν","One, two, one."],[59.1,"Sextus Empiricus · Against the Physicists  II.277–282","ἡ μονὰς ἀδιαίρετόν τι ἐστίν","The unit is indivisible."],[62.33,"Sextus Empiricus · Against the Physicists  II.277–282","οὕτω καὶ τὸ σημεῖον","So too is the point."],[64.34,"Sextus Empiricus · Against the Physicists  II.277–282","κατὰ τὴν δυάδα ἡ γραμμή","The line corresponds to two."],[67.38,"Sextus Empiricus · Against the Physicists  II.277–282","τὸ δὲ ἐπίπεδον κατὰ τὴν τριάδα","The plane figure to three."],[70.94,"Liu Hui · Nine Chapters  ·  The circular field","割之彌細","The finer the division,"],[73.12,"Liu Hui · Nine Chapters  ·  The circular field","所失彌少","the less is lost."],[74.96,"Liu Hui · Nine Chapters  ·  The circular field","割之又割","Cut and cut again."],[76.86,"Liu Hui · Nine Chapters  ·  The circular field","與圓周合體","It coincides with the circumference."],[78.8,"Nicholas of Cusa · De theologicis complementis  §5","omnis polygonia","Every polygon"],[81.24,"Nicholas of Cusa · De theologicis complementis  §5","certo numero angulorum","has a definite number of angles,"],[83.65,"Nicholas of Cusa · De theologicis complementis  §5","trigonum","The word “trigon”"],[86.37,"Nicholas of Cusa · De theologicis complementis  §5","trium angulorum","names a three-angled figure."],[89.27,"Nicholas of Cusa · De theologicis complementis  §5","tanto similior circulo","More angles bring it closer to a circle."],[91.78,"Nicholas of Cusa · De theologicis complementis  §5","si ad polygonias attendis","Look at the polygons."],[93.57,"Nicholas of Cusa · De theologicis complementis  §5","est infinitorum angulorum","The circle has infinitely many angles."],[95.45,"Nicholas of Cusa · De theologicis complementis  §5","ad ipsum circulum","Look at the circle itself."],[96.98,"Nicholas of Cusa · De theologicis complementis  §5","nullum angulum","You find no angle."],[98.5,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","quod est superius","What is above"],[100.84,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","sicut quod est inferius","is like what is below."],[103.55,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","quod est inferius","What is below"],[105.85,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","sicut quod est superius","is like what is above."],[108.79,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","res omnes ab uno fuerunt","All things came from one."],[112.17,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","ascendit a terra","It rises from the earth,"],[115.17,"Emerald Tablet · Arundel MS 164  ·  fol. 155r","descendit in terram","and descends to earth."],[118.2,"Māṇḍūkya Upaniṣad · Verse 1","oṃ","Om"],[120.09,"Māṇḍūkya Upaniṣad · Verse 1","bhūtaṃ bhavad bhaviṣyat","Past, present, future."],[122.22,"Māṇḍūkya Upaniṣad · Verse 1","trikālātītam","Beyond the three times."],[124.33,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","A","Waking"],[126.47,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","U","Dreaming"],[128.66,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","M","Dreamless sleep"],[130.92,"Māṇḍūkya Upaniṣad · Verses 8–12  ·  correspondences","amātraś caturthaḥ","The fourth is without measure."],[133.4,"Gauḍapāda · Kārikā  I.29","amātraḥ","Without measure"],[135.23,"Gauḍapāda · Kārikā  I.29","anantamātraś ca","and of infinite measure."],[137.9,"Fazang · Golden Lion §7","一一毛處，各有金師子","In every hair, a golden lion."],[141,"Fazang · Golden Lion §7","同時頓入一毛中","All enter a single hair at once."],[143.92000000000002,"Leibniz · Monadology §56","chaque substance simple","Each simple substance"],[145.86,"Leibniz · Monadology §56","a des rapports","has relations"],[147.34,"Leibniz · Monadology §56","qui expriment toutes les autres","that express all the others."],[149.64000000000001,"Leibniz · Monadology §56","un miroir vivant perpétuel de l’univers","a perpetual living mirror of the universe."],[152.82,"Fazang · Golden Lion §7","如是重重無盡","Layer upon layer, without end,"],[155.27,"Fazang · Golden Lion §7","猶天帝網珠","like the jewels of Indra’s net."],[157.6,"Von Neumann ordinals · Modern set notation","|∅| = 0","The empty set has no members."],[159.67999999999998,"Von Neumann ordinals · Modern set notation","|{∅}| = 1","The set containing it has one."],[162.63,"Theano · On Piety  ·  Stobaeus I.10.13","πρῶτόν τι καὶ δεύτερον","One thing first, another second."],[165.76,"G. W. F. Hegel · Philosophy of Nature  ·  §256","Die Linie geht daher in Fläche über.","The line thus passes into surface."],[169.25,"Fazang · Treatise on the Golden Lion  ·  §7","同時頓入一毛中","All the lions enter a single hair at once."],[173.22,"Heraclitus · Fragment B103  ·  in Porphyry","ξυνὸν γὰρ ἀρχὴ καὶ πέρας","Beginning and end are shared"],[175.01999999999998,"Heraclitus · Fragment B103  ·  in Porphyry","ἐπὶ κύκλου περιφερείας","on a circle’s circumference."],[176.91,"Dao De Jing · 42","道","The Dao"]]};
+const films=[
+ {
+  "id": "film-polygons-to-all-things",
+  "title": "To All Things",
+  "group": "Polygon films",
+  "source": "archive/dao-polygons/Geometry of Nothing - Dao 42 - To All Things.mp4",
+  "profile": "polar",
+  "details": "Split the upper corner, then release an edge midpoint; each integer sidedness appears.",
+  "style": "handoff",
+  "grain": true,
+  "sourceAssets": [
+   "archive/dao-polygons/Geometry of Nothing - Dao 42 - To All Things.mp4",
+   "archive/dao-polygons/Dao 42 - To All Things - Continuous Loop.gif"
+  ]
+ },
+ {
+  "id": "film-polygons-radial-polygons",
+  "title": "Radial Polygons",
+  "group": "Polygon films",
+  "source": "archive/dao-polygons/radial/Dao 42 - Radial Polygons.mp4",
+  "profile": "minkowski",
+  "details": "Successive edge families expand together under a Minkowski interpolation.",
+  "style": "handoff",
+  "grain": true,
+  "sourceAssets": [
+   "archive/dao-polygons/radial/Dao 42 - Radial Polygons.mp4",
+   "archive/dao-polygons/radial/Dao 42 - Radial Polygons - Continuous Loop.gif"
+  ]
+ },
+ {
+  "id": "film-polygons-one-edge-at-a-time",
+  "title": "One Edge at a Time",
+  "group": "Polygon films",
+  "source": "archive/dao-polygons/radial/fifth-corner/Dao 42 - One Edge at a Time.mp4",
+  "profile": "edge",
+  "details": "Insert one midpoint and minimize total vertex displacement. Coupled facets remain visible at small side counts.",
+  "style": "handoff",
+  "grain": true,
+  "sourceAssets": [
+   "archive/dao-polygons/radial/fifth-corner/Dao 42 - One Edge at a Time.mp4",
+   "archive/dao-polygons/radial/fifth-corner/Dao 42 - One Edge at a Time - Continuous Loop.gif"
+  ]
+ },
+ {
+  "id": "film-polygons-the-fourth-corner",
+  "title": "The Fourth Corner",
+  "group": "Polygon films",
+  "source": "archive/dao-polygons/radial/fourth-corner/Dao 42 - The Fourth Corner.mp4",
+  "profile": "fourth",
+  "details": "Edge-centered triangle-to-square interpolation retains the original edge as a quiet diagonal.",
+  "style": "handoff",
+  "grain": true,
+  "sourceAssets": [
+   "archive/dao-polygons/radial/fourth-corner/Dao 42 - The Fourth Corner.mp4",
+   "archive/dao-polygons/radial/fourth-corner/Dao 42 - The Fourth Corner - Continuous Loop.gif"
+  ]
+ },
+ {
+  "id": "film-polygons-open-circle",
+  "title": "Open Circle",
+  "group": "Polygon films",
+  "source": "archive/dao-polygons/radial/open-circle/Dao 42 - Open Circle.mp4",
+  "profile": "edge",
+  "details": "An inward-closing annulus fills the first disc; the later polygon transitions follow One Edge at a Time.",
+  "style": "iris",
+  "grain": false,
+  "sourceAssets": [
+   "archive/dao-polygons/radial/open-circle/Dao 42 - Open Circle.mp4",
+   "archive/dao-polygons/radial/open-circle/Dao 42 - Open Circle.gif"
+  ]
+ },
+ {
+  "id": "film-polygons-original-fill",
+  "title": "Original Fill",
+  "group": "Polygon films",
+  "source": "archive/dao-polygons/radial/original-fill/Dao 42 - Original Fill.mp4",
+  "profile": "edge",
+  "details": "Preferred draft. The disc brightens evenly at full size, retracts to one point, and reaches the circle by adding one side at a time.",
+  "style": "handoff",
+  "grain": false,
+  "sourceAssets": [
+   "archive/dao-polygons/radial/original-fill/Dao 42 - Original Fill.mp4",
+   "archive/dao-polygons/radial/original-fill/Dao 42 - Original Fill.gif"
+  ]
+ },
+ {
+  "id": "film-root-2d-fluid-inversion",
+  "title": "2D Fluid Inversion",
+  "group": "Dao loop films",
+  "source": "archive/dao-root/Geometry of Nothing - 2D Fluid Inversion.mp4",
+  "profile": "local",
+  "details": "Local triangular births with the shortened, fluid pullback.",
+  "style": "fluid",
+  "sourceAssets": [
+   "archive/dao-root/Geometry of Nothing - 2D Fluid Inversion.mp4"
+  ]
+ },
+ {
+  "id": "film-root-2d-local-rules",
+  "title": "2D Local Rules",
+  "group": "Dao loop films",
+  "source": "archive/dao-root/Geometry of Nothing - 2D Local Rules.mp4",
+  "profile": "local",
+  "details": "The 2D excitable-lattice insert appears between triangle and circle.",
+  "style": "composite",
+  "sourceAssets": [
+   "archive/dao-root/Geometry of Nothing - 2D Local Rules.mp4"
+  ]
+ },
+ {
+  "id": "film-root-2d-slower-fill",
+  "title": "2D Slower Fill",
+  "group": "Dao loop films",
+  "source": "archive/dao-root/Geometry of Nothing - 2D Slower Fill.mp4",
+  "profile": "local",
+  "details": "Longer fill and handoff carry into the live 2D cells.",
+  "style": "slow",
+  "sourceAssets": [
+   "archive/dao-root/Geometry of Nothing - 2D Slower Fill.mp4"
+  ]
+ },
+ {
+  "id": "film-root-2d",
+  "title": "2D",
+  "group": "Dao loop films",
+  "source": "archive/dao-root/Geometry of Nothing - 2D.mp4",
+  "profile": "local",
+  "details": "Triangle to circle with the planar cell insert in the assembled verse.",
+  "style": "assembled",
+  "sourceAssets": [
+   "archive/dao-root/Geometry of Nothing - 2D.mp4"
+  ]
+ },
+ {
+  "id": "film-root-3d-faceted-study",
+  "title": "3D Faceted Study",
+  "group": "Dao loop films",
+  "source": "archive/dao-root/Geometry of Nothing - 3D Faceted Study.mp4",
+  "profile": "solid",
+  "details": "A rear vertex lifts out of the triangle. Faces subdivide onto the sphere.",
+  "style": "composite",
+  "sourceAssets": [
+   "archive/dao-root/Geometry of Nothing - 3D Faceted Study.mp4"
+  ]
+ },
+ {
+  "id": "film-root-3d-fluid-inversion",
+  "title": "3D Fluid Inversion",
+  "group": "Dao loop films",
+  "source": "archive/dao-root/Geometry of Nothing - 3D Fluid Inversion.mp4",
+  "profile": "solid",
+  "details": "The short fluid pullback precedes the tetrahedral faceting insert.",
+  "style": "fluid",
+  "sourceAssets": [
+   "archive/dao-root/Geometry of Nothing - 3D Fluid Inversion.mp4"
+  ]
+ },
+ {
+  "id": "film-root-3d-slower-fill",
+  "title": "3D Slower Fill",
+  "group": "Dao loop films",
+  "source": "archive/dao-root/Geometry of Nothing - 3D Slower Fill.mp4",
+  "profile": "solid",
+  "details": "The longer opening feeds a tetrahedral surface and curved shell.",
+  "style": "slow",
+  "sourceAssets": [
+   "archive/dao-root/Geometry of Nothing - 3D Slower Fill.mp4"
+  ]
+ },
+ {
+  "id": "film-root-3d",
+  "title": "3D",
+  "group": "Dao loop films",
+  "source": "archive/dao-root/Geometry of Nothing - 3D.mp4",
+  "profile": "solid",
+  "details": "The 3D insert of the assembled verse, with an orbit around the reconstructed solid.",
+  "style": "assembled",
+  "sourceAssets": [
+   "archive/dao-root/Geometry of Nothing - 3D.mp4"
+  ]
+ },
+ {
+  "id": "film-root-cellular-grain",
+  "title": "Cellular Grain",
+  "group": "Dao loop films",
+  "source": "archive/dao-root/Geometry of Nothing - Cellular Grain.mp4",
+  "profile": "grain",
+  "details": "The disc retains its diameter throughout inversion. A material-pinned grain and a neighboring-cell lattice continue into the polygonal limit.",
+  "style": "handoff",
+  "sourceAssets": [
+   "archive/dao-root/Geometry of Nothing - Cellular Grain.mp4"
+  ]
+ },
+ {
+  "id": "film-root-final-2d",
+  "title": "Final 2D",
+  "group": "Dao loop films",
+  "source": "archive/dao-root/Geometry of Nothing - Final 2D.mp4",
+  "profile": "dyadic",
+  "details": "The original simultaneous dim-to-light fill and power-law radius change. The English and Chinese cue pair shares one band.",
+  "style": "retreat",
+  "sourceAssets": [
+   "archive/dao-root/Geometry of Nothing - Final 2D.mp4"
+  ]
+ },
+ {
+  "id": "film-root-final-sliding-verse",
+  "title": "Final Sliding Verse",
+  "group": "Dao loop films",
+  "source": "archive/dao-root/Geometry of Nothing - Final Sliding Verse.mp4",
+  "profile": "dyadic",
+  "details": "Power-law pullback. Cue changes follow the sliding-verse cut; the shared caption view uses a single pair of lines.",
+  "style": "sliding",
+  "sourceAssets": [
+   "archive/dao-root/Geometry of Nothing - Final Sliding Verse.mp4"
+  ]
+ },
+ {
+  "id": "film-root-final",
+  "title": "Final",
+  "group": "Dao loop films",
+  "source": "archive/dao-root/Geometry of Nothing - Final.mp4",
+  "profile": "dyadic",
+  "details": "Power-law retreat with the opening phrase revealed from the single word.",
+  "style": "reveal",
+  "sourceAssets": [
+   "archive/dao-root/Geometry of Nothing - Final.mp4"
+  ]
+ },
+ {
+  "id": "film-root-short-cut",
+  "title": "Short Cut",
+  "group": "Dao loop films",
+  "source": "archive/dao-root/Geometry of Nothing - Short Cut.mp4",
+  "profile": "dyadic",
+  "details": "The original retime compresses 32 seconds to 19.7, including the slight retreat during the initial fill.",
+  "style": "short",
+  "sourceAssets": [
+   "archive/dao-root/Geometry of Nothing - Short Cut.mp4"
+  ]
+ },
+ {
+  "id": "film-root-verse-handoff",
+  "title": "Verse Handoff",
+  "group": "Dao loop films",
+  "source": "archive/dao-root/Geometry of Nothing - Verse Handoff.mp4",
+  "profile": "dyadic",
+  "details": "Fixed-size inversion followed by the pullback during the verse handoff.",
+  "style": "handoff",
+  "sourceAssets": [
+   "archive/dao-root/Geometry of Nothing - Verse Handoff.mp4"
+  ]
+ },
+ {
+  "id": "film-root-zero-to-one",
+  "title": "Zero to One",
+  "group": "Dao loop films",
+  "source": "archive/dao-root/Geometry of Nothing - Zero to One.mp4",
+  "profile": "dyadic",
+  "details": "The radius creeps inward before the faster retreat.",
+  "style": "creep",
+  "sourceAssets": [
+   "archive/dao-root/Geometry of Nothing - Zero to One.mp4"
+  ]
+ },
+ {
+  "id": "film-root-test-composite",
+  "title": "test-composite",
+  "group": "Dao loop films",
+  "source": "archive/dao-root/test-composite.mp4",
+  "profile": "local",
+  "details": "Working composite assembled from the whole loop and its inserted cell passage.",
+  "style": "composite",
+  "sourceAssets": [
+   "archive/dao-root/test-composite.mp4"
+  ]
+ },
+ {
+  "id": "film-root-test-insert",
+  "title": "test-insert",
+  "group": "Dao loop films",
+  "source": "archive/dao-root/test-insert.mp4",
+  "profile": "local",
+  "details": "The triangular cell passage shown on its own.",
+  "style": "insert",
+  "sourceAssets": [
+   "archive/dao-root/test-insert.mp4"
+  ]
+ },
+ {
+  "id": "film-sol-2d-dao-2d-local-rules",
+  "title": "DAO 2D - Local Rules",
+  "group": "Cell studies",
+  "source": "archive/dao-sol-2d/DAO 2D - Local Rules.mp4",
+  "profile": "local",
+  "details": "Ten-second triangular cell lattice insert. Three seed cells excite their neighbors.",
+  "style": "insert",
+  "cuts": false,
+  "sourceAssets": [
+   "archive/dao-sol-2d/DAO 2D - Local Rules.mp4"
+  ]
+ },
+ {
+  "id": "film-sol-3d-dao-3d-faceted-study-v2",
+  "title": "Dao - 3D Faceted Study v2",
+  "group": "Cell studies",
+  "source": "archive/dao-sol-3d/Dao - 3D Faceted Study v2.mp4",
+  "profile": "solid",
+  "details": "Ten-second faceted tetrahedral insert: dyadic face subdivisions, spherical embedding, and oblique cross-sections.",
+  "style": "insert",
+  "cuts": true,
+  "sourceAssets": [
+   "archive/dao-sol-3d/Dao - 3D Faceted Study v2.mp4"
+  ]
+ },
+ {
+  "id": "film-sol-3d-dao-3d-faceted-study",
+  "title": "Dao - 3D Faceted Study",
+  "group": "Cell studies",
+  "source": "archive/dao-sol-3d/Dao - 3D Faceted Study.mp4",
+  "profile": "solid",
+  "details": "Ten-second faceted tetrahedral insert: dyadic face subdivisions, spherical embedding.",
+  "style": "insert",
+  "cuts": false,
+  "sourceAssets": [
+   "archive/dao-sol-3d/Dao - 3D Faceted Study.mp4"
+  ]
+ },
+ {
+  "id": "film-text-studies-liu-hui-across-the-seam",
+  "title": "Liu Hui - Across the seam",
+  "group": "Text films",
+  "source": "archive/dao-text-studies/Liu Hui - Across the seam.mp4",
+  "profile": "grain",
+  "details": "The original attributed cues are indexed on the same live geometry, using 1 source lap.",
+  "cue": "Liu Hui",
+  "laps": 1,
+  "style": "handoff",
+  "sourceAssets": [
+   "archive/dao-text-studies/Liu Hui - Across the seam.mp4"
+  ]
+ },
+ {
+  "id": "film-text-studies-wang-bi-cellular-grain-comparison",
+  "title": "Wang Bi - Cellular Grain comparison",
+  "group": "Text films",
+  "source": "archive/dao-text-studies/Wang Bi - Cellular Grain comparison.mp4",
+  "profile": "grain",
+  "details": "The original attributed cues are indexed on the same live geometry, using 1 source lap.",
+  "cue": "Wang Bi",
+  "laps": 1,
+  "style": "handoff",
+  "sourceAssets": [
+   "archive/dao-text-studies/Wang Bi - Cellular Grain comparison.mp4"
+  ]
+ },
+ {
+  "id": "film-text-studies-zhuangzi-cellular-grain-comparison",
+  "title": "Zhuangzi - Cellular Grain comparison",
+  "group": "Text films",
+  "source": "archive/dao-text-studies/Zhuangzi - Cellular Grain comparison.mp4",
+  "profile": "grain",
+  "details": "The original attributed cues are indexed on the same live geometry, using 1 source lap.",
+  "cue": "Zhuangzi",
+  "laps": 1,
+  "style": "handoff",
+  "sourceAssets": [
+   "archive/dao-text-studies/Zhuangzi - Cellular Grain comparison.mp4"
+  ]
+ },
+ {
+  "id": "film-text-studies-the-returning-line",
+  "title": "The Returning Line",
+  "group": "Text films",
+  "source": "archive/dao-text-studies/returning-line/Geometry of Nothing - The Returning Line.mp4",
+  "profile": "grain",
+  "details": "The original attributed cues are indexed on the same live geometry, using 3 source laps.",
+  "cue": "returning",
+  "laps": 3,
+  "style": "handoff",
+  "sourceAssets": [
+   "archive/dao-text-studies/returning-line/Geometry of Nothing - The Returning Line.mp4"
+  ]
+ },
+ {
+  "id": "film-early-chapter-42",
+  "title": "Chapter 42",
+  "group": "First films",
+  "source": "archive/early/Geometry of Nothing - Chapter 42.mp4",
+  "profile": "early",
+  "details": "Luminous point, circular contour, then a near-empty field.",
+  "style": "chapter",
+  "sourceAssets": [
+   "archive/early/Geometry of Nothing - Chapter 42.mp4"
+  ]
+ },
+ {
+  "id": "film-early-continuous-verse",
+  "title": "Continuous Verse",
+  "group": "First films",
+  "source": "archive/early/Geometry of Nothing - Continuous Verse.mp4",
+  "profile": "early",
+  "details": "Small filled disc, segment and ring beneath paired verse lines.",
+  "style": "cont",
+  "sourceAssets": [
+   "archive/early/Geometry of Nothing - Continuous Verse.mp4"
+  ]
+ },
+ {
+  "id": "film-early-flat-opening",
+  "title": "Flat Opening",
+  "group": "First films",
+  "source": "archive/early/Geometry of Nothing - Flat Opening.mp4",
+  "profile": "early",
+  "details": "Flat white disc into a short segment and an unshaded ring.",
+  "style": "flat",
+  "sourceAssets": [
+   "archive/early/Geometry of Nothing - Flat Opening.mp4"
+  ]
+ },
+ {
+  "id": "film-early-futuro-3d",
+  "title": "Futuro 3D",
+  "group": "First films",
+  "source": "archive/early/Geometry of Nothing - Futuro 3D.mp4",
+  "profile": "early",
+  "details": "A point and a ring open into a shaded grain sphere.",
+  "style": "3d",
+  "sourceAssets": [
+   "archive/early/Geometry of Nothing - Futuro 3D.mp4"
+  ]
+ },
+ {
+  "id": "film-early-futuro",
+  "title": "Futuro",
+  "group": "First films",
+  "source": "archive/early/Geometry of Nothing - Futuro.mp4",
+  "profile": "early",
+  "details": "A point and ring become a bright disc against a crosshatched, rounded tile field.",
+  "style": "tile",
+  "sourceAssets": [
+   "archive/early/Geometry of Nothing - Futuro.mp4"
+  ]
+ },
+ {
+  "id": "film-early-inversion",
+  "title": "Inversion",
+  "group": "First films",
+  "source": "archive/early/Geometry of Nothing - Inversion.mp4",
+  "profile": "early",
+  "details": "Point and ring resolve to a small filled disc.",
+  "style": "inverse",
+  "sourceAssets": [
+   "archive/early/Geometry of Nothing - Inversion.mp4"
+  ]
+ },
+ {
+  "id": "film-early-slow-cut",
+  "title": "Slow Cut",
+  "group": "First films",
+  "source": "archive/early/Geometry of Nothing - Slow Cut.mp4",
+  "profile": "early",
+  "details": "Extended point and ring beats, followed by the larger disc.",
+  "style": "slow",
+  "sourceAssets": [
+   "archive/early/Geometry of Nothing - Slow Cut.mp4"
+  ]
+ },
+ {
+  "id": "film-early-ten-thousand-things",
+  "title": "Ten Thousand Things",
+  "group": "First films",
+  "source": "archive/early/Geometry of Nothing - Ten Thousand Things.mp4",
+  "profile": "early",
+  "details": "A full disc, a small cluster of points, and a ring.",
+  "style": "myriad",
+  "sourceAssets": [
+   "archive/early/Geometry of Nothing - Ten Thousand Things.mp4",
+   "archive/dao-root/base.mp4"
+  ]
+ },
+ {
+  "id": "film-early-the-dao-first",
+  "title": "The Dao First",
+  "group": "First films",
+  "source": "archive/early/Geometry of Nothing - The Dao First.mp4",
+  "profile": "early",
+  "details": "Shaded grain sphere, then point cluster and ring.",
+  "style": "first",
+  "sourceAssets": [
+   "archive/early/Geometry of Nothing - The Dao First.mp4"
+  ]
+ },
+ {
+  "id": "film-early-the-dao",
+  "title": "The Dao",
+  "group": "First films",
+  "source": "archive/early/Geometry of Nothing - The Dao.mp4",
+  "profile": "early",
+  "details": "Point and ring against the tile field, ending with an off-white disc.",
+  "style": "dao",
+  "sourceAssets": [
+   "archive/early/Geometry of Nothing - The Dao.mp4"
+  ]
+ },
+ {
+  "id": "film-early-geometry-of-nothing",
+  "title": "Geometry of Nothing",
+  "group": "First films",
+  "source": "archive/early/Geometry of Nothing.mp4",
+  "profile": "early",
+  "details": "The point and rim diminish into an almost empty field, with a final zero.",
+  "style": "zero",
+  "sourceAssets": [
+   "archive/early/Geometry of Nothing.mp4"
+  ]
+ },
+ {
+  "id": "film-geometry-of-nothing-sourcebook-infinite-angles-and-no-angle",
+  "title": "Infinite Angles and No Angle",
+  "group": "Text films",
+  "source": "archive/geometry-of-nothing-sourcebook/Geometry of Nothing - Infinite Angles and No Angle.mp4",
+  "profile": "grain",
+  "details": "The original attributed cues are indexed on the same live geometry, using 3 source laps.",
+  "cue": "anglefinal",
+  "laps": 3,
+  "style": "handoff",
+  "sourceAssets": [
+   "archive/geometry-of-nothing-sourcebook/Geometry of Nothing - Infinite Angles and No Angle.mp4"
+  ]
+ },
+ {
+  "id": "film-geometry-of-nothing-sourcebook-infinite-angles",
+  "title": "Infinite Angles",
+  "group": "Text films",
+  "source": "archive/geometry-of-nothing-sourcebook/Geometry of Nothing - Infinite Angles.mp4",
+  "profile": "grain",
+  "details": "The original attributed cues are indexed on the same live geometry, using 3 source laps.",
+  "cue": "angles",
+  "laps": 3,
+  "style": "handoff",
+  "sourceAssets": [
+   "archive/geometry-of-nothing-sourcebook/Geometry of Nothing - Infinite Angles.mp4"
+  ]
+ },
+ {
+  "id": "film-geometry-of-nothing-sourcebook-indras-net-and-the-living-mirror",
+  "title": "Indras Net and the Living Mirror",
+  "group": "Text films",
+  "source": "archive/geometry-of-nothing-sourcebook/living-mirror/Geometry of Nothing - Indras Net and the Living Mirror.mp4",
+  "profile": "grain",
+  "details": "The original attributed cues are indexed on the same live geometry, using 9 source laps. The eighth lap opens the shared grain into Fazang and Leibniz’s nested network.",
+  "cue": "mirror",
+  "laps": 9,
+  "style": "handoff",
+  "sourceAssets": [
+   "archive/geometry-of-nothing-sourcebook/living-mirror/Geometry of Nothing - Indras Net and the Living Mirror.mp4"
+  ]
+ },
+ {
+  "id": "film-geometry-of-nothing-sourcebook-dao-42-and-the-returning-passages",
+  "title": "Dao 42 and the Returning Passages",
+  "group": "Text films",
+  "source": "archive/geometry-of-nothing-sourcebook/passage-cycle/Geometry of Nothing - Dao 42 and the Returning Passages.mp4",
+  "profile": "grain",
+  "details": "The original attributed cues are indexed on the same live geometry, using 7 source laps.",
+  "cue": "passages",
+  "laps": 7,
+  "style": "handoff",
+  "sourceAssets": [
+   "archive/geometry-of-nothing-sourcebook/passage-cycle/Geometry of Nothing - Dao 42 and the Returning Passages.mp4"
+  ]
+ },
+ {
+  "id": "film-geometry-of-nothing-sourcebook-passages-in-turn-chaptered",
+  "title": "Passages in Turn (chaptered)",
+  "group": "Text films",
+  "source": "archive/geometry-of-nothing-sourcebook/passage-cycle/Geometry of Nothing - Passages in Turn (chaptered).mp4",
+  "profile": "grain",
+  "details": "The original attributed cues are indexed on the same live geometry, using 8 source laps.",
+  "cue": "chaptered",
+  "laps": 8,
+  "style": "handoff",
+  "sourceAssets": [
+   "archive/geometry-of-nothing-sourcebook/passage-cycle/Geometry of Nothing - Passages in Turn (chaptered).mp4"
+  ]
+ },
+ {
+  "id": "film-geometry-of-nothing-sourcebook-passages-in-turn",
+  "title": "Passages in Turn",
+  "group": "Text films",
+  "source": "archive/geometry-of-nothing-sourcebook/passage-cycle/Geometry of Nothing - Passages in Turn.mp4",
+  "profile": "grain",
+  "details": "The original attributed cues are indexed on the same live geometry, using 8 source laps.",
+  "cue": "coda",
+  "laps": 8,
+  "style": "handoff",
+  "sourceAssets": [
+   "archive/geometry-of-nothing-sourcebook/passage-cycle/Geometry of Nothing - Passages in Turn.mp4"
+  ]
+ }
+];
+function earlyStudy(api,u,style){
+ const tiled=style==='tile'||style==='dao';
+ if(tiled&&api.flag('grain')){
+   const field=.95,s=.16;
+   for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){
+     const x=i*s,y=j*s;if(Math.hypot(x,y)>field)continue;
+     if(api.flag('edges')){api.line([x-.055,y-.055,-.05],[x+.055,y+.055,-.05],material(.42),.7);
+        api.line([x+.055,y-.055,-.05],[x-.055,y+.055,-.05],material(.28),.7)}
+     else api.dot([x,y,-.05],.8,material(.43));
+   }
+ }
+ if(['myriad','first','flat','cont'].includes(style)){
+   const f=smooth(.12,.44,u),r=.037+(1-f)*(style==='myriad'||style==='first'?1:.43);
+   if(u<.43)disc(api,r,1,false,style==='first');
+   else if(u<.66){let x=((style==='flat'||style==='cont') ? .45 : .15)*smooth(.43,.6,u);
+      softDot(api,[-x,0,0]);softDot(api,[x,0,0]);if(x>.16&&api.flag('edges'))api.line([-x,0,0],[x,0,0]);}
+   else if(u<.78)dyadic(api,smooth(.66,.78,u));
+   else stroke(api,regular(80,0,1-.5*smooth(.92,1,u)));
+ }else if(u<.30){softDot(api,origin,2+1.5*Math.sin(Math.PI*u/.30));
+ }else if(u<.65){const r=.04+.94*smooth(.30,.45,u);stroke(api,regular(80,0,r));}
+ else if(style==='chapter'||style==='zero'){const r=1-smooth(.58,.80,u);if(r>.018)stroke(api,regular(64,0,r));}
+ else {let size=style==='inverse'?.19:style==='slow'?.47:.8;
+    if(style==='3d'&&api.flag('shading')){
+       disc(api,size,1,false,true);
+       for(let j=0;j<80;j++){const z=(j+.5)/80,q=Math.sqrt(1-z*z),a=j*2.399963;
+         const p=[size*q*Math.cos(a),size*q*Math.sin(a),size*z];
+         api.dot(p,1.5,material(.35+.55*z));}
+    }else disc(api,size,smooth(.62,.78,u),false,tiled);
+ }
+}
+function captionAt(list,t,cyclic){
+ let result=cyclic?list.at(-1):canon[0];
+ for(const entry of list){if(entry[0]>t)break;result=entry}
+ return result;
+}
+function filmCaption(study,t,sec){
+ const track=tracks[study.cue];
+ let entry=captionAt(canon,sec,true);
+ if(study.profile==='early'&&study.style==='zero'){return sec>14?'0':''}
+ if(!track)return entry.slice(2).join('\n');
+ if(['Wang Bi','Liu Hui','Zhuangzi'].includes(study.cue)){const last=track.filter(e=>e[0]<=sec).at(-1); if(last)entry=last;}
+ else{
+   entry=captionAt(track,t,true);
+   const chapterStyle=['passages','coda','chaptered','mirror'].includes(study.cue);
+   if(chapterStyle&&t<11.62)entry=captionAt(canon,t,true);
+ }
+ return [entry[2],entry[3],entry[1]].filter(Boolean).join('\n');
+}
+function sourceTime(sec,style){
+ // Short and full-length cuts use the same native 32 s geometry with distinct retiming.
+ if(['retreat','sliding','creep','reveal'].includes(style))return sec*32/19.7;
+ return sample(shortTimes,longTimes,sec);
+}
+function openBeat(api,t,s){
+ const variant=s.style;
+ let r=1-.96*smooth(2.19,6.92,t),fill=smooth(.08,1.92,t);
+ if(['retreat','reveal','sliding'].includes(variant)){
+   r=.04+.96*Math.pow(1-clip(t/4.65),1.87);fill=smooth(0,3.25,t);
+ }else if(['short','creep'].includes(variant)){
+   r=1-.96*(.10*(1-Math.pow(1-clip(t/2.5),1.5))+.90*smooth(1.65,5.05,t));
+ }else if(variant==='slow'){fill=smooth(0,3.2,t);r=1-.96*smooth(2.8,6.8,t)}
+ else if(variant==='fluid'){r=Math.pow(.04,smooth(.9,6.2,t));fill=smooth(0,2.5,t)}
+ else if(variant==='assembled'||variant==='composite'){r=Math.pow(.04,smooth(.2,6.5,t));fill=smooth(.15,1.8,t)}
+ disc(api,r,fill,variant==='iris',s.profile==='grain'||Boolean(s.grain));
+}
+function grow(api,u,s){
+ if(s.profile==='solid'){facets(api,u,s.cuts!==false);}
+ else{dyadic(api,u);
+   if((s.profile==='local'||s.profile==='grain')&&u<.91)localGrowth(api,u/.91);
+ }
+}
+function filmFrame(api,s){
+ const span=(s.laps||1)*32,clock=((api.t%span)+span)%span,total=clock*19.7/32,sec=total%19.7;
+ const u=sec/19.7;
+ if(api.flag('labels'))api.caption(filmCaption(s,total,sec));
+ if(!api.flag('geometry'))return;
+ if(s.profile==='early'){earlyStudy(api,u,s.style);return}
+ if(s.style==='insert'){grow(api,u,s);return}
+ if(s.cue==='mirror'&&Math.floor(clock/32)===7){mirrorField(api,u);return}
+ const time=sourceTime(sec,s.style);
+ if(time<6.95){openBeat(api,time,s);return}
+ if(time<11.50){const reach=.84*smooth(6.95,9.1,time),a=[-reach,0,0],b=[reach,0,0];
+   if(api.flag('edges'))api.line(a,b);softDot(api,a);softDot(api,b);return}
+ if(time<16.43){const v=smooth(11.5,14,time),tri=regular(3);
+   const pts=[blend(origin,tri[0],v),blend([.84,0,0],tri[1],v),blend([-.84,0,0],tri[2],v)];
+   stroke(api,pts);pts.forEach(p=>softDot(api,p));return}
+ if(['edge','polar','fourth','minkowski'].includes(s.profile)){
+   if(sec<18.3){polygon(api,sec,s.profile);return}
+ }else if(time<23.1){grow(api,smooth(16.43,23.1,time),s);return}
+ if(api.flag('edges'))api.ring(origin,1,null,1.5);
+ else regular(64).forEach(p=>softDot(api,p,.9));
+}
+export const studies=films.map(s=>{
+ const laps=s.laps||1;
+ const sec=s.style==='insert'?10:['retreat','sliding','creep','reveal','assembled','composite'].includes(s.style)?32:s.style==='slow'&&s.group==='Dao loop films'?40.3:s.style==='fluid'?34.77:19.7;
+ return {...s,period:32*laps,turnMs:sec*1000/32,
+   draw:api=>filmFrame(api,s)};
+});

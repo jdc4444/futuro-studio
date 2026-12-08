@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Dao — Futuro Studio</title><meta name="description" content="An interactive collection of Dao studies driven by one binary counter.">
+<link rel="stylesheet" href="./dao.css">
+</head><body>
+<header class="mast"><a href="/" class="wordmark">FUTURO</a><span class="mast-rule"></span><span>Geometry of Nothing</span><span class="mono">道 / DAO</span></header>
+<main><aside id="library"><div class="aside-head"><h1>Dao</h1><span lang="zh">道</span></div>
+<div class="browsehead"><label for="search">Study index</label><span id="total"></span></div>
+<input id="search" type="search" placeholder="Find a study…" autocomplete="off"><nav aria-label="Animation studies" id="index"></nav></aside>
+<section class="desk" aria-label="Animation player">
+<div class="title-line"><div><div class="family" id="family"></div><h2 id="title">Nested spheres</h2></div><button class="mobile-index" id="index-toggle" aria-expanded="false">Index</button></div>
+<div class="stage" id="stage"><canvas tabindex="0" id="world" aria-label="Study in three dimensions. Drag to orbit, use arrow keys to rotate."></canvas><div class="caption" id="caption"></div></div>
+<div class="controls"><div class="transport"><button id="play" aria-label="Play" type="button">Play</button><button id="previous-turn" aria-label="Previous turn">−</button><button id="step">One turn</button><button id="next-shell" title="Advance eight turns">+8</button></div><output class="mono" id="register" aria-label="Binary counter"></output></div>
+<div class="track"><label for="position" id="turn">Turn 0</label><input type="range" id="position" value="0" min="0" max="64"><button id="reset">Reset</button></div>
+<div class="foot"><button id="previous-study" aria-label="Previous study">← Previous</button><button id="next-study" aria-label="Next study">Next →</button></div>
+<details id="layers"><summary>Kernel &amp; visual layers</summary><div class="layer-head"><p>One turn flips the lowest bit. Each return to zero carries one turn to the next bit.</p><button id="bits-only" type="button">Bits only</button></div><div id="switches"></div><p id="details"></p></details>
+<noscript>This player needs JavaScript to run the binary counter.</noscript></section></main>
+<script defer src="/motion/three.min.js"></script><script type="module" src="./dao.js"></script>
+</body></html>
