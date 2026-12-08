@@ -133,10 +133,64 @@ function reversal(a){
   }
   showTree(a,h,u===1?[lowerInk,upperInk]:[upperInk,lowerInk]);
 }
+// The outgoing top bit returns complemented at the bottom of this Johnson counter.
+function nextSeason(word) {
+  return ((word << 1) & 63) | (1 ^ (word >> 5));
+}
+const seasons = [];
+for (let word = 0; ; ) {
+  seasons.push(hexagrams.find(h => parseInt(h.word, 2) === word));
+  word = nextSeason(word);
+  if (word === 0) break;
+}
+function seasonAt(turn) {
+  return seasons[((turn % seasons.length) + seasons.length) % seasons.length];
+}
+
+function waxingWaning(a) {
+  const before = seasonAt(a.turn - 1), after = seasonAt(a.turn);
+  const row = i => (.5 - i / 5) * .99;
+  const ink = '#df9c60';
+  const radius = Math.max(2.4, Math.min(6, a.scale * .023));
+  if (a.flag('trails')) {
+    for (let i = 1; i < 6; i++) {
+      a.line([-.38,row(i),0], [.38,row(i-1),0], quiet, 1);
+    }
+    const top = row(0), bottom = row(5);
+    a.line([-.38,top,0], [0,top,0], ink, 1.5);
+    a.line([0,top,0], [0,.09,0], ink, 1.5);
+    a.line([0,-.09,0], [0,bottom,0], ink, 1.5);
+    a.line([0,bottom,0], [.38,bottom,0], ink, 1.5);
+    a.line([.32,bottom+.032,0], [.38,bottom,0], ink, 1.5);
+    a.line([.32,bottom-.032,0], [.38,bottom,0], ink, 1.5);
+    a.label([0,0,0], before.word[0]+' → '+after.word[5]);
+  }
+  for (const [side, h] of [before, after].entries()) {
+    const x = side === 0 ? -.75 : .75;
+    const dotX = side === 0 ? -.38 : .38;
+    for (let i = 0; i < 6; i++) {
+      const y = row(i), on = h.word[i] === '1';
+      const color = i === (side === 0 ? 0 : 5) ? ink : null;
+      const stroke = (l,r) => a.line([x+l,y,0], [x+r,y,0], color, 2.4);
+      if (on) stroke(-.23,.23);
+      else { stroke(-.23,-.052); stroke(.052,.23); }
+      a.dot([dotX,y,.01], radius, color, on);
+    }
+    a.label([x,.89,0], h.number+' · '+h.name);
+    a.label([x,.71,0], h.gloss);
+    a.label([x,-.72,0], h.word);
+  }
+  a.caption('Each line moves up. The top line returns at the bottom flipped.');
+}
+
 const shared={group:'I Ching and Hermetic Qabalah',objectOrbit:true,source:'The Chinese Cosmos · Aleister Crowley',sourceUrl:crowley};
 export const studies=[
   {...shared,id:'decrease-increase-crowley',title:'41 ⇄ 42 · Decrease and Increase',period:8,turnMs:1050,draw:reversal,
     details:'The six lines of Decrease turn upside down to form Increase. Each dot retains its line value and color. The Tree highlights a pair of stations only when the lines form a complete upright figure. Crowley supplied the eight trigram correspondences. The gallery supplies the helical 3D layout.'},
   {...shared,id:'i-ching-64',title:'The 64 hexagrams · I Ching and Crowley',period:64,turnMs:2600,reader:true,draw:atlas,
-    details:'All 64 figures are indexed in received King Wen order. Number the lines upward from the bottom. Read the top three as the upper trigram and the bottom three as the lower. Crowley’s later table maps each trigram to a Tree station, so an ordered pair of stations preserves the full six-line figure. In 28 of the 32 adjacent pairs, turn the figure upside down. In the four pairs whose figures look the same upside down, complement all six lines. The English names are short glosses. Open the text for the judgment and individual lines in Chinese and James Legge’s translation. The helical layout comes from the earlier 3D Tree study.'}
+    details:'All 64 figures are indexed in received King Wen order. Number the lines upward from the bottom. Read the top three as the upper trigram and the bottom three as the lower. Crowley’s later table maps each trigram to a Tree station, so an ordered pair of stations preserves the full six-line figure. In 28 of the 32 adjacent pairs, turn the figure upside down. In the four pairs whose figures look the same upside down, complement all six lines. The English names are short glosses. Open the text for the judgment and individual lines in Chinese and James Legge’s translation. The helical layout comes from the earlier 3D Tree study.'},
+  {id:'return-waxing-waning',title:'Return · the twelve waxing and waning hexagrams',group:'I Ching',
+    period:seasons.length,turnMs:1600,startPaused:true,draw:waxingWaning,figureAt:seasonAt,
+    source:'Stanford Encyclopedia of Philosophy · The Yijing',sourceUrl:'https://plato.stanford.edu/archives/fall2020/entries/chinese-change/',
+    details:'The traditional twelve waxing and waning hexagrams (消息卦) follow the growth of yang from below and then of yin from below. A six-bit Johnson counter generates these figures from six broken lines. On the left is the previous figure and on the right its successor. The five gray guides shift lines upward. The amber path carries the top line back to the bottom with its value reversed. The feedback circuit is our mathematical model of this twelve-figure sequence within the 64.'}
 ];

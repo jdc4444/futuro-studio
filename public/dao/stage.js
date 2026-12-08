@@ -49,7 +49,7 @@ export class Stage{
     ctx.setTransform(this.dpr,0,0,this.dpr,0,0);ctx.clearRect(0,0,w,h);
     if(flag('geometry'))study.draw(api);
     else{
-      const bits=[...clock.bits].reverse(),gap=Math.min(25,(w-36)/bits.length);
+      const bits=study.figureAt ? [...study.figureAt(turn).word].map(Number) : [...clock.bits].reverse(),gap=Math.min(25,(w-36)/bits.length);
       bits.forEach((b,i)=>push('dot',[[w/2+(i-(bits.length-1)/2)*gap,h/2,0]],this.ink,Math.min(7,gap*.30),b));
     }
     marks.sort((a,b)=>a.z-b.z);

@@ -18,12 +18,14 @@ for(const id of ['eight-turns','nested-eight','third-turn','sphere-return','two-
 for(const id of ['carry-one-corner','one-clock-carry-spheres']) cameras[id]=[24*Math.PI/180,-16*Math.PI/180];
 
 const front = new Set([
+  'return-waxing-waning',
   'three-becomes-one','one-crossing-one-flip','fastest-circle','hoop-vs-ball','lightning-vs-carry',
   'handoff-only','one-two-three-link','bottlenecks','shapes-2-bottleneck','shapes-3-relay','calm-shapes',
   'bcc-2-meshing','bcc-2-clear','mc33-decider','dual-contouring','bypass-1-silicon','bypass-2-adaptive',
   'tree-lightning-flash','tree-vs-numogram','angelic-script-guide','compact-assembler','dots-compile',
 ]);
 const openings = {
+  'return-waxing-waning':1,
   'third-turn':63,'carry-center':8,'nested-spheres-carry':8,'simplex-in-cube':6,'pure-math-3d-time':1,
   'fastest-circle':2,'step6-to-7-decision':16,'smush-stella':10,'hoop-vs-ball':4,'morton-vs-pyramids':3,'stellation-height':6,
 };

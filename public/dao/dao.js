@@ -159,6 +159,7 @@ const creationOrder = [
   'rosetta-minimal-10',
   'decrease-increase-crowley',
   'i-ching-64',
+  'return-waxing-waning',
 ];
 const order = [...new Set([...creationOrder.map(id => byId.get(id)).filter(Boolean), ...catalog])];
 function activeId(){try{return decodeURIComponent(location.hash.slice(1))}catch{return ''}}
@@ -167,9 +168,17 @@ function name(el,text){el.setAttribute('aria-label',text);el.title=text}
 function draw(){stage.draw(selected,clock,phase,flags)}
 function syncReader(){
   const reader=selected?.reader, pair=selected?.id==='decrease-increase-crowley', original=selected?.id==='tree-3d';
-  $('change-reader').hidden=!reader&&!pair&&!original;
-  $('change-reader').lastElementChild.hidden=original;
-  $('hex-choice').hidden=!reader; $('hex-text').hidden=!reader; $('hex-atlas').hidden=!pair&&!original;
+  const cycle=Boolean(selected?.figureAt);
+  $('cycle-transport').hidden=!cycle;
+  $('hex-cycle').hidden=!reader;
+  $('change-reader').hidden=!reader&&!pair&&!original&&!cycle;
+  $('change-reader').lastElementChild.hidden=original||cycle;
+  $('hex-choice').hidden=!reader; $('hex-text').hidden=!reader&&!cycle; $('hex-atlas').hidden=!pair&&!original&&!cycle;
+  if(cycle){
+    const h=selected.figureAt(clock.sample(selected.period));
+    $('hex-text').href=h.sourceUrl;
+    $('hex-text').setAttribute('aria-label','Read hexagram '+h.number+' in Chinese and English');
+  }
   $('line-choices').hidden=!reader; $('pair-choice').hidden=!reader;
   if(reader){
     const i=clock.sample(64);
@@ -197,7 +206,7 @@ for(let n=1;n<=6;n++){
 }
 function transport(){
   syncReader();
-  const word=clock.value.toString(2);
+  const word=selected?.figureAt ? selected.figureAt(clock.sample(selected.period)).word : clock.value.toString(2);
   if ($('binary-word').textContent!==word) {
     $('binary-word').textContent=word;
     $('binary-dots').textContent=word.replace(/0/g,'○').replace(/1/g,'●');
@@ -264,11 +273,13 @@ function updateHistory() {
   $('history-view').textContent=view.framing;
 }
 function select(id,mode='push'){
+  const fromCycle=selected?.figureAt&&id==='i-ching-64' ? selected.figureAt(clock.sample(selected.period)) : null;
   const fromPair=selected?.id==='decrease-increase-crowley'&&id==='i-ching-64';
   const pairTurn=fromPair?clock.sample(8):0;
   selected=byId.get(id)||order[0];phase=0;lastTime=0;
-  if(selected.reader)setPlaying(false);
+  if(selected.reader||selected.startPaused)setPlaying(false);
   restoreView(); updateHistory();
+  if(fromCycle)readHexagram(fromCycle.number-1);
   if(fromPair)readHexagram(pairTurn>=2&&pairTurn<6?41:40);
   if(mode==='push'&&activeId()!==selected.id)history.pushState(null,'','#'+encodeURIComponent(selected.id));
   document.title=selected.title+' — Dao · Futuro';$('world').setAttribute('aria-label',selected.title+'. Drag to orbit. Space pauses playback.');
@@ -322,6 +333,7 @@ for(const [key,label] of Object.entries(controls)){
 $('bits-only').onclick=()=>{flags.geometry=!flags.geometry;layers()};
 function step(delta){setPlaying(false);if(delta>=0)clock.advance(delta);else if(clock.value>0n)clock.set(clock.value-1n);phase=0;transport();draw()}
 $('step').onclick=()=>step(1);$('previous-turn').onclick=()=>step(-1);$('next-shell').onclick=()=>step(8);
+$('cycle-step').onclick=()=>step(1);
 $('play').onclick=()=>setPlaying(!playing);
 $('restore-view').onclick=restoreView;
 $('history-toggle').onclick=()=>showPanel(panel==='history'?null:'history',true);
@@ -347,4 +359,4 @@ surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=()=>{dr
 surface.onkeydown=e=>{const key=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(key)){e.preventDefault();if(key===' ')setPlaying(!playing);else rotate(key==='ArrowLeft'?-.12:key==='ArrowRight'?.12:0,key==='ArrowUp'?-.12:key==='ArrowDown'?.12:0)}};
 new ResizeObserver(()=>{stage.resize();if(selected)draw()}).observe(surface);
 stage.resize();select(activeId(),'none');
-setPlaying(!selected.reader&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
+setPlaying(!selected.reader&&!selected.startPaused&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
