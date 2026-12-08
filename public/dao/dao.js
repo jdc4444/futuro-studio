@@ -175,7 +175,18 @@ function activeId(){
 }
 function icon(key){return '<svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-'+key+'"/></svg>'}
 function name(el,text){el.setAttribute('aria-label',text);el.title=text}
-let narrator=null;
+let narrator=null,book,bookLoad;
+function loadBook(){
+  if(!bookLoad)bookLoad=Promise.all([
+    import('./yijing.js'),
+    fetch(new URL('./yijing-text.json',import.meta.url)).then(r=>{if(!r.ok)throw Error('Book unavailable');return r.json()})
+  ]).then(([module,data])=>book=module.createBook(data,readPassage,()=>setPlaying(false,false)))
+    .catch(e=>{bookLoad=null;throw e});
+  return bookLoad;
+}
+function readPassage(n,fraction=0){
+  setPlaying(false,false);clock.set(n);phase=fraction;transport();draw();
+}
 const voiceChoice=$('voiced-voice');
 let preferredVoice;
 try{preferredVoice=localStorage.getItem('dao-narration-voice')}catch{}
@@ -223,6 +234,10 @@ $('voiced-sound').onclick=()=>{
   name($('voiced-sound'),narrator.muted?'Unmute narration':'Mute narration');
 };
 function draw(){
+  if(book && selected===book.study){
+    const bits=book.render(clock.sample(selected.period),phase);
+    showRegister(bits);$('book-copy').hidden=!flags.labels;
+  }
   stage.draw(selected,clock,phase,flags);
   const score=$('harmony-score');
   score.hidden=selected!==harmonySpheres||!flags.labels;
@@ -241,8 +256,11 @@ function syncReader(){
   const cycle=Boolean(selected?.figureAt);
   $('cycle-transport').hidden=!cycle;
   const flat=selected?.id==='king-wen-six-dots', spatial=selected?.id==='king-wen-nested-spheres';
-  const reading=selected===voicedSpheres||selected===harmonySpheres;
-  $('harmony-reading').hidden=selected?.id!=='nested-spheres-carry'||selected===harmonySpheres;
+  const isBook=Boolean(book && selected===book.study);
+  $('book').hidden=!isBook;document.body.classList.toggle('reading-book',isBook);
+  $('book-reading').hidden=selected?.id!=='nested-spheres-carry'||isBook;
+  const reading=selected===voicedSpheres||selected===harmonySpheres||isBook;
+  $('harmony-reading').hidden=selected?.id!=='nested-spheres-carry'||selected===harmonySpheres||isBook;
   const sequence=flat||spatial, sourceShell=selected?.id==='nested-spheres-carry';
   $('shell-reading').hidden=!sourceShell&&selected?.id!=='ase-qi';
   $('shell-reading').textContent=reading?'Original spheres':sourceShell?'Àṣẹ / Qì':'Nested spheres';
@@ -285,6 +303,14 @@ for(let n=1;n<=6;n++){
   name(b,'Change line '+n+(n===1?' (bottom)':n===6?' (top)':''));
   b.onclick=()=>readHexagram(changeLine(clock.sample(64),n));$('line-choices').append(b);
 }
+function showRegister(word){
+  $('register').hidden=word==='';
+  if ($('binary-word').textContent!==word) {
+    $('binary-word').textContent=word;
+    $('binary-dots').textContent=word.replace(/0/g,'○').replace(/1/g,'●');
+    $('register').setAttribute('aria-label',(selected===book?.study?'Figure bits ':'Turn '+clock.value+', binary ')+word);
+  }
+}
 function transport(){
   syncReader();
   const score=selected===harmonySpheres;
@@ -298,11 +324,7 @@ function transport(){
     $('voiced-passage').value=[35,49,255,256].includes(n)?String(n):'';
   }
   const word=selected?.wordAt ? selected.wordAt(clock.sample(selected.period)) : selected?.figureAt ? selected.figureAt(clock.sample(selected.period)).word : clock.value.toString(2);
-  if ($('binary-word').textContent!==word) {
-    $('binary-word').textContent=word;
-    $('binary-dots').textContent=word.replace(/0/g,'○').replace(/1/g,'●');
-    $('register').setAttribute('aria-label','Turn '+clock.value+', binary '+word);
-  }
+  showRegister(word);
   $('previous-turn').disabled=clock.value===BigInt(selected?.firstTurn??0);
   const key=playing?'pause':'play';
   if($('play').dataset.icon!==key){$('play').dataset.icon=key;$('play').innerHTML=icon(key);name($('play'),playing?'Pause':'Play')}
@@ -325,7 +347,7 @@ function motion(now){
     phase=0;setPlaying(false,false);draw();return;
   }
   if(changed)transport();
-  if(changed||((flags.interpolate||selected.narration)&&now>=nextPaint)){draw();nextPaint=now+1000/30}
+  if(changed||((flags.interpolate||selected.narration||selected===book?.study)&&now>=nextPaint)){draw();nextPaint=now+1000/30}
   frame=requestAnimationFrame(motion);
 }
 function setPlaying(value,remember=true){
@@ -390,12 +412,19 @@ function select(id,mode='push'){
   narrator?.pause();
   const params=new URLSearchParams(location.search);
   const reading=id===voicedSpheres.id && mode==='none' && params.get('reading');
-  selected=reading==='harmony'?harmonySpheres:reading==='ase-qi'?voicedSpheres:(byId.get(id)||order[0]);phase=0;lastTime=0;
+  if(reading==='yijing'&&!book){
+    if(selected)setPlaying(false,false);
+    const target=location.href;
+    $('caption').textContent='Loading 周易…';
+    loadBook().then(()=>{if(location.href===target)select(id,'none')}).catch(()=>{if(location.href===target)$('caption').textContent='Could not load the book. Reload to retry.'});
+    return;
+  }
+  selected=reading==='yijing'?book.study:reading==='harmony'?harmonySpheres:reading==='ase-qi'?voicedSpheres:(byId.get(id)||order[0]);phase=0;lastTime=0;
   syncVoiceChoices();
   const shouldPlay=autoplay && !selected.reader && !selected.startPaused;
   const turnParam=mode==='none'&&(selected.narration||selected===harmonySpheres)?new URLSearchParams(location.search).get('turn'):null;
   const requested=turnParam!==null&&/^\d{1,3}$/.test(turnParam)?Math.max(selected.firstTurn??0,Math.min(256,Number(turnParam))):undefined;
-  restoreView(requested ?? fromAtlas ?? (shouldPlay ? undefined : selected.previewTurn));
+  restoreView((reading==='yijing'?book.address(params):undefined) ?? requested ?? fromAtlas ?? (shouldPlay ? undefined : selected.previewTurn));
   setPlaying(shouldPlay,false);
   updateHistory();
   if(fromCycle)readHexagram(fromCycle.number-1);
@@ -406,7 +435,7 @@ function select(id,mode='push'){
   for(const el of $('index').children)el.setAttribute('aria-current',String(el.dataset.id===selected.id));
   if(panel==='library')showPanel(null,true);
 }
-$('harmony-reading').onclick=$('shell-reading').onclick=e=>{
+$('book-reading').onclick=$('harmony-reading').onclick=$('shell-reading').onclick=e=>{
   if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   e.preventDefault();
   const url=new URL(e.currentTarget.href);
@@ -465,6 +494,7 @@ for(const [key,label] of Object.entries(controls)){
 }
 $('bits-only').onclick=()=>{flags.geometry=!flags.geometry;layers()};
 function step(delta){
+  if(selected===book?.study){readPassage(Math.max(0,Math.min(selected.period-1,clock.sample(selected.period)+delta)));return}
   if(selected.narration||selected===harmonySpheres){seekVoice(Math.max(selected.firstTurn??0,Math.min(selected.period-1,Number(clock.value)+delta)));return}
   if(delta===1 && selected.animateStep && flags.geometry && flags.interpolate && !matchMedia('(prefers-reduced-motion: reduce)').matches){
     if(stopAtTurn!==null){stopAtTurn+=1n;return}

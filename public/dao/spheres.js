@@ -100,10 +100,10 @@ export const harmonySpheres={
   details:'Our reading of 沖氣以為和 over five successive turns. Each ring identifies a binary place that just changed. The lower eight places clear as the ninth lights at 和.'
 };
 // The lower and upper three bits each address one corner of the original shells.
-export function hexagramShells(a, word, mask) {
-  const seam = a.turn === 0 && !a.firstTurn;
+export function hexagramShells(a, word, mask, focus=null) {
+  const seam = focus===null && a.turn === 0 && !a.firstTurn;
   let pullback = 0;
-  if (a.turn === 63) pullback = Math.max(0, (a.phase-.6)/.4);
+  if (focus===null && a.turn === 63) pullback = Math.max(0, (a.phase-.6)/.4);
   if (seam) pullback = 1-Math.max(0,(a.phase-.4)/.6);
   pullback = pullback*pullback*(3-2*pullback);
   const frameScale = .96/(a.flag('camera') ? 2+2*pullback : 4);
@@ -124,7 +124,7 @@ export function hexagramShells(a, word, mask) {
       const tip=mul(axes[2*axis],r), on=Boolean(address & (1<<axis));
       const radius=Math.max(3,Math.min(8,a.scale*.027));
       a.dot(tip,radius,rgb(a,color),on);
-      if ((changes & (1<<axis)) && a.flag('trails')) a.ring(tip,(radius+3)/a.scale,rgb(a,gold));
+      if (((changes & (1<<axis)) || (focus & (1<<(shift+axis)))) && a.flag('trails')) a.ring(tip,(radius+3)/a.scale,rgb(a,gold));
       a.label(add(tip,[0,.065,0]),String(shift+axis+1));
     }
   }
