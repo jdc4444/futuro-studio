@@ -15,7 +15,7 @@ const flags={...defaults};
 try{const saved=JSON.parse(localStorage.getItem('dao-icon-layers')||'{}');for(const k of Object.keys(flags))if(typeof saved[k]==='boolean')flags[k]=saved[k]}catch{}
 const stage=new Stage($('world'),$('caption')),clock=new Counter(8n);
 let selected,phase=0,playing=false,lastTime=0,frame=0,nextPaint=0,panel=null;
-const featured=['nested-spheres-carry','rgb-hsl-pillar','double-tetrahedron-whole-turn','four-writes','film-polygons-original-fill'];
+const featured=['nested-spheres-carry','tilted-grayscale-pillar','top-down-color-wheel','untilt-rgb-cube','rgb-hsl-pillar','double-tetrahedron-whole-turn','four-writes','film-polygons-original-fill'];
 const order=[...new Set([...featured.map(x=>byId.get(x)).filter(Boolean),...catalog])];
 function activeId(){try{return decodeURIComponent(location.hash.slice(1))}catch{return ''}}
 function icon(key){return '<svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-'+key+'"/></svg>'}

@@ -273,13 +273,22 @@ function caption(a,s){if(a.flag('labels'))a.caption(s)}
 function gray(v){const c=Math.round(Math.max(0,Math.min(1,v))*255);return 'rgb('+c+','+c+','+c+')'}
 function hexMix(c,d,t){const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return 'rgb('+mix(rgb(c),rgb(d),t).map(Math.round).join(',')+')'}
 function band(a,p,q,c,d,w){for(let i=0;i<12;i++)a.line(mix(p,q,i/12),mix(p,q,(i+1)/12),hexMix(c,d,(i+.5)/12),w)}
-function rgbDraw(a){
-  const u=(a.t%32)/8; // Flat, pillar, view down the axis, and return.
-  const tilt=Math.min(1,u,4-u);
-  const wheel=Math.max(0,1-Math.abs(u-2.5)*2)*Math.PI/2;
+const colorViews=[
+  {id:'tilted-grayscale-pillar',title:'Tilted Grayscale Pillar',tilt:1,yaw:-.38,pitch:.24},
+  {id:'top-down-color-wheel',title:'Top-Down Color Wheel',tilt:1,yaw:0,pitch:Math.PI/2},
+  {id:'untilt-rgb-cube',title:'Untilt RGB Cube',tilt:0,yaw:-.55,pitch:.42}
+];
+// Apply the archived view rotation before the user's optional free orbit.
+function rgbDraw(a,view){
+  const u=(a.t%32)/8;
+  const tilt=view?view.tilt:Math.min(1,u,4-u);
+  const wheel=view?0:Math.max(0,1-Math.abs(u-2.5)*2)*Math.PI/2;
   const pts=NODES.map(n=>{
-    const rotated=rotateRodrigues(n.rgb.map(v=>(v-.5)*1.22),AXIS,MAX_TILT_ANGLE*tilt);
-    return rotateRodrigues(rotated,[1,0,0],wheel);
+    const p=rotateRodrigues(n.rgb.map(v=>(v-.5)*1.22),AXIS,MAX_TILT_ANGLE*tilt);
+    if(!view)return rotateRodrigues(p,[1,0,0],wheel);
+    const [x,y,z]=p,cy=Math.cos(view.yaw),sy=Math.sin(view.yaw),cp=Math.cos(view.pitch),sp=Math.sin(view.pitch);
+    const depth=-x*sy+z*cy;
+    return [x*cy+z*sy,y*cp-depth*sp,y*sp+depth*cp];
   });
   CUBE_EDGES.filter(e=>!e.isWheel).forEach(e=>a.line(pts[e.i],pts[e.j],faint,.8));
   for(const [tri,top,c] of [[ODD_BASE,7,'#ef4444'],[EVEN_BASE,0,'#06b6d4']]){
@@ -289,7 +298,7 @@ function rgbDraw(a){
   WHEEL_RING.forEach((i,k)=>{const j=WHEEL_RING[(k+1)%6];band(a,pts[i],pts[j],NODES[i].hex,NODES[j].hex,2.7)});
   band(a,pts[0],pts[7],'#111111','#ffffff',3.7);
   a.dot(O,3.7,'#808080');pts.forEach((p,i)=>a.dot(p,i===a.turn%8?7:5,NODES[i].hex));
-  caption(a,word(a.turn%8)+' · '+NODES[a.turn%8].name+' · '+(wheel>.9?'wheel':tilt>.8?'grayscale pillar':'RGB cube'));
+  caption(a,word(a.turn%8)+' · '+NODES[a.turn%8].name+' · '+(view?view.title:wheel>.9?'wheel':tilt>.8?'grayscale pillar':'RGB cube'));
 }
 function morton(a){
   const n=a.turn%9,blend=n===8?Math.min(1,a.phase*2):0;
@@ -506,6 +515,7 @@ const study=(id,title,group,period,source,details,draw)=>({id,title,group,period
 const cs=(file,title,period,details,draw)=>study(file.replaceAll('_','-'),title,'Lattice studies',period,CS+file+'.html',details,draw);
 export const studies=[
  cs('rgb_hsl_pillar','RGB / grayscale pillar',32,'RGB bits select the original Carbon palette. A rigid Rodrigues rotation tilts the cube onto its black–white body diagonal. The equatorial wheel, triangle faces, midpoint and grayscale gradient are drawing layers. The six extra tetrahedral ribs use Trails.',rgbDraw),
+ ...colorViews.map(view=>({...study(view.id,view.title,'Lattice studies',8,CS+'rgb_hsl_pillar.html','Original Carbon camera preset. Each turn highlights the next RGB address. Drag to orbit from this view.',a=>rgbDraw(a,view)),planar:true})),
  cs('morton_vs_pyramids','Morton path / parity tetrahedra',9,'The same eight words connect in visitation order on the left and at Hamming distance two on the right. The ninth address starts the next octree cell. The contraction uses the source scale and offset.',morton),
  cs('binary_vs_tree','Binary cube / Tree of Life',40,'Three bits describe eight cube corners. The second construction adds another cell, a center, a stem and the archived 22 path connections. The historical diagram is an interpretive overlay.',treeCompare),
  cs('bcc_1_sampling','Cubic / body-centered sampling',16,'The frame compares the point sets in real space and their reciprocal packings. FCC uses six face centers. Packing is represented by equal world-radius outlines. The frequency/real switch follows the counter.',sampling),
