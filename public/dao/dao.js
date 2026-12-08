@@ -163,6 +163,7 @@ const creationOrder = [
   'i-ching-64',
   'return-waxing-waning',
   'king-wen-six-dots',
+  'king-wen-nested-spheres',
 ];
 const order = [...new Set([...creationOrder.map(id => byId.get(id)).filter(Boolean), ...catalog])];
 function activeId(){
@@ -178,11 +179,13 @@ function syncReader(){
   const reader=selected?.reader, pair=selected?.id==='decrease-increase-crowley', original=selected?.id==='tree-3d';
   const cycle=Boolean(selected?.figureAt);
   $('cycle-transport').hidden=!cycle;
-  const sequence=selected?.id==='king-wen-six-dots';
+  const flat=selected?.id==='king-wen-six-dots', spatial=selected?.id==='king-wen-nested-spheres';
+  const sequence=flat||spatial, sourceShell=selected?.id==='nested-spheres-carry';
+  $('hex-shells').hidden=!sourceShell&&!flat;
   $('hex-cycle').hidden=!reader&&!sequence;
-  $('hex-sequence').hidden=!reader&&(!cycle||sequence);
-  $('change-reader').hidden=!reader&&!pair&&!original&&!cycle;
-  $('change-reader').lastElementChild.hidden=original||cycle;
+  $('hex-sequence').hidden=!reader&&(!cycle||flat);
+  $('change-reader').hidden=!reader&&!pair&&!original&&!cycle&&!sourceShell;
+  $('change-reader').lastElementChild.hidden=original||cycle||sourceShell;
   $('hex-choice').hidden=!reader&&!sequence; $('hex-text').hidden=!reader&&!cycle; $('hex-atlas').hidden=!pair&&!original&&!cycle;
   if(cycle){
     const h=selected.figureAt(clock.sample(selected.period));
@@ -275,7 +278,7 @@ function updateHistory() {
   const i=order.indexOf(selected);
   const firstRadial=order.findIndex(s=>s.id==='film-polygons-radial-polygons');
   const firstDecember8=order.findIndex(s=>s.id==='carry-center');
-  const day=selected.id==='king-wen-six-dots'?9:i<firstRadial?6:i<firstDecember8?7:8;
+  const day=['king-wen-six-dots','king-wen-nested-spheres'].includes(selected.id)?9:i<firstRadial?6:i<firstDecember8?7:8;
   const view=intendedView(selected);
   $('history-title').textContent=selected.title;
   $('history-meta').textContent='December '+day+', 2026 · '+(i+1)+' / '+order.length;
@@ -290,7 +293,9 @@ function updateHistory() {
   $('history-view').textContent=view.framing;
 }
 function select(id,mode='push'){
-  const fromAtlas=selected?.reader&&id==='king-wen-six-dots' ? clock.sample(hexagrams.length) : undefined;
+  const receivedTarget=id==='king-wen-six-dots'||id==='king-wen-nested-spheres';
+  const receivedSource=selected?.reader || selected?.id==='king-wen-six-dots' || selected?.id==='king-wen-nested-spheres';
+  const fromAtlas=receivedTarget && receivedSource ? clock.value : undefined;
   const fromCycle=selected?.figureAt&&id==='i-ching-64' ? selected.figureAt(clock.sample(selected.period)) : null;
   const fromPair=selected?.id==='decrease-increase-crowley'&&id==='i-ching-64';
   const pairTurn=fromPair?clock.sample(8):0;

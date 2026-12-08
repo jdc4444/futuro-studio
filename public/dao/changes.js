@@ -1,4 +1,4 @@
-import {helix, hiddenTreePoint, treePaths} from './spheres.js';
+import {helix, hiddenTreePoint, treePaths, hexagramShells} from './spheres.js';
 
 // Top-to-bottom bit strings. The least significant bit is the bottom line.
 // Array position is the book's received number, starting at one.
@@ -205,10 +205,22 @@ const receivedTurns = hexagrams.map((from,i) => {
   return {mask,caption,span};
 });
 
+function currentChange(a) {
+  return receivedTurns[a.firstTurn || a.phase >= .38 ? a.turn : (a.turn+63)%64];
+}
+
+function nestedKingWen(a) {
+  const figure=receivedFigure(a.turn), change=currentChange(a);
+  hexagramShells(a,parseInt(figure.word,2),change.mask);
+  const rollover=a.turn===0 && !a.firstTurn && a.phase<.4;
+  a.caption(figure.number+' · '+figure.name+' · '+figure.gloss+'\n'+change.span+' · '+change.caption+
+    (rollover ? '\nOne turn of all 64' : ''));
+}
+
 function kingWen(a) {
   const figure = receivedFigure(a.turn);
   const upcoming = a.firstTurn || a.phase >= .38;
-  const change = receivedTurns[upcoming ? a.turn : receivedFigure(a.turn-1).number-1];
+  const change = currentChange(a);
   const t = Math.max(0, (a.phase-.48)/.52);
   const ease = t*t*(3-2*t);
   const dotX = .27, radius = Math.max(4,Math.min(9,a.scale*.031));
@@ -242,5 +254,9 @@ export const studies=[
   {id:'king-wen-six-dots',title:'Six dots · King Wen sequence',group:'I Ching',period:hexagrams.length,
     turnMs:2450,animateStep:true,figureAt:receivedFigure,draw:kingWen,
     source:'Zhouyi · received text',sourceUrl:'https://ctext.org/book-of-changes',
-    details:'The six dots occupy the six line positions, numbered from the bottom. Read open as yin (a broken line) and filled as yang (a solid line). The received King Wen order supplies each successor. Rings mark the positions that differ. Their line gaps move together, and their dots switch together on the turn. Stepping leaves the latest change marked. After 64 the viewer replays from 1.'}
+    details:'The six dots occupy the six line positions, numbered from the bottom. Read open as yin (a broken line) and filled as yang (a solid line). The received King Wen order supplies each successor. Rings mark the positions that differ. Their line gaps move together, and their dots switch together on the turn. Stepping leaves the latest change marked. After 64 the viewer replays from 1.'},
+  {id:'king-wen-nested-spheres',title:'King Wen · nested spheres',group:'I Ching',period:hexagrams.length,
+    turnMs:2450,animateStep:true,figureAt:receivedFigure,draw:nestedKingWen,
+    source:'Zhouyi · received text',sourceUrl:'https://ctext.org/book-of-changes',
+    details:'The lower trigram occupies the inner shell and the upper trigram the outer shell. A numbered dot shows each line value. Read lines 1–3 and 4–6 on the x, y and z axes of their shells. Open chooses the negative coordinate and filled chooses the positive. Their three signs locate one cube corner per shell. Rings identify changing lines, and guides connect the two affected corner addresses. King Wen order gives the successive words. At the viewer’s replay from 64 to 1, the third shell marks a carry in the sequence counter. This spatial reading uses the gallery’s radii 1, 2 and 4.'}
 ];

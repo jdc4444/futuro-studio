@@ -38,7 +38,7 @@ export class Stage{
       return flag('color')?c:this.ink;
     };
     function push(kind,pts,col,size,fill,offset=0){marks.push({kind,pts,col,size,fill,z:pts.reduce((a,p)=>a+p[2],0)/pts.length+offset})}
-    const api={scale,orbitYaw,orbitPitch,turn,firstTurn:clock.value===0n,phase:flag('interpolate')?phase:0,t:turn+(flag('interpolate')?phase:0),flag,bit,hamming,
+    const api={clockValue:clock.value,scale,orbitYaw,orbitPitch,turn,firstTurn:clock.value===0n,phase:flag('interpolate')?phase:0,t:turn+(flag('interpolate')?phase:0),flag,bit,hamming,
       dot:(p,r=3,c=null,filled=true)=>push('dot',[project(p)],color(c),Math.max(.45,r),filled,.0001),
       line:(p,q,c=null,width=1)=>{if(flag('edges'))push('line',[project(p),project(q)],color(c),width,false)},
       ring:(p,r,c=null,width=1)=>{if(flag('edges'))push('ring',[project(p)],color(c),Math.abs(r)*scale,width)},

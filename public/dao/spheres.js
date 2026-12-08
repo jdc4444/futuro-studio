@@ -73,6 +73,43 @@ function nested(a){
   if(n===0)a.dot(origin,4,null,false);
   caption(a,'Turn '+n+' · '+counts.join(' / ')+' corners · radii 1, 2, 4');
 }
+// The lower and upper three bits each address one corner of the original shells.
+export function hexagramShells(a, word, mask) {
+  const seam = a.turn === 0 && !a.firstTurn;
+  let pullback = 0;
+  if (a.turn === 63) pullback = Math.max(0, (a.phase-.6)/.4);
+  if (seam) pullback = 1-Math.max(0,(a.phase-.4)/.6);
+  pullback = pullback*pullback*(3-2*pullback);
+  const frameScale = .96/(a.flag('camera') ? 2+2*pullback : 4);
+  const quiet = 'rgba(127,127,127,.24)';
+  cross(a,origin,frameScale/Math.sqrt(3),3,false);
+  for (let shell=0; shell<2; shell++) {
+    const shift=3*shell, r=frameScale*2**shell, color=shell ? blue : gray;
+    const address=(word >> shift)&7, changes=(mask >> shift)&7;
+    sphere(a,origin,r,quiet);
+    body(a,seq(8),r/Math.sqrt(3),origin,[2],{color:quiet,dots:false});
+    const corner=mul(cube[address],r/Math.sqrt(3));
+    if (changes && a.flag('trails')) {
+      const other=mul(cube[address^changes],r/Math.sqrt(3));
+      lines(a,[corner,other],false,color,1.5);
+    }
+    a.dot(corner,Math.max(3,a.scale*.022),rgb(a,color),true);
+    for (let axis=0; axis<3; axis++) {
+      const tip=mul(axes[2*axis],r), on=Boolean(address & (1<<axis));
+      const radius=Math.max(3,Math.min(8,a.scale*.027));
+      a.dot(tip,radius,rgb(a,color),on);
+      if ((changes & (1<<axis)) && a.flag('trails')) a.ring(tip,(radius+3)/a.scale,rgb(a,gold));
+      a.label(add(tip,[0,.065,0]),String(shift+axis+1));
+    }
+  }
+  if (seam && a.phase < .4) {
+    const r=4*frameScale;
+    sphere(a,origin,r,quiet);
+    const carryCorner=Number((a.clockValue/64n-1n)%8n);
+    a.dot(mul(cube[carryCorner],r/Math.sqrt(3)),Math.max(4,a.scale*.027),rgb(a,gold),true);
+  }
+}
+
 const scaleRead='The low three bits count eight corners; each group of eight fills one corner on the next shell. The shell radii double; their volumes grow eightfold. Fixed and pullback views use the same coordinates.';
 function cellRow(a){
   const n=frame(a,65),counts=scaleCounts(n);

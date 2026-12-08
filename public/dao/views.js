@@ -1,7 +1,7 @@
 // Opening angles in gallery coordinates, adapted from the source projection.
 const cameras = {
   'decrease-increase-crowley':[.58,.28], 'i-ching-64':[.58,.28],
-  'nested-spheres-carry':[.58,.33], 'cross-meets-pyramids':[.56,.34], 'cross-spheres':[.58,.32],
+  'king-wen-nested-spheres':[.58,.33], 'nested-spheres-carry':[.58,.33], 'cross-meets-pyramids':[.56,.34], 'cross-spheres':[.58,.32],
   'six-vs-eight':[.54,.32], 'smush-stella':[.56,.34], 'simplex-in-cube':[.62,.35],
   'pure-math-3d-time':[.58,.36], 'single-clock-branch':[.52,.32], 'dual-tetrahedra':[.48,.36],
   'sphere-formation-3d':[.55,.32], 'sphere-formation-3d-clean':[0,0],
@@ -25,7 +25,7 @@ const front = new Set([
   'tree-lightning-flash','tree-vs-numogram','angelic-script-guide','compact-assembler','dots-compile',
 ]);
 const openings = {
-  'third-turn':63,'carry-center':8,'nested-spheres-carry':8,'simplex-in-cube':6,'pure-math-3d-time':1,
+  'third-turn':63,'carry-center':8,'king-wen-nested-spheres':40,'nested-spheres-carry':8,'simplex-in-cube':6,'pure-math-3d-time':1,
   'fastest-circle':2,'step6-to-7-decision':16,'smush-stella':10,'hoop-vs-ball':4,'morton-vs-pyramids':3,'stellation-height':6,
 };
 const originalNotes = {
