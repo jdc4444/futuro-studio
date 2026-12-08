@@ -692,7 +692,7 @@ scene('four-writes','The shape of four writes',5,carry+'four-writes.html','The d
 scene('one-clock-carry-spheres','One clock, branching tetrahedra',8,carry+'one-clock-carry-spheres.html','A full-adder carry at parent phases 1, 2 and 3 births a reflected child at 45% scale. The original scaffolding shows each entire tetrahedron.',a=>branching(a,true));
 scene('carry-one-corner','One corner per turn',8,carry+'carry-one-corner-per-tick.html','The same children grow one visible corner per turn. Coincident births share one dot.',a=>branching(a,false));
 studies.push({id:'flip-carry-edges',title:'The edge of a carry',group:'Counter studies',period:64,
- startPaused:true,previewTurn:4,turnMs:1250,wordAt:n=>n.toString(2).padStart(6,'0'),
+ startPaused:true,previewTurn:0,turnMs:1250,wordAt:n=>n.toString(2).padStart(6,'0'),
  source:'Carry One Corner · two-bit addresses on the original tetrahedra',
  details:'Read the binary word in adjacent pairs, lowest on the largest cell. Each pair selects one corner using the seed address order. A filled dot is the current address. A gold edge joins its old and new corners when that pair changes. The smaller cells follow the first daughter of each parent at the original 45% scale. Counting rolls over the six visible bits after 64 turns.',
  draw:carryEdges});

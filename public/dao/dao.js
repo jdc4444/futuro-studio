@@ -1,3 +1,4 @@
+import {createCarryVerse} from './carry-verse.js';
 import {createMandarin} from './mandarin.js';
 import {studies as changes, hexagrams, changeLine} from './changes.js';
 import {intendedView} from './views.js';
@@ -259,7 +260,14 @@ $('voiced-sound').onclick=()=>{
   $('voiced-sound').setAttribute('aria-pressed',String(narrator.muted));
   name($('voiced-sound'),narrator.muted?'Unmute narration':'Mute narration');
 };
+const carryVerse=createCarryVerse($('carry-verse'),()=>setPlaying(false,false));
+const isCarryStudy=()=>selected?.id==='flip-carry-edges';
+$('read-carry-verse').onclick=()=>{
+  setPlaying(false,false);carryVerse.forget();
+  clock.set(0);phase=0;draw();setPlaying(true,false);
+};
 function draw(){
+  carryVerse.render(isCarryStudy(),clock.value);
   if(book && selected===book.study){
     const bits=book.render(clock.sample(selected.period),phase);
     showRegister(bits);$('book-copy').hidden=!flags.labels;
@@ -357,6 +365,13 @@ function transport(){
 }
 function motion(now){
   frame=0;if(!playing)return;
+  if(isCarryStudy()&&carryVerse.following){
+    const target=BigInt(carryVerse.position());
+    while(clock.value<target)clock.next();
+    phase=0;transport();draw();lastTime=now;
+    if(!carryVerse.ended){frame=requestAnimationFrame(motion);return}
+    carryVerse.pause();carryVerse.forget();
+  }
   const elapsed=lastTime?Math.min(250,now-lastTime):0;lastTime=now;
   let duration=selected.turnDuration?.(clock.sample(selected.period)) || selected.turnMs || 640;
   let remaining=phase*duration+elapsed,changed=false;
@@ -382,6 +397,8 @@ function setPlaying(value,remember=true){
   if(value&&(selected?.narration||selected===harmonySpheres)&&phase>=1){clock.set(selected.firstTurn??0);phase=0}
   if(book&&selected===book.study&&readChinese&&value&&phase>=1){clock.set(0);phase=0;draw()}
   playing=value;
+  if(value&&isCarryStudy())carryVerse.start(clock.value);
+  else carryVerse.pause();
   if(selected?.narration){if(playing)cueVoice();else narrator?.pause()}
   lastTime=0;if(frame)cancelAnimationFrame(frame);frame=0;
   mandarin?.stop();
@@ -534,13 +551,13 @@ function step(delta){
     stopAtTurn=clock.value+1n;
     return;
   }
-  setPlaying(false);if(delta>=0)clock.advance(delta);else if(clock.value>0n)clock.set(clock.value-1n);phase=0;transport();draw()}
+  setPlaying(false);carryVerse.forget();if(delta>=0)clock.advance(delta);else if(clock.value>0n)clock.set(clock.value-1n);phase=0;transport();draw()}
 $('step').onclick=()=>step(1);$('previous-turn').onclick=()=>step(-1);$('next-shell').onclick=()=>step(8);
 $('cycle-step').onclick=()=>step(1);
 $('play').onclick=()=>setPlaying(!playing);
 $('restore-view').onclick=()=>{restoreView();if(playing&&selected.narration)cueVoice()};
 $('history-toggle').onclick=()=>showPanel(panel==='history'?null:'history',true);
-$('reset').onclick=()=>{setPlaying(false);clock.set(selected.firstTurn??0);phase=0;transport();draw()};
+$('reset').onclick=()=>{setPlaying(false);carryVerse.forget();clock.set(selected.firstTurn??0);phase=0;transport();draw()};
 $('previous-study').onclick=()=>neighbor(-1);$('next-study').onclick=()=>neighbor(1);
 $('index-toggle').onclick=()=>showPanel(panel==='library'?null:'library',true);
 $('layers-toggle').onclick=()=>showPanel(panel==='layers'?null:'layers',true);

@@ -71,3 +71,10 @@ body.browsing #switches{visibility:hidden}
 @media(max-width:355px){.dock button,.dock .clip-icon{min-width:39px}}
 
 #book-speech{font-size:14px;white-space:nowrap;min-width:2.5em;min-height:32px}#book-tools select{flex-shrink:1}#book-voice-status{color:var(--mute)}
+
+#carry-verse{position:fixed;left:4%;right:4%;bottom:max(23%,148px);text-align:center;font-size:clamp(16px,1.6vw,22px);line-height:1.35}
+#carry-verse small,#carry-verse button{color:var(--mute);font-size:12px}
+#carry-verse button{min-height:32px;text-decoration:underline;text-underline-offset:.22em}
+#carry-verse[hidden],body.browsing #carry-verse{display:none}
+body:has(#carry-verse:not([hidden])) #world{height:76%}
+@media(max-height:510px){#carry-verse{left:52%;bottom:45%}body:has(#carry-verse:not([hidden])) #world{width:55%}}
