@@ -64,3 +64,8 @@ body.browsing #switches{visibility:hidden}
 @media(max-height:520px){.reading-book #world{top:13%;width:47%;height:66%}#book-copy{left:71%;top:26%;width:48%;bottom:70px}#book-tools{top:34px}}
 
 .book-links,.book-links a{font-size:12px;color:var(--mute);text-decoration:none}
+
+.dock .clip-icon{display:grid;place-items:center;min-width:44px;min-height:44px;color:#ccc}
+.clip-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.clip-icon:hover,.clip-icon:focus-visible{color:#fff}.clip-icon:focus-visible{outline:1px dotted;outline-offset:-2px}
+@media(max-width:355px){.dock button,.dock .clip-icon{min-width:39px}}
