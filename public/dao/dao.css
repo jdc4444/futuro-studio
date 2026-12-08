@@ -27,3 +27,5 @@ body.browsing #switches{visibility:hidden}
 @media(max-width:600px){#change-reader{top:max(36px,calc(27px + env(safe-area-inset-top)));gap:9px}}
 
 #pair-choice{display:block;margin:0 auto;color:var(--mute);font-size:12px}#pair-choice[hidden]{display:none}
+
+@media(max-width:600px){#change-reader{max-width:calc(100vw - 28px);flex-wrap:wrap;justify-content:flex-end}}

@@ -183,6 +183,52 @@ function waxingWaning(a) {
   a.label([0,.94,0], figure.number+' · '+figure.name+' · '+figure.gloss);
 }
 
+function receivedFigure(turn) {
+  return hexagrams[(turn + hexagrams.length) % hexagrams.length];
+}
+
+// The book supplies the successor. XOR identifies exactly which line positions differ.
+const receivedTurns = hexagrams.map((from,i) => {
+  const to = receivedFigure(i+1);
+  const mask = parseInt(from.word,2) ^ parseInt(to.word,2);
+  const opens = [], fills = [];
+  for (let line = 1; line <= 6; line++) {
+    if (mask & (1 << (line-1))) (to.word[6-line] === '1' ? fills : opens).push(line);
+  }
+  function phrase(lines, verb) {
+    if (!lines.length) return '';
+    if (lines.length === 6) return 'All six '+verb;
+    return (lines.length === 1 ? 'Line ' : 'Lines ')+lines.join(', ')+' '+verb+(lines.length === 1 ? 's' : '');
+  }
+  const caption = [phrase(opens,'open'), phrase(fills,'fill')].filter(Boolean).join(' · ');
+  const span = (to.number === 1 ? 'Replay · ' : '')+from.number+' → '+to.number;
+  return {mask,caption,span};
+});
+
+function kingWen(a) {
+  const figure = receivedFigure(a.turn);
+  const upcoming = a.firstTurn || a.phase >= .38;
+  const change = receivedTurns[upcoming ? a.turn : receivedFigure(a.turn-1).number-1];
+  const t = Math.max(0, (a.phase-.48)/.52);
+  const ease = t*t*(3-2*t);
+  const dotX = .27, radius = Math.max(4,Math.min(9,a.scale*.031));
+  for (let line = 1; line <= 6; line++) {
+    const y = (line-3.5)*.245;
+    const on = figure.word[6-line] === '1';
+    const changing = Boolean(change.mask & (1 << (line-1)));
+    const color = changing && a.flag('color') ? '#df9c60' : null;
+    const gap = .052*(changing && upcoming ? (on ? ease : 1-ease) : Number(!on));
+    a.line([-.47,y,0], [-.145-gap,y,0],color,2.5);
+    a.line([-.145+gap,y,0],[.18,y,0],color,2.5);
+    a.dot([dotX,y,.01],radius,color,on);
+    if (changing && a.flag('trails')) a.ring([dotX,y,.01],(radius+3)/a.scale,color);
+    a.label([-.62,y,0],String(line));
+  }
+  a.label([0,.94,0],figure.number+' · '+figure.name+' · '+figure.gloss);
+  a.label([0,-.86,0],change.span);
+  a.caption(change.caption);
+}
+
 const shared={group:'I Ching and Hermetic Qabalah',objectOrbit:true,source:'The Chinese Cosmos · Aleister Crowley',sourceUrl:crowley};
 export const studies=[
   {...shared,id:'decrease-increase-crowley',title:'41 ⇄ 42 · Decrease and Increase',period:8,turnMs:1050,draw:reversal,
@@ -192,5 +238,9 @@ export const studies=[
   {id:'return-waxing-waning',title:'Return · the twelve waxing and waning hexagrams',group:'I Ching',
     period:seasons.length,turnMs:1850,animateStep:true,draw:waxingWaning,figureAt:seasonAt,
     source:'Stanford Encyclopedia of Philosophy · The Yijing',sourceUrl:'https://plato.stanford.edu/archives/fall2020/entries/chinese-change/',
-    details:'The traditional twelve waxing and waning hexagrams (消息卦) follow the growth of yang from below and then of yin from below. A six-bit Johnson counter generates these figures from six broken lines. Each dot keeps its identity as it moves. Five rise one place. The top dot follows the curved path, changes value near the bottom, and becomes the new bottom line. One turn completes one hexagram change. The feedback circuit is our mathematical model of this twelve-figure sequence within the 64.'}
+    details:'The traditional twelve waxing and waning hexagrams (消息卦) follow the growth of yang from below and then of yin from below. A six-bit Johnson counter generates these figures from six broken lines. Each dot keeps its identity as it moves. Five rise one place. The top dot follows the curved path, changes value near the bottom, and becomes the new bottom line. One turn completes one hexagram change. The feedback circuit is our mathematical model of this twelve-figure sequence within the 64.'},
+  {id:'king-wen-six-dots',title:'Six dots · King Wen sequence',group:'I Ching',period:hexagrams.length,
+    turnMs:2450,animateStep:true,figureAt:receivedFigure,draw:kingWen,
+    source:'Zhouyi · received text',sourceUrl:'https://ctext.org/book-of-changes',
+    details:'The six dots occupy the six line positions, numbered from the bottom. Read open as yin (a broken line) and filled as yang (a solid line). The received King Wen order supplies each successor. Rings mark the positions that differ. Their line gaps move together, and their dots switch together on the turn. Stepping leaves the latest change marked. After 64 the viewer replays from 1.'}
 ];
