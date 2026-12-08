@@ -15,6 +15,7 @@ const controls={geometry:'Spatial construction',edges:'Edges and shells',faces:'
 const flags={};
 const stage=new Stage($('world'),$('caption')),clock=new Counter();
 let autoplay=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let stopAtTurn=null;
 let selected,phase=0,playing=false,lastTime=0,frame=0,nextPaint=0,panel=null;
 // Original render times and Library deliveries establish Dec 6–7. Where parallel
 // Dec 8 studies lack individual timestamps, use thread sequence and archive milestones.
@@ -223,11 +224,15 @@ function motion(now){
   phase+=elapsed/(selected.turnMs||640);
   let changed=false;
   while(phase>=1){clock.next();phase--;changed=true}
+  if(stopAtTurn!==null && clock.value>=stopAtTurn){
+    phase=0;setPlaying(false,false);draw();return;
+  }
   if(changed)transport();
   if(changed||(flags.interpolate&&now>=nextPaint)){draw();nextPaint=now+1000/30}
   frame=requestAnimationFrame(motion);
 }
 function setPlaying(value,remember=true){
+  stopAtTurn=null;
   if(remember && selected && !selected.reader && !selected.startPaused)autoplay=value;
   playing=value;lastTime=0;if(frame)cancelAnimationFrame(frame);frame=0;
   if(playing)frame=requestAnimationFrame(motion);transport();
@@ -250,6 +255,7 @@ function showPanel(next,restore=false){
   else if(restore&&prev)$(prev==='library'?'index-toggle':prev+'-toggle').focus();
 }
 function restoreView(previewTurn) {
+  if(stopAtTurn!==null)setPlaying(false,false);
   const view=intendedView(selected);
   Object.assign(flags,view.flags);
   stage.yaw=view.yaw; stage.pitch=view.pitch; stage.zoom=1;
@@ -335,7 +341,14 @@ for(const [key,label] of Object.entries(controls)){
   const el=document.createElement('button');el.type='button';el.dataset.flag=key;name(el,label);el.innerHTML=icon(key);el.onclick=()=>{flags[key]=!flags[key];layers()};$('switches').append(el);
 }
 $('bits-only').onclick=()=>{flags.geometry=!flags.geometry;layers()};
-function step(delta){setPlaying(false);if(delta>=0)clock.advance(delta);else if(clock.value>0n)clock.set(clock.value-1n);phase=0;transport();draw()}
+function step(delta){
+  if(delta===1 && selected.animateStep && flags.geometry && flags.interpolate && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(stopAtTurn!==null){stopAtTurn+=1n;return}
+    if(!playing)setPlaying(true,false);
+    stopAtTurn=clock.value+1n;
+    return;
+  }
+  setPlaying(false);if(delta>=0)clock.advance(delta);else if(clock.value>0n)clock.set(clock.value-1n);phase=0;transport();draw()}
 $('step').onclick=()=>step(1);$('previous-turn').onclick=()=>step(-1);$('next-shell').onclick=()=>step(8);
 $('cycle-step').onclick=()=>step(1);
 $('play').onclick=()=>setPlaying(!playing);
