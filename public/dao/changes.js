@@ -1,3 +1,4 @@
+import {voiced} from './voiced.js';
 import {helix, hiddenTreePoint, treePaths, hexagramShells} from './spheres.js';
 
 // Top-to-bottom bit strings. The least significant bit is the bottom line.
@@ -243,6 +244,7 @@ function kingWen(a) {
 
 const shared={group:'I Ching and Hermetic Qabalah',objectOrbit:true,source:'The Chinese Cosmos · Aleister Crowley',sourceUrl:crowley};
 export const studies=[
+  voiced,
   {...shared,id:'decrease-increase-crowley',title:'41 ⇄ 42 · Decrease and Increase',period:8,turnMs:1050,draw:reversal,
     details:'The six lines of Decrease turn upside down to form Increase. Each dot retains its line value and color. The Tree highlights a pair of stations only when the lines form a complete upright figure. Crowley supplied the eight trigram correspondences. The gallery supplies the helical 3D layout.'},
   {...shared,id:'i-ching-64',title:'The 64 hexagrams · I Ching and Crowley',period:64,turnMs:2600,reader:true,draw:atlas,
