@@ -69,3 +69,5 @@ body.browsing #switches{visibility:hidden}
 .clip-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .clip-icon:hover,.clip-icon:focus-visible{color:#fff}.clip-icon:focus-visible{outline:1px dotted;outline-offset:-2px}
 @media(max-width:355px){.dock button,.dock .clip-icon{min-width:39px}}
+
+#book-speech{font-size:14px;white-space:nowrap;min-width:2.5em;min-height:32px}#book-tools select{flex-shrink:1}#book-voice-status{color:var(--mute)}

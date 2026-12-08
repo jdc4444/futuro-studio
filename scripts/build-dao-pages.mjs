@@ -20,7 +20,7 @@ for (const name of assets) {
 const version = hash.digest('hex').slice(0, 16);
 for (const [name, body] of contents) {
   if (!name.endsWith('.js')) continue;
-  const linked = body.replace(/(from\s+['"]\.\/[^'"]+\.js)(['"])/g, '$1?v=' + version + '$2');
+  const linked = body.replace(/((?:from\s+|import\()['"]\.\/[^'"]+\.js)(['"])/g, '$1?v=' + version + '$2');
   if (linked !== body) await writeFile(join(gallery, name), linked);
 }
 

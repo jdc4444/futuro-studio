@@ -1,3 +1,4 @@
+import {createMandarin} from './mandarin.js';
 import {studies as changes, hexagrams, changeLine} from './changes.js';
 import {intendedView} from './views.js';
 import {Counter} from './kernel.js';
@@ -175,7 +176,32 @@ function activeId(){
 }
 function icon(key){return '<svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-'+key+'"/></svg>'}
 function name(el,text){el.setAttribute('aria-label',text);el.title=text}
-let narrator=null,book,bookLoad;
+let narrator=null,book,bookLoad,mandarin,readChinese=false;
+function toggleChinese(on){
+  readChinese=on;
+  const button=$('book-speech');
+  button.setAttribute('aria-pressed',String(on));
+  name(button,on?'Mute Mandarin narration':'Read aloud in Mandarin');
+  $('book-voice-status').hidden=true;
+}
+$('book-speech').onclick=()=>{
+  toggleChinese(!readChinese);
+  setPlaying(readChinese,false);
+};
+function speakPassage(){
+  const n=clock.sample(selected.period),tokens=book.tokensAt(n);
+  mandarin??=createMandarin();
+  mandarin.speak(tokens,Math.min(tokens.length-1,Math.floor(phase*tokens.length)),i=>{
+    phase=(i+.001)/tokens.length;draw();
+  },()=>{
+    if(n===selected.period-1){phase=1;setPlaying(false,false);return}
+    clock.next();phase=0;transport();draw();speakPassage();
+  },()=>{
+    toggleChinese(false);setPlaying(false,false);
+    const status=$('book-voice-status');status.textContent='Mandarin speech is unavailable. Enable a Mandarin voice on this device and try again.';status.hidden=false;
+  });
+}
+window.addEventListener('pagehide',()=>{if(book&&selected===book.study)setPlaying(false,false)});
 function loadBook(){
   if(!bookLoad)bookLoad=Promise.all([
     import('./yijing.js'),
@@ -354,10 +380,16 @@ function setPlaying(value,remember=true){
   stopAtTurn=null;
   if(remember && selected && !selected.reader && !selected.startPaused)autoplay=value;
   if(value&&(selected?.narration||selected===harmonySpheres)&&phase>=1){clock.set(selected.firstTurn??0);phase=0}
+  if(book&&selected===book.study&&readChinese&&value&&phase>=1){clock.set(0);phase=0;draw()}
   playing=value;
   if(selected?.narration){if(playing)cueVoice();else narrator?.pause()}
   lastTime=0;if(frame)cancelAnimationFrame(frame);frame=0;
-  if(playing)frame=requestAnimationFrame(motion);transport();
+  mandarin?.stop();
+  transport();
+  if(playing){
+    if(book&&selected===book.study&&readChinese)speakPassage();
+    else frame=requestAnimationFrame(motion);
+  }
 }
 
 function showPanel(next,restore=false){
@@ -409,7 +441,7 @@ function select(id,mode='push'){
   const fromCycle=selected?.figureAt&&id==='i-ching-64' ? selected.figureAt(clock.sample(selected.period)) : null;
   const fromPair=selected?.id==='decrease-increase-crowley'&&id==='i-ching-64';
   const pairTurn=fromPair?clock.sample(8):0;
-  narrator?.pause();
+  narrator?.pause();mandarin?.stop();toggleChinese(false);
   const params=new URLSearchParams(location.search);
   const reading=id===voicedSpheres.id && mode==='none' && params.get('reading');
   if(reading==='yijing'&&!book){

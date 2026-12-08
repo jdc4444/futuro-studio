@@ -137,5 +137,5 @@ export function createBook(chapters,seek,pause){
       hexagramShells(a,value,delta,row.role==='Judgment'?63:mask(row));
     }
   };
-  return {study,address,render};
+  return {study,address,render,tokensAt:n=>tokens(sections[n])};
 }
