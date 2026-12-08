@@ -17,3 +17,13 @@ button{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;cu
 body.browsing #switches{visibility:hidden}
 #caption{bottom:max(17%,calc(101px + env(safe-area-inset-bottom)))}
 @media(max-height:450px){#history{max-height:calc(100dvh - 145px)}}
+
+#change-reader{position:fixed;z-index:1;top:max(11px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;gap:12px;align-items:center;color:var(--mute);font-size:12px}
+#change-reader a{color:inherit;text-decoration:none}#change-reader a:hover{text-decoration:underline}
+#hex-choice{max-width:40vw;font:inherit;color:var(--ink);background:#000;border:0}
+#change-reader[hidden],#change-reader [hidden],#line-choices[hidden],body.browsing #change-reader{display:none}
+#line-choices{display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:12px;color:var(--mute)}
+#line-choices button{min-width:30px;min-height:36px}
+@media(max-width:600px){#change-reader{top:max(36px,calc(27px + env(safe-area-inset-top)));gap:9px}}
+
+#pair-choice{display:block;margin:0 auto;color:var(--mute);font-size:12px}#pair-choice[hidden]{display:none}

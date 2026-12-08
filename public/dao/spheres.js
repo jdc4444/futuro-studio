@@ -276,9 +276,10 @@ function pathHome(a){
   a.dot(origin,k===7?4+3*phase:2);
   caption(a,k===7?'All integer shells fold back to the origin':'x² + y² + z² = '+shells[k].m+' · '+shells[k].path.length+' integer points');
 }
-const treePaths=[[1,2],[1,3],[1,6],[2,3],[2,4],[2,6],[3,5],[3,6],[4,5],[4,6],[4,7],[5,6],[5,8],[6,7],[6,8],[6,9],[7,8],[7,9],[7,10],[8,9],[8,10],[9,10]];
+export const treePaths=[[1,2],[1,3],[1,6],[2,3],[2,4],[2,6],[3,5],[3,6],[4,5],[4,6],[4,7],[5,6],[5,8],[6,7],[6,8],[6,9],[7,8],[7,9],[7,10],[8,9],[8,10],[9,10]];
 const u=Math.sqrt(3)/2;
-const helix=[[0,1.45,0],[u,1.02,.5],[-u,1.02,.5],[u,.34,-.5],[-u,.34,-.5],[0,-.02,0],[u,-.46,.5],[-u,-.46,.5],[0,-.92,-1],[0,-1.45,0]].map(p=>mul(p,.62));
+export const helix=[[0,1.45,0],[u,1.02,.5],[-u,1.02,.5],[u,.34,-.5],[-u,.34,-.5],[0,-.02,0],[u,-.46,.5],[-u,-.46,.5],[0,-.92,-1],[0,-1.45,0]].map(p=>mul(p,.62));
+export const hiddenTreePoint=[0,.67,.62];
 const gridNode=([x,y,z])=>[(x-y)*.54,(2*z-x-y)*.31,-(x+y+z-2)*.44];
 const gridTree=[[0,0,2],[1,0,2],[0,1,2],[1,0,1],[0,1,1],[.5,.5,.5],[1,0,0],[0,1,0],[1,1,0],[1,1,-.85]].map(gridNode);
 function follow(a,points,p,color){
@@ -298,7 +299,7 @@ function tree(a,double){
     }
     a.dot(gridNode([.5,.5,1.5]),3,rgb(a,gold),false);
   }else{
-    const hidden=[0,.67,.62];a.dot(hidden,3,rgb(a,gold),false);
+    const hidden=hiddenTreePoint;a.dot(hidden,3,rgb(a,gold),false);
     lines(a,[p[1],p[2],p[8]],true,blue);lines(a,[p[3],p[4],hidden],true,gold);
   }
   follow(a,p,n+a.phase,gold);

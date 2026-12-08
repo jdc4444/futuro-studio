@@ -18,7 +18,8 @@ export class Stage{
     const turn=clock.sample(study.period),flag=k=>Boolean(flags[k]);
     const marks=[],captions=[],labels=[];
     const scale=Math.min(w*.345,h*.33)*(flag('camera')?this.zoom:1);
-    const yaw=flag('camera')?this.yaw:0,pitch=flag('camera')?this.pitch:0;
+    const orbitYaw=flag('camera')?this.yaw:0,orbitPitch=flag('camera')?this.pitch:0;
+    const yaw=study.objectOrbit?0:orbitYaw,pitch=study.objectOrbit?0:orbitPitch;
     const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
     let matrix;
     if(this.camera){
@@ -37,7 +38,7 @@ export class Stage{
       return flag('color')?c:this.ink;
     };
     function push(kind,pts,col,size,fill,offset=0){marks.push({kind,pts,col,size,fill,z:pts.reduce((a,p)=>a+p[2],0)/pts.length+offset})}
-    const api={scale,turn,phase:flag('interpolate')?phase:0,t:turn+(flag('interpolate')?phase:0),flag,bit,hamming,
+    const api={scale,orbitYaw,orbitPitch,turn,phase:flag('interpolate')?phase:0,t:turn+(flag('interpolate')?phase:0),flag,bit,hamming,
       dot:(p,r=3,c=null,filled=true)=>push('dot',[project(p)],color(c),Math.max(.45,r),filled,.0001),
       line:(p,q,c=null,width=1)=>{if(flag('edges'))push('line',[project(p),project(q)],color(c),width,false)},
       ring:(p,r,c=null,width=1)=>{if(flag('edges'))push('ring',[project(p)],color(c),Math.abs(r)*scale,width)},

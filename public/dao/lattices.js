@@ -513,73 +513,7 @@ function rosetta(a,variant){
 const CS='archive/cs-lattices-and-bypasses/',SEFER='archive/sefer-raziel-and-charakteres/';
 const study=(id,title,group,period,source,details,draw)=>({id,title,group,period,source,details,draw});
 const cs=(file,title,period,details,draw)=>study(file.replaceAll('_','-'),title,'Lattice studies',period,CS+file+'.html',details,draw);
-// The row index is a line identity in hexagram 41, ordered top to bottom.
-// Turning the figure over keeps each bit and sends row i to row 5-i.
-const decreaseLines = [1,0,0,0,1,1];
-const reversalColors = ['#e4aa71','#83bad9'];
-const treePoint = treeXY.map(([x,y]) => [.67 + .76*x,.76*y,0]);
-const reversalGray = 'rgba(127,127,127,.29)';
-function decreaseIncrease(a) {
-  const time = a.t % 8;
-  const returning = time >= 4;
-  const leg = returning ? time-4 : time;
-  const fraction = Math.max(0,Math.min(1,(leg-.45)/3.1));
-  const eased = fraction*fraction*(3-2*fraction);
-  const progress = returning ? 1-eased : eased;
-  const angle = Math.PI*progress;
-  const cos = Math.cos(angle), sin = Math.sin(angle);
-  const radius = Math.max(1.4,Math.min(6,a.scale*.024));
-  const hexPoint = (x,y) => [-.68+x*cos-y*sin, x*sin+y*cos, .01];
-  const at41 = progress===0, at42 = progress===1;
-
-  // Both panels use the same indexed bits. Tree coordinates follow the named
-  // positions in Crowley's later trigram table. No paths are inferred from it.
-  paths.forEach(([i,j])=>a.line(treePoint[i-1],treePoint[j-1],reversalGray,.8));
-  treePoint.forEach(p=>a.dot(p,Math.max(1.2,radius*.45),reversalGray));
-  const named = [[3,'Chesed'],[4,'Gevurah'],[6,'Netzach'],[7,'Hod']];
-  for(const [i,name] of named){
-    const [x,y]=treePoint[i];
-    a.label([x,y-.12,.02],name);
-  }
-  if(a.flag('trails')){
-    // Compare the same reading slot before and after the turn.
-    for(const [from,to] of [[6,7],[3,4]]){
-      const p=treePoint[from], q=treePoint[to];
-      a.line(p,q,'rgba(127,127,127,.55)',1.3);
-    }
-  }
-  decreaseLines.forEach((bit,i)=>{
-    const group=Math.floor(i/3), j=i%3;
-    const row=(2.5-i)*.165+(group===0?.026:-.026);
-    const col=reversalColors[group];
-    const stroke=(x1,x2)=>a.line(hexPoint(x1,row),hexPoint(x2,row),col,2);
-    if(bit) stroke(-.245,.245);
-    else {stroke(-.245,-.06);stroke(.06,.245)}
-    a.dot(hexPoint(-.33,row),radius,col,Boolean(bit));
-
-    // Mountain (upper) reverses into Thunder (lower); Lake (lower)
-    // reverses into Wind (upper). Separate the paths at their crossing.
-    const from=treePoint[group===0?6:3], to=treePoint[group===0?4:7];
-    const side=group===0?1:-1;
-    const x=from[0]+(to[0]-from[0])*progress+side*.18*sin;
-    const y=from[1]+(to[1]-from[1])*progress;
-    const offset=(j-1)*.088;
-    a.dot([x+offset*cos,y+offset*sin,.02],radius,col,Boolean(bit));
-  });
-  a.label([-.68,.85,0],at41?'41 · Decrease':at42?'42 · Increase':returning?'42 → 41':'41 → 42');
-  a.label([.67,.85,0],'Tree · Aleister Crowley');
-  const word = at41 ? '100 011' : at42 ? '110 001' : '';
-  if(word) a.label([-.68,-.69,0],word);
-  a.caption(at41?'Mountain over Lake':at42?'Wind over Thunder':returning?'Wind → Lake · Thunder → Mountain':'Mountain → Thunder · Lake → Wind');
-}
-
 export const studies=[
-  {
-    id:'decrease-increase-crowley', title:'41 ⇄ 42 · Decrease and Increase',group:'I Ching and Hermetic Qabalah',
-    period:8,turnMs:1050,draw:decreaseIncrease,
-    source:'The Chinese Cosmos · Aleister Crowley', sourceUrl:'https://hermetic.net/crowley/magick-without-tears/mwt_65',
-    details:'Hexagram 41 reads 100 011 from top to bottom. Reversing its six lines gives 110 001, hexagram 42. Aleister Crowley’s later diagram The Chinese Cosmos supplies the trigram placements. Reading the same slots, the upper changes from Netzach to Hod and the lower from Chesed to Gevurah. Following the dots themselves, Mountain at Netzach turns into Thunder at Gevurah, and Lake at Chesed turns into Wind at Hod. The colors track those two original groups. The motion is this gallery’s interpretation.',
-  },
  cs('rgb_hsl_pillar','RGB / grayscale pillar',32,'RGB bits select the original Carbon palette. A rigid Rodrigues rotation tilts the cube onto its black–white body diagonal. The equatorial wheel, triangle faces, midpoint and grayscale gradient are drawing layers. The six extra tetrahedral ribs use Trails.',rgbDraw),
  ...colorViews.map(view=>({...study(view.id,view.title,'Lattice studies',8,CS+'rgb_hsl_pillar.html','Original Carbon camera preset. Each turn highlights the next RGB address. Drag to orbit from this view.',a=>rgbDraw(a,view)),planar:true})),
  cs('morton_vs_pyramids','Morton path / parity tetrahedra',9,'The same eight words connect in visitation order on the left and at Hamming distance two on the right. The ninth address starts the next octree cell. The contraction uses the source scale and offset.',morton),

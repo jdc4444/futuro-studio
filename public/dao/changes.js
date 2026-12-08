@@ -1,0 +1,142 @@
+import {helix, hiddenTreePoint, treePaths} from './spheres.js';
+
+// Top-to-bottom bit strings. The least significant bit is the bottom line.
+// Array position is the book's received number, starting at one.
+const entries = [
+  ['111111','乾','Heaven','1-qian-the-creative'],
+  ['000000','坤','Earth','2-kun-the-receptive'],
+  ['010001','屯','Initial difficulty','3-zhun-difficulty-at-the-beginning'],
+  ['100010','蒙','Youthful inexperience','4-meng-youthful-folly'],
+  ['010111','需','Waiting','5-xu-waiting'],
+  ['111010','訟','Dispute','6-song-conflict'],
+  ['000010','師','The army','7-shi-the-army'],
+  ['010000','比','Holding together','8-bi-holding-together'],
+  ['110111','小畜','Small restraint','9-xiao-chu-the-taming-power-of-the-small'],
+  ['111011','履','Treading','10-lu-treading'],
+  ['000111','泰','Peace','11-tai-peace'],
+  ['111000','否','Stagnation','12-pi-standstill'],
+  ['111101','同人','Fellowship','13-tong-ren-fellowship-with-men'],
+  ['101111','大有','Great possession','14-da-you-possession-in-great-measure'],
+  ['000100','謙','Modesty','15-qian-modesty'],
+  ['001000','豫','Enthusiasm','16-yu-enthusiasm'],
+  ['011001','隨','Following','17-sui-following'],
+  ['100110','蠱','Repairing decay','18-gu-work-on-what-has-been-spoiled'],
+  ['000011','臨','Approach','19-lin-approach'],
+  ['110000','觀','Contemplation','20-guan-contemplation'],
+  ['101001','噬嗑','Biting through','21-shi-ke-biting-through'],
+  ['100101','賁','Adornment','22-bi-grace'],
+  ['100000','剝','Stripping away','23-bo-splitting-apart'],
+  ['000001','復','Return','24-fu-return'],
+  ['111001','无妄','Innocence','25-wu-wang-innocence'],
+  ['100111','大畜','Great restraint','26-da-chu-the-taming-power-of-the-great'],
+  ['100001','頤','Nourishment','27-yi-the-corners-of-the-mouth'],
+  ['011110','大過','Great excess','28-da-guo-preponderance-of-the-great'],
+  ['010010','坎','The abyss','29-kan-the-abysmal'],
+  ['101101','離','Fire','30-li-the-clinging-fire'],
+  ['011100','咸','Influence','31-xian-influence'],
+  ['001110','恆','Duration','32-heng-duration'],
+  ['111100','遯','Retreat','33-dun-retreat'],
+  ['001111','大壯','Great strength','34-da-zhuang-the-power-of-the-great'],
+  ['101000','晉','Advance','35-jin-progress'],
+  ['000101','明夷','Darkening of the light','36-ming-yi-darkening-of-the-light'],
+  ['110101','家人','The family','37-jia-ren-the-family'],
+  ['101011','睽','Opposition','38-kui-opposition'],
+  ['010100','蹇','Obstruction','39-jian-obstruction'],
+  ['001010','解','Release','40-xie-deliverance'],
+  ['100011','損','Decrease','41-sun-decrease'],
+  ['110001','益','Increase','42-yi-increase'],
+  ['011111','夬','Breakthrough','43-guai-break-through'],
+  ['111110','姤','Encounter','44-gou-coming-to-meet'],
+  ['011000','萃','Gathering','45-cui-gathering-together'],
+  ['000110','升','Rising','46-sheng-pushing-upward'],
+  ['011010','困','Exhaustion','47-kun-oppression'],
+  ['010110','井','The well','48-jing-the-well'],
+  ['011101','革','Revolution','49-ge-revolution'],
+  ['101110','鼎','The cauldron','50-ding-the-caldron'],
+  ['001001','震','Thunder','51-zhen-the-arousing'],
+  ['100100','艮','Stillness','52-gen-keeping-still-mountain'],
+  ['110100','漸','Gradual progress','53-jian-development'],
+  ['001011','歸妹','The marrying maiden','54-gui-mei-the-marrying-maiden'],
+  ['001101','豐','Abundance','55-feng-abundance'],
+  ['101100','旅','The traveler','56-lu-the-wanderer'],
+  ['110110','巽','Wind','57-xun-the-gentle'],
+  ['011011','兌','Joy','58-dui-the-joyous-lake'],
+  ['110010','渙','Dispersion','59-huan-dispersion'],
+  ['010011','節','Limitation','60-jie-limitation'],
+  ['110011','中孚','Inner truth','61-zhong-fu-inner-truth'],
+  ['001100','小過','Small excess','62-xiao-guo-preponderance-of-the-small'],
+  ['010101','既濟','After completion','63-ji-ji-after-completion'],
+  ['101010','未濟','Before completion','64-wei-ji-before-completion'],
+];
+export const hexagrams = entries.map(([word,name,gloss,slug],i)=>({
+  word,name,gloss,number:i+1,sourceUrl:'https://iching.recursive.eco/hexagram/'+slug+'.html'
+}));
+const trigram = [
+  ['Earth','Malkhut',9], ['Thunder','Gevurah',4], ['Water','Yesod',8], ['Lake','Chesed',3],
+  ['Mountain','Netzach',6], ['Fire','Tiferet',5], ['Wind','Hod',7], ['Heaven','Daʿat',10],
+];
+const upperInk='#e4aa71', lowerInk='#83bad9', quiet='rgba(127,127,127,.42)';
+const stations=[...helix,hiddenTreePoint];
+const crowley='https://hermetic.net/crowley/magick-without-tears/mwt_65';
+const decode=word=>[trigram[parseInt(word.slice(0,3),2)],trigram[parseInt(word.slice(3),2)]];
+export function changeLine(index,line){
+  const value=parseInt(hexagrams[index].word,2) ^ (1 << (line-1));
+  return hexagrams.findIndex(h=>parseInt(h.word,2)===value);
+}
+function glyph(a,word,angle,colors){
+  const c=Math.cos(angle),s=Math.sin(angle);
+  const point=(x,y)=>[-.66+x*c-y*s,x*s+y*c,.01];
+  for(let i=0;i<6;i++){
+    const bit=word[i]==='1', y=(2.5-i)*.155+(i<3?.025:-.025), color=colors[i<3?0:1];
+    const stroke=(l,r)=>a.line(point(l,y),point(r,y),color,2);
+    if(bit)stroke(-.22,.22);else{stroke(-.22,-.05);stroke(.05,.22)}
+    a.dot(point(-.32,y),Math.max(1.4,Math.min(6,a.scale*.021)),color,bit);
+  }
+}
+function showTree(a,reading,colors){
+  const c=Math.cos(a.orbitYaw),s=Math.sin(a.orbitYaw);
+  const cp=Math.cos(a.orbitPitch),sp=Math.sin(a.orbitPitch);
+  const p=stations.map(([x,y,z])=>{
+    const d=x*s+z*c;
+    return [.64+.86*(x*c-z*s),.86*(y*cp-d*sp),.86*(d*cp+y*sp)];
+  });
+  treePaths.forEach(([j,k])=>a.line(p[j-1],p[k-1],quiet,.9));
+  p.forEach((v,i)=>a.dot(v,Math.max(1.3,a.scale*.009),quiet,i!==10));
+  a.label([.64,.96,.2],'Tree · Crowley');
+  if(!reading)return;
+  const [up,lo]=decode(reading.word);
+  for(const [i,entry] of [up,lo].entries()){
+    const v=p[entry[2]],same=up[2]===lo[2],r=same&&i===0?.075:.049;
+    a.ring(v,r,colors[i],2);a.dot(v,Math.max(2,a.scale*.012),colors[i]);
+    if(!same||i===1)a.label([v[0],v[1]-.12,v[2]],entry[1]);
+  }
+  a.caption('Above · '+up[0]+' → '+up[1]+'\nBelow · '+lo[0]+' → '+lo[1]);
+}
+function title(a,h){a.label([-.66,.85,0],h.number+' · '+h.name);a.label([-.66,.65,0],h.gloss)}
+function atlas(a){
+  const h=hexagrams[a.turn],colors=[upperInk,lowerInk];
+  glyph(a,h.word,0,colors);title(a,h);
+  a.label([-.66,-.62,0],h.word.slice(0,3)+'  '+h.word.slice(3));
+  showTree(a,h,colors);
+}
+function reversal(a){
+  const back=a.t>=4,leg=a.t%4;
+  const t=Math.min(1,Math.max(0,(leg-.6)/2.8));
+  const eased=t*t*(3-2*t),u=back?1-eased:eased;
+  const h=u===0?hexagrams[40]:u===1?hexagrams[41]:null;
+  glyph(a,hexagrams[40].word,Math.PI*u,[upperInk,lowerInk]);
+  if(h){
+    title(a,h);a.label([-.66,-.62,0],h.word.slice(0,3)+'  '+h.word.slice(3));
+  }else{
+    a.label([-.66,.85,0],back?'42 → 41':'41 → 42');
+    a.caption('Turn the six lines upside down.');
+  }
+  showTree(a,h,u===1?[lowerInk,upperInk]:[upperInk,lowerInk]);
+}
+const shared={group:'I Ching and Hermetic Qabalah',objectOrbit:true,source:'The Chinese Cosmos · Aleister Crowley',sourceUrl:crowley};
+export const studies=[
+  {...shared,id:'decrease-increase-crowley',title:'41 ⇄ 42 · Decrease and Increase',period:8,turnMs:1050,draw:reversal,
+    details:'The six lines of Decrease turn upside down to form Increase. Each dot retains its line value and color. The Tree highlights a pair of stations only when the lines form a complete upright figure. Crowley supplied the eight trigram correspondences. The gallery supplies the helical 3D layout.'},
+  {...shared,id:'i-ching-64',title:'The 64 hexagrams · I Ching and Crowley',period:64,turnMs:2600,reader:true,draw:atlas,
+    details:'All 64 figures are indexed in received King Wen order. Number the lines upward from the bottom. Read the top three as the upper trigram and the bottom three as the lower. Crowley’s later table maps each trigram to a Tree station, so an ordered pair of stations preserves the full six-line figure. In 28 of the 32 adjacent pairs, turn the figure upside down. In the four pairs whose figures look the same upside down, complement all six lines. The English names are short glosses. Open the text for the judgment and individual lines in Chinese and James Legge’s translation. The helical layout comes from the earlier 3D Tree study.'}
+];

@@ -1,3 +1,4 @@
+import {studies as changes, hexagrams, changeLine} from './changes.js';
 import {intendedView} from './views.js';
 import {Counter} from './kernel.js';
 import {Stage} from './stage.js';
@@ -6,7 +7,7 @@ import {studies as lattices} from './lattices.js';
 import {studies as counters} from './counters.js';
 import {studies as films} from './films.js';
 
-const catalog=[...spheres,...counters,...films,...lattices];
+const catalog=[...spheres,...counters,...films,...lattices,...changes];
 const byId=new Map(catalog.map(s=>[s.id,s]));
 const $=id=>document.getElementById(id);
 
@@ -157,13 +158,45 @@ const creationOrder = [
   'rosetta-minimal-16',
   'rosetta-minimal-10',
   'decrease-increase-crowley',
+  'i-ching-64',
 ];
 const order = [...new Set([...creationOrder.map(id => byId.get(id)).filter(Boolean), ...catalog])];
 function activeId(){try{return decodeURIComponent(location.hash.slice(1))}catch{return ''}}
 function icon(key){return '<svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-'+key+'"/></svg>'}
 function name(el,text){el.setAttribute('aria-label',text);el.title=text}
 function draw(){stage.draw(selected,clock,phase,flags)}
+function syncReader(){
+  const reader=selected?.reader, pair=selected?.id==='decrease-increase-crowley', original=selected?.id==='tree-3d';
+  $('change-reader').hidden=!reader&&!pair&&!original;
+  $('change-reader').lastElementChild.hidden=original;
+  $('hex-choice').hidden=!reader; $('hex-text').hidden=!reader; $('hex-atlas').hidden=!pair&&!original;
+  $('line-choices').hidden=!reader; $('pair-choice').hidden=!reader;
+  if(reader){
+    const i=clock.sample(64);
+    $('hex-choice').value=String(i);
+    const word=hexagrams[i].word;
+    const rule=word===[...word].reverse().join('')?'Complement all lines':'Reverse line order';
+    $('pair-choice').textContent=rule+' → '+hexagrams[i^1].number;
+    $('hex-text').href=hexagrams[i].sourceUrl;
+    $('hex-text').setAttribute('aria-label','Read hexagram '+(i+1)+' in Chinese and English');
+  }
+}
+function readHexagram(i){
+  setPlaying(false);clock.set(i);phase=0;transport();draw();
+}
+for(const [i,h] of hexagrams.entries()){
+  const opt=document.createElement('option');opt.value=String(i);opt.textContent=h.number+' · '+h.name+' · '+h.gloss;
+  $('hex-choice').append(opt);
+}
+$('pair-choice').onclick=()=>readHexagram(clock.sample(64)^1);
+$('hex-choice').onchange=e=>readHexagram(Number(e.target.value));
+for(let n=1;n<=6;n++){
+  const b=document.createElement('button');b.type='button';b.textContent=String(n);
+  name(b,'Change line '+n+(n===1?' (bottom)':n===6?' (top)':''));
+  b.onclick=()=>readHexagram(changeLine(clock.sample(64),n));$('line-choices').append(b);
+}
 function transport(){
+  syncReader();
   const word=clock.value.toString(2);
   if ($('binary-word').textContent!==word) {
     $('binary-word').textContent=word;
@@ -231,8 +264,12 @@ function updateHistory() {
   $('history-view').textContent=view.framing;
 }
 function select(id,mode='push'){
+  const fromPair=selected?.id==='decrease-increase-crowley'&&id==='i-ching-64';
+  const pairTurn=fromPair?clock.sample(8):0;
   selected=byId.get(id)||order[0];phase=0;lastTime=0;
+  if(selected.reader)setPlaying(false);
   restoreView(); updateHistory();
+  if(fromPair)readHexagram(pairTurn>=2&&pairTurn<6?41:40);
   if(mode==='push'&&activeId()!==selected.id)history.pushState(null,'','#'+encodeURIComponent(selected.id));
   document.title=selected.title+' — Dao · Futuro';$('world').setAttribute('aria-label',selected.title+'. Drag to orbit. Space pauses playback.');
 
@@ -310,4 +347,4 @@ surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=()=>{dr
 surface.onkeydown=e=>{const key=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(key)){e.preventDefault();if(key===' ')setPlaying(!playing);else rotate(key==='ArrowLeft'?-.12:key==='ArrowRight'?.12:0,key==='ArrowUp'?-.12:key==='ArrowDown'?.12:0)}};
 new ResizeObserver(()=>{stage.resize();if(selected)draw()}).observe(surface);
 stage.resize();select(activeId(),'none');
-setPlaying(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+setPlaying(!selected.reader&&!matchMedia('(prefers-reduced-motion: reduce)').matches);

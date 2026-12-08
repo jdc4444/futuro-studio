@@ -1,5 +1,6 @@
 // Opening angles in gallery coordinates, adapted from the source projection.
 const cameras = {
+  'decrease-increase-crowley':[.58,.28], 'i-ching-64':[.58,.28],
   'nested-spheres-carry':[.58,.33], 'cross-meets-pyramids':[.56,.34], 'cross-spheres':[.58,.32],
   'six-vs-eight':[.54,.32], 'smush-stella':[.56,.34], 'simplex-in-cube':[.62,.35],
   'pure-math-3d-time':[.58,.36], 'single-clock-branch':[.52,.32], 'dual-tetrahedra':[.48,.36],
@@ -17,7 +18,6 @@ for(const id of ['eight-turns','nested-eight','third-turn','sphere-return','two-
 for(const id of ['carry-one-corner','one-clock-carry-spheres']) cameras[id]=[24*Math.PI/180,-16*Math.PI/180];
 
 const front = new Set([
-  'decrease-increase-crowley',
   'three-becomes-one','one-crossing-one-flip','fastest-circle','hoop-vs-ball','lightning-vs-carry',
   'handoff-only','one-two-three-link','bottlenecks','shapes-2-bottleneck','shapes-3-relay','calm-shapes',
   'bcc-2-meshing','bcc-2-clear','mc33-decider','dual-contouring','bypass-1-silicon','bypass-2-adaptive',
@@ -39,7 +39,7 @@ export function intendedView(s) {
   const flat = Boolean(s.profile || s.planar || front.has(s.id));
   const [yaw,pitch] = cameras[s.id] || (flat ? [0,0] : [.55,.27]);
   return {yaw,pitch,turn:openings[s.id] || 0, note:originalNotes[s.id] || s.details,
-    framing: s.planar ? 'Camera preset built into the original projection' : cameras[s.id] ? 'Archive camera adapted to the gallery' : flat ? 'Front view' : 'Reconstructed three-quarter view',
+    framing: s.objectOrbit ? 'Original helical Tree · drag to orbit' : s.planar ? 'Camera preset built into the original projection' : cameras[s.id] ? 'Archive camera adapted to the gallery' : flat ? 'Front view' : 'Reconstructed three-quarter view',
     flags: {geometry:true,edges:true,faces:true,color:true,camera:true,interpolate:true,
       shading:s.profile==='solid' || s.style==='3d' || s.id==='bcc-1-sampling',
       grain:Boolean(s.grain || s.profile==='grain' || ['tile','3d','dao','first'].includes(s.style)),
