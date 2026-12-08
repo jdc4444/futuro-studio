@@ -32,9 +32,10 @@ body.browsing #switches{visibility:hidden}
 
 #voiced-controls{position:fixed;top:max(8px,env(safe-area-inset-top));right:12px;display:flex;align-items:center;gap:9px;color:var(--mute)}
 #voiced-controls[hidden],body.browsing #voiced-controls{display:none}
-#voiced-passage{font:inherit;background:var(--stage);color:inherit;border:0;max-width:36vw}
+#voiced-passage,#voiced-voice{font:inherit;background:var(--stage);color:inherit;border:0;min-width:0;max-width:36vw}
 #voiced-turn{width:min(16vw,130px);accent-color:var(--ink)}
 @media(max-width:670px){#voiced-controls{top:max(36px,calc(29px + env(safe-area-inset-top)))}}
+@media(max-width:400px){#voiced-controls{left:10px;right:10px;gap:4px;justify-content:flex-end}#voiced-turn{flex:0 1 12vw;min-width:28px}}
 
 #change-reader.with-narration{top:max(55px,calc(52px + env(safe-area-inset-top)))}
 @media(max-width:670px){#change-reader.with-narration{top:max(83px,calc(78px + env(safe-area-inset-top)))}}

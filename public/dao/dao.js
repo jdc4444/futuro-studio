@@ -176,13 +176,37 @@ function activeId(){
 function icon(key){return '<svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-'+key+'"/></svg>'}
 function name(el,text){el.setAttribute('aria-label',text);el.title=text}
 let narrator=null;
-function cueVoice(){
+const voiceChoice=$('voiced-voice');
+let preferredVoice='original';
+try{preferredVoice=localStorage.getItem('dao-narration-voice')||preferredVoice}catch{}
+function syncVoiceChoices(){
   if(!selected?.narration)return;
-  if(!narrator){narrator=new Audio(selected.narration);narrator.preload='auto'}
+  const tracks=selected.narration;
+  voiceChoice.replaceChildren(...tracks.map(track=>new Option(track.label,track.id)));
+  voiceChoice.value=tracks.find(track=>track.id===preferredVoice)?.id||tracks[0].id;
+}
+function alignNarration(){
+  if(!selected?.narration||narrator.readyState<1)return;
   const time=selected.secondsAt(clock.sample(selected.period),phase);
   if(Math.abs(narrator.currentTime-time)>.18)narrator.currentTime=time;
+}
+function cueVoice(){
+  if(!selected?.narration)return;
+  if(!narrator){
+    narrator=new Audio();
+    narrator.preload='auto';
+    narrator.addEventListener('loadedmetadata',alignNarration);
+  }
+  const track=selected.narration[voiceChoice.selectedIndex];
+  if(narrator.getAttribute('src')!==track.src)narrator.src=track.src;
+  alignNarration();
   if(playing)narrator.play().catch(()=>{});else narrator.pause();
 }
+voiceChoice.onchange=()=>{
+  preferredVoice=voiceChoice.value;
+  try{localStorage.setItem('dao-narration-voice',preferredVoice)}catch{}
+  cueVoice();
+};
 function seekVoice(n,part=0){
   if(!selected?.narration)return;
   setPlaying(false,false);clock.set(n);phase=part;transport();draw();
@@ -348,6 +372,7 @@ function select(id,mode='push'){
   const params=new URLSearchParams(location.search);
   const reading=id===voicedSpheres.id && mode==='none' && params.get('reading')==='ase-qi';
   selected=reading?voicedSpheres:(byId.get(id)||order[0]);phase=0;lastTime=0;
+  syncVoiceChoices();
   const shouldPlay=autoplay && !selected.reader && !selected.startPaused;
   const turnParam=mode==='none'&&selected.narration?new URLSearchParams(location.search).get('turn'):null;
   const requested=turnParam!==null&&/^\d{1,3}$/.test(turnParam)?Math.min(256,Number(turnParam)):undefined;
