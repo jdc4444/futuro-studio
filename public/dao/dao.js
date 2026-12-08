@@ -551,7 +551,25 @@ function step(delta){
     stopAtTurn=clock.value+1n;
     return;
   }
-  setPlaying(false);carryVerse.forget();if(delta>=0)clock.advance(delta);else if(clock.value>0n)clock.set(clock.value-1n);phase=isCarryStudy() ? .70 : 0;transport();draw()}
+  setPlaying(false);carryVerse.forget();
+  const previous=clock.value;
+  if(delta>=0)clock.advance(delta);else if(previous>0n)clock.set(previous-1n);
+  const arrival=clock.value;
+  const reveal=isCarryStudy() && delta===1 && arrival.toString(4).length>previous.toString(4).length
+    && flags.geometry && flags.camera && flags.interpolate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  phase=isCarryStudy() && !reveal ? .70 : 0;
+  transport();draw();
+  if(reveal){
+    const start=performance.now();
+    function pullBack(now){
+      frame=0;
+      if(playing||!isCarryStudy()||clock.value!==arrival)return;
+      phase=Math.min(.70,(now-start)/selected.turnMs);draw();
+      if(phase<.70)frame=requestAnimationFrame(pullBack);
+    }
+    frame=requestAnimationFrame(pullBack);
+  }
+}
 $('step').onclick=()=>step(1);$('previous-turn').onclick=()=>step(-1);$('next-shell').onclick=()=>step(8);
 $('cycle-step').onclick=()=>step(1);
 $('play').onclick=()=>setPlaying(!playing);
