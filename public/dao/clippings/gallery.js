@@ -98,7 +98,7 @@ $('forget').onclick = async () => {
   catch { status.textContent = 'Could not clear the saved import.'; }
 };
 $('disconnect').onclick = () => {
-  localStorage.removeItem('dao-private-archive'); location.reload();
+  location.href = 'https://futuro.studio/dao/clippings/#disconnect';
 };
 fileInput.onchange = async () => {
   const file = fileInput.files[0]; if (!file) return;
@@ -113,18 +113,27 @@ document.querySelector('form').onsubmit = e => e.preventDefault();
 search.oninput = kind.onchange = filter; $('more').onclick = addCards;
 
 async function start() {
-  const incoming = archiveOrigin(new URLSearchParams(location.hash.slice(1)).get('archive'));
-  let remote = incoming;
-  try {
-    if (incoming) localStorage.setItem('dao-private-archive', incoming);
-    else remote = archiveOrigin(localStorage.getItem('dao-private-archive'));
-  } catch {}
-  if (incoming) history.replaceState(null, '', location.pathname + location.search);
-  if (remote && remote !== location.origin) {
-    const link = $('private-link');
-    link.href = remote + '/dao/clippings/'; link.hidden = false; $('disconnect').hidden = false;
+  const privateView = location.hostname.endsWith('.ts.net');
+  if (privateView) {
+    document.querySelector('.back').href = 'https://futuro.studio/dao/';
+    $('disconnect').hidden = false;
+  } else {
+    const incoming = archiveOrigin(new URLSearchParams(location.hash.slice(1)).get('archive'));
+    const disconnect = location.hash === '#disconnect';
+    let remote = incoming;
+    try {
+      if (disconnect) localStorage.removeItem('dao-private-archive');
+      else if (incoming) localStorage.setItem('dao-private-archive', incoming);
+      else remote = archiveOrigin(localStorage.getItem('dao-private-archive'));
+    } catch {}
+    if (incoming || disconnect) history.replaceState(null, '', location.pathname + location.search);
+    if (remote && !disconnect) {
+      const link = $('private-link');
+      link.href = remote + '/dao/clippings/'; link.hidden = false;
+      location.replace(link.href);
+      return;
+    }
   }
-  if (location.hostname.endsWith('.ts.net')) document.querySelector('.back').href = 'https://futuro.studio/dao/';
   try { imported = await loadSaved() || []; } catch {}
   try {
     const response = await fetch('./catalog.json', {cache:'no-cache'});
@@ -133,14 +142,9 @@ async function start() {
   } catch {
     show(imported); status.textContent = 'Could not load the gallery. Reload to try again.';
   }
-  if (remote && remote !== location.origin) {
-    try {
-      const response = await fetch(remote + '/dao/clippings/catalog.json', {credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
-      if (!response.ok) throw Error();
-      const privateBlocks = validLibrary(await response.json());
-      const known = new Set(privateBlocks.map(b => b.body));
-      base = merge(privateBlocks, base.filter(b => !known.has(b.body))); show(merge(imported, base));
-    } catch { status.textContent = 'Private archive unavailable here. Open the private gallery on Tailscale.'; }
-  }
 }
+
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#disconnect' || new URLSearchParams(location.hash.slice(1)).has('archive')) location.reload();
+});
 start();

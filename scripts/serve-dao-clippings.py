@@ -10,7 +10,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-SITE = "https://futuro.studio"
 BASE = "/dao/clippings/"
 ASSETS = {"index.html":"text/html; charset=utf-8", "gallery.css":"text/css", "gallery.js":"text/javascript"}
 parser = argparse.ArgumentParser(description=__doc__)
@@ -64,10 +63,6 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
-        if code < 400 and self.single("Origin") == SITE:
-            self.send_header("Access-Control-Allow-Origin", SITE)
-            self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
-            self.send_header("Access-Control-Allow-Private-Network", "true")
         if compressed:
             self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Length", str(len(body)))
@@ -75,16 +70,12 @@ class Handler(BaseHTTPRequestHandler):
         if body and self.command != "HEAD":
             self.wfile.write(body)
 
-    def do_OPTIONS(self):
-        if self.authorized() and self.single("Origin") == SITE and urlsplit(self.path).path == BASE + "catalog.json":
-            self.reply(204)
-        else:
-            self.reply(403)
-
     def do_GET(self):
         if not self.authorized():
             return self.reply(403)
         path = urlsplit(self.path).path
+        if path == "/favicon.ico":
+            return self.reply(204)
         if path == BASE + "catalog.json":
             refresh()
             data = (root / "combined.json").read_bytes()
