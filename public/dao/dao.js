@@ -2,7 +2,7 @@ import {studies as changes, hexagrams, changeLine} from './changes.js';
 import {intendedView} from './views.js';
 import {Counter} from './kernel.js';
 import {Stage} from './stage.js';
-import {studies as spheres, voicedSpheres} from './spheres.js';
+import {studies as spheres, voicedSpheres, harmonySpheres} from './spheres.js';
 import {studies as lattices} from './lattices.js';
 import {studies as counters} from './counters.js';
 import {studies as films} from './films.js';
@@ -208,12 +208,13 @@ voiceChoice.onchange=()=>{
   cueVoice();
 };
 function seekVoice(n,part=0){
-  if(!selected?.narration)return;
+  if(!selected?.narration&&selected!==harmonySpheres)return;
   setPlaying(false,false);clock.set(n);phase=part;transport();draw();
 }
 $('voiced-turn').oninput=e=>seekVoice(Number(e.target.value));
 $('voiced-passage').onchange=e=>{
   if(e.target.value==='')return;
+  if(e.target.value==='256'&&selected===voicedSpheres){$('harmony-reading').click();return}
   const n=Number(e.target.value);seekVoice(n,n===256?40/135:0);
 };
 $('voiced-sound').onclick=()=>{
@@ -221,13 +222,27 @@ $('voiced-sound').onclick=()=>{
   $('voiced-sound').setAttribute('aria-pressed',String(narrator.muted));
   name($('voiced-sound'),narrator.muted?'Unmute narration':'Mute narration');
 };
-function draw(){stage.draw(selected,clock,phase,flags)}
+function draw(){
+  stage.draw(selected,clock,phase,flags);
+  const score=$('harmony-score');
+  score.hidden=selected!==harmonySpheres||!flags.labels;
+  if(!score.hidden){
+    const active=Number(clock.value)-252;
+    if(score.dataset.active!==String(active)){
+      score.dataset.active=String(active);
+      const words=score.querySelectorAll('[data-note]');
+      words.forEach((word,i)=>word.toggleAttribute('data-current',i===active));
+      $('harmony-note').textContent=words[active]?.dataset.note||'Follow the rings through five turns.';
+    }
+  }
+}
 function syncReader(){
   const reader=selected?.reader, pair=selected?.id==='decrease-increase-crowley', original=selected?.id==='tree-3d';
   const cycle=Boolean(selected?.figureAt);
   $('cycle-transport').hidden=!cycle;
   const flat=selected?.id==='king-wen-six-dots', spatial=selected?.id==='king-wen-nested-spheres';
-  const reading=selected===voicedSpheres;
+  const reading=selected===voicedSpheres||selected===harmonySpheres;
+  $('harmony-reading').hidden=selected?.id!=='nested-spheres-carry'||selected===harmonySpheres;
   const sequence=flat||spatial, sourceShell=selected?.id==='nested-spheres-carry';
   $('shell-reading').hidden=!sourceShell&&selected?.id!=='ase-qi';
   $('shell-reading').textContent=reading?'Original spheres':sourceShell?'Àṣẹ / Qì':'Nested spheres';
@@ -272,7 +287,11 @@ for(let n=1;n<=6;n++){
 }
 function transport(){
   syncReader();
-  $('voiced-controls').hidden=!selected?.narration;
+  const score=selected===harmonySpheres;
+  $('voiced-controls').hidden=!selected?.narration&&!score;
+  for(const id of ['voiced-passage','voiced-voice','voiced-sound'])$(id).hidden=score;
+  $('voiced-turn').min=score?selected.firstTurn:0;
+  if(score)$('voiced-turn').value=Number(clock.value);
   if(selected?.narration){
     const n=clock.sample(selected.period);
     $('voiced-turn').value=n;
@@ -284,7 +303,7 @@ function transport(){
     $('binary-dots').textContent=word.replace(/0/g,'○').replace(/1/g,'●');
     $('register').setAttribute('aria-label','Turn '+clock.value+', binary '+word);
   }
-  $('previous-turn').disabled=clock.value===0n;
+  $('previous-turn').disabled=clock.value===BigInt(selected?.firstTurn??0);
   const key=playing?'pause':'play';
   if($('play').dataset.icon!==key){$('play').dataset.icon=key;$('play').innerHTML=icon(key);name($('play'),playing?'Pause':'Play')}
 }
@@ -294,7 +313,7 @@ function motion(now){
   let duration=selected.turnDuration?.(clock.sample(selected.period)) || selected.turnMs || 640;
   let remaining=phase*duration+elapsed,changed=false;
   while(remaining>=duration){
-    if(selected.narration&&clock.value===BigInt(selected.period-1)){
+    if((selected.narration||selected===harmonySpheres)&&clock.value===BigInt(selected.period-1)){
       phase=1;setPlaying(false,false);draw();return;
     }
     remaining-=duration;clock.next();changed=true;
@@ -312,7 +331,7 @@ function motion(now){
 function setPlaying(value,remember=true){
   stopAtTurn=null;
   if(remember && selected && !selected.reader && !selected.startPaused)autoplay=value;
-  if(value&&selected?.narration&&phase>=1){clock.set(0n);phase=0}
+  if(value&&(selected?.narration||selected===harmonySpheres)&&phase>=1){clock.set(selected.firstTurn??0);phase=0}
   playing=value;
   if(selected?.narration){if(playing)cueVoice();else narrator?.pause()}
   lastTime=0;if(frame)cancelAnimationFrame(frame);frame=0;
@@ -340,7 +359,7 @@ function restoreView(previewTurn) {
   const view=intendedView(selected);
   Object.assign(flags,view.flags);
   stage.yaw=view.yaw; stage.pitch=view.pitch; stage.zoom=1;
-  clock.set(previewTurn ?? view.turn); phase=0; lastTime=0;
+  clock.set(previewTurn ?? selected.firstTurn ?? view.turn); phase=0; lastTime=0;
   layers(); transport();
 }
 function updateHistory() {
@@ -370,12 +389,12 @@ function select(id,mode='push'){
   const pairTurn=fromPair?clock.sample(8):0;
   narrator?.pause();
   const params=new URLSearchParams(location.search);
-  const reading=id===voicedSpheres.id && mode==='none' && params.get('reading')==='ase-qi';
-  selected=reading?voicedSpheres:(byId.get(id)||order[0]);phase=0;lastTime=0;
+  const reading=id===voicedSpheres.id && mode==='none' && params.get('reading');
+  selected=reading==='harmony'?harmonySpheres:reading==='ase-qi'?voicedSpheres:(byId.get(id)||order[0]);phase=0;lastTime=0;
   syncVoiceChoices();
   const shouldPlay=autoplay && !selected.reader && !selected.startPaused;
-  const turnParam=mode==='none'&&selected.narration?new URLSearchParams(location.search).get('turn'):null;
-  const requested=turnParam!==null&&/^\d{1,3}$/.test(turnParam)?Math.min(256,Number(turnParam)):undefined;
+  const turnParam=mode==='none'&&(selected.narration||selected===harmonySpheres)?new URLSearchParams(location.search).get('turn'):null;
+  const requested=turnParam!==null&&/^\d{1,3}$/.test(turnParam)?Math.max(selected.firstTurn??0,Math.min(256,Number(turnParam))):undefined;
   restoreView(requested ?? fromAtlas ?? (shouldPlay ? undefined : selected.previewTurn));
   setPlaying(shouldPlay,false);
   updateHistory();
@@ -387,7 +406,7 @@ function select(id,mode='push'){
   for(const el of $('index').children)el.setAttribute('aria-current',String(el.dataset.id===selected.id));
   if(panel==='library')showPanel(null,true);
 }
-$('shell-reading').onclick=e=>{
+$('harmony-reading').onclick=$('shell-reading').onclick=e=>{
   if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   e.preventDefault();
   const url=new URL(e.currentTarget.href);
@@ -446,7 +465,7 @@ for(const [key,label] of Object.entries(controls)){
 }
 $('bits-only').onclick=()=>{flags.geometry=!flags.geometry;layers()};
 function step(delta){
-  if(selected.narration){seekVoice(Math.max(0,Math.min(selected.period-1,Number(clock.value)+delta)));return}
+  if(selected.narration||selected===harmonySpheres){seekVoice(Math.max(selected.firstTurn??0,Math.min(selected.period-1,Number(clock.value)+delta)));return}
   if(delta===1 && selected.animateStep && flags.geometry && flags.interpolate && !matchMedia('(prefers-reduced-motion: reduce)').matches){
     if(stopAtTurn!==null){stopAtTurn+=1n;return}
     if(!playing)setPlaying(true,false);
@@ -459,7 +478,7 @@ $('cycle-step').onclick=()=>step(1);
 $('play').onclick=()=>setPlaying(!playing);
 $('restore-view').onclick=()=>{restoreView();if(playing&&selected.narration)cueVoice()};
 $('history-toggle').onclick=()=>showPanel(panel==='history'?null:'history',true);
-$('reset').onclick=()=>{setPlaying(false);clock.set(0n);phase=0;transport();draw()};
+$('reset').onclick=()=>{setPlaying(false);clock.set(selected.firstTurn??0);phase=0;transport();draw()};
 $('previous-study').onclick=()=>neighbor(-1);$('next-study').onclick=()=>neighbor(1);
 $('index-toggle').onclick=()=>showPanel(panel==='library'?null:'library',true);
 $('layers-toggle').onclick=()=>showPanel(panel==='layers'?null:'layers',true);

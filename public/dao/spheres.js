@@ -60,7 +60,7 @@ function body(a,indices,scale=1,ctr=origin,distances=[2],opts={}){
 function scaleCounts(n){
   return [1,8,64].map(step=>{const u=Math.floor(n/step);return u?1+(u-1)%8:0});
 }
-function nested(a,reading=false){
+function nested(a,reading=false,harmony=false){
   const n=reading?a.turn:frame(a,65),counts=scaleCounts(n);
   const target=n>=64?4:n>=8?2:1;
   const factor=.96/(a.flag('camera')?target:4);
@@ -74,12 +74,14 @@ function nested(a,reading=false){
       for(let axis=0;axis<3;axis++){
         const place=3*i+axis, tip=mul(axes[2*axis],r);
         a.dot(tip,Math.max(3.8,Math.min(8,a.scale*.027)),rgb(a,color),Boolean(a.bit(n,place)));
-        const tagged=(n===35&&place===4)||(n===49&&place===1)||(n===256&&place===8);
+        const tagged=harmony ? n>=252 && Boolean(a.bit(n^(n-1),place)) :
+          (n===35&&place===4)||(n===49&&place===1)||(n===256&&place===8);
         if(tagged&&a.flag('trails'))a.ring(tip,Math.max(8/a.scale,.055),rgb(a,gold));
       }
     }
   });
   if(n===0)a.dot(origin,4,null,false);
+  if(harmony)return;
   if(reading)readingCaption(a,false);
   else caption(a,'Turn '+n+' · '+counts.join(' / ')+' corners · radii 1, 2, 4');
 }
@@ -87,6 +89,15 @@ export const voicedSpheres={
   ...voiced, id:'nested-spheres-carry', title:'Àṣẹ / Qì · Nested spheres',
   planar:false, style:undefined, draw:a=>nested(a,true),
   details:'The corners accumulate on the original shells. The three axis dots on each shell show its three binary places, from low to high on x, y, and z. At 255 the eight low places hold through the prayer and response. At 256 they clear as the ninth place lights on the outer shell. The gold ring marks that carry. The English voices and the chapter 42 coda follow the flat study.'
+};
+// The score reads successive ordinary counter states. Rings mark precisely the
+// places that changed on entry to the current turn.
+export const harmonySpheres={
+  id:'nested-spheres-carry', title:'沖氣以為和 · Nested spheres', group:'Three axes and spheres',
+  period:257, firstTurn:251, previewTurn:251, startPaused:true, turnMs:1150,
+  wordAt:n=>n.toString(2).padStart(9,'0'), draw:a=>nested(a,true,true),
+  source:'Dao De Jing · Chapter 42',sourceUrl:'https://ctext.org/dao-de-jing',
+  details:'Our reading of 沖氣以為和 over five successive turns. Each ring identifies a binary place that just changed. The lower eight places clear as the ninth lights at 和.'
 };
 // The lower and upper three bits each address one corner of the original shells.
 export function hexagramShells(a, word, mask) {
