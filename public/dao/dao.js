@@ -2,7 +2,7 @@ import {studies as changes, hexagrams, changeLine} from './changes.js';
 import {intendedView} from './views.js';
 import {Counter} from './kernel.js';
 import {Stage} from './stage.js';
-import {studies as spheres} from './spheres.js';
+import {studies as spheres, voicedSpheres} from './spheres.js';
 import {studies as lattices} from './lattices.js';
 import {studies as counters} from './counters.js';
 import {studies as films} from './films.js';
@@ -203,12 +203,17 @@ function syncReader(){
   const cycle=Boolean(selected?.figureAt);
   $('cycle-transport').hidden=!cycle;
   const flat=selected?.id==='king-wen-six-dots', spatial=selected?.id==='king-wen-nested-spheres';
+  const reading=selected===voicedSpheres;
   const sequence=flat||spatial, sourceShell=selected?.id==='nested-spheres-carry';
-  $('hex-shells').hidden=!sourceShell&&!flat;
+  $('shell-reading').hidden=!sourceShell&&selected?.id!=='ase-qi';
+  $('shell-reading').textContent=reading?'Original spheres':sourceShell?'Àṣẹ / Qì':'Nested spheres';
+  $('shell-reading').href=reading?'/dao/nested-spheres-carry/':'/dao/nested-spheres-carry/?reading=ase-qi';
+  $('change-reader').classList.toggle('with-narration',Boolean(selected?.narration));
+  $('hex-shells').hidden=reading||(!sourceShell&&!flat);
   $('hex-cycle').hidden=!reader&&!sequence;
   $('hex-sequence').hidden=!reader&&(!cycle||flat);
-  $('change-reader').hidden=!reader&&!pair&&!original&&!cycle&&!sourceShell;
-  $('change-reader').lastElementChild.hidden=original||cycle||sourceShell;
+  $('change-reader').hidden=!reader&&!pair&&!original&&!cycle&&!sourceShell&&selected?.id!=='ase-qi';
+  $('change-reader').lastElementChild.hidden=original||cycle||sourceShell||selected?.id==='ase-qi';
   $('hex-choice').hidden=!reader&&!sequence; $('hex-text').hidden=!reader&&!cycle; $('hex-atlas').hidden=!pair&&!original&&!cycle;
   if(cycle){
     const h=selected.figureAt(clock.sample(selected.period));
@@ -315,10 +320,10 @@ function restoreView(previewTurn) {
   layers(); transport();
 }
 function updateHistory() {
-  const i=order.indexOf(selected);
+  const i=order.indexOf(byId.get(selected.id));
   const firstRadial=order.findIndex(s=>s.id==='film-polygons-radial-polygons');
   const firstDecember8=order.findIndex(s=>s.id==='carry-center');
-  const day=['king-wen-six-dots','king-wen-nested-spheres','ase-qi'].includes(selected.id)?9:i<firstRadial?6:i<firstDecember8?7:8;
+  const day=selected===voicedSpheres?9:['king-wen-six-dots','king-wen-nested-spheres','ase-qi'].includes(selected.id)?9:i<firstRadial?6:i<firstDecember8?7:8;
   const view=intendedView(selected);
   $('history-title').textContent=selected.title;
   $('history-meta').textContent='December '+day+', 2026 · '+(i+1)+' / '+order.length;
@@ -340,7 +345,9 @@ function select(id,mode='push'){
   const fromPair=selected?.id==='decrease-increase-crowley'&&id==='i-ching-64';
   const pairTurn=fromPair?clock.sample(8):0;
   narrator?.pause();
-  selected=byId.get(id)||order[0];phase=0;lastTime=0;
+  const params=new URLSearchParams(location.search);
+  const reading=id===voicedSpheres.id && mode==='none' && params.get('reading')==='ase-qi';
+  selected=reading?voicedSpheres:(byId.get(id)||order[0]);phase=0;lastTime=0;
   const shouldPlay=autoplay && !selected.reader && !selected.startPaused;
   const turnParam=mode==='none'&&selected.narration?new URLSearchParams(location.search).get('turn'):null;
   const requested=turnParam!==null&&/^\d{1,3}$/.test(turnParam)?Math.min(256,Number(turnParam)):undefined;
@@ -349,19 +356,27 @@ function select(id,mode='push'){
   updateHistory();
   if(fromCycle)readHexagram(fromCycle.number-1);
   if(fromPair)readHexagram(pairTurn>=2&&pairTurn<6?41:40);
-  if(mode==='push'&&activeId()!==selected.id)history.pushState(null,'',document.documentElement.hasAttribute('data-study-pages') ? '/dao/'+encodeURIComponent(selected.id)+'/' : '#'+encodeURIComponent(selected.id));
+  if(mode==='push'&&(activeId()!==selected.id||params.has('reading')))history.pushState(null,'',document.documentElement.hasAttribute('data-study-pages') ? '/dao/'+encodeURIComponent(selected.id)+'/' : '#'+encodeURIComponent(selected.id));
   document.title=selected.title+' — Dao · Futuro';$('world').setAttribute('aria-label',selected.title+'. Drag to orbit. Space pauses playback.');
 
   for(const el of $('index').children)el.setAttribute('aria-current',String(el.dataset.id===selected.id));
   if(panel==='library')showPanel(null,true);
 }
+$('shell-reading').onclick=e=>{
+  if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  const url=new URL(e.currentTarget.href);
+  if(selected?.id==='ase-qi')url.searchParams.set('turn',String(clock.sample(selected.period)));
+  history.pushState(null,'',url);
+  select(voicedSpheres.id,'none');
+};
 // Keep the live canvas when following a study link within the gallery.
 $('change-reader').addEventListener('click',e=>{
   const link=e.target.closest('a[data-study]');
   if(!link || e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)return;
   e.preventDefault();select(link.dataset.study);
 });
-function neighbor(delta){select(order[(order.indexOf(selected)+delta+order.length)%order.length].id)}
+function neighbor(delta){select(order[(order.indexOf(byId.get(selected.id))+delta+order.length)%order.length].id)}
 let thumbnailStage,observer;
 function buildIndex(){
   if(observer)return;
@@ -390,7 +405,7 @@ function buildIndex(){
   const frag=document.createDocumentFragment();
   for(const s of order){
     const b=document.createElement('button');b.className='entry';b.type='button';b.dataset.id=s.id;name(b,s.title);
-    b.setAttribute('aria-current',String(s===selected));const c=document.createElement('canvas');c.width=c.height=144;c.setAttribute('aria-hidden','true');b.append(c);
+    b.setAttribute('aria-current',String(s.id===selected.id));const c=document.createElement('canvas');c.width=c.height=144;c.setAttribute('aria-hidden','true');b.append(c);
     b.onclick=()=>select(s.id);frag.append(b);observer.observe(b);
   }
   $('index').append(frag);

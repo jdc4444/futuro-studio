@@ -6,6 +6,15 @@ for (const length of frames) starts.push(starts.at(-1) + length);
 const smooth = t => { t=Math.max(0,Math.min(1,t)); return t*t*(3-2*t); };
 const mix = (a,b,t) => a+(b-a)*t;
 
+export function readingCaption(a,showHeading=true){
+  const n=a.turn, frame=a.turnPhase*frames[n];
+  const coda=n===256&&frame>=38;
+  if(showHeading)a.label([0,.96,0],coda?'Dao De Jing':n<64?'Yìjīng':'Ifá');
+  if(n===35||n===49)a.caption((n===35?'41 · Decrease, line 5':'42 · Increase, line 2')+'\n十朋之龜\nA tortoise worth ten peng.');
+  if(n===255)a.caption(frame<104?'Èjì Ogbè · prayer\nSave the members of the Fold from disgrace, Ifa.':'Èjì Ogbè · response\nÀṣẹ\nSo may it be.');
+  if(n===256)a.caption(coda?'42 · qì\n沖氣以為和\nThrough the mingling of breath, they make harmony.':'One at the next place.');
+}
+
 export const voiced = {
   id:'ase-qi', title:'Àṣẹ / Qì · The voiced figure', group:'Ifá and Yìjīng',
   period:257, startPaused:true, previewTurn:0, planar:true, style:'3d',
@@ -37,11 +46,7 @@ export const voiced = {
       if(a.flag('trails')&&((n===35&&i===4)||(n===49&&i===1)))a.ring(at,.099);
     }
     if(n===256)a.dot([0,0,.04],a.scale*.13);
-    const coda=n===256&&frame>=38;
-    a.label([0,.96,0],coda?'Dao De Jing':n<64?'Yìjīng':'Ifá');
-    if(n===35||n===49)a.caption((n===35?'41 · Decrease, line 5':'42 · Increase, line 2')+'\n十朋之龜\nA tortoise worth ten peng.');
-    if(n===255)a.caption(frame<104?'Èjì Ogbè · prayer\nSave the members of the Fold from disgrace, Ifa.':'Èjì Ogbè · response\nÀṣẹ\nSo may it be.');
-    if(n===256)a.caption(coda?'42 · qì\n沖氣以為和\nThrough the mingling of breath, they make harmony.':'One at the next place.');
+    readingCaption(a);
   }
 };
 

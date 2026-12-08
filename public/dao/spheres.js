@@ -1,3 +1,4 @@
+import {voiced, readingCaption} from './voiced.js';
 // Procedures adapted from archive/three-axes-and-spheres. All clocks are views of api.turn.
 const tau = 2 * Math.PI, origin = [0,0,0];
 const blue = '#518bdc', gold = '#d89a43', gray = '#82919d';
@@ -59,20 +60,34 @@ function body(a,indices,scale=1,ctr=origin,distances=[2],opts={}){
 function scaleCounts(n){
   return [1,8,64].map(step=>{const u=Math.floor(n/step);return u?1+(u-1)%8:0});
 }
-function nested(a){
-  const n=frame(a,65),counts=scaleCounts(n);
+function nested(a,reading=false){
+  const n=reading?a.turn:frame(a,65),counts=scaleCounts(n);
   const target=n>=64?4:n>=8?2:1;
   const factor=.96/(a.flag('camera')?target:4);
   cross(a,origin,factor/Math.sqrt(3),3,false);
   counts.forEach((count,i)=>{
-    if(!count)return;
+    if(!count && !(reading && i===0))return;
     const r=factor*2**i,color=[gray,blue,gold][i];
     sphere(a,origin,r,color);
     body(a,seq(count),r/Math.sqrt(3),origin,[2],{color,active:count-1});
+    if(reading){
+      for(let axis=0;axis<3;axis++){
+        const place=3*i+axis, tip=mul(axes[2*axis],r);
+        a.dot(tip,Math.max(3.8,Math.min(8,a.scale*.027)),rgb(a,color),Boolean(a.bit(n,place)));
+        const tagged=(n===35&&place===4)||(n===49&&place===1)||(n===256&&place===8);
+        if(tagged&&a.flag('trails'))a.ring(tip,Math.max(8/a.scale,.055),rgb(a,gold));
+      }
+    }
   });
   if(n===0)a.dot(origin,4,null,false);
-  caption(a,'Turn '+n+' · '+counts.join(' / ')+' corners · radii 1, 2, 4');
+  if(reading)readingCaption(a,false);
+  else caption(a,'Turn '+n+' · '+counts.join(' / ')+' corners · radii 1, 2, 4');
 }
+export const voicedSpheres={
+  ...voiced, id:'nested-spheres-carry', title:'Àṣẹ / Qì · Nested spheres',
+  planar:false, style:undefined, draw:a=>nested(a,true),
+  details:'The corners accumulate on the original shells. The three axis dots on each shell show its three binary places, from low to high on x, y, and z. At 255 the eight low places hold through the prayer and response. At 256 they clear as the ninth place lights on the outer shell. The gold ring marks that carry. The English voices and the chapter 42 coda follow the flat study.'
+};
 // The lower and upper three bits each address one corner of the original shells.
 export function hexagramShells(a, word, mask) {
   const seam = a.turn === 0 && !a.firstTurn;

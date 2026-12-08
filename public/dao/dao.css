@@ -35,3 +35,6 @@ body.browsing #switches{visibility:hidden}
 #voiced-passage{font:inherit;background:var(--stage);color:inherit;border:0;max-width:36vw}
 #voiced-turn{width:min(16vw,130px);accent-color:var(--ink)}
 @media(max-width:670px){#voiced-controls{top:max(36px,calc(29px + env(safe-area-inset-top)))}}
+
+#change-reader.with-narration{top:max(55px,calc(52px + env(safe-area-inset-top)))}
+@media(max-width:670px){#change-reader.with-narration{top:max(83px,calc(78px + env(safe-area-inset-top)))}}
