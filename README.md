@@ -19,7 +19,7 @@ touching the gate or the wheel handler in `app/pilot/pilot-projects.tsx`.
 
 The code-brackets icon in the Dao dock opens `/dao/clippings/`. Cards preserve the text of each Markdown fence and link to its source when available. Search and the Binary, Dots, Code and Text filters work together. Import merges a Dao clippings JSON file into the current browser. Clear imports removes that copy.
 
-The public starter catalog contains the Way example. Personal catalogs belong outside the Pages checkout. The indexer uses Python and `markdown-it-py` (4.x). For example:
+The public starter catalog contains the Way example. Personal catalogs belong outside the Pages checkout. The indexer uses Python 3.14 or later and `markdown-it-py` (4.x). It reads active and archived Codex chats, including compressed rollouts awaiting projection into the history database. For example:
 
 ```sh
 python3 scripts/dao-clippings.py --codex ~/.codex --device MacBook > ~/clippings.json
