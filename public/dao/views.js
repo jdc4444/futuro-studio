@@ -1,0 +1,48 @@
+// Opening angles in gallery coordinates, adapted from the source projection.
+const cameras = {
+  'nested-spheres-carry':[.58,.33], 'cross-meets-pyramids':[.56,.34], 'cross-spheres':[.58,.32],
+  'six-vs-eight':[.54,.32], 'smush-stella':[.56,.34], 'simplex-in-cube':[.62,.35],
+  'pure-math-3d-time':[.58,.36], 'single-clock-branch':[.52,.32], 'dual-tetrahedra':[.48,.36],
+  'sphere-formation-3d':[.55,.32], 'sphere-formation-3d-clean':[0,0],
+  'step6-to-7-decision':[.56,.32], 'outward-pathhome-3d':[.56,.34],
+  'tree-3d':[.58,.28], 'hilbert-space-vs-3d':[.62,.36], 'honest-cube-pillars':[0,Math.PI/2],
+  'rosetta-double-blind':[.65,.48], 'rosetta-minimal-10':[-.6,.45], 'rosetta-minimal-16':[-.62,-.48],
+  'bcc-1-sampling':[.56,.42], 'bcc-3-multigrid':[.52,.36], 'morton-vs-pyramids':[.52,.44],
+  'binary-vs-tree':[Math.PI/4,Math.atan(1/Math.sqrt(2))], 'two-cubes-tree':[Math.PI/4,Math.atan(1/Math.sqrt(2))],
+  'shapes-1-tetra':[.52,.34], 'four-writes':[-.46,-.23],
+  'carry-center':[26*Math.PI/180,.38], 'seven-space-eight-turns':[.55,.38], 'one-dot-on-carry':[.55,.38],
+  'carry-driven-tips':[-26*Math.PI/180,.33], 'stellation-height':[-26*Math.PI/180,.33],
+};
+for(const id of ['eight-turns','nested-eight','third-turn','sphere-return','two-registers']) cameras[id]=[2*Math.PI-5.7,-.3];
+for(const id of ['carry-one-corner','one-clock-carry-spheres']) cameras[id]=[24*Math.PI/180,-16*Math.PI/180];
+
+const front = new Set([
+  'three-becomes-one','one-crossing-one-flip','fastest-circle','hoop-vs-ball','lightning-vs-carry',
+  'handoff-only','one-two-three-link','bottlenecks','shapes-2-bottleneck','shapes-3-relay','calm-shapes',
+  'bcc-2-meshing','bcc-2-clear','mc33-decider','dual-contouring','bypass-1-silicon','bypass-2-adaptive',
+  'tree-lightning-flash','tree-vs-numogram','angelic-script-guide','compact-assembler','dots-compile',
+]);
+const openings = {
+  'third-turn':63,'carry-center':8,'nested-spheres-carry':8,'simplex-in-cube':6,'pure-math-3d-time':1,
+  'fastest-circle':2,'step6-to-7-decision':16,'smush-stella':10,'hoop-vs-ball':4,'morton-vs-pyramids':3,'stellation-height':6,
+};
+const originalNotes = {
+  'tilted-grayscale-pillar':'First view in the Carbon color study. The black and white cube corners form the vertical axis.',
+  'top-down-color-wheel':'Second view of the same eight colors. Looking along the black–white axis puts the other six colors around a wheel.',
+  'untilt-rgb-cube':'Third view of the Carbon study. Releasing the tilt returns the same eight colors to their Cartesian RGB corners.',
+  'rosetta-double-blind':'The first Rosetta study compared constructions made independently from the same written rules.',
+  'rosetta-minimal-16':'The follow-up shortened the original Rosetta specification to sixteen entries and tested a dimensional lift.',
+  'rosetta-minimal-10':'The companion ten-entry specification tested how much of the shell handoff could survive the shorter description.',
+};
+export function intendedView(s) {
+  const flat = Boolean(s.profile || s.planar || front.has(s.id));
+  const [yaw,pitch] = cameras[s.id] || (flat ? [0,0] : [.55,.27]);
+  return {yaw,pitch,turn:openings[s.id] || 0, note:originalNotes[s.id] || s.details,
+    framing: s.planar ? 'Camera preset built into the original projection' : cameras[s.id] ? 'Archive camera adapted to the gallery' : flat ? 'Front view' : 'Reconstructed three-quarter view',
+    flags: {geometry:true,edges:true,faces:true,color:true,camera:true,interpolate:true,
+      shading:s.profile==='solid' || s.style==='3d' || s.id==='bcc-1-sampling',
+      grain:Boolean(s.grain || s.profile==='grain' || ['tile','3d','dao','first'].includes(s.style)),
+      trails:!s.planar && s.id!=='carry-driven-tips', labels:s.style!=='insert',
+    },
+  };
+}

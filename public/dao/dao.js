@@ -1,3 +1,4 @@
+import {intendedView} from './views.js';
 import {Counter} from './kernel.js';
 import {Stage} from './stage.js';
 import {studies as spheres} from './spheres.js';
@@ -10,10 +11,8 @@ const byId=new Map(catalog.map(s=>[s.id,s]));
 const $=id=>document.getElementById(id);
 
 const controls={geometry:'Spatial construction',edges:'Edges and shells',faces:'Face fills',color:'Study colors',shading:'Dot lighting',grain:'Studio grain',trails:'History and guides',labels:'Captions',camera:'Orbit and framing',interpolate:'Between-turn motion'};
-const defaults={geometry:true,edges:true,faces:true,color:true,shading:false,grain:false,trails:true,labels:false,camera:true,interpolate:true};
-const flags={...defaults};
-try{const saved=JSON.parse(localStorage.getItem('dao-icon-layers')||'{}');for(const k of Object.keys(flags))if(typeof saved[k]==='boolean')flags[k]=saved[k]}catch{}
-const stage=new Stage($('world'),$('caption')),clock=new Counter(8n);
+const flags={};
+const stage=new Stage($('world'),$('caption')),clock=new Counter();
 let selected,phase=0,playing=false,lastTime=0,frame=0,nextPaint=0,panel=null;
 // Original render times and Library deliveries establish Dec 6–7. Where parallel
 // Dec 8 studies lack individual timestamps, use thread sequence and archive milestones.
@@ -164,7 +163,12 @@ function icon(key){return '<svg viewBox="0 0 20 20" aria-hidden="true"><use href
 function name(el,text){el.setAttribute('aria-label',text);el.title=text}
 function draw(){stage.draw(selected,clock,phase,flags)}
 function transport(){
-  $('register').textContent='Turn '+clock.value+' · '+clock.value.toString(2);
+  const word=clock.value.toString(2);
+  if ($('binary-word').textContent!==word) {
+    $('binary-word').textContent=word;
+    $('binary-dots').textContent=word.replace(/0/g,'○').replace(/1/g,'●');
+    $('register').setAttribute('aria-label','Turn '+clock.value+', binary '+word);
+  }
   $('previous-turn').disabled=clock.value===0n;
   const key=playing?'pause':'play';
   if($('play').dataset.icon!==key){$('play').dataset.icon=key;$('play').innerHTML=icon(key);name($('play'),playing?'Pause':'Play')}
@@ -186,6 +190,8 @@ function setPlaying(value){
 
 function showPanel(next,restore=false){
   const prev=panel;panel=next;
+  $('history').hidden=next!=='history';
+  $('history-toggle').setAttribute('aria-expanded',String(next==='history'));
   $('library').hidden=next!=='library';$('layers').hidden=next!=='layers';
   document.body.classList.toggle('browsing',next==='library');
   $('index-toggle').setAttribute('aria-expanded',String(next==='library'));
@@ -195,17 +201,36 @@ function showPanel(next,restore=false){
     const el=$('index').querySelector('[aria-current=true]');
     if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'})}
   }else if(next==='layers')$('previous-turn').disabled?$('step').focus():$('previous-turn').focus();
-  else if(restore&&prev)$(prev==='library'?'index-toggle':'layers-toggle').focus();
+  else if(next==='history')$('history-title').focus();
+  else if(restore&&prev)$(prev==='library'?'index-toggle':prev+'-toggle').focus();
+}
+function restoreView() {
+  const view=intendedView(selected);
+  Object.assign(flags,view.flags);
+  stage.yaw=view.yaw; stage.pitch=view.pitch; stage.zoom=1;
+  clock.set(view.turn); phase=0; lastTime=0;
+  layers(); transport();
+}
+function updateHistory() {
+  const i=order.indexOf(selected);
+  const firstRadial=order.findIndex(s=>s.id==='film-polygons-radial-polygons');
+  const firstDecember8=order.findIndex(s=>s.id==='carry-center');
+  const day=i<firstRadial?6:i<firstDecember8?7:8;
+  const view=intendedView(selected);
+  $('history-title').textContent=selected.title;
+  $('history-meta').textContent='December '+day+', 2026 · '+(i+1)+' / '+order.length;
+  $('history-note').textContent=view.note;
+  $('history-source').textContent=selected.source.replace(/^Thread · /,'').split('/').pop();
+  $('history-view').textContent=view.framing;
 }
 function select(id,mode='push'){
   selected=byId.get(id)||order[0];phase=0;lastTime=0;
-  stage.yaw=.55;stage.pitch=.27;stage.zoom=1;
+  restoreView(); updateHistory();
   if(mode==='push'&&activeId()!==selected.id)history.pushState(null,'','#'+encodeURIComponent(selected.id));
   document.title=selected.title+' — Dao · Futuro';$('world').setAttribute('aria-label',selected.title+'. Drag to orbit. Space pauses playback.');
-  $('details').textContent=selected.details||'';
+
   for(const el of $('index').children)el.setAttribute('aria-current',String(el.dataset.id===selected.id));
   if(panel==='library')showPanel(null,true);
-  transport();draw();
 }
 function neighbor(delta){select(order[(order.indexOf(selected)+delta+order.length)%order.length].id)}
 let thumbnailStage,observer;
@@ -221,7 +246,9 @@ function buildIndex(){
       const entry=visible.values().next().value;visible.delete(entry);
       const s=byId.get(entry.dataset.id);
       const n=s.id==='double-tetrahedron-whole-turn'?15:s.id==='nested-spheres-carry'?63:Math.floor((s.period-1)*.63);
-      thumbnailStage.draw(s,new Counter(BigInt(n)),.3,{...defaults,labels:false});
+      const view=intendedView(s);
+      thumbnailStage.yaw=view.yaw; thumbnailStage.pitch=view.pitch;
+      thumbnailStage.draw(s,new Counter(BigInt(n)),.3,{...view.flags,labels:false});
       entry.firstElementChild.getContext('2d').drawImage(tile,0,0);observer.unobserve(entry);
       if(performance.now()-start>6)break;
     }
@@ -242,7 +269,7 @@ function buildIndex(){
 function layers(){
   for(const el of $('switches').children)el.setAttribute('aria-pressed',String(flags[el.dataset.flag]));
   $('bits-only').setAttribute('aria-pressed',String(!flags.geometry));
-  try{localStorage.setItem('dao-icon-layers',JSON.stringify(flags))}catch{}
+
   if(selected)draw();
 }
 for(const [key,label] of Object.entries(controls)){
@@ -252,6 +279,8 @@ $('bits-only').onclick=()=>{flags.geometry=!flags.geometry;layers()};
 function step(delta){setPlaying(false);if(delta>=0)clock.advance(delta);else if(clock.value>0n)clock.set(clock.value-1n);phase=0;transport();draw()}
 $('step').onclick=()=>step(1);$('previous-turn').onclick=()=>step(-1);$('next-shell').onclick=()=>step(8);
 $('play').onclick=()=>setPlaying(!playing);
+$('restore-view').onclick=restoreView;
+$('history-toggle').onclick=()=>showPanel(panel==='history'?null:'history',true);
 $('reset').onclick=()=>{setPlaying(false);clock.set(0n);phase=0;transport();draw()};
 $('previous-study').onclick=()=>neighbor(-1);$('next-study').onclick=()=>neighbor(1);
 $('index-toggle').onclick=()=>showPanel(panel==='library'?null:'library',true);
@@ -273,5 +302,5 @@ surface.onpointermove=e=>{if(drag){rotate((drag[0]-e.clientX)*.007,(e.clientY-dr
 surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=()=>{drag=null};
 surface.onkeydown=e=>{const key=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(key)){e.preventDefault();if(key===' ')setPlaying(!playing);else rotate(key==='ArrowLeft'?-.12:key==='ArrowRight'?.12:0,key==='ArrowUp'?-.12:key==='ArrowDown'?.12:0)}};
 new ResizeObserver(()=>{stage.resize();if(selected)draw()}).observe(surface);
-stage.resize();layers();select(activeId(),'none');
+stage.resize();select(activeId(),'none');
 setPlaying(!matchMedia('(prefers-reduced-motion: reduce)').matches);

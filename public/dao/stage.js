@@ -18,8 +18,7 @@ export class Stage{
     const turn=clock.sample(study.period),flag=k=>Boolean(flags[k]);
     const marks=[],captions=[];
     const scale=Math.min(w*.345,h*.33)*(flag('camera')?this.zoom:1);
-    const flat=study.planar||study.group?.toLowerCase().includes('film')||/archive\/(dao-polygons|early|dao-sol-2d|dao-text-studies|geometry-of-nothing-sourcebook)/.test(study.source||'');
-    const yaw=flag('camera')?(this.yaw-(flat?.55:0)):0,pitch=flag('camera')?(this.pitch-(flat?.27:0)):0;
+    const yaw=flag('camera')?this.yaw:0,pitch=flag('camera')?this.pitch:0;
     const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
     let matrix;
     if(this.camera){
