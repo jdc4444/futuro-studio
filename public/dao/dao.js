@@ -156,6 +156,7 @@ const creationOrder = [
   'bypass-2-adaptive',
   'rosetta-minimal-16',
   'rosetta-minimal-10',
+  'decrease-increase-crowley',
 ];
 const order = [...new Set([...creationOrder.map(id => byId.get(id)).filter(Boolean), ...catalog])];
 function activeId(){try{return decodeURIComponent(location.hash.slice(1))}catch{return ''}}
@@ -220,7 +221,13 @@ function updateHistory() {
   $('history-title').textContent=selected.title;
   $('history-meta').textContent='December '+day+', 2026 · '+(i+1)+' / '+order.length;
   $('history-note').textContent=view.note;
-  $('history-source').textContent=selected.source.replace(/^Thread · /,'').split('/').pop();
+  const source=$('history-source');
+  source.textContent=selected.source.replace(/^Thread · /,'').split('/').pop();
+  if(selected.sourceUrl){
+    const link=document.createElement('a');link.href=selected.sourceUrl;
+    link.textContent=source.textContent;link.style.color='inherit';
+    source.replaceChildren(link);
+  }
   $('history-view').textContent=view.framing;
 }
 function select(id,mode='push'){

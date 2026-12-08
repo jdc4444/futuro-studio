@@ -16,7 +16,7 @@ export class Stage{
   draw(study,clock,phase,flags){
     const w=this.width,h=this.height,ctx=this.ctx;if(!w||!h)return;
     const turn=clock.sample(study.period),flag=k=>Boolean(flags[k]);
-    const marks=[],captions=[];
+    const marks=[],captions=[],labels=[];
     const scale=Math.min(w*.345,h*.33)*(flag('camera')?this.zoom:1);
     const yaw=flag('camera')?this.yaw:0,pitch=flag('camera')?this.pitch:0;
     const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -37,11 +37,12 @@ export class Stage{
       return flag('color')?c:this.ink;
     };
     function push(kind,pts,col,size,fill,offset=0){marks.push({kind,pts,col,size,fill,z:pts.reduce((a,p)=>a+p[2],0)/pts.length+offset})}
-    const api={turn,phase:flag('interpolate')?phase:0,t:turn+(flag('interpolate')?phase:0),flag,bit,hamming,
+    const api={scale,turn,phase:flag('interpolate')?phase:0,t:turn+(flag('interpolate')?phase:0),flag,bit,hamming,
       dot:(p,r=3,c=null,filled=true)=>push('dot',[project(p)],color(c),Math.max(.45,r),filled,.0001),
       line:(p,q,c=null,width=1)=>{if(flag('edges'))push('line',[project(p),project(q)],color(c),width,false)},
       ring:(p,r,c=null,width=1)=>{if(flag('edges'))push('ring',[project(p)],color(c),Math.abs(r)*scale,width)},
       face:(ps,c=null)=>{if(flag('faces')&&ps.length>=3)push('face',ps.map(project),color(c),0,true,-.0001)},
+      label:(p,text)=>{if(flag('labels')&&text)labels.push([project(p),text])},
       caption:s=>{if(flag('labels')&&s)captions.push(String(s))}
     };
     ctx.setTransform(this.dpr,0,0,this.dpr,0,0);ctx.clearRect(0,0,w,h);
@@ -67,6 +68,12 @@ export class Stage{
         ctx.moveTo(x,y);for(let i=1;i<m.pts.length;i++)ctx.lineTo(m.pts[i][0],m.pts[i][1]);
         if(m.kind==='face'){ctx.closePath();ctx.globalAlpha=study.profile?1:.27;ctx.fill();ctx.globalAlpha=1}else ctx.stroke();
       }
+    }
+    if(labels.length){
+      ctx.save();ctx.globalAlpha=1;ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.font=Math.max(10,Math.min(16,scale*.066))+'px Raleway, sans-serif';ctx.fillStyle=this.ink;
+      for(const [[x,y],text] of labels)ctx.fillText(text,x,y);
+      ctx.restore();
     }
     const caption=captions.join('\n');if(this.captionNode.textContent!==caption)this.captionNode.textContent=caption;
   }
