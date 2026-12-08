@@ -177,8 +177,8 @@ function icon(key){return '<svg viewBox="0 0 20 20" aria-hidden="true"><use href
 function name(el,text){el.setAttribute('aria-label',text);el.title=text}
 let narrator=null;
 const voiceChoice=$('voiced-voice');
-let preferredVoice='original';
-try{preferredVoice=localStorage.getItem('dao-narration-voice')||preferredVoice}catch{}
+let preferredVoice;
+try{preferredVoice=localStorage.getItem('dao-narration-voice')}catch{}
 function syncVoiceChoices(){
   if(!selected?.narration)return;
   const tracks=selected.narration;
