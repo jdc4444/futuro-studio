@@ -14,6 +14,7 @@ const $=id=>document.getElementById(id);
 const controls={geometry:'Spatial construction',edges:'Edges and shells',faces:'Face fills',color:'Study colors',shading:'Dot lighting',grain:'Studio grain',trails:'History and guides',labels:'Captions',camera:'Orbit and framing',interpolate:'Between-turn motion'};
 const flags={};
 const stage=new Stage($('world'),$('caption')),clock=new Counter();
+let autoplay=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 let selected,phase=0,playing=false,lastTime=0,frame=0,nextPaint=0,panel=null;
 // Original render times and Library deliveries establish Dec 6–7. Where parallel
 // Dec 8 studies lack individual timestamps, use thread sequence and archive milestones.
@@ -226,7 +227,8 @@ function motion(now){
   if(changed||(flags.interpolate&&now>=nextPaint)){draw();nextPaint=now+1000/30}
   frame=requestAnimationFrame(motion);
 }
-function setPlaying(value){
+function setPlaying(value,remember=true){
+  if(remember && selected && !selected.reader && !selected.startPaused)autoplay=value;
   playing=value;lastTime=0;if(frame)cancelAnimationFrame(frame);frame=0;
   if(playing)frame=requestAnimationFrame(motion);transport();
 }
@@ -247,11 +249,11 @@ function showPanel(next,restore=false){
   else if(next==='history')$('history-title').focus();
   else if(restore&&prev)$(prev==='library'?'index-toggle':prev+'-toggle').focus();
 }
-function restoreView() {
+function restoreView(previewTurn) {
   const view=intendedView(selected);
   Object.assign(flags,view.flags);
   stage.yaw=view.yaw; stage.pitch=view.pitch; stage.zoom=1;
-  clock.set(view.turn); phase=0; lastTime=0;
+  clock.set(previewTurn ?? view.turn); phase=0; lastTime=0;
   layers(); transport();
 }
 function updateHistory() {
@@ -277,8 +279,10 @@ function select(id,mode='push'){
   const fromPair=selected?.id==='decrease-increase-crowley'&&id==='i-ching-64';
   const pairTurn=fromPair?clock.sample(8):0;
   selected=byId.get(id)||order[0];phase=0;lastTime=0;
-  if(selected.reader||selected.startPaused)setPlaying(false);
-  restoreView(); updateHistory();
+  const shouldPlay=autoplay && !selected.reader && !selected.startPaused;
+  restoreView(shouldPlay ? undefined : selected.previewTurn);
+  setPlaying(shouldPlay,false);
+  updateHistory();
   if(fromCycle)readHexagram(fromCycle.number-1);
   if(fromPair)readHexagram(pairTurn>=2&&pairTurn<6?41:40);
   if(mode==='push'&&activeId()!==selected.id)history.pushState(null,'','#'+encodeURIComponent(selected.id));
@@ -300,7 +304,7 @@ function buildIndex(){
     while(visible.size){
       const entry=visible.values().next().value;visible.delete(entry);
       const s=byId.get(entry.dataset.id);
-      const n=s.id==='double-tetrahedron-whole-turn'?15:s.id==='nested-spheres-carry'?63:Math.floor((s.period-1)*.63);
+      const n=s.previewTurn ?? (s.id==='double-tetrahedron-whole-turn'?15:s.id==='nested-spheres-carry'?63:Math.floor((s.period-1)*.63));
       const view=intendedView(s);
       thumbnailStage.yaw=view.yaw; thumbnailStage.pitch=view.pitch;
       thumbnailStage.draw(s,new Counter(BigInt(n)),.3,{...view.flags,labels:false});
@@ -335,7 +339,7 @@ function step(delta){setPlaying(false);if(delta>=0)clock.advance(delta);else if(
 $('step').onclick=()=>step(1);$('previous-turn').onclick=()=>step(-1);$('next-shell').onclick=()=>step(8);
 $('cycle-step').onclick=()=>step(1);
 $('play').onclick=()=>setPlaying(!playing);
-$('restore-view').onclick=restoreView;
+$('restore-view').onclick=()=>restoreView();
 $('history-toggle').onclick=()=>showPanel(panel==='history'?null:'history',true);
 $('reset').onclick=()=>{setPlaying(false);clock.set(0n);phase=0;transport();draw()};
 $('previous-study').onclick=()=>neighbor(-1);$('next-study').onclick=()=>neighbor(1);
@@ -359,4 +363,3 @@ surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=()=>{dr
 surface.onkeydown=e=>{const key=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(key)){e.preventDefault();if(key===' ')setPlaying(!playing);else rotate(key==='ArrowLeft'?-.12:key==='ArrowRight'?.12:0,key==='ArrowUp'?-.12:key==='ArrowDown'?.12:0)}};
 new ResizeObserver(()=>{stage.resize();if(selected)draw()}).observe(surface);
 stage.resize();select(activeId(),'none');
-setPlaying(!selected.reader&&!selected.startPaused&&!matchMedia('(prefers-reduced-motion: reduce)').matches);

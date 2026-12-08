@@ -882,9 +882,15 @@ function filmFrame(api,s){
  if(api.flag('edges'))api.ring(origin,1,null,1.5);
  else regular(64).forEach(p=>softDot(api,p,.9));
 }
+// Preview turns taken from each early film's own geometry and 32-turn timeline.
+const earlyPreviews = {
+  zero:21, chapter:17, tile:27, dao:17, inverse:27, slow:27, '3d':27,
+  flat:19, cont:22, myriad:2, first:6
+};
 export const studies=films.map(s=>{
  const laps=s.laps||1;
  const sec=s.style==='insert'?10:['retreat','sliding','creep','reveal','assembled','composite'].includes(s.style)?32:s.style==='slow'&&s.group==='Dao loop films'?40.3:s.style==='fluid'?34.77:19.7;
  return {...s,period:32*laps,turnMs:sec*1000/32,
+   previewTurn:s.profile==='early' ? earlyPreviews[s.style] : undefined,
    draw:api=>filmFrame(api,s)};
 });
