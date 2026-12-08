@@ -165,7 +165,12 @@ const creationOrder = [
   'king-wen-six-dots',
 ];
 const order = [...new Set([...creationOrder.map(id => byId.get(id)).filter(Boolean), ...catalog])];
-function activeId(){try{return decodeURIComponent(location.hash.slice(1))}catch{return ''}}
+function activeId(){
+  try{
+    const path=location.pathname.match(/^\/dao\/([^/]+)\/?$/);
+    return decodeURIComponent(location.hash.slice(1) || (path && path[1]!=='index.html' ? path[1] : ''));
+  }catch{return ''}
+}
 function icon(key){return '<svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-'+key+'"/></svg>'}
 function name(el,text){el.setAttribute('aria-label',text);el.title=text}
 function draw(){stage.draw(selected,clock,phase,flags)}
@@ -296,12 +301,18 @@ function select(id,mode='push'){
   updateHistory();
   if(fromCycle)readHexagram(fromCycle.number-1);
   if(fromPair)readHexagram(pairTurn>=2&&pairTurn<6?41:40);
-  if(mode==='push'&&activeId()!==selected.id)history.pushState(null,'','#'+encodeURIComponent(selected.id));
+  if(mode==='push'&&activeId()!==selected.id)history.pushState(null,'',document.documentElement.hasAttribute('data-study-pages') ? '/dao/'+encodeURIComponent(selected.id)+'/' : '#'+encodeURIComponent(selected.id));
   document.title=selected.title+' — Dao · Futuro';$('world').setAttribute('aria-label',selected.title+'. Drag to orbit. Space pauses playback.');
 
   for(const el of $('index').children)el.setAttribute('aria-current',String(el.dataset.id===selected.id));
   if(panel==='library')showPanel(null,true);
 }
+// Keep the live canvas when following a study link within the gallery.
+$('change-reader').addEventListener('click',e=>{
+  const link=e.target.closest('a[data-study]');
+  if(!link || e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)return;
+  e.preventDefault();select(link.dataset.study);
+});
 function neighbor(delta){select(order[(order.indexOf(selected)+delta+order.length)%order.length].id)}
 let thumbnailStage,observer;
 function buildIndex(){
