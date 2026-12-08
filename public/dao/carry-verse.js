@@ -20,6 +20,10 @@ export function createCarryVerse(section,onFailure){
     get following(){return following},
     get ended(){return audio?.ended},
     position,
+    elapsedSinceTurn(){
+      const n=position();
+      return 1000*(audio.currentTime-(n?phrases[n-1].turn:0));
+    },
     start(value){
       const resume=resumeTurn===value && audio && !audio.ended;
       if(!resume && value>=4n)return;

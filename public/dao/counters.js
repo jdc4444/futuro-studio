@@ -590,31 +590,62 @@ function branching(a,scaffold){
  for(const {p,active} of seen.values())a.dot(p,active?3:1.7,null,active);
  caption(a,births+' newborn · '+family.length+' tetrahedra');
 }
-// Each pair stores the local address used by the original corner kernel.
-const firstDaughter=cornerChild(cornerSeed,1);
-const pairCells=[cornerSeed,firstDaughter,cornerChild(firstDaughter,1)]
- .map(vertices=>vertices.map(p=>mul(p,.3)));
-const pairDigit=(value,place)=>(value>>(2*place))&3;
-const pairs=value=>(value&63).toString(2).padStart(6,'0').match(/../g).join(' ');
-export function drawCarryEdges(a,before,after){
- const points=new Map();
- for(const [place,vertices] of pairCells.entries()){
-   const from=pairDigit(before,place),to=pairDigit(after,place);
-   for(let j=0;j<4;j++){
-     for(let k=0;k<j;k++)a.line(vertices[k],vertices[j],'rgba(127,127,127,.30)',1);
-     const key=vertices[j].join(','),previous=points.get(key);
-     points.set(key,{p:vertices[j],on:j===to||Boolean(previous?.on)});
-   }
-   if(from!==to)a.line(vertices[from],vertices[to],'#e4aa71',3.8);
+// Invert cornerChild(parent, 1). The shared vertex is one object at both scales.
+const carryCells=[cornerSeed];
+const carryFrames=[];
+function ensureCarryScale(place){
+ while(carryCells.length<=place){
+   const child=carryCells.at(-1),joint=child[0],parent=[];
+   parent[1]=joint;
+   for(let k=1;k<=3;k++)parent[(1+k)%4]=add(joint,mul(sub(joint,child[k]),1/.45));
+   carryCells.push(parent);
  }
- for(const {p,on} of points.values())a.dot(p,on?5:2.5,null,on);
+ while(carryFrames.length<=place){
+   const cells=carryCells.slice(0,carryFrames.length+1).flat();
+   const center=[0,1,2].map(i=>(Math.min(...cells.map(p=>p[i]))+Math.max(...cells.map(p=>p[i])))/2);
+   const radius=Math.max(...cells.map(p=>Math.hypot(...sub(p,center))));
+   carryFrames.push({center,scale:1.20/radius});
+ }
+}
+function ease(t){t=clip(t);return t*t*(3-2*t)}
+const pairBits=n=>n.toString(4).split('').map(d=>(+d).toString(2).padStart(2,'0')).join(' ');
+export function drawCarryEdges(a,before,after,levels=3,reveal=1){
+ before=BigInt(before);after=BigInt(after);
+ const top=levels-1;
+ ensureCarryScale(top);
+ const frame=carryFrames[top],old=carryFrames[Math.max(0,top-1)],joint=carryCells[top][1];
+ // First zoom about the carry dot itself, then ease the wider frame into view.
+ const scale=old.scale*(frame.scale/old.scale)**ease(reveal);
+ const anchor=lerp(mul(sub(joint,old.center),old.scale),mul(sub(joint,frame.center),frame.scale),ease((reveal-.56)/.44));
+ const view=p=>add(anchor,mul(sub(p,joint),scale));
+ const dots=new Map();
+ for(let place=0;place<levels;place++){
+   const cell=carryCells[place],shift=BigInt(place*2);
+   const from=Number((before>>shift)&3n),to=Number((after>>shift)&3n);
+   const opening=place===top && reveal<1;
+   // Trace the three incident edges out of the joint before closing the far face.
+   function stroke(i,j,color,width){
+     let amount=1;
+     if(opening){
+       if(j===1)[i,j]=[j,i];
+       amount=i===1?ease(reveal/.65):ease((reveal-.65)/.35);
+     }
+     if(amount>0)a.line(view(cell[i]),view(lerp(cell[i],cell[j],amount)),color,width);
+   }
+   for(let i=0;i<4;i++){
+     for(let j=0;j<i;j++)stroke(j,i,'rgba(127,127,127,.4)',1);
+     if(!opening||i===1||reveal>=.65)dots.set(cell[i],dots.get(cell[i])||i===to);
+   }
+   if(from!==to)stroke(from,to,'#e4aa71',3.8);
+ }
+ for(const [p,on] of dots)a.dot(view(p),on?5:2.5,null,on);
 }
 function carryEdges(a){
- const after=Number(a.clockValue%64n);
- const before=a.clockValue===0n?after:(after+63)%64;
- drawCarryEdges(a,before,after);
- const carry=after===0&&a.clockValue>0n?' · carry out':'';
- caption(a,pairs(before)+' → '+pairs(after)+carry);
+ const n=a.clockValue,previous=n>0n?n-1n:0n;
+ const depth=n.toString(4).length,firstCarry=depth>previous.toString(4).length;
+ const reveal=firstCarry && a.flag('camera') && a.flag('interpolate')?clip(a.turnPhase/.70):1;
+ drawCarryEdges(a,previous,n,depth,reveal);
+ caption(a,pairBits(previous)+' → '+pairBits(n));
 }
 function registers(a,A,B){
  for(const [i,n] of [A,B].entries())tetra(a,Number(n%16n),3,[(i-.5)*1.05,-.17,0],.54);
@@ -692,9 +723,9 @@ scene('four-writes','The shape of four writes',5,carry+'four-writes.html','The d
 scene('one-clock-carry-spheres','One clock, branching tetrahedra',8,carry+'one-clock-carry-spheres.html','A full-adder carry at parent phases 1, 2 and 3 births a reflected child at 45% scale. The original scaffolding shows each entire tetrahedron.',a=>branching(a,true));
 scene('carry-one-corner','One corner per turn',8,carry+'carry-one-corner-per-tick.html','The same children grow one visible corner per turn. Coincident births share one dot.',a=>branching(a,false));
 studies.push({id:'flip-carry-edges',title:'The edge of a carry',group:'Counter studies',period:64,
- startPaused:true,previewTurn:0,turnMs:1250,wordAt:n=>n.toString(2).padStart(6,'0'),
+ startPaused:true,previewTurn:0,turnMs:1250,wordAt:(n,total)=>pairBits(total??n).replaceAll(' ',''),
  source:'Carry One Corner · two-bit addresses on the original tetrahedra',
- details:'Read the binary word in adjacent pairs, lowest on the largest cell. Each pair selects one corner using the seed address order. A filled dot is the current address. A gold edge joins its old and new corners when that pair changes. The smaller cells follow the first daughter of each parent at the original 45% scale. Counting rolls over the six visible bits after 64 turns.',
+ details:'Each pair selects one corner. After four turns the lowest pair returns to 00. Its 00 vertex is also the 01 vertex of its larger parent. Each new place repeats the inverse of the original 45% daughter construction. Gold joins the old and new addresses. On the first carry into each scale, the camera pulls back around the shared dot.',
  draw:carryEdges});
 scene('carry-driven-tips','Flips, carries and the cube corner',17,carry+'eight-tips-fourth-bit.html','Three independent unit steps project onto the positive face normal. Optional trails reflect the measured tip across the eight faces.',a=>tips(a));
 scene('stellation-height','Eight tips and the fourth bit',16,'Thread · eight-tips-fourth-bit.html','The earlier stellation study. The display interpolates the manual height sweep from the octahedron to the eight outer tips.',a=>tips(a,true));

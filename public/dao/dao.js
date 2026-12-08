@@ -357,7 +357,7 @@ function transport(){
     $('voiced-turn').value=n;
     $('voiced-passage').value=[35,49,255,256].includes(n)?String(n):'';
   }
-  const word=selected?.wordAt ? selected.wordAt(clock.sample(selected.period)) : selected?.figureAt ? selected.figureAt(clock.sample(selected.period)).word : clock.value.toString(2);
+  const word=selected?.wordAt ? selected.wordAt(clock.sample(selected.period),clock.value) : selected?.figureAt ? selected.figureAt(clock.sample(selected.period)).word : clock.value.toString(2);
   showRegister(word);
   $('previous-turn').disabled=clock.value===BigInt(selected?.firstTurn??0);
   const key=playing?'pause':'play';
@@ -368,7 +368,7 @@ function motion(now){
   if(isCarryStudy()&&carryVerse.following){
     const target=BigInt(carryVerse.position());
     while(clock.value<target)clock.next();
-    phase=0;transport();draw();lastTime=now;
+    phase=carryVerse.elapsedSinceTurn()/selected.turnMs;transport();draw();lastTime=now;
     if(!carryVerse.ended){frame=requestAnimationFrame(motion);return}
     carryVerse.pause();carryVerse.forget();
   }
@@ -551,7 +551,7 @@ function step(delta){
     stopAtTurn=clock.value+1n;
     return;
   }
-  setPlaying(false);carryVerse.forget();if(delta>=0)clock.advance(delta);else if(clock.value>0n)clock.set(clock.value-1n);phase=0;transport();draw()}
+  setPlaying(false);carryVerse.forget();if(delta>=0)clock.advance(delta);else if(clock.value>0n)clock.set(clock.value-1n);phase=isCarryStudy() ? .70 : 0;transport();draw()}
 $('step').onclick=()=>step(1);$('previous-turn').onclick=()=>step(-1);$('next-shell').onclick=()=>step(8);
 $('cycle-step').onclick=()=>step(1);
 $('play').onclick=()=>setPlaying(!playing);
