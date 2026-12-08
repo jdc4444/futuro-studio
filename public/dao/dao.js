@@ -247,7 +247,7 @@ function syncReader(){
   $('shell-reading').hidden=!sourceShell&&selected?.id!=='ase-qi';
   $('shell-reading').textContent=reading?'Original spheres':sourceShell?'Àṣẹ / Qì':'Nested spheres';
   $('shell-reading').href=reading?'/dao/nested-spheres-carry/':'/dao/nested-spheres-carry/?reading=ase-qi';
-  $('change-reader').classList.toggle('with-narration',Boolean(selected?.narration));
+  $('change-reader').classList.toggle('with-narration',Boolean(selected?.narration)||selected===harmonySpheres);
   $('hex-shells').hidden=reading||(!sourceShell&&!flat);
   $('hex-cycle').hidden=!reader&&!sequence;
   $('hex-sequence').hidden=!reader&&(!cycle||flat);
