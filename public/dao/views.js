@@ -15,7 +15,7 @@ const cameras = {
   'carry-driven-tips':[-26*Math.PI/180,.33], 'stellation-height':[-26*Math.PI/180,.33],
 };
 for(const id of ['eight-turns','nested-eight','third-turn','sphere-return','two-registers']) cameras[id]=[2*Math.PI-5.7,-.3];
-for(const id of ['carry-one-corner','one-clock-carry-spheres']) cameras[id]=[24*Math.PI/180,-16*Math.PI/180];
+for(const id of ['carry-one-corner','one-clock-carry-spheres','flip-carry-edges']) cameras[id]=[24*Math.PI/180,-16*Math.PI/180];
 
 const front = new Set([
   'return-waxing-waning','king-wen-six-dots','ase-qi',

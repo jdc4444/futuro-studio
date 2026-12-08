@@ -1,3 +1,4 @@
+import {drawCarryEdges} from './counters.js';
 import {hexagrams} from './changes.js';
 import {hexagramShells} from './spheres.js';
 
@@ -53,7 +54,9 @@ export function createBook(chapters,seek,pause){
     if(row.role==='Wenyan'||row.role==='Treatise')return row.role+' · '+(1+row.part-chapters[row.index].rows.findIndex(r=>r.role===row.role));
     return row.role;
   }
+  let carryView=false;
   function address(p){
+    carryView=p.get('view')==='carry';
     const index=Math.max(0,Math.min(chapters.length-1,(Number(p.get('hex'))||1)-1));
     if(!Number.isInteger(index))return 0;
     const rows=chapters[index].rows;
@@ -132,6 +135,13 @@ export function createBook(chapters,seek,pause){
     draw(a){
       const row=sections[a.turn],bits=word(a.turn);if(!bits)return;
       const value=parseInt(bits,2);
+      if(carryView){
+        const from=changed?value^mask(row):value;
+        drawCarryEdges(a,from,value);
+        const fmt=v=>v.toString(2).padStart(6,'0').match(/../g).join(' ');
+        a.caption(changed?fmt(from)+' → '+fmt(value):fmt(value)+(mask(row)?' · ⇄ to flip':''));
+        return;
+      }
       const entering=row.part===0&&row.index>0&&row.index<64&&a.turnPhase<.3;
       const delta=entering?value^parseInt(hexagrams[row.index-1].word,2):0;
       hexagramShells(a,value,delta,row.role==='Judgment'?63:mask(row));

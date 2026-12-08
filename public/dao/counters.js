@@ -567,14 +567,18 @@ function tips(a,manual=false){
  }
  if(!manual)a.dot(mul(bits,.7),3.3);caption(a,'h/r = '+Number(h.toFixed(2)));
 }
+const cornerSeed=[0,1,2,3].map(j=>{const x=j>>1,y=j&1;return [x,y,(x+y+1)&1].map(v=>2*v-1)});
+function cornerChild(vertices,j){
+ const base=vertices[j];
+ return [base,...[1,2,3].map(k=>add(base,mul(sub(base,vertices[(j+k)%4]),.45)))];
+}
 function branching(a,scaffold){
- const phases=[0,1,2,3].map(j=>{const x=j>>1,y=j&1;return [x,y,(x+y+1)&1].map(v=>2*v-1)});
- const family=[{born:0,v:phases}],n=a.turn;
+ const family=[{born:0,v:cornerSeed}],n=a.turn;
  let births=0;
  for(let t=1;t<=n;t++){
    births=0;const stop=family.length;
    for(let i=0;i<stop;i++){const p=family[i],j=t-p.born;if(j<1||j>3)continue;
-     const base=p.v[j];family.push({born:t,v:[base,...[1,2,3].map(k=>add(base,mul(sub(base,p.v[(j+k)%4]),.45)))]});births++;
+     family.push({born:t,v:cornerChild(p.v,j)});births++;
    }
  }
  const seen=new Map();
@@ -585,6 +589,32 @@ function branching(a,scaffold){
  }
  for(const {p,active} of seen.values())a.dot(p,active?3:1.7,null,active);
  caption(a,births+' newborn · '+family.length+' tetrahedra');
+}
+// Each pair stores the local address used by the original corner kernel.
+const firstDaughter=cornerChild(cornerSeed,1);
+const pairCells=[cornerSeed,firstDaughter,cornerChild(firstDaughter,1)]
+ .map(vertices=>vertices.map(p=>mul(p,.3)));
+const pairDigit=(value,place)=>(value>>(2*place))&3;
+const pairs=value=>(value&63).toString(2).padStart(6,'0').match(/../g).join(' ');
+export function drawCarryEdges(a,before,after){
+ const points=new Map();
+ for(const [place,vertices] of pairCells.entries()){
+   const from=pairDigit(before,place),to=pairDigit(after,place);
+   for(let j=0;j<4;j++){
+     for(let k=0;k<j;k++)a.line(vertices[k],vertices[j],'rgba(127,127,127,.30)',1);
+     const key=vertices[j].join(','),previous=points.get(key);
+     points.set(key,{p:vertices[j],on:j===to||Boolean(previous?.on)});
+   }
+   if(from!==to)a.line(vertices[from],vertices[to],'#e4aa71',3.8);
+ }
+ for(const {p,on} of points.values())a.dot(p,on?5:2.5,null,on);
+}
+function carryEdges(a){
+ const after=Number(a.clockValue%64n);
+ const before=a.clockValue===0n?after:(after+63)%64;
+ drawCarryEdges(a,before,after);
+ const carry=after===0&&a.clockValue>0n?' · carry out':'';
+ caption(a,pairs(before)+' → '+pairs(after)+carry);
 }
 function registers(a,A,B){
  for(const [i,n] of [A,B].entries())tetra(a,Number(n%16n),3,[(i-.5)*1.05,-.17,0],.54);
@@ -661,6 +691,11 @@ scene('one-dot-on-carry','One dot on carry',9,refs+'one-dot-on-carry.html','One 
 scene('four-writes','The shape of four writes',5,carry+'four-writes.html','The default memory is 01, 10, 11, 00. Orthonormalized write histories give the geometry; all six final distances are √2.',a=>word(a,true));
 scene('one-clock-carry-spheres','One clock, branching tetrahedra',8,carry+'one-clock-carry-spheres.html','A full-adder carry at parent phases 1, 2 and 3 births a reflected child at 45% scale. The original scaffolding shows each entire tetrahedron.',a=>branching(a,true));
 scene('carry-one-corner','One corner per turn',8,carry+'carry-one-corner-per-tick.html','The same children grow one visible corner per turn. Coincident births share one dot.',a=>branching(a,false));
+studies.push({id:'flip-carry-edges',title:'The edge of a carry',group:'Counter studies',period:64,
+ startPaused:true,previewTurn:4,turnMs:1250,wordAt:n=>n.toString(2).padStart(6,'0'),
+ source:'Carry One Corner · two-bit addresses on the original tetrahedra',
+ details:'Read the binary word in adjacent pairs, lowest on the largest cell. Each pair selects one corner using the seed address order. A filled dot is the current address. A gold edge joins its old and new corners when that pair changes. The smaller cells follow the first daughter of each parent at the original 45% scale. Counting rolls over the six visible bits after 64 turns.',
+ draw:carryEdges});
 scene('carry-driven-tips','Flips, carries and the cube corner',17,carry+'eight-tips-fourth-bit.html','Three independent unit steps project onto the positive face normal. Optional trails reflect the measured tip across the eight faces.',a=>tips(a));
 scene('stellation-height','Eight tips and the fourth bit',16,'Thread · eight-tips-fourth-bit.html','The earlier stellation study. The display interpolates the manual height sweep from the octahedron to the eight outer tips.',a=>tips(a,true));
 scene('four-bit-sections','From the double tetrahedron to four bits',9,'Thread · four-bit-sections.html','Starts with addresses 0–7 already present. Face overlay adds two-bit diagonals, including four-dimensional parity edges.',a=>fourDimensional(a,7,true,true));
