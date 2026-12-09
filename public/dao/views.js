@@ -13,6 +13,17 @@ const cameras = {
   'shapes-1-tetra':[.52,.34], 'four-writes':[-.46,-.23],
   'carry-center':[26*Math.PI/180,.38], 'seven-space-eight-turns':[.55,.38], 'one-dot-on-carry':[.55,.38],
   'carry-driven-tips':[-26*Math.PI/180,.33], 'stellation-height':[-26*Math.PI/180,.33],
+  'jacobs-stairway-axes':[.62,.34], 'diotima-invariance-ladder':[.54,.28], 'nearest-neighbor-pathseeker':[.58,.34],
+  'ankh-and-carry-loop':[.36,.22], 'coherent-ladders-newton-leibniz':[.58,.33], 'coherent-all-four':[.58,.38],
+  'connected-dots-circle':[.52,.32], 'unified-master-framework':[.56,.34],
+  'six-eras-of-curve':[.56,.34], 'simple-delta-sigma-partial':[.56,.32], 'delta-sigma-partial':[.62,.34],
+  'sigma-sum-shape':[.60,.35], 'unified-dome-three-symbols':[.58,.38], 'calculus-slider':[.56,.34],
+  'newton-vs-einstein-gravity':[.48,.36], 'unified-all-eras-3d':[.58,.36], 'unified-all-eras-ziggurat-3d':[.60,.37],
+  'regge-paper-dome':[.56,.38],
+  'four-dials-machine':[.56,.34], 'tuple-precedents-rosetta':[.54,.33], 'connes-five-letters':[.58,.34],
+  'what-is-d-chain':[.38,.22], 'origin-of-spectral-math':[.56,.33], 'rosary-spectral-carry':[.42,.26],
+  'five-counting-machines':[.44,.28], 'wampum-binary-belt':[.38,.26], 'inca-khipu-tree':[.42,.24],
+  'inca-yupana-khipu':[.54,.38],
 };
 for(const id of ['eight-turns','nested-eight','third-turn','sphere-return','two-registers']) cameras[id]=[2*Math.PI-5.7,-.3];
 for(const id of ['carry-one-corner','one-clock-carry-spheres','flip-carry-edges']) cameras[id]=[24*Math.PI/180,-16*Math.PI/180];
@@ -27,6 +38,7 @@ const front = new Set([
 const openings = {
   'hexagram-projection':40,'king-wen-pairs-3d':40,'king-wen-pairs':40,'third-turn':63,'carry-center':8,'king-wen-nested-spheres':40,'nested-spheres-carry':8,'simplex-in-cube':6,'pure-math-3d-time':1,
   'fastest-circle':2,'step6-to-7-decision':16,'smush-stella':10,'hoop-vs-ball':4,'morton-vs-pyramids':3,'stellation-height':6,
+  'jacobs-stairway-axes':16,'regge-paper-dome':10,'wampum-binary-belt':12,'inca-khipu-tree':2,'inca-yupana-khipu':8,
 };
 const originalNotes = {
   'tilted-grayscale-pillar':'First view in the Carbon color study. The black and white cube corners form the vertical axis.',

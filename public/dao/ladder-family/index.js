@@ -3,7 +3,7 @@ import {studies as spheres} from '../spheres.js';
 
 const lists = new Map();
 for (const study of [...originals, ...spheres]) {
-  const group = study.standalone ? study.group : 'Axes, pyramids and spheres';
+  const group = originals.includes(study) ? study.group : 'Axes, pyramids and spheres';
   if (!lists.has(group)) {
     const heading = document.createElement('h2');
     heading.textContent = group;

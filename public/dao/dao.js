@@ -448,7 +448,7 @@ function updateHistory() {
   const i=order.indexOf(byId.get(selected.id));
   const firstRadial=order.findIndex(s=>s.id==='film-polygons-radial-polygons');
   const firstDecember8=order.findIndex(s=>s.id==='carry-center');
-  const day=selected===voicedSpheres?9:['king-wen-six-dots','king-wen-nested-spheres','ase-qi'].includes(selected.id)?9:i<firstRadial?6:i<firstDecember8?7:8;
+  const day=selected.day??(selected===voicedSpheres?9:['king-wen-six-dots','king-wen-nested-spheres','ase-qi'].includes(selected.id)?9:i<firstRadial?6:i<firstDecember8?7:8);
   const view=intendedView(selected);
   $('history-title').textContent=selected.title;
   $('history-meta').textContent='December '+day+', 2026 · '+(i+1)+' / '+order.length;
