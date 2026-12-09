@@ -497,7 +497,9 @@ function select(id,mode='push'){
   const shouldPlay=autoplay && !selected.reader && !selected.startPaused;
   const turnParam=mode==='none'&&(selected.narration||selected===harmonySpheres)?new URLSearchParams(location.search).get('turn'):null;
   const requested=turnParam!==null&&/^\d{1,3}$/.test(turnParam)?Math.max(selected.firstTurn??0,Math.min(256,Number(turnParam))):undefined;
-  restoreView((reading==='yijing'?book.address(params):undefined) ?? requested ?? fromAtlas ?? (shouldPlay ? undefined : selected.previewTurn));
+  const figureParam=mode==='none'&&selected.id==='hexagram-projection'?params.get('figure'):null;
+  const figureIndex=/^(?:[1-9]|[1-5][0-9]|6[0-4])$/.test(figureParam)?Number(figureParam)-1:undefined;
+  restoreView((reading==='yijing'?book.address(params):undefined) ?? figureIndex ?? requested ?? fromAtlas ?? (shouldPlay ? undefined : selected.previewTurn));
   setPlaying(shouldPlay,false);
   updateHistory();
   if(fromCycle)readHexagram(fromCycle.number-1);

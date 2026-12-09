@@ -294,6 +294,37 @@ function turnTrigramRow(row,x,angle){
   const here=foldedStroke(row,x,angle),axis=foldedStroke(1,x,angle),pivot=foldedStroke(1,x,0);
   return here.map((v,i)=>pivot[i]+v-axis[i]);
 }
+// Both panels rotate about their own center. The left uses the reading-angle
+// camera; at that angle the right shows the front of the archived helical Tree.
+const readingPitch=Math.atan(Math.SQRT2);
+function panelOrbit([x,y,z],yaw,pitch,offset){
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const depth=x*sy+z*cy;
+  return [offset+.85*(x*cy-z*sy),.85*(y*cp-depth*sp),.85*(depth*cp+y*sp)];
+}
+function projectionTree(a,current,next,u){
+  const points=stations.map(p=>panelOrbit(p,a.orbitYaw,a.orbitPitch-readingPitch,.70));
+  for(const [i,j] of treePaths)a.line(points[i-1],points[j-1],quiet,.9);
+  points.forEach((p,i)=>a.dot(p,2,quiet,i!==helix.length));
+  const from=decode(current.word),to=decode(next.word);
+  for(let half=0;half<2;half++){
+    const [,,start]=from[half],[,,end]=to[half];
+    // Daʿat sits outside the ten-station bolt. Only neighboring numbered
+    // stations share a bolt segment, in either direction.
+    const onBolt=start<helix.length&&end<helix.length&&Math.abs(start-end)===1;
+    const color=half===0?upperInk:lowerInk;
+    let head=points[u===1?end:start];
+    if(onBolt&&u>0){
+      head=points[start].map((v,i)=>v+(points[end][i]-v)*u);
+      a.line(points[start],head,color,2.8);
+    }
+    if(half===0)a.ring(head,.065,color,2);
+    else a.dot(head,Math.max(2.7,Math.min(5,a.scale*.028)),color);
+    const name=from[half][1];
+    const target=u>0&&start!==end?' → '+to[half][1]:'';
+    a.label([.70,-.98-half*.16,0],(half===0?'○ ':'● ')+name+target);
+  }
+}
 function pairedSequence(a,mode){
   const spatial=mode==='tetrahedra', folded=mode==='projection';
   const current=pairAt(a.turn),next=pairAt(a.turn+1),carry=(a.turn&1)===1;
@@ -316,8 +347,10 @@ function pairedSequence(a,mode){
     const y=(2.5-row)*.24;
     const [p,q]=hexEdges[5-row];
     function point(x){
-      if(compare&&row<3)return turnTrigramRow(row,x,Math.PI*u);
-      if(folded)return foldedStroke(row,x,angle);
+      if(folded){
+        const p=compare&&row<3?turnTrigramRow(row,x,Math.PI*u):foldedStroke(row,x,angle);
+        return panelOrbit(p,a.orbitYaw,a.orbitPitch,-.72);
+      }
       if(!spatial)return [c*x-s*y,s*x+c*y,0];
       const t=(x+.58)/1.16;
       return turnOnGrid(p.map((v,i)=>v+(q[i]-v)*t),angle);
@@ -329,7 +362,8 @@ function pairedSequence(a,mode){
     const gap=gap0+(gap1-gap0)*u;
     // The tortoise passage travels with Decrease 5 into Increase 2.
     const tracked=(current.number===41&&row===1)||(current.number===42&&row===4&&(!carry||u===0));
-    const ink=tracked&&a.flag('color')?'#e4aa71':null;
+    const upperSlot=rotate&&u>.5?row>=3:row<3;
+    const ink=folded?(upperSlot?upperInk:lowerInk):tracked&&a.flag('color')?upperInk:null;
     if(gap===0&&!folded)a.line(point(-.58),point(.58),ink,5);
     else{a.line(point(-.58),point(-gap),ink,5);a.line(point(gap),point(.58),ink,5)}
     if(spatial){
@@ -342,7 +376,10 @@ function pairedSequence(a,mode){
   const display=u===1?next:current;
   const pair=Math.ceil(display.number/2),phase=display.number%2?'○':'●';
   const title=display.number+' · '+display.name+' · '+display.gloss;
-  if(folded){a.caption(canonNotes[a.turn]);return}
+  if(folded){
+    projectionTree(a,current,terminal?current:next,u);
+    a.caption(canonNotes[a.turn]);return;
+  }
   if(!spatial)a.label([0,1.03,0],title);
   const action=carry?'Carry → pair '+Math.ceil(next.number/2):rotate?'Half-turn':'Complement all six lines';
   a.caption((spatial?title+'\n':'')+'Pair '+pair+' / 32   '+phase+'\n'+current.number+' → '+next.number+' · '+action);
@@ -367,10 +404,10 @@ export const studies=[
     startPaused:true,previewTurn:40,turnMs:1800,animateStep:true,figureAt:pairAt,draw:a=>pairedSequence(a,'tetrahedra'),
     source:'Zhouyi · Sequence of the Hexagrams',sourceUrl:'https://ctext.org/book-of-changes/xu-gua',
     details:'Lines 1–3 are the three edges incident to the positive corner of the original seed. Their midpoints lie on x, y and z. A half-turn around (1,−1,0) sends these edges to lines 6–4 on the dual. Gaps and open dots read yin. This assignment is ours. The book supplies the pair openings. Complement changes values in place. Carry advances to the next opening.'},
-  {id:'hexagram-projection',title:'Hexagrams · the reading angle',readingPitch:Math.atan(Math.SQRT2),group:'I Ching',period:64,
+  {id:'hexagram-projection',title:'Hexagrams · the reading angle',readingPitch,objectOrbit:true,group:'I Ching',period:64,
     startPaused:true,previewTurn:0,turnMs:3700,stopOnLast:true,animateStep:true,figureAt:pairAt,draw:a=>pairedSequence(a,'projection'),
     source:'Zhouyi · received sequence',sourceUrl:'https://ctext.org/book-of-changes/xu-gua',
-    details:'Each bar follows two edges of a translated tetrahedral face. Looking along (−1,−1,2) projects the fold to a horizontal line. Yin opens a gap at the joint. Drag to reveal the folds, then choose Reading angle to align them again. The row placements and camera are our construction. The pair rule makes the half-turn or complement. Each canon has 18 shapes up to reversal. The Sequence commentary informs the English readings. The book orders the pairs. At 40 and 42 our experiment turns the upper trigram and compares the original halves row by row: different marks give a solid line, matching marks a broken line. Lin Li describes the two trigram changes at 42. The book ends at 64.'},
+    details:'Each bar follows two edges of a translated tetrahedral face. Looking along (−1,−1,2) projects the fold to a horizontal line. Yin opens a gap at the joint. Drag to reveal the folds, then choose Reading angle to align them again. The row placements and camera are our construction. The pair rule makes the half-turn or complement. Each canon has 18 shapes up to reversal. The Sequence commentary informs the English readings. The book orders the pairs. At 40 and 42 our experiment turns the upper trigram and compares the original halves row by row: different marks give a solid line, matching marks a broken line. Lin Li describes the two trigram changes at 42. The book ends at 64. On the Tree, the upper trigram locates the gold ring and the lower trigram the blue dot. The eight addresses use Aleister Crowley’s later Chinese Cosmos table. A light traces the lightning flash only between consecutive numbered stations. Other address changes appear at the next figure. Daʿat is outside the ten-station flash.'},
   {id:'king-wen-six-dots',title:'Six dots · King Wen sequence',group:'I Ching',period:hexagrams.length,
     turnMs:2450,animateStep:true,figureAt:receivedFigure,draw:kingWen,
     source:'Zhouyi · received text',sourceUrl:'https://ctext.org/book-of-changes',
