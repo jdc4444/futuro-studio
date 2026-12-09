@@ -1,5 +1,6 @@
 // Opening angles in gallery coordinates, adapted from the source projection.
 const cameras = {
+  'hexagram-projection':[0,0],
   'decrease-increase-crowley':[.58,.28], 'i-ching-64':[.58,.28],
   'king-wen-nested-spheres':[.58,.33], 'nested-spheres-carry':[.58,.33], 'cross-meets-pyramids':[.56,.34], 'cross-spheres':[.58,.32],
   'six-vs-eight':[.54,.32], 'smush-stella':[.56,.34], 'simplex-in-cube':[.62,.35],

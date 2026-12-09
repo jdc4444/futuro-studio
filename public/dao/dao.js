@@ -268,6 +268,10 @@ $('read-carry-verse').onclick=()=>{
   setPlaying(false,false);carryVerse.forget();
   clock.set(0);phase=0;draw();setPlaying(true,false);
 };
+let foldFrame=0,foldTarget=null;
+function stopFold(){
+  cancelAnimationFrame(foldFrame);foldFrame=0;foldTarget=null;
+}
 function draw(){
   carryVerse.render(isCarryStudy(),clock.value);
   if(book && selected===book.study){
@@ -275,6 +279,10 @@ function draw(){
     showRegister(bits);$('book-copy').hidden=!flags.labels;
   }
   stage.draw(selected,clock,phase,flags);
+  if(selected.openingAt){
+    const open=foldTarget??(flags.camera&&selected.openingAt(stage.yaw,stage.pitch)>.5);
+    $('reading-angle').textContent=open?'Fold to Tree':'Unfold hexagram';
+  }
   const score=$('harmony-score');
   score.hidden=selected!==harmonySpheres||!flags.labels;
   if(!score.hidden){
@@ -444,6 +452,7 @@ function showPanel(next,restore=false){
   else if(restore&&prev)$(prev==='library'?'index-toggle':prev+'-toggle').focus();
 }
 function restoreView(previewTurn) {
+  stopFold();
   if(stopAtTurn!==null)setPlaying(false,false);
   const view=intendedView(selected);
   Object.assign(flags,view.flags);
@@ -518,7 +527,24 @@ $('book-reading').onclick=$('harmony-reading').onclick=$('shell-reading').onclic
   history.pushState(null,'',url);
   select(voicedSpheres.id,'none');
 };
-$('reading-angle').onclick=()=>{stage.yaw=0;stage.pitch=selected.readingPitch;stage.zoom=1;draw()};
+$('reading-angle').onclick=()=>{
+  const open=!(foldTarget??(flags.camera&&selected.openingAt(stage.yaw,stage.pitch)>.5));
+  stopFold();
+  if(!flags.camera){stage.yaw=stage.pitch=0;flags.camera=true;layers()}
+  const yaw=Math.atan2(Math.sin(stage.yaw),Math.cos(stage.yaw)),pitch=stage.pitch;
+  const target=open?selected.readingPitch:0;
+  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1200;
+  const start=performance.now();
+  foldTarget=open;
+  function fold(now){
+    const t=duration?Math.min(1,(now-start)/duration):1;
+    const s=t*t*(3-2*t);
+    stage.yaw=yaw*(1-s);stage.pitch=pitch+(target-pitch)*s;
+    if(t<1)foldFrame=requestAnimationFrame(fold);else stopFold();
+    draw();
+  }
+  fold(start);
+};
 // Keep the live canvas when following a study link within the gallery.
 $('change-reader').addEventListener('click',e=>{
   const link=e.target.closest('a[data-study]');
@@ -628,7 +654,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('popstate',()=>select(activeId(),'none'));window.addEventListener('hashchange',()=>{if(selected.id!==activeId())select(activeId(),'none')});
 document.addEventListener('visibilitychange',()=>{lastTime=0});
 const surface=$('world');let drag=null;
-function rotate(dx,dy){if(!flags.camera)return;stage.yaw+=dx;stage.pitch=Math.max(-1.5,Math.min(1.5,stage.pitch+dy));draw()}
+function rotate(dx,dy){if(!flags.camera)return;stopFold();stage.yaw+=dx;stage.pitch=Math.max(-1.5,Math.min(1.5,stage.pitch+dy));draw()}
 surface.onpointerdown=e=>{drag=[e.clientX,e.clientY];surface.setPointerCapture(e.pointerId)};
 surface.onpointermove=e=>{if(drag){rotate((drag[0]-e.clientX)*.007,(e.clientY-drag[1])*.007);drag=[e.clientX,e.clientY]}};
 surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=()=>{drag=null};
