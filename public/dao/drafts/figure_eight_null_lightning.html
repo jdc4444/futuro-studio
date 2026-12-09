@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Bernoulli Figure-Eight Lemniscate · Zero-Pause Fill & Empty — Dao Draft · Futuro</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --background: #070a12;
+    --foreground: #e6edf7;
+    --card: #101726;
+    --card-border: rgba(148, 163, 184, 0.22);
+    --primary: #38bdf8;
+    --primary-foreground: #05111f;
+    --muted-foreground: #94a3b8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  .dao-draft-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 16px 20px;
+  }
+  .dao-draft-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .dao-draft-nav a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .dao-draft-nav a:hover { text-decoration: underline; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: none; }
+  .antialiased { -webkit-font-smoothing: antialiased; }
+  .select-none { user-select: none; -webkit-user-select: none; }
+  .bg-transparent { background-color: var(--background); }
+  .bg-\[var\(--card\)\] { background-color: var(--card); }
+  .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+  .text-\[var\(--foreground\)\] { color: var(--foreground); }
+  .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+  .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+  .border { border: 1px solid var(--card-border); }
+  .border-b { border-bottom: 1px solid var(--card-border); }
+  .border-t { border-top: 1px solid var(--card-border); }
+  .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+  .rounded { border-radius: 6px; }
+  .flex { display: flex; }
+  .flex-wrap { flex-wrap: wrap; }
+  .block { display: block; }
+  .relative { position: relative; }
+  .absolute { position: absolute; }
+  .top-1\.5 { top: 6px; }
+  .left-2\.5 { left: 10px; }
+  .pointer-events-none { pointer-events: none; }
+  .items-center { align-items: center; }
+  .items-baseline { align-items: baseline; }
+  .justify-between { justify-content: space-between; }
+  .shrink-0 { flex-shrink: 0; }
+  .min-w-0 { min-width: 0; }
+  .max-w-full { max-width: 100%; }
+  .w-full { width: 100%; }
+  .w-16 { width: 4rem; }
+  .w-20, .sm\:w-20 { width: 5rem; }
+  .w-24, .sm\:w-24 { width: 6rem; }
+  .sm\:w-28 { width: 7rem; }
+  .overflow-x-auto { overflow-x: auto; }
+  .whitespace-nowrap { white-space: nowrap; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gap-1 { gap: 4px; }
+  .gap-1\.5 { gap: 6px; }
+  .gap-2 { gap: 8px; }
+  .gap-x-4 { column-gap: 16px; }
+  .gap-y-0\.5 { row-gap: 2px; }
+  .gap-y-1 { row-gap: 4px; }
+  .p-0 { padding: 0; }
+  .m-0 { margin: 0; }
+  .px-2 { padding-left: 8px; padding-right: 8px; }
+  .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+  .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+  .py-1 { padding-top: 4px; padding-bottom: 4px; }
+  .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+  .pb-1 { padding-bottom: 4px; }
+  .pb-1\.5 { padding-bottom: 6px; }
+  .pb-2 { padding-bottom: 8px; }
+  .pt-0\.5 { padding-top: 2px; }
+  .pt-1 { padding-top: 4px; }
+  .pt-1\.5 { padding-top: 6px; }
+  .space-y-1 > * + * { margin-top: 4px; }
+  .space-y-1\.5 > * + * { margin-top: 6px; }
+  .space-y-2 > * + * { margin-top: 8px; }
+  .text-xs { font-size: 12px; line-height: 1.4; }
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+  .font-medium { font-weight: 500; }
+  .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .cursor-pointer { cursor: pointer; }
+  .cursor-grab { cursor: grab; }
+  .active\:cursor-grabbing:active { cursor: grabbing; }
+  .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+  .transition-colors { transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+  .opacity-60 { opacity: 0.6; }
+  canvas#stage { height: min(560px, 66vh) !important; background: rgba(10, 15, 28, 0.65); }
+</style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+<div class="dao-draft-shell">
+  <nav class="dao-draft-nav" aria-label="Dao draft navigation"><span><a id="dao-back-link" href="/dao/eight-fill-and-empty/">← Back to /dao/eight-fill-and-empty/</a> &nbsp;·&nbsp; <a href="/dao/drafts/">All interactive drafts</a> &nbsp;·&nbsp; <a href="/dao/?index=1">Dao gallery</a></span><span class="font-mono">figure_eight_null_lightning.html</span></nav>
+
+  <div class="py-1 space-y-1 min-w-0">
+    <!-- Single minimal control bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap max-w-full">
+        <button data-mode="0" class="mode-btn px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors">1 · Fill &amp; Empty ∞</button>
+        <button data-mode="1" class="mode-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">2 · Pure ∞ Bolt</button>
+        <button data-mode="2" class="mode-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">3 · Standing ∞ Flow</button>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="slow-btn" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono text-xs transition-colors">Slow-Mo</button>
+        <button id="play-btn" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] font-mono text-xs">⏸</button>
+        <input id="scrub" type="range" min="0" max="1000" value="180" class="w-20 sm:w-24 accent-[var(--primary)] cursor-pointer" title="Deterministic recall timeline" />
+      </div>
+    </div>
+
+    <canvas id="stage" class="w-full block cursor-grab active:cursor-grabbing" style="height:366px;"></canvas>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
+    const slowBtn = document.getElementById('slow-btn');
+    const playBtn = document.getElementById('play-btn');
+    const scrub = document.getElementById('scrub');
+
+    let mode = 0; // 0: Fill & Empty Swarm on 8, 1: Pure Single Forked Bolt on 8, 2: Full Standing Counter-Flow on 8
+    let playing = true;
+    let slowMo = false;
+    let tGlobal = 1.8; // continuous deterministic time (scrubbable with 100% perfect recall!)
+    let yaw = 0.44;
+    let pitch = 0.19;
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+
+    modeBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        mode = Number(b.dataset.mode);
+        modeBtns.forEach((btn, idx) => {
+          btn.className = idx === mode
+            ? 'mode-btn px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors'
+            : 'mode-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors';
+        });
+      });
+    });
+
+    slowBtn.addEventListener('click', () => {
+      slowMo = !slowMo;
+      slowBtn.className = slowMo
+        ? 'px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs transition-colors'
+        : 'px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono text-xs transition-colors';
+    });
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? '⏸' : '▶';
+    });
+
+    scrub.addEventListener('input', () => {
+      playing = false;
+      playBtn.textContent = '▶';
+      tGlobal = (Number(scrub.value) / 1000) * 10.0;
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      yaw += (e.clientX - lastX) * 0.0085;
+      pitch = Math.max(-1.22, Math.min(1.22, pitch + (e.clientY - lastY) * 0.0085));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+
+    function palette() {
+      const s = getComputedStyle(document.documentElement);
+      const bg = s.getPropertyValue('--background').trim();
+      const isLight = document.documentElement.classList.contains('light') ||
+        bg.startsWith('#f') || bg.startsWith('rgb(25') || bg.startsWith('rgb(24');
+      const rgb = isLight ? '15, 23, 42' : '241, 245, 249';
+      return {
+        shellFaint: `rgba(${rgb}, 0.14)`,
+        shellSide:  `rgba(${rgb}, 0.32)`,
+        froth:      `rgba(${rgb}, 0.42)`,
+        branch:     `rgba(${rgb}, 0.62)`,
+        main:       `rgba(${rgb}, 0.92)`,
+        nullPin:    `rgba(${rgb}, 0.85)`
+      };
+    }
+
+    // Deterministic hash in [-1, 1] -> 100% identical forks & kinks forward and backward in time
+    function detHash(seed) {
+      const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+      return (x - Math.floor(x)) * 2.0 - 1.0;
+    }
+
+    // --- Exact 3D Figure-8 (Revolved Bernoulli Lemniscate) Envelope ---
+    // Parameter s in [0, 2*PI):
+    //   s = 0:    pierces (0,0,0) shooting UP (+Z) along +45° cone
+    //   s in (0, PI): Upper Lobe (+Z), rounding smooth dome z = +L at s = PI/2
+    //   s = PI:   pierces (0,0,0) shooting DOWN (-Z) along -45° cone with ZERO PAUSE
+    //   s in (PI, 2*PI): Lower Lobe (-Z), rounding smooth dome z = -L at s = 3*PI/2
+    const L_HEIGHT = 1.13;
+    const W_SCALE  = 1.42; // round, full figure-8 bottle proportions while strictly 0 at (0,0,0)!
+
+    function eightZ(s) {
+      const c = Math.cos(s);
+      return (L_HEIGHT * Math.sin(s)) / (1.0 + c * c);
+    }
+
+    function eightWallR(s) {
+      const c = Math.cos(s);
+      return (L_HEIGHT * W_SCALE * Math.abs(Math.sin(s) * c)) / (1.0 + c * c);
+    }
+
+    // Scalloped Newtonian Wall-Ricochet Radial Profile inside the 8-shell:
+    // Hits r = R_wall(s) sharply at u = 0 and u = 1 with equal-and-opposite specular slope jump,
+    // dips across interior chord to rFloor at u = 0.5, and vanishes strictly to 0 at (0,0,0)!
+    function ricochetRadius(s, nBounces, bouncePhase, rFloor) {
+      const wR = eightWallR(s);
+      if (wR < 1e-6) return 0.0;
+      const raw = (nBounces * s) / (Math.PI * 2) + bouncePhase;
+      const u = raw - Math.floor(raw); // [0, 1) between consecutive wall bounces
+      const q = 2.0 * u - 1.0;         // [-1, 1], hits +-1 at the outer wall!
+      const frac = rFloor + (1.0 - rFloor) * (q * q);
+      return wR * frac;
+    }
+
+    // Evaluate a point along a 3D swirling, wall-bouncing Figure-8 streamline (100% closed-form!)
+    function streamPoint3D(s, streamCfg, t) {
+      const z = eightZ(s);
+      const wR = eightWallR(s);
+      const r = ricochetRadius(s, streamCfg.nBounces, streamCfg.bPhase, streamCfg.rFloor);
+
+      // Azimuthal tornado swirl: accelerates smoothly as r narrows toward (0,0,0) (angular momentum conservation!)
+      // Wait: use sin(2*s) periodic compression term so swirl speed spikes near (0,0,0) and slows on wide dome!
+      const throatBoost = -0.38 * Math.sin(2.0 * s);
+      // Handedness / chirality flips or continues across (0,0,0) according to streamCfg
+      const theta = streamCfg.az0 + t * streamCfg.precess + streamCfg.nTurns * (s + throatBoost);
+
+      let x = r * Math.cos(theta);
+      let y = r * Math.sin(theta);
+
+      // Deterministic high-frequency electric lightning kink (tapered strictly to 0 at (0,0,0) & clamped inside 8-wall!)
+      const kinkScale = Math.min(wR * 0.24, 0.036) * streamCfg.kinkAmp;
+      if (kinkScale > 1e-5) {
+        const idx = Math.floor(s * 34.0) + streamCfg.id * 97;
+        const localF = (s * 34.0) - Math.floor(s * 34.0);
+        // Sharp piecewise-linear triangle wave between deterministic kink vertices (crisp lightning, not smooth sine!)
+        const k0x = detHash(idx),       k1x = detHash(idx + 1);
+        const k0y = detHash(idx + 503), k1y = detHash(idx + 504);
+        const k0z = detHash(idx + 991), k1z = detHash(idx + 992);
+        const kx = k0x + (k1x - k0x) * localF;
+        const ky = k0y + (k1y - k0y) * localF;
+        const kz = k0z + (k1z - k0z) * localF;
+
+        x += kx * kinkScale;
+        y += ky * kinkScale;
+        const rr = Math.hypot(x, y);
+        const maxR = wR * 0.992;
+        if (rr > maxR && rr > 1e-6) {
+          x *= maxR / rr;
+          y *= maxR / rr;
+        }
+        return [x, y, z + kz * kinkScale * 0.45, wR, r];
+      }
+
+      return [x, y, z, wR, r];
+    }
+
+    // Preconfigure deterministic fluid-lightning filament definitions
+    const SWARM_STREAMS = [];
+    for (let i = 0; i < 36; i++) {
+      SWARM_STREAMS.push({
+        id: i + 1,
+        az0: (i * 2.39996) % (Math.PI * 2),
+        sOffset: ((i / 36) - 0.5) * 1.95, // distributed across a coherent moving wave-packet of length ~1.95 rad!
+        nTurns: (i % 2 === 0 ? 1 : 1) * (5.0 + (i % 4)),
+        nBounces: 10 + (i % 3) * 2,       // 5 to 7 crisp wall bounces per lobe!
+        bPhase: (i * 0.37) % 1.0,
+        rFloor: 0.24 + (i % 5) * 0.08,
+        precess: 0.85 + (i % 3) * 0.15,
+        kinkAmp: 0.75 + (i % 4) * 0.22,
+        arcSpan: 0.42 + (i % 5) * 0.11
+      });
+    }
+
+    const STANDING_STREAMS = [];
+    for (let i = 0; i < 28; i++) {
+      STANDING_STREAMS.push({
+        id: i + 200,
+        az0: (i / 28) * Math.PI * 2,
+        sOffset: (i / 28) * Math.PI * 2, // covers the ENTIRE figure-8 simultaneously!
+        nTurns: (i % 2 === 0 ? 6.0 : -6.0), // counter-rotating chiral helices meeting at (0,0,0)!
+        nBounces: 12,
+        bPhase: (i * 0.29) % 1.0,
+        rFloor: 0.28 + (i % 4) * 0.09,
+        precess: (i % 2 === 0 ? 0.9 : -0.9),
+        kinkAmp: 0.85,
+        arcSpan: 0.78
+      });
+    }
+
+    const PURE_BOLT = {
+      id: 777,
+      az0: 0.3,
+      sOffset: 0,
+      nTurns: 6.0,
+      nBounces: 12, // 6 sharp wall bounces in upper lobe + 6 sharp wall bounces in lower lobe!
+      bPhase: 0.0,
+      rFloor: 0.22,
+      precess: 0.72,
+      kinkAmp: 1.15,
+      arcSpan: 2.35 // long cracking tail trailing behind the bolt head right through (0,0,0)!
+    };
+
+    function proj(x, y, z, cx, cy, scale) {
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = x * cyw - y * syw;
+      const y1 = x * syw + y * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const z2 = z * cp - y1 * sp;
+      const y2 = z * sp + y1 * cp;
+      const persp = 4.4 / (4.4 + y2 * 0.40);
+      return [cx + x1 * scale * persp, cy - z2 * scale * persp];
+    }
+
+    // Trace a crisp hairline frothing vortex-curl eddy shed right where a stream bounces off the 8-wall!
+    function appendWallBounceFrothCurl(path, bx, by, bz, wR, seed, t, cx, cy, scale) {
+      if (wR < 0.07) return;
+      const rB = Math.hypot(bx, by) + 1e-6;
+      // Pull curl center slightly inward from the bounce point so the frothing eddy rolls inside the glass wall
+      const rad = Math.min(wR * 0.16, 0.034);
+      const inX = bx - (bx / rB) * rad * 0.85;
+      const inY = by - (by / rB) * rad * 0.85;
+      const spin = (seed % 2 === 0 ? 1 : -1) * (t * 9.0 + seed);
+
+      const K = 6;
+      for (let k = 0; k <= K; k++) {
+        const f = k / K;
+        const ang = spin + f * Math.PI * 2.15;
+        const spiralR = rad * (1.0 - 0.55 * f) * (1.0 + 0.22 * detHash(seed * 31 + k));
+        let px = inX + spiralR * Math.cos(ang);
+        let py = inY + spiralR * Math.sin(ang);
+        const pz = bz + spiralR * 0.42 * Math.sin(ang * 1.5);
+        const pr = Math.hypot(px, py);
+        if (pr > wR * 0.99) { px *= (wR * 0.99) / pr; py *= (wR * 0.99) / pr; }
+        const p = proj(px, py, pz, cx, cy, scale);
+        if (k === 0) path.moveTo(p[0], p[1]);
+        else path.lineTo(p[0], p[1]);
+      }
+    }
+
+    // Trace a crisp forked Lichtenberg side-twig splitting off a filament interior kink
+    function appendForkTwig(path, pBase, sVal, cfg, forkSeed, t, cx, cy, scale) {
+      const wR = eightWallR(sVal);
+      if (wR < 0.06) return;
+      let [x, y, z] = pBase;
+      const p0 = proj(x, y, z, cx, cy, scale);
+      path.moveTo(p0[0], p0[1]);
+
+      const steps = 4;
+      for (let k = 1; k <= steps; k++) {
+        const ds = 0.042;
+        const sNext = sVal + ds * k;
+        const wNext = eightWallR(sNext);
+        const stepAmp = Math.min(wNext * 0.25, 0.045);
+        x += detHash(forkSeed + k * 17) * stepAmp;
+        y += detHash(forkSeed + k * 53) * stepAmp;
+        z = eightZ(sNext) + detHash(forkSeed + k * 89) * stepAmp * 0.4;
+        const rr = Math.hypot(x, y);
+        if (rr > wNext * 0.985 && rr > 1e-6) {
+          x *= (wNext * 0.985) / rr;
+          y *= (wNext * 0.985) / rr;
+        }
+        const pk = proj(x, y, z, cx, cy, scale);
+        path.lineTo(pk[0], pk[1]);
+      }
+    }
+
+    function render(w, h) {
+      const pal = palette();
+      const cx = w * 0.5, cy = h * 0.50;
+      const scale = Math.min(w, h) * 0.405;
+
+      // 1. Minimal 3D Figure-8 Shell Contour Lines (Exact Horizon Profile ∞ + 2 Cross Rings)
+      const pathShellSide = new Path2D();
+      const pathShellFaint = new Path2D();
+
+      // Exact camera-horizon Figure-8 silhouette curve (azimuth -yaw and -yaw + PI)
+      // Notice: tracing s from 0 -> 2*PI with signed horizontal coordinate draws ONE unbroken Figure-8!
+      const caH = Math.cos(-yaw), saH = Math.sin(-yaw);
+      for (const sgn of [-1, 1]) {
+        for (let k = 0; k <= 120; k++) {
+          const s = (k / 120) * Math.PI * 2;
+          const z = eightZ(s);
+          const c = Math.cos(s);
+          // Signed Bernoulli horizontal coordinate gives smooth X-crossing right through (0,0,0)!
+          const rSigned = sgn * (L_HEIGHT * W_SCALE * Math.sin(s) * c) / (1.0 + c * c);
+          const p = proj(rSigned * caH, rSigned * saH, z, cx, cy, scale);
+          if (k === 0) pathShellSide.moveTo(p[0], p[1]);
+          else pathShellSide.lineTo(p[0], p[1]);
+        }
+      }
+
+      // Orthogonal faint Figure-8 meridian + equator rings of upper & lower lobes (z = +-0.76)
+      const caP = Math.cos(-yaw + Math.PI * 0.5), saP = Math.sin(-yaw + Math.PI * 0.5);
+      for (const sgn of [-1, 1]) {
+        for (let k = 0; k <= 96; k++) {
+          const s = (k / 96) * Math.PI * 2;
+          const z = eightZ(s);
+          const c = Math.cos(s);
+          const rSigned = sgn * (L_HEIGHT * W_SCALE * Math.sin(s) * c) / (1.0 + c * c);
+          const p = proj(rSigned * caP, rSigned * saP, z, cx, cy, scale);
+          if (k === 0) pathShellFaint.moveTo(p[0], p[1]);
+          else pathShellFaint.lineTo(p[0], p[1]);
+        }
+      }
+
+      // Widest-waist guide rings on upper lobe (s = PI/4) and lower lobe (s = 5*PI/4)
+      [Math.PI * 0.25, Math.PI * 1.25].forEach((sRing) => {
+        const zR = eightZ(sRing);
+        const rR = eightWallR(sRing);
+        for (let k = 0; k <= 44; k++) {
+          const th = (k / 44) * Math.PI * 2;
+          const p = proj(rR * Math.cos(th), rR * Math.sin(th), zR, cx, cy, scale);
+          if (k === 0) pathShellFaint.moveTo(p[0], p[1]);
+          else pathShellFaint.lineTo(p[0], p[1]);
+        }
+      });
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'bevel';
+      ctx.strokeStyle = pal.shellFaint;
+      ctx.lineWidth = 0.75;
+      ctx.stroke(pathShellFaint);
+
+      ctx.strokeStyle = pal.shellSide;
+      ctx.lineWidth = 1.05;
+      ctx.stroke(pathShellSide);
+
+      // 2. Fluid-Lightning Streams on the 3D Figure-8 (Zero pause, zero teleport!)
+      const pathMain = new Path2D();
+      const pathBranch = new Path2D();
+      const pathFroth = new Path2D();
+
+      // Master phase advancing continuously at constant rate around [0, 2*PI) forever — ZERO PAUSE!
+      const sCenter = tGlobal * 2.15;
+
+      if (mode === 0) {
+        // MODE 0: Fill & Empty Wave-Packet Swarm circulating continuously through (0,0,0)!
+        for (let i = 0; i < SWARM_STREAMS.length; i++) {
+          const cfg = SWARM_STREAMS[i];
+          const sHead = sCenter + cfg.sOffset;
+          const sTail = sHead - cfg.arcSpan;
+          const N_STEPS = 28;
+
+          for (let k = 0; k <= N_STEPS; k++) {
+            const s = sTail + (k / N_STEPS) * cfg.arcSpan;
+            const pt = streamPoint3D(s, cfg, tGlobal);
+            const pr = proj(pt[0], pt[1], pt[2], cx, cy, scale);
+            if (k === 0) pathMain.moveTo(pr[0], pr[1]);
+            else pathMain.lineTo(pr[0], pr[1]);
+
+            // Whenever this filament hits the outer 8-wall (pt[4] > pt[3]*0.93), shed a crisp frothing vortex curl!
+            if (k % 5 === 0 && pt[3] > 0.08 && pt[4] > pt[3] * 0.90) {
+              appendWallBounceFrothCurl(pathFroth, pt[0], pt[1], pt[2], pt[3], cfg.id * 19 + k, tGlobal, cx, cy, scale);
+            }
+          }
+
+          // Crisp Lichtenberg side-fork near the advancing head of every 3rd filament
+          if (i % 3 === 0) {
+            const sFork = sHead - cfg.arcSpan * 0.25;
+            const pFork = streamPoint3D(sFork, cfg, tGlobal);
+            const forkIdx = Math.floor(sFork * 8.0) + cfg.id * 131;
+            appendForkTwig(pathBranch, pFork, sFork, cfg, forkIdx, tGlobal, cx, cy, scale);
+          }
+        }
+
+        // Additional frothing splash/eddy curls boiling ahead of the wave-packet crest inside the filling lobe!
+        for (let f = 0; f < 26; f++) {
+          const sEddy = sCenter + 0.35 + ((f / 26) - 0.5) * 1.35;
+          const wR = eightWallR(sEddy);
+          if (wR < 0.08) continue;
+          const th = f * 2.39996 + tGlobal * (5.2 + (f % 4));
+          const r = wR * (0.48 + 0.48 * Math.abs(Math.sin(tGlobal * 3.4 + f)));
+          appendWallBounceFrothCurl(
+            pathFroth,
+            r * Math.cos(th), r * Math.sin(th), eightZ(sEddy),
+            wR, 800 + f, tGlobal, cx, cy, scale
+          );
+        }
+
+      } else if (mode === 1) {
+        // MODE 1: Pure Single Forked ∞ Bolt (The exact `null_point_lightning.html` purity on the 3D swirled 8!)
+        const cfg = PURE_BOLT;
+        const sHead = sCenter * 1.15;
+        const sTail = sHead - cfg.arcSpan;
+        const N_STEPS = 96;
+
+        for (let k = 0; k <= N_STEPS; k++) {
+          const s = sTail + (k / N_STEPS) * cfg.arcSpan;
+          const pt = streamPoint3D(s, cfg, tGlobal);
+          const pr = proj(pt[0], pt[1], pt[2], cx, cy, scale);
+          if (k === 0) pathMain.moveTo(pr[0], pr[1]);
+          else pathMain.lineTo(pr[0], pr[1]);
+
+          // At every wall-ricochet peak along the bolt, spawn a crisp froth curl & forked spark!
+          if (k % 6 === 0 && pt[3] > 0.07 && pt[4] > pt[3] * 0.91) {
+            const bIdx = Math.floor(s * 12.0);
+            appendWallBounceFrothCurl(pathFroth, pt[0], pt[1], pt[2], pt[3], 500 + bIdx, tGlobal, cx, cy, scale);
+            appendForkTwig(pathBranch, pt, s, cfg, 900 + bIdx * 23, tGlobal, cx, cy, scale);
+          }
+        }
+
+      } else {
+        // MODE 2: Standing ∞ Counter-Flow (Simultaneous upward & downward swirled lightning crossing orthogonally through (0,0,0)!)
+        for (let i = 0; i < STANDING_STREAMS.length; i++) {
+          const cfg = STANDING_STREAMS[i];
+          const sHead = sCenter + cfg.sOffset;
+          const sTail = sHead - cfg.arcSpan;
+          const N_STEPS = 32;
+
+          for (let k = 0; k <= N_STEPS; k++) {
+            const s = sTail + (k / N_STEPS) * cfg.arcSpan;
+            const pt = streamPoint3D(s, cfg, tGlobal);
+            const pr = proj(pt[0], pt[1], pt[2], cx, cy, scale);
+            if (k === 0) pathMain.moveTo(pr[0], pr[1]);
+            else pathMain.lineTo(pr[0], pr[1]);
+
+            if (k % 8 === 0 && pt[3] > 0.08 && pt[4] > pt[3] * 0.91) {
+              appendWallBounceFrothCurl(pathFroth, pt[0], pt[1], pt[2], pt[3], cfg.id * 17 + k, tGlobal, cx, cy, scale);
+            }
+          }
+        }
+      }
+
+      ctx.strokeStyle = pal.froth;
+      ctx.lineWidth = 0.72;
+      ctx.stroke(pathFroth);
+
+      ctx.strokeStyle = pal.branch;
+      ctx.lineWidth = 0.82;
+      ctx.stroke(pathBranch);
+
+      ctx.strokeStyle = pal.main;
+      ctx.lineWidth = mode === 1 ? 1.35 : 0.98;
+      ctx.stroke(pathMain);
+
+      // Tiny crisp pinhole ring marking the exact (0,0,0) null point
+      const p0 = proj(0, 0, 0, cx, cy, scale);
+      ctx.strokeStyle = pal.nullPin;
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.arc(p0[0], p0[1], 3.2, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    let lastTS = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.033, (now - lastTS) / 1000);
+      lastTS = now;
+
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = canvas.getBoundingClientRect();
+      const wPx = Math.max(2, Math.round(rect.width * dpr));
+      const hPx = Math.max(2, Math.round(rect.height * dpr));
+      if (canvas.width !== wPx || canvas.height !== hPx) {
+        canvas.width = wPx;
+        canvas.height = hPx;
+      }
+
+      if (playing) {
+        tGlobal += dt * (slowMo ? 0.24 : 1.0);
+        scrub.value = Math.round(((tGlobal % 10.0) / 10.0) * 1000);
+      }
+      if (!dragging) {
+        yaw += 0.0028;
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      render(rect.width, rect.height);
+
+      requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+  </script>
+</div>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const q = new URLSearchParams(location.search);
+  const from = q.get('from');
+  const backLink = document.getElementById('dao-back-link');
+  if (from && /^[a-z0-9-]+$/.test(from) && backLink) {
+    backLink.href = '/dao/' + from + '/';
+    backLink.textContent = '← Back to /dao/' + from + '/';
+  }
+  const m = q.get('mode');
+  if (m !== null) {
+    const btn = document.querySelector('[data-mode="' + m + '"]');
+    if (btn) btn.click();
+  }
+  const p = q.get('preset');
+  if (p !== null) {
+    const btn = document.querySelector('[data-preset="' + p + '"]');
+    if (btn) btn.click();
+  }
+  const g = q.get('grp');
+  if (g !== null) {
+    const btn = document.querySelector('[data-grp="' + g + '"]');
+    if (btn) btn.click();
+  }
+  const sub = q.get('sub');
+  if (sub !== null) {
+    setTimeout(() => {
+      const btns = document.querySelectorAll('#sub-bar button');
+      const idx = Number(sub);
+      if (btns[idx]) btns[idx].click();
+    }, 20);
+  }
+});
+</script>
+</body>
+</html>

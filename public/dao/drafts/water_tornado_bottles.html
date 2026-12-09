@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Two-Bottle Water Tornado · Rankine Air-Core Counter-Current — Dao Draft · Futuro</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --background: #070a12;
+    --foreground: #e6edf7;
+    --card: #101726;
+    --card-border: rgba(148, 163, 184, 0.22);
+    --primary: #38bdf8;
+    --primary-foreground: #05111f;
+    --muted-foreground: #94a3b8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  .dao-draft-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 16px 20px;
+  }
+  .dao-draft-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .dao-draft-nav a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .dao-draft-nav a:hover { text-decoration: underline; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: none; }
+  .antialiased { -webkit-font-smoothing: antialiased; }
+  .select-none { user-select: none; -webkit-user-select: none; }
+  .bg-transparent { background-color: var(--background); }
+  .bg-\[var\(--card\)\] { background-color: var(--card); }
+  .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+  .text-\[var\(--foreground\)\] { color: var(--foreground); }
+  .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+  .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+  .border { border: 1px solid var(--card-border); }
+  .border-b { border-bottom: 1px solid var(--card-border); }
+  .border-t { border-top: 1px solid var(--card-border); }
+  .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+  .rounded { border-radius: 6px; }
+  .flex { display: flex; }
+  .flex-wrap { flex-wrap: wrap; }
+  .block { display: block; }
+  .relative { position: relative; }
+  .absolute { position: absolute; }
+  .top-1\.5 { top: 6px; }
+  .left-2\.5 { left: 10px; }
+  .pointer-events-none { pointer-events: none; }
+  .items-center { align-items: center; }
+  .items-baseline { align-items: baseline; }
+  .justify-between { justify-content: space-between; }
+  .shrink-0 { flex-shrink: 0; }
+  .min-w-0 { min-width: 0; }
+  .max-w-full { max-width: 100%; }
+  .w-full { width: 100%; }
+  .w-16 { width: 4rem; }
+  .w-20, .sm\:w-20 { width: 5rem; }
+  .w-24, .sm\:w-24 { width: 6rem; }
+  .sm\:w-28 { width: 7rem; }
+  .overflow-x-auto { overflow-x: auto; }
+  .whitespace-nowrap { white-space: nowrap; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gap-1 { gap: 4px; }
+  .gap-1\.5 { gap: 6px; }
+  .gap-2 { gap: 8px; }
+  .gap-x-4 { column-gap: 16px; }
+  .gap-y-0\.5 { row-gap: 2px; }
+  .gap-y-1 { row-gap: 4px; }
+  .p-0 { padding: 0; }
+  .m-0 { margin: 0; }
+  .px-2 { padding-left: 8px; padding-right: 8px; }
+  .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+  .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+  .py-1 { padding-top: 4px; padding-bottom: 4px; }
+  .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+  .pb-1 { padding-bottom: 4px; }
+  .pb-1\.5 { padding-bottom: 6px; }
+  .pb-2 { padding-bottom: 8px; }
+  .pt-0\.5 { padding-top: 2px; }
+  .pt-1 { padding-top: 4px; }
+  .pt-1\.5 { padding-top: 6px; }
+  .space-y-1 > * + * { margin-top: 4px; }
+  .space-y-1\.5 > * + * { margin-top: 6px; }
+  .space-y-2 > * + * { margin-top: 8px; }
+  .text-xs { font-size: 12px; line-height: 1.4; }
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+  .font-medium { font-weight: 500; }
+  .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .cursor-pointer { cursor: pointer; }
+  .cursor-grab { cursor: grab; }
+  .active\:cursor-grabbing:active { cursor: grabbing; }
+  .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+  .transition-colors { transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+  .opacity-60 { opacity: 0.6; }
+  canvas#stage { height: min(560px, 66vh) !important; background: rgba(10, 15, 28, 0.65); }
+</style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+<div class="dao-draft-shell">
+  <nav class="dao-draft-nav" aria-label="Dao draft navigation"><span><a id="dao-back-link" href="/dao/bottle-swirling-vortex/">← Back to /dao/bottle-swirling-vortex/</a> &nbsp;·&nbsp; <a href="/dao/drafts/">All interactive drafts</a> &nbsp;·&nbsp; <a href="/dao/?index=1">Dao gallery</a></span><span class="font-mono">water_tornado_bottles.html</span></nav>
+
+  <div class="py-1.5 space-y-1.5 min-w-0">
+    <!-- Single compact control bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap max-w-full">
+        <button data-mode="0" class="mode-btn px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors">1 · Water Tornado</button>
+        <button data-mode="1" class="mode-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">2 · + Null Lightning</button>
+        <button data-mode="2" class="mode-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">3 · No Swirl (Glug)</button>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="slow-btn" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono text-xs transition-colors" title="High-Speed Camera Slow Motion">Slow-Mo</button>
+        <button id="play-btn" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] font-mono text-xs" title="Play / Pause">⏸</button>
+        <input id="scrub" type="range" min="0" max="1000" value="240" class="w-20 sm:w-28 accent-[var(--primary)] cursor-pointer" />
+      </div>
+    </div>
+
+    <!-- 3D Hydrodynamic Stage -->
+    <div class="relative w-full">
+      <canvas id="stage" class="w-full block cursor-grab active:cursor-grabbing rounded" style="height:326px;"></canvas>
+    </div>
+
+    <!-- Conserved Fluid Telemetry Footer -->
+    <div class="pt-1 border-t border-[var(--card-border)] flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 text-xs">
+      <div id="tel-left" class="font-mono text-[var(--foreground)]"></div>
+      <div id="tel-right" class="text-[var(--muted-foreground)]"></div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
+    const slowBtn = document.getElementById('slow-btn');
+    const playBtn = document.getElementById('play-btn');
+    const scrub = document.getElementById('scrub');
+    const telL = document.getElementById('tel-left');
+    const telR = document.getElementById('tel-right');
+
+    // Modes:
+    // 0: Pure Splashing & Frothing Water Tornado (180° hourglass flip when emptied)
+    // 1: Electrified Waterspout + Null-Point Lightning (two-way vortex + lightning across (0,0,0))
+    // 2: Zero-Swirl Choked Glug (air slugs & chaotic burping splashes)
+    let mode = 0;
+    let playing = true;
+    let slowMo = false;
+    let progress = 0.24;
+    let yaw = 0.48;
+    let pitch = 0.21;
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+
+    function mulberry32(a) {
+      return function() {
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    const Z_MAX = 1.14;
+    function bottleR(z, throatA = 0.046) {
+      const az = Math.min(Z_MAX, Math.abs(z));
+      const coneShoulder = Math.pow(Math.tanh(az / 0.36), 1.12);
+      const flatBase = 1.0 - 0.11 * Math.pow(az / Z_MAX, 5);
+      return throatA + 0.60 * coneShoulder * flatBase;
+    }
+
+    // Rankine whirlpool free-surface height z_funnel(r, zLevel) inside draining upper bottle [0 .. Z_MAX]
+    function funnelZ(r, zLevel, throatA, hasSwirl) {
+      if (!hasSwirl) return zLevel * 0.98;
+      // Air core of radius ~0.62*throatA plunges all the way down to z = 0!
+      const rCore = throatA * 0.72;
+      if (r <= rCore) return 0;
+      const norm = (r - rCore) / Math.max(0.05, 0.56 - rCore);
+      return zLevel * (1.0 - Math.exp(-norm * norm * 3.4));
+    }
+
+    // Precompute deterministic fluid species (100% closed-form functions of `h` -> exact reversible scrubbing!)
+    const STREAM_PARCELS = [];
+    const SPLASH_DROPS = [];
+    const FROTH_PUFFS = [];
+    const AIR_BUBBLES = [];
+
+    {
+      const rng = mulberry32(20261210);
+      // 1. 340 main liquid streamline ribbons (whirlpool -> throat -> Savart waterfall bell -> lower pool)
+      for (let i = 0; i < 340; i++) {
+        STREAM_PARCELS.push({
+          tCross: 0.02 + 0.94 * (i / 340) + (rng() - 0.5) * 0.012,
+          phi0: rng() * Math.PI * 2,
+          rSeed: 0.22 + 0.75 * Math.sqrt(rng()),
+          zSeed: rng(),
+          bright: rng() > 0.62
+        });
+      }
+      // 2. 260 ballistic splash crown & spray droplets kicking off the impact circle on z_pool
+      for (let i = 0; i < 260; i++) {
+        SPLASH_DROPS.push({
+          cycleFreq: 7.0 + Math.floor(rng() * 9.0),
+          phase: rng(),
+          az0: rng() * Math.PI * 2,
+          vUp: 0.55 + 0.95 * rng(),
+          vRad: (rng() - 0.38) * 0.75, // sprays both outward toward glass and inward across froth!
+          size: 0.9 + 1.45 * rng()
+        });
+      }
+      // 3. 250 churning whitewater foam & froth clusters at waterfall impact collar + upper meniscus rim
+      for (let i = 0; i < 250; i++) {
+        FROTH_PUFFS.push({
+          az0: rng() * Math.PI * 2,
+          rSpread: (rng() - 0.5) * 0.24,
+          zBob: (rng() - 0.5) * 0.045,
+          wobbleF: 10 + rng() * 18,
+          rad: 1.5 + 2.6 * rng(),
+          inUpper: i < 45 // 45 ride the upper whirlpool collar, 205 churn violently in lower splash pool!
+        });
+      }
+      // 4. 95 buoyant hollow air bubbles (half rising up upper air-core tornado, half entrained plunge bubbles below z_pool!)
+      for (let i = 0; i < 95; i++) {
+        AIR_BUBBLES.push({
+          freq: 4.0 + Math.floor(rng() * 6.0),
+          phase: rng(),
+          az0: rng() * Math.PI * 2,
+          rad: 1.6 + 2.4 * rng(),
+          plunge: i >= 48 // false = rises UP upper whirlpool core; true = plunged under lower pool & bobs up!
+        });
+      }
+    }
+
+    // Precompute 3D Coulomb-screened DBM lightning trees wrapped around the water tornado for Mode 1!
+    const STORM_BOLTS = [];
+    function growWaterBolt(seed, pol, azBase, zReach) {
+      const rng = mulberry32(seed);
+      const nodes = [{ p: [0, 0, 0], parent: -1, dir: [0, 0, pol], step: 0, children: [], current: 0, onMain: true, normStep: 0 }];
+      const tips = [0];
+      const ds = 0.045;
+      let maxSt = 1;
+      while (nodes.length < 185 && tips.length > 0) {
+        const ti = Math.floor(rng() * tips.length);
+        const pIdx = tips[ti];
+        const par = nodes[pIdx];
+        tips.splice(ti, 1);
+        const split = tips.length < 20 && par.step > 2 && rng() < 0.25 ? 2 : 1;
+        for (let c = 0; c < split; c++) {
+          const [px, py, pz] = par.p;
+          const rxy = Math.hypot(px, py);
+          const tx = rxy > 0.006 ? -py / rxy : Math.cos(azBase);
+          const ty = rxy > 0.006 ? px / rxy : Math.sin(azBase);
+          let dx = par.dir[0] * 0.5 + tx * 0.48 + px * 0.4 + (rng() - 0.5) * 0.72;
+          let dy = par.dir[1] * 0.5 + ty * 0.48 + py * 0.4 + (rng() - 0.5) * 0.72;
+          let dz = par.dir[2] * 0.6 + pol * 0.52 + (rng() - 0.5) * 0.35;
+          if (split === 2) {
+            const sgn = c === 0 ? 1 : -1;
+            dx += sgn * ty * 0.46;
+            dy -= sgn * tx * 0.46;
+          }
+          if (dz * pol < 0.12) dz = pol * 0.16;
+          const dL = Math.hypot(dx, dy, dz) || 1;
+          dx /= dL; dy /= dL; dz /= dL;
+          const len = ds * (0.72 + 0.55 * rng());
+          let nx = px + dx * len, ny = py + dy * len, nz = pz + dz * len;
+          const wall = bottleR(nz, 0.03) * 0.88;
+          const nr = Math.hypot(nx, ny);
+          if (nr > wall) { nx *= wall / nr; ny *= wall / nr; }
+          const stp = par.step + 1;
+          if (stp > maxSt) maxSt = stp;
+          const idx = nodes.length;
+          nodes.push({ p: [nx, ny, nz], parent: pIdx, dir: [dx, dy, dz], step: stp, children: [], current: 0, onMain: false, normStep: 0 });
+          par.children.push(idx);
+          if (Math.abs(nz) < zReach && stp < 30) tips.push(idx);
+        }
+      }
+      let bestI = 0, bestZ = -1;
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        let s = 0.6;
+        nodes[i].children.forEach((c) => { s += nodes[c].current; });
+        nodes[i].current = s;
+        nodes[i].normStep = nodes[i].step / maxSt;
+        if (Math.abs(nodes[i].p[2]) > bestZ) { bestZ = Math.abs(nodes[i].p[2]); bestI = i; }
+      }
+      let cur = bestI;
+      while (cur >= 0) { nodes[cur].onMain = true; cur = nodes[cur].parent; }
+      return nodes;
+    }
+
+    for (let k = 0; k < 10; k++) {
+      STORM_BOLTS.push({
+        up: growWaterBolt(4100 + k * 73, +1, k * 1.7, 0.98),
+        dn: growWaterBolt(5200 + k * 89, -1, k * 1.7 + 1.1, 1.02)
+      });
+    }
+
+    modeBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        mode = Number(b.dataset.mode);
+        modeBtns.forEach((btn, idx) => {
+          btn.className = idx === mode
+            ? 'mode-btn px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors'
+            : 'mode-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors';
+        });
+        updateTelemetry();
+      });
+    });
+
+    slowBtn.addEventListener('click', () => {
+      slowMo = !slowMo;
+      slowBtn.className = slowMo
+        ? 'px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs transition-colors'
+        : 'px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono text-xs transition-colors';
+    });
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? '⏸' : '▶';
+    });
+
+    scrub.addEventListener('input', () => {
+      playing = false;
+      playBtn.textContent = '▶';
+      progress = Number(scrub.value) / 1000;
+      updateTelemetry();
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      yaw += (e.clientX - lastX) * 0.0085;
+      pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - lastY) * 0.0085));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+
+    function getTheme() {
+      const s = getComputedStyle(document.documentElement);
+      const bg = s.getPropertyValue('--background').trim();
+      const isLight = document.documentElement.classList.contains('light') ||
+        bg.startsWith('#f') || bg.startsWith('rgb(25') || bg.startsWith('rgb(24');
+      return {
+        isLight,
+        fg: s.getPropertyValue('--foreground').trim() || (isLight ? '#0f172a' : '#f8fafc'),
+        muted: s.getPropertyValue('--muted-foreground').trim() || (isLight ? '#64748b' : '#94a3b8')
+      };
+    }
+
+    function rot3D(p, spinZ = 0, flipX = 0) {
+      let [x, y, z] = p;
+      if (spinZ !== 0) {
+        const c = Math.cos(spinZ), s = Math.sin(spinZ);
+        const nx = x * c - y * s;
+        y = x * s + y * c;
+        x = nx;
+      }
+      if (flipX !== 0) {
+        const c = Math.cos(flipX), s = Math.sin(flipX);
+        const ny = y * c - z * s;
+        z = y * s + z * c;
+        y = ny;
+      }
+      return [x, y, z];
+    }
+
+    function proj(p, cx, cy, scale) {
+      const [x, y, z] = p;
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = x * cyw - y * syw;
+      const y1 = x * syw + y * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const z2 = z * cp - y1 * sp;
+      const y2 = z * sp + y1 * cp;
+      const persp = 4.4 / (4.4 + y2 * 0.42);
+      return [cx + x1 * scale * persp, cy - z2 * scale * persp, y2];
+    }
+
+    // Exact conserved state across full two-way cycle [0..1]
+    function getHydroState(prog) {
+      const hc = prog < 0.5 ? 0 : 1;
+      const rawH = hc === 0 ? (prog / 0.5) : ((prog - 0.5) / 0.5);
+      const hasSwirl = mode !== 2;
+
+      // In Mode 0 (Pure Water Tornado) & Mode 2 (Choked Glug), at full drain we smoothly flip the connected bottles 180 deg!
+      // In Mode 1 (+ Null Lightning), bottles stay fixed and second half-cycle erupts UPWARD as an electrified waterspout tornado!
+      let flipVisual = 0;
+      let h = rawH;
+      let isFlipping = false;
+      let upwardWaterspout = false;
+
+      if (mode === 0 || mode === 2) {
+        if (rawH < 0.11) {
+          isFlipping = true;
+          const s = 0.5 - 0.5 * Math.cos((rawH / 0.11) * Math.PI);
+          // Smooth 180° flip of glass frame at the start of each half-cycle
+          flipVisual = (1 - s) * Math.PI;
+          h = 0;
+        } else {
+          h = (rawH - 0.11) / 0.89;
+        }
+      } else {
+        // Mode 1: Fixed bottles, hc = 1 pumps water UPWARD via roaring helical waterspout + lightning!
+        upwardWaterspout = (hc === 1);
+      }
+
+      let drainFrac;
+      if (!hasSwirl) {
+        // Staircase glugging drain (stalls while air blocks neck, then dumps a slug of water as big bubble burps up!)
+        const nGlugs = 6;
+        const gIdx = Math.floor(h * nGlugs);
+        const sub = (h * nGlugs) - gIdx;
+        const lurch = sub < 0.54 ? sub * 0.12 : 0.065 + ((sub - 0.54) / 0.46) * 0.935;
+        const effH = Math.min(1, (gIdx + lurch) / nGlugs);
+        drainFrac = Math.pow(Math.cos(effH * Math.PI * 0.5), 2);
+      } else {
+        drainFrac = Math.pow(Math.cos(h * Math.PI * 0.5), 2);
+      }
+
+      const fillFrac = 1.0 - drainFrac;
+      // Physical levels under gravity:
+      // Top water sits on neck [0 .. zTop]
+      const zTop = 0.05 + (Z_MAX - 0.11) * Math.pow(drainFrac, 0.76);
+      // Bottom water sits on floor [-Z_MAX .. zPool], rising toward neck 0!
+      const poolDepth = (Z_MAX - 0.06) * Math.pow(fillFrac, 0.80);
+      const zPool = -Z_MAX + 0.03 + poolDepth;
+
+      return { hc, rawH, h, hasSwirl, isFlipping, flipVisual, upwardWaterspout, drainFrac, fillFrac, zTop, zPool, poolDepth };
+    }
+
+    function updateTelemetry() {
+      scrub.value = Math.round(progress * 1000);
+      const st = getHydroState(progress);
+      const topDisp = st.upwardWaterspout ? st.fillFrac : st.drainFrac;
+      const botDisp = 1.0 - topDisp;
+      telL.textContent = `Top Bottle: ${(topDisp * 100).toFixed(0).padStart(3, ' ')}%  ·  Bottom Bottle: ${(botDisp * 100).toFixed(0).padStart(3, ' ')}%  ·  ∑ = 100%`;
+      telR.textContent = mode === 0
+        ? 'Rankine whirlpool + Savart waterfall curtain + splash droplets & whitewater froth'
+        : (mode === 1
+          ? 'Both: splashing water tornado laced with 3D dielectric null-point lightning'
+          : 'No swirl (Γ = 0): air & water collide at neck → fat burping bubbles & stalled glugs');
+    }
+
+    // Draw translucent 3D liquid volume silhouettes + glass bottle contours
+    function drawGlassAndWaterVolumes(cx, cy, scale, isLight, st) {
+      const throatA = st.hasSwirl ? 0.048 : 0.034;
+      const wsFlip = st.upwardWaterspout ? Math.PI : 0; // mirrors flow upward cleanly in Mode 1 hc=1!
+
+      // 1. Shaded Translucent Water Body in Draining Chamber & Rising Pool in Receiving Chamber
+      if (!st.isFlipping) {
+        ctx.save();
+        const waterFill = isLight ? 'rgba(2, 132, 199, 0.16)' : 'rgba(14, 165, 233, 0.17)';
+        const deepFill  = isLight ? 'rgba(3, 105, 161, 0.23)' : 'rgba(2, 132, 199, 0.24)';
+
+        // Align silhouette plane perpendicular to camera yaw so translucent volume always faces viewer!
+        const rightVec = [Math.cos(yaw), Math.sin(yaw)];
+
+        // A. Draining Bottle Water Volume (with V-shaped air-core tornado funnel carved out of its center!)
+        if (st.drainFrac > 0.02) {
+          [-1, 1].forEach((side) => {
+            ctx.beginPath();
+            // Outer glass wall from z = 0 up to zTop
+            for (let k = 0; k <= 18; k++) {
+              const z = (k / 18) * st.zTop;
+              const r = bottleR(z, throatA) * 0.96;
+              const p = proj(rot3D([side * r * rightVec[0], side * r * rightVec[1], z], 0, wsFlip), cx, cy, scale);
+              if (k === 0) ctx.moveTo(p[0], p[1]);
+              else ctx.lineTo(p[0], p[1]);
+            }
+            // Inner Rankine whirlpool funnel wall plunging back down to air core at z = 0!
+            for (let k = 18; k >= 0; k--) {
+              const rf = k / 18;
+              const rMax = bottleR(st.zTop, throatA) * 0.96;
+              const r = throatA * 0.58 + rf * (rMax - throatA * 0.58);
+              const z = funnelZ(r, st.zTop, throatA, st.hasSwirl);
+              const p = proj(rot3D([side * r * rightVec[0], side * r * rightVec[1], z], 0, wsFlip), cx, cy, scale);
+              ctx.lineTo(p[0], p[1]);
+            }
+            ctx.closePath();
+            ctx.fillStyle = waterFill;
+            ctx.fill();
+          });
+        }
+
+        // B. Filling Bottle Rising Water Pool Volume ([-Z_MAX .. zPool])
+        if (st.fillFrac > 0.015) {
+          ctx.beginPath();
+          for (let k = 0; k <= 18; k++) {
+            const z = -Z_MAX + (k / 18) * (st.zPool + Z_MAX);
+            const r = bottleR(z, throatA) * 0.96;
+            const p = proj(rot3D([r * rightVec[0], r * rightVec[1], z], 0, wsFlip), cx, cy, scale);
+            if (k === 0) ctx.moveTo(p[0], p[1]);
+            else ctx.lineTo(p[0], p[1]);
+          }
+          for (let k = 18; k >= 0; k--) {
+            const z = -Z_MAX + (k / 18) * (st.zPool + Z_MAX);
+            const r = bottleR(z, throatA) * 0.96;
+            const p = proj(rot3D([-r * rightVec[0], -r * rightVec[1], z], 0, wsFlip), cx, cy, scale);
+            ctx.lineTo(p[0], p[1]);
+          }
+          ctx.closePath();
+          ctx.fillStyle = deepFill;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 2. Crisp 3D Glass Bottle Contours & Connector Collar at (0,0,0)
+      ctx.save();
+      const glassTilt = st.isFlipping ? st.flipVisual : 0;
+      ctx.strokeStyle = isLight ? 'rgba(15,23,42,0.18)' : 'rgba(226,232,240,0.19)';
+      ctx.lineWidth = 1.05;
+
+      for (let m = 0; m < 6; m++) {
+        const az = (m / 6) * Math.PI * 2;
+        ctx.beginPath();
+        for (let s = -28; s <= 28; s++) {
+          const z = (s / 28) * Z_MAX;
+          const r = bottleR(z, throatA);
+          const pr = proj(rot3D([r * Math.cos(az), r * Math.sin(az), z], 0, glassTilt), cx, cy, scale);
+          if (s === -28) ctx.moveTo(pr[0], pr[1]);
+          else ctx.lineTo(pr[0], pr[1]);
+        }
+        ctx.stroke();
+      }
+
+      // Connector neck coupling ring & bottle end caps
+      [-Z_MAX, -0.05, 0, 0.05, Z_MAX].forEach((z) => {
+        const isNeck = Math.abs(z) <= 0.06;
+        const r = bottleR(z, throatA) * (isNeck ? 1.18 : 1.0);
+        ctx.beginPath();
+        ctx.lineWidth = z === 0 ? 1.8 : (isNeck ? 1.2 : 0.95);
+        ctx.strokeStyle = isNeck
+          ? (isLight ? 'rgba(2,132,199,0.50)' : 'rgba(125,211,252,0.48)')
+          : (isLight ? 'rgba(15,23,42,0.16)' : 'rgba(226,232,240,0.16)');
+        for (let i = 0; i <= 44; i++) {
+          const th = (i / 44) * Math.PI * 2;
+          const pr = proj(rot3D([r * Math.cos(th), r * Math.sin(th), z], 0, glassTilt), cx, cy, scale);
+          if (i === 0) ctx.moveTo(pr[0], pr[1]);
+          else ctx.lineTo(pr[0], pr[1]);
+        }
+        ctx.stroke();
+      });
+
+      // 3. Swirling Whirlpool Meniscus Rings & Impact Pool Ripples
+      if (!st.isFlipping) {
+        const spin = progress * Math.PI * 44 * (st.hasSwirl ? 1 : 0);
+
+        // Whirlpool funnel vortex rings plunging from zTop down to (0,0,0)
+        if (st.drainFrac > 0.025) {
+          const nR = st.hasSwirl ? 6 : 2;
+          for (let k = 0; k <= nR; k++) {
+            const rf = k / nR;
+            const rTopMax = bottleR(st.zTop, throatA) * 0.95;
+            const r = throatA * 0.60 + rf * (rTopMax - throatA * 0.60);
+            const z = funnelZ(r, st.zTop, throatA, st.hasSwirl);
+            ctx.beginPath();
+            ctx.lineWidth = k === nR ? 1.45 : 1.05;
+            ctx.strokeStyle = k === 0
+              ? (isLight ? 'rgba(255,255,255,0.85)' : 'rgba(224,242,254,0.75)')
+              : (isLight ? 'rgba(2,132,199,0.44)' : 'rgba(56,189,248,0.42)');
+            for (let i = 0; i <= 40; i++) {
+              const th = (i / 40) * Math.PI * 2 + spin * (1.3 - rf * 0.7);
+              // Slight helical ripple wave on water funnel surface!
+              const waveZ = z + (st.hasSwirl ? 0.012 * Math.sin(th * 3 - spin * 2) * rf : 0);
+              const pr = proj(rot3D([r * Math.cos(th), r * Math.sin(th), waveZ], 0, wsFlip), cx, cy, scale);
+              if (i === 0) ctx.moveTo(pr[0], pr[1]);
+              else ctx.lineTo(pr[0], pr[1]);
+            }
+            ctx.stroke();
+          }
+        }
+
+        // Rising pool surface meniscus + 3 expanding splash-impact capillary ripple rings!
+        if (st.fillFrac > 0.015) {
+          const rPoolMax = bottleR(st.zPool, throatA) * 0.95;
+          for (let k = 0; k < 4; k++) {
+            const ripFrac = k === 0 ? 1.0 : (((progress * 18 + k * 0.33) % 1) * 0.88 + 0.10);
+            const r = rPoolMax * ripFrac;
+            ctx.beginPath();
+            ctx.lineWidth = k === 0 ? 1.65 : 0.95;
+            ctx.strokeStyle = k === 0
+              ? (isLight ? 'rgba(3,105,161,0.65)' : 'rgba(125,211,252,0.62)')
+              : (isLight ? `rgba(255,255,255,${(1 - ripFrac) * 0.75})` : `rgba(224,242,254,${(1 - ripFrac) * 0.60})`);
+            for (let i = 0; i <= 40; i++) {
+              const th = (i / 40) * Math.PI * 2;
+              const chop = st.drainFrac > 0.03 ? 0.014 * Math.sin(th * 5 + progress * 140) : 0;
+              const pr = proj(rot3D([r * Math.cos(th), r * Math.sin(th), st.zPool + chop], 0, wsFlip), cx, cy, scale);
+              if (i === 0) ctx.moveTo(pr[0], pr[1]);
+              else ctx.lineTo(pr[0], pr[1]);
+            }
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    // Draw velocity-stretched liquid ribbons, splashing droplets, churning whitewater froth & hollow rising air bubbles!
+    function drawHydrodynamics(cx, cy, scale, isLight, st) {
+      if (st.isFlipping) return;
+      const throatA = st.hasSwirl ? 0.048 : 0.034;
+      const wsFlip = st.upwardWaterspout ? Math.PI : 0;
+      const h = st.h;
+      const dropHeight = Math.abs(st.zPool); // Free-fall distance from (0,0,0) to pool surface!
+      const impactR = Math.min(bottleR(st.zPool, throatA) * 0.82, st.hasSwirl ? (0.14 + 0.34 * dropHeight) : 0.11);
+
+      const pathWaterDeep = new Path2D();
+      const pathWaterSpec = new Path2D();
+      const pathSplash = new Path2D();
+      const pathFrothOuter = new Path2D();
+      const pathFrothCore = new Path2D();
+      const pathBubbles = new Path2D();
+      const pathBubbleGlint = new Path2D();
+
+      // 1. Velocity-Stretched Liquid Streamlines (Whirlpool -> Throat -> Swirling Savart Waterfall Bell -> Pool)
+      for (let i = 0; i < STREAM_PARCELS.length; i++) {
+        const sp = STREAM_PARCELS[i];
+        const tC = st.hasSwirl ? sp.tCross : (Math.floor(sp.tCross * 6) + 0.62) / 6;
+
+        const posAt = (timeH) => {
+          if (timeH < tC) {
+            // Swirling down upper Rankine whirlpool
+            const rem = Math.min(1, (tC - timeH) / Math.max(0.05, tC));
+            const rMax = bottleR(st.zTop, throatA) * 0.92;
+            const r = throatA * 0.64 + (rMax - throatA * 0.64) * Math.pow(rem, 0.54) * sp.rSeed;
+            const zSurf = funnelZ(r, st.zTop, throatA, st.hasSwirl);
+            const z = zSurf * (0.25 + 0.75 * sp.zSeed);
+            const omega = st.hasSwirl ? (22.0 / (0.11 + r)) : 0.5;
+            const ang = sp.phi0 + timeH * omega;
+            return [r * Math.cos(ang), r * Math.sin(ang), Math.max(0.005, z), false];
+          } else {
+            // Free-falling Savart hollow conical waterfall curtain -> swirling lower pool
+            const flightDur = 0.045 + 0.045 * dropHeight;
+            const age = (timeH - tC) / flightDur;
+            if (age < 1.0) {
+              // Parabolic gravity fall z = -v0*age - 0.5*g*age^2 reaching zPool at age = 1
+              const z = st.zPool * (0.35 * age + 0.65 * age * age);
+              // Centrifugal Savart water-bell flare!
+              const bellR = st.hasSwirl
+                ? (throatA * 0.75 + (impactR - throatA * 0.75) * Math.pow(age, 0.78) * (0.78 + 0.35 * sp.rSeed))
+                : (throatA * 0.65 * (1 + 0.9 * age * sp.rSeed));
+              const r = Math.min(bottleR(z, throatA) * 0.92, bellR);
+              const ang = sp.phi0 + tC * 40 + (st.hasSwirl ? age * 5.2 : 0);
+              return [r * Math.cos(ang), r * Math.sin(ang), z, true];
+            } else {
+              // Settled inside rising lower swirling pool [-Z_MAX .. zPool]
+              const z = -Z_MAX + 0.04 + Math.max(0.01, st.poolDepth - 0.04) * sp.zSeed;
+              const r = bottleR(z, throatA) * 0.90 * sp.rSeed;
+              const ang = sp.phi0 + (st.hasSwirl ? timeH * 9.0 : 0.2);
+              return [r * Math.cos(ang), r * Math.sin(ang), z, false];
+            }
+          }
+        };
+
+        const cur = posAt(h);
+        const prev = posAt(Math.max(0, h - (cur[3] ? 0.0075 : 0.0045)));
+        const p1 = proj(rot3D([cur[0], cur[1], cur[2]], 0, wsFlip), cx, cy, scale);
+        const p0 = proj(rot3D([prev[0], prev[1], prev[2]], 0, wsFlip), cx, cy, scale);
+
+        const target = (cur[3] || sp.bright) ? pathWaterSpec : pathWaterDeep;
+        target.moveTo(p0[0], p0[1]);
+        target.lineTo(p1[0], p1[1]);
+      }
+
+      // 2. Ballistic Parabolic Splash Crown & Flying Spray Droplets (active while waterfall is pouring!)
+      if (st.drainFrac > 0.03 && dropHeight > 0.07) {
+        const splashEnergy = Math.min(1.0, dropHeight * 1.15) * (st.hasSwirl ? 1.0 : 0.75);
+        for (let i = 0; i < SPLASH_DROPS.length; i++) {
+          const sd = SPLASH_DROPS[i];
+          // In Mode 2 (Glug), splashes burst only during active dump phase of each glug!
+          if (!st.hasSwirl && ((h * 6) % 1) < 0.50) continue;
+
+          const tau = ((h * sd.cycleFreq + sd.phase) % 1.0); // 0..1 ballistic arc lifetime
+          // Parabolic trajectory z(tau) = zPool + (vUp*tau - 0.5*g*tau^2) * splashEnergy
+          const arcZ = 4.0 * tau * (1.0 - tau) * sd.vUp * 0.34 * splashEnergy;
+          const z = Math.min(-0.04, st.zPool + arcZ);
+          let r = impactR + sd.vRad * tau * 0.42 * splashEnergy;
+          const wall = bottleR(z, throatA) * 0.91;
+          if (r > wall) r = wall - (r - wall) * 0.4; // rebound off glass wall!
+          r = Math.max(0.02, r);
+          const ang = sd.az0 + (st.hasSwirl ? (h * 14 + tau * 1.8) : 0);
+
+          // Velocity tail for crisp liquid-droplet motion streak
+          const tauPrev = Math.max(0, tau - 0.06);
+          const zPrev = Math.min(-0.04, st.zPool + 4.0 * tauPrev * (1.0 - tauPrev) * sd.vUp * 0.34 * splashEnergy);
+          const rPrev = Math.min(wall, Math.max(0.02, impactR + sd.vRad * tauPrev * 0.42 * splashEnergy));
+
+          const p1 = proj(rot3D([r * Math.cos(ang), r * Math.sin(ang), z], 0, wsFlip), cx, cy, scale);
+          const p0 = proj(rot3D([rPrev * Math.cos(ang - 0.08), rPrev * Math.sin(ang - 0.08), zPrev], 0, wsFlip), cx, cy, scale);
+          pathSplash.moveTo(p0[0], p0[1]);
+          pathSplash.lineTo(p1[0], p1[1]);
+          pathSplash.moveTo(p1[0] + sd.size, p1[1]);
+          pathSplash.arc(p1[0], p1[1], sd.size, 0, Math.PI * 2);
+        }
+      }
+
+      // 3. Churning Whitewater Froth Collar (at Waterfall Impact Ring z = zPool + Upper Funnel Foam)
+      if (st.drainFrac > 0.02 && st.fillFrac > 0.015) {
+        const frothIntensity = Math.min(1, Math.sin(h * Math.PI) * 1.6 + 0.25);
+        for (let i = 0; i < FROTH_PUFFS.length; i++) {
+          const fp = FROTH_PUFFS[i];
+          if (fp.inUpper) {
+            if (!st.hasSwirl || st.drainFrac < 0.06) continue;
+            // Foam ring riding the upper air-core whirlpool rim
+            const r = throatA * 0.78 + Math.abs(fp.rSpread) * 0.55;
+            const z = funnelZ(r, st.zTop, throatA, true) + 0.012;
+            const ang = fp.az0 + h * 34.0;
+            const pr = proj(rot3D([r * Math.cos(ang), r * Math.sin(ang), z], 0, wsFlip), cx, cy, scale);
+            const rad = fp.rad * 0.75;
+            pathFrothOuter.moveTo(pr[0] + rad, pr[1]);
+            pathFrothOuter.arc(pr[0], pr[1], rad, 0, Math.PI * 2);
+          } else {
+            // Boiling whitewater foam collar churning around (impactR, zPool)!
+            const turb = Math.sin(h * fp.wobbleF * Math.PI * 2 + fp.az0);
+            const wall = bottleR(st.zPool, throatA) * 0.91;
+            const r = Math.min(wall, Math.max(0.02, impactR + fp.rSpread * (0.65 + 0.55 * frothIntensity) + turb * 0.025));
+            const z = Math.max(-Z_MAX + 0.02, st.zPool + fp.zBob * frothIntensity + 0.012 * turb);
+            const ang = fp.az0 + (st.hasSwirl ? h * (18.0 / (0.22 + r)) : turb * 0.3);
+            const pr = proj(rot3D([r * Math.cos(ang), r * Math.sin(ang), z], 0, wsFlip), cx, cy, scale);
+            const rad = fp.rad * (0.65 + 0.55 * frothIntensity);
+            pathFrothOuter.moveTo(pr[0] + rad, pr[1]);
+            pathFrothOuter.arc(pr[0], pr[1], rad, 0, Math.PI * 2);
+            if (i % 2 === 0) {
+              pathFrothCore.moveTo(pr[0] + rad * 0.48, pr[1]);
+              pathFrothCore.arc(pr[0], pr[1], rad * 0.48, 0, Math.PI * 2);
+            }
+          }
+        }
+      }
+
+      // 4. Buoyant Hollow Air Bubbles (Rising UP the upper air-core + Entrained Plunge Bubbles under lower pool!)
+      for (let i = 0; i < AIR_BUBBLES.length; i++) {
+        const bb = AIR_BUBBLES[i];
+        const tau = (h * bb.freq + bb.phase) % 1.0;
+
+        if (!bb.plunge) {
+          // Rising air bubbles shearing off (0,0,0) UP into the upper bottle!
+          if (st.drainFrac < 0.05) continue;
+          const z = tau * st.zTop * 0.94;
+          let r, rad;
+          if (st.hasSwirl) {
+            // Helical micro-bubbles hugging the spinning inner air-core tornado wall!
+            r = throatA * 0.68 + 0.065 * tau + 0.018 * Math.sin(tau * 18 + bb.az0);
+            rad = bb.rad * (0.72 + 0.35 * tau);
+          } else {
+            // Mode 2 (Choked Glug): fat deformable burping air-slug bubbles rising straight up the middle!
+            if (((h * 6) % 1) < 0.48 && tau < 0.35) continue;
+            r = 0.035 * Math.sin(tau * 14 + bb.az0);
+            rad = bb.rad * (1.45 + 0.6 * tau);
+          }
+          const ang = bb.az0 + (st.hasSwirl ? (h * 38 + tau * 8) : tau * 2);
+          const pr = proj(rot3D([r * Math.cos(ang), r * Math.sin(ang), z], 0, wsFlip), cx, cy, scale);
+          pathBubbles.moveTo(pr[0] + rad, pr[1]);
+          pathBubbles.arc(pr[0], pr[1], rad, 0, Math.PI * 2);
+          // Specular upper-left bubble crescent highlight!
+          pathBubbleGlint.moveTo(pr[0] - rad * 0.32 + 0.7, pr[1] - rad * 0.32);
+          pathBubbleGlint.arc(pr[0] - rad * 0.32, pr[1] - rad * 0.32, 0.75, 0, Math.PI * 2);
+        } else {
+          // Plunge bubbles knocked deep below zPool by waterfall impact, bobbing buoyantly back into the froth!
+          if (st.fillFrac < 0.06 || st.drainFrac < 0.04) continue;
+          const maxPlunge = Math.min(st.poolDepth * 0.75, 0.24);
+          // Plunges down for tau in [0..0.3], floats buoyantly up to zPool for tau in [0.3..1.0]
+          const depthBelow = tau < 0.3 ? (tau / 0.3) * maxPlunge : ((1 - tau) / 0.7) * maxPlunge;
+          const z = Math.max(-Z_MAX + 0.03, st.zPool - depthBelow);
+          const r = Math.min(bottleR(z, throatA) * 0.88, impactR * (0.65 + 0.55 * ((i % 7) / 7)));
+          const ang = bb.az0 + (st.hasSwirl ? h * 15 : 0);
+          const pr = proj(rot3D([r * Math.cos(ang), r * Math.sin(ang), z], 0, wsFlip), cx, cy, scale);
+          const rad = bb.rad * 0.72;
+          pathBubbles.moveTo(pr[0] + rad, pr[1]);
+          pathBubbles.arc(pr[0], pr[1], rad, 0, Math.PI * 2);
+        }
+      }
+
+      // Composite All Hydrodynamic Layers
+      ctx.save();
+      ctx.lineCap = 'round';
+
+      // Deep cerulean liquid streamlines
+      ctx.strokeStyle = isLight ? 'rgba(2, 132, 199, 0.58)' : 'rgba(14, 165, 233, 0.55)';
+      ctx.lineWidth = 1.45;
+      ctx.stroke(pathWaterDeep);
+
+      // Specular shimmering waterfall & whirlpool streaks
+      ctx.strokeStyle = isLight ? 'rgba(3, 105, 161, 0.82)' : 'rgba(125, 211, 252, 0.86)';
+      ctx.lineWidth = 1.55;
+      ctx.stroke(pathWaterSpec);
+
+      // Soft churning whitewater froth & foam collar
+      ctx.fillStyle = isLight ? 'rgba(186, 230, 253, 0.62)' : 'rgba(186, 230, 253, 0.30)';
+      ctx.fill(pathFrothOuter);
+      ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.92)' : 'rgba(240, 249, 255, 0.82)';
+      ctx.fill(pathFrothCore);
+
+      // Ballistic splash droplets & spray streaks
+      ctx.strokeStyle = isLight ? 'rgba(2, 132, 199, 0.72)' : 'rgba(186, 230, 253, 0.78)';
+      ctx.lineWidth = 1.05;
+      ctx.stroke(pathSplash);
+      ctx.fillStyle = isLight ? '#0284c7' : '#f0f9ff';
+      ctx.fill(pathSplash);
+
+      // Hollow refractive air bubbles + bright specular pinpoint glints
+      ctx.strokeStyle = isLight ? 'rgba(3, 105, 161, 0.72)' : 'rgba(224, 242, 254, 0.78)';
+      ctx.lineWidth = 1.05;
+      ctx.stroke(pathBubbles);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill(pathBubbleGlint);
+
+      ctx.restore();
+    }
+
+    // Mode 1: Electrified Storm-Tornado Lightning lacing through the splashing water vortex!
+    function drawStormLightning(cx, cy, scale, isLight, st) {
+      if (mode !== 1) return;
+      const NB = 5;
+      const exact = st.h * NB;
+      const bIdx = Math.min(NB - 1, Math.floor(exact));
+      const u = exact - bIdx;
+      const boltPair = STORM_BOLTS[st.hc * NB + bIdx];
+      const spin = u * 1.6 + bIdx * 0.8;
+      const wsFlip = st.upwardWaterspout ? Math.PI : 0;
+
+      const pHalo = new Path2D();
+      const pBranch = new Path2D();
+      const pCore = new Path2D();
+
+      const isReturn = u >= 0.42;
+      const flash = isReturn ? Math.exp(-(u - 0.42) / 0.18) : 0;
+      const front = !isReturn ? Math.min(1, u / 0.40) : 1.0;
+
+      const traceTree = (nodes, maxZAbs) => {
+        for (let i = 1; i < nodes.length; i++) {
+          const nd = nodes[i];
+          if (nd.normStep > front) continue;
+          if (Math.abs(nd.p[2]) > maxZAbs) continue;
+          const p0 = proj(rot3D(nodes[nd.parent].p, spin, wsFlip), cx, cy, scale);
+          const p1 = proj(rot3D(nd.p, spin, wsFlip), cx, cy, scale);
+          if (isReturn && nd.onMain && flash > 0.22) {
+            pHalo.moveTo(p0[0], p0[1]); pHalo.lineTo(p1[0], p1[1]);
+            pCore.moveTo(p0[0], p0[1]); pCore.lineTo(p1[0], p1[1]);
+          } else if (!isReturn || flash > 0.12) {
+            pBranch.moveTo(p0[0], p0[1]); pBranch.lineTo(p1[0], p1[1]);
+          }
+        }
+      };
+
+      traceTree(boltPair.up, Math.max(0.18, st.zTop * 1.04));
+      traceTree(boltPair.dn, Math.max(0.22, Math.abs(st.zPool) * 1.02));
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      if (!isLight) ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = isLight ? 'rgba(147,51,234,0.22)' : 'rgba(192,132,252,0.34)';
+      ctx.lineWidth = 7.5;
+      ctx.stroke(pHalo);
+
+      ctx.strokeStyle = isLight ? '#7c3aed' : '#e879f9';
+      ctx.lineWidth = 1.45;
+      ctx.stroke(pBranch);
+
+      ctx.strokeStyle = isLight ? '#1e1b4b' : '#ffffff';
+      ctx.lineWidth = 2.3 + flash;
+      ctx.stroke(pCore);
+
+      const p0 = proj([0, 0, 0], cx, cy, scale);
+      const r0 = 6 + flash * 18;
+      const g = ctx.createRadialGradient(p0[0], p0[1], 0.5, p0[0], p0[1], r0);
+      g.addColorStop(0, isLight ? 'rgba(124,58,237,0.9)' : 'rgba(255,255,255,0.98)');
+      g.addColorStop(1, 'rgba(192,132,252,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p0[0], p0[1], r0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderFrame(w, hCanv) {
+      const thm = getTheme();
+      const cx = w * 0.5, cy = hCanv * 0.505;
+      const scale = Math.min(w, hCanv) * 0.39;
+      const st = getHydroState(progress);
+
+      drawGlassAndWaterVolumes(cx, cy, scale, thm.isLight, st);
+      drawHydrodynamics(cx, cy, scale, thm.isLight, st);
+      drawStormLightning(cx, cy, scale, thm.isLight, st);
+
+      // Minimal crisp HUD (>=12px)
+      ctx.font = '12px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = thm.fg;
+      if (st.isFlipping) {
+        ctx.fillText('↻ BOTTLE TURNOVER: Full reservoir swings to top', 10, 18);
+      } else if (st.upwardWaterspout) {
+        ctx.fillText('▲ WATERSPOUT REBOUND: Tornado + lightning pumps pool back up', 10, 18);
+      } else if (mode === 2) {
+        ctx.fillText('▼ CHOKED GLUGGING: Air bubble burps ↑ · Water slug splashes ↓', 10, 18);
+      } else {
+        ctx.fillText('▼ WATER TORNADO: Whirlpool ↓ · Air-core bubbles ↑ · Frothing splash', 10, 18);
+      }
+      ctx.fillStyle = thm.muted;
+      ctx.fillText('Drag to orbit 3D · Scrub backward for exact hydrodynamic recall', 10, 34);
+    }
+
+    function tick() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      if (playing) {
+        const dt = slowMo ? 0.00036 : 0.0014;
+        progress = (progress + dt) % 1.0;
+        updateTelemetry();
+      }
+      if (!dragging) {
+        yaw += 0.003;
+      }
+
+      renderFrame(rect.width, rect.height);
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('themechange', () => updateTelemetry());
+    updateTelemetry();
+    requestAnimationFrame(tick);
+  </script>
+</div>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const q = new URLSearchParams(location.search);
+  const from = q.get('from');
+  const backLink = document.getElementById('dao-back-link');
+  if (from && /^[a-z0-9-]+$/.test(from) && backLink) {
+    backLink.href = '/dao/' + from + '/';
+    backLink.textContent = '← Back to /dao/' + from + '/';
+  }
+  const m = q.get('mode');
+  if (m !== null) {
+    const btn = document.querySelector('[data-mode="' + m + '"]');
+    if (btn) btn.click();
+  }
+  const p = q.get('preset');
+  if (p !== null) {
+    const btn = document.querySelector('[data-preset="' + p + '"]');
+    if (btn) btn.click();
+  }
+  const g = q.get('grp');
+  if (g !== null) {
+    const btn = document.querySelector('[data-grp="' + g + '"]');
+    if (btn) btn.click();
+  }
+  const sub = q.get('sub');
+  if (sub !== null) {
+    setTimeout(() => {
+      const btns = document.querySelectorAll('#sub-bar button');
+      const idx = Number(sub);
+      if (btns[idx]) btns[idx].click();
+    }, 20);
+  }
+});
+</script>
+</body>
+</html>

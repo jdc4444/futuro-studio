@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Null-Point Lightning · Back & Forth, {0,1}³ Carry Strike & Scale Surge — Dao Draft · Futuro</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --background: #070a12;
+    --foreground: #e6edf7;
+    --card: #101726;
+    --card-border: rgba(148, 163, 184, 0.22);
+    --primary: #38bdf8;
+    --primary-foreground: #05111f;
+    --muted-foreground: #94a3b8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  .dao-draft-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 16px 20px;
+  }
+  .dao-draft-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .dao-draft-nav a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .dao-draft-nav a:hover { text-decoration: underline; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: none; }
+  .antialiased { -webkit-font-smoothing: antialiased; }
+  .select-none { user-select: none; -webkit-user-select: none; }
+  .bg-transparent { background-color: var(--background); }
+  .bg-\[var\(--card\)\] { background-color: var(--card); }
+  .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+  .text-\[var\(--foreground\)\] { color: var(--foreground); }
+  .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+  .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+  .border { border: 1px solid var(--card-border); }
+  .border-b { border-bottom: 1px solid var(--card-border); }
+  .border-t { border-top: 1px solid var(--card-border); }
+  .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+  .rounded { border-radius: 6px; }
+  .flex { display: flex; }
+  .flex-wrap { flex-wrap: wrap; }
+  .block { display: block; }
+  .relative { position: relative; }
+  .absolute { position: absolute; }
+  .top-1\.5 { top: 6px; }
+  .left-2\.5 { left: 10px; }
+  .pointer-events-none { pointer-events: none; }
+  .items-center { align-items: center; }
+  .items-baseline { align-items: baseline; }
+  .justify-between { justify-content: space-between; }
+  .shrink-0 { flex-shrink: 0; }
+  .min-w-0 { min-width: 0; }
+  .max-w-full { max-width: 100%; }
+  .w-full { width: 100%; }
+  .w-16 { width: 4rem; }
+  .w-20, .sm\:w-20 { width: 5rem; }
+  .w-24, .sm\:w-24 { width: 6rem; }
+  .sm\:w-28 { width: 7rem; }
+  .overflow-x-auto { overflow-x: auto; }
+  .whitespace-nowrap { white-space: nowrap; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gap-1 { gap: 4px; }
+  .gap-1\.5 { gap: 6px; }
+  .gap-2 { gap: 8px; }
+  .gap-x-4 { column-gap: 16px; }
+  .gap-y-0\.5 { row-gap: 2px; }
+  .gap-y-1 { row-gap: 4px; }
+  .p-0 { padding: 0; }
+  .m-0 { margin: 0; }
+  .px-2 { padding-left: 8px; padding-right: 8px; }
+  .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+  .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+  .py-1 { padding-top: 4px; padding-bottom: 4px; }
+  .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+  .pb-1 { padding-bottom: 4px; }
+  .pb-1\.5 { padding-bottom: 6px; }
+  .pb-2 { padding-bottom: 8px; }
+  .pt-0\.5 { padding-top: 2px; }
+  .pt-1 { padding-top: 4px; }
+  .pt-1\.5 { padding-top: 6px; }
+  .space-y-1 > * + * { margin-top: 4px; }
+  .space-y-1\.5 > * + * { margin-top: 6px; }
+  .space-y-2 > * + * { margin-top: 8px; }
+  .text-xs { font-size: 12px; line-height: 1.4; }
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+  .font-medium { font-weight: 500; }
+  .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .cursor-pointer { cursor: pointer; }
+  .cursor-grab { cursor: grab; }
+  .active\:cursor-grabbing:active { cursor: grabbing; }
+  .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+  .transition-colors { transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+  .opacity-60 { opacity: 0.6; }
+  canvas#stage { height: min(560px, 66vh) !important; background: rgba(10, 15, 28, 0.65); }
+</style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+<div class="dao-draft-shell">
+  <nav class="dao-draft-nav" aria-label="Dao draft navigation"><span><a id="dao-back-link" href="/dao/null-lightning-back-forth/">← Back to /dao/null-lightning-back-forth/</a> &nbsp;·&nbsp; <a href="/dao/drafts/">All interactive drafts</a> &nbsp;·&nbsp; <a href="/dao/?index=1">Dao gallery</a></span><span class="font-mono">null_point_lightning.html</span></nav>
+
+  <div class="py-1.5 space-y-2 min-w-0">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap max-w-full">
+        <button data-mode="0" class="mode-btn px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors">1 · Back &amp; Forth</button>
+        <button data-mode="1" class="mode-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">2 · Carry Strike</button>
+        <button data-mode="2" class="mode-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">3 · Scale Surge</button>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="play-btn" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] font-mono text-xs" title="Play / Pause">⏸</button>
+        <span id="scrub-label" class="font-mono text-[var(--muted-foreground)] w-20 text-right">t = 0.00</span>
+        <input id="scrub" type="range" min="0" max="1000" value="0" class="w-24 sm:w-28 accent-[var(--primary)] cursor-pointer" />
+      </div>
+    </div>
+
+    <!-- 3D Interactive Stage -->
+    <div class="relative w-full">
+      <canvas id="stage" class="w-full block cursor-grab active:cursor-grabbing rounded" style="height:268px;"></canvas>
+    </div>
+
+    <!-- Bottom Geometric Readout -->
+    <div class="pt-1.5 border-t border-[var(--card-border)] flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs">
+      <div id="readout-left" class="font-mono text-[var(--foreground)]"></div>
+      <div id="readout-right" class="text-[var(--muted-foreground)]"></div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const btns = Array.from(document.querySelectorAll('.mode-btn'));
+    const playBtn = document.getElementById('play-btn');
+    const scrub = document.getElementById('scrub');
+    const scrubLabel = document.getElementById('scrub-label');
+    const readoutL = document.getElementById('readout-left');
+    const readoutR = document.getElementById('readout-right');
+
+    let mode = 0;
+    let playing = true;
+    let progress = 0.35; // 0..1 loop
+    let yaw = 0.58;
+    let pitch = 0.26;
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+    let nullFlash = 0;
+    let lastCrossIdx = -1;
+
+    btns.forEach((b) => {
+      b.addEventListener('click', () => {
+        mode = Number(b.dataset.mode);
+        lastCrossIdx = -1;
+        btns.forEach((btn, idx) => {
+          btn.className = idx === mode
+            ? 'mode-btn px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors'
+            : 'mode-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors';
+        });
+        updateText();
+      });
+    });
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? '⏸' : '▶';
+    });
+
+    scrub.addEventListener('input', () => {
+      playing = false;
+      playBtn.textContent = '▶';
+      progress = Number(scrub.value) / 1000;
+      updateText();
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      yaw += (e.clientX - lastX) * 0.009;
+      pitch = Math.max(-1.25, Math.min(1.25, pitch + (e.clientY - lastY) * 0.009));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+
+    function palette() {
+      const s = getComputedStyle(document.documentElement);
+      const bg = s.getPropertyValue('--background').trim();
+      const isLight = document.documentElement.classList.contains('light') ||
+        bg.startsWith('#f') || bg.startsWith('rgb(25') || bg.startsWith('rgb(24');
+      return {
+        isLight,
+        fg: s.getPropertyValue('--foreground').trim() || (isLight ? '#0f172a' : '#f8fafc'),
+        muted: s.getPropertyValue('--muted-foreground').trim() || (isLight ? '#64748b' : '#94a3b8'),
+        cyan: isLight ? '#0284c7' : '#38bdf8',
+        cyanHot: isLight ? '#0369a1' : '#e0f2fe',
+        amber: isLight ? '#d97706' : '#fbbf24',
+        amberHot: isLight ? '#b45309' : '#fef3c7',
+        rose: isLight ? '#e11d48' : '#fb7185',
+        violet: isLight ? '#7c3aed' : '#c084fc',
+        ghost: isLight ? 'rgba(15,23,42,0.12)' : 'rgba(248,250,252,0.12)',
+        sparkCore: isLight ? '#0f172a' : '#ffffff'
+      };
+    }
+
+    // Deterministic hash in [-1, 1] -> guarantees 100% identical jagged path forward & backward ("perfect recall")
+    function detNoise(seed) {
+      const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+      return (x - Math.floor(x)) * 2 - 1;
+    }
+
+    function sub3(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+    function add3(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+    function scale3(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; }
+    function lerp3(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+    function cross3(a, b) { return [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]]; }
+    function norm3(a) {
+      const L = Math.hypot(a[0], a[1], a[2]) || 1;
+      return [a[0] / L, a[1] / L, a[2] / L];
+    }
+
+    // Build a deterministic jagged 3D lightning polyline from A to B (exact endpoints preserved!)
+    function buildBolt(A, B, seed, jag = 0.22, levels = 4) {
+      const dir = sub3(B, A);
+      const len = Math.hypot(dir[0], dir[1], dir[2]);
+      if (len < 1e-5) return { main: [A, B], forks: [] };
+      const dHat = norm3(dir);
+      const ref = Math.abs(dHat[2]) < 0.85 ? [0, 0, 1] : [1, 0, 0];
+      const u = norm3(cross3(dHat, ref));
+      const v = norm3(cross3(dHat, u));
+
+      let pts = [A, B];
+      for (let lv = 0; lv < levels; lv++) {
+        const next = [pts[0]];
+        const amp = len * jag * Math.pow(0.54, lv);
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i], p1 = pts[i + 1];
+          // Taper displacement near [0,0,0] if endpoint is the null point so the pinch stays razor-sharp
+          const mid = lerp3(p0, p1, 0.5);
+          const dist0 = Math.hypot(mid[0], mid[1], mid[2]);
+          const pinchTaper = Math.min(1, dist0 / 0.18);
+          const n1 = detNoise(seed + lv * 97 + i * 13.37);
+          const n2 = detNoise(seed + lv * 193 + i * 29.11);
+          const displaced = add3(mid, add3(scale3(u, n1 * amp * pinchTaper), scale3(v, n2 * amp * pinchTaper)));
+          next.push(displaced, p1);
+        }
+        pts = next;
+      }
+
+      // 2 deterministic Lichtenberg offshoot twigs
+      const forks = [];
+      [Math.floor(pts.length * 0.38), Math.floor(pts.length * 0.68)].forEach((idx, fIdx) => {
+        if (idx > 0 && idx < pts.length - 1) {
+          const base = pts[idx];
+          const n1 = detNoise(seed + 501 + fIdx * 71);
+          const n2 = detNoise(seed + 733 + fIdx * 113);
+          const twigTip = add3(base, add3(scale3(dHat, len * 0.22), add3(scale3(u, n1 * len * 0.20), scale3(v, n2 * len * 0.20))));
+          let fPts = [base, twigTip];
+          for (let lv = 0; lv < 2; lv++) {
+            const nxt = [fPts[0]];
+            const amp = len * 0.07 * Math.pow(0.55, lv);
+            for (let i = 0; i < fPts.length - 1; i++) {
+              const m = lerp3(fPts[i], fPts[i + 1], 0.5);
+              nxt.push(add3(m, scale3(u, detNoise(seed + 900 + lv * 31 + i * 17) * amp)), fPts[i + 1]);
+            }
+            fPts = nxt;
+          }
+          forks.push(fPts);
+        }
+      });
+
+      return { main: pts, forks };
+    }
+
+    // Precompute stroke sequences for each mode
+    // Mode 0: 12 back-and-forth strikes through (0,0,0): Out to +Tip -> back to (0,0,0) -> Out to -Tip -> back to (0,0,0)...
+    const mode0Legs = [];
+    {
+      const N = 6; // 6 bipolar pairs = 12 null-point crossings
+      for (let k = 0; k < N; k++) {
+        const phi = (k / N) * Math.PI * 2 + 0.35;
+        const r = 0.44 + 0.14 * Math.sin(k * 2.1);
+        const z = 0.88 + 0.12 * Math.cos(k * 1.7);
+        const posTip = [r * Math.cos(phi), r * Math.sin(phi), z];
+        const negTip = [-r * Math.cos(phi + 0.42), -r * Math.sin(phi + 0.42), -z];
+
+        // Leg A: (0,0,0) -> +Tip, then +Tip -> (0,0,0) -> -Tip!
+        // Make each beat a clean strike FROM previous tip THROUGH (0,0,0) TO opposite tip!
+        const prevNeg = k === 0
+          ? [-0.40 * Math.cos(-0.6), -0.40 * Math.sin(-0.6), -0.88]
+          : mode0Legs[mode0Legs.length - 1].tip;
+        mode0Legs.push({
+          from: prevNeg,
+          tip: posTip,
+          polarity: +1,
+          inBolt: buildBolt(prevNeg, [0, 0, 0], 100 + k * 2, 0.20, 4),
+          outBolt: buildBolt([0, 0, 0], posTip, 200 + k * 2, 0.23, 4)
+        });
+        mode0Legs.push({
+          from: posTip,
+          tip: negTip,
+          polarity: -1,
+          inBolt: buildBolt(posTip, [0, 0, 0], 101 + k * 2, 0.20, 4),
+          outBolt: buildBolt([0, 0, 0], negTip, 201 + k * 2, 0.23, 4)
+        });
+      }
+    }
+
+    // Mode 1: Centered binary cube {0,1}^3 -> (-c, +c)^3 stepped leader + antipodal carry discharge through (0,0,0)!
+    const cubeC = 0.56;
+    function cubeCorner(n) {
+      const b0 = (n & 1) ? cubeC : -cubeC;
+      const b1 = (n & 2) ? cubeC : -cubeC;
+      const b2 = (n & 4) ? cubeC : -cubeC;
+      return [b0, b1, b2];
+    }
+    const mode1Steps = [];
+    for (let n = 0; n < 8; n++) {
+      const nxt = (n + 1) % 8;
+      const pA = cubeCorner(n);
+      const pB = cubeCorner(nxt);
+      const isNullCarry = (n === 3 || n === 7); // 011->100 and 111->000 cross dead-center through (0,0,0)!
+      if (isNullCarry) {
+        mode1Steps.push({
+          n, nxt, isNullCarry: true, polarity: n === 3 ? +1 : -1,
+          inBolt: buildBolt(pA, [0, 0, 0], 400 + n, 0.18, 4),
+          outBolt: buildBolt([0, 0, 0], pB, 500 + n, 0.18, 4)
+        });
+      } else {
+        mode1Steps.push({
+          n, nxt, isNullCarry: false, polarity: n < 4 ? -1 : +1,
+          edgeBolt: buildBolt(pA, pB, 600 + n, 0.20, 3)
+        });
+      }
+    }
+
+    // Mode 2: Multi-scale surge hopping across (0,0,0) (micro -> -small -> +medium -> -giant -> +medium -> -small -> micro)
+    const scaleRadii = [0.18, -0.34, 0.62, -1.08, 0.62, -0.34];
+    const mode2Legs = [];
+    for (let k = 0; k < scaleRadii.length; k++) {
+      const sPrev = scaleRadii[(k + scaleRadii.length - 1) % scaleRadii.length];
+      const sCur = scaleRadii[k];
+      const angPrev = (k - 1) * 1.15;
+      const angCur = k * 1.15;
+      const pFrom = [Math.abs(sPrev) * 0.55 * Math.cos(angPrev), Math.abs(sPrev) * 0.55 * Math.sin(angPrev), sPrev];
+      const pTo = [Math.abs(sCur) * 0.55 * Math.cos(angCur), Math.abs(sCur) * 0.55 * Math.sin(angCur), sCur];
+      mode2Legs.push({
+        scaleVal: sCur,
+        polarity: sCur > 0 ? +1 : -1,
+        inBolt: buildBolt(pFrom, [0, 0, 0], 800 + k, 0.21, 4),
+        outBolt: buildBolt([0, 0, 0], pTo, 900 + k, 0.24, 4)
+      });
+    }
+
+    function proj(p, cx, cy, scale) {
+      const [x, y, z] = p;
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = x * cyw - y * syw;
+      const y1 = x * syw + y * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const z2 = z * cp - y1 * sp;
+      const y2 = z * sp + y1 * cp;
+      const persp = 4.4 / (4.4 + y2 * 0.42);
+      return [cx + x1 * scale * persp, cy - z2 * scale * persp, y2];
+    }
+
+    function drawSegmentChain(pts, fracStart, fracEnd, cx, cy, scale, glowCol, coreCol, widthGlow, widthCore) {
+      if (pts.length < 2 || fracEnd <= fracStart) return null;
+      const total = pts.length - 1;
+      const i0 = Math.max(0, Math.floor(fracStart * total));
+      const i1 = Math.min(total, Math.ceil(fracEnd * total));
+
+      const drawPass = (col, w) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = w;
+        ctx.lineJoin = 'bevel';
+        ctx.lineCap = 'round';
+        for (let i = i0; i <= i1; i++) {
+          let pt = pts[i];
+          if (i === i0 && fracStart * total > i0 && i0 < total) {
+            pt = lerp3(pts[i0], pts[i0 + 1], (fracStart * total) - i0);
+          } else if (i === i1 && fracEnd * total < i1 && i1 > 0) {
+            pt = lerp3(pts[i1 - 1], pts[i1], (fracEnd * total) - (i1 - 1));
+          }
+          const pr = proj(pt, cx, cy, scale);
+          if (i === i0) ctx.moveTo(pr[0], pr[1]);
+          else ctx.lineTo(pr[0], pr[1]);
+        }
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      if (widthGlow > 0) drawPass(glowCol, widthGlow);
+      drawPass(coreCol, widthCore);
+
+      // Return exact tip 3D position at fracEnd
+      const exactIdx = Math.min(total - 1e-6, Math.max(0, fracEnd * total));
+      const baseI = Math.floor(exactIdx);
+      return lerp3(pts[baseI], pts[Math.min(total, baseI + 1)], exactIdx - baseI);
+    }
+
+    function drawGhostEnvelope(cx, cy, scale, pal) {
+      // Barely-there double-cone axis & apex crosshairs at (0,0,0) so waist a = 0 is unmistakable
+      const rings = [-0.95, 0.95];
+      rings.forEach((z) => {
+        const r = Math.abs(z) * 0.56;
+        ctx.save();
+        ctx.beginPath();
+        ctx.strokeStyle = pal.ghost;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 4]);
+        for (let i = 0; i <= 40; i++) {
+          const th = (i / 40) * Math.PI * 2;
+          const p = proj([r * Math.cos(th), r * Math.sin(th), z], cx, cy, scale);
+          if (i === 0) ctx.moveTo(p[0], p[1]);
+          else ctx.lineTo(p[0], p[1]);
+        }
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 4 faint null-cone generator rays meeting strictly at (0,0,0)
+      for (let k = 0; k < 4; k++) {
+        const th = (k / 4) * Math.PI + 0.4;
+        const r = 0.95 * 0.56;
+        const p1 = proj([r * Math.cos(th), r * Math.sin(th), 0.95], cx, cy, scale);
+        const p2 = proj([-r * Math.cos(th), -r * Math.sin(th), -0.95], cx, cy, scale);
+        ctx.save();
+        ctx.beginPath();
+        ctx.strokeStyle = pal.ghost;
+        ctx.lineWidth = 0.9;
+        ctx.setLineDash([2, 4]);
+        ctx.moveTo(p1[0], p1[1]);
+        ctx.lineTo(p2[0], p2[1]);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawNullPoint(cx, cy, scale, pal) {
+      const p0 = proj([0, 0, 0], cx, cy, scale);
+      const flashR = 5.5 + nullFlash * 15;
+      ctx.save();
+      const grad = ctx.createRadialGradient(p0[0], p0[1], 1, p0[0], p0[1], flashR * 1.8);
+      grad.addColorStop(0, pal.isLight ? 'rgba(225,29,72,0.85)' : 'rgba(255,255,255,0.95)');
+      grad.addColorStop(0.45, pal.isLight ? 'rgba(225,29,72,0.28)' : 'rgba(251,113,133,0.45)');
+      grad.addColorStop(1, 'rgba(251,113,133,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(p0[0], p0[1], flashR * 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp inner pinhole ring
+      ctx.strokeStyle = pal.rose;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.arc(p0[0], p0[1], 4.2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = pal.sparkCore;
+      ctx.beginPath();
+      ctx.arc(p0[0], p0[1], 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSparkHead(pt3d, cx, cy, scale, pal, col) {
+      if (!pt3d) return;
+      const p = proj(pt3d, cx, cy, scale);
+      ctx.save();
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = pal.sparkCore;
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function updateText() {
+      scrub.value = Math.round(progress * 1000);
+      if (mode === 0) {
+        const idx = Math.min(mode0Legs.length - 1, Math.floor(progress * mode0Legs.length));
+        const pol = mode0Legs[idx].polarity > 0 ? '+Lobe ↑' : '−Lobe ↓';
+        scrubLabel.textContent = `Strike ${idx + 1}/12`;
+        readoutL.textContent = `Waist a = 0  ·  Every stroke pierces (0,0,0) → ${pol}`;
+        readoutR.textContent = 'Deterministic zig-zag: scrub backward to retrace every fork.';
+      } else if (mode === 1) {
+        const idx = Math.min(7, Math.floor(progress * 8));
+        const bitsA = idx.toString(2).padStart(3, '0');
+        const bitsB = ((idx + 1) % 8).toString(2).padStart(3, '0');
+        const isCarry = (idx === 3 || idx === 7);
+        scrubLabel.textContent = `${bitsA} → ${bitsB}`;
+        readoutL.textContent = isCarry
+          ? `⚡ RIPPLE CARRY ${bitsA} → ${bitsB}: Bolt fires dead-center through (0,0,0)!`
+          : `Stepped leader ${bitsA} → ${bitsB}: local edge jag builds charge in ${idx < 4 ? '−' : '+'} lobe`;
+        readoutR.textContent = '011→100 and 111→000 cross the exact cube null point.';
+      } else {
+        const idx = Math.min(mode2Legs.length - 1, Math.floor(progress * mode2Legs.length));
+        const s = mode2Legs[idx].scaleVal;
+        scrubLabel.textContent = `Scale ${s > 0 ? '+' : ''}${(s / 0.18).toFixed(1)}×`;
+        readoutL.textContent = `Surge through (0,0,0)  ⇒  scale flips sign & magnitude (${s > 0 ? '+' : '−'})`;
+        readoutR.textContent = 'Collapses into the null point and blasts out the opposite cone.';
+      }
+    }
+
+    function render(w, h) {
+      const pal = palette();
+      const cx = w * 0.5, cy = h * 0.51;
+      const scale = Math.min(w, h) * 0.37;
+
+      drawGhostEnvelope(cx, cy, scale, pal);
+
+      if (mode === 0) {
+        const M = mode0Legs.length;
+        const exact = progress * M;
+        const curIdx = Math.min(M - 1, Math.floor(exact));
+        const localT = exact - curIdx; // 0..0.45 diving into (0,0,0); 0.45..1.0 blasting out opposite side!
+
+        if (localT >= 0.43 && localT <= 0.55 && lastCrossIdx !== curIdx) {
+          nullFlash = 1.0;
+          lastCrossIdx = curIdx;
+        }
+
+        // Draw persistent Lichtenberg history trails of earlier strikes in this cycle
+        for (let k = 0; k < curIdx; k++) {
+          const leg = mode0Legs[k];
+          const age = (curIdx - k) / M;
+          const alpha = Math.max(0.14, 0.52 * (1 - age));
+          const col = leg.polarity > 0
+            ? (pal.isLight ? `rgba(2,132,199,${alpha})` : `rgba(56,189,248,${alpha})`)
+            : (pal.isLight ? `rgba(217,119,6,${alpha})` : `rgba(251,191,36,${alpha})`);
+          drawSegmentChain(leg.outBolt.main, 0, 1, cx, cy, scale, '', col, 0, 1.25);
+          leg.outBolt.forks.forEach((fk) => drawSegmentChain(fk, 0, 1, cx, cy, scale, '', col, 0, 0.85));
+        }
+
+        // Active strike piercing (0,0,0)
+        const leg = mode0Legs[curIdx];
+        const glowIn = leg.polarity > 0 ? 'rgba(251,191,36,0.32)' : 'rgba(56,189,248,0.32)';
+        const coreIn = leg.polarity > 0 ? pal.amber : pal.cyan;
+        const glowOut = leg.polarity > 0 ? 'rgba(56,189,248,0.42)' : 'rgba(251,191,36,0.42)';
+        const coreOut = leg.polarity > 0 ? pal.cyanHot : pal.amberHot;
+
+        let head = null;
+        if (localT < 0.45) {
+          const f = localT / 0.45;
+          head = drawSegmentChain(leg.inBolt.main, Math.max(0, f - 0.65), f, cx, cy, scale, glowIn, coreIn, 4.5, 1.9);
+        } else {
+          drawSegmentChain(leg.inBolt.main, 0.55, 1, cx, cy, scale, '', pal.ghost, 0, 1.0);
+          const f = (localT - 0.45) / 0.55;
+          head = drawSegmentChain(leg.outBolt.main, 0, f, cx, cy, scale, glowOut, coreOut, 5.2, 2.2);
+          if (f > 0.42) {
+            const ff = Math.min(1, (f - 0.42) / 0.45);
+            leg.outBolt.forks.forEach((fk) => drawSegmentChain(fk, 0, ff, cx, cy, scale, '', leg.polarity > 0 ? pal.cyan : pal.amber, 0, 1.15));
+          }
+        }
+        drawNullPoint(cx, cy, scale, pal);
+        drawSparkHead(head, cx, cy, scale, pal, leg.polarity > 0 ? pal.cyan : pal.amber);
+
+      } else if (mode === 1) {
+        // Draw faint cube wireframe centered on (0,0,0)
+        for (let a = 0; a < 8; a++) {
+          for (let bit = 0; bit < 3; bit++) {
+            const b = a ^ (1 << bit);
+            if (a < b) {
+              const p1 = proj(cubeCorner(a), cx, cy, scale);
+              const p2 = proj(cubeCorner(b), cx, cy, scale);
+              ctx.save();
+              ctx.strokeStyle = pal.ghost;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(p1[0], p1[1]);
+              ctx.lineTo(p2[0], p2[1]);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+        }
+
+        const exact = progress * 8;
+        const curIdx = Math.min(7, Math.floor(exact));
+        const localT = exact - curIdx;
+
+        for (let k = 0; k < curIdx; k++) {
+          const st = mode1Steps[k];
+          const col = st.isNullCarry ? pal.rose : (st.polarity > 0 ? pal.cyan : pal.amber);
+          if (st.isNullCarry) {
+            drawSegmentChain(st.inBolt.main, 0, 1, cx, cy, scale, '', col, 0, 1.4);
+            drawSegmentChain(st.outBolt.main, 0, 1, cx, cy, scale, '', col, 0, 1.4);
+          } else {
+            drawSegmentChain(st.edgeBolt.main, 0, 1, cx, cy, scale, '', col, 0, 1.15);
+          }
+        }
+
+        const st = mode1Steps[curIdx];
+        let head = null;
+        if (st.isNullCarry) {
+          if (localT >= 0.44 && localT <= 0.56 && lastCrossIdx !== curIdx) {
+            nullFlash = 1.0;
+            lastCrossIdx = curIdx;
+          }
+          if (localT < 0.5) {
+            head = drawSegmentChain(st.inBolt.main, 0, localT * 2, cx, cy, scale, 'rgba(251,113,133,0.45)', pal.rose, 5.5, 2.3);
+          } else {
+            drawSegmentChain(st.inBolt.main, 0, 1, cx, cy, scale, 'rgba(251,113,133,0.25)', pal.rose, 3.5, 1.6);
+            head = drawSegmentChain(st.outBolt.main, 0, (localT - 0.5) * 2, cx, cy, scale, 'rgba(251,113,133,0.45)', pal.rose, 5.5, 2.3);
+          }
+        } else {
+          const glow = st.polarity > 0 ? 'rgba(56,189,248,0.35)' : 'rgba(251,191,36,0.35)';
+          const core = st.polarity > 0 ? pal.cyanHot : pal.amberHot;
+          head = drawSegmentChain(st.edgeBolt.main, 0, localT, cx, cy, scale, glow, core, 4.2, 1.8);
+        }
+
+        // Draw 8 corner nodes
+        for (let n = 0; n < 8; n++) {
+          const p = proj(cubeCorner(n), cx, cy, scale);
+          ctx.fillStyle = n < 4 ? pal.amber : pal.cyan;
+          ctx.beginPath();
+          ctx.arc(p[0], p[1], n === curIdx ? 3.8 : 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        drawNullPoint(cx, cy, scale, pal);
+        drawSparkHead(head, cx, cy, scale, pal, st.isNullCarry ? pal.rose : (st.polarity > 0 ? pal.cyan : pal.amber));
+
+      } else {
+        const M = mode2Legs.length;
+        const exact = progress * M;
+        const curIdx = Math.min(M - 1, Math.floor(exact));
+        const localT = exact - curIdx;
+
+        if (localT >= 0.43 && localT <= 0.55 && lastCrossIdx !== curIdx) {
+          nullFlash = 1.0;
+          lastCrossIdx = curIdx;
+        }
+
+        for (let k = 0; k < curIdx; k++) {
+          const leg = mode2Legs[k];
+          const col = leg.polarity > 0 ? pal.cyan : pal.amber;
+          drawSegmentChain(leg.outBolt.main, 0, 1, cx, cy, scale, '', col, 0, 1.2);
+          leg.outBolt.forks.forEach((fk) => drawSegmentChain(fk, 0, 1, cx, cy, scale, '', col, 0, 0.85));
+        }
+
+        const leg = mode2Legs[curIdx];
+        const glow = leg.polarity > 0 ? 'rgba(56,189,248,0.44)' : 'rgba(251,191,36,0.44)';
+        const core = leg.polarity > 0 ? pal.cyanHot : pal.amberHot;
+        let head = null;
+        if (localT < 0.45) {
+          head = drawSegmentChain(leg.inBolt.main, 0, localT / 0.45, cx, cy, scale, 'rgba(251,113,133,0.35)', pal.rose, 4.5, 1.9);
+        } else {
+          const f = (localT - 0.45) / 0.55;
+          head = drawSegmentChain(leg.outBolt.main, 0, f, cx, cy, scale, glow, core, 5.4, 2.3);
+          if (f > 0.4) {
+            leg.outBolt.forks.forEach((fk) => drawSegmentChain(fk, 0, Math.min(1, (f - 0.4) / 0.5), cx, cy, scale, '', leg.polarity > 0 ? pal.cyan : pal.amber, 0, 1.1));
+          }
+        }
+
+        drawNullPoint(cx, cy, scale, pal);
+        drawSparkHead(head, cx, cy, scale, pal, leg.polarity > 0 ? pal.cyan : pal.amber);
+      }
+
+      // Minimal corner legend (>=12px)
+      ctx.font = '12px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = pal.cyan;
+      ctx.fillText('⚡ + Cone (+Z)', 10, 18);
+      ctx.fillStyle = pal.amber;
+      ctx.fillText('⚡ − Cone (−Z)', 10, 34);
+      ctx.fillStyle = pal.rose;
+      ctx.fillText('◉ Null point (0,0,0)', 10, 50);
+    }
+
+    function tick() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      if (playing) {
+        const speed = mode === 0 ? 0.0024 : (mode === 1 ? 0.0032 : 0.0028);
+        progress = (progress + speed) % 1.0;
+        updateText();
+      }
+      if (!dragging) {
+        yaw += 0.004;
+      }
+      nullFlash = Math.max(0, nullFlash * 0.88 - 0.005);
+
+      render(rect.width, rect.height);
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('themechange', () => updateText());
+    updateText();
+    requestAnimationFrame(tick);
+  </script>
+</div>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const q = new URLSearchParams(location.search);
+  const from = q.get('from');
+  const backLink = document.getElementById('dao-back-link');
+  if (from && /^[a-z0-9-]+$/.test(from) && backLink) {
+    backLink.href = '/dao/' + from + '/';
+    backLink.textContent = '← Back to /dao/' + from + '/';
+  }
+  const m = q.get('mode');
+  if (m !== null) {
+    const btn = document.querySelector('[data-mode="' + m + '"]');
+    if (btn) btn.click();
+  }
+  const p = q.get('preset');
+  if (p !== null) {
+    const btn = document.querySelector('[data-preset="' + p + '"]');
+    if (btn) btn.click();
+  }
+  const g = q.get('grp');
+  if (g !== null) {
+    const btn = document.querySelector('[data-grp="' + g + '"]');
+    if (btn) btn.click();
+  }
+  const sub = q.get('sub');
+  if (sub !== null) {
+    setTimeout(() => {
+      const btns = document.querySelectorAll('#sub-bar button');
+      const idx = Number(sub);
+      if (btns[idx]) btns[idx].click();
+    }, 20);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fable of the Eight Shapes · 4 Interactive 3D Models — Dao Draft · Futuro</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --background: #070a12;
+    --foreground: #e6edf7;
+    --card: #101726;
+    --card-border: rgba(148, 163, 184, 0.22);
+    --primary: #38bdf8;
+    --primary-foreground: #05111f;
+    --muted-foreground: #94a3b8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  .dao-draft-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 16px 20px;
+  }
+  .dao-draft-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .dao-draft-nav a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .dao-draft-nav a:hover { text-decoration: underline; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: none; }
+  .antialiased { -webkit-font-smoothing: antialiased; }
+  .select-none { user-select: none; -webkit-user-select: none; }
+  .bg-transparent { background-color: var(--background); }
+  .bg-\[var\(--card\)\] { background-color: var(--card); }
+  .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+  .text-\[var\(--foreground\)\] { color: var(--foreground); }
+  .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+  .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+  .border { border: 1px solid var(--card-border); }
+  .border-b { border-bottom: 1px solid var(--card-border); }
+  .border-t { border-top: 1px solid var(--card-border); }
+  .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+  .rounded { border-radius: 6px; }
+  .flex { display: flex; }
+  .flex-wrap { flex-wrap: wrap; }
+  .block { display: block; }
+  .relative { position: relative; }
+  .absolute { position: absolute; }
+  .top-1\.5 { top: 6px; }
+  .left-2\.5 { left: 10px; }
+  .pointer-events-none { pointer-events: none; }
+  .items-center { align-items: center; }
+  .items-baseline { align-items: baseline; }
+  .justify-between { justify-content: space-between; }
+  .shrink-0 { flex-shrink: 0; }
+  .min-w-0 { min-width: 0; }
+  .max-w-full { max-width: 100%; }
+  .w-full { width: 100%; }
+  .w-16 { width: 4rem; }
+  .w-20, .sm\:w-20 { width: 5rem; }
+  .w-24, .sm\:w-24 { width: 6rem; }
+  .sm\:w-28 { width: 7rem; }
+  .overflow-x-auto { overflow-x: auto; }
+  .whitespace-nowrap { white-space: nowrap; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gap-1 { gap: 4px; }
+  .gap-1\.5 { gap: 6px; }
+  .gap-2 { gap: 8px; }
+  .gap-x-4 { column-gap: 16px; }
+  .gap-y-0\.5 { row-gap: 2px; }
+  .gap-y-1 { row-gap: 4px; }
+  .p-0 { padding: 0; }
+  .m-0 { margin: 0; }
+  .px-2 { padding-left: 8px; padding-right: 8px; }
+  .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+  .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+  .py-1 { padding-top: 4px; padding-bottom: 4px; }
+  .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+  .pb-1 { padding-bottom: 4px; }
+  .pb-1\.5 { padding-bottom: 6px; }
+  .pb-2 { padding-bottom: 8px; }
+  .pt-0\.5 { padding-top: 2px; }
+  .pt-1 { padding-top: 4px; }
+  .pt-1\.5 { padding-top: 6px; }
+  .space-y-1 > * + * { margin-top: 4px; }
+  .space-y-1\.5 > * + * { margin-top: 6px; }
+  .space-y-2 > * + * { margin-top: 8px; }
+  .text-xs { font-size: 12px; line-height: 1.4; }
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+  .font-medium { font-weight: 500; }
+  .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .cursor-pointer { cursor: pointer; }
+  .cursor-grab { cursor: grab; }
+  .active\:cursor-grabbing:active { cursor: grabbing; }
+  .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+  .transition-colors { transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+  .opacity-60 { opacity: 0.6; }
+  canvas#stage { height: min(560px, 66vh) !important; background: rgba(10, 15, 28, 0.65); }
+</style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+<div class="dao-draft-shell">
+  <nav class="dao-draft-nav" aria-label="Dao draft navigation"><span><a id="dao-back-link" href="/dao/fable-air-core-hyperboloid/">← Back to /dao/fable-air-core-hyperboloid/</a> &nbsp;·&nbsp; <a href="/dao/drafts/">All interactive drafts</a> &nbsp;·&nbsp; <a href="/dao/?index=1">Dao gallery</a></span><span class="font-mono">fable_eight_shapes.html</span></nav>
+
+  <div class="py-1.5 space-y-2 min-w-0">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap max-w-full" id="tabs">
+        <button data-mode="0" class="mode-btn px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors">1 · Air-Core Hyperboloid</button>
+        <button data-mode="1" class="mode-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">2 · Robinson / Hopf</button>
+        <button data-mode="2" class="mode-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">3 · Leap (−2)ᵏ &amp; Stella</button>
+        <button data-mode="3" class="mode-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">4 · RP² vs RP³ Seam</button>
+      </div>
+      <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] shrink-0">
+        <span id="slider-label" class="font-mono">Waist a = 0.38</span>
+        <input id="param" type="range" min="0" max="100" value="68" class="w-24 sm:w-28 accent-[var(--primary)] cursor-pointer" />
+      </label>
+    </div>
+
+    <!-- Interactive 3D Canvas -->
+    <div class="relative w-full">
+      <canvas id="stage" class="w-full block cursor-grab active:cursor-grabbing rounded" style="height:262px;"></canvas>
+    </div>
+
+    <!-- Compact mathematical readout -->
+    <div class="pt-1.5 border-t border-[var(--card-border)] flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs">
+      <div id="formula" class="font-mono text-[var(--foreground)]"></div>
+      <div id="verdict" class="text-[var(--muted-foreground)]"></div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const slider = document.getElementById('param');
+    const sliderLabel = document.getElementById('slider-label');
+    const formulaEl = document.getElementById('formula');
+    const verdictEl = document.getElementById('verdict');
+    const btns = Array.from(document.querySelectorAll('.mode-btn'));
+
+    let mode = 0;
+    let yaw = 0.62;
+    let pitch = 0.34;
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+    let tAnim = 0;
+
+    const modeDefaults = [68, 62, 75, 38];
+
+    function setMode(m) {
+      mode = m;
+      slider.value = modeDefaults[m];
+      btns.forEach((b, idx) => {
+        if (idx === m) {
+          b.className = 'mode-btn px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors';
+        } else {
+          b.className = 'mode-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors';
+        }
+      });
+      if (m === 3) { pitch = 0.28; yaw = -0.35; }
+      updateLabels();
+    }
+
+    btns.forEach((b) => b.addEventListener('click', () => setMode(Number(b.dataset.mode))));
+    slider.addEventListener('input', () => {
+      modeDefaults[mode] = Number(slider.value);
+      updateLabels();
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      yaw += (e.clientX - lastX) * 0.009;
+      pitch = Math.max(-1.25, Math.min(1.25, pitch + (e.clientY - lastY) * 0.009));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+
+    function palette() {
+      const s = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.classList.contains('light') ||
+        (s.getPropertyValue('--background').trim().startsWith('#f') || s.getPropertyValue('--background').trim().startsWith('rgb(25'));
+      return {
+        fg: s.getPropertyValue('--foreground').trim() || (isLight ? '#111827' : '#f3f4f6'),
+        muted: s.getPropertyValue('--muted-foreground').trim() || (isLight ? '#6b7280' : '#9ca3af'),
+        border: s.getPropertyValue('--card-border').trim() || (isLight ? 'rgba(0,0,0,0.14)' : 'rgba(255,255,255,0.14)'),
+        cyan: isLight ? '#0284c7' : '#38bdf8',
+        amber: isLight ? '#d97706' : '#fbbf24',
+        emerald: isLight ? '#059669' : '#34d399',
+        rose: isLight ? '#e11d48' : '#fb7185',
+        violet: isLight ? '#7c3aed' : '#a78bfa',
+        dimLine: isLight ? 'rgba(15,23,42,0.16)' : 'rgba(248,250,252,0.16)'
+      };
+    }
+
+    function proj(p, cx, cy, scale) {
+      const [x, y, z] = p;
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = x * cyw - y * syw;
+      const y1 = x * syw + y * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const z2 = z * cp - y1 * sp;
+      const y2 = z * sp + y1 * cp;
+      const persp = 4.6 / (4.6 + y2 * 0.45);
+      return [cx + x1 * scale * persp, cy - z2 * scale * persp, y2];
+    }
+
+    function drawLine3D(a, b, cx, cy, scale, color, width = 1.3, dash = []) {
+      const p1 = proj(a, cx, cy, scale);
+      const p2 = proj(b, cx, cy, scale);
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash(dash);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.moveTo(p1[0], p1[1]);
+      ctx.lineTo(p2[0], p2[1]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPoly3D(pts, cx, cy, scale, color, width = 1.4, closed = false) {
+      if (pts.length < 2) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      pts.forEach((pt, idx) => {
+        const p = proj(pt, cx, cy, scale);
+        if (idx === 0) ctx.moveTo(p[0], p[1]);
+        else ctx.lineTo(p[0], p[1]);
+      });
+      if (closed) ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function updateLabels() {
+      const v = Number(slider.value) / 100;
+      if (mode === 0) {
+        const a = (v * 0.56).toFixed(2);
+        sliderLabel.textContent = `Waist a = ${a}`;
+        formulaEl.textContent = Number(a) < 0.03
+          ? 'x² + y² − z² = 0  (Pinched double cone: 0D singular apex)'
+          : `x² + y² − z² = ${a}²  (Doubly-ruled 1-sheet hyperboloid + air core)`;
+        verdictEl.textContent = Number(a) < 0.03
+          ? 'Pinched shut: air core & angular momentum choke at (0,0,0).'
+          : 'Rows 1 & 8 meet: straight twisted lines weave an open throat (air ↑ inside, water ↓ outside).';
+      } else if (mode === 1) {
+        const shells = 1 + Math.round(v * 2);
+        sliderLabel.textContent = `Hopf tori = ${shells}`;
+        formulaEl.textContent = 'zᵃ → zᵃ + i bᵃ  ⇒  S¹ ↪ S³ → S²  (Linked Villarceau circles)';
+        verdictEl.textContent = 'Row 2 nailed: complex-shifted light cone opens into Penrose’s 1967 twisting ray congruence.';
+      } else if (mode === 2) {
+        const step = Math.max(1, Math.round(v * 255));
+        sliderLabel.textContent = `Turn n = ${step}/255`;
+        formulaEl.textContent = 'x(n) = ∑ dₖ(−2)ᵏ e_dₖ  (dim_H = log 4 / log 2 = 2 via OSC)';
+        verdictEl.textContent = 'Rows 3–4 seam: geometric (−2)ᵏ homothety on +4 digits (mod 256), vs. carry-subtracting base −4.';
+      } else {
+        const passes = (v * 2).toFixed(2);
+        sliderLabel.textContent = `Passes = ${passes}`;
+        formulaEl.textContent = '2D RP²: det = −1 (mirror flip)  |  3D RP³ ≅ SO(3): det = +1 (180° roll)';
+        verdictEl.textContent = 'Row 5 catch: 3D RP³ is orientable! 1 pass rolls 180° (stays right-handed); 2 passes = 720° reset.';
+      }
+    }
+
+    // Precompute regular tetrahedron tips for mode 2
+    const tetTips = [
+      [0, 0, 0],
+      [0.42, 0.24, 0.38],
+      [-0.42, 0.24, 0.38],
+      [0, -0.48, 0.38]
+    ];
+
+    function renderMode0(w, h, pal) {
+      const cx = w * 0.5, cy = h * 0.52, scale = Math.min(w, h) * 0.34;
+      const a = (Number(slider.value) / 100) * 0.56;
+      const zMax = 1.05;
+      const twist = Math.acos(Math.min(1, a / Math.sqrt(a * a + zMax * zMax)));
+
+      // Central Z axis
+      drawLine3D([0, 0, -1.2], [0, 0, 1.2], cx, cy, scale, pal.dimLine, 1, [3, 3]);
+
+      // Two chiral families of straight ruling lines on x^2 + y^2 - z^2 = a^2
+      const N = 16;
+      for (let i = 0; i < N; i++) {
+        const th = (i / N) * Math.PI * 2;
+        // Family + (amber): r(z) = (a cos th - z sin th, a sin th + z cos th, z)
+        const pA1 = [a * Math.cos(th) + zMax * Math.sin(th), a * Math.sin(th) - zMax * Math.cos(th), -zMax];
+        const pA2 = [a * Math.cos(th) - zMax * Math.sin(th), a * Math.sin(th) + zMax * Math.cos(th), zMax];
+        drawLine3D(pA1, pA2, cx, cy, scale, pal.amber, 1.15);
+
+        // Family - (dim structural counter-ruling)
+        const pB1 = [a * Math.cos(th) - zMax * Math.sin(th), a * Math.sin(th) + zMax * Math.cos(th), -zMax];
+        const pB2 = [a * Math.cos(th) + zMax * Math.sin(th), a * Math.sin(th) - zMax * Math.cos(th), zMax];
+        drawLine3D(pB1, pB2, cx, cy, scale, pal.dimLine, 0.85);
+      }
+
+      // Waist circle r = a at z = 0
+      const waistPts = [];
+      for (let i = 0; i <= 48; i++) {
+        const th = (i / 48) * Math.PI * 2;
+        waistPts.push([a * Math.cos(th), a * Math.sin(th), 0]);
+      }
+      drawPoly3D(waistPts, cx, cy, scale, pal.rose, 2.0, true);
+
+      // Counter-current when throat is open: inner cyan air core rising (+Z), outer emerald water spiraling down (-Z)
+      if (a > 0.03) {
+        const airPts = [];
+        for (let i = 0; i <= 50; i++) {
+          const s = i / 50;
+          const z = -1.05 + s * 2.1;
+          const r = a * 0.42;
+          const ang = s * 9.0 - tAnim * 2.6;
+          airPts.push([r * Math.cos(ang), r * Math.sin(ang), z]);
+        }
+        drawPoly3D(airPts, cx, cy, scale, pal.cyan, 2.1);
+
+        const waterPts = [];
+        for (let i = 0; i <= 60; i++) {
+          const s = i / 60;
+          const z = 1.02 - s * 2.04;
+          const r = Math.sqrt(a * a + z * z) * 1.03;
+          const ang = s * 8.0 + tAnim * 2.0;
+          waterPts.push([r * Math.cos(ang), r * Math.sin(ang), z]);
+        }
+        drawPoly3D(waterPts, cx, cy, scale, pal.emerald, 1.7);
+      } else {
+        const p0 = proj([0, 0, 0], cx, cy, scale);
+        ctx.fillStyle = pal.rose;
+        ctx.beginPath();
+        ctx.arc(p0[0], p0[1], 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Legend tags
+      ctx.font = '12px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = pal.amber;
+      ctx.fillText('Straight rulings', 10, 18);
+      if (a > 0.03) {
+        ctx.fillStyle = pal.cyan;
+        ctx.fillText('↑ Air core (+Z)', 10, 34);
+        ctx.fillStyle = pal.emerald;
+        ctx.fillText('↓ Swirl wall (−Z)', 10, 50);
+      } else {
+        ctx.fillStyle = pal.rose;
+        ctx.fillText('● Singular pinch (a = 0)', 10, 34);
+      }
+    }
+
+    function renderMode1(w, h, pal) {
+      const cx = w * 0.5, cy = h * 0.52, scale = Math.min(w, h) * 0.30;
+      const v = Number(slider.value) / 100;
+      const shells = 1 + Math.round(v * 2); // 1..3 nested Hopf tori
+
+      // Central straight Hopf fiber (current through axis)
+      drawLine3D([0, 0, -1.35], [0, 0, 1.35], cx, cy, scale, pal.rose, 2.2);
+
+      // Stereographic Hopf fibers from S^3 -> R^3:
+      // For polar angle eta in (0, pi/2), fibers lie on a torus with major R = 1/sin(eta), minor r = cot(eta) -> wait:
+      // Standard Hopf torus for parameter alpha in (0.28, 1.05):
+      // x = (cos phi * sin alpha) / (1 - cos alpha * sin theta) -> scaled nicely:
+      const etas = [0.42, 0.72, 1.02].slice(0, shells);
+      const colors = [pal.cyan, pal.amber, pal.violet];
+
+      etas.forEach((eta, sIdx) => {
+        const nFibers = 8 + sIdx * 2;
+        const ce = Math.cos(eta), se = Math.sin(eta);
+        for (let f = 0; f < nFibers; f++) {
+          const phi0 = (f / nFibers) * Math.PI * 2;
+          const pts = [];
+          const steps = 44;
+          for (let k = 0; k <= steps; k++) {
+            const psi = (k / steps) * Math.PI * 2;
+            // Point on S^3: (ce cos(psi), ce sin(psi), se cos(phi0 + psi), se sin(phi0 + psi))
+            const u0 = ce * Math.cos(psi);
+            const u1 = ce * Math.sin(psi);
+            const u2 = se * Math.cos(phi0 + psi);
+            const u3 = se * Math.sin(phi0 + psi);
+            const denom = (1.55 - u0);
+            const sc = 0.72;
+            pts.push([(u1 / denom) * sc, (u2 / denom) * sc, (u3 / denom) * sc]);
+          }
+          drawPoly3D(pts, cx, cy, scale, colors[sIdx], sIdx === shells - 1 ? 1.45 : 1.15, true);
+
+          // Animated photon/current bead along each linked Villarceau circle
+          const psiBead = (tAnim * 1.5 + phi0) % (Math.PI * 2);
+          const u0 = ce * Math.cos(psiBead);
+          const bp = proj([
+            (ce * Math.sin(psiBead) / (1.55 - u0)) * 0.72,
+            (se * Math.cos(phi0 + psiBead) / (1.55 - u0)) * 0.72,
+            (se * Math.sin(phi0 + psiBead) / (1.55 - u0)) * 0.72
+          ], cx, cy, scale);
+          ctx.fillStyle = colors[sIdx];
+          ctx.beginPath();
+          ctx.arc(bp[0], bp[1], 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      ctx.font = '12px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = pal.rose;
+      ctx.fillText('Central axis fiber', 10, 18);
+      ctx.fillStyle = pal.cyan;
+      ctx.fillText('Inner Hopf torus (linking # = 1)', 10, 34);
+      if (shells >= 2) {
+        ctx.fillStyle = pal.amber;
+        ctx.fillText('Nested Villarceau ray shells', 10, 50);
+      }
+    }
+
+    function leapPoint(n) {
+      let x = 0, y = 0, z = 0;
+      for (let k = 0; k < 4; k++) {
+        const d = Math.floor(n / (4 ** k)) % 4;
+        const w = ((-2) ** k) * 0.14;
+        x += w * tetTips[d][0];
+        y += w * tetTips[d][1];
+        z += w * tetTips[d][2];
+      }
+      return [x, y, z];
+    }
+
+    function renderMode2(w, h, pal) {
+      const cx = w * 0.5, cy = h * 0.54, scale = Math.min(w, h) * 0.34;
+      const maxN = Math.max(1, Math.round((Number(slider.value) / 100) * 255));
+
+      // Faint Stella Octangula reference at center (even + odd parity tetrahedra in cube)
+      const c = 0.24;
+      const evenT = [[c, c, c], [c, -c, -c], [-c, c, -c], [-c, -c, c]];
+      const oddT = [[-c, -c, -c], [-c, c, c], [c, -c, c], [c, c, -c]];
+      for (let i = 0; i < 4; i++) {
+        for (let j = i + 1; j < 4; j++) {
+          drawLine3D(evenT[i], evenT[j], cx, cy, scale, pal.dimLine, 0.9);
+          drawLine3D(oddT[i], oddT[j], cx, cy, scale, pal.dimLine, 0.9);
+        }
+      }
+
+      // Draw leap-across trajectory and points colored by alternating parity level
+      let prev = leapPoint(0);
+      for (let n = 1; n <= maxN; n++) {
+        const cur = leapPoint(n);
+        const isCarry64 = (n % 64 === 0);
+        const isCarry16 = (n % 16 === 0);
+        const isCarry4 = (n % 4 === 0);
+        const col = isCarry16 ? pal.rose : (isCarry4 ? pal.amber : pal.cyan);
+        drawLine3D(prev, cur, cx, cy, scale, col, isCarry4 ? 1.55 : 0.95);
+        prev = cur;
+      }
+
+      for (let n = 0; n <= maxN; n++) {
+        const pt = proj(leapPoint(n), cx, cy, scale);
+        const topLevel = n >= 64 ? 3 : (n >= 16 ? 2 : (n >= 4 ? 1 : 0));
+        ctx.fillStyle = topLevel % 2 === 0 ? pal.cyan : pal.amber;
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], n === maxN ? 4.2 : 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Origin marker
+      const p0 = proj([0, 0, 0], cx, cy, scale);
+      ctx.strokeStyle = pal.rose;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(p0[0], p0[1], 5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.font = '12px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = pal.cyan;
+      ctx.fillText('+ scale (+1, +4)', 10, 18);
+      ctx.fillStyle = pal.amber;
+      ctx.fillText('− inverted (−2, −8)', 10, 34);
+      ctx.fillStyle = pal.rose;
+      ctx.fillText('○ Centre (0,0,0) carry cross', 10, 50);
+    }
+
+    function drawTriad(center, fwd, right, up, cx, cy, scale, pal, label) {
+      const L = 0.27;
+      const pF = [center[0] + fwd[0] * L, center[1] + fwd[1] * L, center[2] + fwd[2] * L];
+      const pR = [center[0] + right[0] * L, center[1] + right[1] * L, center[2] + right[2] * L];
+      const pU = [center[0] + up[0] * L, center[1] + up[1] * L, center[2] + up[2] * L];
+      drawLine3D(center, pF, cx, cy, scale, pal.emerald, 2.3);
+      drawLine3D(center, pR, cx, cy, scale, pal.rose, 2.3);
+      if (Math.hypot(up[0], up[1], up[2]) > 0.01) {
+        drawLine3D(center, pU, cx, cy, scale, pal.cyan, 2.3);
+      }
+      const pc = proj(center, cx, cy, scale);
+      ctx.fillStyle = pal.fg;
+      ctx.beginPath();
+      ctx.arc(pc[0], pc[1], 3, 0, Math.PI * 2);
+      ctx.fill();
+      if (label) {
+        ctx.font = '12px ui-monospace, SFMono-Regular, monospace';
+        ctx.fillStyle = pal.fg;
+        ctx.fillText(label, pc[0] - 24, pc[1] - 12);
+      }
+    }
+
+    function renderMode3(w, h, pal) {
+      const passes = (Number(slider.value) / 100) * 2.0; // 0 to 2 antipodal passes
+      const R = 0.82;
+      const scale = Math.min(w * 0.23, h * 0.36);
+
+      // Left half: 2D RP^2 Disk (non-orientable: mirror-flips right <-> left!)
+      const cxL = w * 0.26, cyL = h * 0.54;
+      const rim2D = [];
+      for (let i = 0; i <= 48; i++) {
+        const th = (i / 48) * Math.PI * 2;
+        rim2D.push([R * Math.cos(th), R * Math.sin(th), 0]);
+      }
+      drawPoly3D(rim2D, cxL, cyL, scale, pal.amber, 1.7, true);
+      drawLine3D([0, -R, 0], [0, R, 0], cxL, cyL, scale, pal.dimLine, 1.1, [3, 3]);
+
+      // Position along y in [-R, R] with wraparound at +R -> -R
+      // Start at y=0 (passes=0), hit +R at passes=0.5, re-enter at -R, reach 0 at passes=1.0, hit +R at 1.5, reach 0 at 2.0
+      const wraps = Math.floor(passes + 0.5); // 0 before first antipodal jump, 1 after 1st jump, 2 after 2nd jump
+      const localS = (passes + 0.5) - wraps; // 0..1 maps to [-R, +R]
+      const yPos = -R + localS * 2 * R;
+
+      // In 2D RP^2: crossing the antipode maps tangent (x, y) -> (-x, +y), determinant = -1 (MIRROR FLIP!)
+      const sign2D = (wraps % 2 === 0) ? 1 : -1;
+      drawTriad([0, yPos, 0], [0, 1, 0], [sign2D, 0, 0], [0, 0, 0], cxL, cyL, scale, pal,
+        wraps % 2 === 0 ? 'Right-2D' : 'LEFT-2D (flipped!)');
+
+      // Right half: 3D RP^3 = SO(3) Ball (ORIENTABLE: 180 deg roll around travel axis, det = +1!)
+      const cxR = w * 0.74, cyR = h * 0.54;
+      for (let ring = 0; ring < 3; ring++) {
+        const pts = [];
+        for (let i = 0; i <= 48; i++) {
+          const th = (i / 48) * Math.PI * 2;
+          if (ring === 0) pts.push([R * Math.cos(th), R * Math.sin(th), 0]);
+          else if (ring === 1) pts.push([0, R * Math.cos(th), R * Math.sin(th)]);
+          else pts.push([R * Math.cos(th), 0, R * Math.sin(th)]);
+        }
+        drawPoly3D(pts, cxR, cyR, scale, ring === 0 ? pal.cyan : pal.dimLine, ring === 0 ? 1.6 : 1.0, true);
+      }
+      drawLine3D([0, -R, 0], [0, R, 0], cxR, cyR, scale, pal.dimLine, 1.1, [3, 3]);
+
+      // In 3D RP^3: crossing antipode maps (x, y, z) -> (-x, +y, -z) -> BOTH transverse axes flip = 180° rotation (det = +1)!
+      const sign3D = (wraps % 2 === 0) ? 1 : -1;
+      drawTriad([0, yPos, 0], [0, 1, 0], [sign3D, 0, 0], [0, 0, sign3D], cxR, cyR, scale, pal,
+        wraps % 2 === 0 ? 'Right-3D (0°/720°)' : 'Right-3D (180° roll!)');
+
+      // Section headers
+      ctx.font = '12px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = pal.amber;
+      ctx.fillText('2D RP² (Non-orientable, det = −1)', 10, 18);
+      ctx.fillStyle = pal.cyan;
+      ctx.fillText('3D RP³ = SO(3) (Orientable, det = +1)', Math.max(w * 0.50, 195), 18);
+      ctx.fillStyle = pal.muted;
+      ctx.fillText('Green=Fwd  Red=Right  Blue=Up', 10, h - 8);
+    }
+
+    function frame() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      if (!dragging && mode !== 3) {
+        yaw += 0.0045;
+      }
+      tAnim += 0.016;
+
+      const pal = palette();
+      if (mode === 0) renderMode0(rect.width, rect.height, pal);
+      else if (mode === 1) renderMode1(rect.width, rect.height, pal);
+      else if (mode === 2) renderMode2(rect.width, rect.height, pal);
+      else renderMode3(rect.width, rect.height, pal);
+
+      requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('themechange', () => updateLabels());
+    updateLabels();
+    requestAnimationFrame(frame);
+  </script>
+</div>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const q = new URLSearchParams(location.search);
+  const from = q.get('from');
+  const backLink = document.getElementById('dao-back-link');
+  if (from && /^[a-z0-9-]+$/.test(from) && backLink) {
+    backLink.href = '/dao/' + from + '/';
+    backLink.textContent = '← Back to /dao/' + from + '/';
+  }
+  const m = q.get('mode');
+  if (m !== null) {
+    const btn = document.querySelector('[data-mode="' + m + '"]');
+    if (btn) btn.click();
+  }
+  const p = q.get('preset');
+  if (p !== null) {
+    const btn = document.querySelector('[data-preset="' + p + '"]');
+    if (btn) btn.click();
+  }
+  const g = q.get('grp');
+  if (g !== null) {
+    const btn = document.querySelector('[data-grp="' + g + '"]');
+    if (btn) btn.click();
+  }
+  const sub = q.get('sub');
+  if (sub !== null) {
+    setTimeout(() => {
+      const btns = document.querySelectorAll('#sub-bar button');
+      const idx = Number(sub);
+      if (btns[idx]) btns[idx].click();
+    }, 20);
+  }
+});
+</script>
+</body>
+</html>

@@ -36,7 +36,9 @@ const cameras = {
   'bottle-swirling-vortex':[.44,.22], 'bottle-null-vortex-lightning':[.46,.22], 'bottle-choked-glug':[.38,.18],
   'fluid-lightning-turnover':[.45,.20], 'fluid-lightning-waterspout':[.45,.20],
   'eight-fill-and-empty':[.46,.22], 'zen-eight-pure-bolt':[.44,.20], 'zen-eight-branched':[.46,.22],
-  'zen-eight-tesla-coil':[.48,.24], 'zen-eight-standing-flow':[.46,.22], 'evoked-eight-pathhome':[.52,.22],
+  'zen-eight-tesla-coil':[.48,.24], 'zen-eight-standing-flow':[.46,.22], 'evoked-eight-pathhome':[.52,.22], 'evoked-earned-carry-cubes':[.54,.32],
+  'plasma-smoked-quartz-turnover':[.45,.20], 'plasma-spiral-galaxy-turnover':[.46,.26], 'plasma-smoked-quartz-spout':[.45,.20],
+  'plasma-dual-tetra-spout':[.52,.24], 'plasma-double-cone-spout':[.46,.22],
   'rps-bevel-gears':[.42,.34], 'rps-spur-gears':[.32,.76],
   'free-will-spin-101':[.52,.30], 'free-will-peres-33':[.56,.34], 'free-will-twin-lightcones':[.24,.20],
   'rosetta-tip-to-tip':[.54,.28], 'rosetta-stella-36':[.58,.32], 'rosetta-lightcone-36':[.46,.26], 'rosetta-nested-36':[.54,.30],
@@ -59,9 +61,9 @@ const openings = {
   'fastest-circle':2,'step6-to-7-decision':16,'smush-stella':10,'hoop-vs-ball':4,'morton-vs-pyramids':3,'stellation-height':6,
   'regge-paper-dome':10,'wampum-binary-belt':12,'inca-khipu-tree':2,'inca-yupana-khipu':8,
   'unbuilt-pyramid':25,'unbuilt-pyramid-pagoda':5,'unbuilt-pyramid-plateau-loop':10,'unbuilt-pyramid-stub':9,
-  'rosetta-minimal-10':26,'rosetta-minimal-16':20,'rosetta-tip-to-tip':10,'evoked-eight-pathhome':34,
+  'rosetta-minimal-10':26,'rosetta-minimal-16':20,'rosetta-tip-to-tip':10,'evoked-eight-pathhome':34,'evoked-earned-carry-cubes':28,
   'fable-leap-stella':40,'dbm-forked-lightning':14,'dbm-corona-bush':14,'dbm-magneto-pinch':14,
-  'fluid-lightning-waterspout':20,'spatial-tensor-ux':6,'ladder-regge-bcc-gravity':14,
+  'fluid-lightning-waterspout':20,'plasma-smoked-quartz-turnover':10,'plasma-spiral-galaxy-turnover':9,'plasma-smoked-quartz-spout':22,'plasma-dual-tetra-spout':14,'plasma-double-cone-spout':14,'spatial-tensor-ux':6,'ladder-regge-bcc-gravity':14,
 };
 const originalNotes = {
   'tilted-grayscale-pillar':'First view in the Carbon color study. The black and white cube corners form the vertical axis.',

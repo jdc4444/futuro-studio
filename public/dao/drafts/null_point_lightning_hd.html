@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Dielectric Breakdown · Forked DBM, Corona Bush & Spine-Fan Magneto-Pinch — Dao Draft · Futuro</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --background: #070a12;
+    --foreground: #e6edf7;
+    --card: #101726;
+    --card-border: rgba(148, 163, 184, 0.22);
+    --primary: #38bdf8;
+    --primary-foreground: #05111f;
+    --muted-foreground: #94a3b8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  .dao-draft-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 16px 20px;
+  }
+  .dao-draft-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .dao-draft-nav a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .dao-draft-nav a:hover { text-decoration: underline; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: none; }
+  .antialiased { -webkit-font-smoothing: antialiased; }
+  .select-none { user-select: none; -webkit-user-select: none; }
+  .bg-transparent { background-color: var(--background); }
+  .bg-\[var\(--card\)\] { background-color: var(--card); }
+  .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+  .text-\[var\(--foreground\)\] { color: var(--foreground); }
+  .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+  .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+  .border { border: 1px solid var(--card-border); }
+  .border-b { border-bottom: 1px solid var(--card-border); }
+  .border-t { border-top: 1px solid var(--card-border); }
+  .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+  .rounded { border-radius: 6px; }
+  .flex { display: flex; }
+  .flex-wrap { flex-wrap: wrap; }
+  .block { display: block; }
+  .relative { position: relative; }
+  .absolute { position: absolute; }
+  .top-1\.5 { top: 6px; }
+  .left-2\.5 { left: 10px; }
+  .pointer-events-none { pointer-events: none; }
+  .items-center { align-items: center; }
+  .items-baseline { align-items: baseline; }
+  .justify-between { justify-content: space-between; }
+  .shrink-0 { flex-shrink: 0; }
+  .min-w-0 { min-width: 0; }
+  .max-w-full { max-width: 100%; }
+  .w-full { width: 100%; }
+  .w-16 { width: 4rem; }
+  .w-20, .sm\:w-20 { width: 5rem; }
+  .w-24, .sm\:w-24 { width: 6rem; }
+  .sm\:w-28 { width: 7rem; }
+  .overflow-x-auto { overflow-x: auto; }
+  .whitespace-nowrap { white-space: nowrap; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gap-1 { gap: 4px; }
+  .gap-1\.5 { gap: 6px; }
+  .gap-2 { gap: 8px; }
+  .gap-x-4 { column-gap: 16px; }
+  .gap-y-0\.5 { row-gap: 2px; }
+  .gap-y-1 { row-gap: 4px; }
+  .p-0 { padding: 0; }
+  .m-0 { margin: 0; }
+  .px-2 { padding-left: 8px; padding-right: 8px; }
+  .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+  .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+  .py-1 { padding-top: 4px; padding-bottom: 4px; }
+  .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+  .pb-1 { padding-bottom: 4px; }
+  .pb-1\.5 { padding-bottom: 6px; }
+  .pb-2 { padding-bottom: 8px; }
+  .pt-0\.5 { padding-top: 2px; }
+  .pt-1 { padding-top: 4px; }
+  .pt-1\.5 { padding-top: 6px; }
+  .space-y-1 > * + * { margin-top: 4px; }
+  .space-y-1\.5 > * + * { margin-top: 6px; }
+  .space-y-2 > * + * { margin-top: 8px; }
+  .text-xs { font-size: 12px; line-height: 1.4; }
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+  .font-medium { font-weight: 500; }
+  .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .cursor-pointer { cursor: pointer; }
+  .cursor-grab { cursor: grab; }
+  .active\:cursor-grabbing:active { cursor: grabbing; }
+  .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+  .transition-colors { transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+  .opacity-60 { opacity: 0.6; }
+  canvas#stage { height: min(560px, 66vh) !important; background: rgba(10, 15, 28, 0.65); }
+</style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+<div class="dao-draft-shell">
+  <nav class="dao-draft-nav" aria-label="Dao draft navigation"><span><a id="dao-back-link" href="/dao/dbm-forked-lightning/">← Back to /dao/dbm-forked-lightning/</a> &nbsp;·&nbsp; <a href="/dao/drafts/">All interactive drafts</a> &nbsp;·&nbsp; <a href="/dao/?index=1">Dao gallery</a></span><span class="font-mono">null_point_lightning_hd.html</span></nav>
+
+  <div class="py-1.5 space-y-1.5 min-w-0">
+    <!-- Single compact control bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap max-w-full">
+        <button data-preset="0" class="preset-btn px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors">1 · Forked DBM (η=2.6)</button>
+        <button data-preset="1" class="preset-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">2 · Corona Bush (η=1.1)</button>
+        <button data-preset="2" class="preset-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">3 · Magneto-Pinch (J×B)</button>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="slow-btn" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono text-xs transition-colors" title="Toggle Phantom High-Speed Camera Slow-Mo">Slow-Mo</button>
+        <button id="play-btn" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] font-mono text-xs" title="Play / Pause">⏸</button>
+        <input id="scrub" type="range" min="0" max="1000" value="0" class="w-20 sm:w-28 accent-[var(--primary)] cursor-pointer" />
+      </div>
+    </div>
+
+    <!-- 3D High-Density Plasma Stage -->
+    <div class="relative w-full">
+      <canvas id="stage" class="w-full block cursor-grab active:cursor-grabbing rounded" style="height:324px;"></canvas>
+    </div>
+
+    <!-- Compact Physical Telemetry Footer -->
+    <div class="pt-1 border-t border-[var(--card-border)] flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 text-xs">
+      <div id="telemetry-left" class="font-mono text-[var(--foreground)]"></div>
+      <div id="telemetry-right" class="text-[var(--muted-foreground)]"></div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const presetBtns = Array.from(document.querySelectorAll('.preset-btn'));
+    const slowBtn = document.getElementById('slow-btn');
+    const playBtn = document.getElementById('play-btn');
+    const scrub = document.getElementById('scrub');
+    const telL = document.getElementById('telemetry-left');
+    const telR = document.getElementById('telemetry-right');
+
+    const PRESETS = [
+      { name: 'Forked Leader', eta: 2.6, bTwist: 0.32, maxOut: 330, maxIn: 145, showB: false },
+      { name: 'Corona Bush',   eta: 1.15, bTwist: 0.25, maxOut: 430, maxIn: 175, showB: false },
+      { name: 'Spine-Fan J×B', eta: 2.25, bTwist: 1.55, maxOut: 350, maxIn: 155, showB: true  }
+    ];
+
+    let presetIdx = 0;
+    let playing = true;
+    let slowMo = false;
+    let progress = 0.06; // 0..1 across 6 full bipolar discharges
+    let yaw = 0.64;
+    let pitch = 0.24;
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+    let strikes = [];
+    let totalSegments = 0;
+
+    // Deterministic PRNG -> guarantees exact microsecond recall forward & backward
+    function mulberry32(a) {
+      return function() {
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    // Grow one 3D Coulomb-screened Dielectric Breakdown tree from (0,0,0) into hemisphere `pol` (+1 or -1)
+    function growDBMTree(seed, pol, azAngle, eta, bTwist, maxNodes) {
+      const rng = mulberry32(seed);
+      const tilt = 0.34 + 0.18 * rng();
+      let gx = Math.cos(azAngle) * tilt;
+      let gy = Math.sin(azAngle) * tilt;
+      let gz = pol * 0.93;
+      const gL = Math.hypot(gx, gy, gz);
+      gx /= gL; gy /= gL; gz /= gL;
+
+      const nodes = [{
+        p: [0, 0, 0], parent: -1, dir: [gx * 0.4, gy * 0.4, pol],
+        step: 0, children: [], current: 0, normI: 0,
+        onMain: true, sMain: 0, branchRootS: 0, branchDist: 0, dist: 0, order: 0
+      }];
+      const tips = [0];
+      const ds = 0.041;
+      let maxStep = 1;
+
+      while (nodes.length < maxNodes && tips.length > 0) {
+        const weights = new Float64Array(tips.length);
+        let wSum = 0;
+        const stride = Math.max(1, Math.floor(nodes.length / 44));
+
+        for (let ti = 0; ti < tips.length; ti++) {
+          const nd = nodes[tips[ti]];
+          const [x, y, z] = nd.p;
+          // Driving electric field E = E_background + E_Coulomb_screening
+          let ex = gx * 1.35 + x * 0.32;
+          let ey = gy * 1.35 + y * 0.32;
+          let ez = gz * 1.85 + pol * 0.45;
+
+          for (let j = 1; j < nodes.length; j += stride) {
+            if (j === tips[ti] || j === nd.parent) continue;
+            const q = nodes[j].p;
+            const dx = x - q[0], dy = y - q[1], dz = z - q[2];
+            const r2 = dx * dx + dy * dy + dz * dz + 0.0038;
+            const inv = 0.019 / (r2 * Math.sqrt(r2));
+            ex += dx * inv; ey += dy * inv; ez += dz * inv;
+          }
+          const eMag = Math.hypot(ex, ey, ez);
+          const w = Math.pow(Math.max(0.05, eMag), eta);
+          weights[ti] = w;
+          wSum += w;
+        }
+
+        let pick = rng() * wSum;
+        let chosenTi = 0;
+        for (let ti = 0; ti < tips.length; ti++) {
+          pick -= weights[ti];
+          if (pick <= 0) { chosenTi = ti; break; }
+        }
+
+        const pIdx = tips[chosenTi];
+        const parent = nodes[pIdx];
+        const [px, py, pz] = parent.p;
+        tips.splice(chosenTi, 1);
+
+        const branchProb = eta < 1.5 ? 0.35 : 0.22;
+        const canSplit = tips.length < 30 && parent.step >= 2 && rng() < branchProb;
+        const nChild = canSplit ? 2 : 1;
+
+        for (let c = 0; c < nChild; c++) {
+          // Local leader direction: inertia + potential gradient + tortuous dielectric scatter
+          let dx = parent.dir[0] * 0.56 + gx * 0.34 + (rng() - 0.5) * 0.76;
+          let dy = parent.dir[1] * 0.56 + gy * 0.34 + (rng() - 0.5) * 0.76;
+          let dz = parent.dir[2] * 0.60 + gz * 0.38 + (rng() - 0.5) * 0.44;
+
+          if (nChild === 2) {
+            // Electrostatic tip repulsion splays sister leaders at ~38-52 degrees
+            const sgn = c === 0 ? 1 : -1;
+            let ux = -parent.dir[1], uy = parent.dir[0];
+            const uL = Math.hypot(ux, uy) || 1;
+            ux /= uL; uy /= uL;
+            dx += sgn * ux * 0.54;
+            dy += sgn * uy * 0.54;
+          }
+
+          // 3D Spine-Fan Magnetic Null B(x,y,z) = (-x, -y, 2z) -> Lorentz J x B torsional drift
+          if (bTwist > 0) {
+            const bx = -px, by = -py, bz = 2.0 * pz;
+            const lx = dy * bz - dz * by;
+            const ly = dz * bx - dx * bz;
+            const lz = dx * by - dy * bx;
+            dx += lx * bTwist;
+            dy += ly * bTwist;
+            dz += lz * bTwist;
+          }
+
+          // Strict null-point waist constraint (a = 0): stay outside equatorial z = 0 fan plane except at (0,0,0)
+          if (dz * pol < 0.09) dz = pol * (0.11 + Math.abs(dz) * 0.25);
+          const dL = Math.hypot(dx, dy, dz) || 1;
+          dx /= dL; dy /= dL; dz /= dL;
+
+          const len = ds * (0.70 + 0.58 * rng());
+          const np = [px + dx * len, py + dy * len, pz + dz * len];
+          const rad = Math.hypot(np[0], np[1], np[2]);
+          const stp = parent.step + 1;
+          if (stp > maxStep) maxStep = stp;
+
+          const idx = nodes.length;
+          nodes.push({
+            p: np, parent: pIdx, dir: [dx, dy, dz],
+            step: stp, children: [], current: 0, normI: 0,
+            onMain: false, sMain: 0, branchRootS: 0, branchDist: 0, dist: rad, order: 0
+          });
+          parent.children.push(idx);
+          if (rad < 1.12) tips.push(idx);
+        }
+      }
+
+      // 1. Kirchhoff Current Conservation (leaf -> root) & Strahler-like order
+      let attachIdx = 0;
+      let maxReach = -1;
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        const nd = nodes[i];
+        let sumI = 0.65; // base capacitive streamer current per unit length
+        for (let k = 0; k < nd.children.length; k++) {
+          sumI += nodes[nd.children[k]].current;
+        }
+        nd.current = sumI;
+        if (nd.dist > maxReach) {
+          maxReach = nd.dist;
+          attachIdx = i;
+        }
+      }
+      const rootI = nodes[0].current || 1;
+      for (let i = 0; i < nodes.length; i++) {
+        nodes[i].normI = Math.pow(nodes[i].current / rootI, 0.52);
+      }
+
+      // 2. Trace Winning Attachment Trunk back to (0,0,0)
+      const trunkChain = [];
+      let cur = attachIdx;
+      while (cur >= 0) {
+        nodes[cur].onMain = true;
+        trunkChain.push(cur);
+        cur = nodes[cur].parent;
+      }
+      trunkChain.reverse();
+      const tLen = Math.max(1, trunkChain.length - 1);
+      trunkChain.forEach((nIdx, k) => {
+        nodes[nIdx].sMain = k / tLen;
+        nodes[nIdx].order = 0;
+      });
+
+      // 3. Propagate branchRootS, branchDist, and hierarchical order (1..3) to all side branches
+      for (let i = 1; i < nodes.length; i++) {
+        const nd = nodes[i];
+        const par = nodes[nd.parent];
+        nd.normStep = nd.step / Math.max(1, maxStep);
+        if (!nd.onMain) {
+          nd.branchRootS = par.onMain ? par.sMain : par.branchRootS;
+          nd.branchDist = par.onMain ? 1 : par.branchDist + 1;
+          nd.order = par.onMain ? 1 : Math.min(3, par.order + (par.children.length > 1 ? 1 : 0));
+        }
+      }
+
+      // Precompute subtle plasma bead nodes along main trunk for cooling Rayleigh-Plateau phase
+      const beads = [];
+      for (let k = 2; k < trunkChain.length - 1; k += 2) {
+        beads.push(nodes[trunkChain[k]].p);
+      }
+
+      return { nodes, maxStep, attachTip: nodes[attachIdx].p, beads, pol };
+    }
+
+    function rebuildSimulation() {
+      const cfg = PRESETS[presetIdx];
+      strikes = [];
+      totalSegments = 0;
+      const N_STRIKES = 6; // 6 full bipolar oscillations through (0,0,0)
+
+      for (let k = 0; k < N_STRIKES; k++) {
+        const pol = (k % 2 === 0) ? 1 : -1; // target cone polarity
+        const outAz = (k * 2.25 + 0.4) % (Math.PI * 2);
+        const inAz = (k === 0) ? (outAz + Math.PI * 0.85) : strikes[k - 1].outAz;
+
+        // Inbound collector tree in cone `-pol` (drains space charge INTO (0,0,0))
+        const inTree = growDBMTree(7001 + k * 313, -pol, inAz, cfg.eta + 0.25, cfg.bTwist * 0.85, cfg.maxIn);
+        // Outbound stepped-leader breakdown tree in cone `+pol` (erupts OUT OF (0,0,0))
+        const outTree = growDBMTree(9007 + k * 617, pol, outAz, cfg.eta, cfg.bTwist, cfg.maxOut);
+
+        totalSegments += (inTree.nodes.length - 1) + (outTree.nodes.length - 1);
+        strikes.push({ k, pol, outAz, inTree, outTree });
+      }
+      updateTelemetry();
+    }
+
+    presetBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        presetIdx = Number(b.dataset.preset);
+        presetBtns.forEach((btn, idx) => {
+          btn.className = idx === presetIdx
+            ? 'preset-btn px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors'
+            : 'preset-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors';
+        });
+        rebuildSimulation();
+      });
+    });
+
+    slowBtn.addEventListener('click', () => {
+      slowMo = !slowMo;
+      slowBtn.className = slowMo
+        ? 'px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs transition-colors'
+        : 'px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono text-xs transition-colors';
+    });
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? '⏸' : '▶';
+    });
+
+    scrub.addEventListener('input', () => {
+      playing = false;
+      playBtn.textContent = '▶';
+      progress = Number(scrub.value) / 1000;
+      updateTelemetry();
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      yaw += (e.clientX - lastX) * 0.0085;
+      pitch = Math.max(-1.25, Math.min(1.25, pitch + (e.clientY - lastY) * 0.0085));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+
+    function getTheme() {
+      const s = getComputedStyle(document.documentElement);
+      const bg = s.getPropertyValue('--background').trim();
+      const isLight = document.documentElement.classList.contains('light') ||
+        bg.startsWith('#f') || bg.startsWith('rgb(25') || bg.startsWith('rgb(24');
+      return {
+        isLight,
+        fg: s.getPropertyValue('--foreground').trim() || (isLight ? '#0f172a' : '#f8fafc'),
+        muted: s.getPropertyValue('--muted-foreground').trim() || (isLight ? '#64748b' : '#94a3b8')
+      };
+    }
+
+    function proj(p, cx, cy, scale) {
+      const [x, y, z] = p;
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = x * cyw - y * syw;
+      const y1 = x * syw + y * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const z2 = z * cp - y1 * sp;
+      const y2 = z * sp + y1 * cp;
+      const persp = 4.3 / (4.3 + y2 * 0.44);
+      return [cx + x1 * scale * persp, cy - z2 * scale * persp];
+    }
+
+    function phaseInfo(u) {
+      if (u < 0.14) return { label: 'I · COLLECTOR CONVERGENCE → (0,0,0)', temp: '9,500 K', cur: '0.4 kA' };
+      if (u < 0.48) return { label: 'II · STEPPED LEADER & CORONA BRUSHES', temp: '14,200 K', cur: '1.2 kA' };
+      if (u < 0.58) return { label: '⚡ III · RETURN STROKE & M-COMPONENTS', temp: '30,400 K', cur: '32.8 kA' };
+      if (u < 0.82) return { label: 'IV · DART-LEADER RE-STRIKES ACROSS 0', temp: '22,800 K', cur: '14.5 kA' };
+      return { label: 'V · THERMAL INERTIA & BEAD-PLASMA DECAY', temp: '4,600 K', cur: '0.2 kA' };
+    }
+
+    function updateTelemetry() {
+      scrub.value = Math.round(progress * 1000);
+      const M = strikes.length || 6;
+      const exact = progress * M;
+      const idx = Math.min(M - 1, Math.floor(exact));
+      const u = exact - idx;
+      const ph = phaseInfo(u);
+      const dir = (idx % 2 === 0) ? '−Cone → (0,0,0) → +Cone' : '+Cone → (0,0,0) → −Cone';
+      telL.textContent = `Strike ${idx + 1}/${M} (${dir})  ·  ${ph.temp}  ·  ${ph.cur}`;
+      telR.textContent = `${totalSegments.toLocaleString()} 3D DBM segments · Waist a = 0`;
+    }
+
+    // Draw 3D Spine-Fan Magnetic Null Field Lines: B = (-x, -y, 2z) => trajectories r^2 |z| = const!
+    function drawMagneticNullField(cx, cy, scale, isLight, strong) {
+      ctx.save();
+      ctx.strokeStyle = isLight
+        ? (strong ? 'rgba(124,58,237,0.24)' : 'rgba(15,23,42,0.09)')
+        : (strong ? 'rgba(167,139,250,0.26)' : 'rgba(248,250,252,0.08)');
+      ctx.lineWidth = strong ? 1.05 : 0.8;
+
+      // Equatorial z = 0 fan disk & vertical +-Z spine axis meeting strictly at (0,0,0)
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const th = (i / 48) * Math.PI * 2;
+        const p = proj([0.78 * Math.cos(th), 0.78 * Math.sin(th), 0], cx, cy, scale);
+        if (i === 0) ctx.moveTo(p[0], p[1]);
+        else ctx.lineTo(p[0], p[1]);
+      }
+      const sp1 = proj([0, 0, -1.08], cx, cy, scale);
+      const sp2 = proj([0, 0, 1.08], cx, cy, scale);
+      ctx.moveTo(sp1[0], sp1[1]);
+      ctx.lineTo(sp2[0], sp2[1]);
+      ctx.stroke();
+
+      // Hyperbolic spine-fan hyperbolic field lines r(s) = r0 e^-s, z(s) = z0 e^2s
+      if (strong) {
+        ctx.setLineDash([]);
+        const nAz = 8;
+        for (let k = 0; k < nAz; k++) {
+          const az = (k / nAz) * Math.PI * 2 + 0.2;
+          [-1, 1].forEach((sgn) => {
+            ctx.beginPath();
+            for (let s = -0.55; s <= 0.85; s += 0.1) {
+              const r = 0.52 * Math.exp(-s);
+              const z = sgn * 0.24 * Math.exp(2 * s);
+              if (Math.hypot(r, z) > 1.15) continue;
+              const p = proj([r * Math.cos(az), r * Math.sin(az), z], cx, cy, scale);
+              if (s === -0.55) ctx.moveTo(p[0], p[1]);
+              else ctx.lineTo(p[0], p[1]);
+            }
+            ctx.stroke();
+          });
+        }
+      }
+      ctx.restore();
+    }
+
+    function renderFrame(w, h) {
+      const thm = getTheme();
+      const isLight = thm.isLight;
+      const cx = w * 0.5, cy = h * 0.505;
+      const scale = Math.min(w, h) * 0.41;
+      const cfg = PRESETS[presetIdx];
+
+      drawMagneticNullField(cx, cy, scale, isLight, cfg.showB);
+
+      const M = strikes.length;
+      if (!M) return;
+      const exact = progress * M;
+      const curK = Math.min(M - 1, Math.floor(exact));
+      const u = exact - curK; // 0..1 microphysical phase inside current strike
+
+      // 1. Persistent cooling plasma fossils from earlier strikes in this cycle
+      ctx.save();
+      ctx.beginPath();
+      ctx.strokeStyle = isLight ? 'rgba(100,116,139,0.15)' : 'rgba(148,163,184,0.13)';
+      ctx.lineWidth = 0.75;
+      for (let k = 0; k < curK; k++) {
+        const outNodes = strikes[k].outTree.nodes;
+        for (let i = 1; i < outNodes.length; i++) {
+          const nd = outNodes[i];
+          if (nd.order > 1) continue;
+          const p0 = proj(outNodes[nd.parent].p, cx, cy, scale);
+          const p1 = proj(nd.p, cx, cy, scale);
+          ctx.moveTo(p0[0], p0[1]);
+          ctx.lineTo(p1[0], p1[1]);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      const strike = strikes[curK];
+      const isPos = strike.pol > 0;
+
+      // Batched HDR Path buckets so 1,000+ active segments render in 7 stroke() calls!
+      // Buckets: 0:WideHalo, 1:MidHalo, 2:HotTrunkCore, 3:PrimaryBranch, 4:SecondaryTwig, 5:VioletCorona, 6:CoolingAmber
+      const paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+      const activeTips = [];
+
+      // Return-stroke & dart-leader global pulse intensities
+      let returnWaveS = 99; // runs from +1.0 (attach tip) down through 0.0 (null) to -1.0 (collector roots)
+      let returnFlash = 0;
+      if (u >= 0.48) {
+        returnWaveS = 1.0 - ((u - 0.48) / 0.075) * 2.0; // crosses +1 -> -1 in delta_u = 0.075 (12x leader speed!)
+        returnFlash = Math.exp(-(u - 0.48) / 0.11);
+      }
+      // Two secondary dart-leader re-strikes at u = 0.67 and u = 0.78
+      const dart1 = u >= 0.67 ? Math.exp(-(u - 0.67) / 0.045) : 0;
+      const dart2 = u >= 0.78 ? Math.exp(-(u - 0.78) / 0.045) : 0;
+      const dartSurge = Math.max(dart1, dart2 * 0.8);
+
+      // --- A. INBOUND COLLECTOR TREE (drains leaves -> (0,0,0) during u in [0, 0.16]) ---
+      const inNodes = strike.inTree.nodes;
+      const drainFront = Math.max(0, 1.0 - (u / 0.15)); // 1.0 at leaves -> 0.0 at (0,0,0)
+      for (let i = 1; i < inNodes.length; i++) {
+        const nd = inNodes[i];
+        if (nd.normStep < drainFront) continue; // hasn't drained inward that far yet
+
+        const p0 = proj(inNodes[nd.parent].p, cx, cy, scale);
+        const p1 = proj(nd.p, cx, cy, scale);
+
+        const sCoord = -nd.sMain; // in [-1, 0]
+        const hitByReturn = u >= 0.48 && returnWaveS <= sCoord;
+
+        if (hitByReturn) {
+          const thermalTau = 0.07 + 0.16 * nd.normI;
+          const heat = Math.exp(-(u - 0.51) / thermalTau) + (nd.onMain ? dartSurge * 0.85 : 0);
+          if (nd.onMain && heat > 0.32) {
+            paths[0].moveTo(p0[0], p0[1]); paths[0].lineTo(p1[0], p1[1]);
+            paths[2].moveTo(p0[0], p0[1]); paths[2].lineTo(p1[0], p1[1]);
+          } else if (heat > 0.22) {
+            paths[3].moveTo(p0[0], p0[1]); paths[3].lineTo(p1[0], p1[1]);
+          } else if (heat > 0.06) {
+            paths[6].moveTo(p0[0], p0[1]); paths[6].lineTo(p1[0], p1[1]);
+          }
+        } else if (u < 0.48) {
+          // Pre-return feeder filaments converging on (0,0,0)
+          if (nd.onMain || nd.normI > 0.35) {
+            paths[4].moveTo(p0[0], p0[1]); paths[4].lineTo(p1[0], p1[1]);
+          } else {
+            paths[5].moveTo(p0[0], p0[1]); paths[5].lineTo(p1[0], p1[1]);
+          }
+        }
+      }
+
+      // --- B. OUTBOUND STEPPED-LEADER & RETURN-STROKE TREE (erupts from (0,0,0) for u >= 0.13) ---
+      if (u >= 0.13) {
+        const outNodes = strike.outTree.nodes;
+        // Quantize leader front into ~20 discrete hesitant steps!
+        const rawLeader = Math.min(1.0, (u - 0.13) / 0.35);
+        const steppedFront = u < 0.48 ? Math.floor(rawLeader * 22) / 22 : 1.0;
+
+        for (let i = 1; i < outNodes.length; i++) {
+          const nd = outNodes[i];
+          if (nd.normStep > steppedFront) continue;
+
+          const p0 = proj(outNodes[nd.parent].p, cx, cy, scale);
+          const p1 = proj(nd.p, cx, cy, scale);
+
+          if (u < 0.48) {
+            // Stepped-leader growth phase
+            const isFreshTip = (steppedFront - nd.normStep) < 0.075;
+            if (isFreshTip && activeTips.length < 28) {
+              activeTips.push({ p: nd.p, dir: nd.dir });
+            }
+            if (nd.normI > 0.42 || isFreshTip) {
+              paths[1].moveTo(p0[0], p0[1]); paths[1].lineTo(p1[0], p1[1]);
+              paths[3].moveTo(p0[0], p0[1]); paths[3].lineTo(p1[0], p1[1]);
+            } else if (nd.order <= 1) {
+              paths[4].moveTo(p0[0], p0[1]); paths[4].lineTo(p1[0], p1[1]);
+            } else {
+              paths[5].moveTo(p0[0], p0[1]); paths[5].lineTo(p1[0], p1[1]);
+            }
+          } else {
+            // Return-stroke, M-component branch surge, dart leaders & thermal-inertia cooling
+            const reachedMain = returnWaveS <= nd.branchRootS;
+            if (!reachedMain) {
+              paths[4].moveTo(p0[0], p0[1]); paths[4].lineTo(p1[0], p1[1]);
+              continue;
+            }
+            // Thermal inertia: high-current trunk stays hot much longer than thin 3rd-order twigs
+            const mAtten = nd.onMain ? 1.0 : Math.exp(-nd.branchDist * 0.11);
+            const tau = 0.055 + 0.19 * nd.normI;
+            const heat = mAtten * Math.exp(-(u - 0.48) / tau) + (nd.onMain ? dartSurge * 0.95 : dartSurge * 0.25 * mAtten);
+
+            if (nd.onMain && heat > 0.34) {
+              paths[0].moveTo(p0[0], p0[1]); paths[0].lineTo(p1[0], p1[1]);
+              paths[1].moveTo(p0[0], p0[1]); paths[1].lineTo(p1[0], p1[1]);
+              paths[2].moveTo(p0[0], p0[1]); paths[2].lineTo(p1[0], p1[1]);
+            } else if (heat > 0.28) {
+              paths[1].moveTo(p0[0], p0[1]); paths[1].lineTo(p1[0], p1[1]);
+              paths[3].moveTo(p0[0], p0[1]); paths[3].lineTo(p1[0], p1[1]);
+            } else if (heat > 0.12) {
+              paths[4].moveTo(p0[0], p0[1]); paths[4].lineTo(p1[0], p1[1]);
+            } else if (heat > 0.035) {
+              paths[6].moveTo(p0[0], p0[1]); paths[6].lineTo(p1[0], p1[1]);
+            }
+          }
+        }
+      }
+
+      // --- C. Violet Tip Corona Streamer Brushes ahead of active Stepped-Leader Tips ---
+      if (u >= 0.14 && u < 0.48) {
+        activeTips.forEach((tp, idx) => {
+          const [tx, ty, tz] = tp.p;
+          const [dx, dy, dz] = tp.dir;
+          for (let f = -1; f <= 1; f++) {
+            const sp = 0.042;
+            const cTip = [
+              tx + dx * sp + f * dy * 0.024,
+              ty + dy * sp - f * dx * 0.024,
+              tz + dz * sp
+            ];
+            const p0 = proj(tp.p, cx, cy, scale);
+            const p1 = proj(cTip, cx, cy, scale);
+            paths[5].moveTo(p0[0], p0[1]);
+            paths[5].lineTo(p1[0], p1[1]);
+          }
+        });
+      }
+
+      // --- D. Composite All 7 Plasma Temperature/Radius Buckets ---
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (!isLight) ctx.globalCompositeOperation = 'lighter';
+
+      const hueMain = isPos
+        ? (isLight ? '#0369a1' : '#38bdf8')
+        : (isLight ? '#b45309' : '#fbbf24');
+      const haloWide = isPos
+        ? (isLight ? 'rgba(2,132,199,0.18)' : 'rgba(56,189,248,0.22)')
+        : (isLight ? 'rgba(217,119,6,0.18)' : 'rgba(251,191,36,0.22)');
+      const haloMid = isPos
+        ? (isLight ? 'rgba(14,165,233,0.26)' : 'rgba(125,211,252,0.34)')
+        : (isLight ? 'rgba(245,158,11,0.26)' : 'rgba(253,224,71,0.34)');
+
+      // 0: Wide Return-Stroke Bloom Halo (30,000 K outer ionization sheath)
+      ctx.strokeStyle = haloWide;
+      ctx.lineWidth = 9.5;
+      ctx.stroke(paths[0]);
+
+      // 1: Mid Plasma Sheath
+      ctx.strokeStyle = haloMid;
+      ctx.lineWidth = 4.6;
+      ctx.stroke(paths[1]);
+
+      // 5: 9,000 K Violet Corona Streamers & 3rd/4th-order micro-twigs
+      ctx.strokeStyle = isLight ? 'rgba(124,58,237,0.48)' : 'rgba(192,132,252,0.46)';
+      ctx.lineWidth = 0.65;
+      ctx.stroke(paths[5]);
+
+      // 6: 4,200 K Cooling Amber-Crimson Residual Channel
+      ctx.strokeStyle = isLight ? 'rgba(225,29,72,0.42)' : 'rgba(251,113,133,0.44)';
+      ctx.lineWidth = 1.05;
+      ctx.stroke(paths[6]);
+
+      // 4: Secondary Leader Branches
+      ctx.strokeStyle = isPos
+        ? (isLight ? 'rgba(2,132,199,0.68)' : 'rgba(56,189,248,0.62)')
+        : (isLight ? 'rgba(217,119,6,0.68)' : 'rgba(251,191,36,0.62)');
+      ctx.lineWidth = 1.15;
+      ctx.stroke(paths[4]);
+
+      // 3: Primary High-Current Branches
+      ctx.strokeStyle = hueMain;
+      ctx.lineWidth = 1.85;
+      ctx.stroke(paths[3]);
+
+      // 2: 30,000 K Incandescent Return-Stroke Trunk Core
+      ctx.strokeStyle = isLight ? '#0f172a' : '#ffffff';
+      ctx.lineWidth = 2.5 + returnFlash * 1.1;
+      ctx.stroke(paths[2]);
+
+      // --- E. Rayleigh-Plateau Bead-Lightning Knots during Late Cooling (u in [0.74, 0.99]) ---
+      if (u >= 0.74) {
+        const beadAlpha = Math.sin(((u - 0.74) / 0.26) * Math.PI) * 0.85;
+        ctx.fillStyle = isLight
+          ? `rgba(225,29,72,${beadAlpha})`
+          : `rgba(253,186,116,${beadAlpha})`;
+        strike.outTree.beads.forEach((bp) => {
+          const pr = proj(bp, cx, cy, scale);
+          ctx.beginPath();
+          ctx.arc(pr[0], pr[1], 1.75, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // --- F. Equatorial z = 0 Null-Point Attachment Shock Ring & (0,0,0) Pinhole ---
+      if (u >= 0.49 && u <= 0.78) {
+        const shT = (u - 0.49) / 0.29;
+        const shR = 0.04 + shT * 0.56;
+        const shAlpha = (1 - shT) * 0.72;
+        ctx.strokeStyle = isLight
+          ? `rgba(225,29,72,${shAlpha})`
+          : `rgba(244,114,182,${shAlpha})`;
+        ctx.lineWidth = 1.6 * (1 - shT * 0.5);
+        ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const th = (i / 40) * Math.PI * 2;
+          const p = proj([shR * Math.cos(th), shR * Math.sin(th), 0], cx, cy, scale);
+          if (i === 0) ctx.moveTo(p[0], p[1]);
+          else ctx.lineTo(p[0], p[1]);
+        }
+        ctx.stroke();
+      }
+
+      const p0 = proj([0, 0, 0], cx, cy, scale);
+      const burst = Math.max(u > 0.11 && u < 0.20 ? 0.5 : 0, returnFlash, dartSurge * 0.75);
+      const rad0 = 7 + burst * 22;
+      const g0 = ctx.createRadialGradient(p0[0], p0[1], 0.5, p0[0], p0[1], rad0);
+      g0.addColorStop(0, isLight ? 'rgba(225,29,72,0.95)' : 'rgba(255,255,255,1)');
+      g0.addColorStop(0.35, isLight ? 'rgba(225,29,72,0.35)' : 'rgba(251,113,133,0.65)');
+      g0.addColorStop(1, 'rgba(251,113,133,0)');
+      ctx.fillStyle = g0;
+      ctx.beginPath();
+      ctx.arc(p0[0], p0[1], rad0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = isLight ? '#e11d48' : '#fb7185';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(p0[0], p0[1], 3.8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // --- G. Minimal Live Phase HUD Overlay (>=12px) ---
+      const ph = phaseInfo(u);
+      ctx.font = '12px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = thm.fg;
+      ctx.fillText(ph.label, 10, 18);
+      ctx.fillStyle = thm.muted;
+      ctx.fillText(
+        cfg.showB
+          ? 'Spine-Fan Null B = (−x, −y, 2z) · Lorentz J×B twist'
+          : `Laplacian DBM P ∝ |E|^${cfg.eta} · Kirchhoff I = ∑ I_child`,
+        10, 34
+      );
+    }
+
+    function loop() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      if (playing) {
+        const dt = slowMo ? 0.00048 : 0.0021;
+        progress = (progress + dt) % 1.0;
+        updateTelemetry();
+      }
+      if (!dragging) {
+        yaw += 0.0034;
+      }
+
+      renderFrame(rect.width, rect.height);
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('themechange', () => updateTelemetry());
+    rebuildSimulation();
+    requestAnimationFrame(loop);
+  </script>
+</div>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const q = new URLSearchParams(location.search);
+  const from = q.get('from');
+  const backLink = document.getElementById('dao-back-link');
+  if (from && /^[a-z0-9-]+$/.test(from) && backLink) {
+    backLink.href = '/dao/' + from + '/';
+    backLink.textContent = '← Back to /dao/' + from + '/';
+  }
+  const m = q.get('mode');
+  if (m !== null) {
+    const btn = document.querySelector('[data-mode="' + m + '"]');
+    if (btn) btn.click();
+  }
+  const p = q.get('preset');
+  if (p !== null) {
+    const btn = document.querySelector('[data-preset="' + p + '"]');
+    if (btn) btn.click();
+  }
+  const g = q.get('grp');
+  if (g !== null) {
+    const btn = document.querySelector('[data-grp="' + g + '"]');
+    if (btn) btn.click();
+  }
+  const sub = q.get('sub');
+  if (sub !== null) {
+    setTimeout(() => {
+      const btns = document.querySelectorAll('#sub-bar button');
+      const idx = Number(sub);
+      if (btns[idx]) btns[idx].click();
+    }, 20);
+  }
+});
+</script>
+</body>
+</html>

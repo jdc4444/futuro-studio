@@ -492,11 +492,19 @@ function updateHistory() {
   $('history-meta').textContent='December '+day+', 2026 · '+(i+1)+' / '+order.length;
   $('history-note').textContent=view.note;
   const source=$('history-source');
-  source.textContent=selected.source.replace(/^Thread · /,'').split('/').pop();
+  const srcText=selected.source.replace(/^Thread · /,'').split('/').pop();
+  source.replaceChildren();
   if(selected.sourceUrl){
     const link=document.createElement('a');link.href=selected.sourceUrl;
-    link.textContent=source.textContent;link.style.color='inherit';
-    source.replaceChildren(link);
+    link.textContent=srcText;link.style.color='inherit';
+    source.append(link);
+  }else{
+    source.append(srcText);
+  }
+  if(selected.draftUrl){
+    const draftLink=document.createElement('a');draftLink.href=selected.draftUrl;
+    draftLink.textContent=(selected.draftLabel||'Interactive draft')+' ↗';draftLink.style.color='inherit';
+    source.append(' · ',draftLink);
   }
   $('history-view').textContent=view.framing;
 }

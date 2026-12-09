@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pure-Line Newtonian Fluid Lightning · Elastic Wall Ricochets & Two-Way Spout — Dao Draft · Futuro</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --background: #070a12;
+    --foreground: #e6edf7;
+    --card: #101726;
+    --card-border: rgba(148, 163, 184, 0.22);
+    --primary: #38bdf8;
+    --primary-foreground: #05111f;
+    --muted-foreground: #94a3b8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  .dao-draft-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 16px 20px;
+  }
+  .dao-draft-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .dao-draft-nav a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .dao-draft-nav a:hover { text-decoration: underline; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: none; }
+  .antialiased { -webkit-font-smoothing: antialiased; }
+  .select-none { user-select: none; -webkit-user-select: none; }
+  .bg-transparent { background-color: var(--background); }
+  .bg-\[var\(--card\)\] { background-color: var(--card); }
+  .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+  .text-\[var\(--foreground\)\] { color: var(--foreground); }
+  .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+  .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+  .border { border: 1px solid var(--card-border); }
+  .border-b { border-bottom: 1px solid var(--card-border); }
+  .border-t { border-top: 1px solid var(--card-border); }
+  .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+  .rounded { border-radius: 6px; }
+  .flex { display: flex; }
+  .flex-wrap { flex-wrap: wrap; }
+  .block { display: block; }
+  .relative { position: relative; }
+  .absolute { position: absolute; }
+  .top-1\.5 { top: 6px; }
+  .left-2\.5 { left: 10px; }
+  .pointer-events-none { pointer-events: none; }
+  .items-center { align-items: center; }
+  .items-baseline { align-items: baseline; }
+  .justify-between { justify-content: space-between; }
+  .shrink-0 { flex-shrink: 0; }
+  .min-w-0 { min-width: 0; }
+  .max-w-full { max-width: 100%; }
+  .w-full { width: 100%; }
+  .w-16 { width: 4rem; }
+  .w-20, .sm\:w-20 { width: 5rem; }
+  .w-24, .sm\:w-24 { width: 6rem; }
+  .sm\:w-28 { width: 7rem; }
+  .overflow-x-auto { overflow-x: auto; }
+  .whitespace-nowrap { white-space: nowrap; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gap-1 { gap: 4px; }
+  .gap-1\.5 { gap: 6px; }
+  .gap-2 { gap: 8px; }
+  .gap-x-4 { column-gap: 16px; }
+  .gap-y-0\.5 { row-gap: 2px; }
+  .gap-y-1 { row-gap: 4px; }
+  .p-0 { padding: 0; }
+  .m-0 { margin: 0; }
+  .px-2 { padding-left: 8px; padding-right: 8px; }
+  .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+  .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+  .py-1 { padding-top: 4px; padding-bottom: 4px; }
+  .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+  .pb-1 { padding-bottom: 4px; }
+  .pb-1\.5 { padding-bottom: 6px; }
+  .pb-2 { padding-bottom: 8px; }
+  .pt-0\.5 { padding-top: 2px; }
+  .pt-1 { padding-top: 4px; }
+  .pt-1\.5 { padding-top: 6px; }
+  .space-y-1 > * + * { margin-top: 4px; }
+  .space-y-1\.5 > * + * { margin-top: 6px; }
+  .space-y-2 > * + * { margin-top: 8px; }
+  .text-xs { font-size: 12px; line-height: 1.4; }
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+  .font-medium { font-weight: 500; }
+  .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .cursor-pointer { cursor: pointer; }
+  .cursor-grab { cursor: grab; }
+  .active\:cursor-grabbing:active { cursor: grabbing; }
+  .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+  .transition-colors { transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+  .opacity-60 { opacity: 0.6; }
+  canvas#stage { height: min(560px, 66vh) !important; background: rgba(10, 15, 28, 0.65); }
+</style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+<div class="dao-draft-shell">
+  <nav class="dao-draft-nav" aria-label="Dao draft navigation"><span><a id="dao-back-link" href="/dao/fluid-lightning-turnover/">← Back to /dao/fluid-lightning-turnover/</a> &nbsp;·&nbsp; <a href="/dao/drafts/">All interactive drafts</a> &nbsp;·&nbsp; <a href="/dao/?index=1">Dao gallery</a></span><span class="font-mono">fluid_lightning_lines.html</span></nav>
+
+  <div class="py-1 space-y-1 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap max-w-full">
+        <button data-mode="0" class="mode-btn px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors">1 · Turnover</button>
+        <button data-mode="1" class="mode-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">2 · Two-Way Spout</button>
+        <button id="slow-btn" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono text-xs transition-colors">Slow-Mo</button>
+        <button id="play-btn" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] font-mono text-xs">⏸</button>
+      </div>
+      <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] shrink-0">
+        <span id="swirl-label" class="font-mono">Swirl 1.2×</span>
+        <input id="swirl-slider" type="range" min="40" max="200" value="120" class="w-20 sm:w-24 accent-[var(--primary)] cursor-pointer" />
+      </label>
+    </div>
+
+    <canvas id="stage" class="w-full block cursor-grab active:cursor-grabbing" style="height:366px;"></canvas>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
+    const slowBtn = document.getElementById('slow-btn');
+    const playBtn = document.getElementById('play-btn');
+    const swirlSlider = document.getElementById('swirl-slider');
+    const swirlLabel = document.getElementById('swirl-label');
+
+    let mode = 0; // 0: Conserved drain + 180° turnover when empty; 1: Two-way spout rebound
+    let playing = true;
+    let slowMo = false;
+    let swirlGain = 1.20;
+    let yaw = 0.42;
+    let pitch = 0.18;
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+    let simTime = 0;
+
+    // Turnover / direction state (100% conserved filaments — zero teleportation!)
+    let flipping = false;
+    let flipProg = 0;      // 0..1 during 180° turnover
+    let flipAngleX = 0;    // visual rotation during turnover
+    let pumpingUp = false; // used in mode 1 when bottom bottle reaches ~97% full
+
+    const Z_MAX = 1.15;
+    const THROAT_A = 0.056;
+
+    function bottleR(z) {
+      const az = Math.min(Z_MAX, Math.abs(z));
+      const shoulder = Math.pow(Math.tanh(az / 0.36), 1.12);
+      const cap = 1.0 - 0.12 * Math.pow(az / Z_MAX, 5);
+      return THROAT_A + 0.61 * shoulder * cap;
+    }
+
+    modeBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        mode = Number(b.dataset.mode);
+        pumpingUp = false;
+        modeBtns.forEach((btn, idx) => {
+          btn.className = idx === mode
+            ? 'mode-btn px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors'
+            : 'mode-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors';
+        });
+      });
+    });
+
+    slowBtn.addEventListener('click', () => {
+      slowMo = !slowMo;
+      slowBtn.className = slowMo
+        ? 'px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs transition-colors'
+        : 'px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono text-xs transition-colors';
+    });
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? '⏸' : '▶';
+    });
+
+    swirlSlider.addEventListener('input', () => {
+      swirlGain = Number(swirlSlider.value) / 100;
+      swirlLabel.textContent = `Swirl ${swirlGain.toFixed(1)}×`;
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      yaw += (e.clientX - lastX) * 0.0085;
+      pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - lastY) * 0.0085));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+
+    function strokePalette() {
+      const s = getComputedStyle(document.documentElement);
+      const bg = s.getPropertyValue('--background').trim();
+      const isLight = document.documentElement.classList.contains('light') ||
+        bg.startsWith('#f') || bg.startsWith('rgb(25') || bg.startsWith('rgb(24');
+      const rgb = isLight ? '15, 23, 42' : '241, 245, 249';
+      return {
+        bottle: `rgba(${rgb}, 0.20)`,
+        bottleSide: `rgba(${rgb}, 0.34)`,
+        froth: `rgba(${rgb}, 0.44)`,
+        main: `rgba(${rgb}, 0.86)`
+      };
+    }
+
+    // 3D Divergence-Free Curl-Noise Turbulence (u = curl Psi)
+    function curlEddy(x, y, z, t) {
+      const k = 7.5, w1 = t * 3.1, w2 = t * 4.8;
+      return [
+        -Math.sin(k * x + w1) * Math.sin(k * y - w2) - Math.cos(k * z + w1) * Math.cos(k * x - w2),
+        -Math.sin(k * y + w1) * Math.sin(k * z - w2) - Math.cos(k * x + w1) * Math.cos(k * y - w2),
+        -Math.sin(k * z + w1) * Math.sin(k * x - w2) - Math.cos(k * y + w1) * Math.cos(k * z - w2)
+      ];
+    }
+
+    // --- 136 Permanently Conserved Multi-Node Newtonian Fluid-Lightning Filaments ---
+    const NUM_FILAMENTS = 136;
+    const NODES = 14;
+    const filaments = [];
+
+    // 145 Hairline Frothing Vortex-Curl Loops (ride & bounce off sides at the sloshing pool surface!)
+    const NUM_FROTH = 145;
+    const FROTH_PTS = 6;
+    const frothLoops = [];
+
+    // 56 Ballistic Wall-Ricochet & Impact Splash Whip-Lines
+    const NUM_SPLASH = 56;
+    const splashLines = [];
+
+    // 22 Counter-Swirling Inner Air-Core Helix Lines threading opposite direction through (0,0,0)
+    const NUM_CORE = 22;
+    const coreLines = [];
+
+    function initAll() {
+      for (let i = 0; i < NUM_FILAMENTS; i++) {
+        const z0 = 0.06 + (Z_MAX - 0.12) * ((i + 0.5) / NUM_FILAMENTS);
+        const wR = bottleR(z0) * 0.96;
+        const r0 = 0.14 + Math.sqrt((i * 0.618034) % 1) * (wR - 0.14);
+        const a0 = i * 2.39996;
+        const vt0 = 3.2 * swirlGain;
+
+        const f = {
+          x: new Float32Array(NODES),
+          y: new Float32Array(NODES),
+          z: new Float32Array(NODES),
+          vx: new Float32Array(NODES),
+          vy: new Float32Array(NODES),
+          vz: new Float32Array(NODES),
+          seed: i * 13.7 + 1.1
+        };
+
+        for (let j = 0; j < NODES; j++) {
+          const ang = a0 - j * 0.065;
+          const rj = Math.min(wR, r0 + ((j % 3) - 1) * 0.012);
+          const zj = Math.max(0.03, Math.min(Z_MAX - 0.04, z0 - j * 0.008));
+          f.x[j] = rj * Math.cos(ang);
+          f.y[j] = rj * Math.sin(ang);
+          f.z[j] = zj;
+          f.vx[j] = -vt0 * Math.sin(ang) + (Math.random() - 0.5) * 0.6;
+          f.vy[j] =  vt0 * Math.cos(ang) + (Math.random() - 0.5) * 0.6;
+          f.vz[j] = -0.12;
+        }
+        filaments.push(f);
+      }
+
+      for (let i = 0; i < NUM_FROTH; i++) {
+        const fl = {
+          cx: 0, cy: 0, cz: -0.9,
+          vx: 0, vy: 0, vz: 0,
+          rad: 0.018 + (i % 7) * 0.0045,
+          spin: (i % 2 === 0 ? 1 : -1) * (8 + (i % 5) * 3),
+          ang: i * 1.7,
+          life: (i / NUM_FROTH) * 0.8,
+          maxLife: 0.45 + (i % 9) * 0.06,
+          onTop: i < 26
+        };
+        respawnFroth(fl, 0.95, -0.95, true);
+        frothLoops.push(fl);
+      }
+
+      for (let i = 0; i < NUM_SPLASH; i++) {
+        const sl = { x: 0, y: 0, z: -0.9, vx: 0, vy: 0, vz: 0, age: (i / NUM_SPLASH) * 0.5, dur: 0.48, seed: i * 7.3 };
+        respawnSplash(sl, -0.95, true);
+        splashLines.push(sl);
+      }
+
+      for (let i = 0; i < NUM_CORE; i++) {
+        coreLines.push({ s: i / NUM_CORE, speed: 0.55 + (i % 5) * 0.11, ang: i * 1.9 });
+      }
+    }
+
+    function respawnFroth(fl, zTop, zPool, drainingDown) {
+      fl.life = 0;
+      fl.onTop = drainingDown ? (Math.random() < 0.18) : (Math.random() < 0.82);
+      const surfZ = fl.onTop ? zTop : zPool;
+      const wR = bottleR(surfZ) * 0.96;
+      const r = 0.08 + Math.sqrt(Math.random()) * Math.max(0.04, wR - 0.08);
+      const a = Math.random() * Math.PI * 2;
+      fl.cx = r * Math.cos(a);
+      fl.cy = r * Math.sin(a);
+      fl.cz = surfZ;
+      const vt = 3.0 * swirlGain;
+      // Strong outward radial velocity component so froth loops slosh into & bounce off the bottle sides!
+      const vr = (0.6 + Math.random() * 1.2) * swirlGain;
+      fl.vx = -vt * Math.sin(a) + vr * Math.cos(a);
+      fl.vy =  vt * Math.cos(a) + vr * Math.sin(a);
+      fl.vz = (Math.random() - 0.5) * 0.5;
+    }
+
+    function respawnSplash(sl, recvZ, drainingDown) {
+      sl.age = 0;
+      sl.dur = 0.34 + Math.random() * 0.34;
+      const wR = bottleR(recvZ) * 0.95;
+      const r = 0.12 + Math.random() * Math.max(0.05, wR - 0.14);
+      const a = Math.random() * Math.PI * 2;
+      sl.x = r * Math.cos(a);
+      sl.y = r * Math.sin(a);
+      sl.z = recvZ;
+      const vt = 2.6 * swirlGain;
+      const vr = (Math.random() - 0.25) * 1.8 * swirlGain;
+      sl.vx = -vt * Math.sin(a) + vr * Math.cos(a);
+      sl.vy =  vt * Math.cos(a) + vr * Math.sin(a);
+      sl.vz = (0.85 + Math.random() * 1.25) * Math.min(1.2, swirlGain);
+      sl.drainingDown = drainingDown;
+    }
+
+    // Rotate all conserved filament states 180° in-place when physical bottle turnover completes!
+    function invertAllFilaments180() {
+      for (let i = 0; i < NUM_FILAMENTS; i++) {
+        const f = filaments[i];
+        for (let j = 0; j < NODES; j++) {
+          f.y[j] = -f.y[j];
+          f.z[j] = -f.z[j];
+          f.vy[j] = -f.vy[j];
+          f.vz[j] = -f.vz[j];
+        }
+      }
+    }
+
+    // Parabolic centrifugal bowl + rotating m=1 slosh wave climbing up & bouncing off the bottle sides!
+    function sloshSurfaceZ(x, y, baseZ, t) {
+      const r = Math.hypot(x, y);
+      const dish = 0.13 * swirlGain * (r / 0.60) * (r / 0.60) - 0.045 * swirlGain;
+      const wave = 0.048 * swirlGain * ((x * Math.cos(t * 4.6) + y * Math.sin(t * 4.6)) / 0.60);
+      return baseZ + dish + wave;
+    }
+
+    function stepSubFrame(dt) {
+      // Count actual conserved filaments in Top (z >= 0) vs Bottom (z < 0)
+      let topNodes = 0;
+      const totalNodes = NUM_FILAMENTS * NODES;
+      for (let i = 0; i < NUM_FILAMENTS; i++) {
+        const f = filaments[i];
+        for (let j = 0; j < NODES; j++) if (f.z[j] >= 0) topNodes++;
+      }
+      const topFrac = topNodes / totalNodes;
+      const botFrac = 1.0 - topFrac;
+
+      // Trigger Turnover (Mode 0) or Two-Way Spout Reversal (Mode 1) when chamber finishes emptying!
+      if (mode === 0) {
+        if (topFrac < 0.018 && !flipping) {
+          flipping = true;
+          flipProg = 0;
+        }
+      } else {
+        if (!pumpingUp && topFrac < 0.025) pumpingUp = true;
+        else if (pumpingUp && botFrac < 0.025) pumpingUp = false;
+      }
+
+      if (flipping) {
+        flipProg += dt * 1.15;
+        const s = 0.5 - 0.5 * Math.cos(Math.min(1, flipProg) * Math.PI);
+        flipAngleX = s * Math.PI;
+        if (flipProg >= 1.0) {
+          flipping = false;
+          flipAngleX = 0;
+          invertAllFilaments180();
+        }
+        return;
+      }
+
+      const drainingDown = mode === 0 ? true : !pumpingUp;
+      const zTop = 0.04 + (Z_MAX - 0.08) * Math.pow(topFrac, 0.76);
+      const zPool = -Z_MAX + 0.04 + (Z_MAX - 0.08) * Math.pow(botFrac, 0.80);
+
+      // 1. Integrate True Newtonian Inertia + Centrifugal Fling + Elastic Curved-Bottle Side Bounces!
+      for (let i = 0; i < NUM_FILAMENTS; i++) {
+        const f = filaments[i];
+        for (let j = 0; j < NODES; j++) {
+          let x = f.x[j], y = f.y[j], z = f.z[j];
+          let vx = f.vx[j], vy = f.vy[j], vz = f.vz[j];
+
+          const r = Math.hypot(x, y) + 1e-5;
+          const rx = x / r, ry = y / r;
+          const tx = -ry, ty = rx;
+          const vt = vx * tx + vy * ty;
+          const eddy = curlEddy(x, y, z, simTime);
+
+          if (drainingDown) {
+            if (z >= 0) {
+              // UPPER WHIRLPOOL: orbits & bounces off curved funnel walls, accelerating down central air-core funnel!
+              const inNozzle = z < 0.16 ? (1.0 - z / 0.16) : 0.0;
+              const targetVt = (3.1 * swirlGain + 0.85 * swirlGain / (r + 0.16)) * (1.0 - 0.42 * inNozzle);
+              const aTheta = (targetVt - vt) * 3.8;
+              // Keep inward pull slightly below vt^2/r in upper body so centrifugal force flings lines into & bounces off bottle sides!
+              const funnelW = 0.78 + 0.56 * (1.0 - z / Math.max(0.14, zTop)) + 0.85 * inNozzle;
+              const pull = (vt * vt / Math.max(0.09, r)) * funnelW * Math.min(1.0, r / 0.08) + inNozzle * 2.0 * r;
+              const targetVz = -0.10 - 1.95 * Math.exp(-(r * r) / (0.125 * 0.125));
+
+              vx += (tx * aTheta - rx * pull + eddy[0] * 0.45) * dt;
+              vy += (ty * aTheta - ry * pull + eddy[1] * 0.45) * dt;
+              vz += ((targetVz - vz) * 4.8 + eddy[2] * 0.35) * dt;
+
+              x += vx * dt; y += vy * dt; z += vz * dt;
+
+              const surfTop = sloshSurfaceZ(x, y, zTop, simTime);
+              if (z > surfTop) { z = surfTop; if (vz > 0) vz *= -0.5; }
+              if (z < 0.002 && Math.hypot(x, y) > THROAT_A * 0.99) {
+                const sc = (THROAT_A * 0.95) / Math.hypot(x, y);
+                x *= (0.86 + 0.14 * sc);
+                y *= (0.86 + 0.14 * sc);
+                z = 0.003;
+              }
+            } else {
+              // LOWER BOTTLE: Free-fall centrifugal fling -> RICOCHETING off lower bottle sides -> Sloshing frothing pool!
+              const surfBot = sloshSurfaceZ(x, y, zPool, simTime);
+              const inPool = z <= surfBot;
+              const targetVt = (inPool ? (2.6 + 0.45 / (r + 0.18)) : 3.55) * swirlGain;
+              const aTheta = (targetVt - vt) * (inPool ? 2.8 : 3.2);
+
+              vx += (tx * aTheta + eddy[0] * (inPool ? 0.95 : 0.35)) * dt;
+              vy += (ty * aTheta + eddy[1] * (inPool ? 0.95 : 0.35)) * dt;
+
+              if (!inPool) {
+                // Pure gravity free-fall with ZERO artificial inward force -> flings tangentially straight into glass walls!
+                vz += -2.95 * dt;
+              } else {
+                vz += (-1.15 + eddy[2] * 1.1) * dt;
+                // Sloshing wave force driving pool filaments outward to bounce off the lower bottle sides!
+                const sloshPush = 2.1 * swirlGain * Math.sin(simTime * 5.2 + Math.atan2(y, x) * 2.0);
+                vx += rx * sloshPush * dt;
+                vy += ry * sloshPush * dt;
+              }
+
+              x += vx * dt; y += vy * dt; z += vz * dt;
+              if (inPool && z > surfBot) { z = surfBot; if (vz > 0) vz *= -0.58; }
+              if (z < -Z_MAX + 0.02) { z = -Z_MAX + 0.02; vz = Math.abs(vz) * (inPool ? 0.48 : 0.74); }
+            }
+          } else {
+            // MODE 1 UPWARD WATERSPOUT REBOUND: Bottom pool funnels into central upward tornado spout -> fountains & bounces off Top bottle sides!
+            if (z < 0) {
+              const inNozzle = z > -0.18 ? (1.0 - Math.abs(z) / 0.18) : 0.0;
+              const targetVt = (3.0 * swirlGain + 0.85 * swirlGain / (r + 0.16)) * (1.0 - 0.45 * inNozzle);
+              const aTheta = (targetVt - vt) * 3.8;
+              const funnelW = 1.28 + 0.60 * (1.0 - botFrac) + 0.85 * inNozzle;
+              const pull = (vt * vt / Math.max(0.09, r)) * funnelW * Math.min(1.0, r / 0.08) + 1.35 * r + inNozzle * 2.0 * r;
+              const targetVz = 0.24 + 2.15 * Math.exp(-(r * r) / (0.135 * 0.135));
+
+              vx += (tx * aTheta - rx * pull + eddy[0] * 0.45) * dt;
+              vy += (ty * aTheta - ry * pull + eddy[1] * 0.45) * dt;
+              vz += ((targetVz - vz) * 4.8 + eddy[2] * 0.35) * dt;
+              x += vx * dt; y += vy * dt; z += vz * dt;
+
+              if (z < -Z_MAX + 0.02) { z = -Z_MAX + 0.02; if (vz < 0) vz *= -0.5; }
+              if (z > -0.002 && Math.hypot(x, y) > THROAT_A * 0.99) {
+                const sc = (THROAT_A * 0.95) / Math.hypot(x, y);
+                x *= (0.84 + 0.16 * sc); y *= (0.84 + 0.16 * sc);
+                z = -0.003;
+              }
+            } else {
+              const surfTop = sloshSurfaceZ(x, y, zTop, simTime);
+              const inPool = z <= surfTop;
+              const targetVt = (inPool ? 2.65 : 3.55) * swirlGain;
+              vx += (tx * (targetVt - vt) * 3.0 + eddy[0] * 0.85) * dt;
+              vy += (ty * (targetVt - vt) * 3.0 + eddy[1] * 0.85) * dt;
+              // Upward fountain jet out of (0,0,0) arches up & falls onto rising top pool while bouncing off top bottle sides!
+              const jetBoost = (r < 0.14 && z < surfTop + 0.35) ? 3.8 : -2.6;
+              vz += (jetBoost + eddy[2] * 0.9) * dt;
+              if (inPool) {
+                const sloshPush = 2.1 * swirlGain * Math.sin(simTime * 5.2 + Math.atan2(y, x) * 2.0);
+                vx += rx * sloshPush * dt;
+                vy += ry * sloshPush * dt;
+              }
+              x += vx * dt; y += vy * dt; z += vz * dt;
+              if (z > Z_MAX - 0.03) { z = Z_MAX - 0.03; vz = -Math.abs(vz) * 0.65; }
+              if (z < 0.025) { z = 0.025; if (vz < 0) vz = Math.abs(vz) * 0.55 + 0.35; }
+            }
+          }
+
+          // CRISP ELASTIC BOUNCE OFF THE EXACT CURVED BOTTLE SIDE WALL r = bottleR(z) * 0.99!
+          const rN = Math.hypot(x, y);
+          const wR = bottleR(z) * 0.99;
+          if (rN >= wR && rN > 1e-5) {
+            const nx = x / rN, ny = y / rN;
+            x = nx * wR;
+            y = ny * wR;
+            const vn = vx * nx + vy * ny;
+            if (vn > 0) {
+              // Taper radial kick only inside the narrow |z| < 0.13 throat nozzle so nozzle never chokes!
+              const throatMask = Math.min(1.0, Math.max(0.0, (Math.abs(z) - 0.11) / 0.15));
+              const e = 0.78 * throatMask;
+              const kick = Math.max(vn * (1.0 + e), 1.28 * swirlGain * throatMask);
+              vx -= kick * nx;
+              vy -= kick * ny;
+            }
+          }
+
+          const vxy = Math.hypot(vx, vy);
+          if (vxy > 7.5) { vx *= 7.5 / vxy; vy *= 7.5 / vxy; }
+          vz = Math.max(-4.5, Math.min(4.5, vz));
+
+          f.x[j] = x; f.y[j] = y; f.z[j] = z;
+          f.vx[j] = vx; f.vy[j] = vy; f.vz[j] = vz;
+        }
+
+        // CYLINDRICAL ARC-PRESERVING COHESION:
+        // Bounds angular/axial separation along the filament WITHOUT averaging Cartesian (x, y) chords,
+        // so curved filaments NEVER shrink inward away from the bottle walls and preserve sharp V-bounces!
+        for (let j = 1; j < NODES; j++) {
+          // Never pull a pre-throat node outward toward a post-throat node across z = 0!
+          if ((f.z[j] >= 0) !== (f.z[j - 1] >= 0)) continue;
+
+          let rPrev = Math.hypot(f.x[j - 1], f.y[j - 1]) + 1e-5;
+          let rCur  = Math.hypot(f.x[j], f.y[j]) + 1e-5;
+          let aPrev = Math.atan2(f.y[j - 1], f.x[j - 1]);
+          let aCur  = Math.atan2(f.y[j], f.x[j]);
+
+          let dA = aCur - aPrev;
+          if (dA > Math.PI) dA -= Math.PI * 2;
+          if (dA < -Math.PI) dA += Math.PI * 2;
+
+          const maxAng = 0.16;
+          if (Math.abs(dA) > maxAng) {
+            aCur = aPrev + Math.sign(dA) * (maxAng + (Math.abs(dA) - maxAng) * 0.45);
+          }
+
+          const dz = f.z[j] - f.z[j - 1];
+          if (Math.abs(dz) > 0.065) {
+            f.z[j] = f.z[j - 1] + Math.sign(dz) * (0.065 + (Math.abs(dz) - 0.065) * 0.5);
+          }
+
+          const dr = rCur - rPrev;
+          if (Math.abs(dr) > 0.085) {
+            rCur = rPrev + Math.sign(dr) * (0.085 + (Math.abs(dr) - 0.085) * 0.55);
+          }
+          rCur = Math.min(bottleR(f.z[j]) * 0.99, rCur);
+
+          f.x[j] = rCur * Math.cos(aCur);
+          f.y[j] = rCur * Math.sin(aCur);
+        }
+      }
+
+      // 2. Step 145 Frothing Vortex-Curl Loops (sloshing & bouncing elastically off the bottle sides!)
+      for (let i = 0; i < NUM_FROTH; i++) {
+        const fl = frothLoops[i];
+        fl.life += dt;
+        if (fl.life >= fl.maxLife || (fl.onTop && topFrac < 0.03) || (!fl.onTop && botFrac < 0.03)) {
+          respawnFroth(fl, zTop, zPool, drainingDown);
+          continue;
+        }
+        const r = Math.hypot(fl.cx, fl.cy) + 1e-5;
+        const tx = -fl.cy / r, ty = fl.cx / r;
+        const vt = fl.vx * tx + fl.vy * ty;
+        const targetVt = 3.1 * swirlGain;
+        const eddy = curlEddy(fl.cx, fl.cy, fl.cz, simTime + i);
+
+        fl.vx += (tx * (targetVt - vt) * 3.2 + eddy[0] * 1.1) * dt;
+        fl.vy += (ty * (targetVt - vt) * 3.2 + eddy[1] * 1.1) * dt;
+
+        const baseZ = fl.onTop ? zTop : zPool;
+        const targetZ = sloshSurfaceZ(fl.cx, fl.cy, baseZ, simTime);
+        fl.cz += (targetZ - fl.cz) * 8.0 * dt;
+        fl.cx += fl.vx * dt;
+        fl.cy += fl.vy * dt;
+        fl.ang += fl.spin * dt;
+
+        const rN = Math.hypot(fl.cx, fl.cy);
+        const wR = Math.max(0.02, bottleR(fl.cz) * 0.985 - fl.rad);
+        if (rN >= wR && rN > 1e-5) {
+          const nx = fl.cx / rN, ny = fl.cy / rN;
+          fl.cx = nx * wR; fl.cy = ny * wR;
+          const vn = fl.vx * nx + fl.vy * ny;
+          if (vn > 0) {
+            const kick = Math.max(vn * 1.8, 1.2 * swirlGain);
+            fl.vx -= kick * nx;
+            fl.vy -= kick * ny;
+          }
+        }
+      }
+
+      // 3. Step 56 Splashing Whip-Lines (bouncing off bottle sides as they arc above the frothing pool!)
+      const recvZ = drainingDown ? zPool : zTop;
+      const activeFlow = drainingDown ? (topFrac > 0.03) : (botFrac > 0.03);
+      for (let i = 0; i < NUM_SPLASH; i++) {
+        const sl = splashLines[i];
+        sl.age += dt;
+        if (sl.age >= sl.dur || !activeFlow) {
+          respawnSplash(sl, recvZ, drainingDown);
+          continue;
+        }
+        sl.vz += -3.4 * dt;
+        sl.x += sl.vx * dt;
+        sl.y += sl.vy * dt;
+        sl.z += sl.vz * dt;
+
+        const floorSurf = sloshSurfaceZ(sl.x, sl.y, recvZ, simTime);
+        if (sl.z < floorSurf) { sl.z = floorSurf; sl.vz = Math.abs(sl.vz) * 0.45; }
+        if (sl.z > Z_MAX - 0.03) { sl.z = Z_MAX - 0.03; sl.vz = -Math.abs(sl.vz) * 0.5; }
+
+        const rN = Math.hypot(sl.x, sl.y);
+        const wR = bottleR(sl.z) * 0.985;
+        if (rN >= wR && rN > 1e-5) {
+          const nx = sl.x / rN, ny = sl.y / rN;
+          sl.x = nx * wR; sl.y = ny * wR;
+          const vn = sl.vx * nx + sl.vy * ny;
+          if (vn > 0) {
+            sl.vx -= vn * 1.82 * nx;
+            sl.vy -= vn * 1.82 * ny;
+          }
+        }
+      }
+
+      // 4. Step 22 Counter-Swirling Inner Air-Core Helix Lines
+      for (let i = 0; i < NUM_CORE; i++) {
+        coreLines[i].s = (coreLines[i].s + coreLines[i].speed * dt * 0.85) % 1.0;
+        coreLines[i].ang -= 15.0 * swirlGain * dt;
+      }
+    }
+
+    function proj(x, y, z, cx, cy, scale) {
+      if (flipAngleX !== 0) {
+        const cf = Math.cos(flipAngleX), sf = Math.sin(flipAngleX);
+        const ny = y * cf - z * sf;
+        z = y * sf + z * cf;
+        y = ny;
+      }
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = x * cyw - y * syw;
+      const y1 = x * syw + y * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const z2 = z * cp - y1 * sp;
+      const y2 = z * sp + y1 * cp;
+      const persp = 4.4 / (4.4 + y2 * 0.40);
+      return [cx + x1 * scale * persp, cy - z2 * scale * persp];
+    }
+
+    function renderLines(w, h) {
+      const pal = strokePalette();
+      const cx = w * 0.5, cy = h * 0.50;
+      const scale = Math.min(w, h) * 0.41;
+
+      // 1. Minimal Bottle Outline Lines ONLY (Camera-Horizon Side Walls + 3 Subtle Cross Rings)
+      const pathBottleBg = new Path2D();
+      const pathBottleSides = new Path2D();
+
+      // Exact left & right horizon profile lines (at azimuth -yaw and -yaw + PI so side bounces touch the exact visible side line!)
+      const horizonAz = [-yaw, -yaw + Math.PI];
+      horizonAz.forEach((az) => {
+        const ca = Math.cos(az), sa = Math.sin(az);
+        for (let s = -36; s <= 36; s++) {
+          const z = (s / 36) * Z_MAX;
+          const r = bottleR(z);
+          const p = proj(r * ca, r * sa, z, cx, cy, scale);
+          if (s === -36) pathBottleSides.moveTo(p[0], p[1]);
+          else pathBottleSides.lineTo(p[0], p[1]);
+        }
+      });
+
+      // Front/back subtle guide meridian + top/throat/bottom rings
+      [-yaw + Math.PI * 0.5, -yaw - Math.PI * 0.5].forEach((az) => {
+        const ca = Math.cos(az), sa = Math.sin(az);
+        for (let s = -32; s <= 32; s++) {
+          const z = (s / 32) * Z_MAX;
+          const r = bottleR(z);
+          const p = proj(r * ca, r * sa, z, cx, cy, scale);
+          if (s === -32) pathBottleBg.moveTo(p[0], p[1]);
+          else pathBottleBg.lineTo(p[0], p[1]);
+        }
+      });
+
+      [-Z_MAX, 0, Z_MAX].forEach((z) => {
+        const r = bottleR(z);
+        for (let k = 0; k <= 44; k++) {
+          const th = (k / 44) * Math.PI * 2;
+          const p = proj(r * Math.cos(th), r * Math.sin(th), z, cx, cy, scale);
+          if (k === 0) pathBottleBg.moveTo(p[0], p[1]);
+          else pathBottleBg.lineTo(p[0], p[1]);
+        }
+      });
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'bevel';
+      ctx.strokeStyle = pal.bottle;
+      ctx.lineWidth = 0.8;
+      ctx.stroke(pathBottleBg);
+
+      ctx.strokeStyle = pal.bottleSide;
+      ctx.lineWidth = 1.05;
+      ctx.stroke(pathBottleSides);
+
+      // 2. Pure Crisp Fluid-Lightning Lines (Zero glow, zero decoration!)
+      const pathMain = new Path2D();
+      const pathFroth = new Path2D();
+
+      // A. All 136 Swirling, Wall-Bouncing Newtonian Fluid-Lightning Filaments (with crisp electric midpoint kink)
+      for (let i = 0; i < NUM_FILAMENTS; i++) {
+        const f = filaments[i];
+        const pStart = proj(f.x[0], f.y[0], f.z[0], cx, cy, scale);
+        pathMain.moveTo(pStart[0], pStart[1]);
+
+        for (let j = 0; j < NODES - 1; j++) {
+          const ax = f.x[j], ay = f.y[j], az = f.z[j];
+          const bx = f.x[j + 1], by = f.y[j + 1], bz = f.z[j + 1];
+          const segLen = Math.hypot(bx - ax, by - ay, bz - az);
+
+          if (segLen < 0.24) {
+            // Crisp deterministic electric lightning kink at segment midpoint (clamped strictly inside bottle wall!)
+            const phase = simTime * 32.0 + j * 2.7 + f.seed;
+            const kink = Math.min(0.018, segLen * 0.26);
+            let mx = 0.5 * (ax + bx) + Math.sin(phase) * kink;
+            let my = 0.5 * (ay + by) + Math.cos(phase * 1.3) * kink;
+            const mz = 0.5 * (az + bz) + Math.sin(phase * 0.9) * kink * 0.5;
+            const mr = Math.hypot(mx, my);
+            const mw = bottleR(mz) * 0.99;
+            if (mr > mw && mr > 1e-5) { mx *= mw / mr; my *= mw / mr; }
+
+            const pm = proj(mx, my, mz, cx, cy, scale);
+            const pb = proj(bx, by, bz, cx, cy, scale);
+            pathMain.lineTo(pm[0], pm[1]);
+            pathMain.lineTo(pb[0], pb[1]);
+          } else {
+            const pb = proj(bx, by, bz, cx, cy, scale);
+            pathMain.moveTo(pb[0], pb[1]);
+          }
+        }
+      }
+
+      if (!flipping) {
+        // B. 145 Hairline Frothing Vortex-Curl Loops sloshing & bouncing off the bottle walls
+        for (let i = 0; i < NUM_FROTH; i++) {
+          const fl = frothLoops[i];
+          const wR = bottleR(fl.cz) * 0.99;
+          // Open curling spiral / closed jagged loop line (pure lines, no circles!)
+          const closed = (i % 2 === 0);
+          const steps = closed ? FROTH_PTS : FROTH_PTS - 1;
+          for (let k = 0; k <= steps; k++) {
+            const kk = k % FROTH_PTS;
+            const th = fl.ang + (kk / FROTH_PTS) * Math.PI * 2;
+            const jit = 1.0 + 0.28 * Math.sin(simTime * 36.0 + kk * 2.5 + i);
+            const spiral = closed ? 1.0 : (0.45 + 0.65 * (k / steps));
+            let px = fl.cx + fl.rad * jit * spiral * Math.cos(th);
+            let py = fl.cy + fl.rad * jit * spiral * Math.sin(th);
+            const pz = fl.cz + fl.rad * 0.35 * Math.sin(th * 2 + i);
+            const pr = Math.hypot(px, py);
+            if (pr > wR && pr > 1e-5) { px *= wR / pr; py *= wR / pr; }
+
+            const p = proj(px, py, pz, cx, cy, scale);
+            if (k === 0) pathFroth.moveTo(p[0], p[1]);
+            else pathFroth.lineTo(p[0], p[1]);
+          }
+        }
+
+        // C. 56 Splashing Jagged Whip-Lines bouncing off bottle walls above the pool
+        for (let i = 0; i < NUM_SPLASH; i++) {
+          const sl = splashLines[i];
+          const dtTail = 0.022;
+          for (let k = 0; k < 5; k++) {
+            const back = k * dtTail;
+            let px = sl.x - sl.vx * back + Math.sin(simTime * 42 + k * 2.9 + sl.seed) * 0.011 * k;
+            let py = sl.y - sl.vy * back + Math.cos(simTime * 39 + k * 2.9 + sl.seed) * 0.011 * k;
+            const pz = Math.max(-Z_MAX + 0.02, Math.min(Z_MAX - 0.02, sl.z - sl.vz * back - 1.7 * back * back));
+            const pr = Math.hypot(px, py), wR = bottleR(pz) * 0.99;
+            if (pr > wR && pr > 1e-5) { px *= wR / pr; py *= wR / pr; }
+
+            const p = proj(px, py, pz, cx, cy, scale);
+            if (k === 0) pathFroth.moveTo(p[0], p[1]);
+            else pathFroth.lineTo(p[0], p[1]);
+          }
+        }
+
+        // D. 22 Counter-Swirling Inner Air-Core Jagged Helix Lines rising through (0,0,0)
+        let topN = 0;
+        for (let i = 0; i < NUM_FILAMENTS; i++) if (filaments[i].z[6] >= 0) topN++;
+        const tFrac = topN / NUM_FILAMENTS;
+        if (tFrac > 0.04 && tFrac < 0.97) {
+          const zSpan = (mode === 0 || !pumpingUp)
+            ? (0.06 + (Z_MAX - 0.10) * Math.pow(tFrac, 0.76))
+            : -(0.06 + (Z_MAX - 0.10) * Math.pow(1 - tFrac, 0.76));
+          for (let i = 0; i < NUM_CORE; i++) {
+            const cl = coreLines[i];
+            for (let k = 0; k < 6; k++) {
+              const s = Math.min(1, cl.s + k * 0.026);
+              const z = s * zSpan;
+              const r = THROAT_A * 0.48 + 0.014 * Math.sin(simTime * 38 + k * 2.4 + i);
+              const a = cl.ang - k * 0.42;
+              const p = proj(r * Math.cos(a), r * Math.sin(a), z, cx, cy, scale);
+              if (k === 0) pathFroth.moveTo(p[0], p[1]);
+              else pathFroth.lineTo(p[0], p[1]);
+            }
+          }
+        }
+      }
+
+      ctx.strokeStyle = pal.froth;
+      ctx.lineWidth = 0.72;
+      ctx.stroke(pathFroth);
+
+      ctx.strokeStyle = pal.main;
+      ctx.lineWidth = 0.95;
+      ctx.stroke(pathMain);
+    }
+
+    initAll();
+
+    let lastTS = performance.now();
+    function frame(now) {
+      const rawDt = Math.min(0.032, (now - lastTS) / 1000);
+      lastTS = now;
+
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = canvas.getBoundingClientRect();
+      const wPx = Math.max(2, Math.round(rect.width * dpr));
+      const hPx = Math.max(2, Math.round(rect.height * dpr));
+      if (canvas.width !== wPx || canvas.height !== hPx) {
+        canvas.width = wPx;
+        canvas.height = hPx;
+      }
+
+      if (playing) {
+        const dt = (rawDt * (slowMo ? 0.25 : 1.0)) * 0.5;
+        // 2 symplectic sub-steps per frame for razor-sharp high-speed swirl & wall bounces
+        simTime += dt * 2;
+        stepSubFrame(dt);
+        stepSubFrame(dt);
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      renderLines(rect.width, rect.height);
+
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+  </script>
+</div>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const q = new URLSearchParams(location.search);
+  const from = q.get('from');
+  const backLink = document.getElementById('dao-back-link');
+  if (from && /^[a-z0-9-]+$/.test(from) && backLink) {
+    backLink.href = '/dao/' + from + '/';
+    backLink.textContent = '← Back to /dao/' + from + '/';
+  }
+  const m = q.get('mode');
+  if (m !== null) {
+    const btn = document.querySelector('[data-mode="' + m + '"]');
+    if (btn) btn.click();
+  }
+  const p = q.get('preset');
+  if (p !== null) {
+    const btn = document.querySelector('[data-preset="' + p + '"]');
+    if (btn) btn.click();
+  }
+  const g = q.get('grp');
+  if (g !== null) {
+    const btn = document.querySelector('[data-grp="' + g + '"]');
+    if (btn) btn.click();
+  }
+  const sub = q.get('sub');
+  if (sub !== null) {
+    setTimeout(() => {
+      const btns = document.querySelectorAll('#sub-bar button');
+      const idx = Number(sub);
+      if (btns[idx]) btns[idx].click();
+    }, 20);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smoked-Quartz WebGL1 HDR Fluid-Lightning Tornado (Original Lo-Fi Draft) — Dao Draft · Futuro</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --background: #070a12;
+    --foreground: #e6edf7;
+    --card: #101726;
+    --card-border: rgba(148, 163, 184, 0.22);
+    --primary: #38bdf8;
+    --primary-foreground: #05111f;
+    --muted-foreground: #94a3b8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  .dao-draft-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 16px 20px;
+  }
+  .dao-draft-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .dao-draft-nav a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .dao-draft-nav a:hover { text-decoration: underline; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: none; }
+  .antialiased { -webkit-font-smoothing: antialiased; }
+  .select-none { user-select: none; -webkit-user-select: none; }
+  .bg-transparent { background-color: var(--background); }
+  .bg-\[var\(--card\)\] { background-color: var(--card); }
+  .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+  .text-\[var\(--foreground\)\] { color: var(--foreground); }
+  .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+  .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+  .border { border: 1px solid var(--card-border); }
+  .border-b { border-bottom: 1px solid var(--card-border); }
+  .border-t { border-top: 1px solid var(--card-border); }
+  .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+  .rounded { border-radius: 6px; }
+  .flex { display: flex; }
+  .flex-wrap { flex-wrap: wrap; }
+  .block { display: block; }
+  .relative { position: relative; }
+  .absolute { position: absolute; }
+  .top-1\.5 { top: 6px; }
+  .left-2\.5 { left: 10px; }
+  .pointer-events-none { pointer-events: none; }
+  .items-center { align-items: center; }
+  .items-baseline { align-items: baseline; }
+  .justify-between { justify-content: space-between; }
+  .shrink-0 { flex-shrink: 0; }
+  .min-w-0 { min-width: 0; }
+  .max-w-full { max-width: 100%; }
+  .w-full { width: 100%; }
+  .w-16 { width: 4rem; }
+  .w-20, .sm\:w-20 { width: 5rem; }
+  .w-24, .sm\:w-24 { width: 6rem; }
+  .sm\:w-28 { width: 7rem; }
+  .overflow-x-auto { overflow-x: auto; }
+  .whitespace-nowrap { white-space: nowrap; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gap-1 { gap: 4px; }
+  .gap-1\.5 { gap: 6px; }
+  .gap-2 { gap: 8px; }
+  .gap-x-4 { column-gap: 16px; }
+  .gap-y-0\.5 { row-gap: 2px; }
+  .gap-y-1 { row-gap: 4px; }
+  .p-0 { padding: 0; }
+  .m-0 { margin: 0; }
+  .px-2 { padding-left: 8px; padding-right: 8px; }
+  .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+  .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+  .py-1 { padding-top: 4px; padding-bottom: 4px; }
+  .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+  .pb-1 { padding-bottom: 4px; }
+  .pb-1\.5 { padding-bottom: 6px; }
+  .pb-2 { padding-bottom: 8px; }
+  .pt-0\.5 { padding-top: 2px; }
+  .pt-1 { padding-top: 4px; }
+  .pt-1\.5 { padding-top: 6px; }
+  .space-y-1 > * + * { margin-top: 4px; }
+  .space-y-1\.5 > * + * { margin-top: 6px; }
+  .space-y-2 > * + * { margin-top: 8px; }
+  .text-xs { font-size: 12px; line-height: 1.4; }
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+  .font-medium { font-weight: 500; }
+  .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .cursor-pointer { cursor: pointer; }
+  .cursor-grab { cursor: grab; }
+  .active\:cursor-grabbing:active { cursor: grabbing; }
+  .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+  .transition-colors { transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+  .opacity-60 { opacity: 0.6; }
+  canvas#stage { height: min(560px, 66vh) !important; background: rgba(10, 15, 28, 0.65); }
+</style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+<div class="dao-draft-shell">
+  <nav class="dao-draft-nav" aria-label="Dao draft navigation"><span><a id="dao-back-link" href="/dao/plasma-smoked-quartz-turnover/">← Back to /dao/plasma-smoked-quartz-turnover/</a> &nbsp;·&nbsp; <a href="/dao/drafts/">All interactive drafts</a> &nbsp;·&nbsp; <a href="/dao/?index=1">Dao gallery</a></span><span class="font-mono">fluid_lightning_tornado.html</span></nav>
+
+  <div class="py-1.5 space-y-1.5 min-w-0">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap max-w-full">
+        <button data-mode="0" class="mode-btn px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors">1 · Two-Way Fluid Vortex</button>
+        <button data-mode="1" class="mode-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">2 · 180° Bottle Turnover</button>
+        <button id="slow-btn" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono text-xs transition-colors" title="High-Speed Camera Slow Motion">Slow-Mo</button>
+        <button id="play-btn" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] font-mono text-xs" title="Play / Pause">⏸</button>
+      </div>
+      <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] shrink-0">
+        <span id="re-label" class="font-mono">Froth Re = 1.2×</span>
+        <input id="froth-slider" type="range" min="25" max="185" value="120" class="w-20 sm:w-24 accent-[var(--primary)] cursor-pointer" />
+      </label>
+    </div>
+
+    <!-- WebGL HDR 3D Fluid-Lightning Stage -->
+    <div class="relative w-full">
+      <canvas id="stage" class="w-full block cursor-grab active:cursor-grabbing rounded" style="height:330px;"></canvas>
+      <div id="hud-top" class="pointer-events-none absolute top-1.5 left-2.5 font-mono text-xs text-[var(--muted-foreground)]"></div>
+    </div>
+
+    <!-- Conserved MHD Fluid-Lightning Telemetry -->
+    <div class="pt-1 border-t border-[var(--card-border)] flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 text-xs">
+      <div id="tel-left" class="font-mono text-[var(--foreground)]"></div>
+      <div id="tel-right" class="text-[var(--muted-foreground)]"></div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('stage');
+    const hudTop = document.getElementById('hud-top');
+    const telL = document.getElementById('tel-left');
+    const telR = document.getElementById('tel-right');
+    const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
+    const slowBtn = document.getElementById('slow-btn');
+    const playBtn = document.getElementById('play-btn');
+    const frothSlider = document.getElementById('froth-slider');
+    const reLabel = document.getElementById('re-label');
+
+    let mode = 0; // 0: Two-way continuous fluid-lightning vortex, 1: 180-deg physical bottle turnover
+    let playing = true;
+    let slowMo = false;
+    let frothRe = 1.20;
+    let yaw = 0.45;
+    let pitch = 0.20;
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+
+    let cyclePos = 0.14; // 0..1 conserved two-bottle cycle
+    let simTime = 0.0;
+
+    modeBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        mode = Number(b.dataset.mode);
+        modeBtns.forEach((btn, idx) => {
+          btn.className = idx === mode
+            ? 'mode-btn px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors'
+            : 'mode-btn px-2.5 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors';
+        });
+      });
+    });
+
+    slowBtn.addEventListener('click', () => {
+      slowMo = !slowMo;
+      slowBtn.className = slowMo
+        ? 'px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs transition-colors'
+        : 'px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono text-xs transition-colors';
+    });
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? '⏸' : '▶';
+    });
+
+    frothSlider.addEventListener('input', () => {
+      frothRe = Number(frothSlider.value) / 100;
+      reLabel.textContent = `Froth Re = ${frothRe.toFixed(1)}×`;
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      yaw += (e.clientX - lastX) * 0.0085;
+      pitch = Math.max(-1.18, Math.min(1.18, pitch + (e.clientY - lastY) * 0.0085));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+
+    function isLightTheme() {
+      const s = getComputedStyle(document.documentElement);
+      const bg = s.getPropertyValue('--background').trim();
+      return document.documentElement.classList.contains('light') ||
+        bg.startsWith('#f') || bg.startsWith('rgb(25') || bg.startsWith('rgb(24');
+    }
+
+    // --- Bottle Geometry ---
+    const Z_MAX = 1.15;
+    const THROAT_A = 0.048;
+
+    function bottleR(z) {
+      const az = Math.min(Z_MAX, Math.abs(z));
+      const shoulder = Math.pow(Math.tanh(az / 0.36), 1.12);
+      const cap = 1.0 - 0.12 * Math.pow(az / Z_MAX, 5);
+      return THROAT_A + 0.61 * shoulder * cap;
+    }
+
+    function funnelZ(r, zTop) {
+      const rCore = THROAT_A * 0.66;
+      if (r <= rCore) return 0.0;
+      const norm = (r - rCore) / Math.max(0.05, 0.56 - rCore);
+      return zTop * (1.0 - Math.exp(-norm * norm * 3.3));
+    }
+
+    // Exact 3D Divergence-Free Curl-Noise Turbulence: u = curl(Psi) => div(u) === 0 everywhere!
+    function evalCurlTurbulence(x, y, z, t, amp) {
+      const k1 = 5.4, k2 = 13.8;
+      const w1 = t * 2.4, w2 = t * 4.6;
+
+      const ux1 = -Math.sin(k1 * x + w1) * Math.sin(k1 * y - w2) - Math.cos(k1 * z + w1) * Math.cos(k1 * x - w2);
+      const uy1 = -Math.sin(k1 * y + w1) * Math.sin(k1 * z - w2) - Math.cos(k1 * x + w1) * Math.cos(k1 * y - w2);
+      const uz1 = -Math.sin(k1 * z + w1) * Math.sin(k1 * x - w2) - Math.cos(k1 * y + w1) * Math.cos(k1 * z - w2);
+
+      const ux2 = -Math.sin(k2 * x - w2) * Math.sin(k2 * y + w1) - Math.cos(k2 * z - w2) * Math.cos(k2 * x + w1);
+      const uy2 = -Math.sin(k2 * y - w2) * Math.sin(k2 * z + w1) - Math.cos(k2 * x - w2) * Math.cos(k2 * y + w1);
+      const uz2 = -Math.sin(k2 * z - w2) * Math.sin(k2 * x + w1) - Math.cos(k2 * y - w2) * Math.cos(k2 * z + w1);
+
+      return [
+        amp * (ux1 * 0.68 + ux2 * 0.36),
+        amp * (uy1 * 0.68 + uy2 * 0.36),
+        amp * (uz1 * 0.68 + uz2 * 0.36)
+      ];
+    }
+
+    // World-space 3D Coupled MHD Fluid Velocity Field u(x, y, z):
+    // Top volume ALWAYS rests on neck [0 .. zTop]; Bottom volume ALWAYS rests on floor [-Z_MAX .. zBot]!
+    // When drainingDown = true: Top [0..zTop] swirls down -> Savart waterfall [0..zBot] -> froths onto Bottom [-Z_MAX..zBot].
+    // When drainingDown = false: Bottom [-Z_MAX..zBot] swirls UP waterspout [zBot..0] -> fountains & froths onto Top [0..zTop]!
+    function fluidVelocityWorld(x, y, z, t, st) {
+      const r = Math.hypot(x, y) + 1e-5;
+      const rx = x / r, ry = y / r;
+      const tx = -ry, ty = rx;
+
+      const { zTop, zBot, drainingDown } = st;
+      let ux = 0, uy = 0, uz = 0;
+      let turbAmp = 0.14 * frothRe;
+
+      if (drainingDown) {
+        if (z >= 0.0) {
+          // Draining Top Whirlpool [0 .. zTop]
+          const rCore = 0.062;
+          const vTheta = (0.96 * r) / (r * r + rCore * rCore);
+          const fSurf = funnelZ(r, zTop);
+          const nearFunnel = Math.exp(-Math.pow((z - fSurf) / 0.16, 2));
+          const vRad = -0.35 * (0.35 + 0.95 * nearFunnel) * Math.min(1, r / 0.08);
+          const suction = 1.38 * Math.exp(-(r * r) / 0.018);
+          ux = tx * vTheta + rx * vRad;
+          uy = ty * vTheta + ry * vRad;
+          uz = -0.24 - 0.52 * nearFunnel - suction;
+          turbAmp *= (0.75 + 0.55 * nearFunnel);
+        } else if (z > zBot) {
+          // Falling Savart Liquid-Lightning Curtain (0 > z > zBot)
+          const fallDist = -z;
+          const dropTot = Math.max(0.1, -zBot);
+          const fallFrac = Math.min(1, fallDist / dropTot);
+          const vTheta = (0.84 * r) / (r * r + 0.045 * 0.045);
+          const bellR = Math.min(bottleR(z) * 0.84, THROAT_A * 0.8 + 0.36 * Math.pow(fallFrac, 0.72));
+          const vRad = (bellR - r) * 3.4 + 0.18 * Math.sin(z * 16.0 - t * 14.0) * frothRe;
+          ux = tx * vTheta + rx * vRad;
+          uy = ty * vTheta + ry * vRad;
+          uz = -1.15 - 1.55 * Math.sqrt(fallDist);
+          turbAmp *= (1.15 + 0.8 * fallFrac);
+        } else {
+          // Filling Bottom Ocean & Boiling Froth Collar [-Z_MAX .. zBot]
+          const depth = zBot - z;
+          const inFroth = Math.exp(-depth / 0.13);
+          const impactR = Math.min(bottleR(zBot) * 0.78, 0.14 + 0.28 * Math.abs(zBot));
+          const dr = r - impactR;
+          const vTheta = (0.58 * r) / (r * r + 0.09) * (0.45 + 0.75 * inFroth);
+          const vRad = dr * 3.2 * inFroth - 0.18 * (r - 0.28);
+          const vZ = (Math.abs(dr) - 0.09) * 1.55 * inFroth - 0.06 * (z - (zBot - 0.25) * 0.5);
+          ux = tx * vTheta + rx * vRad;
+          uy = ty * vTheta + ry * vRad;
+          uz = vZ;
+          turbAmp *= (0.85 + 2.35 * inFroth);
+        }
+      } else {
+        // UPWARD WATERSPOUT REBOUND: Bottom [-Z_MAX .. zBot] sucks UP central tornado column into Top [0 .. zTop]!
+        if (z <= zBot) {
+          // Draining Bottom Pool converging inward to feed central upward waterspout tornado!
+          const surfDist = zBot - z;
+          const nearSurf = Math.exp(-surfDist / 0.16);
+          const vTheta = (0.88 * r) / (r * r + 0.065 * 0.065);
+          const vRad = -0.46 * (0.45 + 0.85 * nearSurf) * Math.min(1, r / 0.07);
+          const spoutLift = 1.65 * Math.exp(-(r * r) / 0.022);
+          ux = tx * vTheta + rx * vRad;
+          uy = ty * vTheta + ry * vRad;
+          uz = 0.16 + spoutLift;
+          turbAmp *= (0.85 + 0.6 * nearSurf);
+        } else if (z < 0.0) {
+          // Roaring Upward Waterspout Tornado Column (zBot < z < 0) threading into (0,0,0)!
+          const vTheta = (0.98 * r) / (r * r + 0.038 * 0.038);
+          const spoutR = THROAT_A * 0.85 + 0.07 * Math.abs(z);
+          const vRad = (spoutR - r) * 4.5 + 0.14 * Math.sin(z * 18.0 + t * 16.0) * frothRe;
+          ux = tx * vTheta + rx * vRad;
+          uy = ty * vTheta + ry * vRad;
+          uz = 1.55 + 0.8 * Math.exp(-(r * r) / 0.02);
+          turbAmp *= 1.15;
+        } else {
+          // Upward Fountain Geyser erupting out of (0,0,0) through [0 .. zTop + crest] & frothing onto zTop!
+          const crestZ = Math.min(Z_MAX - 0.05, zTop + 0.24);
+          const inCoreJet = Math.exp(-(r * r) / 0.022) * (z < crestZ ? 1.0 : 0.0);
+          const nearTopFroth = Math.exp(-Math.abs(z - zTop) / 0.13);
+          const vTheta = (0.74 * r) / (r * r + 0.065 * 0.065);
+          // Core jets UP and flares outward at zTop into a rolling frothing umbrella fountain!
+          const vRad = 0.85 * nearTopFroth * Math.exp(-(r * r) / 0.06) - 0.22 * (r - 0.30) * (1.0 - nearTopFroth);
+          const vZ = 1.75 * inCoreJet - (z > zTop ? 1.85 * (z - zTop + 0.08) : 0.12 * (z - zTop * 0.5));
+          ux = tx * vTheta + rx * vRad;
+          uy = ty * vTheta + ry * vRad;
+          uz = vZ;
+          turbAmp *= (0.90 + 2.35 * nearTopFroth);
+        }
+      }
+
+      const curl = evalCurlTurbulence(x, y, z, t, turbAmp);
+      return [ux + curl[0], uy + curl[1], uz + curl[2]];
+    }
+
+    // --- Live Lagrangian MHD Filament, Electric-Froth Bubble, & Splash-Tether Populations ---
+    const NUM_CHAINS = 152;
+    const CHAIN_VERTS = 20;
+    const chains = [];
+
+    const NUM_FROTH_BUBBLES = 180;
+    const BUBBLE_VERTS = 8;
+    const frothBubbles = [];
+
+    const NUM_SPLASH_ARCS = 74;
+    const splashArcs = [];
+
+    const NUM_CORE_BUBBLES = 28;
+    const coreBubbles = [];
+
+    function placeChainInTop(c, zTop) {
+      const ang = Math.random() * Math.PI * 2;
+      const rMax = bottleR(zTop) * 0.88;
+      const r0 = THROAT_A * 0.8 + Math.sqrt(Math.random()) * Math.max(0.05, rMax - THROAT_A * 0.8);
+      const zSurf = Math.max(0.04, funnelZ(r0, zTop));
+      let x = r0 * Math.cos(ang), y = r0 * Math.sin(ang), z = Math.min(zTop * 0.96, zSurf * (0.25 + 0.75 * Math.random()));
+      c.flash = 0.15 + Math.random() * 0.35;
+      c.seed = Math.random() * 100;
+      c.ageInTarget = 0;
+      for (let j = 0; j < CHAIN_VERTS; j++) {
+        c.vx[j] = x; c.vy[j] = y; c.vz[j] = z;
+        const nx = x * 0.98 - y * 0.10 + (Math.random() - 0.5) * 0.018;
+        const ny = x * 0.10 + y * 0.98 + (Math.random() - 0.5) * 0.018;
+        x = nx; y = ny;
+        z = Math.max(0.01, Math.min(zTop * 0.96, z - 0.011 + (Math.random() - 0.5) * 0.016));
+      }
+    }
+
+    function placeChainInBottom(c, zBot) {
+      const poolH = Math.max(0.04, zBot + Z_MAX - 0.03);
+      let z = -Z_MAX + 0.04 + Math.random() * poolH * 0.93;
+      const rMax = bottleR(z) * 0.87;
+      const r0 = 0.05 + Math.sqrt(Math.random()) * Math.max(0.05, rMax - 0.05);
+      const ang = Math.random() * Math.PI * 2;
+      let x = r0 * Math.cos(ang), y = r0 * Math.sin(ang);
+      c.flash = 0.15;
+      c.seed = Math.random() * 100;
+      c.ageInTarget = 0;
+      for (let j = 0; j < CHAIN_VERTS; j++) {
+        c.vx[j] = x; c.vy[j] = y; c.vz[j] = z;
+        const nx = x * 0.97 - y * 0.12 + (Math.random() - 0.5) * 0.020;
+        const ny = x * 0.12 + y * 0.97 + (Math.random() - 0.5) * 0.020;
+        x = nx; y = ny;
+        z = Math.min(zBot - 0.008, Math.max(-Z_MAX + 0.03, z + (Math.random() - 0.5) * 0.022));
+      }
+    }
+
+    function spawnFrothBubble(b, st, atLoc = null) {
+      const { zTop, zBot, drainingDown } = st;
+      b.life = 0;
+      b.maxLife = 0.34 + Math.random() * 0.72;
+      b.baseR = (0.013 + Math.random() * 0.031) * (0.75 + 0.35 * frothRe);
+      b.flash = atLoc ? 1.35 : (0.35 + Math.random() * 0.65);
+
+      let cx, cy, cz;
+      if (atLoc) {
+        [cx, cy, cz] = atLoc;
+        b.onTopSurf = cz > 0;
+      } else {
+        // 82% of froth boils on the receiving splash surface; 18% rides the draining whirlpool rim!
+        b.onTopSurf = drainingDown ? (Math.random() < 0.18) : (Math.random() < 0.82);
+        if (b.onTopSurf) {
+          const rMax = bottleR(zTop) * 0.86;
+          const r = drainingDown
+            ? (THROAT_A * 0.85 + Math.random() * Math.min(0.22, rMax))
+            : (0.04 + Math.random() * Math.max(0.08, rMax - 0.04));
+          const ang = Math.random() * Math.PI * 2;
+          cx = r * Math.cos(ang); cy = r * Math.sin(ang);
+          cz = drainingDown ? Math.min(zTop * 0.96, funnelZ(r, zTop) + 0.015) : (zTop + (Math.random() - 0.5) * 0.055);
+        } else {
+          const impactR = Math.min(bottleR(zBot) * 0.78, 0.13 + 0.28 * Math.abs(zBot));
+          const r = Math.max(0.03, Math.min(bottleR(zBot) * 0.87, impactR + (Math.random() - 0.45) * 0.28));
+          const ang = Math.random() * Math.PI * 2;
+          cx = r * Math.cos(ang); cy = r * Math.sin(ang);
+          cz = Math.max(-Z_MAX + 0.03, zBot + (Math.random() - 0.55) * 0.065);
+        }
+      }
+      b.cx = cx; b.cy = cy; b.cz = cz;
+
+      const tilt = (Math.random() - 0.5) * 1.1;
+      const ct = Math.cos(tilt), sn = Math.sin(tilt);
+      for (let k = 0; k < BUBBLE_VERTS; k++) {
+        const th = (k / BUBBLE_VERTS) * Math.PI * 2;
+        const rr = b.baseR * (0.82 + 0.36 * Math.random());
+        const lx = rr * Math.cos(th), ly = rr * Math.sin(th);
+        b.vx[k] = cx + lx;
+        b.vy[k] = cy + ly * ct;
+        b.vz[k] = cz + ly * sn;
+      }
+    }
+
+    function spawnSplashArc(sa, st) {
+      const { zTop, zBot, drainingDown } = st;
+      const surfZ = drainingDown ? zBot : zTop;
+      const headRoom = drainingDown ? Math.max(0.05, -zBot) : Math.max(0.05, Z_MAX - zTop);
+      const energy = Math.min(1.15, headRoom * 1.15) * (0.65 + 0.55 * frothRe);
+      const baseR = drainingDown
+        ? Math.min(bottleR(zBot) * 0.76, 0.13 + 0.28 * Math.abs(zBot))
+        : Math.min(bottleR(zTop) * 0.72, 0.09 + 0.24 * zTop);
+      const ang = Math.random() * Math.PI * 2;
+      const r0 = Math.max(0.03, Math.min(bottleR(surfZ) * 0.85, baseR + (Math.random() - 0.5) * 0.14));
+
+      sa.age = 0;
+      sa.dur = 0.30 + Math.random() * 0.36;
+      sa.snapped = false;
+      sa.onTop = !drainingDown;
+      sa.ax = r0 * Math.cos(ang);
+      sa.ay = r0 * Math.sin(ang);
+      sa.az = surfZ;
+      const vr = (Math.random() - 0.38) * 0.92 * energy;
+      const vt = (0.45 + 0.65 * Math.random()) * energy;
+      sa.ux = Math.cos(ang) * vr - Math.sin(ang) * vt;
+      sa.uy = Math.sin(ang) * vr + Math.cos(ang) * vt;
+      sa.uz = (0.72 + 1.12 * Math.random()) * energy;
+      sa.seed = Math.random() * 100;
+    }
+
+    function getCycleState() {
+      const hc = cyclePos < 0.5 ? 0 : 1;
+      const rawH = hc === 0 ? (cyclePos / 0.5) : ((cyclePos - 0.5) / 0.5);
+
+      let isFlipping = false;
+      let glassFlipX = 0;
+      let drainingDown = true;
+      let h = rawH;
+
+      if (mode === 1) {
+        if (rawH < 0.10) {
+          isFlipping = true;
+          const s = 0.5 - 0.5 * Math.cos((rawH / 0.10) * Math.PI);
+          glassFlipX = (1.0 - s) * Math.PI;
+          h = 0;
+        } else {
+          h = (rawH - 0.10) / 0.90;
+        }
+        drainingDown = true;
+      } else {
+        drainingDown = (hc === 0);
+      }
+
+      const firstChamberFrac = Math.pow(Math.cos(h * Math.PI * 0.5), 2);
+      const topFrac = drainingDown ? firstChamberFrac : (1.0 - firstChamberFrac);
+      const botFrac = 1.0 - topFrac;
+
+      const zTop = 0.045 + (Z_MAX - 0.105) * Math.pow(topFrac, 0.76);
+      const botDepth = (Z_MAX - 0.065) * Math.pow(botFrac, 0.80);
+      const zBot = -Z_MAX + 0.03 + botDepth;
+
+      return { hc, rawH, h, isFlipping, glassFlipX, drainingDown, topFrac, botFrac, zTop, zBot };
+    }
+
+    function initPopulations() {
+      const st0 = getCycleState();
+      for (let i = 0; i < NUM_CHAINS; i++) {
+        const c = {
+          vx: new Float32Array(CHAIN_VERTS),
+          vy: new Float32Array(CHAIN_VERTS),
+          vz: new Float32Array(CHAIN_VERTS),
+          flash: 0, seed: 0, ageInTarget: 0
+        };
+        if (i < Math.round(NUM_CHAINS * st0.topFrac)) placeChainInTop(c, st0.zTop);
+        else placeChainInBottom(c, st0.zBot);
+        chains.push(c);
+      }
+      for (let i = 0; i < NUM_FROTH_BUBBLES; i++) {
+        const b = {
+          vx: new Float32Array(BUBBLE_VERTS),
+          vy: new Float32Array(BUBBLE_VERTS),
+          vz: new Float32Array(BUBBLE_VERTS),
+          cx: 0, cy: 0, cz: 0, baseR: 0.02, life: 0, maxLife: 0.6, flash: 0.5, onTopSurf: false
+        };
+        spawnFrothBubble(b, st0);
+        b.life = Math.random() * b.maxLife;
+        frothBubbles.push(b);
+      }
+      for (let i = 0; i < NUM_SPLASH_ARCS; i++) {
+        const sa = { age: 0, dur: 0.5, snapped: false, onTop: false, ax: 0, ay: 0, az: 0, ux: 0, uy: 0, uz: 0, seed: 0 };
+        spawnSplashArc(sa, st0);
+        sa.age = Math.random() * sa.dur;
+        splashArcs.push(sa);
+      }
+      for (let i = 0; i < NUM_CORE_BUBBLES; i++) {
+        coreBubbles.push({
+          s: Math.random(),
+          speed: 0.55 + Math.random() * 0.55,
+          ang: Math.random() * Math.PI * 2,
+          rad: 0.016 + Math.random() * 0.019
+        });
+      }
+    }
+
+    let nextBubbleSlot = 0;
+    let wasFlipping = false;
+
+    function stepFluidLightning(dt, st) {
+      if (st.isFlipping) {
+        wasFlipping = true;
+        return;
+      }
+      if (wasFlipping) {
+        // After 180° physical bottle turnover finishes, mirror chain Z coords cleanly into top reservoir!
+        wasFlipping = false;
+        for (let i = 0; i < NUM_CHAINS; i++) placeChainInTop(chains[i], st.zTop);
+      }
+
+      const { zTop, zBot, topFrac, botFrac, drainingDown } = st;
+      const desiredTopCount = Math.round(NUM_CHAINS * topFrac);
+      let currentTopCount = 0;
+      for (let i = 0; i < NUM_CHAINS; i++) if (chains[i].vz[10] >= 0) currentTopCount++;
+
+      // 1. Advect, Stretch, Crinkle & Snap-Reconnect All 152 Liquid-Lightning Chains
+      for (let i = 0; i < NUM_CHAINS; i++) {
+        const c = chains[i];
+        c.flash = Math.max(0, c.flash - dt * 2.2);
+
+        const wasTop = c.vz[10] >= 0;
+
+        for (let j = 0; j < CHAIN_VERTS; j++) {
+          let x = c.vx[j], y = c.vy[j], z = c.vz[j];
+          const u = fluidVelocityWorld(x, y, z, simTime, st);
+
+          x += u[0] * dt;
+          y += u[1] * dt;
+          z += u[2] * dt;
+
+          // Continuous Alfvén-dielectric kink crinkle perpendicular to local tangent!
+          if (j > 0 && j < CHAIN_VERTS - 1) {
+            const tx = c.vx[j + 1] - c.vx[j - 1];
+            const ty = c.vy[j + 1] - c.vy[j - 1];
+            const tz = c.vz[j + 1] - c.vz[j - 1];
+            const ph = simTime * 27.0 + j * 2.0 + c.seed;
+            const amp = 0.0042 * (0.7 + 0.5 * frothRe);
+            x += (-ty * Math.cos(ph) + tz * Math.sin(ph * 1.3)) * amp * 6.0;
+            y += (tx * Math.cos(ph) - tz * Math.cos(ph * 1.3)) * amp * 6.0;
+            z += (ty * Math.cos(ph * 1.3) - tx * Math.sin(ph * 1.3)) * amp * 4.0;
+          }
+
+          // Confine strictly inside physical 3D smoked-quartz bottle walls & free surfaces!
+          const maxCeil = drainingDown ? Math.max(0.06, zTop) : Math.min(Z_MAX - 0.03, zTop + 0.24);
+          z = Math.max(-Z_MAX + 0.025, Math.min(maxCeil, z));
+          const wallR = bottleR(z) * 0.90;
+          const r = Math.hypot(x, y);
+          if (r > wallR && r > 1e-5) {
+            x *= wallR / r;
+            y *= wallR / r;
+          }
+          c.vx[j] = x; c.vy[j] = y; c.vz[j] = z;
+        }
+
+        // Cohesive fluid-arc spring relaxation
+        const targetSeg = 0.027, maxSeg = 0.065;
+        for (let j = 1; j < CHAIN_VERTS; j++) {
+          const dx = c.vx[j] - c.vx[j - 1];
+          const dy = c.vy[j] - c.vy[j - 1];
+          const dz = c.vz[j] - c.vz[j - 1];
+          const dist = Math.hypot(dx, dy, dz) + 1e-5;
+          if (dist > maxSeg) {
+            const pull = ((dist - maxSeg) / dist) * 0.68;
+            c.vx[j] -= dx * pull; c.vy[j] -= dy * pull; c.vz[j] -= dz * pull;
+          } else if (dist > targetSeg) {
+            const pull = ((dist - targetSeg) / dist) * 0.22;
+            c.vx[j] -= dx * pull * 0.5; c.vy[j] -= dy * pull * 0.5; c.vz[j] -= dz * pull * 0.5;
+            c.vx[j - 1] += dx * pull * 0.5; c.vy[j - 1] += dy * pull * 0.5; c.vz[j - 1] += dz * pull * 0.5;
+          }
+        }
+
+        // SLIP-STICK SHORTCUT RECONNECTION -> Pinches curled filament loops into closed Electric Froth Bubbles!
+        const dLoop = Math.hypot(c.vx[15] - c.vx[4], c.vy[15] - c.vy[4], c.vz[15] - c.vz[4]);
+        if (dLoop < 0.048 && c.flash < 0.2) {
+          const mx = 0.5 * (c.vx[9] + c.vx[4]);
+          const my = 0.5 * (c.vy[9] + c.vy[4]);
+          const mz = 0.5 * (c.vz[9] + c.vz[4]);
+          spawnFrothBubble(frothBubbles[nextBubbleSlot], st, [mx, my, mz]);
+          nextBubbleSlot = (nextBubbleSlot + 1) % NUM_FROTH_BUBBLES;
+
+          for (let m = 5; m < 15; m++) {
+            const f = (m - 4) / 11;
+            c.vx[m] = c.vx[4] + (c.vx[15] - c.vx[4]) * f + (Math.random() - 0.5) * 0.011;
+            c.vy[m] = c.vy[4] + (c.vy[15] - c.vy[4]) * f + (Math.random() - 0.5) * 0.011;
+            c.vz[m] = c.vz[4] + (c.vz[15] - c.vz[4]) * f + (Math.random() - 0.5) * 0.011;
+          }
+          c.flash = 1.25;
+        }
+
+        const nowTop = c.vz[10] >= 0;
+        if (wasTop !== nowTop) c.flash = 0.95; // flash on throat crossing!
+
+        // Gentle mass-conserving balance so visual filament density tracks exact topFrac / botFrac!
+        if (drainingDown) {
+          if (!nowTop) c.ageInTarget += dt;
+          if (!nowTop && c.ageInTarget > 1.2 && currentTopCount < desiredTopCount && topFrac > 0.05) {
+            placeChainInTop(c, zTop);
+            currentTopCount++;
+          }
+        } else {
+          if (nowTop) c.ageInTarget += dt;
+          if (nowTop && c.ageInTarget > 1.2 && currentTopCount > desiredTopCount && botFrac > 0.05) {
+            placeChainInBottom(c, zBot);
+            currentTopCount--;
+          }
+        }
+      }
+
+      // 2. Step 180 Deforming Closed Electric-Froth Bubble-Loops
+      for (let i = 0; i < NUM_FROTH_BUBBLES; i++) {
+        const b = frothBubbles[i];
+        b.life += dt;
+        b.flash = Math.max(0, b.flash - dt * 2.5);
+        if (b.life >= b.maxLife || (b.onTopSurf && topFrac < 0.03) || (!b.onTopSurf && botFrac < 0.03)) {
+          spawnFrothBubble(b, st, null);
+          continue;
+        }
+
+        let sx = 0, sy = 0, sz = 0;
+        for (let k = 0; k < BUBBLE_VERTS; k++) {
+          let x = b.vx[k], y = b.vy[k], z = b.vz[k];
+          const u = fluidVelocityWorld(x, y, z, simTime + i * 0.07, st);
+          x += u[0] * dt * 0.75;
+          y += u[1] * dt * 0.75;
+          z += u[2] * dt * 0.42;
+
+          // Surface buoyancy keeps electric foam churning right on the meniscus!
+          const targetSurf = b.onTopSurf
+            ? (drainingDown ? funnelZ(Math.hypot(x, y), zTop) : zTop)
+            : zBot;
+          z += (targetSurf - z) * 4.6 * dt;
+
+          b.vx[k] = x; b.vy[k] = y; b.vz[k] = z;
+          sx += x; sy += y; sz += z;
+        }
+        b.cx = sx / BUBBLE_VERTS; b.cy = sy / BUBBLE_VERTS; b.cz = sz / BUBBLE_VERTS;
+
+        const wallMax = bottleR(b.cz) * 0.88;
+        const rc = Math.hypot(b.cx, b.cy);
+        if (rc > wallMax && rc > 1e-5) { b.cx *= wallMax / rc; b.cy *= wallMax / rc; }
+
+        for (let k = 0; k < BUBBLE_VERTS; k++) {
+          const dx = b.vx[k] - b.cx, dy = b.vy[k] - b.cy, dz = b.vz[k] - b.cz;
+          const d = Math.hypot(dx, dy, dz) + 1e-5;
+          const jitR = b.baseR * (1.0 + 0.24 * Math.sin(simTime * 34.0 + k * 2.3 + i));
+          const sc = 0.76 + 0.24 * (jitR / d);
+          b.vx[k] = b.cx + dx * sc;
+          b.vy[k] = b.cy + dy * sc;
+          b.vz[k] = b.cz + dz * sc;
+        }
+      }
+
+      // 3. Step 74 Ballistic Splashing Liquid-Lightning Tethers & Snapping Spark-Droplets
+      const flowActive = drainingDown ? (topFrac > 0.03) : (botFrac > 0.03);
+      for (let i = 0; i < NUM_SPLASH_ARCS; i++) {
+        const sa = splashArcs[i];
+        sa.age += dt;
+        if (sa.age >= sa.dur || !flowActive) {
+          spawnSplashArc(sa, st);
+        } else if (!sa.snapped && sa.age > sa.dur * 0.52) {
+          sa.snapped = true;
+        }
+      }
+
+      // 4. Step 28 Counter-Flowing Hollow Plasma Bubble-Rings Streaming Through the Vortex Eye!
+      for (let i = 0; i < NUM_CORE_BUBBLES; i++) {
+        const cb = coreBubbles[i];
+        cb.s = (cb.s + cb.speed * dt * 0.75) % 1.0;
+        cb.ang -= 14.0 * dt;
+      }
+    }
+
+    // --- WebGL1 HDR Capsule-Ribbon + Multi-Pass Kawase Bloom + 3D Fresnel Smoked-Quartz Chamber ---
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true });
+
+    function compileShader(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return sh;
+    }
+
+    function linkProgram(vsSrc, fsSrc) {
+      const p = gl.createProgram();
+      gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(p);
+      return p;
+    }
+
+    function clearAttribs() {
+      for (let i = 0; i < 6; i++) gl.disableVertexAttribArray(i);
+    }
+
+    const progGlass = linkProgram(`
+      attribute vec3 a_pos;
+      attribute vec3 a_nrm;
+      uniform mat4 u_mvp;
+      uniform mat3 u_rot;
+      varying vec3 v_nrm;
+      varying float v_z;
+      void main() {
+        v_nrm = normalize(u_rot * a_nrm);
+        v_z = a_pos.z;
+        gl_Position = u_mvp * vec4(a_pos, 1.0);
+      }
+    `, `
+      precision mediump float;
+      varying vec3 v_nrm;
+      varying float v_z;
+      uniform float u_isLight;
+      void main() {
+        float ndv = abs(v_nrm.z);
+        float fresnel = pow(max(0.0, 1.0 - ndv), 2.7);
+        float neckGlow = exp(-abs(v_z) * 14.0) * 0.25;
+        vec3 chamberBg = u_isLight > 0.5 ? vec3(0.032, 0.052, 0.125) : vec3(0.020, 0.034, 0.085);
+        vec3 rimTint   = u_isLight > 0.5 ? vec3(0.28, 0.65, 0.98) : vec3(0.32, 0.72, 1.00);
+        float alpha = clamp((u_isLight > 0.5 ? 0.91 : 0.81) + fresnel * 0.16, 0.0, 0.97);
+        vec3 col = chamberBg + rimTint * (fresnel * 0.35 + neckGlow);
+        gl_FragColor = vec4(col * alpha, alpha);
+      }
+    `);
+
+    const progRibbon = linkProgram(`
+      attribute vec3 a_p0;
+      attribute vec3 a_p1;
+      attribute vec2 a_uv;
+      attribute vec3 a_style;
+      uniform mat4 u_mvp;
+      uniform vec2 u_res;
+      varying vec2 v_local;
+      varying float v_halfLen;
+      varying float v_rPx;
+      varying float v_int;
+      varying float v_hue;
+
+      void main() {
+        vec4 c0 = u_mvp * vec4(a_p0, 1.0);
+        vec4 c1 = u_mvp * vec4(a_p1, 1.0);
+        float w0 = max(0.15, c0.w);
+        float w1 = max(0.15, c1.w);
+        vec2 s0 = ((c0.xy / w0) * 0.5 + 0.5) * u_res;
+        vec2 s1 = ((c1.xy / w1) * 0.5 + 0.5) * u_res;
+
+        vec2 diff = s1 - s0;
+        float segL = length(diff);
+        vec2 dir = segL > 0.001 ? (diff / segL) : vec2(1.0, 0.0);
+        vec2 nrm = vec2(-dir.y, dir.x);
+
+        float wMid = mix(w0, w1, a_uv.y);
+        float rPx = max(0.85, a_style.x * (3.5 / max(1.1, wMid)));
+        float cap = 0.40 * rPx;
+        float halfL = 0.5 * segL;
+
+        float along = mix(-halfL - cap, halfL + cap, a_uv.y);
+        float perp  = a_uv.x * rPx;
+
+        vec2 sPos = 0.5 * (s0 + s1) + dir * along + nrm * perp;
+        vec2 ndc = (sPos / u_res) * 2.0 - 1.0;
+        float zNdc = mix(c0.z / w0, c1.z / w1, a_uv.y);
+
+        gl_Position = vec4(ndc, zNdc, 1.0);
+        v_local = vec2(along, perp);
+        v_halfLen = halfL;
+        v_rPx = rPx;
+        v_int = a_style.y;
+        v_hue = a_style.z;
+      }
+    `, `
+      precision mediump float;
+      varying vec2 v_local;
+      varying float v_halfLen;
+      varying float v_rPx;
+      varying float v_int;
+      varying float v_hue;
+
+      vec3 palette(float h) {
+        vec3 deepSapphire = vec3(0.11, 0.30, 0.96);
+        vec3 electricCyan = vec3(0.06, 0.80, 1.00);
+        vec3 frothViolet  = vec3(0.56, 0.36, 1.00);
+        vec3 hotWhiteAqua = vec3(0.82, 0.96, 1.00);
+        if (h < 0.34) return mix(deepSapphire, electricCyan, h / 0.34);
+        if (h < 0.70) return mix(electricCyan, frothViolet, (h - 0.34) / 0.36);
+        return mix(frothViolet, hotWhiteAqua, (h - 0.70) / 0.30);
+      }
+
+      void main() {
+        float dx = max(0.0, abs(v_local.x) - v_halfLen);
+        float d = length(vec2(dx, v_local.y)) / v_rPx;
+        if (d > 1.0) discard;
+
+        float core = exp(-d * d * 7.8);
+        float sheath = pow(max(0.0, 1.0 - d * d), 2.15);
+        vec3 base = palette(clamp(v_hue, 0.0, 1.0));
+        vec3 col = mix(base, vec3(1.0), core * 0.70);
+        float e = v_int * (core * 1.18 + sheath * 0.56);
+
+        gl_FragColor = vec4(col * (e * 0.102), 1.0);
+      }
+    `);
+
+    const progBlur = linkProgram(`
+      attribute vec2 a_quad;
+      varying vec2 v_uv;
+      void main() {
+        v_uv = a_quad * 0.5 + 0.5;
+        gl_Position = vec4(a_quad, 0.0, 1.0);
+      }
+    `, `
+      precision mediump float;
+      varying vec2 v_uv;
+      uniform sampler2D u_tex;
+      uniform vec2 u_step;
+      void main() {
+        vec3 s = texture2D(u_tex, v_uv).rgb * 0.28;
+        s += texture2D(u_tex, v_uv + vec2( u_step.x,  u_step.y)).rgb * 0.12;
+        s += texture2D(u_tex, v_uv + vec2(-u_step.x,  u_step.y)).rgb * 0.12;
+        s += texture2D(u_tex, v_uv + vec2( u_step.x, -u_step.y)).rgb * 0.12;
+        s += texture2D(u_tex, v_uv + vec2(-u_step.x, -u_step.y)).rgb * 0.12;
+        s += texture2D(u_tex, v_uv + vec2( u_step.x * 2.0, 0.0)).rgb * 0.06;
+        s += texture2D(u_tex, v_uv + vec2(-u_step.x * 2.0, 0.0)).rgb * 0.06;
+        s += texture2D(u_tex, v_uv + vec2(0.0,  u_step.y * 2.0)).rgb * 0.06;
+        s += texture2D(u_tex, v_uv + vec2(0.0, -u_step.y * 2.0)).rgb * 0.06;
+        gl_FragColor = vec4(s, 1.0);
+      }
+    `);
+
+    const progComp = linkProgram(`
+      attribute vec2 a_quad;
+      varying vec2 v_uv;
+      void main() {
+        v_uv = a_quad * 0.5 + 0.5;
+        gl_Position = vec4(a_quad, 0.0, 1.0);
+      }
+    `, `
+      precision mediump float;
+      varying vec2 v_uv;
+      uniform sampler2D u_scene;
+      uniform sampler2D u_b1;
+      uniform sampler2D u_b2;
+
+      vec3 aces(vec3 x) {
+        return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+      }
+
+      void main() {
+        vec3 hdr = (
+          texture2D(u_scene, v_uv).rgb +
+          texture2D(u_b1, v_uv).rgb * 0.88 +
+          texture2D(u_b2, v_uv).rgb * 0.76
+        ) * 8.6;
+
+        float lum = dot(hdr, vec3(0.25, 0.55, 0.20));
+        hdr += vec3(0.22, 0.26, 0.30) * max(0.0, lum - 0.85);
+
+        vec3 mapped = aces(hdr);
+        float a = clamp(max(mapped.r, max(mapped.g, mapped.b)), 0.0, 1.0);
+        gl_FragColor = vec4(mapped, a);
+      }
+    `);
+
+    // 3D Glass Bottle Surface-of-Revolution Mesh
+    const glassBuf = gl.createBuffer();
+    let glassVertCount = 0;
+    {
+      const NZ = 40, NA = 34;
+      const arr = [];
+      for (let iz = 0; iz < NZ; iz++) {
+        const z0 = -Z_MAX + (iz / NZ) * (2 * Z_MAX);
+        const z1 = -Z_MAX + ((iz + 1) / NZ) * (2 * Z_MAX);
+        const r0 = bottleR(z0), r1 = bottleR(z1);
+        const dr0 = (bottleR(z0 + 0.01) - bottleR(z0 - 0.01)) / 0.02;
+        const dr1 = (bottleR(z1 + 0.01) - bottleR(z1 - 0.01)) / 0.02;
+
+        for (let ia = 0; ia < NA; ia++) {
+          const a0 = (ia / NA) * Math.PI * 2;
+          const a1 = ((ia + 1) / NA) * Math.PI * 2;
+          const vtx = (r, z, dr, a) => {
+            const ca = Math.cos(a), sa = Math.sin(a);
+            const nl = Math.hypot(1, dr);
+            return [r * ca, r * sa, z, ca / nl, sa / nl, -dr / nl];
+          };
+          const p00 = vtx(r0, z0, dr0, a0), p10 = vtx(r0, z0, dr0, a1);
+          const p01 = vtx(r1, z1, dr1, a0), p11 = vtx(r1, z1, dr1, a1);
+          arr.push(...p00, ...p10, ...p11, ...p00, ...p11, ...p01);
+        }
+      }
+      glassVertCount = arr.length / 6;
+      gl.bindBuffer(gl.ARRAY_BUFFER, glassBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+    }
+
+    const quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
+
+    const MAX_SEGS = 8500;
+    const ribbonData = new Float32Array(MAX_SEGS * 6 * 11);
+    const ribbonBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, ribbonBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, ribbonData.byteLength, gl.DYNAMIC_DRAW);
+
+    let segCount = 0;
+    function pushSeg(ax, ay, az, bx, by, bz, radPx, intensity, hue) {
+      if (segCount >= MAX_SEGS) return;
+      let o = segCount * 66;
+      const uvs = [-1, 0, 1, 0, 1, 1, -1, 0, 1, 1, -1, 1];
+      for (let v = 0; v < 6; v++) {
+        ribbonData[o++] = ax; ribbonData[o++] = ay; ribbonData[o++] = az;
+        ribbonData[o++] = bx; ribbonData[o++] = by; ribbonData[o++] = bz;
+        ribbonData[o++] = uvs[v * 2]; ribbonData[o++] = uvs[v * 2 + 1];
+        ribbonData[o++] = radPx; ribbonData[o++] = intensity; ribbonData[o++] = hue;
+      }
+      segCount++;
+    }
+
+    let fboScene = null, fboB1 = null, fboB2 = null;
+    let fboW = 0, fboH = 0;
+
+    function createFBO(w, h) {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const fb = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      return { fb, tex, w, h };
+    }
+
+    function ensureFBOs(w, h) {
+      if (w === fboW && h === fboH && fboScene) return;
+      fboW = w; fboH = h;
+      fboScene = createFBO(w, h);
+      fboB1 = createFBO(Math.max(2, w >> 1), Math.max(2, h >> 1));
+      fboB2 = createFBO(Math.max(2, w >> 2), Math.max(2, h >> 2));
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+
+    function buildMatrices(aspect, flipX) {
+      const fov = 0.72;
+      const f = 1.0 / Math.tan(fov * 0.5);
+      const near = 0.2, far = 12.0;
+      const dist = 3.38;
+
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const cf = Math.cos(flipX), sf = Math.sin(flipX);
+
+      function rotVec(x, y, z) {
+        const y1 = y * cf - z * sf;
+        const z1 = y * sf + z * cf;
+        const xw = x * cy - y1 * sy;
+        const yw = x * sy + y1 * cy;
+        return [xw, z1 * cp - yw * sp, -yw * cp - z1 * sp];
+      }
+
+      const ex = rotVec(1, 0, 0), ey = rotVec(0, 1, 0), ez = rotVec(0, 0, 1);
+      const rot3 = new Float32Array([ex[0], ex[1], ex[2], ey[0], ey[1], ey[2], ez[0], ez[1], ez[2]]);
+
+      const sx = f / aspect, syProj = f;
+      const nf = 1.0 / (near - far);
+      const A = (far + near) * nf, B = (2 * far * near) * nf;
+
+      const mvp = new Float32Array([
+        sx * ex[0], syProj * ex[1], A * ex[2], -ex[2],
+        sx * ey[0], syProj * ey[1], A * ey[2], -ey[2],
+        sx * ez[0], syProj * ez[1], A * ez[2], -ez[2],
+        0,          0,              A * (-dist) + B, dist
+      ]);
+      return { mvp, rot3 };
+    }
+
+    function emitFluidGeometry(st) {
+      segCount = 0;
+      if (st.isFlipping) return;
+      const { zTop, zBot, topFrac, botFrac, drainingDown } = st;
+
+      // 1. Crinkled Electric Meniscus Rim & Impact Shock-Ripples
+      if (topFrac > 0.03) {
+        const rTop = bottleR(zTop) * 0.89;
+        const N = 30;
+        for (let k = 0; k < N; k++) {
+          const a0 = (k / N) * Math.PI * 2 + simTime * 2.4;
+          const a1 = ((k + 1) / N) * Math.PI * 2 + simTime * 2.4;
+          const j0 = 0.010 * Math.sin(k * 6 + simTime * 22);
+          const j1 = 0.010 * Math.sin((k + 1) * 6 + simTime * 22);
+          pushSeg(
+            (rTop + j0) * Math.cos(a0), (rTop + j0) * Math.sin(a0), zTop + j0 * 0.3,
+            (rTop + j1) * Math.cos(a1), (rTop + j1) * Math.sin(a1), zTop + j1 * 0.3,
+            2.2, drainingDown ? 0.42 : 0.72, drainingDown ? 0.36 : 0.65
+          );
+        }
+      }
+
+      const recvZ = drainingDown ? zBot : zTop;
+      const flowFrac = drainingDown ? topFrac : botFrac;
+      if (flowFrac > 0.03) {
+        for (let rp = 0; rp < 2; rp++) {
+          const progR = ((simTime * 1.45 + rp * 0.5) % 1.0);
+          const r = (0.12 + 0.86 * progR) * bottleR(recvZ) * 0.88;
+          const fade = (1.0 - progR) * 0.68 * Math.min(1, flowFrac * 4);
+          const N = 28;
+          for (let k = 0; k < N; k++) {
+            const a0 = (k / N) * Math.PI * 2, a1 = ((k + 1) / N) * Math.PI * 2;
+            const cr0 = 0.014 * Math.sin(k * 7 + simTime * 28);
+            const cr1 = 0.014 * Math.sin((k + 1) * 7 + simTime * 28);
+            pushSeg(
+              (r + cr0) * Math.cos(a0), (r + cr0) * Math.sin(a0), recvZ + cr0 * 0.4,
+              (r + cr1) * Math.cos(a1), (r + cr1) * Math.sin(a1), recvZ + cr1 * 0.4,
+              2.1, fade, 0.64
+            );
+          }
+        }
+      }
+
+      // 2. All 152 Advected Liquid-Lightning Chains (~2,888 segments)
+      for (let i = 0; i < NUM_CHAINS; i++) {
+        const c = chains[i];
+        for (let j = 0; j < CHAIN_VERTS - 1; j++) {
+          const ax = c.vx[j], ay = c.vy[j], az = c.vz[j];
+          const bx = c.vx[j + 1], by = c.vy[j + 1], bz = c.vz[j + 1];
+
+          const endTaper = Math.sin(((j + 0.5) / (CHAIN_VERTS - 1)) * Math.PI);
+          const nearThroat = Math.exp(-(ax * ax + ay * ay + az * az * 1.8) / 0.025);
+          const inFroth = Math.abs(az - recvZ) < 0.095 ? 1.0 : 0.0;
+          const inJet = (az < 0 && az > zBot + 0.05) ? 1.0 : 0.0;
+
+          let intensity = 0.50 + 0.95 * nearThroat + 0.58 * inJet + 0.65 * inFroth + c.flash;
+          if (az < zBot - 0.12) {
+            intensity *= Math.max(0.30, 1.0 - (zBot - az) * 0.55) * 0.88;
+          }
+          const hue = (az < zBot - 0.13 || (az > 0.12 && az < zTop - 0.16 && !drainingDown))
+            ? 0.18
+            : Math.min(1.0, 0.32 + 0.44 * nearThroat + 0.34 * inFroth + c.flash * 0.38);
+          const radPx = (2.15 + 3.3 * endTaper + 2.1 * nearThroat);
+
+          pushSeg(ax, ay, az, bx, by, bz, radPx, intensity * (0.45 + 0.65 * endTaper), hue);
+        }
+      }
+
+      // 3. Dynamic Cross-Filament Reconnection Bridges
+      for (let i = 0; i < NUM_CHAINS - 3; i += 2) {
+        const cA = chains[i], cB = chains[i + 1];
+        const ax = cA.vx[9], ay = cA.vy[9], az = cA.vz[9];
+        const bx = cB.vx[9], by = cB.vy[9], bz = cB.vz[9];
+        const d = Math.hypot(bx - ax, by - ay, bz - az);
+        if (d > 0.015 && d < 0.105) {
+          const mx = 0.5 * (ax + bx) + 0.015 * Math.sin(simTime * 45 + i);
+          const my = 0.5 * (ay + by) + 0.015 * Math.cos(simTime * 43 + i);
+          const mz = 0.5 * (az + bz);
+          pushSeg(ax, ay, az, mx, my, mz, 2.0, 1.12, 0.85);
+          pushSeg(mx, my, mz, bx, by, bz, 2.0, 1.12, 0.85);
+        }
+      }
+
+      // 4. All 180 Deforming Closed Electric-Froth Bubble-Loops & Cellular Foam Bridges!
+      for (let i = 0; i < NUM_FROTH_BUBBLES; i++) {
+        const b = frothBubbles[i];
+        if (b.onTopSurf && topFrac < 0.035) continue;
+        if (!b.onTopSurf && botFrac < 0.035) continue;
+
+        const lifeEnv = Math.sin((b.life / b.maxLife) * Math.PI);
+        const inten = (0.68 + 0.52 * frothRe + b.flash) * lifeEnv;
+        const hue = 0.56 + 0.34 * lifeEnv;
+
+        for (let k = 0; k < BUBBLE_VERTS; k++) {
+          const kn = (k + 1) % BUBBLE_VERTS;
+          pushSeg(b.vx[k], b.vy[k], b.vz[k], b.vx[kn], b.vy[kn], b.vz[kn], 2.35, inten, hue);
+        }
+
+        const bNext = frothBubbles[(i + 1) % NUM_FROTH_BUBBLES];
+        const db = Math.hypot(bNext.cx - b.cx, bNext.cy - b.cy, bNext.cz - b.cz);
+        if (db < 0.082) {
+          pushSeg(b.vx[0], b.vy[0], b.vz[0], bNext.vx[4], bNext.vy[4], bNext.vz[4], 1.65, inten * 0.85, 0.82);
+        }
+      }
+
+      // 5. All 74 Ballistic Splashing Liquid-Lightning Tethers & Snapping Spark-Droplets!
+      if (flowFrac > 0.035) {
+        for (let i = 0; i < NUM_SPLASH_ARCS; i++) {
+          const sa = splashArcs[i];
+          const t = sa.age;
+          const baseZ = sa.onTop ? zTop : zBot;
+          let tx = sa.ax + sa.ux * t;
+          let ty = sa.ay + sa.uy * t;
+          let tz = baseZ + sa.uz * t - 2.35 * t * t;
+          if (!sa.onTop) tz = Math.min(-0.03, tz);
+          else tz = Math.min(Z_MAX - 0.04, tz);
+          if (tz < baseZ) continue;
+
+          const wall = bottleR(tz) * 0.89;
+          const tr = Math.hypot(tx, ty);
+          if (tr > wall && tr > 1e-5) { tx *= wall / tr; ty *= wall / tr; }
+
+          if (!sa.snapped) {
+            let px = sa.ax, py = sa.ay, pz = baseZ;
+            const S = 5;
+            for (let s = 1; s <= S; s++) {
+              const f = s / S;
+              const bow = Math.sin(f * Math.PI) * 0.035;
+              const crk = Math.sin(simTime * 40 + s * 2.7 + sa.seed) * 0.015 * Math.sin(f * Math.PI);
+              const nx = sa.ax + (tx - sa.ax) * f + crk;
+              const ny = sa.ay + (ty - sa.ay) * f - crk;
+              const nz = baseZ + (tz - baseZ) * f + bow;
+              pushSeg(px, py, pz, nx, ny, nz, 2.55 * (1.15 - 0.4 * f), 1.18, 0.78);
+              px = nx; py = ny; pz = nz;
+            }
+          } else {
+            const rr = 0.015, M = 5;
+            for (let m = 0; m < M; m++) {
+              const a0 = (m / M) * Math.PI * 2 + simTime * 22;
+              const a1 = ((m + 1) / M) * Math.PI * 2 + simTime * 22;
+              pushSeg(
+                tx + rr * Math.cos(a0), ty + rr * Math.sin(a0), tz + rr * 0.4 * Math.sin(a0),
+                tx + rr * Math.cos(a1), ty + rr * Math.sin(a1), tz + rr * 0.4 * Math.sin(a1),
+                2.45, 1.35, 0.92
+              );
+            }
+          }
+        }
+      }
+
+      // 6. 28 Counter-Flowing Hollow Plasma Bubble-Rings Streaming Through the Hollow Vortex Eye!
+      if (flowFrac > 0.05) {
+        for (let i = 0; i < NUM_CORE_BUBBLES; i++) {
+          const cb = coreBubbles[i];
+          const z = drainingDown ? (cb.s * zTop * 0.95) : (-cb.s * Math.abs(zBot) * 0.95);
+          const rHelix = THROAT_A * 0.55 + 0.025 * cb.s;
+          const cx = rHelix * Math.cos(cb.ang), cy = rHelix * Math.sin(cb.ang);
+          const M = 6;
+          for (let m = 0; m < M; m++) {
+            const a0 = (m / M) * Math.PI * 2 - simTime * 16;
+            const a1 = ((m + 1) / M) * Math.PI * 2 - simTime * 16;
+            pushSeg(
+              cx + cb.rad * Math.cos(a0), cy + cb.rad * Math.sin(a0), z + cb.rad * 0.35 * Math.sin(a0),
+              cx + cb.rad * Math.cos(a1), cy + cb.rad * Math.sin(a1), z + cb.rad * 0.35 * Math.sin(a1),
+              2.2, 1.05, 0.72
+            );
+          }
+        }
+      }
+    }
+
+    function drawBlurPass(srcTex, dstFbo, stepX, stepY) {
+      clearAttribs();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, dstFbo.fb);
+      gl.viewport(0, 0, dstFbo.w, dstFbo.h);
+      gl.disable(gl.BLEND);
+      gl.useProgram(progBlur);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      const loc = gl.getAttribLocation(progBlur, 'a_quad');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, srcTex);
+      gl.uniform1i(gl.getUniformLocation(progBlur, 'u_tex'), 0);
+      gl.uniform2f(gl.getUniformLocation(progBlur, 'u_step'), stepX, stepY);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+
+    function renderWebGL(wPx, hPx, st) {
+      ensureFBOs(wPx, hPx);
+      const aspect = wPx / Math.max(1, hPx);
+      const { mvp, rot3 } = buildMatrices(aspect, st.glassFlipX);
+      const lightMode = isLightTheme() ? 1.0 : 0.0;
+
+      // PASS 1: HDR Plasma Capsule Ribbons
+      clearAttribs();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboScene.fb);
+      gl.viewport(0, 0, wPx, hPx);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+
+      if (segCount > 0) {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.useProgram(progRibbon);
+        gl.uniformMatrix4fv(gl.getUniformLocation(progRibbon, 'u_mvp'), false, mvp);
+        gl.uniform2f(gl.getUniformLocation(progRibbon, 'u_res'), wPx, hPx);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, ribbonBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, ribbonData.subarray(0, segCount * 66));
+
+        const stride = 11 * 4;
+        const bindAttr = (name, size, offsetFloats) => {
+          const l = gl.getAttribLocation(progRibbon, name);
+          gl.enableVertexAttribArray(l);
+          gl.vertexAttribPointer(l, size, gl.FLOAT, false, stride, offsetFloats * 4);
+        };
+        bindAttr('a_p0', 3, 0);
+        bindAttr('a_p1', 3, 3);
+        bindAttr('a_uv', 2, 6);
+        bindAttr('a_style', 3, 8);
+
+        gl.drawArrays(gl.TRIANGLES, 0, segCount * 6);
+      }
+
+      // PASS 2 & 3: Dual-Scale Optical Plasma Bloom
+      drawBlurPass(fboScene.tex, fboB1, 1.35 / fboB1.w, 1.35 / fboB1.h);
+      drawBlurPass(fboB1.tex, fboB2, 1.65 / fboB2.w, 1.65 / fboB2.h);
+
+      // PASS 4: Smoked-Quartz 3D Fresnel Bottles + ACES HDR Plasma Composite
+      clearAttribs();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, wPx, hPx);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.BACK);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+      gl.useProgram(progGlass);
+      gl.uniformMatrix4fv(gl.getUniformLocation(progGlass, 'u_mvp'), false, mvp);
+      gl.uniformMatrix3fv(gl.getUniformLocation(progGlass, 'u_rot'), false, rot3);
+      gl.uniform1f(gl.getUniformLocation(progGlass, 'u_isLight'), lightMode);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, glassBuf);
+      const lPos = gl.getAttribLocation(progGlass, 'a_pos');
+      const lNrm = gl.getAttribLocation(progGlass, 'a_nrm');
+      gl.enableVertexAttribArray(lPos);
+      gl.vertexAttribPointer(lPos, 3, gl.FLOAT, false, 24, 0);
+      gl.enableVertexAttribArray(lNrm);
+      gl.vertexAttribPointer(lNrm, 3, gl.FLOAT, false, 24, 12);
+      gl.drawArrays(gl.TRIANGLES, 0, glassVertCount);
+      gl.disable(gl.CULL_FACE);
+
+      clearAttribs();
+      gl.useProgram(progComp);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      const lQ = gl.getAttribLocation(progComp, 'a_quad');
+      gl.enableVertexAttribArray(lQ);
+      gl.vertexAttribPointer(lQ, 2, gl.FLOAT, false, 0, 0);
+
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fboScene.tex);
+      gl.uniform1i(gl.getUniformLocation(progComp, 'u_scene'), 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, fboB1.tex);
+      gl.uniform1i(gl.getUniformLocation(progComp, 'u_b1'), 1);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, fboB2.tex);
+      gl.uniform1i(gl.getUniformLocation(progComp, 'u_b2'), 2);
+
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+
+    initPopulations();
+
+    let lastTS = performance.now();
+    function frame(now) {
+      const rawDt = Math.min(0.033, (now - lastTS) / 1000);
+      lastTS = now;
+
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = canvas.getBoundingClientRect();
+      const wPx = Math.max(2, Math.round(rect.width * dpr));
+      const hPx = Math.max(2, Math.round(rect.height * dpr));
+      if (canvas.width !== wPx || canvas.height !== hPx) {
+        canvas.width = wPx;
+        canvas.height = hPx;
+      }
+
+      const st = getCycleState();
+      if (playing) {
+        const scaleDt = slowMo ? 0.25 : 1.0;
+        const dt = rawDt * scaleDt;
+        simTime += dt;
+        cyclePos = (cyclePos + dt * 0.046) % 1.0;
+        stepFluidLightning(dt, st);
+      }
+      if (!dragging) {
+        yaw += 0.0028;
+      }
+
+      emitFluidGeometry(st);
+      renderWebGL(wPx, hPx, st);
+
+      const topPct = (st.topFrac * 100).toFixed(0).padStart(3, ' ');
+      const botPct = (st.botFrac * 100).toFixed(0).padStart(3, ' ');
+      telL.textContent = `Top Bottle: ${topPct}%  ·  Bottom Bottle: ${botPct}%  ·  ∑ = 100%`;
+      telR.textContent = `${segCount.toLocaleString()} live MHD fluid-arc segments · ∇·u = 0`;
+      hudTop.textContent = st.isFlipping
+        ? '↻ 180° TURNOVER'
+        : (st.drainingDown
+          ? '▼ LIQUID LIGHTNING WHIRLPOOL ↓'
+          : '▲ WATERSPOUT FOUNTAIN ↑');
+
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+  </script>
+</div>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const q = new URLSearchParams(location.search);
+  const from = q.get('from');
+  const backLink = document.getElementById('dao-back-link');
+  if (from && /^[a-z0-9-]+$/.test(from) && backLink) {
+    backLink.href = '/dao/' + from + '/';
+    backLink.textContent = '← Back to /dao/' + from + '/';
+  }
+  const m = q.get('mode');
+  if (m !== null) {
+    const btn = document.querySelector('[data-mode="' + m + '"]');
+    if (btn) btn.click();
+  }
+  const p = q.get('preset');
+  if (p !== null) {
+    const btn = document.querySelector('[data-preset="' + p + '"]');
+    if (btn) btn.click();
+  }
+  const g = q.get('grp');
+  if (g !== null) {
+    const btn = document.querySelector('[data-grp="' + g + '"]');
+    if (btn) btn.click();
+  }
+  const sub = q.get('sub');
+  if (sub !== null) {
+    setTimeout(() => {
+      const btns = document.querySelectorAll('#sub-bar button');
+      const idx = Number(sub);
+      if (btns[idx]) btns[idx].click();
+    }, 20);
+  }
+});
+</script>
+</body>
+</html>

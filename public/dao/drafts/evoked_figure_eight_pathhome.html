@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Containerless Z³ Integer Figure-Eight Shells & Return Home — Dao Draft · Futuro</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --background: #070a12;
+    --foreground: #e6edf7;
+    --card: #101726;
+    --card-border: rgba(148, 163, 184, 0.22);
+    --primary: #38bdf8;
+    --primary-foreground: #05111f;
+    --muted-foreground: #94a3b8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  .dao-draft-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 16px 20px;
+  }
+  .dao-draft-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .dao-draft-nav a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .dao-draft-nav a:hover { text-decoration: underline; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: none; }
+  .antialiased { -webkit-font-smoothing: antialiased; }
+  .select-none { user-select: none; -webkit-user-select: none; }
+  .bg-transparent { background-color: var(--background); }
+  .bg-\[var\(--card\)\] { background-color: var(--card); }
+  .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+  .text-\[var\(--foreground\)\] { color: var(--foreground); }
+  .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+  .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+  .border { border: 1px solid var(--card-border); }
+  .border-b { border-bottom: 1px solid var(--card-border); }
+  .border-t { border-top: 1px solid var(--card-border); }
+  .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+  .rounded { border-radius: 6px; }
+  .flex { display: flex; }
+  .flex-wrap { flex-wrap: wrap; }
+  .block { display: block; }
+  .relative { position: relative; }
+  .absolute { position: absolute; }
+  .top-1\.5 { top: 6px; }
+  .left-2\.5 { left: 10px; }
+  .pointer-events-none { pointer-events: none; }
+  .items-center { align-items: center; }
+  .items-baseline { align-items: baseline; }
+  .justify-between { justify-content: space-between; }
+  .shrink-0 { flex-shrink: 0; }
+  .min-w-0 { min-width: 0; }
+  .max-w-full { max-width: 100%; }
+  .w-full { width: 100%; }
+  .w-16 { width: 4rem; }
+  .w-20, .sm\:w-20 { width: 5rem; }
+  .w-24, .sm\:w-24 { width: 6rem; }
+  .sm\:w-28 { width: 7rem; }
+  .overflow-x-auto { overflow-x: auto; }
+  .whitespace-nowrap { white-space: nowrap; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gap-1 { gap: 4px; }
+  .gap-1\.5 { gap: 6px; }
+  .gap-2 { gap: 8px; }
+  .gap-x-4 { column-gap: 16px; }
+  .gap-y-0\.5 { row-gap: 2px; }
+  .gap-y-1 { row-gap: 4px; }
+  .p-0 { padding: 0; }
+  .m-0 { margin: 0; }
+  .px-2 { padding-left: 8px; padding-right: 8px; }
+  .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+  .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+  .py-1 { padding-top: 4px; padding-bottom: 4px; }
+  .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+  .pb-1 { padding-bottom: 4px; }
+  .pb-1\.5 { padding-bottom: 6px; }
+  .pb-2 { padding-bottom: 8px; }
+  .pt-0\.5 { padding-top: 2px; }
+  .pt-1 { padding-top: 4px; }
+  .pt-1\.5 { padding-top: 6px; }
+  .space-y-1 > * + * { margin-top: 4px; }
+  .space-y-1\.5 > * + * { margin-top: 6px; }
+  .space-y-2 > * + * { margin-top: 8px; }
+  .text-xs { font-size: 12px; line-height: 1.4; }
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+  .font-medium { font-weight: 500; }
+  .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .cursor-pointer { cursor: pointer; }
+  .cursor-grab { cursor: grab; }
+  .active\:cursor-grabbing:active { cursor: grabbing; }
+  .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+  .transition-colors { transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+  .opacity-60 { opacity: 0.6; }
+  canvas#stage { height: min(560px, 66vh) !important; background: rgba(10, 15, 28, 0.65); }
+</style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+<div class="dao-draft-shell">
+  <nav class="dao-draft-nav" aria-label="Dao draft navigation"><span><a id="dao-back-link" href="/dao/evoked-eight-pathhome/">← Back to /dao/evoked-eight-pathhome/</a> &nbsp;·&nbsp; <a href="/dao/drafts/">All interactive drafts</a> &nbsp;·&nbsp; <a href="/dao/?index=1">Dao gallery</a></span><span class="font-mono">evoked_figure_eight_pathhome.html</span></nav>
+
+  <div class="py-1 space-y-1 min-w-0">
+    <!-- Single minimal control bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap max-w-full">
+        <button data-mode="0" class="mode-btn px-2 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors">1 · Outward → ∞</button>
+        <button data-mode="1" class="mode-btn px-2 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">2 · Zen Bolt</button>
+        <button data-mode="2" class="mode-btn px-2 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">3 · Branched ∞</button>
+        <button data-mode="3" class="mode-btn px-2 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">4 · Tesla ∞</button>
+        <button data-mode="4" class="mode-btn px-2 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">5 · Standing ∞</button>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="slow-btn" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono text-xs transition-colors">Slow-Mo</button>
+        <button id="play-btn" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] font-mono text-xs">⏸</button>
+        <input id="scrub" type="range" min="0" max="1000" value="0" class="w-16 sm:w-24 accent-[var(--primary)] cursor-pointer" title="Deterministic recall timeline" />
+      </div>
+    </div>
+
+    <!-- Containerless 3D Stage -->
+    <canvas id="stage" class="w-full block cursor-grab active:cursor-grabbing" style="height:344px;"></canvas>
+
+    <!-- Quiet /dao/outward-pathhome-3d/ style caption -->
+    <div id="caption" class="pt-0.5 text-center font-mono text-xs text-[var(--muted-foreground)] truncate"></div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const captionEl = document.getElementById('caption');
+    const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
+    const slowBtn = document.getElementById('slow-btn');
+    const playBtn = document.getElementById('play-btn');
+    const scrub = document.getElementById('scrub');
+
+    let mode = 0; // 0: Outward Integer Shells -> Swirling ∞ -> Fold Home; 1..4: Containerless Evoked ∞ Modes
+    let playing = true;
+    let slowMo = false;
+    let tGlobal = 0.0;
+    let yaw = 0.52;
+    let pitch = 0.22;
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+
+    const CYCLE_DUR = 22.0; // full 9-stage outward-emergence & return cycle duration in seconds
+
+    function syncTabs() {
+      modeBtns.forEach((btn, idx) => {
+        btn.className = idx === mode
+          ? 'mode-btn px-2 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors'
+          : 'mode-btn px-2 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors';
+      });
+    }
+
+    modeBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        mode = Number(b.dataset.mode);
+        if (mode === 0) tGlobal = 0.35;
+        syncTabs();
+      });
+    });
+
+    slowBtn.addEventListener('click', () => {
+      slowMo = !slowMo;
+      slowBtn.className = slowMo
+        ? 'px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs transition-colors'
+        : 'px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono text-xs transition-colors';
+    });
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? '⏸' : '▶';
+    });
+
+    scrub.addEventListener('input', () => {
+      playing = false;
+      playBtn.textContent = '▶';
+      tGlobal = (Number(scrub.value) / 1000) * CYCLE_DUR;
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      yaw += (e.clientX - lastX) * 0.0085;
+      pitch = Math.max(-1.22, Math.min(1.22, pitch + (e.clientY - lastY) * 0.0085));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+
+    function themeColors() {
+      const s = getComputedStyle(document.documentElement);
+      const bg = s.getPropertyValue('--background').trim();
+      const isLight = document.documentElement.classList.contains('light') ||
+        bg.startsWith('#f') || bg.startsWith('rgb(25') || bg.startsWith('rgb(24');
+      return {
+        isLight,
+        rgb: isLight ? '15, 23, 42' : '241, 245, 249',
+        blue: isLight ? '37, 99, 235' : '96, 165, 250',
+        gold: isLight ? '217, 119, 6' : '251, 191, 36'
+      };
+    }
+
+    function detHash(seed) {
+      const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+      return (x - Math.floor(x)) * 2.0 - 1.0;
+    }
+
+    function smoothstep(e0, e1, x) {
+      const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    function sub3(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+    function add3(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+    function scale3(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; }
+    function lerp3(a, b, f) { return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
+    function cross3(a, b) { return [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]]; }
+    function norm3(a) {
+      const L = Math.hypot(a[0], a[1], a[2]) || 1;
+      return [a[0] / L, a[1] / L, a[2] / L];
+    }
+
+    // ============================================================================
+    // EXACT SHARED ALGEBRAIC SURFACE: 2(x² + y² + z²)² = A²(2z² − x² − y²)
+    // Radial width W_SCALE = √2 aligns the continuum ∞ exactly with the Z³ shells!
+    // ============================================================================
+    const L_HEIGHT = 1.13;
+    const W_SCALE  = Math.SQRT2;
+
+    function eightZ(s) {
+      const c = Math.cos(s);
+      return (L_HEIGHT * Math.sin(s)) / (1.0 + c * c);
+    }
+
+    function eightWallRFromS(s) {
+      const c = Math.cos(s);
+      return (L_HEIGHT * W_SCALE * Math.abs(Math.sin(s) * c)) / (1.0 + c * c);
+    }
+
+    function eightWallRAtZ(z) {
+      const az = Math.abs(z);
+      if (az >= L_HEIGHT) return 0.0;
+      const zt = az / L_HEIGHT;
+      const u = (4.0 * zt) / (1.0 + Math.sqrt(1.0 + 8.0 * zt * zt));
+      return W_SCALE * az * Math.sqrt(Math.max(0.0, 1.0 - u * u));
+    }
+
+    function clampToEight(pt) {
+      let [x, y, z] = pt;
+      z = Math.max(-L_HEIGHT * 0.992, Math.min(L_HEIGHT * 0.992, z));
+      const wR = eightWallRAtZ(z) * 0.99;
+      const r = Math.hypot(x, y);
+      if (r > wR && r > 1e-7) {
+        x *= wR / r;
+        y *= wR / r;
+      }
+      return [x, y, z];
+    }
+
+    // ============================================================================
+    // PART 1: EXACT INTEGER Z³ FIGURE-8 SHELLS & NEAREST-NEIGHBOR PATHSEEKER TOURS
+    // Directly modeled on futuro.studio/dao/outward-pathhome-3d/ (spheres.js:311-341)
+    // ============================================================================
+    const SHELL_SCALES = [0, 1, 3, 5, 8, 12, 17];
+    const INT_SHELLS = SHELL_SCALES.map((A) => {
+      if (A === 0) return { A: 0, pts: [[0, 0, 0]], tour: [[0, 0, 0]] };
+      const pos = [], neg = [];
+      for (let x = -A; x <= A; x++) {
+        for (let y = -A; y <= A; y++) {
+          for (let z = -A; z <= A; z++) {
+            const cone = 2 * z * z - (x * x + y * y);
+            if (cone <= 0) continue;
+            const r2 = x * x + y * y + z * z;
+            const aEff = Math.sqrt((2 * r2 * r2) / cone);
+            if (Math.abs(aEff - A) <= 0.45) {
+              if (z > 0) pos.push([x, y, z]);
+              else neg.push([x, y, z]);
+            }
+          }
+        }
+      }
+      function nnLobe(arr) {
+        if (!arr.length) return [];
+        const used = new Uint8Array(arr.length);
+        // Launch out of (0,0,0) starting at nearest integer node to origin
+        let cur = 0, best0 = Infinity;
+        for (let i = 0; i < arr.length; i++) {
+          const d = arr[i][0]**2 + arr[i][1]**2 + arr[i][2]**2;
+          if (d < best0) { best0 = d; cur = i; }
+        }
+        const ordered = [arr[cur]];
+        used[cur] = 1;
+        for (let step = 1; step < arr.length; step++) {
+          const p = arr[cur];
+          let nxt = 0, best = Infinity;
+          for (let j = 0; j < arr.length; j++) {
+            if (used[j]) continue;
+            const q = arr[j];
+            const d = (p[0]-q[0])**2 + (p[1]-q[1])**2 + (p[2]-q[2])**2;
+            if (d < best) { best = d; nxt = j; }
+          }
+          used[nxt] = 1;
+          cur = nxt;
+          ordered.push(arr[cur]);
+        }
+        return ordered;
+      }
+      const posOrdered = nnLobe(pos);
+      const negOrdered = nnLobe(neg);
+      // Full figure-8 tour: (0,0,0) -> +Lobe integers -> (0,0,0) -> -Lobe integers -> (0,0,0)!
+      const tour = [[0, 0, 0], ...posOrdered, [0, 0, 0], ...negOrdered, [0, 0, 0]];
+      return { A, pts: [...posOrdered, ...negOrdered], tour };
+    });
+
+    function proj(x, y, z, cx, cy, scale) {
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = x * cyw - y * syw;
+      const y1 = x * syw + y * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const z2 = z * cp - y1 * sp;
+      const y2 = z * sp + y1 * cp;
+      const persp = 4.4 / (4.4 + y2 * 0.40);
+      return [cx + x1 * scale * persp, cy - z2 * scale * persp];
+    }
+
+    function rotZ3(p, ang) {
+      if (ang === 0) return p;
+      const c = Math.cos(ang), s = Math.sin(ang);
+      return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]];
+    }
+
+    function tracePartialPolyline(path, pts, fStart, fEnd, cx, cy, scale, extraScale = 1.0, extraRotZ = 0.0) {
+      const N = pts.length - 1;
+      if (N < 1 || fEnd <= fStart + 1e-4) return;
+      const a = Math.max(0, Math.min(1, fStart)) * N;
+      const b = Math.max(0, Math.min(1, fEnd)) * N;
+      const i0 = Math.floor(a);
+      const i1 = Math.min(N - 1, Math.floor(b - 1e-6));
+
+      const xform = (pt) => {
+        const p = extraRotZ !== 0 ? rotZ3(pt, extraRotZ) : pt;
+        return proj(p[0] * extraScale, p[1] * extraScale, p[2] * extraScale, cx, cy, scale);
+      };
+
+      const ps = xform(lerp3(pts[i0], pts[i0 + 1], a - i0));
+      path.moveTo(ps[0], ps[1]);
+      for (let i = i0 + 1; i <= i1; i++) {
+        const pi = xform(pts[i]);
+        path.lineTo(pi[0], pi[1]);
+      }
+      const pe = xform(lerp3(pts[i1], pts[i1 + 1], b - i1));
+      path.lineTo(pe[0], pe[1]);
+    }
+
+    // ============================================================================
+    // PART 2: CONTAINERLESS C-INFINITY LIGHTNING & SURFACE-GRAZING EVOCATION
+    // Zero container lines drawn! The invisible 8 is evoked solely by turning cusps,
+    // tangential surface-skating corona feet, and fading boundary contact scars.
+    // ============================================================================
+    function smoothKinkNoise(seed, t, waveRate = 1.8) {
+      return 0.74 * detHash(seed) + 0.26 * Math.sin(t * waveRate + seed * 3.17);
+    }
+
+    function buildSmoothFractalSpan(A, B, fixedSeed, t, jag = 0.25, depth = 3, waveRate = 2.0) {
+      const dir = sub3(B, A);
+      const len = Math.hypot(dir[0], dir[1], dir[2]);
+      if (len < 1e-5) return [A, B];
+
+      const dHat = norm3(dir);
+      const ref = Math.abs(dHat[2]) < 0.85 ? [0, 0, 1] : [1, 0, 0];
+      const u = norm3(cross3(dHat, ref));
+      const v = norm3(cross3(dHat, u));
+
+      let pts = [A, B];
+      for (let lv = 0; lv < depth; lv++) {
+        const nxt = [pts[0]];
+        const amp = len * jag * Math.pow(0.54, lv);
+        const rate = waveRate * (1.0 + 0.45 * lv);
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i], p1 = pts[i + 1];
+          const mid = lerp3(p0, p1, 0.5);
+          const dist0 = Math.hypot(mid[0], mid[1], mid[2]);
+          const pinchMask = Math.min(1.0, dist0 / 0.14);
+
+          const n1 = smoothKinkNoise(fixedSeed + lv * 103 + i * 19, t, rate);
+          const n2 = smoothKinkNoise(fixedSeed + lv * 227 + i * 37, t, rate * 1.13);
+          const disp = add3(mid, add3(scale3(u, n1 * amp * pinchMask), scale3(v, n2 * amp * pinchMask)));
+          nxt.push(clampToEight(disp), p1);
+        }
+        pts = nxt;
+      }
+      return pts;
+    }
+
+    // Build curved surface-hugging corona arc skating strictly along the invisible 8-boundary!
+    // This tangential "T-junction / surface skim" triggers Gestalt perception of the unseen glass bulb!
+    function buildSurfaceSkimArc(contactPt, azSweep, zSweep, seed, t) {
+      const pts = [contactPt];
+      const r0 = Math.hypot(contactPt[0], contactPt[1]) + 1e-6;
+      const th0 = Math.atan2(contactPt[1], contactPt[0]);
+      const z0 = contactPt[2];
+      const STEPS = 5;
+      for (let k = 1; k <= STEPS; k++) {
+        const f = k / STEPS;
+        const z = Math.max(-L_HEIGHT * 0.985, Math.min(L_HEIGHT * 0.985, z0 + zSweep * f));
+        const wR = eightWallRAtZ(z) * 0.99;
+        const jit = 0.045 * smoothKinkNoise(seed + k * 29, t, 2.4);
+        const th = th0 + azSweep * f + jit;
+        pts.push([wR * Math.cos(th), wR * Math.sin(th), z]);
+      }
+      return pts;
+    }
+
+    function buildEvokingBranches(origin, dirHint, branchLen, fixedSeed, t, hitWall, waveRate = 2.1) {
+      const gen1 = [];
+      const gen2 = [];
+      if (branchLen < 0.04) return { gen1, gen2 };
+
+      const spawnOne = (orig, dVec, bLen, sd, delay0) => {
+        const dHat = norm3(dVec);
+        const ref = Math.abs(dHat[2]) < 0.85 ? [0, 0, 1] : [1, 0, 0];
+        const u = norm3(cross3(dHat, ref));
+        const v = norm3(cross3(dHat, u));
+
+        const sgn = detHash(sd + 23) >= 0 ? 1 : -1;
+        const spA = sgn * (0.48 + 0.32 * Math.abs(smoothKinkNoise(sd + 11, t, waveRate * 0.7)));
+        const spB = smoothKinkNoise(sd + 41, t, waveRate * 0.7) * 0.44;
+        const bDir = norm3(add3(dHat, add3(scale3(u, spA), scale3(v, spB))));
+
+        // Extend slightly further so branches reliably reach and skim the invisible 8-wall!
+        const rawTip = add3(orig, scale3(bDir, bLen * 1.15));
+        const tip = clampToEight(rawTip);
+        const pts1 = buildSmoothFractalSpan(orig, tip, sd + 73, t, 0.24, 3, waveRate);
+        gen1.push({ pts: pts1, delay: delay0 });
+
+        const midPt = pts1[Math.floor(pts1.length * 0.5)];
+        const subDir = norm3(add3(bDir, add3(scale3(u, -sgn * 0.54), scale3(v, detHash(sd + 109) * 0.35))));
+        const subRaw = add3(midPt, scale3(subDir, bLen * 0.72));
+        const subTip = clampToEight(subRaw);
+        gen2.push({
+          pts: buildSmoothFractalSpan(midPt, subTip, sd + 313, t, 0.24, 2, waveRate * 1.2),
+          delay: delay0 + 0.38
+        });
+
+        // Surface-skimming corona arcs wherever tip kisses the invisible 8-envelope!
+        const wR = eightWallRAtZ(tip[2]) * 0.99;
+        if (wR > 0.07 && Math.hypot(rawTip[0], rawTip[1]) >= wR * 0.92) {
+          for (const sp of [-1, 1]) {
+            gen2.push({
+              pts: buildSurfaceSkimArc(tip, sp * 0.38, bDir[2] * 0.14, sd + 701 + sp * 19, t),
+              delay: delay0 + 0.68
+            });
+          }
+        }
+      };
+
+      spawnOne(origin, dirHint, branchLen, fixedSeed + 191, 0.0);
+
+      if (hitWall) {
+        // Direct surface-skimming corona cross right on the trunk's invisible-wall ricochet vertex!
+        for (const sp of [-1, 1]) {
+          gen2.push({
+            pts: buildSurfaceSkimArc(origin, sp * 0.44, dirHint[2] * 0.16, fixedSeed + 881 + sp * 23, t),
+            delay: 0.05
+          });
+        }
+      }
+
+      return { gen1, gen2 };
+    }
+
+    // --- Containerless Mode Helpers ---
+    function ricochetRadius(s, nBounces, bouncePhase, rFloor) {
+      const wR = eightWallRFromS(s);
+      if (wR < 1e-6) return 0.0;
+      const raw = (nBounces * s) / (Math.PI * 2) + bouncePhase;
+      const u = raw - Math.floor(raw);
+      const q = 2.0 * u - 1.0;
+      return wR * (rFloor + (1.0 - rFloor) * (q * q));
+    }
+
+    function zenLatticePoint(s, cfg, t) {
+      const z = eightZ(s);
+      const wR = eightWallRFromS(s);
+      const r = ricochetRadius(s, cfg.nBounces, cfg.bPhase, cfg.rFloor);
+      const throatBoost = -0.38 * Math.sin(2.0 * s);
+      const theta = cfg.az0 + t * cfg.precess + cfg.nTurns * (s + throatBoost);
+
+      let x = r * Math.cos(theta);
+      let y = r * Math.sin(theta);
+
+      const kinkScale = Math.min(wR * 0.24, 0.036) * cfg.kinkAmp;
+      if (kinkScale > 1e-5) {
+        const st = s * 36.0;
+        const idx = Math.floor(st);
+        const f = st - idx;
+        const sd0 = idx + cfg.id * 131, sd1 = sd0 + 1;
+        const kx = smoothKinkNoise(sd0, t, 1.5) * (1 - f) + smoothKinkNoise(sd1, t, 1.5) * f;
+        const ky = smoothKinkNoise(sd0 + 503, t, 1.5) * (1 - f) + smoothKinkNoise(sd1 + 503, t, 1.5) * f;
+        const kz = smoothKinkNoise(sd0 + 991, t, 1.5) * (1 - f) + smoothKinkNoise(sd1 + 991, t, 1.5) * f;
+        x += kx * kinkScale;
+        y += ky * kinkScale;
+        const rr = Math.hypot(x, y), maxR = wR * 0.992;
+        if (rr > maxR && rr > 1e-6) { x *= maxR / rr; y *= maxR / rr; }
+        return [x, y, z + kz * kinkScale * 0.45];
+      }
+      return [x, y, z];
+    }
+
+    function traceLatticeLockedStream(path, sTail, sHead, cfg, t, cx, cy, scale) {
+      const GRID = 36.0;
+      const p0 = zenLatticePoint(sTail, cfg, t);
+      const pr0 = proj(p0[0], p0[1], p0[2], cx, cy, scale);
+      path.moveTo(pr0[0], pr0[1]);
+
+      const mStart = Math.floor(sTail * GRID) + 1;
+      const mEnd   = Math.ceil(sHead * GRID) - 1;
+      for (let m = mStart; m <= mEnd; m++) {
+        const p = zenLatticePoint(m / GRID, cfg, t);
+        const pr = proj(p[0], p[1], p[2], cx, cy, scale);
+        path.lineTo(pr[0], pr[1]);
+      }
+
+      const p1 = zenLatticePoint(sHead, cfg, t);
+      const pr1 = proj(p1[0], p1[1], p1[2], cx, cy, scale);
+      path.lineTo(pr1[0], pr1[1]);
+    }
+
+    const PURE_ZEN_CFG = {
+      id: 777, az0: 0.3, nTurns: 6.0, nBounces: 14, bPhase: 0.0,
+      rFloor: 0.22, precess: 0.72, kinkAmp: 1.15, arcSpan: 2.35
+    };
+
+    const STANDING_CFGS = [];
+    for (let i = 0; i < 28; i++) {
+      STANDING_CFGS.push({
+        id: 200 + i,
+        az0: (i / 28) * Math.PI * 2,
+        sOffset: (i / 28) * Math.PI * 2,
+        nTurns: i % 2 === 0 ? 6.0 : -6.0,
+        nBounces: 12,
+        bPhase: (i * 0.29) % 1.0,
+        rFloor: 0.26 + (i % 4) * 0.09,
+        precess: i % 2 === 0 ? 0.82 : -0.82,
+        kinkAmp: 0.85,
+        arcSpan: 0.86
+      });
+    }
+
+    function fixedKnotWaypoint(m, t) {
+      if (m % 6 === 0) return { p: [0, 0, 0], s: m * (Math.PI / 6), wR: 0, hitWall: false };
+      const s = m * (Math.PI / 6);
+      const z = eightZ(s);
+      const wR = eightWallRFromS(s);
+      const hitWall = (Math.abs(m) % 2 === 1);
+      const rFrac = hitWall ? 0.985 : (0.28 + 0.09 * Math.sin(m * 1.7));
+      const r = wR * rFrac;
+      const throatBoost = -0.36 * Math.sin(2.0 * s);
+      const theta = 0.35 + t * 0.68 + 5.0 * (s + throatBoost);
+      return {
+        p: [r * Math.cos(theta), r * Math.sin(theta), z],
+        s,
+        wR,
+        hitWall: hitWall && wR > 0.08
+      };
+    }
+
+    function renderZenBranched(rgb, cx, cy, scale, t, extraScale = 1.0, extraRotZ = 0.0, masterAlpha = 1.0) {
+      const DS = Math.PI / 6;
+      const sHead = t * 2.05;
+      const trunkSpan = 2.75;
+      const sTail = sHead - trunkSpan;
+      const fadeMargin = 1.65; // longer ionized surface-skim wake holds the unseen 8 silhouette in empty space!
+      const mMin = Math.floor((sTail - fadeMargin) / DS);
+      const mMax = Math.floor(sHead / DS);
+
+      for (let m = mMin; m <= mMax; m++) {
+        const s0 = m * DS, s1 = (m + 1) * DS;
+        const wpA = fixedKnotWaypoint(m, t);
+        const wpB = fixedKnotWaypoint(m + 1, t);
+        const seed = m * 173 + 911;
+        const trunkPts = buildSmoothFractalSpan(wpA.p, wpB.p, seed, t, 0.24, 3, 1.7);
+
+        if (s1 > sTail - 0.85 && s0 < sHead) {
+          const fStart = Math.max(0, (sTail - s0) / DS);
+          const fEnd   = Math.min(1, (sHead - s0) / DS);
+          if (fEnd > fStart) {
+            const pTr = new Path2D();
+            tracePartialPolyline(pTr, trunkPts, fStart, fEnd, cx, cy, scale, extraScale, extraRotZ);
+            ctx.strokeStyle = `rgba(${rgb}, ${(0.94 * masterAlpha).toFixed(3)})`;
+            ctx.lineWidth = 1.52;
+            ctx.stroke(pTr);
+          }
+
+          const fWk0 = Math.max(0, ((sTail - 0.85) - s0) / DS);
+          const fWk1 = Math.min(1, (sTail - s0) / DS);
+          if (fWk1 > fWk0 + 0.01) {
+            const age = (sTail - (s0 + 0.5 * (fWk0 + fWk1) * DS)) / 0.85;
+            const wkA = 0.36 * (1.0 - Math.max(0, Math.min(1, age))) * masterAlpha;
+            if (wkA > 0.015) {
+              const pWk = new Path2D();
+              tracePartialPolyline(pWk, trunkPts, fWk0, fWk1, cx, cy, scale, extraScale, extraRotZ);
+              ctx.strokeStyle = `rgba(${rgb}, ${wkA.toFixed(3)})`;
+              ctx.lineWidth = 0.9;
+              ctx.stroke(pWk);
+            }
+          }
+        }
+
+        const sMid = s0 + 0.5 * DS;
+        if (sHead > sMid && wpA.wR + wpB.wR > 0.13) {
+          const branchAlpha = smoothstep(sTail - fadeMargin, sTail + 0.25, sMid) * masterAlpha;
+          if (branchAlpha > 0.015) {
+            const midPt = trunkPts[Math.floor(trunkPts.length * 0.5)];
+            const segDir = sub3(wpB.p, wpA.p);
+            const bLen = Math.min(0.44, 0.5 * (wpA.wR + wpB.wR) * 0.96);
+            const origin = wpB.hitWall ? wpB.p : midPt;
+            const sAttach = wpB.hitWall ? s1 : sMid;
+
+            if (sHead > sAttach) {
+              const growProg = (sHead - sAttach) / 0.65;
+              const tree = buildEvokingBranches(origin, segDir, bLen, seed + 47, t, wpB.hitWall, 1.8);
+
+              const pG1 = new Path2D();
+              tree.gen1.forEach((br) => {
+                const reach = Math.max(0, Math.min(1, growProg - br.delay));
+                if (reach > 0.01) tracePartialPolyline(pG1, br.pts, 0, reach, cx, cy, scale, extraScale, extraRotZ);
+              });
+              ctx.strokeStyle = `rgba(${rgb}, ${(0.72 * branchAlpha).toFixed(3)})`;
+              ctx.lineWidth = 0.98;
+              ctx.stroke(pG1);
+
+              const pG2 = new Path2D();
+              tree.gen2.forEach((br) => {
+                const reach = Math.max(0, Math.min(1, (growProg - br.delay) * 1.35));
+                if (reach > 0.01) tracePartialPolyline(pG2, br.pts, 0, reach, cx, cy, scale, extraScale, extraRotZ);
+              });
+              ctx.strokeStyle = `rgba(${rgb}, ${(0.52 * branchAlpha).toFixed(3)})`;
+              ctx.lineWidth = 0.65;
+              ctx.stroke(pG2);
+            }
+          }
+        }
+      }
+    }
+
+    function renderTeslaGlassless(rgb, cx, cy, scale, t) {
+      // 5 upper + 5 counter-rotating lower tendrils anchored at (0,0,0),
+      // each terminating in tangential 4-ray corona stars skating across the invisible 8-bulb!
+      const N_PER_LOBE = 5;
+      for (let lobe = 0; lobe < 2; lobe++) {
+        const sBase = lobe === 0 ? 0.0 : Math.PI;
+        const chirality = lobe === 0 ? 1.0 : -1.0;
+
+        for (let k = 0; k < N_PER_LOBE; k++) {
+          const id = lobe * 10 + k;
+          const sReach = 1.48 + 0.66 * Math.sin(t * 0.72 + k * 1.256 + lobe);
+          const azSpin = chirality * t * 0.88 + (k / N_PER_LOBE) * Math.PI * 2;
+          const pulse = 0.58 + 0.42 * Math.sin(t * 1.85 + k * 1.45 + lobe * 2.1);
+
+          const KNOTS = 4;
+          const wps = [[0, 0, 0]];
+          for (let j = 1; j <= KNOTS; j++) {
+            const f = j / KNOTS;
+            const s = sBase + f * sReach;
+            const z = eightZ(s), wR = eightWallRFromS(s);
+            const r = wR * (j === KNOTS ? 0.99 : (0.38 + 0.54 * Math.pow(f, 0.85)));
+            const waveTwist = 0.24 * Math.sin(f * 5.0 - t * 3.1 + id);
+            const th = azSpin + chirality * (2.5 * f + waveTwist);
+            wps.push([r * Math.cos(th), r * Math.sin(th), z]);
+          }
+
+          const pTr = new Path2D(), pF1 = new Path2D(), pF2 = new Path2D();
+          for (let j = 0; j < KNOTS; j++) {
+            const sd = id * 239 + j * 43;
+            const span = buildSmoothFractalSpan(wps[j], wps[j + 1], sd, t, 0.23, 3, 2.4);
+            tracePartialPolyline(pTr, span, 0, 1, cx, cy, scale);
+
+            if (j >= 1) {
+              const mid = span[Math.floor(span.length * 0.55)];
+              const dir = sub3(wps[j + 1], wps[j]);
+              const hitGlass = (j === KNOTS - 1);
+              const origin = hitGlass ? wps[KNOTS] : mid;
+              const bLen = Math.min(0.36, eightWallRAtZ(wps[j + 1][2]) * 0.85);
+              const brs = buildEvokingBranches(origin, dir, bLen, sd + 97, t, hitGlass, 2.5);
+              brs.gen1.forEach((b) => tracePartialPolyline(pF1, b.pts, 0, 1, cx, cy, scale));
+              brs.gen2.forEach((b) => tracePartialPolyline(pF2, b.pts, 0, 1, cx, cy, scale));
+            }
+          }
+
+          // Extra 4-direction tangential surface-skimming star right at the invisible bulb contact!
+          const pad = wps[KNOTS];
+          [[-0.45, 0.08], [0.45, -0.08], [0.06, 0.16], [-0.06, -0.16]].forEach(([da, dz], idx) => {
+            const skim = buildSurfaceSkimArc(pad, da, dz * chirality, id * 500 + idx * 37, t);
+            tracePartialPolyline(pF2, skim, 0, 1, cx, cy, scale);
+          });
+
+          ctx.strokeStyle = `rgba(${rgb}, ${(0.48 * pulse).toFixed(3)})`;
+          ctx.lineWidth = 0.62;
+          ctx.stroke(pF2);
+
+          ctx.strokeStyle = `rgba(${rgb}, ${(0.70 * pulse).toFixed(3)})`;
+          ctx.lineWidth = 0.95;
+          ctx.stroke(pF1);
+
+          ctx.strokeStyle = `rgba(${rgb}, ${(0.92 * pulse).toFixed(3)})`;
+          ctx.lineWidth = 1.35;
+          ctx.stroke(pTr);
+        }
+      }
+    }
+
+    // ============================================================================
+    // MODE 0: OUTWARD WHOLE-NUMBER Z³ EMERGENCE -> EVOKED ∞ -> SWIRLING FOLD HOME
+    // ============================================================================
+    // 9 Stages across cycle u in [0, 1):
+    //   Stages 0..6 (7 stages): Outward integer shells A in {0, 1, 3, 5, 8, 12, 17} walked by nearest-neighbor tour!
+    //   Stage 7: Integer constellation swirls & ignites into continuous containerless Figure-8 lightning!
+    //   Stage 8: All 7 integer shells + lightning swirl (2*PI) and fold spirally home into (0,0,0)!
+    function renderOutwardEmergence(thm, cx, cy, scale) {
+      const cyc = ((tGlobal % CYCLE_DUR) + CYCLE_DUR) % CYCLE_DUR;
+      const stageFloat = (cyc / CYCLE_DUR) * 9.5; // 0 .. 9.5 (gives Stage 7 continuum swirl 1.5 beats to breathe!)
+      const k = Math.floor(stageFloat);
+      const phase = stageFloat - k;
+
+      // Smooth camera pullback matching outward-pathhome-3d's scale = L_HEIGHT / activeA
+      let activeA = 1.0;
+      if (k <= 6) {
+        const prevA = Math.max(1.0, SHELL_SCALES[Math.max(0, k - 1)]);
+        const curA  = Math.max(1.0, SHELL_SCALES[k]);
+        activeA = prevA + (curA - prevA) * smoothstep(0.0, 0.26, phase);
+      } else {
+        activeA = 17.0;
+      }
+
+      const isFoldingHome = (k >= 8);
+      const foldPhase = isFoldingHome ? Math.min(1.0, (stageFloat - 8.0) / 1.5) : 0.0;
+      const foldEase = smoothstep(0.0, 1.0, foldPhase);
+      const foldShrink = 1.0 - foldEase;
+      const swirlAng = k === 7
+        ? ((stageFloat - 7.0) * 1.1)
+        : (isFoldingHome ? (1.65 + foldEase * Math.PI * 2.0) : 0.0);
+
+      const unitScale = (L_HEIGHT / activeA) * foldShrink;
+
+      // Draw all visited integer Z^3 Figure-8 shells j <= min(k, 6)
+      const maxShell = Math.min(k, 6);
+      const pathDoneDots = new Path2D();
+      const pathUnvisitedDots = new Path2D();
+      const pathPrevTrails = new Path2D();
+      const pathActiveTrail = new Path2D();
+      let runnerHead = null;
+
+      for (let j = 0; j <= maxShell; j++) {
+        const sh = INT_SHELLS[j];
+        const isCurrent = (k === j);
+
+        const mapInt = (pt) => {
+          const pRot = swirlAng !== 0 ? rotZ3(pt, swirlAng) : pt;
+          return proj(pRot[0] * unitScale, pRot[1] * unitScale, pRot[2] * unitScale, cx, cy, scale);
+        };
+
+        if (j === 0) continue;
+
+        if (isCurrent) {
+          // Progressive nearest-neighbor pathseeker lightning tour through (0,0,0)!
+          const tourLen = sh.tour.length - 1;
+          const exactStep = phase * tourLen;
+          const stepIdx = Math.min(tourLen - 1, Math.floor(exactStep));
+          const subF = exactStep - stepIdx;
+
+          for (let s = 0; s <= stepIdx; s++) {
+            const p = mapInt(sh.tour[s]);
+            if (s === 0) pathActiveTrail.moveTo(p[0], p[1]);
+            else pathActiveTrail.lineTo(p[0], p[1]);
+          }
+          const head3 = lerp3(sh.tour[stepIdx], sh.tour[stepIdx + 1], subF);
+          runnerHead = mapInt(head3);
+          pathActiveTrail.lineTo(runnerHead[0], runnerHead[1]);
+
+          // Integer lattice dots on active shell (visited vs awaiting)
+          const visitedCount = Math.floor(phase * sh.pts.length);
+          for (let i = 0; i < sh.pts.length; i++) {
+            const p = mapInt(sh.pts[i]);
+            const rDot = i < visitedCount ? 1.55 : 1.0;
+            const target = i < visitedCount ? pathDoneDots : pathUnvisitedDots;
+            target.moveTo(p[0] + rDot, p[1]);
+            target.arc(p[0], p[1], rDot, 0, Math.PI * 2);
+          }
+        } else {
+          // Completed inner integer shells remain nested inside, evoking the 3D 8 out of pure Z^3 lattice points!
+          for (let i = 0; i < sh.pts.length; i++) {
+            const p = mapInt(sh.pts[i]);
+            const rDot = j === 6 ? 1.45 : 1.15;
+            pathDoneDots.moveTo(p[0] + rDot, p[1]);
+            pathDoneDots.arc(p[0], p[1], rDot, 0, Math.PI * 2);
+          }
+          // Subtle persistent integer nearest-neighbor web on outer completed shells
+          if (j >= Math.max(1, maxShell - 1) && k < 7) {
+            for (let s = 0; s < sh.tour.length; s++) {
+              const p = mapInt(sh.tour[s]);
+              if (s === 0) pathPrevTrails.moveTo(p[0], p[1]);
+              else pathPrevTrails.lineTo(p[0], p[1]);
+            }
+          }
+        }
+      }
+
+      const dotAlpha = k >= 7 ? (isFoldingHome ? 0.45 * foldShrink : 0.36) : 0.62;
+      ctx.fillStyle = `rgba(${thm.rgb}, 0.16)`;
+      ctx.fill(pathUnvisitedDots);
+
+      ctx.fillStyle = `rgba(${thm.rgb}, ${dotAlpha.toFixed(3)})`;
+      ctx.fill(pathDoneDots);
+
+      if (k < 7) {
+        ctx.strokeStyle = `rgba(${thm.rgb}, 0.18)`;
+        ctx.lineWidth = 0.65;
+        ctx.stroke(pathPrevTrails);
+
+        ctx.strokeStyle = `rgba(${thm.rgb}, 0.90)`;
+        ctx.lineWidth = 1.18;
+        ctx.stroke(pathActiveTrail);
+
+        if (runnerHead && k > 0) {
+          ctx.fillStyle = `rgba(${thm.rgb}, 0.98)`;
+          ctx.beginPath();
+          ctx.arc(runnerHead[0], runnerHead[1], 3.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Stage 7 & 8: Continuous containerless swirling branched lightning ignites across the Z^3 lattice & folds home!
+        const boltAlpha = k === 7
+          ? smoothstep(0.0, 0.25, stageFloat - 7.0)
+          : Math.max(0.05, foldShrink);
+        renderZenBranched(thm.rgb, cx, cy, scale, tGlobal, foldShrink, isFoldingHome ? foldEase * Math.PI * 1.5 : 0, boltAlpha);
+      }
+
+      // Origin dot (0,0,0) swells gently as everything folds back home to One (exact nod to outward-pathhome-3d!)
+      const p0 = proj(0, 0, 0, cx, cy, scale);
+      const rOrigin = k === 0 ? 3.6 : (isFoldingHome ? 2.4 + 3.0 * foldEase : 2.4);
+      ctx.fillStyle = `rgba(${thm.rgb}, 0.95)`;
+      ctx.beginPath();
+      ctx.arc(p0[0], p0[1], rOrigin, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Update /dao/outward-pathhome-3d/ style caption
+      if (k === 0) {
+        captionEl.textContent = 'A = 0 · origin (0, 0, 0) · 1 integer point · no container';
+      } else if (k <= 6) {
+        const sh = INT_SHELLS[k];
+        captionEl.textContent = `2(x² + y² + z²)² ≈ ${sh.A}²(2z² − x² − y²) · ${sh.pts.length} integer triples in Z³`;
+      } else if (k === 7) {
+        captionEl.textContent = 'Continuum swirling ∞ ignites across the 434-point integer lattice (no container)';
+      } else {
+        captionEl.textContent = 'All seven integer Figure-8 shells swirl and fold back home to (0, 0, 0)';
+      }
+    }
+
+    function render(w, h) {
+      const thm = themeColors();
+      const rgb = thm.rgb;
+      const cx = w * 0.5, cy = h * 0.50;
+      const scale = Math.min(w, h) * 0.415;
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'bevel';
+
+      if (mode === 0) {
+        renderOutwardEmergence(thm, cx, cy, scale);
+        return;
+      }
+
+      // MODES 1..4: ZERO CONTAINER DRAWN — 100% EVOKED BY THE LIGHTNING ITSELF!
+      if (mode === 1) {
+        // 2 · Containerless Zen Bolt: active bolt + 3-tier tapering comet wake + faint wall-ricochet contact dots!
+        const sHead = tGlobal * 2.35;
+        const span = PURE_ZEN_CFG.arcSpan;
+
+        // 3 fading ionized wake segments holding the full 3D Figure-8 turn points in empty air
+        const wakes = [
+          { a: sHead - span * 2.35, b: sHead - span * 1.75, alpha: 0.09, w: 0.65 },
+          { a: sHead - span * 1.75, b: sHead - span * 1.25, alpha: 0.20, w: 0.80 },
+          { a: sHead - span * 1.25, b: sHead - span,        alpha: 0.38, w: 1.00 }
+        ];
+        wakes.forEach((wk) => {
+          const pw = new Path2D();
+          traceLatticeLockedStream(pw, wk.a, wk.b, PURE_ZEN_CFG, tGlobal, cx, cy, scale);
+          ctx.strokeStyle = `rgba(${rgb}, ${wk.alpha})`;
+          ctx.lineWidth = wk.w;
+          ctx.stroke(pw);
+        });
+
+        // Faint lingering boundary-kiss dots left behind at the 14 outer ricochet cusps
+        const pRicochets = new Path2D();
+        const bGrid = PURE_ZEN_CFG.nBounces / (Math.PI * 2);
+        const bMin = Math.floor((sHead - span * 2.35) * bGrid);
+        const bMax = Math.floor(sHead * bGrid);
+        for (let b = bMin; b <= bMax; b++) {
+          const sHit = (b - PURE_ZEN_CFG.bPhase) / bGrid;
+          if (sHit > sHead) continue;
+          const age = (sHead - sHit) / (span * 2.35);
+          if (age < 0 || age > 1 || eightWallRFromS(sHit) < 0.06) continue;
+          const pt = zenLatticePoint(sHit, PURE_ZEN_CFG, tGlobal);
+          const pr = proj(pt[0], pt[1], pt[2], cx, cy, scale);
+          pRicochets.moveTo(pr[0] + 1.3, pr[1]);
+          pRicochets.arc(pr[0], pr[1], 1.3, 0, Math.PI * 2);
+        }
+        ctx.fillStyle = `rgba(${rgb}, 0.26)`;
+        ctx.fill(pRicochets);
+
+        const pMain = new Path2D();
+        traceLatticeLockedStream(pMain, sHead - span, sHead, PURE_ZEN_CFG, tGlobal, cx, cy, scale);
+        ctx.strokeStyle = `rgba(${rgb}, 0.95)`;
+        ctx.lineWidth = 1.40;
+        ctx.stroke(pMain);
+
+        captionEl.textContent = 'Containerless Zen Bolt · 14 wall-ricochet cusps & ionized wake evoke the ∞';
+
+      } else if (mode === 2) {
+        renderZenBranched(rgb, cx, cy, scale, tGlobal);
+        captionEl.textContent = 'Containerless Branched ∞ · tangential surface-skimming corona arcs evoke the unseen shell';
+
+      } else if (mode === 3) {
+        renderTeslaGlassless(rgb, cx, cy, scale, tGlobal);
+        captionEl.textContent = 'Glassless Tesla ∞ · 10 skating corona stars trace the invisible upper & lower domes';
+
+      } else {
+        const sBase = tGlobal * 2.15;
+        const pFlow = new Path2D();
+        for (let i = 0; i < STANDING_CFGS.length; i++) {
+          const cfg = STANDING_CFGS[i];
+          const sH = sBase + cfg.sOffset;
+          traceLatticeLockedStream(pFlow, sH - cfg.arcSpan, sH, cfg, tGlobal, cx, cy, scale);
+        }
+        ctx.strokeStyle = `rgba(${rgb}, 0.88)`;
+        ctx.lineWidth = 0.95;
+        ctx.stroke(pFlow);
+        captionEl.textContent = 'Containerless Standing ∞ · 28 counter-rotating null-cone streams';
+      }
+
+      // Single tiny origin pinhole at (0,0,0)
+      const p0 = proj(0, 0, 0, cx, cy, scale);
+      ctx.strokeStyle = `rgba(${rgb}, 0.82)`;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.arc(p0[0], p0[1], 2.8, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    let lastTS = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.033, (now - lastTS) / 1000);
+      lastTS = now;
+
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = canvas.getBoundingClientRect();
+      const wPx = Math.max(2, Math.round(rect.width * dpr));
+      const hPx = Math.max(2, Math.round(rect.height * dpr));
+      if (canvas.width !== wPx || canvas.height !== hPx) {
+        canvas.width = wPx;
+        canvas.height = hPx;
+      }
+
+      if (playing) {
+        tGlobal += dt * (slowMo ? 0.24 : 1.0);
+        scrub.value = Math.round((((tGlobal % CYCLE_DUR) + CYCLE_DUR) % CYCLE_DUR) / CYCLE_DUR * 1000);
+      }
+      if (!dragging) {
+        yaw += 0.0028;
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      render(rect.width, rect.height);
+
+      requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+  </script>
+</div>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const q = new URLSearchParams(location.search);
+  const from = q.get('from');
+  const backLink = document.getElementById('dao-back-link');
+  if (from && /^[a-z0-9-]+$/.test(from) && backLink) {
+    backLink.href = '/dao/' + from + '/';
+    backLink.textContent = '← Back to /dao/' + from + '/';
+  }
+  const m = q.get('mode');
+  if (m !== null) {
+    const btn = document.querySelector('[data-mode="' + m + '"]');
+    if (btn) btn.click();
+  }
+  const p = q.get('preset');
+  if (p !== null) {
+    const btn = document.querySelector('[data-preset="' + p + '"]');
+    if (btn) btn.click();
+  }
+  const g = q.get('grp');
+  if (g !== null) {
+    const btn = document.querySelector('[data-grp="' + g + '"]');
+    if (btn) btn.click();
+  }
+  const sub = q.get('sub');
+  if (sub !== null) {
+    setTimeout(() => {
+      const btns = document.querySelectorAll('#sub-bar button');
+      const idx = Number(sub);
+      if (btns[idx]) btns[idx].click();
+    }, 20);
+  }
+});
+</script>
+</body>
+</html>

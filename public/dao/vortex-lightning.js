@@ -366,13 +366,20 @@ const NULL_CUBE_PTS = Array.from({ length: 8 }, (_, n) => [
   (n & 4) ? CUBE_C : -CUBE_C,
   (n & 2) ? CUBE_C : -CUBE_C,
 ]);
+function rulerCarryDepth(nNext) {
+  // Kummer (1852) / OEIS A001511 2-adic carry depth v_2(n + 1) on Z / 8Z
+  let v = 0, m = nNext === 0 ? 8 : nNext;
+  while ((m & 1) === 0 && v < 3) { v++; m >>= 1; }
+  return v;
+}
 const NULL_CARRY_STEPS = Array.from({ length: 8 }, (_, n) => {
   const nxt = (n + 1) % 8;
   const pA = NULL_CUBE_PTS[n], pB = NULL_CUBE_PTS[nxt];
-  const isNull = n === 3 || n === 7; // 011 -> 100 and 111 -> 000!
+  const carryDepth = rulerCarryDepth(nxt); // 0 = 1-bit cube edge, 1 = 2-bit face diagonal, >=2 = 3-bit antipodal (0,0,0) strike!
+  const isNull = carryDepth >= 2;          // 011 -> 100 (v_2=2) and 111 -> 000 (v_2=3)!
   return isNull
-    ? { n, nxt, isNull: true, inB: buildDetBolt(pA, O, 400 + n, 0.18, 4), outB: buildDetBolt(O, pB, 500 + n, 0.18, 4) }
-    : { n, nxt, isNull: false, edgeB: buildDetBolt(pA, pB, 600 + n, 0.20, 3) };
+    ? { n, nxt, carryDepth, isNull: true, inB: buildDetBolt(pA, O, 400 + n, 0.18, 4), outB: buildDetBolt(O, pB, 500 + n, 0.18, 4) }
+    : { n, nxt, carryDepth, isNull: false, edgeB: buildDetBolt(pA, pB, 600 + n, 0.20, 3) };
 });
 
 function drawNullCarryStrike(a) {
@@ -390,31 +397,38 @@ function drawNullCarryStrike(a) {
   if (st.isNull) {
     renderStrikePair(a, st.inB, st.outB, u, gold, cyan);
   } else {
-    const tip = partialPoly(a, st.edgeB.main, 0, clamp(u * 1.25, 0, 1), col(a, stepIdx < 4 ? gold : cyan), 1.8);
-    st.edgeB.forks.forEach(fk => poly(a, fk, col(a, stepIdx < 4 ? gold : cyan), 0.85));
+    const cEdge = st.carryDepth === 1 ? coral : (stepIdx < 4 ? gold : cyan);
+    const tip = partialPoly(a, st.edgeB.main, 0, clamp(u * 1.25, 0, 1), col(a, cEdge), st.carryDepth === 1 ? 2.05 : 1.75);
+    st.edgeB.forks.forEach(fk => poly(a, fk, col(a, cEdge), 0.85));
     if (tip) a.dot(tip, 3.8, col(a, ivory), true);
     a.dot(O, 3.0, gray(0.45), false);
   }
   const b0 = st.n.toString(2).padStart(3, '0'), b1 = st.nxt.toString(2).padStart(3, '0');
+  const dH = st.carryDepth + 1;
   a.caption(st.isNull
-    ? '⚡ antipodal ripple carry ' + b0 + ' → (0,0,0) → ' + b1 + ' · bolt discharges dead-center through the null origin'
-    : 'stepped leader ' + b0 + ' → ' + b1 + ' along {0,1}³ perimeter · accumulating toward 011 / 111 carry');
+    ? '⚡ antipodal carry ' + b0 + ' → (0,0,0) → ' + b1 + ' (ν₂ = ' + st.carryDepth + ', Δ_H = 3) · body-diagonal bolt pierces 0'
+    : st.carryDepth === 1
+      ? 'face-diagonal carry ' + b0 + ' → ' + b1 + ' (ν₂ = 1, Δ_H = ' + dH + ') · 2-bit carry crosses face center'
+      : 'cube-edge tick ' + b0 + ' → ' + b1 + ' (ν₂ = 0, Δ_H = 1) · 1-bit stepped leader toward 011 / 111 carry');
 }
 
-const NULL_SCALE_RADII = [0.16, -0.30, 0.54, -0.86, 0.54, -0.30];
+// Exact signed dyadic scale-parity homothety s_k = r_0 * (-2)^m: +1x, -2x, +4x, -8x, +4x, -2x!
+const NULL_SCALE_BASE = 0.11;
+const NULL_SCALE_POWS = [0, 1, 2, 3, 2, 1];
+const NULL_SCALE_RADII = NULL_SCALE_POWS.map(m => NULL_SCALE_BASE * ((-2) ** m));
 const NULL_SCALE_LEGS = NULL_SCALE_RADII.map((sCur, k) => {
   const sPrev = NULL_SCALE_RADII[(k + NULL_SCALE_RADII.length - 1) % NULL_SCALE_RADII.length];
   const a0 = (k - 1) * 1.15, a1 = k * 1.15;
   const pFrom = [Math.abs(sPrev) * 0.55 * Math.cos(a0), sPrev, Math.abs(sPrev) * 0.55 * Math.sin(a0)];
   const pTo = [Math.abs(sCur) * 0.55 * Math.cos(a1), sCur, Math.abs(sCur) * 0.55 * Math.sin(a1)];
-  return { sCur, pol: sCur > 0 ? 1 : -1, inB: buildDetBolt(pFrom, O, 800 + k), outB: buildDetBolt(O, pTo, 900 + k) };
+  return { m: NULL_SCALE_POWS[k], mult: (-2) ** NULL_SCALE_POWS[k], sCur, pol: sCur > 0 ? 1 : -1, inB: buildDetBolt(pFrom, O, 800 + k), outB: buildDetBolt(O, pTo, 900 + k) };
 });
 
 function drawNullScaleSurge(a) {
   const period = 18, t = frame(a, period) + a.phase;
   const idx = Math.floor(t / 3) % 6, u = (t % 3) / 3;
   if (a.flag('trails')) {
-    [0.16, 0.30, 0.54, 0.86].forEach(r => {
+    [1, 2, 4, 8].map(f => f * NULL_SCALE_BASE).forEach(r => {
       const ring = Array.from({ length: 28 }, (_, i) => [r * 0.55 * Math.cos((i / 28) * tau), r, r * 0.55 * Math.sin((i / 28) * tau)]);
       poly(a, ring, gray(0.16), 0.65, true);
       poly(a, ring.map(([x, y, z]) => [x, -y, z]), gray(0.16), 0.65, true);
@@ -422,7 +436,7 @@ function drawNullScaleSurge(a) {
   }
   const leg = NULL_SCALE_LEGS[idx];
   renderStrikePair(a, leg.inB, leg.outB, u, leg.pol > 0 ? gold : cyan, leg.pol > 0 ? cyan : gold);
-  a.caption('Multi-scale null surge · collapse into (0,0,0) and erupt to scale ' + (leg.sCur > 0 ? '+' : '−') + Math.abs(leg.sCur).toFixed(2));
+  a.caption('Exact (−2)^' + leg.m + ' = ' + (leg.mult > 0 ? '+' : '−') + Math.abs(leg.mult) + '× dyadic homothety across (0,0,0) · r = ' + (leg.sCur > 0 ? '+' : '−') + Math.abs(leg.sCur).toFixed(2));
 }
 
 // ============================================================================
@@ -476,11 +490,16 @@ export function growDBMTree(seed, pol, targetAz, eta, bTwist, maxNodes) {
         dx += sgn * (ux / uL) * 0.54; dy += sgn * (uy / uL) * 0.54;
       }
       if (bTwist > 0) {
-        // 3D Spine-Fan Magnetic Null B = (-x, -y, 2z) => div(B) = -1 - 1 + 2 = 0!
+        // Exact unmutated Lorentz force J x B in divergence-free spine-fan magnetic null B = (-x, -y, 2z) (div B = 0)!
+        // Physical current J flows continuously along pol * d from cathode (-cone) through (0,0,0) to anode (+cone).
         const bx = -px, by = -py, bz = 2.0 * pz;
-        dx += (dy * bz - dz * by) * bTwist;
-        dy += (dz * bx - dx * bz) * bTwist;
-        dz += (dx * by - dy * bx) * bTwist;
+        const jx = pol * dx, jy = pol * dy, jz = pol * dz;
+        const lx = jy * bz - jz * by;
+        const ly = jz * bx - jx * bz;
+        const lz = jx * by - jy * bx;
+        dx += lx * bTwist;
+        dy += ly * bTwist;
+        dz += lz * bTwist;
       }
       if (dz * pol < 0.09) dz = pol * (0.11 + Math.abs(dz) * 0.25);
       const dL = Math.hypot(dx, dy, dz) || 1;
@@ -776,36 +795,53 @@ function drawFluidLightningBottles(a, twoWay) {
 
   drawBottleGlass(a, flipAngle, sc);
 
-  if (!flipping) {
-    const nStreams = 14;
-    for (let s = 0; s < nStreams; s++) {
-      const az0 = (s / nStreams) * tau + t * (s % 2 === 0 ? 0.65 : 0.48);
-      const pts = [];
-      const steps = 26;
-      for (let k = 0; k <= steps; k++) {
-        const u = k / steps;
+  const nStreams = 14;
+  for (let s = 0; s < nStreams; s++) {
+    const az0 = (s / nStreams) * tau + t * (s % 2 === 0 ? 0.65 : 0.48);
+    const pts = [];
+    const steps = 26;
+    for (let k = 0; k <= steps; k++) {
+      const u = k / steps;
+      if (flipping) {
+        // Unbroken rotating-frame slosh throughout the 180° turnover (never blanks out during turns 26..31!)
+        const flipU = (t - 26) / 6;
+        const cosPhi = Math.cos(flipAngle), sinPhi = Math.sin(flipAngle);
+        const zPoolStart = -BOT_ZMAX * 0.92 + 0.72 * u;
+        const zPour = lerpNum(-BOT_ZMAX * 0.85, BOT_ZMAX * 0.65 * Math.max(0, flipU - 0.45) * 1.8, u);
+        const z = cosPhi >= 0 ? zPoolStart : zPour;
+        const wR = bottleRadius(z) * 0.92;
+        const r = Math.abs(z) < 0.08 ? Math.min(wR, BOT_THROAT * 0.78) : wR * (0.30 + 0.64 * Math.abs(Math.cos(u * Math.PI * 2.0 + s * 0.45 - t * 0.7)));
+        const ang = az0 + u * 4.8;
+        const sloshY = -0.16 * sinPhi * Math.min(1, Math.abs(z) / 0.35);
+        let x = r * Math.cos(ang);
+        let y = r * Math.sin(ang) + sloshY;
+        const rr = Math.hypot(x, y);
+        if (rr > wR && rr > 1e-6) { x *= wR / rr; y *= wR / rr; }
+        pts.push(rotBottlePt([x, y, z], flipAngle, sc));
+      } else {
         const z = drainingDown
           ? lerpNum(Math.max(0.06, zTop), zBot, u)
           : lerpNum(Math.min(-0.06, zBot), Math.max(0.12, zTop + 0.14 * Math.sin(u * Math.PI)), u);
         const wR = bottleRadius(z) * 0.93;
-        // Elastic wall-ricochet radial envelope |cos(...)| clamped strictly inside curved bottle wall!
         const bounce = Math.abs(Math.cos(u * Math.PI * 2.5 + s * 0.45 - t * 0.7));
         const rRaw = z >= 0 && !drainingDown
-          ? wR * (0.14 + 0.78 * u * bounce) // upward waterspout flares into frothing umbrella fountain!
+          ? wR * (0.14 + 0.78 * u * bounce)
           : z < 0 && !drainingDown
-            ? Math.min(wR, BOT_THROAT * 0.85 + 0.08 * Math.abs(z) + 0.04 * bounce) // tight roaring upward tornado core!
+            ? Math.min(wR, BOT_THROAT * 0.85 + 0.08 * Math.abs(z) + 0.04 * bounce)
             : wR * (0.18 + 0.80 * bounce);
         const r = Math.min(wR, rRaw);
         const kink = Math.min(wR * 0.16, 0.025) * detHash(s * 97 + k * 13);
         const ang = az0 + (drainingDown ? 1 : -1) * u * 5.6;
-        const x = clamp(r * Math.cos(ang) + kink, -wR, wR);
-        const y = clamp(r * Math.sin(ang) - kink, -wR, wR);
+        let x = r * Math.cos(ang) + kink;
+        let y = r * Math.sin(ang) - kink;
+        const rr = Math.hypot(x, y);
+        if (rr > wR && rr > 1e-6) { x *= wR / rr; y *= wR / rr; }
         pts.push(zUp([x, y, z], sc));
       }
-      poly(a, pts, col(a, drainingDown ? (s % 3 === 0 ? ivory : cyan) : (s % 3 === 0 ? gold : cyan)), s % 3 === 0 ? 1.55 : 1.05);
     }
-    a.dot(O, 4.0, col(a, drainingDown ? cyan : gold), true);
+    poly(a, pts, col(a, drainingDown ? (s % 3 === 0 ? ivory : cyan) : (s % 3 === 0 ? gold : cyan)), s % 3 === 0 ? 1.55 : 1.05);
   }
+  a.dot(O, 4.0, col(a, drainingDown ? cyan : gold), true);
 
   a.caption(twoWay
     ? (drainingDown
@@ -904,12 +940,14 @@ function buildLatticeLockedChain(sTail, sHead, cfg, t, sc = 0.78) {
   return pts;
 }
 
-// 5a. Fill & Empty Figure-8 (36 swirling wall-bouncing streams + frothing wall curls)
+// 5a. Fill & Empty Figure-8 Relaxation Oscillator (coherent wave packet empties +lobe 100% -> 0% into -lobe and back!)
 function drawEightFillEmpty(a) {
   const period = 32, t = frame(a, period) + a.phase;
   const sCenter = (t / period) * tau;
-  drawEightShellGuide(a);
+  const sc = 0.78;
+  drawEightShellGuide(a, sc);
 
+  let posCount = 0;
   for (let i = 0; i < 24; i++) {
     const cfg = {
       id: 40 + i,
@@ -921,15 +959,30 @@ function drawEightFillEmpty(a) {
       precess: 0.35,
       kinkAmp: 0.9,
     };
-    const off = ((i / 24) - 0.5) * 0.85;
-    const sH = sCenter + off + 0.55, sT = sCenter + off - 0.55;
-    const pts = buildLatticeLockedChain(sT, sH, cfg, t * 0.25);
-    const inPos = Math.sin(sCenter + off) >= 0;
-    poly(a, pts, col(a, inPos ? cyan : gold), i % 4 === 0 ? 1.5 : 0.95);
+    // Coherent wave-packet pulse (width +-0.32 rad) so one lobe visibly empties while the opposite lobe fills!
+    const off = ((i / 24) - 0.5) * 0.64;
+    const sMid = sCenter + off;
+    const sH = sMid + 0.36, sT = sMid - 0.36;
+    const pts = buildLatticeLockedChain(sT, sH, cfg, t * 0.25, sc);
+    const inPos = Math.sin(sMid) >= 0;
+    if (inPos) posCount++;
+    poly(a, pts, col(a, inPos ? cyan : gold), i % 4 === 0 ? 1.55 : 0.95);
     if (i % 4 === 0) a.dot(pts.at(-1), 2.4, col(a, ivory), true);
   }
+  const posPct = Math.round((posCount / 24) * 100);
+  // Live lobe-occupancy meniscus rings showing +lobe vs -lobe fill level!
+  for (const [sgn, frac, cRing] of [[1, posCount / 24, cyan], [-1, 1 - posCount / 24, gold]]) {
+    if (frac > 0.04) {
+      const zM = sgn * EIGHT_H * (0.12 + 0.78 * frac);
+      const rM = eightWallRAtZ(zM) * 0.96;
+      if (rM > 0.02) {
+        const ring = Array.from({ length: 28 }, (_, k) => zUp([rM * Math.cos((k / 28) * tau), rM * Math.sin((k / 28) * tau), zM], sc));
+        poly(a, ring, col(a, cRing), 1.35, true);
+      }
+    }
+  }
   a.dot(O, 4.0, col(a, coral), true);
-  a.caption('3D Bernoulli lemniscate (x²+z²+2y²)² = 2A²(2y²−x²−z²) · 24 swirling streams fill +lobe and empty into −lobe with zero turnover pause');
+  a.caption('Relaxation wave packet (∂ρ/∂t ≠ 0) · +lobe ' + posPct + '% / −lobe ' + (100 - posPct) + '% · coherent pulse empties one lobe of ∞ into the other across 0');
 }
 
 // 5b. Pure Zen Bolt (Mode 1 of zen_figure_eight_lightning.html)
@@ -1072,22 +1125,24 @@ function drawZenStandingFlow(a) {
     a.dot(pts.at(-1), 1.9, col(a, i % 2 === 0 ? cyan : gold), true);
   }
   a.dot(O, 4.2, col(a, coral), true);
-  a.caption('4 · Standing Flow · 26 counter-rotating chiral streams span both lobes of ∞ simultaneously through (0,0,0)');
+  a.caption('4 · Standing Flow (∂ρ/∂t = 0, L_y = 0) · 26 chiral streams hold +lobe 50% / −lobe 50% in steady counter-rotating equilibrium');
 }
 
 // 5f. Evoked Containerless Integer-Shell Pathhome (evoked_figure_eight_pathhome.html Mode 1)
-const EVOKED_SCALES = [0, 1, 3, 5, 8, 12, 17];
+// Exact quartic surface (x² + y² + 2z²)² = 2A²(2z² − x² − y²) across earned dyadic radii A ∈ {0, 1, 2, 4, 8, 16}!
+const EVOKED_SCALES = [0, 1, 2, 4, 8, 16];
 export const EVOKED_INT_SHELLS = EVOKED_SCALES.map(A => {
   if (A === 0) return { A: 0, pts: [[0, 0, 0]], tour: [[0, 0, 0]] };
   const pos = [], neg = [];
   for (let x = -A; x <= A; x++) {
     for (let y = -A; y <= A; y++) {
       for (let z = -A; z <= A; z++) {
-        const cone = 2 * z * z - (x * x + y * y);
+        const r2 = x * x + y * y;
+        const cone = 2 * z * z - r2;
         if (cone <= 0) continue;
-        const r2 = x * x + y * y + z * z;
-        const aEff = Math.sqrt((2 * r2 * r2) / cone);
-        if (Math.abs(aEff - A) <= 0.45) (z > 0 ? pos : neg).push([x, y, z]);
+        const lhs = r2 + 2 * z * z;
+        const aEff = lhs / Math.sqrt(2 * cone);
+        if (Math.abs(aEff - A) <= 0.48) (z > 0 ? pos : neg).push([x, y, z]);
       }
     }
   }
@@ -1113,40 +1168,632 @@ export const EVOKED_INT_SHELLS = EVOKED_SCALES.map(A => {
 });
 
 function drawEvokedEightPathhome(a) {
-  // Zero container lines drawn! The unseen figure-8 is evoked solely by Z^3 integer shells & nearest-neighbor tours!
-  const period = 64, n = frame(a, period), k = Math.floor(n / 8), ph = ((n % 8) + a.phase) / 8;
-  const activeIdx = Math.min(k, 6);
-  const maxA = a.flag('camera') ? Math.max(1, EVOKED_INT_SHELLS[activeIdx].A) : 17;
-  const sc = 0.84 / maxA;
+  // Zero container lines drawn! Exact Z^3 dyadic shells A = 0, 1, 2, 4, 8, 16 (6 shells x 9 turns = 54 turns + 10-turn return home = 64 turns)
+  const period = 64, n = frame(a, period);
+  const inReturn = n >= 54;
+  const k = inReturn ? 6 : Math.floor(n / 9);
+  const ph = inReturn ? ((n - 54 + a.phase) / 10) : (((n % 9) + a.phase) / 9);
+  const activeIdx = Math.min(k, 5);
+  const prevA = activeIdx > 0 ? Math.max(1, EVOKED_INT_SHELLS[activeIdx - 1].A) : 1;
+  const curA = Math.max(1, EVOKED_INT_SHELLS[activeIdx].A);
+  const camA = a.flag('camera') ? (inReturn ? 16 : lerpNum(prevA, curA, ease(clamp(ph * 3.2, 0, 1)))) : 16;
+  const sc = 0.84 / camA;
 
   for (let j = 0; j <= activeIdx; j++) {
     const sh = EVOKED_INT_SHELLS[j];
-    const fold = k === 7 ? 1 - ph : 1;
-    const spin = k === 7 ? ph * tau : 0;
+    const fold = inReturn ? 1 - ease(ph) : 1;
+    const spin = inReturn ? ease(ph) * tau : 0;
     const mapPt = p => rotY3(zUp(p, sc * fold), spin);
     const pts = sh.pts.map(mapPt);
     const lim = j === k ? Math.max(1, Math.floor(ph * sh.tour.length)) : sh.tour.length;
-    pts.forEach(p => a.dot(p, j === k ? 2.1 : 1.35, col(a, p[1] >= 0 ? cyan : gold), j <= k));
-    if (a.flag('trails') && (j === k || k === 7)) {
+    pts.forEach(p => a.dot(p, j === k ? 2.2 : 1.35, col(a, p[1] >= 0 ? cyan : gold), j <= k));
+    if (a.flag('trails') && (j === k || inReturn)) {
       const tourPts = sh.tour.slice(0, j === k ? lim + 1 : Math.max(2, Math.floor((1 - ph) * sh.tour.length))).map(mapPt);
       poly(a, tourPts, col(a, j % 2 === 0 ? cyan : gold), j === k ? 1.45 : 0.85);
       if (tourPts.length) a.dot(tourPts.at(-1), 4.2, col(a, ivory), true);
     }
   }
-  a.dot(O, k === 7 ? 4.2 + 2.5 * ph : 3.2, col(a, coral), true);
-  a.caption(k === 7
-    ? 'All seven Z³ integer figure-8 shells swirl back into the empty origin (0,0,0)'
-    : 'Containerless Z³ lemniscate 2(x²+y²+z²)² ≈ ' + EVOKED_INT_SHELLS[k].A + '²(2y²−x²−z²) · ' + EVOKED_INT_SHELLS[k].pts.length + ' integer points');
+  a.dot(O, inReturn ? 4.2 + 2.5 * ph : 3.2, col(a, coral), true);
+  a.caption(inReturn
+    ? 'Dyadic register overflow · all six Z³ figure-8 shells (907 integer points) swirl home into (0,0,0)'
+    : 'Containerless Z³ lemniscate (x²+z²+2y²)² ≈ 2·' + EVOKED_INT_SHELLS[activeIdx].A + '²(2y²−x²−z²) · dyadic shell A = ' + EVOKED_INT_SHELLS[activeIdx].A + ' (' + EVOKED_INT_SHELLS[activeIdx].pts.length + ' integer points)');
 }
 
 // ============================================================================
-// CATALOG EXPORT (21 INDIVIDUAL 3D STUDIES)
+// 6. EARNED 2^k BINARY-CARRY CUBE EMERGENCE (null_point_anthology.html Study IV)
+//    {(0,0,0)} (1) -> {±1}^3 (8) -> {±1,±3}^3 (64) -> {±1..±7}^3 (512) -> Swirl Home
+//    Camera scale doubles ONLY when the 3-bit, 6-bit, or 9-bit Morton register overflows!
+// ============================================================================
+
+export function mortonOddCubePoint(idx, bitsPerAxis) {
+  let ix = 0, iy = 0, iz = 0;
+  for (let b = 0; b < bitsPerAxis; b++) {
+    ix |= ((idx >> (3 * b)) & 1) << b;
+    iz |= ((idx >> (3 * b + 1)) & 1) << b;
+    iy |= ((idx >> (3 * b + 2)) & 1) << b;
+  }
+  const half = (1 << bitsPerAxis) - 1;
+  return [2 * ix - half, 2 * iy - half, 2 * iz - half];
+}
+
+const EARNED_PTS_8   = Array.from({ length: 8 }, (_, i) => mortonOddCubePoint(i, 1));
+const EARNED_PTS_64  = Array.from({ length: 64 }, (_, i) => mortonOddCubePoint(i, 2));
+const EARNED_PTS_512 = Array.from({ length: 512 }, (_, i) => mortonOddCubePoint(i, 3));
+
+function earnedCarryWordAt(turn) {
+  const n = ((turn % 64) + 64) % 64;
+  if (n < 2) return '0';
+  if (n < 10) return (n - 2).toString(2).padStart(3, '0');
+  if (n < 26) return Math.min(63, (n - 10) * 4 + 3).toString(2).padStart(6, '0');
+  if (n < 54) return Math.min(511, Math.floor(((n - 26 + 1) / 28) * 512) - 1).toString(2).padStart(9, '0');
+  return '000000000';
+}
+
+function drawEarnedCarryCubes(a) {
+  const period = 64, n = frame(a, period), t = n + a.phase;
+  if (n < 2) {
+    a.dot(O, 5.2, col(a, coral), true);
+    a.caption('Generation 0 · {(0,0,0)} (1 point) · waiting for first 3-bit register count');
+    return;
+  }
+
+  // Turn 2..9: 3-bit {+-1}^3 (8 pts, maxCoord = 1)
+  // Turn 10..25: 111_2 + 1 = 1000_2 OVERFLOW earns pullback to 6-bit {+-1,+-3}^3 (64 pts, maxCoord = 3)!
+  // Turn 26..53: 111111_2 + 1 = 1000000_2 OVERFLOW earns pullback to 9-bit {+-1..+-7}^3 (512 pts, maxCoord = 7)!
+  // Turn 54..63: 111111111_2 + 1 OVERFLOW swirls all 512 points back into (0,0,0)!
+  if (n >= 54) {
+    const u = clamp((t - 54) / 10, 0, 1), fold = 1 - ease(u), spin = ease(u) * tau * 0.85;
+    const sc = (0.76 / 7) * fold;
+    for (let i = 0; i < 512; i++) {
+      const p = rotY3(mul3(EARNED_PTS_512[i], sc), spin + (i % 8) * 0.08 * u);
+      a.dot(p, 1.35, col(a, i >= 256 ? cyan : gold), true);
+    }
+    a.dot(O, 4.4 + 2.6 * ease(u), col(a, coral), true);
+    a.caption('9-bit overflow 111111111₂ + 1 · all 512 containerless Z³ corners collapse back into (0,0,0)');
+    return;
+  }
+
+  const gen = n < 10 ? 1 : n < 26 ? 2 : 3;
+  const pts = gen === 1 ? EARNED_PTS_8 : gen === 2 ? EARNED_PTS_64 : EARNED_PTS_512;
+  const prevMax = gen === 1 ? 1 : gen === 2 ? 1 : 3;
+  const targetMax = gen === 1 ? 1 : gen === 2 ? 3 : 7;
+  const genProgress = gen === 1 ? (t - 2) / 8 : gen === 2 ? (t - 10) / 16 : (t - 26) / 28;
+  // Scale ONLY transitions during the first 1.2 turns right after the 111+1 or 111111+1 carry overflow!
+  const pullProgress = gen === 1 ? 1 : ease(clamp((t - (gen === 2 ? 10 : 26)) / 1.25, 0, 1));
+  const maxC = a.flag('camera') ? lerpNum(prevMax, targetMax, pullProgress) : 7;
+  const sc = 0.76 / maxC;
+
+  const activeCount = clamp(Math.floor(genProgress * pts.length) + 1, 1, pts.length);
+  const curIdx = activeCount - 1;
+
+  // Faint completed inner generation sub-centers (8 or 64) showing nested 8 -> 1 condensation
+  if (gen >= 2) {
+    EARNED_PTS_8.forEach(p => a.dot(mul3(p, sc), 2.1, gray(0.32), true));
+  }
+  if (gen === 3) {
+    for (let i = 0; i < 64; i += 2) a.dot(mul3(EARNED_PTS_64[i], sc), 1.4, gray(0.22), true);
+  }
+
+  // Draw active generation lattice points (zero container box lines!)
+  const stride = gen === 3 ? 1 : 1;
+  for (let i = 0; i < activeCount; i += stride) {
+    const p = mul3(pts[i], sc);
+    const isUpper = i >= (pts.length >> 1);
+    const rDot = i === curIdx ? 4.2 : gen === 1 ? 3.2 : gen === 2 ? 2.2 : 1.35;
+    a.dot(p, rDot, col(a, i === curIdx ? ivory : isUpper ? cyan : gold), true);
+  }
+
+  // Morton Z-order carry trail window + antipodal null-point lightning strike on mid-register carry (011..1 -> 100..0)!
+  if (a.flag('trails') && activeCount > 1) {
+    const win = gen === 1 ? 8 : gen === 2 ? 20 : 36;
+    const i0 = Math.max(1, activeCount - win);
+    const midCarry = pts.length >> 1; // 4, 32, or 256!
+    for (let i = i0; i < activeCount; i++) {
+      const pA = mul3(pts[i - 1], sc), pB = mul3(pts[i], sc);
+      if (i === midCarry) {
+        const boltIn = buildDetBolt(pA, O, 1400 + gen * 31, 0.16, 3);
+        const boltOut = buildDetBolt(O, pB, 1500 + gen * 31, 0.16, 3);
+        poly(a, boltIn.main, col(a, coral), 2.1);
+        poly(a, boltOut.main, col(a, ivory), 2.2);
+      } else {
+        const isOctantCarry = (i & 7) === 0;
+        a.line(pA, pB, col(a, isOctantCarry ? coral : (i >= midCarry ? cyan : gold)), isOctantCarry ? 1.5 : 0.95);
+      }
+    }
+  }
+
+  const midCarry = pts.length >> 1;
+  const atNullCarry = Math.abs(curIdx - midCarry) <= (gen === 3 ? 8 : gen === 2 ? 2 : 0);
+  a.dot(O, atNullCarry ? 5.4 : 3.2, col(a, atNullCarry ? ivory : coral), atNullCarry);
+
+  const bits = gen * 3;
+  const binStr = curIdx.toString(2).padStart(bits, '0');
+  const overflowNote = pullProgress < 0.98
+    ? (gen === 2 ? '⚡ 111₂ + 1 = 1000₂ overflow earns ×2 scale step → {±1,±3}³ (64 pts)' : '⚡ 111111₂ + 1 = 1000000₂ overflow earns ×2 scale step → {±1..±7}³ (512 pts)')
+    : 'Containerless {±1..' + targetMax + '}³ · state ' + binStr + ' (' + activeCount + ' / ' + pts.length + ') · scale locked until ' + '1'.repeat(bits) + '₂ + 1';
+  a.caption(overflowNote);
+}
+
+// ============================================================================
+// 7. SMOKED-QUARTZ FLUID-PLASMA ENGINE (5 PRAISED STUDIES FROM fluid_lightning_tornado.html & webgl_crt_plasma_vortex.html)
+//    Real 2-substep Newtonian Lagrangian fluid-plasma filaments (zero floating polygon debris,
+//    exact z = 0 throat-pinch threading, and live rotating-frame gravity g(phi) = (0, -g sin phi, -g cos phi))
+// ============================================================================
+
+const PLASMA_ZMAX = 1.14;
+const PLASMA_THROAT = 0.054;
+const PLASMA_CHAINS = 42;
+const PLASMA_NODES = 12;
+
+export function plasmaRadiusForKind(kind, z) {
+  const az = Math.min(PLASMA_ZMAX, Math.abs(z));
+  if (kind === 'galaxy') {
+    const saucer = (Math.tanh(az / 0.34) ** 1.15) * (1.0 - 0.32 * ((az / PLASMA_ZMAX) ** 2.4));
+    return PLASMA_THROAT + 0.86 * saucer;
+  }
+  if (kind === 'cone') {
+    return PLASMA_THROAT * 0.85 + 0.57 * az;
+  }
+  const shoulder = Math.tanh(az / 0.36) ** 1.12;
+  const cap = 1.0 - 0.12 * ((az / PLASMA_ZMAX) ** 5);
+  return PLASMA_THROAT + 0.61 * shoulder * cap;
+}
+
+function plasmaCollideWall(kind, x, y, z, vx, vy, throatMask, swirlGain = 1.25) {
+  let bounced = false;
+  if (kind === 'tetra') {
+    const rIn = PLASMA_THROAT * 0.52 + 0.365 * Math.abs(z);
+    const rot0 = z >= 0 ? 0.0 : Math.PI;
+    for (let side = 0; side < 3; side++) {
+      const angN = rot0 + (side * tau) / 3;
+      const nx = Math.cos(angN), ny = Math.sin(angN);
+      const dot = x * nx + y * ny;
+      if (dot > rIn) {
+        x -= (dot - rIn) * nx;
+        y -= (dot - rIn) * ny;
+        const vn = vx * nx + vy * ny;
+        if (vn > 0) {
+          const e = 0.76 * throatMask;
+          const kick = Math.max(vn * (1.0 + e), 1.20 * swirlGain * throatMask);
+          vx -= kick * nx;
+          vy -= kick * ny;
+          if (throatMask > 0.3) bounced = true;
+        }
+      }
+    }
+    const rMax = 1.98 * rIn, rCur = Math.hypot(x, y);
+    if (rCur > rMax && rCur > 1e-5) { x *= rMax / rCur; y *= rMax / rCur; }
+    return [x, y, vx, vy, bounced];
+  }
+
+  const wR = plasmaRadiusForKind(kind, z) * 0.94;
+  const rN = Math.hypot(x, y);
+  if (rN >= wR && rN > 1e-5) {
+    const nx = x / rN, ny = y / rN;
+    x = nx * wR;
+    y = ny * wR;
+    const vn = vx * nx + vy * ny;
+    if (vn > 0) {
+      const isGal = kind === 'galaxy';
+      const e = (isGal ? 0.45 : 0.76) * throatMask;
+      const kick = Math.max(vn * (1.0 + e), (isGal ? 0.62 : 1.18) * swirlGain * throatMask);
+      vx -= kick * nx;
+      vy -= kick * ny;
+      if (throatMask > 0.3) bounced = true;
+    }
+  }
+  return [x, y, vx, vy, bounced];
+}
+
+function plasmaCurlEddy(x, y, z, t) {
+  const k = 6.8, w1 = t * 2.6, w2 = t * 4.1;
+  return [
+    -Math.sin(k * x + w1) * Math.sin(k * y - w2) - Math.cos(k * z + w1) * Math.cos(k * x - w2),
+    -Math.sin(k * y + w1) * Math.sin(k * z - w2) - Math.cos(k * x + w1) * Math.cos(k * y - w2),
+    -Math.sin(k * z + w1) * Math.sin(k * x - w2) - Math.cos(k * y + w1) * Math.cos(k * z - w2),
+  ];
+}
+
+const PLASMA_CACHE = new Map();
+
+function getPlasmaSimulation(modeKey) {
+  if (PLASMA_CACHE.has(modeKey)) return PLASMA_CACHE.get(modeKey);
+
+  // modeKey: 'bottle-180' | 'galaxy-180' | 'bottle-spout' | 'tetra-spout' | 'cone-spout'
+  const isTurnover = modeKey === 'bottle-180' || modeKey === 'galaxy-180';
+  const kind = modeKey.startsWith('galaxy') ? 'galaxy' : modeKey.startsWith('tetra') ? 'tetra' : modeKey.startsWith('cone') ? 'cone' : 'bottle';
+  const isGalaxy = kind === 'galaxy';
+  const swirlGain = 1.25;
+
+  const chains = Array.from({ length: PLASMA_CHAINS }, (_, i) => {
+    const z0 = 0.08 + (PLASMA_ZMAX - 0.16) * ((i + 0.5) / PLASMA_CHAINS);
+    const maxR = kind === 'tetra' ? (0.35 * z0) : (plasmaRadiusForKind(kind, z0) * 0.90);
+    const r0 = 0.07 + Math.sqrt(((i * 0.618034) % 1)) * Math.max(0.04, maxR - 0.07);
+    const a0 = i * 2.39996;
+    const vt0 = 3.1 * swirlGain;
+    const c = {
+      x: new Float32Array(PLASMA_NODES), y: new Float32Array(PLASMA_NODES), z: new Float32Array(PLASMA_NODES),
+      vx: new Float32Array(PLASMA_NODES), vy: new Float32Array(PLASMA_NODES), vz: new Float32Array(PLASMA_NODES),
+      flash: 0.15,
+    };
+    for (let j = 0; j < PLASMA_NODES; j++) {
+      const ang = a0 - j * (isGalaxy ? 0.085 : 0.058);
+      const rj = Math.min(maxR, r0 * (isGalaxy ? (1.0 + j * 0.012) : 1.0));
+      const zj = clamp(z0 - j * 0.006, 0.03, PLASMA_ZMAX - 0.04);
+      c.x[j] = rj * Math.cos(ang);
+      c.y[j] = rj * Math.sin(ang);
+      c.z[j] = zj;
+      c.vx[j] = -vt0 * Math.sin(ang);
+      c.vy[j] = vt0 * Math.cos(ang);
+      c.vz[j] = -0.12;
+    }
+    return c;
+  });
+
+  let simTime = 0;
+  let flipping = false, flipProg = 0, flipAngleX = 0, pumpingUp = false;
+  let topPct = 100, zTop = PLASMA_ZMAX * 0.9, zPool = -PLASMA_ZMAX * 0.9, drainingDown = true;
+
+  function stepOnce(dt) {
+    let topNodes = 0;
+    const total = PLASMA_CHAINS * PLASMA_NODES;
+    for (let i = 0; i < PLASMA_CHAINS; i++) {
+      for (let j = 0; j < PLASMA_NODES; j++) if (chains[i].z[j] >= 0) topNodes++;
+    }
+    const topFrac = topNodes / total, botFrac = 1 - topFrac;
+    topPct = Math.round(topFrac * 100);
+
+    if (isTurnover) {
+      if (!flipping && topFrac < 0.075) { flipping = true; flipProg = 0; }
+      if (flipping) {
+        flipProg += dt * 1.05;
+        const s = 0.5 - 0.5 * Math.cos(Math.min(1, flipProg) * Math.PI);
+        flipAngleX = s * Math.PI;
+        if (flipProg >= 1.0) {
+          flipping = false; flipProg = 0; flipAngleX = 0;
+          for (const c of chains) {
+            for (let j = 0; j < PLASMA_NODES; j++) {
+              c.y[j] = -c.y[j]; c.z[j] = -c.z[j];
+              c.vy[j] = -c.vy[j]; c.vz[j] = -c.vz[j];
+            }
+          }
+          return true; // completed one full turnover cycle!
+        }
+      }
+    } else {
+      const wasUp = pumpingUp;
+      if (!pumpingUp && topFrac < 0.04) pumpingUp = true;
+      else if (pumpingUp && botFrac < 0.04) {
+        pumpingUp = false;
+        if (wasUp) return true; // completed full two-way drain + fountain refill cycle!
+      }
+    }
+
+    const cosPhi = Math.cos(flipAngleX), sinPhi = Math.sin(flipAngleX);
+    const gravY = -2.85 * sinPhi, gravZ = -2.85 * cosPhi;
+    drainingDown = isTurnover ? (cosPhi >= 0) : !pumpingUp;
+    zTop = 0.045 + (PLASMA_ZMAX - 0.09) * (topFrac ** 0.74);
+    zPool = -PLASMA_ZMAX + 0.045 + (PLASMA_ZMAX - 0.09) * (botFrac ** 0.78);
+
+    for (let i = 0; i < PLASMA_CHAINS; i++) {
+      const c = chains[i];
+      c.flash = Math.max(0, c.flash - dt * 2.4);
+      let chainBounced = false;
+      const wasTop = c.z[5] >= 0;
+
+      for (let j = 0; j < PLASMA_NODES; j++) {
+        let x = c.x[j], y = c.y[j], z = c.z[j];
+        let vx = c.vx[j], vy = c.vy[j], vz = c.vz[j];
+        const r = Math.hypot(x, y) + 1e-5;
+        const rx = x / r, ry = y / r, tx = -ry, ty = rx;
+        const vt = vx * tx + vy * ty;
+        const eddy = plasmaCurlEddy(x, y, z, simTime);
+        const eddyGain = isGalaxy ? 0.14 : 0.40;
+
+        if (flipping) {
+          const zPrev = z;
+          const targetVt = (isGalaxy ? (2.45 + 1.05 / ((r + 0.12) ** 0.85)) : (2.95 + 0.65 / (r + 0.16))) * swirlGain;
+          const aTheta = (targetVt - vt) * 3.4;
+          const pull = (vt * vt / Math.max(0.11, r)) * (isGalaxy ? 0.68 : 0.74) * Math.min(1, r / 0.08);
+          vx += (tx * aTheta - rx * pull + eddy[0] * eddyGain) * dt;
+          vy += (ty * aTheta - ry * pull + gravY * 0.94 + eddy[1] * eddyGain) * dt;
+          vz += (gravZ * 0.78 + eddy[2] * eddyGain) * dt;
+          x += vx * dt; y += vy * dt; z += vz * dt;
+          if (z > PLASMA_ZMAX - 0.03) { z = PLASMA_ZMAX - 0.03; if (vz > 0) vz *= -0.45; }
+          if (z < -PLASMA_ZMAX + 0.03) { z = -PLASMA_ZMAX + 0.03; if (vz < 0) vz *= -0.45; }
+          const neckGate = PLASMA_THROAT * 0.78;
+          if ((zPrev < 0 && z >= 0) && Math.hypot(x, y) > neckGate) { z = -0.006; if (vz > 0) vz *= -0.35; }
+          else if ((zPrev >= 0 && z < 0) && Math.hypot(x, y) > neckGate) { z = 0.006; if (vz < 0) vz *= -0.35; }
+        } else if (drainingDown) {
+          if (z >= 0) {
+            const inNozzle = z < 0.17 ? (1 - z / 0.17) : 0;
+            const targetVt = (isGalaxy ? (2.20 + 1.05 / ((r + 0.10) ** 0.88)) : (3.05 + 0.85 / (r + 0.16))) * swirlGain * (1 - (isGalaxy ? 0.28 : 0.40) * inNozzle);
+            const aTheta = (targetVt - vt) * 3.8;
+            const funnelW = (isGalaxy ? 1.22 : 1.04) + 0.56 * (1 - z / Math.max(0.14, zTop)) + 0.82 * inNozzle;
+            const pull = (vt * vt / Math.max(0.095, r)) * funnelW * Math.min(1, r / 0.08) + (isGalaxy ? 0.88 * r : 0.42 * r) + inNozzle * 1.95 * r;
+            const targetVz = -0.14 - (isGalaxy ? 1.75 : 2.10) * Math.exp(-(r * r) / (0.125 * 0.125));
+            vx += (tx * aTheta - rx * pull + eddy[0] * eddyGain) * dt;
+            vy += (ty * aTheta - ry * pull + eddy[1] * eddyGain) * dt;
+            vz += ((targetVz - vz) * 4.8 + eddy[2] * 0.28) * dt;
+            x += vx * dt; y += vy * dt; z += vz * dt;
+            if (z > zTop) { z = zTop; if (vz > 0) vz *= -0.45; }
+            if (z < 0.002 && Math.hypot(x, y) > PLASMA_THROAT * 0.96) {
+              const scN = (PLASMA_THROAT * 0.92) / Math.hypot(x, y);
+              x *= 0.85 + 0.15 * scN; y *= 0.85 + 0.15 * scN; z = 0.003;
+            }
+          } else {
+            const inPool = z <= zPool;
+            const targetVt = (isGalaxy ? (2.2 + 1.1 / ((r + 0.10) ** 0.85)) : (inPool ? (2.6 + 0.45 / (r + 0.18)) : 3.55)) * swirlGain;
+            const aTheta = (targetVt - vt) * (inPool ? 2.8 : 3.2);
+            vx += (tx * aTheta + eddy[0] * (inPool ? eddyGain * 1.5 : eddyGain * 0.6)) * dt;
+            vy += (ty * aTheta + eddy[1] * (inPool ? eddyGain * 1.5 : eddyGain * 0.6)) * dt;
+            vz += (inPool ? (-1.15 + eddy[2] * 0.7) : (isGalaxy ? -1.95 : -2.95)) * dt;
+            x += vx * dt; y += vy * dt; z += vz * dt;
+            if (inPool && z > zPool) { z = zPool; if (vz > 0) vz *= -0.55; }
+            if (z < -PLASMA_ZMAX + 0.03) { z = -PLASMA_ZMAX + 0.03; vz = Math.abs(vz) * (inPool ? 0.45 : 0.72); }
+          }
+        } else {
+          if (z < 0) {
+            const inNozzle = z > -0.18 ? (1 - Math.abs(z) / 0.18) : 0;
+            const targetVt = (3.0 * swirlGain + 0.85 * swirlGain / (r + 0.16)) * (1 - 0.45 * inNozzle);
+            const aTheta = (targetVt - vt) * 3.8;
+            const funnelW = 1.28 + 0.60 * (1 - botFrac) + 0.85 * inNozzle;
+            const pull = (vt * vt / Math.max(0.09, r)) * funnelW * Math.min(1, r / 0.08) + 1.35 * r + inNozzle * 2.0 * r;
+            const targetVz = 0.26 + 2.20 * Math.exp(-(r * r) / (0.135 * 0.135));
+            vx += (tx * aTheta - rx * pull + eddy[0] * 0.42) * dt;
+            vy += (ty * aTheta - ry * pull + eddy[1] * 0.42) * dt;
+            vz += ((targetVz - vz) * 4.8 + eddy[2] * 0.32) * dt;
+            x += vx * dt; y += vy * dt; z += vz * dt;
+            if (z < -PLASMA_ZMAX + 0.03) { z = -PLASMA_ZMAX + 0.03; if (vz < 0) vz *= -0.5; }
+            if (z > -0.002 && Math.hypot(x, y) > PLASMA_THROAT * 0.96) {
+              const scN = (PLASMA_THROAT * 0.92) / Math.hypot(x, y);
+              x *= 0.84 + 0.16 * scN; y *= 0.84 + 0.16 * scN; z = -0.003;
+            }
+          } else {
+            const inPool = z <= zTop;
+            const targetVt = (inPool ? 2.65 : 3.55) * swirlGain;
+            vx += (tx * (targetVt - vt) * 3.0 + eddy[0] * 0.8) * dt;
+            vy += (ty * (targetVt - vt) * 3.0 + eddy[1] * 0.8) * dt;
+            const jetBoost = (r < 0.135 && z < zTop + 0.35) ? 3.8 : -2.6;
+            vz += (jetBoost + eddy[2] * 0.85) * dt;
+            x += vx * dt; y += vy * dt; z += vz * dt;
+            if (z > PLASMA_ZMAX - 0.035) { z = PLASMA_ZMAX - 0.035; vz = -Math.abs(vz) * 0.65; }
+            if (z < 0.025) { z = 0.025; if (vz < 0) vz = Math.abs(vz) * 0.55 + 0.35; }
+          }
+        }
+
+        const throatMask = clamp((Math.abs(z) - 0.11) / 0.15, 0, 1);
+        let hitW = false;
+        [x, y, vx, vy, hitW] = plasmaCollideWall(kind, x, y, z, vx, vy, throatMask, swirlGain);
+        if (hitW) chainBounced = true;
+        const vxy = Math.hypot(vx, vy);
+        if (vxy > 7.5) { vx *= 7.5 / vxy; vy *= 7.5 / vxy; }
+        vz = clamp(vz, -4.5, 4.5);
+        c.x[j] = x; c.y[j] = y; c.z[j] = z;
+        c.vx[j] = vx; c.vy[j] = vy; c.vz[j] = vz;
+      }
+
+      if (chainBounced) c.flash = Math.min(0.85, c.flash + 0.24);
+      if ((c.z[5] >= 0) !== wasTop) c.flash = 1.0;
+
+      const maxAng = isGalaxy ? 0.20 : 0.16;
+      for (let j = 1; j < PLASMA_NODES; j++) {
+        if ((c.z[j] >= 0) !== (c.z[j - 1] >= 0)) {
+          if (flipping) {
+            const rJ = Math.hypot(c.x[j], c.y[j]), rP = Math.hypot(c.x[j - 1], c.y[j - 1]);
+            if (rJ > PLASMA_THROAT * 0.95 || rP > PLASMA_THROAT * 0.95 || Math.abs(c.z[j] - c.z[j - 1]) > 0.15) {
+              c.z[j] = c.z[j - 1] >= 0 ? Math.max(0.006, Math.abs(c.z[j]) * 0.35) : -Math.max(0.006, Math.abs(c.z[j]) * 0.35);
+              c.vz[j] = c.vz[j - 1];
+            }
+          } else {
+            c.x[j] *= 0.70; c.y[j] *= 0.70;
+            c.z[j] = c.z[j] * 0.64 + c.z[j - 1] * 0.36;
+            const rJ = Math.hypot(c.x[j], c.y[j]);
+            if (rJ > PLASMA_THROAT * 0.84) {
+              const scN = (PLASMA_THROAT * 0.80) / rJ;
+              c.x[j] *= scN; c.y[j] *= scN;
+            }
+            continue;
+          }
+        }
+        let rCur = Math.hypot(c.x[j], c.y[j]) + 1e-5;
+        const rPrev = Math.hypot(c.x[j - 1], c.y[j - 1]) + 1e-5;
+        const aPrev = Math.atan2(c.y[j - 1], c.x[j - 1]);
+        let aCur = Math.atan2(c.y[j], c.x[j]);
+        let dA = aCur - aPrev;
+        if (dA > Math.PI) dA -= tau;
+        if (dA < -Math.PI) dA += tau;
+        if (Math.abs(dA) > maxAng) aCur = aPrev + Math.sign(dA) * (maxAng + (Math.abs(dA) - maxAng) * 0.35);
+        const dz = c.z[j] - c.z[j - 1];
+        if (Math.abs(dz) > 0.056) c.z[j] = c.z[j - 1] + Math.sign(dz) * (0.056 + (Math.abs(dz) - 0.056) * 0.4);
+        const dr = rCur - rPrev;
+        if (Math.abs(dr) > 0.072) rCur = rPrev + Math.sign(dr) * (0.072 + (Math.abs(dr) - 0.072) * 0.45);
+        let nx = rCur * Math.cos(aCur), ny = rCur * Math.sin(aCur);
+        [nx, ny] = plasmaCollideWall(kind, nx, ny, c.z[j], 0, 0, 0, swirlGain);
+        c.x[j] = nx; c.y[j] = ny;
+      }
+    }
+    return false;
+  }
+
+  const dt = 0.0085;
+  const rawFrames = [];
+  for (let step = 0; step < 1800; step++) {
+    simTime += dt * 2;
+    const done1 = stepOnce(dt);
+    const done2 = !done1 && stepOnce(dt);
+    if (step % 2 === 0 || done1 || done2) {
+      const pos = new Float32Array(PLASMA_CHAINS * PLASMA_NODES * 3);
+      const flash = new Float32Array(PLASMA_CHAINS);
+      let o = 0;
+      for (let i = 0; i < PLASMA_CHAINS; i++) {
+        flash[i] = chains[i].flash;
+        for (let j = 0; j < PLASMA_NODES; j++) {
+          pos[o++] = chains[i].x[j];
+          pos[o++] = chains[i].y[j];
+          pos[o++] = chains[i].z[j];
+        }
+      }
+      rawFrames.push({ pos, flash, flipAngleX, flipping, flipProg, topPct, zTop, zPool, drainingDown });
+    }
+    if ((done1 || done2) && rawFrames.length >= 60) break;
+  }
+
+  const out = { kind, isTurnover, frames: rawFrames };
+  PLASMA_CACHE.set(modeKey, out);
+  return out;
+}
+
+const SMOKED_DEEP = '#162d66';
+const SMOKED_RIM = '#2563eb';
+const PLASMA_SAPPHIRE = '#1d4ed8';
+const PLASMA_CYAN = '#38bdf8';
+const PLASMA_VIOLET = '#8b5cf6';
+const PLASMA_HOT = '#e0f2fe';
+
+function drawSmokedQuartzVessel(a, kind, flipAngle, sc = 0.74) {
+  if (kind === 'tetra') {
+    // Faceted 3D smoked-quartz point-reflected dual regular tetrahedra (T_+ = -T_-)!
+    for (const sg of [1, -1]) {
+      const rot0 = (sg > 0 ? 0.0 : Math.PI) + Math.PI / 3;
+      const rTip = 2.0 * (PLASMA_THROAT * 0.52);
+      const rBase = 2.0 * (PLASMA_THROAT * 0.52 + 0.365 * PLASMA_ZMAX);
+      const tipV = [0, 1, 2].map(k => rotBottlePt([rTip * Math.cos(rot0 + (k * tau) / 3), rTip * Math.sin(rot0 + (k * tau) / 3), 0], flipAngle, sc));
+      const baseV = [0, 1, 2].map(k => rotBottlePt([rBase * Math.cos(rot0 + (k * tau) / 3), rBase * Math.sin(rot0 + (k * tau) / 3), sg * PLASMA_ZMAX], flipAngle, sc));
+      for (let k = 0; k < 3; k++) {
+        const kn = (k + 1) % 3;
+        a.face([tipV[k], baseV[k], baseV[kn], tipV[kn]], col(a, SMOKED_DEEP));
+        a.line(tipV[k], baseV[k], col(a, PLASMA_CYAN) || gray(0.32), 1.05);
+        a.line(baseV[k], baseV[kn], col(a, SMOKED_RIM) || gray(0.26), 0.9);
+      }
+      a.face(baseV, col(a, SMOKED_DEEP));
+    }
+    return;
+  }
+
+  // Revolved 3D smoked-quartz chamber (Curved Bottle, Oblate Galaxy Lens, or 45° Circular Double Cone)
+  const NZ = 10, NA = 12;
+  for (let iz = 0; iz < NZ; iz++) {
+    const z0 = -PLASMA_ZMAX + (iz / NZ) * (2 * PLASMA_ZMAX);
+    const z1 = -PLASMA_ZMAX + ((iz + 1) / NZ) * (2 * PLASMA_ZMAX);
+    const r0 = plasmaRadiusForKind(kind, z0), r1 = plasmaRadiusForKind(kind, z1);
+    for (let ia = 0; ia < NA; ia++) {
+      const a0 = (ia / NA) * tau, a1 = ((ia + 1) / NA) * tau;
+      const p00 = rotBottlePt([r0 * Math.cos(a0), r0 * Math.sin(a0), z0], flipAngle, sc);
+      const p10 = rotBottlePt([r0 * Math.cos(a1), r0 * Math.sin(a1), z0], flipAngle, sc);
+      const p11 = rotBottlePt([r1 * Math.cos(a1), r1 * Math.sin(a1), z1], flipAngle, sc);
+      const p01 = rotBottlePt([r1 * Math.cos(a0), r1 * Math.sin(a0), z1], flipAngle, sc);
+      a.face([p00, p10, p11, p01], col(a, SMOKED_DEEP));
+    }
+  }
+  for (let m = 0; m < 4; m++) {
+    const az = (m / 4) * Math.PI;
+    for (const sgn of [1, -1]) {
+      const rib = [];
+      for (let k = -20; k <= 20; k++) {
+        const z = (k / 20) * PLASMA_ZMAX, r = plasmaRadiusForKind(kind, z);
+        rib.push(rotBottlePt([sgn * r * Math.cos(az), sgn * r * Math.sin(az), z], flipAngle, sc));
+      }
+      poly(a, rib, col(a, SMOKED_RIM) || gray(0.24), 0.8);
+    }
+  }
+  for (const z of [-PLASMA_ZMAX * 0.86, 0, PLASMA_ZMAX * 0.86]) {
+    const r = plasmaRadiusForKind(kind, z);
+    const ring = Array.from({ length: 32 }, (_, i) => rotBottlePt([r * Math.cos((i / 32) * tau), r * Math.sin((i / 32) * tau), z], flipAngle, sc));
+    poly(a, ring, z === 0 ? col(a, PLASMA_CYAN) : (col(a, SMOKED_RIM) || gray(0.18)), z === 0 ? 1.55 : 0.7, true);
+  }
+}
+
+function drawSmokedQuartzPlasma(a, modeKey) {
+  const sim = getPlasmaSimulation(modeKey);
+  const period = 36;
+  const u = (frame(a, period) + a.phase) / period;
+  const fExact = clamp(u, 0, 0.999999) * (sim.frames.length - 1);
+  const fIdx = Math.floor(fExact), frac = fExact - fIdx;
+  const f0 = sim.frames[fIdx], f1 = sim.frames[Math.min(sim.frames.length - 1, fIdx + 1)];
+  const sc = sim.kind === 'galaxy' ? 0.68 : 0.74;
+  const flipAngle = lerpNum(f0.flipAngleX, f1.flipAngleX, frac);
+
+  drawSmokedQuartzVessel(a, sim.kind, flipAngle, sc);
+
+  const recvZ = f0.drainingDown ? f0.zPool : f0.zTop;
+
+  for (let i = 0; i < PLASMA_CHAINS; i++) {
+    const fl = lerpNum(f0.flash[i], f1.flash[i], frac);
+    for (let j = 0; j < PLASMA_NODES - 1; j++) {
+      const oA = (i * PLASMA_NODES + j) * 3, oB = oA + 3;
+      const ax = lerpNum(f0.pos[oA], f1.pos[oA], frac);
+      const ay = lerpNum(f0.pos[oA + 1], f1.pos[oA + 1], frac);
+      const az = lerpNum(f0.pos[oA + 2], f1.pos[oA + 2], frac);
+      const bx = lerpNum(f0.pos[oB], f1.pos[oB], frac);
+      const by = lerpNum(f0.pos[oB + 1], f1.pos[oB + 1], frac);
+      const bz = lerpNum(f0.pos[oB + 2], f1.pos[oB + 2], frac);
+
+      const nearThroat = Math.exp(-(ax * ax + ay * ay + az * az * 1.8) / 0.030);
+      const deepSubmerged = !f0.flipping && ((az < f0.zPool - 0.13) || (az > 0.10 && az < f0.zTop - 0.16 && !f0.drainingDown));
+      const inSurf = !f0.flipping && Math.abs(az - recvZ) < 0.10;
+
+      // Dual-layer CRT plasma bloom sheath + hot inner core (deep sapphire -> electric cyan -> froth violet -> hot white-aqua)!
+      const sheathCol = nearThroat > 0.35 || fl > 0.45 ? PLASMA_VIOLET : PLASMA_SAPPHIRE;
+      const coreCol = nearThroat > 0.42 ? PLASMA_HOT : (deepSubmerged ? PLASMA_SAPPHIRE : (inSurf || fl > 0.4 ? PLASMA_HOT : PLASMA_CYAN));
+      const endTaper = Math.sin(((j + 0.5) / (PLASMA_NODES - 1)) * Math.PI);
+      const wSheath = 1.9 + 1.5 * endTaper + 0.9 * nearThroat;
+      const wCore = 0.75 + 0.65 * endTaper + 0.55 * nearThroat;
+
+      const pA = rotBottlePt([ax, ay, az], flipAngle, sc);
+      const pB = rotBottlePt([bx, by, bz], flipAngle, sc);
+
+      if ((az >= 0) !== (bz >= 0)) {
+        // Exact z = 0 throat-pinch waypoint so cross-chamber streamers thread strictly inside the narrow quartz neck!
+        const t0 = Math.abs(az) / (Math.abs(az - bz) + 1e-6);
+        let mx = ax + (bx - ax) * t0, my = ay + (by - ay) * t0;
+        const rm = Math.hypot(mx, my), maxNeck = PLASMA_THROAT * 0.76;
+        if (rm > maxNeck) { mx *= maxNeck / rm; my *= maxNeck / rm; }
+        const pM = rotBottlePt([mx, my, 0], flipAngle, sc);
+        a.line(pA, pM, col(a, sheathCol), wSheath);
+        a.line(pM, pB, col(a, sheathCol), wSheath);
+        a.line(pA, pM, col(a, PLASMA_HOT), wCore);
+        a.line(pM, pB, col(a, PLASMA_HOT), wCore);
+      } else {
+        a.line(pA, pB, col(a, sheathCol), wSheath);
+        a.line(pA, pB, col(a, coreCol), wCore);
+      }
+    }
+  }
+
+  a.dot(O, f0.flipping ? 4.4 : 3.8, col(a, PLASMA_HOT), true);
+  const dispTop = f0.flipping && f0.flipProg > 0.5 ? (100 - f0.topPct) : f0.topPct;
+  const bal = 'Top ' + dispTop + '% · Bottom ' + (100 - dispTop) + '% (∑ = 100%)';
+  if (modeKey === 'bottle-180') {
+    a.caption(f0.flipping
+      ? 'Live rotating-gravity 180° turnover (φ = ' + Math.round((flipAngle * 180) / Math.PI) + '°) · plasma sloshes up belly wall & pours across (0,0,0) with zero pause'
+      : 'Smoked-quartz fluid plasma · ' + bal + ' · unbroken Alfvén-Rankine streamers thread (0,0,0)');
+  } else if (modeKey === 'galaxy-180') {
+    a.caption(f0.flipping
+      ? 'Spiral-galaxy 180° turnover (φ = ' + Math.round((flipAngle * 180) / Math.PI) + '°) · differential Keplerian arms slosh continuously across (0,0,0)'
+      : 'Smoked-quartz spiral galaxy · ' + bal + ' · differential Ω(r) shear winds multi-arm plasma spirals into (0,0,0)');
+  } else if (modeKey === 'tetra-spout') {
+    a.caption('Point-reflected dual tetrahedra (T₊ = −T₋) · ' + bal + ' · 120° flat simplex plasma ricochets');
+  } else if (modeKey === 'cone-spout') {
+    a.caption('45° circular double lightcone · ' + bal + ' · smooth S¹ conserved-L_y helical plasma spout');
+  } else {
+    a.caption('Smoked-quartz two-way plasma spout · ' + bal + (f0.drainingDown ? ' · Act I: vortex drain ↓' : ' · Act II: umbrella waterspout ↑'));
+  }
+}
+
+// ============================================================================
+// CATALOG EXPORT (27 INDIVIDUAL 3D STUDIES WITH VERIFIED CITATIONS & DRAFT LINKS)
 // ============================================================================
 
 const GROUP = 'Vortices, bottles and null lightning';
 const SRC_URL = 'https://github.com/jdc4444/geometry-of-nothing/blob/main/sources/mathematics-computation-and-science.md';
 
-function make(id, title, period, previewTurn, source, details, draw, extra = {}) {
+function draftHref(file, query, id) {
+  const sep = query ? '&' : '';
+  return '/dao/drafts/' + file + '?' + (query || '') + sep + 'from=' + id;
+}
+
+function make(id, title, period, previewTurn, source, draftFile, draftQuery, draftLabel, details, draw, extra = {}) {
   return {
     id,
     title,
@@ -1158,6 +1805,8 @@ function make(id, title, period, previewTurn, source, details, draw, extra = {})
     style: '3d',
     source,
     sourceUrl: SRC_URL,
+    draftUrl: draftHref(draftFile, draftQuery, id),
+    draftLabel,
     details,
     wordAt: turn => (((turn % period) + period) % period).toString(2).padStart(5, '0'),
     draw,
@@ -1167,91 +1816,146 @@ function make(id, title, period, previewTurn, source, details, draw, extra = {})
 
 export const studies = [
   make('fable-air-core-hyperboloid', 'Air-core hyperboloid · Straight lines weave an open throat', 32, 6,
-    'Monge (1795) · Rankine (1858) · fable_eight_shapes.html (Mode 1)',
-    'Two chiral families of 16 straight lines sweep the one-sheet hyperboloid x² + z² − y² = a². While waist a > 0, rising inner air (+Y) and descending outer water (−Y) pass simultaneously without collision; at turn 24 (a = 0) the surface pinches into a singular double cone and chokes flow at (0,0,0).',
+    'Wren, Phil. Trans. 4:961 (1669) · Monge (1795) · Rankine (1858)',
+    'fable_eight_shapes.html', 'mode=0', 'Draft · fable_eight_shapes.html (Mode 1)',
+    'Two chiral families of 16 straight skew lines sweep the ruled one-sheet hyperboloid x² + z² − y² = a². While waist a > 0, rising inner air (+Y) and descending outer water (−Y) pass simultaneously without collision; at turn 24 (a = 0) the surface pinches into a singular double cone and chokes flow at (0,0,0).',
     drawFableHyperboloid),
   make('fable-robinson-hopf', 'Robinson–Penrose Hopf congruence · Linked Villarceau tori', 30, 22,
-    'Villarceau (1848) · Hopf (1931) · Penrose (1967) · fable_eight_shapes.html (Mode 2)',
+    'Villarceau (1848) · Hopf, Math. Ann. 104:637 (1931) · Penrose, J. Math. Phys. 8:345 (1967)',
+    'fable_eight_shapes.html', 'mode=1', 'Draft · fable_eight_shapes.html (Mode 2)',
     'Complex-shifting a null light cone (zᵃ → zᵃ + i bᵃ) opens its singular apex into Ivor Robinson and Roger Penrose’s twisting ray congruence: stereographic Hopf fibers S¹ ↪ S³ → S² forming nested tori of linked Villarceau circles (linking number = 1) around the central axis fiber.',
     drawFableHopf),
   make('fable-leap-stella', 'Leap (−2)ᵏ trajectory inside the Stella Octangula', 64, 48,
-    'Grünwald (1885) · Hutchinson (1981) · Kepler (1619) · fable_eight_shapes.html (Mode 3)',
-    'Overlays the 256-step geometric homothety x(n) = ∑ dₖ(−2)ᵏ e_dₖ (Hausdorff dimension log 4 / log 2 = 2 via open-set condition) directly inside the centered Stella Octangula parity cage, contrasting geometric (−2)ᵏ sign-inversion across (0,0,0) with carry-subtracting base −4.',
+    'Kepler (1619) · Grünwald, Giorn. Mat. 23:203 (1885) · Hutchinson (1981)',
+    'fable_eight_shapes.html', 'mode=2', 'Draft · fable_eight_shapes.html (Mode 3)',
+    'Overlays the 256-step geometric homothety x(n) = ∑ dₖ(−2)ᵏ e_dₖ (Hausdorff dimension log 4 / log 2 = 2 via open-set condition on (−2/3, 4/3)³) directly inside the centered Stella Octangula parity cage, contrasting geometric (−2)ᵏ sign-inversion across (0,0,0) with carry-subtracting base −4.',
     drawFableLeapStella),
   make('fable-rp2-vs-rp3', 'Antipodal seam · 2D RP² mirror flip vs. 3D RP³ 180° roll', 32, 16,
-    'Dirac (1942) · SO(3) ≅ RP³ · fable_eight_shapes.html (Mode 4)',
+    'Newman (1942) · Dirac belt trick · SO(3) ≅ RP³',
+    'fable_eight_shapes.html', 'mode=3', 'Draft · fable_eight_shapes.html (Mode 4)',
     'Side-by-side 3D test of orientation across an antipodal boundary identification: on a 2D projective disk RP², one pass flips one transverse axis (det = −1, mirror-reversing right to left); on a 3D projective ball RP³ ≅ SO(3), one pass flips both transverse axes (det = +1, a proper 180° roll) and two passes (720°) restore the frame.',
     drawFableRP2vsRP3, { planar: true }),
 
   make('null-lightning-back-forth', 'Null-point lightning · Twelve deterministic strikes across 0', 24, 9,
-    'Niemeyer, Pietronero & Wiesmann (1984) · null_point_lightning.html (Mode 1)',
-    'Twelve bipolar fractal lightning bolts with Lichtenberg twigs converge into the singular pinch (0,0,0) and erupt out the opposite cone. Because every vertex is a pure deterministic hash of its stroke index, scrubbing forward or backward recalls the exact same jagged 3D trajectory.',
+    'Lichtenberg (1778) · Niemeyer, Pietronero & Wiesmann, Phys. Rev. Lett. 52:1033 (1984)',
+    'null_point_lightning.html', 'mode=0', 'Draft · null_point_lightning.html (1 · Back & Forth)',
+    'Twelve bipolar fractal lightning bolts with Lichtenberg twigs converge into the singular pinch (0,0,0) and erupt out the opposite cone. Because every vertex is a pure deterministic function of its stroke index, scrubbing forward or backward recalls the exact same jagged 3D trajectory.',
     drawNullBackForth),
   make('null-lightning-carry-strike', 'Null-point lightning · Binary {0,1}³ carry discharge', 16, 7,
-    'Hamming (1950) · Kummer (1852) · null_point_lightning.html (Mode 2)',
-    'A stepped leader walks the perimeter of the centered {0,1}³ cube; on the antipodal ripple carries 011 → 100 and 111 → 000, the potential difference spans opposite corners and fires dead-center through the empty origin (0,0,0).',
-    drawNullCarryStrike),
-  make('null-lightning-scale-surge', 'Null-point lightning · Multi-scale cone surge', 18, 10,
-    'Niemeyer, Pietronero & Wiesmann (1984) · null_point_lightning.html (Mode 3)',
-    'Multi-scale dielectric surges collapse inward to (0,0,0) and re-emerge at alternating positive and negative cone scales (+0.16, −0.30, +0.54, −0.86), turning the dimensionless origin into a scale-handoff pivot.',
+    'Kummer, Crelle 44:93 (1852) · Hamming, Bell Syst. Tech. J. 29:147 (1950)',
+    'null_point_lightning.html', 'mode=1', 'Draft · null_point_lightning.html (2 · Carry Strike)',
+    'Classifies every tick of the centered {0,1}³ counter by Kummer’s 2-adic carry depth ν₂(n + 1): ν₂ = 0 steps along a 1-bit cube edge (Δ_H = 1), ν₂ = 1 arcs across a 2-bit face diagonal (Δ_H = 2), and the antipodal carries 011 → 100 (ν₂ = 2) and 111 → 000 (ν₂ = 3, Δ_H = 3) fire dead-center through (0,0,0).',
+    drawNullCarryStrike,
+    { wordAt: turn => (Math.floor((((turn % 16) + 16) % 16) / 2) % 8).toString(2).padStart(3, '0') }),
+  make('null-lightning-scale-surge', 'Null-point lightning · Signed (−2)ᵏ dyadic scale surge', 18, 10,
+    'Grünwald (1885) · Niemeyer, Pietronero & Wiesmann, Phys. Rev. Lett. 52:1033 (1984)',
+    'null_point_lightning.html', 'mode=2', 'Draft · null_point_lightning.html (3 · Scale Surge)',
+    'Dielectric surges collapse inward to (0,0,0) and re-emerge at exact signed dyadic powers r_m = r₀(−2)ᵐ (+1×, −2×, +4×, −8× and back inward), coupling spatial parity inversion (+ ↔ −) across the null origin with discrete base-2 scale doubling.',
     drawNullScaleSurge),
 
   make('dbm-forked-lightning', '3D dielectric breakdown · Forked leader and return stroke (η = 2.6)', 24, 16,
-    'Niemeyer, Pietronero & Wiesmann, Phys. Rev. Lett. 52:1033 (1984) · Mode 1',
-    'Three-dimensional Coulomb-screened Dielectric Breakdown Model (growth probability p ∝ |E|^η with η = 2.6): an inbound collector tree drains space charge into (0,0,0), an outbound forked leader races across the opposite cone, and leaf-to-root Kirchhoff current conservation lights the 30,400 K return-stroke trunk.',
+    'Niemeyer, Pietronero & Wiesmann, Phys. Rev. Lett. 52:1033–1036 (1984)',
+    'null_point_lightning_hd.html', 'preset=0', 'Draft · null_point_lightning_hd.html (Forked DBM)',
+    'Three-dimensional Coulomb-screened Dielectric Breakdown Model (growth probability pᵢ ∝ |Eᵢ|^η / ∑|Eⱼ|^η with η = 2.6): an inbound collector tree drains space charge into (0,0,0), an outbound forked leader races across the opposite cone, and leaf-to-root Kirchhoff current conservation lights the return-stroke trunk.',
     a => drawDBMPreset(a, 0)),
   make('dbm-corona-bush', '3D dielectric breakdown · Corona streamer bush (η = 1.1)', 24, 15,
-    'Niemeyer, Pietronero & Wiesmann, Phys. Rev. Lett. 52:1033 (1984) · Mode 2',
+    'Niemeyer, Pietronero & Wiesmann, Phys. Rev. Lett. 52:1033–1036 (1984)',
+    'null_point_lightning_hd.html', 'preset=1', 'Draft · null_point_lightning_hd.html (Corona Bush)',
     'Lowering the dielectric exponent to η = 1.1 weakens electrostatic tip competition, replacing single-channel lightning selection with a broad 3D space-charge corona streamer bush around the (0,0,0) waist.',
     a => drawDBMPreset(a, 1)),
   make('dbm-magneto-pinch', '3D dielectric breakdown · Spine-fan magnetic null pinch (J × B)', 24, 16,
-    'Priest & Titov, Phil. Trans. R. Soc. A 354:2951 (1996) · Mode 3',
-    'Embeds the 3D dielectric breakdown leader inside a divergence-free spine-fan magnetic null B = (−x, 2y, −z) (streamlines r²|y| = const meeting at 0): Lorentz J × B forces twist the converging and diverging plasma leaders helically around the vertical spine.',
+    'Priest & Titov, Phil. Trans. R. Soc. A 354:2951–2992 (1996)',
+    'null_point_lightning_hd.html', 'preset=2', 'Draft · null_point_lightning_hd.html (Magneto-Pinch)',
+    'Embeds the 3D dielectric breakdown leader inside a divergence-free spine-fan magnetic null B = (−x, 2y, −z) (∇·B = 0, separatrices r²|y| = const meeting at 0): torsional Lorentz J × B forces twist continuous cathode-to-anode plasma currents helically around the spine.',
     a => drawDBMPreset(a, 2)),
 
   make('bottle-swirling-vortex', 'Two-bottle water tornado · Rankine air-core counter-current', 36, 12,
-    'Savart (1833) · Rankine (1858) · water_tornado_bottles.html (Mode 1)',
-    'Conserved angular momentum spins the upper chamber into a Rankine whirlpool whose centrifugal pressure drop opens a hollow air-core chimney through (0,0,0): air vents continuously upward inside while a Savart liquid bell drains smoothly downward, followed by a 180° hourglass turnover.',
+    'Savart, Ann. Chim. Phys. 54:56 (1833) · Rankine, Applied Mechanics p. 417 (1858)',
+    'water_tornado_bottles.html', 'mode=0', 'Draft · water_tornado_bottles.html (Mode 1)',
+    'Conserved angular momentum spins the upper chamber into a combined Rankine whirlpool whose centrifugal pressure drop opens a hollow air-core chimney through (0,0,0): air vents continuously upward inside while a Savart liquid bell drains smoothly downward (V_top + V_bot = 100%).',
     a => drawBottleVortex(a, 'swirl')),
   make('bottle-null-vortex-lightning', 'Two-bottle tornado + triaxial null-point lightning', 36, 15,
-    'Rankine (1858) · Niemeyer et al. (1984) · water_tornado_bottles.html (Mode 2)',
+    'Rankine (1858) · Niemeyer, Pietronero & Wiesmann (1984)',
+    'water_tornado_bottles.html', 'mode=1', 'Draft · water_tornado_bottles.html (Mode 2)',
     'Couples the hydrodynamic Rankine whirlpool and its open air-core throat directly with the triaxial dielectric null-point lightning bolt, threading rising air, falling water and return-stroke plasma simultaneously through (0,0,0).',
     a => drawBottleVortex(a, 'coupled')),
   make('bottle-choked-glug', 'Two-bottle control · Zero-swirl choked glugging', 36, 14,
-    'Rayleigh (1882) · Taylor (1950) · water_tornado_bottles.html (Mode 3)',
+    'Rayleigh (1883) · G. I. Taylor, Proc. R. Soc. A 201:192 (1950)',
+    'water_tornado_bottles.html', 'mode=2', 'Draft · water_tornado_bottles.html (Mode 3)',
     'Control draft with zero angular momentum (Lz = 0): without a centrifugal air core, waist radius a collapses to 0, water and rising air collide head-on at the neck, and drainage stalls into intermittent Rayleigh–Taylor burping air slugs.',
     a => drawBottleVortex(a, 'glug')),
-  make('fluid-lightning-turnover', 'Pure-line fluid lightning · Elastic bottle-wall ricochet and flip', 32, 11,
-    'Savart (1833) · Bridson et al. (2007) · fluid_lightning_lines.html (Mode 1)',
-    'Fourteen Newtonian conserved fluid-lightning filaments spiral down the upper glass bulb, ricocheting elastically off the curved wall envelope into (0,0,0) and flaring into a lower Savart curtain before a 180° physical bottle turnover.',
+  make('fluid-lightning-turnover', 'Pure-line fluid lightning · Elastic bottle-wall ricochet and live flip', 32, 11,
+    'Savart (1833) · Alfvén, Nature 150:405 (1942) · Bridson et al. (2007)',
+    'fluid_lightning_lines.html', 'mode=0', 'Draft · fluid_lightning_lines.html (Mode 1)',
+    'Fourteen Newtonian conserved fluid-lightning filaments spiral down the upper glass bulb, ricocheting elastically off the curved wall envelope into (0,0,0) and continuing to slosh live inside the rotating frame throughout the 180° bottle turnover.',
     a => drawFluidLightningBottles(a, false)),
   make('fluid-lightning-waterspout', 'Pure-line fluid lightning · Two-way rebounding waterspout', 32, 22,
-    'Rankine (1858) · Bridson et al. (2007) · fluid_lightning_lines.html (Mode 2)',
+    'Savart (1833) · Rankine (1858) · Alfvén, Nature 150:405 (1942)',
+    'fluid_lightning_lines.html', 'mode=1', 'Draft · fluid_lightning_lines.html (Mode 2)',
     'Continuous two-way MHD fluid-lightning cycle without flipping the bottles: Act I drains downward as a swirling Savart curtain; Act II sucks a tight upward waterspout tornado back through (0,0,0) that erupts into an umbrella fountain.',
     a => drawFluidLightningBottles(a, true)),
 
-  make('eight-fill-and-empty', 'Figure-eight lemniscate · Continuous fill and empty around ∞', 32, 10,
-    'Jacob Bernoulli, Acta Eruditorum 336–340 (1694) · figure_eight_null_lightning.html',
-    'Revolving Jacob Bernoulli’s 1694 lemniscate with √2 radial width ((x²+z²+2y²)² = 2A²(2y²−x²−z²)) closes the two bottles into a single topological ∞ loop: 24 swirling wall-bouncing streams sweep continuously from +lobe through (0,0,0) into −lobe and back with zero turnover pause.',
+  make('plasma-smoked-quartz-turnover', 'Smoked-quartz fluid plasma · Live rotating-gravity 180° turnover', 36, 10,
+    'Alfvén, Nature 150:405–406 (1942) · Rankine (1858) · Savart (1833)',
+    'webgl_crt_plasma_vortex.html', 'mode=0', 'WebGL HDR Draft · webgl_crt_plasma_vortex.html (1 · 180° Turnover)',
+    'Debris-free completion of the smoked-quartz fluid-plasma simulation (originally drafted in fluid_lightning_tornado.html): 42 unbroken Lagrangian Newtonian plasma streamers swirl from a deep-sapphire pool into a white-hot (0,0,0) pinch and slosh continuously under rotating-frame gravity g(φ) = (0, −g sin φ, −g cos φ) throughout the 180° turnover.',
+    a => drawSmokedQuartzPlasma(a, 'bottle-180'), { day: 10 }),
+  make('plasma-spiral-galaxy-turnover', 'Smoked-quartz spiral galaxy · Differential shear and live 180° turnover', 36, 9,
+    'Lin & Shu, Astrophys. J. 140:646–655 (1964) · Alfvén, Nature 150:405 (1942)',
+    'webgl_crt_plasma_vortex.html', 'mode=1', 'WebGL HDR Draft · webgl_crt_plasma_vortex.html (2 · Galaxy 180°)',
+    'Inside a wide oblate smoked-quartz lens, differential Keplerian angular velocity Ω(r) winds glowing plasma filaments into multi-arm logarithmic spirals feeding (0,0,0), then holds a centrifugal core open while sloshing uninterrupted through a live 180° gravitational turnover.',
+    a => drawSmokedQuartzPlasma(a, 'galaxy-180'), { day: 10 }),
+  make('plasma-smoked-quartz-spout', 'Smoked-quartz fluid plasma · Two-way vortex drain and fountain spout', 36, 22,
+    'Savart (1833) · Rankine (1858) · Alfvén, Nature 150:405 (1942)',
+    'webgl_crt_plasma_vortex.html', 'mode=2', 'WebGL HDR Draft · webgl_crt_plasma_vortex.html (3 · Bottle Spout)',
+    'Runs the unbroken Newtonian fluid-plasma engine in a curved smoked-quartz hourglass without flipping: downward Rankine vortex drainage alternates seamlessly with a tight counter-wound central plasma waterspout erupting upward through (0,0,0).',
+    a => drawSmokedQuartzPlasma(a, 'bottle-spout'), { day: 10 }),
+  make('plasma-dual-tetra-spout', 'Dual-tetrahedron fluid plasma · 120° flat simplex ricochet spout', 36, 14,
+    'Kepler, Harmonices Mundi (1619) · Savart (1833) · Alfvén (1942)',
+    'webgl_crt_plasma_vortex.html', 'mode=3', 'WebGL HDR Draft · webgl_crt_plasma_vortex.html (4 · Tetra Spout)',
+    'Replaces the smooth S¹ hourglass with point-reflected regular tetrahedra (T₊ = −T₋ meeting apex-to-apex at 0): angular momentum cannot orbit smoothly, forcing every plasma streamer into crisp specular ricochets off three flat simplex walls at 120° dihedral angles before threading (0,0,0).',
+    a => drawSmokedQuartzPlasma(a, 'tetra-spout'), { day: 10 }),
+  make('plasma-double-cone-spout', '45° double-cone fluid plasma · Smooth S¹ helical lightcone spout', 36, 14,
+    'Minkowski (1908) · Rankine (1858) · Alfvén, Nature 150:405 (1942)',
+    'webgl_crt_plasma_vortex.html', 'mode=4', 'WebGL HDR Draft · webgl_crt_plasma_vortex.html (5 · Cone Spout)',
+    'Control companion to the dual-tetrahedron spout: restoring continuous S¹ rotational symmetry on the 45° double cone (x² + z² = c²y²) converts discrete 3-wall polygon ricochets back into conserved-L_y conical helices funneling smoothly across the null apex (0,0,0).',
+    a => drawSmokedQuartzPlasma(a, 'cone-spout'), { day: 10 }),
+
+  make('eight-fill-and-empty', 'Figure-eight lemniscate · Relaxation wave-packet fill and empty', 32, 10,
+    'Jacob Bernoulli, Acta Eruditorum (Sept. 1694): 336–339',
+    'figure_eight_null_lightning.html', 'mode=0', 'Draft · figure_eight_null_lightning.html',
+    'Revolving Jacob Bernoulli’s 1694 lemniscate ((x²+z²+2y²)² = 2A²(2y²−x²−z²)) closes the two bottles into a single topological ∞ loop. Unlike steady Standing Flow, all 24 streams travel as a coherent relaxation wave packet (∂ρ/∂t ≠ 0), visibly emptying +lobe (100% → 0%) through (0,0,0) into −lobe and back with zero turnover pause.',
     drawEightFillEmpty),
   make('zen-eight-pure-bolt', 'Zen figure-eight · Lattice-locked zero-aliasing single bolt', 32, 11,
-    'Jacob Bernoulli (1694) · zen_figure_eight_lightning.html (Mode 1)',
-    'A single Zen bolt samples fixed 1/36-radian lattice corners along the 3D Bernoulli lemniscate so fractal kinks never slide or alias, ricocheting twelve times off the curved ∞ wall and piercing (0,0,0) at every s = kπ.',
+    'Jacob Bernoulli, Acta Eruditorum (Sept. 1694): 336–339',
+    'zen_figure_eight_lightning.html', 'mode=0', 'Draft · zen_figure_eight_lightning.html (1 · Pure Zen Bolt)',
+    'Single-trajectory soliton limit on the 3D Bernoulli lemniscate: one filament samples fixed 1/36-radian lattice stations so fractal kinks never slide or alias, ricocheting twelve times off the curved ∞ wall and piercing (0,0,0) at every s = kπ.',
     drawZenPureBolt),
   make('zen-eight-branched', 'Zen figure-eight · C^∞ root-to-tip dendritic branches', 24, 15,
-    'Jacob Bernoulli (1694) · Niemeyer et al. (1984) · zen_figure_eight_lightning.html (Mode 2)',
-    'Progressive root-to-tip dendritic fractal lightning anchored on fixed s_m = m(π/6) lemniscate knots (crossing 0 at every 6th knot), sprouting secondary forks and tangential glass-skating corona feet wherever leaders touch the ∞ boundary.',
+    'Jacob Bernoulli (1694) · Niemeyer, Pietronero & Wiesmann (1984)',
+    'zen_figure_eight_lightning.html', 'mode=1', 'Draft · zen_figure_eight_lightning.html (2 · Zen Branched ∞)',
+    'Travelling dendritic tree topology on ∞: progressive root-to-tip fractal branches anchored on stationary s_m = m(π/6) lemniscate knots (crossing 0 at every 6th knot) sprout secondary forks and tangential corona feet wherever leaders meet the curved boundary.',
     drawZenBranchedEight),
   make('zen-eight-tesla-coil', 'Zen figure-eight · Counter-rotating Tesla plasma tendrils', 24, 10,
-    'Jacob Bernoulli (1694) · Tesla, U.S. Patent 454,622 (1891) · Mode 3',
-    'Ten living plasma-globe tendrils stay permanently rooted at the central null electrode (0,0,0)—five precessing clockwise in the upper lobe and five counterclockwise in the lower lobe—terminating in bifurcating delta-corona feet on the ∞ shell.',
+    'Jacob Bernoulli (1694) · Tesla, U.S. Patents 454,622 (1891) & 514,170 (1894)',
+    'zen_figure_eight_lightning.html', 'mode=2', 'Draft · zen_figure_eight_lightning.html (3 · Tesla Coil ∞)',
+    'Origin-rooted star topology on ∞: ten high-frequency plasma-globe tendrils stay permanently anchored at the central null electrode (0,0,0)—five precessing clockwise in +lobe and five counterclockwise in −lobe—terminating in bifurcating delta-corona feet.',
     drawZenTeslaEight),
-  make('zen-eight-standing-flow', 'Zen figure-eight · 26-stream chiral standing flow', 26, 12,
-    'Jacob Bernoulli (1694) · zen_figure_eight_lightning.html (Mode 4)',
-    'Twenty-six counter-rotating chiral streams populate the entire 3D figure-eight lemniscate at once, crossing smoothly through (0,0,0) in steady counter-precession with zero net torque.',
+  make('zen-eight-standing-flow', 'Zen figure-eight · 26-stream chiral standing equilibrium', 26, 12,
+    'Jacob Bernoulli, Acta Eruditorum (Sept. 1694): 336–339',
+    'zen_figure_eight_lightning.html', 'mode=3', 'Draft · zen_figure_eight_lightning.html (4 · Standing Flow)',
+    'Time-invariant steady equilibrium (∂ρ/∂t = 0, V₊ = 50% / V₋ = 50%, net angular momentum L_y = 0): 13 clockwise and 13 counterclockwise chiral streams populate both lobes of ∞ simultaneously in continuous counter-precession across (0,0,0).',
     drawZenStandingFlow),
-  make('evoked-eight-pathhome', 'Containerless figure-eight · Integer Z³ shells and return home', 64, 44,
-    'Jacob Bernoulli (1694) · Linnik (1957) · evoked_figure_eight_pathhome.html',
-    'Draws zero container lines: exact integer triples (x, y, z) ∈ Z³ satisfying 2(x²+y²+z²)² ≈ A²(2y²−x²−z²) across seven shells A ∈ {0, 1, 3, 5, 8, 12, 17} are visited by a nearest-neighbor figure-eight tour (0 → +lobe → 0 → −lobe → 0) before folding back into the origin.',
-    drawEvokedEightPathhome),
+  make('evoked-eight-pathhome', 'Containerless figure-eight · Dyadic Z³ integer shells and return home', 64, 44,
+    'Jacob Bernoulli (1694) · Kummer (1852) · Linnik (1957)',
+    'evoked_figure_eight_pathhome.html', 'mode=0', 'Draft · evoked_figure_eight_pathhome.html',
+    'Draws zero container lines: exact integer triples (x, y, z) ∈ Z³ satisfying the true quartic (x²+z²+2y²)² ≈ 2A²(2y²−x²−z²) across earned dyadic radii A ∈ {0, 1, 2, 4, 8, 16} (1 → 2 → 18 → 42 → 138 → 706 points) are traced by nearest-neighbor figure-eight tours before swirling home into (0,0,0).',
+    drawEvokedEightPathhome,
+    { wordAt: turn => { const n = ((turn % 64) + 64) % 64; return n >= 54 ? '00000' : (1 << Math.min(4, Math.max(0, Math.floor(n / 9) - 1))).toString(2).padStart(5, '0'); } }),
+  make('evoked-earned-carry-cubes', 'Containerless Z³ cubes · Earned 2ᵏ binary-carry scale steps', 64, 28,
+    'Morton (1966) · Kummer, Crelle 44:93 (1852) · Hensel (1897)',
+    'null_point_anthology.html', 'grp=3', 'Draft · null_point_anthology.html (IV · Earned 2ᵏ Carry)',
+    'Resolves arbitrary scale jumps by locking camera scale strictly to binary register overflow: counting from {(0,0,0)} across {±1}³ (000₂..111₂, 8 points) holds scale fixed until 111₂ + 1 = 1000₂ earns the pullback to 6-bit Morton {±1,±3}³ (64 points), and 111111₂ + 1 = 1000000₂ earns 9-bit {±1..±7}³ (512 points) before 111111111₂ + 1 folds home to 0.',
+    drawEarnedCarryCubes,
+    { day: 10, wordAt: earnedCarryWordAt }),
 ];

@@ -20,5 +20,14 @@ for (const study of [...originals, ...vortex, ...gearsRays, ...neural, ...harp, 
   link.textContent = study.title;
   const item = document.createElement('li');
   item.append(link);
+  if (study.draftUrl) {
+    const draft = document.createElement('a');
+    draft.href = study.draftUrl;
+    draft.textContent = 'draft ↗';
+    draft.title = study.draftLabel || 'Open standalone interactive draft';
+    draft.style.opacity = '0.72';
+    draft.style.fontSize = '0.88em';
+    item.append(' · ', draft);
+  }
   lists.get(group).append(item);
 }

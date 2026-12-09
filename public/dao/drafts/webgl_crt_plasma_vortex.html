@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finished Smoked-Quartz WebGL1 HDR Plasma · Live 180° Bottle/Galaxy Turnovers & Tetra/Cone Spouts — Dao Draft · Futuro</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --background: #070a12;
+    --foreground: #e6edf7;
+    --card: #101726;
+    --card-border: rgba(148, 163, 184, 0.22);
+    --primary: #38bdf8;
+    --primary-foreground: #05111f;
+    --muted-foreground: #94a3b8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  .dao-draft-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 16px 20px;
+  }
+  .dao-draft-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .dao-draft-nav a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .dao-draft-nav a:hover { text-decoration: underline; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: none; }
+  .antialiased { -webkit-font-smoothing: antialiased; }
+  .select-none { user-select: none; -webkit-user-select: none; }
+  .bg-transparent { background-color: var(--background); }
+  .bg-\[var\(--card\)\] { background-color: var(--card); }
+  .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+  .text-\[var\(--foreground\)\] { color: var(--foreground); }
+  .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+  .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+  .border { border: 1px solid var(--card-border); }
+  .border-b { border-bottom: 1px solid var(--card-border); }
+  .border-t { border-top: 1px solid var(--card-border); }
+  .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+  .rounded { border-radius: 6px; }
+  .flex { display: flex; }
+  .flex-wrap { flex-wrap: wrap; }
+  .block { display: block; }
+  .relative { position: relative; }
+  .absolute { position: absolute; }
+  .top-1\.5 { top: 6px; }
+  .left-2\.5 { left: 10px; }
+  .pointer-events-none { pointer-events: none; }
+  .items-center { align-items: center; }
+  .items-baseline { align-items: baseline; }
+  .justify-between { justify-content: space-between; }
+  .shrink-0 { flex-shrink: 0; }
+  .min-w-0 { min-width: 0; }
+  .max-w-full { max-width: 100%; }
+  .w-full { width: 100%; }
+  .w-16 { width: 4rem; }
+  .w-20, .sm\:w-20 { width: 5rem; }
+  .w-24, .sm\:w-24 { width: 6rem; }
+  .sm\:w-28 { width: 7rem; }
+  .overflow-x-auto { overflow-x: auto; }
+  .whitespace-nowrap { white-space: nowrap; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gap-1 { gap: 4px; }
+  .gap-1\.5 { gap: 6px; }
+  .gap-2 { gap: 8px; }
+  .gap-x-4 { column-gap: 16px; }
+  .gap-y-0\.5 { row-gap: 2px; }
+  .gap-y-1 { row-gap: 4px; }
+  .p-0 { padding: 0; }
+  .m-0 { margin: 0; }
+  .px-2 { padding-left: 8px; padding-right: 8px; }
+  .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+  .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+  .py-1 { padding-top: 4px; padding-bottom: 4px; }
+  .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+  .pb-1 { padding-bottom: 4px; }
+  .pb-1\.5 { padding-bottom: 6px; }
+  .pb-2 { padding-bottom: 8px; }
+  .pt-0\.5 { padding-top: 2px; }
+  .pt-1 { padding-top: 4px; }
+  .pt-1\.5 { padding-top: 6px; }
+  .space-y-1 > * + * { margin-top: 4px; }
+  .space-y-1\.5 > * + * { margin-top: 6px; }
+  .space-y-2 > * + * { margin-top: 8px; }
+  .text-xs { font-size: 12px; line-height: 1.4; }
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+  .font-medium { font-weight: 500; }
+  .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .cursor-pointer { cursor: pointer; }
+  .cursor-grab { cursor: grab; }
+  .active\:cursor-grabbing:active { cursor: grabbing; }
+  .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+  .transition-colors { transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+  .opacity-60 { opacity: 0.6; }
+  canvas#stage { height: min(560px, 66vh) !important; background: rgba(10, 15, 28, 0.65); }
+</style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+<div class="dao-draft-shell">
+  <nav class="dao-draft-nav" aria-label="Dao draft navigation"><span><a id="dao-back-link" href="/dao/plasma-smoked-quartz-turnover/">← Back to /dao/plasma-smoked-quartz-turnover/</a> &nbsp;·&nbsp; <a href="/dao/drafts/">All interactive drafts</a> &nbsp;·&nbsp; <a href="/dao/?index=1">Dao gallery</a></span><span class="font-mono">webgl_crt_plasma_vortex.html</span></nav>
+
+  <div class="py-1 space-y-1 min-w-0">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap max-w-full">
+        <button data-mode="0" class="mode-btn px-2 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors">1 · 180° Turnover</button>
+        <button data-mode="1" class="mode-btn px-2 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">2 · Galaxy 180°</button>
+        <button data-mode="2" class="mode-btn px-2 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">3 · Bottle Spout</button>
+        <button data-mode="3" class="mode-btn px-2 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">4 · Tetra Spout</button>
+        <button data-mode="4" class="mode-btn px-2 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors">5 · Cone Spout</button>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="glass-btn" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] font-mono text-xs" title="Toggle 3D Smoked-Quartz Vessel">Glass</button>
+        <button id="slow-btn" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono text-xs transition-colors">Slow</button>
+        <button id="play-btn" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] font-mono text-xs">⏸</button>
+        <input id="swirl-slider" type="range" min="60" max="185" value="125" class="w-16 sm:w-20 accent-[var(--primary)] cursor-pointer" title="Swirl angular momentum" />
+      </div>
+    </div>
+
+    <!-- WebGL1 HDR Smoked-Quartz Plasma Stage -->
+    <canvas id="stage" class="w-full block cursor-grab active:cursor-grabbing rounded" style="height:336px;"></canvas>
+
+    <!-- Quiet 1-Line Telemetry Footer -->
+    <div class="pt-0.5 border-t border-[var(--card-border)] flex flex-wrap items-baseline justify-between gap-x-4 text-xs">
+      <div id="tel-left" class="font-mono text-[var(--foreground)]"></div>
+      <div id="tel-right" class="text-[var(--muted-foreground)] truncate"></div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('stage');
+    const telL = document.getElementById('tel-left');
+    const telR = document.getElementById('tel-right');
+    const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
+    const glassBtn = document.getElementById('glass-btn');
+    const slowBtn = document.getElementById('slow-btn');
+    const playBtn = document.getElementById('play-btn');
+    const swirlSlider = document.getElementById('swirl-slider');
+
+    // Modes:
+    //   0: 180° Bottle Turnover (live rotating-gravity slosh all the way through the flip — never pauses or blanks!)
+    //   1: 180° Galaxy Turnover (wide oblate spiral-arm plasma disk + live rotating-gravity turnover)
+    //   2: Two-Way Bottle Spout
+    //   3: Two-Way Dual-Tetrahedron Spout (3 flat Fresnel quartz simplex walls at 120° dihedral angles)
+    //   4: Two-Way 45° Circular Cone Spout
+    let mode = 0;
+    let showGlass = true;
+    let playing = true;
+    let slowMo = false;
+    let swirlGain = 1.25;
+    let yaw = 0.45;
+    let pitch = 0.20;
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+    let simTime = 0;
+
+    let flipping = false;
+    let flipProg = 0;
+    let flipAngleX = 0;
+    let pumpingUp = false;
+
+    const Z_MAX = 1.14;
+    const THROAT_A = 0.054;
+
+    function radiusBottle(z) {
+      const az = Math.min(Z_MAX, Math.abs(z));
+      const shoulder = Math.pow(Math.tanh(az / 0.36), 1.12);
+      const cap = 1.0 - 0.12 * Math.pow(az / Z_MAX, 5);
+      return THROAT_A + 0.61 * shoulder * cap;
+    }
+
+    function radiusGalaxy(z) {
+      const az = Math.min(Z_MAX, Math.abs(z));
+      const saucer = Math.pow(Math.tanh(az / 0.34), 1.15) * (1.0 - 0.32 * Math.pow(az / Z_MAX, 2.4));
+      return THROAT_A + 0.86 * saucer;
+    }
+
+    function radiusCone(z) {
+      const az = Math.min(Z_MAX, Math.abs(z));
+      return THROAT_A * 0.85 + 0.57 * az;
+    }
+
+    function activeRadius(z) {
+      if (mode === 1) return radiusGalaxy(z);
+      if (mode === 4) return radiusCone(z);
+      return radiusBottle(z);
+    }
+
+    function isLightTheme() {
+      const s = getComputedStyle(document.documentElement);
+      const bg = s.getPropertyValue('--background').trim();
+      return document.documentElement.classList.contains('light') ||
+        bg.startsWith('#f') || bg.startsWith('rgb(25') || bg.startsWith('rgb(24');
+    }
+
+    // --- 168 Unbroken Continuous 18-Node Newtonian Fluid-Plasma Streamers (Zero Floating Debris!) ---
+    const NUM_CHAINS = 168;
+    const NODES = 18;
+    const chains = [];
+
+    for (let i = 0; i < NUM_CHAINS; i++) {
+      chains.push({
+        x: new Float32Array(NODES), y: new Float32Array(NODES), z: new Float32Array(NODES),
+        vx: new Float32Array(NODES), vy: new Float32Array(NODES), vz: new Float32Array(NODES),
+        flash: 0,
+        seed: i * 13.7 + 1.1
+      });
+    }
+
+    function resetForMode() {
+      flipping = false;
+      flipProg = 0;
+      flipAngleX = 0;
+      pumpingUp = false;
+
+      for (let i = 0; i < NUM_CHAINS; i++) {
+        const z0 = 0.08 + (Z_MAX - 0.16) * ((i + 0.5) / NUM_CHAINS);
+        const maxR = mode === 3 ? (0.35 * z0) : (activeRadius(z0) * 0.90);
+        const r0 = 0.07 + Math.sqrt((i * 0.618034) % 1) * Math.max(0.04, maxR - 0.07);
+        const a0 = i * 2.39996;
+        const vt0 = 3.1 * swirlGain;
+        const c = chains[i];
+        c.flash = 0.15;
+        for (let j = 0; j < NODES; j++) {
+          const ang = a0 - j * (mode === 1 ? 0.082 : 0.055);
+          const rj = Math.min(maxR, r0 * (mode === 1 ? (1.0 + j * 0.011) : 1.0));
+          const zj = Math.max(0.03, Math.min(Z_MAX - 0.04, z0 - j * 0.0055));
+          c.x[j] = rj * Math.cos(ang);
+          c.y[j] = rj * Math.sin(ang);
+          c.z[j] = zj;
+          c.vx[j] = -vt0 * Math.sin(ang);
+          c.vy[j] =  vt0 * Math.cos(ang);
+          c.vz[j] = -0.12;
+        }
+      }
+    }
+    resetForMode();
+
+    modeBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        mode = Number(b.dataset.mode);
+        modeBtns.forEach((btn, idx) => {
+          btn.className = idx === mode
+            ? 'mode-btn px-2 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors'
+            : 'mode-btn px-2 py-1 rounded font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)] transition-colors';
+        });
+        resetForMode();
+      });
+    });
+
+    glassBtn.addEventListener('click', () => {
+      showGlass = !showGlass;
+      glassBtn.className = showGlass
+        ? 'px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] font-mono text-xs'
+        : 'px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] opacity-60 font-mono text-xs';
+    });
+
+    slowBtn.addEventListener('click', () => {
+      slowMo = !slowMo;
+      slowBtn.className = slowMo
+        ? 'px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs transition-colors'
+        : 'px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono text-xs transition-colors';
+    });
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? '⏸' : '▶';
+    });
+
+    swirlSlider.addEventListener('input', () => {
+      swirlGain = Number(swirlSlider.value) / 100;
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      yaw += (e.clientX - lastX) * 0.0085;
+      pitch = Math.max(-1.18, Math.min(1.18, pitch + (e.clientY - lastY) * 0.0085));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+
+    function curlEddy(x, y, z, t) {
+      const k = 6.8, w1 = t * 2.6, w2 = t * 4.1;
+      return [
+        -Math.sin(k * x + w1) * Math.sin(k * y - w2) - Math.cos(k * z + w1) * Math.cos(k * x - w2),
+        -Math.sin(k * y + w1) * Math.sin(k * z - w2) - Math.cos(k * x + w1) * Math.cos(k * y - w2),
+        -Math.sin(k * z + w1) * Math.sin(k * x - w2) - Math.cos(k * y + w1) * Math.cos(k * z - w2)
+      ];
+    }
+
+    // Exact 3D Wall Bounce for Bottle, Galaxy Lens, Point-Reflected Dual Tetrahedra, or 45° Cone!
+    function collideWall(x, y, z, vx, vy, throatMask) {
+      let bounced = false;
+      if (mode === 3) {
+        const rIn = THROAT_A * 0.52 + 0.365 * Math.abs(z);
+        const rot0 = z >= 0 ? 0.0 : Math.PI;
+        for (let side = 0; side < 3; side++) {
+          const angN = rot0 + (side * Math.PI * 2) / 3;
+          const nx = Math.cos(angN), ny = Math.sin(angN);
+          const dot = x * nx + y * ny;
+          if (dot > rIn) {
+            x -= (dot - rIn) * nx;
+            y -= (dot - rIn) * ny;
+            const vn = vx * nx + vy * ny;
+            if (vn > 0) {
+              const e = 0.76 * throatMask;
+              const kick = Math.max(vn * (1.0 + e), 1.20 * swirlGain * throatMask);
+              vx -= kick * nx;
+              vy -= kick * ny;
+              if (throatMask > 0.3) bounced = true;
+            }
+          }
+        }
+        const rMax = 1.98 * rIn, rCur = Math.hypot(x, y);
+        if (rCur > rMax && rCur > 1e-5) { x *= rMax / rCur; y *= rMax / rCur; }
+        return [x, y, vx, vy, bounced];
+      }
+
+      const wR = activeRadius(z) * 0.94;
+      const rN = Math.hypot(x, y);
+      if (rN >= wR && rN > 1e-5) {
+        const nx = x / rN, ny = y / rN;
+        x = nx * wR;
+        y = ny * wR;
+        const vn = vx * nx + vy * ny;
+        if (vn > 0) {
+          const e = (mode === 1 ? 0.45 : 0.76) * throatMask;
+          const kick = Math.max(vn * (1.0 + e), (mode === 1 ? 0.62 : 1.18) * swirlGain * throatMask);
+          vx -= kick * nx;
+          vy -= kick * ny;
+          if (throatMask > 0.3) bounced = true;
+        }
+      }
+      return [x, y, vx, vy, bounced];
+    }
+
+    function handover180() {
+      for (let i = 0; i < NUM_CHAINS; i++) {
+        const c = chains[i];
+        for (let j = 0; j < NODES; j++) {
+          c.y[j] = -c.y[j];
+          c.z[j] = -c.z[j];
+          c.vy[j] = -c.vy[j];
+          c.vz[j] = -c.vz[j];
+        }
+      }
+    }
+
+    function sloshSurfaceZ(x, y, baseZ, t) {
+      const r = Math.hypot(x, y);
+      const dish = 0.12 * swirlGain * (r / 0.60) * (r / 0.60) - 0.04 * swirlGain;
+      const wave = 0.045 * swirlGain * ((x * Math.cos(t * 4.6) + y * Math.sin(t * 4.6)) / 0.60);
+      return baseZ + dish + wave;
+    }
+
+    let liveTopPct = 100;
+    let liveZTop = Z_MAX * 0.9;
+    let liveZPool = -Z_MAX * 0.9;
+    let liveDrainingDown = true;
+
+    function stepPhysics(dt) {
+      let topNodes = 0;
+      const totalNodes = NUM_CHAINS * NODES;
+      for (let i = 0; i < NUM_CHAINS; i++) {
+        const c = chains[i];
+        for (let j = 0; j < NODES; j++) if (c.z[j] >= 0) topNodes++;
+      }
+      const topFrac = topNodes / totalNodes;
+      const botFrac = 1.0 - topFrac;
+      liveTopPct = Math.round(topFrac * 100);
+
+      const isTurnover = (mode === 0 || mode === 1);
+
+      if (isTurnover) {
+        if (!flipping && topFrac < 0.065) {
+          flipping = true;
+          flipProg = 0;
+        }
+        if (flipping) {
+          flipProg += dt * 1.05;
+          const s = 0.5 - 0.5 * Math.cos(Math.min(1.0, flipProg) * Math.PI);
+          flipAngleX = s * Math.PI;
+          if (flipProg >= 1.0) {
+            flipping = false;
+            flipProg = 0;
+            flipAngleX = 0;
+            handover180();
+            return;
+          }
+        }
+      } else {
+        if (!pumpingUp && topFrac < 0.03) pumpingUp = true;
+        else if (pumpingUp && botFrac < 0.03) pumpingUp = false;
+      }
+
+      // Live rotating-frame gravity vector g_vessel = Rx(-flipAngleX) * (0, 0, -G)!
+      const cosPhi = Math.cos(flipAngleX);
+      const sinPhi = Math.sin(flipAngleX);
+      const gravY  = -2.85 * sinPhi;
+      const gravZ  = -2.85 * cosPhi;
+
+      const drainingDown = isTurnover ? (cosPhi >= 0) : !pumpingUp;
+      const zTop = 0.045 + (Z_MAX - 0.09) * Math.pow(topFrac, 0.74);
+      const zPool = -Z_MAX + 0.045 + (Z_MAX - 0.09) * Math.pow(botFrac, 0.78);
+      liveZTop = zTop;
+      liveZPool = zPool;
+      liveDrainingDown = drainingDown;
+      const isGalaxy = (mode === 1);
+
+      for (let i = 0; i < NUM_CHAINS; i++) {
+        const c = chains[i];
+        c.flash = Math.max(0, c.flash - dt * 2.4);
+        let chainBounced = false;
+        const wasTop = c.z[8] >= 0;
+
+        for (let j = 0; j < NODES; j++) {
+          let x = c.x[j], y = c.y[j], z = c.z[j];
+          let vx = c.vx[j], vy = c.vy[j], vz = c.vz[j];
+
+          const r = Math.hypot(x, y) + 1e-5;
+          const rx = x / r, ry = y / r;
+          const tx = -ry, ty = rx;
+          const vt = vx * tx + vy * ty;
+          const eddy = curlEddy(x, y, z, simTime);
+          const eddyGain = isGalaxy ? 0.14 : 0.42;
+
+          if (flipping) {
+            // LIVE ROTATING-FRAME FLUID/PLASMA SLOSH THROUGHOUT THE 180° TURNOVER!
+            // Centrifugal swirl holds a real air-core open against the smoked-quartz belly wall
+            // so ~10-15% begins pouring through (0,0,0) past 90° while ~85-90% sloshes full into the new top bulb!
+            const zPrev = z;
+            const targetVt = (isGalaxy ? (2.45 + 1.05 / Math.pow(r + 0.12, 0.85)) : (2.95 + 0.65 / (r + 0.16))) * swirlGain;
+            const aTheta = (targetVt - vt) * 3.4;
+            const pull = (vt * vt / Math.max(0.11, r)) * (isGalaxy ? 0.68 : 0.74) * Math.min(1, r / 0.08);
+
+            vx += (tx * aTheta - rx * pull + eddy[0] * eddyGain) * dt;
+            vy += (ty * aTheta - ry * pull + gravY * 0.94 + eddy[1] * eddyGain) * dt;
+            vz += (gravZ * 0.78 + eddy[2] * eddyGain) * dt;
+
+            x += vx * dt; y += vy * dt; z += vz * dt;
+
+            if (z > Z_MAX - 0.03) { z = Z_MAX - 0.03; if (vz > 0) vz *= -0.45; }
+            if (z < -Z_MAX + 0.03) { z = -Z_MAX + 0.03; if (vz < 0) vz *= -0.45; }
+            const neckGate = THROAT_A * 0.78;
+            if ((zPrev < 0 && z >= 0) && Math.hypot(x, y) > neckGate) {
+              z = -0.006; if (vz > 0) vz *= -0.35;
+            } else if ((zPrev >= 0 && z < 0) && Math.hypot(x, y) > neckGate) {
+              z = 0.006; if (vz < 0) vz *= -0.35;
+            }
+
+          } else if (drainingDown) {
+            if (z >= 0) {
+              const inNozzle = z < 0.17 ? (1.0 - z / 0.17) : 0.0;
+              const targetVt = (isGalaxy
+                ? (2.20 + 1.05 / Math.pow(r + 0.10, 0.88))
+                : (3.05 + 0.85 / (r + 0.16))) * swirlGain * (1.0 - (isGalaxy ? 0.25 : 0.40) * inNozzle);
+              const aTheta = (targetVt - vt) * 3.8;
+              const funnelW = (isGalaxy ? 0.92 : 0.78) + 0.54 * (1.0 - z / Math.max(0.14, zTop)) + 0.75 * inNozzle;
+              const pull = (vt * vt / Math.max(0.095, r)) * funnelW * Math.min(1.0, r / 0.08) + (isGalaxy ? 0.36 * r : 0) + inNozzle * 1.85 * r;
+              const targetVz = -0.10 - (isGalaxy ? 1.55 : 1.95) * Math.exp(-(r * r) / (0.125 * 0.125));
+
+              vx += (tx * aTheta - rx * pull + eddy[0] * eddyGain) * dt;
+              vy += (ty * aTheta - ry * pull + eddy[1] * eddyGain) * dt;
+              vz += ((targetVz - vz) * 4.8 + eddy[2] * 0.28) * dt;
+
+              x += vx * dt; y += vy * dt; z += vz * dt;
+
+              const surfTop = isGalaxy ? zTop : sloshSurfaceZ(x, y, zTop, simTime);
+              if (z > surfTop) { z = surfTop; if (vz > 0) vz *= -0.45; }
+              if (z < 0.002 && Math.hypot(x, y) > THROAT_A * 0.96) {
+                const sc = (THROAT_A * 0.92) / Math.hypot(x, y);
+                x *= (0.85 + 0.15 * sc); y *= (0.85 + 0.15 * sc);
+                z = 0.003;
+              }
+            } else {
+              const surfBot = isGalaxy ? zPool : sloshSurfaceZ(x, y, zPool, simTime);
+              const inPool = z <= surfBot;
+              const targetVt = (isGalaxy
+                ? (2.2 + 1.1 / Math.pow(r + 0.10, 0.85))
+                : (inPool ? (2.6 + 0.45 / (r + 0.18)) : 3.55)) * swirlGain;
+              const aTheta = (targetVt - vt) * (inPool ? 2.8 : 3.2);
+
+              vx += (tx * aTheta + eddy[0] * (inPool ? eddyGain * 1.6 : eddyGain * 0.6)) * dt;
+              vy += (ty * aTheta + eddy[1] * (inPool ? eddyGain * 1.6 : eddyGain * 0.6)) * dt;
+
+              if (!inPool) {
+                vz += (isGalaxy ? -1.95 : -2.95) * dt;
+                if (isGalaxy) {
+                  const expand = 0.85 * Math.exp(-(r * r) / 0.12);
+                  vx += rx * expand * dt; vy += ry * expand * dt;
+                }
+              } else {
+                vz += (-1.15 + eddy[2] * (isGalaxy ? 0.35 : 0.9)) * dt;
+                if (!isGalaxy) {
+                  const sloshPush = 1.9 * swirlGain * Math.sin(simTime * 5.2 + Math.atan2(y, x) * 2.0);
+                  vx += rx * sloshPush * dt; vy += ry * sloshPush * dt;
+                }
+              }
+
+              x += vx * dt; y += vy * dt; z += vz * dt;
+              if (inPool && z > surfBot) { z = surfBot; if (vz > 0) vz *= -0.55; }
+              if (z < -Z_MAX + 0.03) { z = -Z_MAX + 0.03; vz = Math.abs(vz) * (inPool ? 0.45 : 0.72); }
+            }
+
+          } else {
+            if (z < 0) {
+              const inNozzle = z > -0.18 ? (1.0 - Math.abs(z) / 0.18) : 0.0;
+              const targetVt = (3.0 * swirlGain + 0.85 * swirlGain / (r + 0.16)) * (1.0 - 0.45 * inNozzle);
+              const aTheta = (targetVt - vt) * 3.8;
+              const funnelW = 1.28 + 0.60 * (1.0 - botFrac) + 0.85 * inNozzle;
+              const pull = (vt * vt / Math.max(0.09, r)) * funnelW * Math.min(1.0, r / 0.08) + 1.35 * r + inNozzle * 2.0 * r;
+              const targetVz = 0.24 + 2.15 * Math.exp(-(r * r) / (0.135 * 0.135));
+
+              vx += (tx * aTheta - rx * pull + eddy[0] * 0.42) * dt;
+              vy += (ty * aTheta - ry * pull + eddy[1] * 0.42) * dt;
+              vz += ((targetVz - vz) * 4.8 + eddy[2] * 0.32) * dt;
+              x += vx * dt; y += vy * dt; z += vz * dt;
+
+              if (z < -Z_MAX + 0.03) { z = -Z_MAX + 0.03; if (vz < 0) vz *= -0.5; }
+              if (z > -0.002 && Math.hypot(x, y) > THROAT_A * 0.96) {
+                const sc = (THROAT_A * 0.92) / Math.hypot(x, y);
+                x *= (0.84 + 0.16 * sc); y *= (0.84 + 0.16 * sc);
+                z = -0.003;
+              }
+            } else {
+              const surfTop = sloshSurfaceZ(x, y, zTop, simTime);
+              const inPool = z <= surfTop;
+              const targetVt = (inPool ? 2.65 : 3.55) * swirlGain;
+              vx += (tx * (targetVt - vt) * 3.0 + eddy[0] * 0.8) * dt;
+              vy += (ty * (targetVt - vt) * 3.0 + eddy[1] * 0.8) * dt;
+              const jetBoost = (r < 0.135 && z < surfTop + 0.35) ? 3.8 : -2.6;
+              vz += (jetBoost + eddy[2] * 0.85) * dt;
+              if (inPool) {
+                const sloshPush = 1.9 * swirlGain * Math.sin(simTime * 5.2 + Math.atan2(y, x) * 2.0);
+                vx += rx * sloshPush * dt; vy += ry * sloshPush * dt;
+              }
+              x += vx * dt; y += vy * dt; z += vz * dt;
+              if (z > Z_MAX - 0.035) { z = Z_MAX - 0.035; vz = -Math.abs(vz) * 0.65; }
+              if (z < 0.025) { z = 0.025; if (vz < 0) vz = Math.abs(vz) * 0.55 + 0.35; }
+            }
+          }
+
+          const throatMask = Math.min(1.0, Math.max(0.0, (Math.abs(z) - 0.11) / 0.15));
+          let hitW = false;
+          [x, y, vx, vy, hitW] = collideWall(x, y, z, vx, vy, throatMask);
+          if (hitW) chainBounced = true;
+
+          const vxy = Math.hypot(vx, vy);
+          if (vxy > 7.5) { vx *= 7.5 / vxy; vy *= 7.5 / vxy; }
+          vz = Math.max(-4.5, Math.min(4.5, vz));
+
+          c.x[j] = x; c.y[j] = y; c.z[j] = z;
+          c.vx[j] = vx; c.vy[j] = vy; c.vz[j] = vz;
+        }
+
+        if (chainBounced) c.flash = Math.min(0.85, c.flash + 0.24);
+        if ((c.z[8] >= 0) !== wasTop) c.flash = 1.05;
+
+        // Unbroken continuous streamer cohesion right through (0,0,0) (zero fragmented stubs, zero neck exits!)
+        const maxAng = isGalaxy ? 0.18 : 0.14;
+        for (let j = 1; j < NODES; j++) {
+          if ((c.z[j] >= 0) !== (c.z[j - 1] >= 0)) {
+            if (flipping) {
+              // During flip, keep straggler tail node with its parent bulb unless already inside the throat!
+              const rJ = Math.hypot(c.x[j], c.y[j]);
+              const rP = Math.hypot(c.x[j - 1], c.y[j - 1]);
+              if (rJ > THROAT_A * 0.95 || rP > THROAT_A * 0.95 || Math.abs(c.z[j] - c.z[j - 1]) > 0.14) {
+                c.z[j] = c.z[j - 1] >= 0 ? Math.max(0.006, Math.abs(c.z[j]) * 0.35) : -Math.max(0.006, Math.abs(c.z[j]) * 0.35);
+                c.vz[j] = c.vz[j - 1];
+              }
+            } else {
+              c.x[j] *= 0.70;
+              c.y[j] *= 0.70;
+              c.z[j] = c.z[j] * 0.64 + c.z[j - 1] * 0.36;
+              const rJ = Math.hypot(c.x[j], c.y[j]);
+              if (rJ > THROAT_A * 0.84) {
+                const sc = (THROAT_A * 0.80) / rJ;
+                c.x[j] *= sc; c.y[j] *= sc;
+              }
+              continue;
+            }
+          }
+
+          const rPrev = Math.hypot(c.x[j - 1], c.y[j - 1]) + 1e-5;
+          let rCur    = Math.hypot(c.x[j], c.y[j]) + 1e-5;
+          const aPrev = Math.atan2(c.y[j - 1], c.x[j - 1]);
+          let aCur    = Math.atan2(c.y[j], c.x[j]);
+
+          let dA = aCur - aPrev;
+          if (dA > Math.PI) dA -= Math.PI * 2;
+          if (dA < -Math.PI) dA += Math.PI * 2;
+          if (Math.abs(dA) > maxAng) {
+            aCur = aPrev + Math.sign(dA) * (maxAng + (Math.abs(dA) - maxAng) * 0.35);
+          }
+
+          const dz = c.z[j] - c.z[j - 1];
+          if (Math.abs(dz) > 0.050) {
+            c.z[j] = c.z[j - 1] + Math.sign(dz) * (0.050 + (Math.abs(dz) - 0.050) * 0.4);
+          }
+
+          const dr = rCur - rPrev;
+          if (Math.abs(dr) > 0.066) {
+            rCur = rPrev + Math.sign(dr) * (0.066 + (Math.abs(dr) - 0.066) * 0.45);
+          }
+
+          let nx = rCur * Math.cos(aCur);
+          let ny = rCur * Math.sin(aCur);
+          [nx, ny] = collideWall(nx, ny, c.z[j], 0, 0, 0);
+          c.x[j] = nx;
+          c.y[j] = ny;
+        }
+      }
+    }
+
+    // ============================================================================
+    // EXACT WEBGL1 HDR PIPELINE FROM fluid_lightning_tornado.html
+    // (3D Fresnel Smoked-Quartz Vessel + Dual-Profile Plasma Capsules + Kawase Bloom + ACES)
+    // ============================================================================
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true });
+
+    function compileShader(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return sh;
+    }
+
+    function linkProgram(vsSrc, fsSrc) {
+      const p = gl.createProgram();
+      gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(p);
+      return p;
+    }
+
+    function clearAttribs() {
+      for (let i = 0; i < 6; i++) gl.disableVertexAttribArray(i);
+    }
+
+    const progGlass = linkProgram(`
+      attribute vec3 a_pos;
+      attribute vec3 a_nrm;
+      uniform mat4 u_mvp;
+      uniform mat3 u_rot;
+      varying vec3 v_nrm;
+      varying float v_z;
+      void main() {
+        v_nrm = normalize(u_rot * a_nrm);
+        v_z = a_pos.z;
+        gl_Position = u_mvp * vec4(a_pos, 1.0);
+      }
+    `, `
+      precision mediump float;
+      varying vec3 v_nrm;
+      varying float v_z;
+      uniform float u_isLight;
+      void main() {
+        float ndv = abs(v_nrm.z);
+        float fresnel = pow(max(0.0, 1.0 - ndv), 2.7);
+        float neckGlow = exp(-abs(v_z) * 14.0) * 0.25;
+        vec3 chamberBg = u_isLight > 0.5 ? vec3(0.032, 0.052, 0.125) : vec3(0.020, 0.034, 0.085);
+        vec3 rimTint   = u_isLight > 0.5 ? vec3(0.28, 0.65, 0.98) : vec3(0.32, 0.72, 1.00);
+        float alpha = clamp((u_isLight > 0.5 ? 0.91 : 0.81) + fresnel * 0.16, 0.0, 0.97);
+        vec3 col = chamberBg + rimTint * (fresnel * 0.35 + neckGlow);
+        gl_FragColor = vec4(col * alpha, alpha);
+      }
+    `);
+
+    const progRibbon = linkProgram(`
+      attribute vec3 a_p0;
+      attribute vec3 a_p1;
+      attribute vec2 a_uv;
+      attribute vec3 a_style;
+      uniform mat4 u_mvp;
+      uniform vec2 u_res;
+      varying vec2 v_local;
+      varying float v_halfLen;
+      varying float v_rPx;
+      varying float v_int;
+      varying float v_hue;
+
+      void main() {
+        vec4 c0 = u_mvp * vec4(a_p0, 1.0);
+        vec4 c1 = u_mvp * vec4(a_p1, 1.0);
+        float w0 = max(0.15, c0.w);
+        float w1 = max(0.15, c1.w);
+        vec2 s0 = ((c0.xy / w0) * 0.5 + 0.5) * u_res;
+        vec2 s1 = ((c1.xy / w1) * 0.5 + 0.5) * u_res;
+
+        vec2 diff = s1 - s0;
+        float segL = length(diff);
+        vec2 dir = segL > 0.001 ? (diff / segL) : vec2(1.0, 0.0);
+        vec2 nrm = vec2(-dir.y, dir.x);
+
+        float wMid = mix(w0, w1, a_uv.y);
+        float rPx = max(0.85, a_style.x * (3.5 / max(1.1, wMid)));
+        float cap = 0.40 * rPx;
+        float halfL = 0.5 * segL;
+
+        float along = mix(-halfL - cap, halfL + cap, a_uv.y);
+        float perp  = a_uv.x * rPx;
+
+        vec2 sPos = 0.5 * (s0 + s1) + dir * along + nrm * perp;
+        vec2 ndc = (sPos / u_res) * 2.0 - 1.0;
+        float zNdc = mix(c0.z / w0, c1.z / w1, a_uv.y);
+
+        gl_Position = vec4(ndc, zNdc, 1.0);
+        v_local = vec2(along, perp);
+        v_halfLen = halfL;
+        v_rPx = rPx;
+        v_int = a_style.y;
+        v_hue = a_style.z;
+      }
+    `, `
+      precision mediump float;
+      varying vec2 v_local;
+      varying float v_halfLen;
+      varying float v_rPx;
+      varying float v_int;
+      varying float v_hue;
+
+      vec3 palette(float h) {
+        vec3 deepSapphire = vec3(0.11, 0.30, 0.96);
+        vec3 electricCyan = vec3(0.06, 0.80, 1.00);
+        vec3 frothViolet  = vec3(0.56, 0.36, 1.00);
+        vec3 hotWhiteAqua = vec3(0.82, 0.96, 1.00);
+        if (h < 0.34) return mix(deepSapphire, electricCyan, h / 0.34);
+        if (h < 0.70) return mix(electricCyan, frothViolet, (h - 0.34) / 0.36);
+        return mix(frothViolet, hotWhiteAqua, (h - 0.70) / 0.30);
+      }
+
+      void main() {
+        float dx = max(0.0, abs(v_local.x) - v_halfLen);
+        float d = length(vec2(dx, v_local.y)) / v_rPx;
+        if (d > 1.0) discard;
+
+        float core = exp(-d * d * 7.8);
+        float sheath = pow(max(0.0, 1.0 - d * d), 2.15);
+        vec3 base = palette(clamp(v_hue, 0.0, 1.0));
+        vec3 col = mix(base, vec3(1.0), core * 0.70);
+        float e = v_int * (core * 1.18 + sheath * 0.56);
+
+        gl_FragColor = vec4(col * (e * 0.102), 1.0);
+      }
+    `);
+
+    const progBlur = linkProgram(`
+      attribute vec2 a_quad;
+      varying vec2 v_uv;
+      void main() {
+        v_uv = a_quad * 0.5 + 0.5;
+        gl_Position = vec4(a_quad, 0.0, 1.0);
+      }
+    `, `
+      precision mediump float;
+      varying vec2 v_uv;
+      uniform sampler2D u_tex;
+      uniform vec2 u_step;
+      void main() {
+        vec3 s = texture2D(u_tex, v_uv).rgb * 0.28;
+        s += texture2D(u_tex, v_uv + vec2( u_step.x,  u_step.y)).rgb * 0.12;
+        s += texture2D(u_tex, v_uv + vec2(-u_step.x,  u_step.y)).rgb * 0.12;
+        s += texture2D(u_tex, v_uv + vec2( u_step.x, -u_step.y)).rgb * 0.12;
+        s += texture2D(u_tex, v_uv + vec2(-u_step.x, -u_step.y)).rgb * 0.12;
+        s += texture2D(u_tex, v_uv + vec2( u_step.x * 2.0, 0.0)).rgb * 0.06;
+        s += texture2D(u_tex, v_uv + vec2(-u_step.x * 2.0, 0.0)).rgb * 0.06;
+        s += texture2D(u_tex, v_uv + vec2(0.0,  u_step.y * 2.0)).rgb * 0.06;
+        s += texture2D(u_tex, v_uv + vec2(0.0, -u_step.y * 2.0)).rgb * 0.06;
+        gl_FragColor = vec4(s, 1.0);
+      }
+    `);
+
+    const progComp = linkProgram(`
+      attribute vec2 a_quad;
+      varying vec2 v_uv;
+      void main() {
+        v_uv = a_quad * 0.5 + 0.5;
+        gl_Position = vec4(a_quad, 0.0, 1.0);
+      }
+    `, `
+      precision mediump float;
+      varying vec2 v_uv;
+      uniform sampler2D u_scene;
+      uniform sampler2D u_b1;
+      uniform sampler2D u_b2;
+
+      vec3 aces(vec3 x) {
+        return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+      }
+
+      void main() {
+        vec3 hdr = (
+          texture2D(u_scene, v_uv).rgb +
+          texture2D(u_b1, v_uv).rgb * 0.88 +
+          texture2D(u_b2, v_uv).rgb * 0.76
+        ) * 8.6;
+
+        float lum = dot(hdr, vec3(0.25, 0.55, 0.20));
+        hdr += vec3(0.22, 0.26, 0.30) * max(0.0, lum - 0.85);
+
+        vec3 mapped = aces(hdr);
+        float a = clamp(max(mapped.r, max(mapped.g, mapped.b)), 0.0, 1.0);
+        gl_FragColor = vec4(mapped, a);
+      }
+    `);
+
+    // Build 4 Distinct 3D Fresnel Smoked-Quartz Meshes: Bottle, Galaxy Lens, Dual Tetrahedra, and 45° Cone!
+    function buildRevMesh(radFn) {
+      const NZ = 40, NA = 34, arr = [];
+      for (let iz = 0; iz < NZ; iz++) {
+        const z0 = -Z_MAX + (iz / NZ) * (2 * Z_MAX);
+        const z1 = -Z_MAX + ((iz + 1) / NZ) * (2 * Z_MAX);
+        const r0 = radFn(z0), r1 = radFn(z1);
+        const dr0 = (radFn(z0 + 0.01) - radFn(z0 - 0.01)) / 0.02;
+        const dr1 = (radFn(z1 + 0.01) - radFn(z1 - 0.01)) / 0.02;
+        for (let ia = 0; ia < NA; ia++) {
+          const a0 = (ia / NA) * Math.PI * 2, a1 = ((ia + 1) / NA) * Math.PI * 2;
+          const vtx = (r, z, dr, a) => {
+            const ca = Math.cos(a), sa = Math.sin(a), nl = Math.hypot(1, dr);
+            return [r * ca, r * sa, z, ca / nl, sa / nl, -dr / nl];
+          };
+          const p00 = vtx(r0, z0, dr0, a0), p10 = vtx(r0, z0, dr0, a1);
+          const p01 = vtx(r1, z1, dr1, a0), p11 = vtx(r1, z1, dr1, a1);
+          arr.push(...p00, ...p10, ...p11, ...p00, ...p11, ...p01);
+        }
+      }
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+      return { buf, count: arr.length / 6 };
+    }
+
+    function buildDualTetraMesh() {
+      const arr = [];
+      // Push outward-oriented CCW triangle with exact flat facet normal (plus slight edge bevel normal blend!)
+      function pushTri(A, B, C, insidePt) {
+        const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2];
+        const vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2];
+        let nx = uy * vz - uz * vy;
+        let ny = uz * vx - ux * vz;
+        let nz = ux * vy - uy * vx;
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        nx /= nl; ny /= nl; nz /= nl;
+
+        const cx = (A[0] + B[0] + C[0]) / 3 - insidePt[0];
+        const cy = (A[1] + B[1] + C[1]) / 3 - insidePt[1];
+        const cz = (A[2] + B[2] + C[2]) / 3 - insidePt[2];
+        if (nx * cx + ny * cy + nz * cz < 0) {
+          const tmp = B; B = C; C = tmp;
+          nx = -nx; ny = -ny; nz = -nz;
+        }
+        // Blend slightly with radial direction at corners so Fresnel rim catches the 3 sharp dihedral edges!
+        const emit = (P) => {
+          const rl = Math.hypot(P[0], P[1]) || 1;
+          const bx = nx * 0.72 + (P[0] / rl) * 0.28;
+          const by = ny * 0.72 + (P[1] / rl) * 0.28;
+          const bz = nz * 0.72;
+          const bl = Math.hypot(bx, by, bz) || 1;
+          arr.push(P[0], P[1], P[2], bx / bl, by / bl, bz / bl);
+        };
+        emit(A); emit(B); emit(C);
+      }
+
+      [1, -1].forEach((sg) => {
+        const rot0 = (sg > 0 ? 0.0 : Math.PI) + Math.PI / 3;
+        const rTip  = 2.0 * (THROAT_A * 0.55);
+        const rBase = 2.0 * (THROAT_A * 0.55 + 0.37 * Z_MAX);
+        const tipV  = [0, 1, 2].map((k) => [rTip * Math.cos(rot0 + k * 2 * Math.PI / 3),  rTip * Math.sin(rot0 + k * 2 * Math.PI / 3),  0]);
+        const baseV = [0, 1, 2].map((k) => [rBase * Math.cos(rot0 + k * 2 * Math.PI / 3), rBase * Math.sin(rot0 + k * 2 * Math.PI / 3), sg * Z_MAX]);
+        const inside = [0, 0, sg * Z_MAX * 0.5];
+
+        for (let k = 0; k < 3; k++) {
+          const kn = (k + 1) % 3;
+          pushTri(tipV[k], baseV[k], baseV[kn], inside);
+          pushTri(tipV[k], baseV[kn], tipV[kn], inside);
+        }
+        pushTri(baseV[0], baseV[1], baseV[2], inside);
+      });
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+      return { buf, count: arr.length / 6 };
+    }
+
+    const meshBottle = buildRevMesh(radiusBottle);
+    const meshGalaxy = buildRevMesh(radiusGalaxy);
+    const meshTetra  = buildDualTetraMesh();
+    const meshCone   = buildRevMesh(radiusCone);
+
+    const quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
+
+    const MAX_SEGS = 6500;
+    const ribbonData = new Float32Array(MAX_SEGS * 6 * 11);
+    const ribbonBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, ribbonBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, ribbonData.byteLength, gl.DYNAMIC_DRAW);
+
+    let segCount = 0;
+    function pushSeg(ax, ay, az, bx, by, bz, radPx, intensity, hue) {
+      if (segCount >= MAX_SEGS) return;
+      let o = segCount * 66;
+      const uvs = [-1, 0, 1, 0, 1, 1, -1, 0, 1, 1, -1, 1];
+      for (let v = 0; v < 6; v++) {
+        ribbonData[o++] = ax; ribbonData[o++] = ay; ribbonData[o++] = az;
+        ribbonData[o++] = bx; ribbonData[o++] = by; ribbonData[o++] = bz;
+        ribbonData[o++] = uvs[v * 2]; ribbonData[o++] = uvs[v * 2 + 1];
+        ribbonData[o++] = radPx; ribbonData[o++] = intensity; ribbonData[o++] = hue;
+      }
+      segCount++;
+    }
+
+    let fboScene = null, fboB1 = null, fboB2 = null;
+    let fboW = 0, fboH = 0;
+
+    function createFBO(w, h) {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const fb = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      return { fb, tex, w, h };
+    }
+
+    function ensureFBOs(w, h) {
+      if (w === fboW && h === fboH && fboScene) return;
+      fboW = w; fboH = h;
+      fboScene = createFBO(w, h);
+      fboB1 = createFBO(Math.max(2, w >> 1), Math.max(2, h >> 1));
+      fboB2 = createFBO(Math.max(2, w >> 2), Math.max(2, h >> 2));
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+
+    function buildMatrices(aspect, flipX) {
+      const fov = 0.72;
+      const f = 1.0 / Math.tan(fov * 0.5);
+      const near = 0.2, far = 12.0;
+      const dist = mode === 1 ? 3.55 : 3.38;
+
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const cf = Math.cos(flipX), sf = Math.sin(flipX);
+
+      function rotVec(x, y, z) {
+        const y1 = y * cf - z * sf;
+        const z1 = y * sf + z * cf;
+        const xw = x * cy - y1 * sy;
+        const yw = x * sy + y1 * cy;
+        return [xw, z1 * cp - yw * sp, -yw * cp - z1 * sp];
+      }
+
+      const ex = rotVec(1, 0, 0), ey = rotVec(0, 1, 0), ez = rotVec(0, 0, 1);
+      const rot3 = new Float32Array([ex[0], ex[1], ex[2], ey[0], ey[1], ey[2], ez[0], ez[1], ez[2]]);
+
+      const sx = f / aspect, syProj = f;
+      const nf = 1.0 / (near - far);
+      const A = (far + near) * nf, B = (2 * far * near) * nf;
+
+      const mvp = new Float32Array([
+        sx * ex[0], syProj * ex[1], A * ex[2], -ex[2],
+        sx * ey[0], syProj * ey[1], A * ey[2], -ey[2],
+        sx * ez[0], syProj * ez[1], A * ez[2], -ez[2],
+        0,          0,              A * (-dist) + B, dist
+      ]);
+      return { mvp, rot3 };
+    }
+
+    // Emit All 168 Unbroken Continuous Plasma Streamers (NEVER blanks out during 180° turnover, NEVER exits neck!)
+    function emitPlasmaStreamers() {
+      segCount = 0;
+      const isGalaxy = (mode === 1);
+      const recvZ = liveDrainingDown ? liveZPool : liveZTop;
+
+      for (let i = 0; i < NUM_CHAINS; i++) {
+        const c = chains[i];
+        for (let j = 0; j < NODES - 1; j++) {
+          const ax = c.x[j], ay = c.y[j], az = c.z[j];
+          const bx = c.x[j + 1], by = c.y[j + 1], bz = c.z[j + 1];
+
+          const endTaper = Math.sin(((j + 0.5) / (NODES - 1)) * Math.PI);
+          const nearThroat = Math.exp(-(ax * ax + ay * ay + az * az * 1.8) / 0.026);
+          const speed = Math.hypot(c.vx[j], c.vy[j], c.vz[j]);
+          const speedBoost = Math.min(0.62, speed * 0.13);
+
+          const segLen = Math.hypot(bx - ax, by - ay, bz - az);
+          const ph = simTime * (isGalaxy ? 19.0 : 28.0) + j * 2.4 + c.seed;
+          const kAmp = Math.min(isGalaxy ? 0.005 : 0.012, segLen * (isGalaxy ? 0.09 : 0.22));
+          let mx, my, mz;
+
+          if ((az >= 0) !== (bz >= 0)) {
+            // Exact z = 0 throat-pinch waypoint so every cross-chamber streamer threads (0,0,0) inside the quartz waist!
+            const t0 = Math.abs(az) / (Math.abs(az - bz) + 1e-6);
+            mx = ax + (bx - ax) * t0 + Math.sin(ph) * 0.004;
+            my = ay + (by - ay) * t0 + Math.cos(ph * 1.3) * 0.004;
+            mz = 0.0;
+            const rm = Math.hypot(mx, my);
+            const maxNeck = THROAT_A * 0.76;
+            if (rm > maxNeck) {
+              mx *= maxNeck / rm;
+              my *= maxNeck / rm;
+            }
+          } else {
+            mx = 0.5 * (ax + bx) + Math.sin(ph) * kAmp;
+            my = 0.5 * (ay + by) + Math.cos(ph * 1.3) * kAmp;
+            mz = 0.5 * (az + bz) + Math.sin(ph * 0.9) * kAmp * 0.4;
+            [mx, my] = collideWall(mx, my, mz, 0, 0, 0);
+          }
+
+          // Deep-sapphire submerged pool -> electric-cyan vortex -> violet shear -> hot white-aqua throat!
+          const inJet = (!flipping && az < 0 && az > liveZPool + 0.05 && liveDrainingDown) ||
+                        (!flipping && az > 0 && az < liveZTop + 0.22 && !liveDrainingDown) ? 1.0 : 0.0;
+          const inSurf = !flipping && Math.abs(az - recvZ) < 0.095 ? 1.0 : 0.0;
+          const deepSubmerged = !flipping && (
+            (az < liveZPool - 0.13) ||
+            (az > 0.10 && az < liveZTop - 0.16 && !liveDrainingDown)
+          );
+
+          let intensity = 0.52 + 0.98 * nearThroat + 0.52 * inJet + 0.48 * inSurf + speedBoost * 0.55 + c.flash * 0.72;
+          if (deepSubmerged) {
+            const depth = az < 0 ? (liveZPool - az) : (liveZTop - az);
+            intensity *= Math.max(0.36, 1.0 - depth * 0.48) * 0.90;
+          }
+          intensity *= (0.42 + 0.68 * endTaper);
+
+          const hue = deepSubmerged
+            ? (0.14 + 0.10 * speedBoost)
+            : Math.min(1.0, 0.28 + 0.46 * nearThroat + 0.26 * inSurf + speedBoost * 0.34 + c.flash * 0.36);
+          const radPx = (isGalaxy ? 2.1 : 2.22) + 3.15 * endTaper + 2.05 * nearThroat;
+
+          pushSeg(ax, ay, az, mx, my, mz, radPx, intensity, hue);
+          pushSeg(mx, my, mz, bx, by, bz, radPx, intensity, hue);
+        }
+      }
+    }
+
+    function drawBlurPass(srcTex, dstFbo, stepX, stepY) {
+      clearAttribs();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, dstFbo.fb);
+      gl.viewport(0, 0, dstFbo.w, dstFbo.h);
+      gl.disable(gl.BLEND);
+      gl.useProgram(progBlur);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      const loc = gl.getAttribLocation(progBlur, 'a_quad');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, srcTex);
+      gl.uniform1i(gl.getUniformLocation(progBlur, 'u_tex'), 0);
+      gl.uniform2f(gl.getUniformLocation(progBlur, 'u_step'), stepX, stepY);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+
+    function renderWebGL(wPx, hPx) {
+      ensureFBOs(wPx, hPx);
+      const aspect = wPx / Math.max(1, hPx);
+      const { mvp, rot3 } = buildMatrices(aspect, flipAngleX);
+      const lightMode = isLightTheme() ? 1.0 : 0.0;
+
+      // PASS 1: Render All ~5,700 Unbroken Plasma Capsule Ribbons into HDR Linear FBO
+      clearAttribs();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboScene.fb);
+      gl.viewport(0, 0, wPx, hPx);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+
+      if (segCount > 0) {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.useProgram(progRibbon);
+        gl.uniformMatrix4fv(gl.getUniformLocation(progRibbon, 'u_mvp'), false, mvp);
+        gl.uniform2f(gl.getUniformLocation(progRibbon, 'u_res'), wPx, hPx);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, ribbonBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, ribbonData.subarray(0, segCount * 66));
+
+        const stride = 11 * 4;
+        const bindAttr = (name, size, offsetFloats) => {
+          const l = gl.getAttribLocation(progRibbon, name);
+          gl.enableVertexAttribArray(l);
+          gl.vertexAttribPointer(l, size, gl.FLOAT, false, stride, offsetFloats * 4);
+        };
+        bindAttr('a_p0', 3, 0);
+        bindAttr('a_p1', 3, 3);
+        bindAttr('a_uv', 2, 6);
+        bindAttr('a_style', 3, 8);
+
+        gl.drawArrays(gl.TRIANGLES, 0, segCount * 6);
+      }
+
+      // PASS 2 & 3: Dual-Scale Kawase CRT Optical Plasma Bloom
+      drawBlurPass(fboScene.tex, fboB1, 1.35 / fboB1.w, 1.35 / fboB1.h);
+      drawBlurPass(fboB1.tex, fboB2, 1.65 / fboB2.w, 1.65 / fboB2.h);
+
+      // PASS 4: Final Composite (3D Fresnel Smoked-Quartz Vessel + ACES HDR Plasma)
+      clearAttribs();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, wPx, hPx);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+      if (showGlass) {
+        const activeMesh = mode === 1 ? meshGalaxy : (mode === 3 ? meshTetra : (mode === 4 ? meshCone : meshBottle));
+        gl.enable(gl.CULL_FACE);
+        gl.cullFace(gl.BACK);
+        gl.useProgram(progGlass);
+        gl.uniformMatrix4fv(gl.getUniformLocation(progGlass, 'u_mvp'), false, mvp);
+        gl.uniformMatrix3fv(gl.getUniformLocation(progGlass, 'u_rot'), false, rot3);
+        gl.uniform1f(gl.getUniformLocation(progGlass, 'u_isLight'), lightMode);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, activeMesh.buf);
+        const lPos = gl.getAttribLocation(progGlass, 'a_pos');
+        const lNrm = gl.getAttribLocation(progGlass, 'a_nrm');
+        gl.enableVertexAttribArray(lPos);
+        gl.vertexAttribPointer(lPos, 3, gl.FLOAT, false, 24, 0);
+        gl.enableVertexAttribArray(lNrm);
+        gl.vertexAttribPointer(lNrm, 3, gl.FLOAT, false, 24, 12);
+        gl.drawArrays(gl.TRIANGLES, 0, activeMesh.count);
+        gl.disable(gl.CULL_FACE);
+      }
+
+      clearAttribs();
+      gl.useProgram(progComp);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      const lQ = gl.getAttribLocation(progComp, 'a_quad');
+      gl.enableVertexAttribArray(lQ);
+      gl.vertexAttribPointer(lQ, 2, gl.FLOAT, false, 0, 0);
+
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fboScene.tex);
+      gl.uniform1i(gl.getUniformLocation(progComp, 'u_scene'), 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, fboB1.tex);
+      gl.uniform1i(gl.getUniformLocation(progComp, 'u_b1'), 1);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, fboB2.tex);
+      gl.uniform1i(gl.getUniformLocation(progComp, 'u_b2'), 2);
+
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+
+    const MODE_DESC = [
+      'Live rotating-gravity 180° turnover · plasma sloshes continuously mid-flip',
+      'Keplerian spiral-galaxy plasma arms · unbroken rotating-frame 180° turnover',
+      'Curved smoked-quartz bottle · two-way vortex drain & fountain spout',
+      'Point-reflected dual tetrahedra · 120° flat simplex plasma ricochets',
+      '45° circular double cone · smooth S¹ helical spout'
+    ];
+
+    let lastTS = performance.now();
+    function frame(now) {
+      const rawDt = Math.min(0.032, (now - lastTS) / 1000);
+      lastTS = now;
+
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = canvas.getBoundingClientRect();
+      const wPx = Math.max(2, Math.round(rect.width * dpr));
+      const hPx = Math.max(2, Math.round(rect.height * dpr));
+      if (canvas.width !== wPx || canvas.height !== hPx) {
+        canvas.width = wPx;
+        canvas.height = hPx;
+      }
+
+      if (playing) {
+        const dt = (rawDt * (slowMo ? 0.25 : 1.0)) * 0.5;
+        simTime += dt * 2;
+        stepPhysics(dt);
+        stepPhysics(dt);
+      }
+      if (!dragging) {
+        yaw += 0.0028;
+      }
+
+      emitPlasmaStreamers();
+      renderWebGL(wPx, hPx);
+
+      // Display screen-aligned Top/Bottom percentages smoothly even mid-turnover!
+      const dispTop = flipping && flipProg > 0.5 ? (100 - liveTopPct) : liveTopPct;
+      telL.textContent = `Top: ${String(dispTop).padStart(3, ' ')}%  ·  Bottom: ${String(100 - dispTop).padStart(3, ' ')}%  ·  ∑ = 100%`;
+      telR.textContent = MODE_DESC[mode];
+
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+  </script>
+</div>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const q = new URLSearchParams(location.search);
+  const from = q.get('from');
+  const backLink = document.getElementById('dao-back-link');
+  if (from && /^[a-z0-9-]+$/.test(from) && backLink) {
+    backLink.href = '/dao/' + from + '/';
+    backLink.textContent = '← Back to /dao/' + from + '/';
+  }
+  const m = q.get('mode');
+  if (m !== null) {
+    const btn = document.querySelector('[data-mode="' + m + '"]');
+    if (btn) btn.click();
+  }
+  const p = q.get('preset');
+  if (p !== null) {
+    const btn = document.querySelector('[data-preset="' + p + '"]');
+    if (btn) btn.click();
+  }
+  const g = q.get('grp');
+  if (g !== null) {
+    const btn = document.querySelector('[data-grp="' + g + '"]');
+    if (btn) btn.click();
+  }
+  const sub = q.get('sub');
+  if (sub !== null) {
+    setTimeout(() => {
+      const btns = document.querySelectorAll('#sub-bar button');
+      const idx = Number(sub);
+      if (btns[idx]) btns[idx].click();
+    }, 20);
+  }
+});
+</script>
+</body>
+</html>
