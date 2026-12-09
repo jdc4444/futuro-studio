@@ -164,6 +164,87 @@ function drawWheel(a) {
   else a.caption(lines[turn] || '');
 }
 
+// ---------------------------------------------------------------------------
+// The leap across. One fixed centre. A small tetrahedron stands on it, tip down.
+// Its three other corners are one, two and three; a fourth turn is a carry.
+// The carry does not go on upward: it crosses the centre and lands on a corner
+// of a tetrahedron twice the size, standing on the same centre from the other
+// side. Sixteen turns cross back again, to one four times the size. The place
+// value of each new digit is minus two times the last, so the count swings from
+// side to side in leaps that double. The view pulls back as it grows, so each
+// finished scale sinks toward the centre.
+const tip = [[0, 0, 0]].concat([0, 1, 2].map(i => {
+  const angle = Math.PI / 2 + i * 2 * Math.PI / 3;
+  return [Math.cos(angle) / Math.sqrt(3), Math.sqrt(2 / 3), Math.sin(angle) / Math.sqrt(3)];
+}));
+const LEVELS = 4, SPAN = 4 ** LEVELS;                    // 256 turns, then the return
+const digitsOf = n => Array.from({ length: LEVELS }, (_, k) => Math.floor(n / 4 ** k) % 4);
+const addInto = (acc, p, s) => { acc[0] += p[0] * s; acc[1] += p[1] * s; acc[2] += p[2] * s; return acc; };
+function landing(n) {                                    // where the count n stands
+  const d = digitsOf(n), p = [0, 0, 0];
+  for (let k = 0; k < LEVELS; k++) addInto(p, tip[d[k]], (-2) ** k);
+  return p;
+}
+const landings = Array.from({ length: SPAN + 1 }, (_, n) => landing(n % SPAN));
+const side = n => {                                      // which side of the centre the highest digit is on
+  let top = -1; const d = digitsOf(n);
+  for (let k = 0; k < LEVELS; k++) if (d[k]) top = k;
+  return top < 0 ? 0 : top % 2 ? -1 : 1;
+};
+const sizes = ['', 'twice', 'four times', 'eight times'];
+
+function drawLeap(a) {
+  const period = SPAN + 8, turn = ((a.turn % period) + period) % period, t = turn + a.phase;
+  const col = c => (a.flag('color') ? c : null);
+  const counting = turn < SPAN, n = Math.min(turn, SPAN - 1);
+  const fold = 1 - ease((t - SPAN - 2) / 5);             // at the end everything returns to the centre
+  const reach = Math.min(t, SPAN);
+  const zoom = .85 / Math.sqrt(reach / 1.3 + 1) * Math.max(fold, 0);
+  const view = p => mul(p, zoom);
+  const here = counting ? mix(landings[n], landings[n + 1], ease((a.phase - .35) / .65)) : landings[0];
+
+  // Every place the count has stood, on its side of the centre.
+  for (let i = 0; i <= n; i++) {
+    const s = side(i);
+    a.dot(view(landings[i]), Math.max(.6, 2.1 * Math.sqrt(zoom)), s === 0 ? null : col(s > 0 ? blue : gold), true);
+  }
+  // The hourglass: every scale standing on the one centre, each on the other side from the last
+  // and twice its size. A scale is drawn once the count has reached it; the next one waits, faint.
+  const d = digitsOf(n);
+  for (let k = 0; k < LEVELS; k++) {
+    const reached = 4 ** k <= n + 1 || k === 0, waiting = !reached && 4 ** (k - 1) <= n + 1;
+    if (!reached && !waiting) break;
+    const corners = tip.map(v => view(mul(v, (-2) ** k)));
+    const shade = reached ? col(k % 2 ? gold : blue) : gray(.22);
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) a.line(corners[i], corners[j], shade, reached ? 1.3 : .8);
+  }
+  // The small one being walked now, hung where the larger digits have put it.
+  if (a.flag('trails') && n >= 4) {
+    const base = [0, 0, 0];
+    for (let j = 1; j < LEVELS; j++) addInto(base, tip[d[j]], (-2) ** j);
+    const corners = tip.map(v => view(addInto(base.slice(), v, 1)));
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) a.line(corners[i], corners[j], gray(.5), .8);
+  }
+  // The last few steps, so the swing across the centre can be seen.
+  if (a.flag('trails')) for (let i = Math.max(0, n - 8); i < n; i++) {
+    const far = i % 4 === 3;                              // a carry: the step that crosses
+    a.line(view(landings[i]), view(landings[i + 1]), far ? gray(.75) : gray(.3), far ? 1.5 : .8);
+  }
+  if (counting && a.flag('trails') && a.phase > .35) a.line(view(landings[n]), view(here), gray(.85), 1.4);
+  if (a.flag('trails')) a.line([0, -1.05 * fold, 0], [0, 1.05 * fold, 0], gray(.16), .8);
+  a.dot([0, 0, 0], 3.2, null, false);                    // the centre: zero
+  a.dot(view(here), 6.5, null, true);
+
+  if (!counting) { a.caption(turn < SPAN + 3 ? 'one whole turn of all four scales' : 'the centre · zero'); return; }
+  const word = d.slice().reverse().join(' ');
+  let depth = 0; for (let m = n + 1; m % 4 === 0 && depth < LEVELS; m /= 4) depth++;
+  const next = n + 1 === SPAN ? 'the fourth scale is full · everything returns'
+    : depth === 0 ? 'the next corner'
+    : 'carry · across the centre, to a corner ' + sizes[depth] + ' the size';
+  a.caption((n === 0 ? 'zero · the centre' : word) + '\n' + next);
+}
+
+
 export const studies = [{
   id: 'ichthys-wheel',
   title: 'ΙΧΘΥΣ · the wheel of eight',
@@ -175,4 +256,15 @@ export const studies = [{
   source: 'research/claims-review/stairway-trail.md',
   details: 'The five letters ΙΧΘΥΣ laid on one centre give four lines and a rim, the eight-spoked wheel carved at Ephesus and the wheel of the dharma. Tilted, the four lines are the cube’s four pairs of opposite corners. The count from 000 to 111 runs along two of them, through the centre.',
   draw: drawWheel,
+}, {
+  id: 'leap-across',
+  title: 'The leap across · each rung another scale',
+  group: 'Wheels and stairways',
+  period: SPAN + 8,
+  previewTurn: 75,
+  turnMs: 430,
+  style: '3d',
+  source: 'research/claims-review/stairway-trail.md',
+  details: 'One centre. A small tetrahedron stands on it, and a count walks its corners. The fourth turn is a carry: it crosses the centre to a corner of a tetrahedron twice the size on the other side, and sixteen turns cross back to one four times the size. Each digit is worth minus two times the last, so the count swings from side to side in leaps that double, while the view pulls back and each finished scale sinks toward the centre. A construction made for this study.',
+  draw: drawLeap,
 }];
