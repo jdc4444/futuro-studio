@@ -3,11 +3,16 @@
 The study lives at `/dao/human-population-atlas/`. The Pass and confirm view can
 be opened directly with `?turn=5`.
 
-The Dao canvas draws the founding chronology bounds, the White Sands revision sequence,
-10-degree site coverage, demographic evidence kinds, calibration outcomes and verification
-status. The Sources and coverage panel links the underlying records and lists open questions.
-Filled marks in Pass and confirm mean the corresponding check passed. Open marks mean
-the check remains pending.
+The Dao canvas opens on a rotatable globe with a dotted graticule and site coverage
+aggregated into 10-degree cells. Drag or use the arrow keys to orbit. Play starts
+a slow spin. The views below the globe show the founding chronology bounds, the White
+Sands revision sequence, demographic evidence kinds, calibration outcomes and the
+Pass and confirm checks. The Sources and coverage panel links the underlying records
+and lists open questions.
+
+The globe uses the public-domain Natural Earth 1:110m coastline. The vendored lines
+come from the v5.1.2 repository tag with coordinates rounded to three decimal places
+for display. The source digest is recorded in `atlas-coastlines.js`.
 
 The atlas repository generates `public/dao/atlas-data.js` from the checked local export.
 The generated module contains the map manifest hash and the data the renderer uses.

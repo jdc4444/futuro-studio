@@ -290,7 +290,16 @@ function draw(){
     const note=$('atlas-note');
     if(note.dataset.turn!==String(turn)){
       note.dataset.turn=String(turn);
-      note.textContent=selected.atlasScenes[turn].note;
+      const scene=selected.atlasScenes[turn];
+      note.textContent=scene.note;
+      $('atlas-facts').replaceChildren(...scene.facts.map(({label,value,passed})=>{
+        const item=document.createElement('div');
+        const term=document.createElement('dt'), description=document.createElement('dd');
+        term.textContent=label;description.textContent=value;
+        if(typeof passed==='boolean') item.dataset.passed=String(passed);
+        item.append(term,description);
+        return item;
+      }));
       for(const [i,button] of Array.from($('atlas-scenes').children).entries()){
         button.setAttribute('aria-pressed',String(i===turn));
       }
@@ -417,6 +426,11 @@ function motion(now){
     carryVerse.pause();carryVerse.forget();
   }
   const elapsed=lastTime?Math.min(250,now-lastTime):0;lastTime=now;
+  if(selected.orbitSpeed){
+    if(flags.camera)stage.yaw+=elapsed*selected.orbitSpeed;
+    if(now>=nextPaint){draw();nextPaint=now+1000/30}
+    frame=requestAnimationFrame(motion);return;
+  }
   let duration=selected.turnDuration?.(clock.sample(selected.period)) || selected.turnMs || 640;
   let remaining=phase*duration+elapsed,changed=false;
   while(remaining>=duration){
@@ -498,7 +512,7 @@ function selectAtlas(){
     button.onclick=()=>{
       setPlaying(false,false);clock.set(i);phase=0;transport();draw();
       const address=new URL(location.href);
-      if(i)address.searchParams.set('turn',i);
+      if(i!==study.previewTurn)address.searchParams.set('turn',i);
       else address.searchParams.delete('turn');
       history.replaceState(null,'',address);
     };
@@ -516,6 +530,7 @@ function selectAtlas(){
     }else item.textContent=text;
     items.push(item);
   }
+  if(study.basemap)add(study.basemap.label,study.basemap.url);
   for(const site of evidence.founding_sites)add(site.name,site.source_url);
   for(const source of evidence.sources)add(`${source.name} · ${source.rows.toLocaleString()} records`,source.url);
   for(const gap of evidence.verification.open)add(gap);
@@ -742,6 +757,7 @@ function localXY(e){
 }
 function rotate(dx,dy){if(!flags.camera)return;stopFold();stage.yaw+=dx;stage.pitch=Math.max(-1.5,Math.min(1.5,stage.pitch+dy));draw()}
 surface.onpointerdown=e=>{
+  if(selected?.orbitSpeed&&playing)setPlaying(false,false);
   daoSound.unlock();
   drag=[e.clientX,e.clientY];downOrigin=[e.clientX,e.clientY];movedDist=0;
   hoverPt=localXY(e);
