@@ -298,6 +298,7 @@ function syncReader(){
   const reading=selected===voicedSpheres||selected===harmonySpheres||isBook;
   $('harmony-reading').hidden=selected?.id!=='nested-spheres-carry'||selected===harmonySpheres||isBook;
   const pair3d=selected?.id==='king-wen-pairs-3d';
+  document.body.classList.toggle('spatial-pairs',pair3d);
   const paired=selected?.id==='king-wen-pairs'||pair3d;
   $('hex-pairs-3d').hidden=!(paired&&!pair3d);
   $('hex-pairs').hidden=!(reader||flat||spatial||pair3d||isCarryStudy());
