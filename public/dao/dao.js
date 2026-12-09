@@ -300,6 +300,7 @@ function syncReader(){
   const pair3d=selected?.id==='king-wen-pairs-3d';
   document.body.classList.toggle('spatial-pairs',pair3d);
   const projected=selected?.id==='hexagram-projection';
+  document.body.classList.toggle('projected-reading',projected);
   const paired=selected?.id==='king-wen-pairs'||pair3d||projected;
   $('hex-projection').hidden=projected||!(paired||reader||flat||selected?.id==='return-waxing-waning');
   $('reading-angle').hidden=!projected;
@@ -391,6 +392,9 @@ function motion(now){
       phase=1;setPlaying(false,false);draw();return;
     }
     remaining-=duration;clock.next();changed=true;
+    if(selected.stopOnLast&&clock.sample(selected.period)===selected.period-1){
+      phase=0;setPlaying(false,false);draw();return;
+    }
     duration=selected.turnDuration?.(clock.sample(selected.period)) || selected.turnMs || 640;
   }
   phase=remaining/duration;
@@ -408,6 +412,9 @@ function setPlaying(value,remember=true){
   if(value&&(selected?.narration||selected===harmonySpheres)&&phase>=1){clock.set(selected.firstTurn??0);phase=0}
   if(book&&selected===book.study&&readChinese&&value&&phase>=1){clock.set(0);phase=0;draw()}
   playing=value;
+  if(value&&selected?.stopOnLast&&clock.sample(selected.period)===selected.period-1){
+    clock.set(0);phase=0;draw();
+  }
   if(value&&isCarryStudy())carryVerse.start(clock.value);
   else carryVerse.pause();
   if(selected?.narration){if(playing)cueVoice();else narrator?.pause()}
@@ -569,6 +576,9 @@ for(const [key,label] of Object.entries(controls)){
 }
 $('bits-only').onclick=()=>{flags.geometry=!flags.geometry;layers()};
 function step(delta){
+  if(delta===1&&selected.stopOnLast&&clock.sample(selected.period)===selected.period-1){
+    setPlaying(false,false);clock.set(0);phase=0;transport();draw();return;
+  }
   if(selected===book?.study){readPassage(Math.max(0,Math.min(selected.period-1,clock.sample(selected.period)+delta)));return}
   if(selected.narration||selected===harmonySpheres){seekVoice(Math.max(selected.firstTurn??0,Math.min(selected.period-1,Number(clock.value)+delta)));return}
   if(delta===1 && selected.animateStep && flags.geometry && flags.interpolate && !matchMedia('(prefers-reduced-motion: reduce)').matches){

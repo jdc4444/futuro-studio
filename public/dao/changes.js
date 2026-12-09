@@ -1,3 +1,4 @@
+import {sequenceNotes} from './sequence-reading.js';
 import {cornerSeed} from './counters.js';
 import {voiced} from './voiced.js';
 import {helix, hiddenTreePoint, treePaths, hexagramShells} from './spheres.js';
@@ -285,11 +286,22 @@ function foldedStroke(row, x, angle){
   // Use the lattice's z-axis as world up. A sideways orbit now exposes the fold.
   return [unit*across,unit*(y+Math.SQRT2*z)/Math.sqrt(3),unit*(z-Math.SQRT2*y)/Math.sqrt(3)];
 }
+const canonNotes=sequenceNotes(hexagrams);
+
+// Rotate each upper row around the corresponding point on its middle row.
+// All three folds retain their shape and exchange slots around that row.
+function turnTrigramRow(row,x,angle){
+  const here=foldedStroke(row,x,angle),axis=foldedStroke(1,x,angle),pivot=foldedStroke(1,x,0);
+  return here.map((v,i)=>pivot[i]+v-axis[i]);
+}
 function pairedSequence(a,mode){
   const spatial=mode==='tetrahedra', folded=mode==='projection';
   const current=pairAt(a.turn),next=pairAt(a.turn+1),carry=(a.turn&1)===1;
+  const terminal=folded&&current.number===64;
+  const compare=folded&&(current.number===40||current.number===42);
+  const lowerBits=compare?(parseInt(current.word.slice(0,3),2)^parseInt(current.word.slice(3),2)):0;
   const rotate=!carry&&!current.complement;
-  const progress=Math.max(0,Math.min(1,(a.phase-.12)/.76));
+  const progress=folded?Math.max(0,(a.phase-.48)/.52):Math.max(0,Math.min(1,(a.phase-.12)/.76));
   const u=progress*progress*(3-2*progress);
   const angle=rotate?Math.PI*u:0, c=Math.cos(angle),s=Math.sin(angle);
   if(spatial){
@@ -304,13 +316,16 @@ function pairedSequence(a,mode){
     const y=(2.5-row)*.24;
     const [p,q]=hexEdges[5-row];
     function point(x){
+      if(compare&&row<3)return turnTrigramRow(row,x,Math.PI*u);
       if(folded)return foldedStroke(row,x,angle);
       if(!spatial)return [c*x-s*y,s*x+c*y,0];
       const t=(x+.58)/1.16;
       return turnOnGrid(p.map((v,i)=>v+(q[i]-v)*t),angle);
     }
     const gap0=current.word[row]==='0'?.115:0;
-    const gap1=rotate?gap0:(next.word[row]==='0'?.115:0);
+    let gap1=next.word[row]==='0'?.115:0;
+    if(rotate||terminal||(compare&&row<3))gap1=gap0;
+    else if(compare)gap1=(lowerBits&(1<<(5-row)))?0:.115;
     const gap=gap0+(gap1-gap0)*u;
     // The tortoise passage travels with Decrease 5 into Increase 2.
     const tracked=(current.number===41&&row===1)||(current.number===42&&row===4&&(!carry||u===0));
@@ -327,7 +342,7 @@ function pairedSequence(a,mode){
   const display=u===1?next:current;
   const pair=Math.ceil(display.number/2),phase=display.number%2?'○':'●';
   const title=display.number+' · '+display.name+' · '+display.gloss;
-  if(folded)return; // The shared reader already shows the name and binary word.
+  if(folded){a.caption(canonNotes[a.turn]);return}
   if(!spatial)a.label([0,1.03,0],title);
   const action=carry?'Carry → pair '+Math.ceil(next.number/2):rotate?'Half-turn':'Complement all six lines';
   a.caption((spatial?title+'\n':'')+'Pair '+pair+' / 32   '+phase+'\n'+current.number+' → '+next.number+' · '+action);
@@ -353,9 +368,9 @@ export const studies=[
     source:'Zhouyi · Sequence of the Hexagrams',sourceUrl:'https://ctext.org/book-of-changes/xu-gua',
     details:'Lines 1–3 are the three edges incident to the positive corner of the original seed. Their midpoints lie on x, y and z. A half-turn around (1,−1,0) sends these edges to lines 6–4 on the dual. Gaps and open dots read yin. This assignment is ours. The book supplies the pair openings. Complement changes values in place. Carry advances to the next opening.'},
   {id:'hexagram-projection',title:'Hexagrams · the reading angle',readingPitch:Math.atan(Math.SQRT2),group:'I Ching',period:64,
-    startPaused:true,previewTurn:40,turnMs:1800,animateStep:true,figureAt:pairAt,draw:a=>pairedSequence(a,'projection'),
+    startPaused:true,previewTurn:0,turnMs:3700,stopOnLast:true,animateStep:true,figureAt:pairAt,draw:a=>pairedSequence(a,'projection'),
     source:'Zhouyi · received sequence',sourceUrl:'https://ctext.org/book-of-changes/xu-gua',
-    details:'Each bar follows two edges of a translated tetrahedral face. Looking along (−1,−1,2) projects the fold to a horizontal line. Yin opens a gap at the joint. Drag to reveal the folds, then choose Reading angle to align them again. The row placements and camera are our construction. The pair rule makes the half-turn or complement. The book supplies the 32 pair openings.'},
+    details:'Each bar follows two edges of a translated tetrahedral face. Looking along (−1,−1,2) projects the fold to a horizontal line. Yin opens a gap at the joint. Drag to reveal the folds, then choose Reading angle to align them again. The row placements and camera are our construction. The pair rule makes the half-turn or complement. Each canon has 18 shapes up to reversal. The Sequence commentary informs the English readings. The book orders the pairs. At 40 and 42 our experiment turns the upper trigram and compares the original halves row by row: different marks give a solid line, matching marks a broken line. Lin Li describes the two trigram changes at 42. The book ends at 64.'},
   {id:'king-wen-six-dots',title:'Six dots · King Wen sequence',group:'I Ching',period:hexagrams.length,
     turnMs:2450,animateStep:true,figureAt:receivedFigure,draw:kingWen,
     source:'Zhouyi · received text',sourceUrl:'https://ctext.org/book-of-changes',

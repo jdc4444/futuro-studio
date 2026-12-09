@@ -36,7 +36,7 @@ const front = new Set([
   'tree-lightning-flash','tree-vs-numogram','angelic-script-guide','compact-assembler','dots-compile',
 ]);
 const openings = {
-  'hexagram-projection':40,'king-wen-pairs-3d':40,'king-wen-pairs':40,'third-turn':63,'carry-center':8,'king-wen-nested-spheres':40,'nested-spheres-carry':8,'simplex-in-cube':6,'pure-math-3d-time':1,
+  'king-wen-pairs-3d':40,'king-wen-pairs':40,'third-turn':63,'carry-center':8,'king-wen-nested-spheres':40,'nested-spheres-carry':8,'simplex-in-cube':6,'pure-math-3d-time':1,
   'fastest-circle':2,'step6-to-7-decision':16,'smush-stella':10,'hoop-vs-ball':4,'morton-vs-pyramids':3,'stellation-height':6,
   'jacobs-stairway-axes':16,'regge-paper-dome':10,'wampum-binary-belt':12,'inca-khipu-tree':2,'inca-yupana-khipu':8,
 };

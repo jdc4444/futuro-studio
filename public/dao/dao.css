@@ -87,3 +87,14 @@ body:has(#carry-verse:not([hidden])) #world{height:76%}
   .spatial-pairs #world{width:70%}
   .spatial-pairs #caption{inset:50% 3% auto 71%;transform:translateY(-50%);text-align:left}
 }
+
+.projected-reading #world{top:9%;height:58%}
+.projected-reading #caption{top:68%;bottom:auto;left:5%;right:5%;font-size:clamp(12px,1.5vw,17px);line-height:1.5}
+.projected-reading #caption::first-line{color:var(--mute);font-size:.88em}
+@media (min-aspect-ratio: 3/2) and (max-height: 650px){
+  .projected-reading #world{top:8%;width:52%;height:70%}
+  .projected-reading #caption{inset:46% 3% auto 54%;transform:translateY(-50%);text-align:left}
+}
+@media (max-width:650px){
+  .projected-reading #hex-sequence,.projected-reading #hex-atlas,.projected-reading #hex-cycle,.projected-reading #hex-pairs-3d{display:none}
+}
