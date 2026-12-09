@@ -6,9 +6,12 @@
 //   5. Eight-Rung Generative Formal Ladder (+2 BCC Isotropy, +3 Stinespring Unitary Dirac Walk,
 //      +4 Pauli 2n^2 Spin Shells, +5 Gauge Plaquette & Higgs Sombrero, +6 [7,4] Hamming Repair & Mitosis,
 //      +7 BCC Sommerville Flat Tiling & Regge Deficit-Angle Gravity).
+//   6. Angkor Wat Mandala, Composable Scan-Parity Stack, Quarry-Baray Hydraulics & Corbel/Sand Mechanics (./angkor-wat.js).
 //
 // All coordinates are authored directly in Stage (+Y vertical up, +X right, +Z toward viewer) space
 // and bounded within [-0.95, +0.95] so both 800x600 stage views and 144x144 grid thumbnails frame cleanly.
+
+import { studies as angkorStudies } from './angkor-wat.js';
 
 const tau = 2 * Math.PI;
 const O = [0, 0, 0];
@@ -1390,4 +1393,7 @@ export const studies = [
     'Sommerville, Proc. Edinb. Math. Soc. 41:49 (1923) · Regge, Nuovo Cim. 19:558 (1961)',
     'Regular tetrahedra fail to tile flat 3D space (five around an edge leave a +7.36° gap), whereas BCC (½,½,½) Sommerville tetrahedra close flat space identically with 90°×4 = 360° axial and 60°×6 = 360° diagonal hinges (ε_h = 0°). Contracting radial edge lengths near a central mass opens positive Regge hinge deficits ε_h > 0 and bends passing null rays.',
     drawLadderReggeBCC),
+
+  // Session fa39250e: Angkor Wat Mandala, 6-Layer Scan-Parity Grammar, Quarry-Baray Hydraulics & Dry-Stack Mechanics
+  ...angkorStudies,
 ];

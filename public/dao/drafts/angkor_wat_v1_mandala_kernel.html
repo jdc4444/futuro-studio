@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Angkor Wat (Build Draft 1 · Single-Cube mandala(k,t) Kernel)</title>
+<link rel="icon" href="data:," />
+<style>
+  :root {
+    --bg: #05070a;
+    --panel: rgba(12, 15, 22, 0.82);
+    --panel-border: rgba(255, 255, 255, 0.13);
+    --fg: #f3f4f6;
+    --muted: #9ca3af;
+    --accent: #eab308;
+    --cyan: #38bdf8;
+    --danger: #f87171;
+    --ok: #34d399;
+    --pill-bg: rgba(255, 255, 255, 0.06);
+    --pill-hover: rgba(255, 255, 255, 0.14);
+  }
+  body.paper-theme {
+    --bg: #eae5da;
+    --panel: rgba(246, 242, 233, 0.88);
+    --panel-border: rgba(40, 35, 28, 0.18);
+    --fg: #1c1917;
+    --muted: #57534e;
+    --accent: #9a3412;
+    --cyan: #1d4ed8;
+    --danger: #b91c1c;
+    --ok: #15803d;
+    --pill-bg: rgba(28, 25, 23, 0.06);
+    --pill-hover: rgba(28, 25, 23, 0.13);
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+  }
+  #glCanvas, #hudCanvas {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  #hudCanvas { pointer-events: none; }
+
+  .topbar {
+    position: fixed; top: 12px; left: 12px; right: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; z-index: 20; pointer-events: none;
+  }
+  .pill-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    pointer-events: auto;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    padding: 6px 8px; border-radius: 12px;
+  }
+  .brand {
+    font-size: 12.5px; font-weight: 650; letter-spacing: 0.01em;
+    padding: 0 6px; display: flex; align-items: center; gap: 7px;
+  }
+  .brand .dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+  button.pill, selecta.pill, a.pill:visited { color: var(--txt, #e5e7eb); text-decoration: none; }
+  body.paper-theme a.pill, body.paper-theme a.pill:visited { color: #1c1917; }
+  a.pill.active, a.pill.active:visited { color: #fde68a; }
+  body.paper-theme a.pill.active, body.paper-theme a.pill.active:visited { color: #9a3412; }
+  .pill { text-decoration: none; display: inline-flex; align-items: center;
+    appearance: none; -webkit-appearance: none;
+    border: 1px solid var(--panel-border);
+    background: var(--pill-bg); color: var(--fg);
+    font-family: inherit; font-size: 11.5px; font-weight: 550;
+    padding: 5px 9px; border-radius: 8px; cursor: pointer;
+    transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    white-space: nowrap;
+  }
+  button.pill:hover, select.pill:hover { background: var(--pill-hover); }
+  button.pill.active {
+    border-color: var(--accent);
+    background: rgba(234, 179, 8, 0.18);
+    color: var(--fg);
+  }
+  body.paper-theme button.pill.active {
+    background: rgba(154, 52, 18, 0.14);
+  }
+  .sep { width: 1px; height: 16px; background: var(--panel-border); margin: 0 2px; }
+
+  .side-hud {
+    position: fixed; top: 64px; left: 12px; width: 332px; max-width: calc(100vw - 24px);
+    background: var(--panel); border: 1px solid var(--panel-border);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-radius: 12px; padding: 11px 13px; z-index: 15;
+    font-size: 11.5px; line-height: 1.45; pointer-events: auto;
+  }
+  .side-hud h2 {
+    margin: 0 0 3px 0; font-size: 13px; font-weight: 650;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px; padding: 1.5px 6px; border-radius: 5px;
+    background: rgba(56, 189, 248, 0.16); color: var(--cyan);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+  }
+  .phase-desc { color: var(--muted); margin: 4px 0 8px 0; font-size: 11.2px; }
+  .metrics {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px;
+    border-top: 1px solid var(--panel-border); padding-top: 7px; margin-top: 6px;
+  }
+  .metric { display: flex; flex-direction: column; }
+  .metric .k { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .metric .v { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-weight: 600; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 6px 10px;
+    margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--panel-border);
+    font-size: 10.5px; color: var(--muted);
+  }
+  .sw { display: inline-flex; align-items: center; gap: 4px; }
+  .sw i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+
+  .kernel-drawer {
+    position: fixed; top: 64px; right: 12px; width: 396px; max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 155px); overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--panel-border);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-radius: 12px; padding: 12px 14px; z-index: 18;
+    font-size: 11.2px; line-height: 1.45; display: none;
+  }
+  .kernel-drawer.open { display: block; }
+  .kernel-drawer h3 {
+    margin: 0 0 5px 0; font-size: 12.5px; font-weight: 650;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .kernel-drawer pre {
+    margin: 6px 0; padding: 9px 10px; border-radius: 8px;
+    background: rgba(0, 0, 0, 0.36); border: 1px solid var(--panel-border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.4px; line-height: 1.42; overflow-x: auto; color: var(--fg);
+    user-select: text; -webkit-user-select: text;
+  }
+  body.paper-theme .kernel-drawer pre { background: rgba(28, 25, 23, 0.06); }
+  .hl-op { color: var(--accent); font-weight: 650; }
+  .hl-cm { color: var(--muted); }
+
+  .bottombar {
+    position: fixed; left: 12px; right: 12px; bottom: 12px;
+    background: var(--panel); border: 1px solid var(--panel-border);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-radius: 12px; padding: 8px 12px; z-index: 20;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .scrub-row { display: flex; align-items: center; gap: 10px; }
+  #scrub {
+    flex: 1; accent-color: var(--accent); cursor: pointer; height: 5px;
+  }
+  .turn-readout {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px; min-width: 118px; text-align: right;
+  }
+  .phase-steps {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px;
+  }
+  .phase-btn {
+    border: 1px solid var(--panel-border); background: var(--pill-bg);
+    color: var(--muted); border-radius: 6px; padding: 3px 6px;
+    font-size: 10.2px; cursor: pointer; text-align: left;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .phase-btn:hover { background: var(--pill-hover); color: var(--fg); }
+  .phase-btn.current {
+    border-color: var(--accent); color: var(--fg);
+    background: rgba(234, 179, 8, 0.16); font-weight: 600;
+  }
+  @media (max-width: 860px) {
+    .side-hud { width: 270px; font-size: 10.8px; }
+    .phase-steps { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+<canvas id="glCanvas"></canvas>
+<canvas id="hudCanvas"></canvas>
+
+<div class="topbar">
+  <div class="pill-row">
+    <div class="brand"><span class="dot"></span><span>Angkor Wat · <code>mandala(k, t)</code></span></div>
+    <div class="sep"></div>
+    <button class="pill" id="cam1" title="Full 1,500 × 1,300 m hydraulic landscape, moat &amp; LiDAR spirals (Key 1)">1 · 200 ha Moat</button>
+    <button class="pill active" id="cam2" title="3-Tier Temple Mountain, Bas-Relief Gallery &amp; Préah Poan (Key 2)">2 · Temple Meru</button>
+    <button class="pill" id="cam3" title="Bakan 5-Tower Quincunx &amp; Trouvé 1934 23 m Gold Deposit Shaft (Key 3)">3 · Bakan + 23m Shaft</button>
+    <button class="pill" id="cam4" title="2.45 m Ogival Corbel Vault, Half-Vault Flying Buttress &amp; Scaffolding (Key 4)">4 · Corbel + Buttress</button>
+    <button class="pill" id="cam5" title="Vernal Equinox Sunrise (+0.75°) from Western Gopura (Key 5)">5 · Equinox Sunrise</button>
+  </div>
+
+  <div class="pill-row">
+    <button class="pill active" id="btnStyle" title="Cycle visual style: Pagoda Semi-Opaque / Sculptural shapes3d / EFEO Folio Paper / X-Ray Blueprint (Key F)">Style · Pagoda Semi-Opaque</button>
+    <button class="pill" id="btnEngine" title="Toggle Smooth Studio boundary-merged volumes vs. hardware-instanced discrete ashlar blocks (Key E)">Game Engine · off</button>
+    <button class="pill active" id="btnScaff" title="Toggle Earth Hauling Ramps, Bamboo/Timber Lattice Scaffolding &amp; Sheerleg Hoists (Key C)">Scaffolding · Auto</button>
+    <button class="pill" id="btnCut" title="Cycle E–W Axial Cutaway / SE Quadrant Cutaway / Intact (Key X)">Cutaway · Off</button>
+    <select class="pill" id="selMode" title="Structural &amp; geotechnical limit-state regimes">
+      <option value="0">Mode 0 · Historical Build &amp; Materials</option>
+      <option value="1">Mode 1 · Intact Suction &amp; Buttress Stress (SF 5.5–11×)</option>
+      <option value="2">Mode 2 · Remove Half-Vault + 1947 S. Gallery Collapse</option>
+      <option value="3">Mode 3 · 10-Min Submerged Sand Slaking (1943 Blowout)</option>
+      <option value="4">Mode 4 · 50% Vertical Face-Bedding Buckling (vs. &lt;12%)</option>
+    </select>
+    <button class="pill" id="btnKernel" title="Inspect the single recursive mandala(k, t) function generating the entire 200-ha design (Key K)">{ } Kernel</button>
+  </div>
+  <div class="pill-row" style="font-size:11px;opacity:0.94">
+    <a class="pill" id="daoBackLink" href="https://futuro.studio/dao/angkor-wat-mandala-build/" title="Open native 3D Stage study in futuro.studio/dao">← Dao Engine</a>
+    <div class="sep"></div>
+    <a class="pill active" href="./angkor_wat_v1_mandala_kernel.html" title="Build Draft 1: Single-cube recursive mandala(k, t) kernel &amp; bamboo scaffolds">Draft 1 · v1 Kernel</a>
+    <a class="pill" href="./angkor_wat_v2_composable_layers.html" title="Build Draft 2: First 6-layer composable f₆∘…∘f₁ scan-parity grammar">Draft 2 · v2 Layers</a>
+    <a class="pill" href="./angkor_wat_complete.html" title="Build Draft 3 (Complete): Zero-skip 1..39-riser stairs + regional Phnom Kulen quarries &amp; twin barays">Draft 3 · Complete</a>
+    <div class="sep"></div>
+    <a class="pill" href="https://github.com/jdc4444/geometry-of-nothing/blob/main/research/angkor-wat-mandala-hydraulics-and-mechanics.md" target="_blank" rel="noopener" title="Primary EFEO/petrography/LiDAR/mechanics citations &amp; 1D limit-state derivations">Citations &amp; Math ↗</a>
+    <a class="pill" href="https://github.com/jdc4444/geometry-of-nothing/blob/main/conversation/thread-sefer-raziel-and-charakteres.md#part-vi-angkor-wat-mandala-composable-scan-parity-grammar-and-quarry-baray-hydraulics-december-10-2026" target="_blank" rel="noopener" title="Complete verbatim working conversation thread">Thread ↗</a>
+  </div>
+</div>
+
+<div class="side-hud" id="sideHud">
+  <h2>
+    <span id="phaseTitle">Phase 6 · Completed Mandala</span>
+    <span class="tag" id="phaseEpoch">1546–1564 CE</span>
+  </h2>
+  <div class="phase-desc" id="phaseDesc"></div>
+  <div class="metrics">
+    <div class="metric"><span class="k">Moat Cut ↔ Sand Fill</span><span class="v" id="mEarth">1.83M m³ (3.39 Mt)</span></div>
+    <div class="metric"><span class="k">Kulen Stone + Laterite</span><span class="v" id="mStone">0.48M m³ (1.12 Mt)</span></div>
+    <div class="metric"><span class="k">1:2:4 Plinth + Tower</span><span class="v" id="mHeight">3.5→10→23m + 42m = 65m</span></div>
+    <div class="metric"><span class="k">Limit-State Integrity</span><span class="v" id="mSF" style="color:var(--ok)">Suction SF &gt;10× · Pier 2.8×</span></div>
+    <div class="metric"><span class="k">Active GPU Elements</span><span class="v" id="mBlocks">—</span></div>
+    <div class="metric"><span class="k">Kernel Recursion</span><span class="v" id="mKernel">k = 0..5 · 4+1 Quincunx</span></div>
+  </div>
+  <div class="legend">
+    <span class="sw"><i style="background:#c9c1b0"></i>Kulen Sandstone</span>
+    <span class="sw"><i style="background:#a64b35"></i>Laterite Shell</span>
+    <span class="sw"><i style="background:#d6ae63"></i>Angkor Sand (N&gt;100)</span>
+    <span class="sw"><i style="background:#fbbf24"></i>Trouvé Gold (0,0,0)</span>
+    <span class="sw"><i style="background:#2b8cbe"></i>Moat / Basins</span>
+    <span class="sw"><i style="background:#c88a36"></i>Bamboo &amp; Ramps</span>
+  </div>
+</div>
+
+<div class="kernel-drawer" id="kernelDrawer">
+  <h3>
+    <span>Single Generative Kernel · <code>mandala(k, t)</code></span>
+    <button class="pill" id="btnCloseKernel" style="padding:2px 7px">✕</button>
+  </h3>
+  <div style="color:var(--muted);font-size:10.8px;margin-bottom:4px">
+    Every ring <code>k ∈ {5..0}</code> from the <code>1,500 × 1,300 m</code> moat inward to the <code>60 × 60 m</code> <em>Bakan</em> and every 5-tier lotus <em>prasat</em> executes one 4-term operator:
+    <strong><code>∑ Plinth ⊕ ∂ CorbelLoop ⊕ + Cross ⊕ × Quincunx</code></strong>.
+  </div>
+  <pre><span class="hl-cm">// 1:2:4 dyadic step rises: Δy = [13.0, 6.5, 3.5] → y = 23.0m + 42.0m = 65.0m</span>
+<span class="hl-op">const</span> RINGS = [
+  <span class="hl-cm">// k, halfEW, halfNS,  cx,  y0,   dy,  wall, span, halfV, cornerH, t0, tCarve</span>
+  [  5,  750.0,  650.0,-210, 0.0, -2.2, 190.0, 0.00, false,    0.0,  6,  48 ], <span class="hl-cm">// −Moat</span>
+  [  4,  512.5,  400.0,-210, 0.0,  3.0,   1.4, 0.00, false,   14.0,  8,  45 ], <span class="hl-cm">// 82ha Wall</span>
+  [  3,  107.5,   93.5, -28, 3.0,  3.5,   2.8, 2.45,  true,   16.0, 16,  42 ], <span class="hl-cm">// Reliefs</span>
+  [  2,   57.5,   50.0, -10, 6.5,  3.5,   2.6, 2.45, false,   20.0, 12,  38 ], <span class="hl-cm">// Préah Poan</span>
+  [  1,   37.5,   37.5,   0,10.0, 13.0,   2.2, 2.00, false,   31.0,  9,  34 ], <span class="hl-cm">// Bakan 4+1</span>
+  [  0,    7.0,    7.0,   0,23.0,  0.0,   0.0, 4.60, false,   42.0,  2,  33 ]  <span class="hl-cm">// Axis 65m</span>
+];
+
+<span class="hl-op">function</span> mandala(r, emit) {
+  <span class="hl-op">if</span> (r.k === 0) seedAxis(0, 23.0, emit);    <span class="hl-cm">// (0,0,0) 2 gold leaves + 23m shaft</span>
+  plinth(r, emit);                           <span class="hl-cm">// ∑ Angkor-sand core + laterite + ramps</span>
+  corbelLoop(r, emit);                       <span class="hl-cm">// ∂ 2.45m ogival corbel + ½-vault buttress</span>
+  cardinalCross(r, emit);                    <span class="hl-cm">// + 4 gopuras, 50°W/70°NSE stairs, basins</span>
+  quincunx(r, (x,z,H) =&gt; prasat(x,z,r.yTop,H,r,emit)); <span class="hl-cm">// × 4 corners (+ 1 center)</span>
+}
+
+<span class="hl-op">function</span> prasat(x, z, y0, H, r, emit) {      <span class="hl-cm">// Self-similar □ ⊕ + → ○ lotus limit</span>
+  <span class="hl-op">for</span> (<span class="hl-op">let</span> s = 0; s &lt; 5; s++)
+    redent(x, z, y0 + H*ogiveY(s), R0*(1 - Math.pow(s/5,1.4)), r, emit);
+  scaffold(x, z, y0, H, r.t0 + 6, r.tCarve + 4, emit); <span class="hl-cm">// Bamboo lattice + hoists</span>
+}</pre>
+  <div style="font-size:10.5px;color:var(--muted)">
+    <strong>Verified Primary Record:</strong> Nafilyan (EFEO 1969, 113 plates) · Glaize (1944) · Trouvé (<em>BEFEO</em> 35/2, 1935) · Uchida &amp; Shimoda (<em>JAS</em> 40, 2013) · Evans, Fletcher &amp; Sonnemann (<em>PNAS</em> 2013; <em>Antiquity</em> 89, 2015) · Iwasaki (JSA 2023, 2026) · Svamivastu &amp; Maleesee (2025) · Stencel, Gifford &amp; Morón (<em>Science</em> 193, 1976).
+  </div>
+</div>
+
+<div class="bottombar">
+  <div class="scrub-row">
+    <button class="pill" id="btnPlay" style="min-width:68px">▶ Play</button>
+    <input type="range" id="scrub" min="0" max="64" step="0.1" value="56" />
+    <div class="turn-readout" id="turnReadout">T 56.0 / 64</div>
+  </div>
+  <div class="phase-steps" id="phaseSteps">
+    <button class="phase-btn" data-t="4.0">0 · 1113 Seed &amp; GPR Shrines</button>
+    <button class="phase-btn" data-t="14.5">1 · Moat Cut &amp; 1:2:4 Sand/Laterite</button>
+    <button class="phase-btn" data-t="26.0">2 · Kulen Rafts &amp; Bamboo Scaffolds</button>
+    <button class="phase-btn" data-t="38.0">3 · Top-Down Lotus &amp; Relief Carve</button>
+    <button class="phase-btn" data-t="49.0">4 · 82ha Grid, Revetments &amp; Strike</button>
+    <button class="phase-btn current" data-t="60.0">5 · 1546–64 Reliefs &amp; Equinox Sun</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ============================================================================
+  // MATERIAL & ELEMENT IDS
+  // ============================================================================
+  const MAT_TERRAIN     = 0;  // Quaternary alluvial floodplain
+  const MAT_SAND_CORE   = 1;  // Hand-rammed "Angkor sand" (Iwasaki SPT N=100-200)
+  const MAT_LATERITE    = 2;  // Vesicular Fe/Al laterite retaining shells & 4th wall
+  const MAT_SANDSTONE   = 3;  // Phnom Kulen feldspathic arenite (>88% horiz. bedding)
+  const MAT_RELIEF      = 4;  // In-situ carved bas-relief galleries (800m, counterclockwise)
+  const MAT_ANG_CHAN    = 5;  // 1546-1564 CE King Ang Chan I NE bas-relief completion
+  const MAT_HALF_VAULT  = 6;  // Outer half-corbel verandah flying-buttress + 0.45m piers
+  const MAT_GOLD_SEED   = 7;  // Trouvé (1934) (0,0,0) 2 beaten gold leaves + 23m axis shaft
+  const MAT_GPR_BURIED  = 8;  // Sonnemann et al. (2015) buried Phase-1 western cross-towers
+  const MAT_EARTH_RAMP  = 9;  // Temporary inclined earth hauling ramps + log rollers
+  const MAT_BAMBOO      = 10; // Multi-tier lashed hardwood/bamboo lattice & sheerleg hoists
+  const MAT_WATER       = 11; // Constant-head 190m moat, 4 Préah Poan basins, pools & aquifer
+  const MAT_SUN_RAY     = 12; // +0.75° Vernal Equinox sunrise alignment beam
+
+  // Flag bits packed into aFlags:
+  // bit 0 (1): core/skeleton (drawn in Pass 0 even in Semi-Opaque / X-Ray)
+  // bit 1 (2): outer sandstone skin (has rough quarry boss before tCarve!)
+  // bit 2 (4): temporary construction aid (earth ramp or bamboo scaffold)
+  // bit 3 (8): southern gallery bay (1947 collapse zone in Mode 2)
+  // bit 4 (16): Bakan/Tier2 retaining flank (1943 slaking blowout zone in Mode 3)
+  // bit 5 (32): vertical face-bedded monolith (<12% door jambs/balusters in Mode 4)
+
+  // ============================================================================
+  // THE SINGLE RECURSIVE MANDALA SPECIFICATION & GENERATOR KERNEL
+  // 1 unit = 1.0 meter. Origin (0, 0, 0) = Trouvé's ground-level gold deposit box
+  // directly beneath the 65.0 m Central Bakan Sanctuary pinnacle.
+  // West = -X (front approach), East = +X, North = -Z, South = +Z, Up = +Y.
+  // ============================================================================
+  const RINGS = [
+    { k: 5, id: 'Cosmic Ocean Moat',     hx: 750.0, hz: 650.0, cx: -210.0, y0:  0.0, dy: -2.2, wall: 190.0, span: 0.00, halfV: false, gopH:  0.0, corH:  0.0, t0:  5.0, tCarve: 47.0 },
+    { k: 4, id: '4th Laterite Wall',     hx: 512.5, hz: 400.0, cx: -210.0, y0:  0.0, dy:  3.0, wall:   1.5, span: 0.00, halfV: false, gopH: 15.5, corH:  0.0, t0:  8.0, tCarve: 45.0 },
+    { k: 3, id: '3rd Bas-Relief Gallery',hx: 107.5, hz:  93.5, cx:  -28.0, y0:  3.0, dy:  0.5, wall:   3.2, span: 2.45, halfV:  true, gopH: 16.5, corH: 13.5, t0: 15.5, tCarve: 41.0 },
+    { k: 2, id: '2nd Gallery & Basins',  hx:  57.5, hz:  50.0, cx:  -10.0, y0:  3.5, dy:  6.5, wall:   3.0, span: 2.45, halfV: false, gopH: 16.0, corH: 19.5, t0: 11.5, tCarve: 37.5 },
+    { k: 1, id: '1st Bakan Pyramid',     hx:  37.5, hz:  37.5, cx:    0.0, y0: 10.0, dy: 13.0, wall:   2.4, span: 2.00, halfV: false, gopH: 14.0, corH: 31.0, t0:  7.5, tCarve: 34.0 },
+    { k: 0, id: 'Axis Mundi Sanctuary',  hx:   7.0, hz:   7.0, cx:    0.0, y0: 23.0, dy:  0.0, wall:   0.0, span: 4.60, halfV: false, gopH:  0.0, corH: 42.0, t0:  1.5, tCarve: 32.5 }
+  ];
+
+  function buildWorld(discrete) {
+    const data = [];
+    // emit(cx, cy, cz, sx, sy, sz, mat, t0, t1, flags, seed)
+    let seedCounter = 1;
+    function emit(cx, cy, cz, sx, sy, sz, mat, t0, t1 = 999.0, flags = 0) {
+      if (sx <= 0.02 || sy <= 0.02 || sz <= 0.02) return;
+      seedCounter = (seedCounter * 1664525 + 1013904223) >>> 0;
+      const rnd = (seedCounter & 0xffff) / 65535.0;
+      data.push(cx, cy, cz, sx, sy, sz, mat, t0, t1, flags, rnd);
+    }
+
+    // Subdivides a box into discrete ashlar blocks when Game Engine is ON
+    function box(cx, cy, cz, sx, sy, sz, mat, t0, t1, flags, bLen = 1.6, bH = 0.75, bW = 1.6) {
+      if (!discrete) {
+        emit(cx, cy, cz, sx, sy, sz, mat, t0, t1, flags);
+        return;
+      }
+      const nx = Math.max(1, Math.min(28, Math.round(sx / bLen)));
+      const ny = Math.max(1, Math.min(22, Math.round(sy / bH)));
+      const nz = Math.max(1, Math.min(28, Math.round(sz / bW)));
+      const dx = sx / nx, dy = sy / ny, dz = sz / nz;
+      const x0 = cx - sx * 0.5 + dx * 0.5;
+      const y0 = cy - sy * 0.5 + dy * 0.5;
+      const z0 = cz - sz * 0.5 + dz * 0.5;
+      const gap = (mat === MAT_SANDSTONE || mat === MAT_LATERITE || mat === MAT_RELIEF || mat === MAT_HALF_VAULT || mat === MAT_ANG_CHAN) ? 0.025 : 0.0;
+      for (let iy = 0; iy < ny; iy++) {
+        const stag = (iy & 1) ? 0.18 : 0.0;
+        const tLayer = t0 + (iy / ny) * 2.2;
+        for (let ix = 0; ix < nx; ix++) {
+          for (let iz = 0; iz < nz; iz++) {
+            let f = flags;
+            // Mark <12% vertical face-bedded blocks on narrow jamb/pillar ratios (Uchida 1998)
+            if (mat === MAT_SANDSTONE && ((ix + iy * 3 + iz * 5) % 11 === 0)) f |= 32;
+            emit(
+              x0 + ix * dx + (nx > 2 ? (stag * (ix < nx - 1 ? 1 : 0)) : 0),
+              y0 + iy * dy,
+              z0 + iz * dz,
+              Math.max(0.08, dx - gap),
+              Math.max(0.08, dy - gap * 0.7),
+              Math.max(0.08, dz - gap),
+              mat, tLayer, t1, f
+            );
+          }
+        }
+      }
+    }
+
+    // Bamboo & timber lattice scaffolding + sheerleg hoist around active masonry
+    function scaffold(cx, cz, y0, wX, wZ, H, tStart, tStrike) {
+      const pad = 1.35;
+      const hx = wX * 0.5 + pad, hz = wZ * 0.5 + pad;
+      const levels = Math.max(2, Math.min(11, Math.round(H / 3.6)));
+      const postsX = Math.max(2, Math.min(9, Math.round(wX / 4.8) + 1));
+      const postsZ = Math.max(2, Math.min(9, Math.round(wZ / 4.8) + 1));
+      const pole = 0.22;
+      // Perimeter vertical standards
+      for (let i = 0; i < postsX; i++) {
+        const x = cx - hx + (2 * hx) * (i / (postsX - 1));
+        emit(x, y0 + H * 0.5, cz - hz, pole, H, pole, MAT_BAMBOO, tStart, tStrike, 4);
+        emit(x, y0 + H * 0.5, cz + hz, pole, H, pole, MAT_BAMBOO, tStart, tStrike, 4);
+      }
+      for (let k = 1; k < postsZ - 1; k++) {
+        const z = cz - hz + (2 * hz) * (k / (postsZ - 1));
+        emit(cx - hx, y0 + H * 0.5, z, pole, H, pole, MAT_BAMBOO, tStart, tStrike, 4);
+        emit(cx + hx, y0 + H * 0.5, z, pole, H, pole, MAT_BAMBOO, tStart, tStrike, 4);
+      }
+      // Horizontal bamboo ledgers & working decks
+      for (let lv = 1; lv <= levels; lv++) {
+        const y = y0 + (lv / levels) * H;
+        const tl = tStart + (lv / levels) * 2.5;
+        emit(cx, y, cz - hz, hx * 2, pole * 0.85, pole * 0.85, MAT_BAMBOO, tl, tStrike, 4);
+        emit(cx, y, cz + hz, hx * 2, pole * 0.85, pole * 0.85, MAT_BAMBOO, tl, tStrike, 4);
+        emit(cx - hx, y, cz, pole * 0.85, pole * 0.85, hz * 2, MAT_BAMBOO, tl, tStrike, 4);
+        emit(cx + hx, y, cz, pole * 0.85, pole * 0.85, hz * 2, MAT_BAMBOO, tl, tStrike, 4);
+      }
+      // Top A-frame timber sheerleg crane + suspended Kulen sandstone block with lifting pegs
+      const yCrane = y0 + H + 2.2;
+      emit(cx - 1.1, yCrane, cz, 0.28, 4.6, 0.28, MAT_BAMBOO, tStart + 2.0, tStrike - 1.0, 4);
+      emit(cx + 1.1, yCrane, cz, 0.28, 4.6, 0.28, MAT_BAMBOO, tStart + 2.0, tStrike - 1.0, 4);
+      emit(cx, yCrane + 2.1, cz, 2.8, 0.28, 0.28, MAT_BAMBOO, tStart + 2.0, tStrike - 1.0, 4);
+      emit(cx, yCrane + 0.6, cz, 1.3, 0.85, 0.95, MAT_SANDSTONE, tStart + 2.4, tStrike - 1.2, 2 | 4);
+      // Diagonal rattan wind-bracing bars across scaffold bays
+      for (let lv = 0; lv < levels; lv += 2) {
+        const yb = y0 + ((lv + 0.5) / levels) * H;
+        emit(cx, yb, cz + hz, hx * 1.45, 0.18, 0.18, MAT_BAMBOO, tStart + 1.0, tStrike, 4);
+        emit(cx + hx, yb, cz, 0.18, 0.18, hz * 1.45, MAT_BAMBOO, tStart + 1.0, tStrike, 4);
+      }
+    }
+
+    // Self-similar Redented Lotus Prasat (□ ⊕ + -> ○ limit across 5 ogival tiers)
+    function prasat(cx, cz, y0, R0, H, t0, tCarve, withScaff = true) {
+      if (H <= 0.5) return;
+      const tiers = 5;
+      const tierH = (H * 0.84) / tiers;
+      // Laterite inner throat collar
+      box(cx, y0 + H * 0.22, cz, R0 * 1.18, H * 0.44, R0 * 1.18, MAT_LATERITE, t0, 999, 1, 1.4, 1.1, 1.4);
+      for (let s = 0; s < tiers; s++) {
+        const u = s / tiers;
+        // Pointed ogival profile (Svamivastu & Maleesee 2025)
+        const r = R0 * (1.0 - Math.pow(u, 1.38) * 0.68);
+        const y = y0 + s * tierH + tierH * 0.5;
+        const ts = t0 + 1.8 + s * 1.35;
+        // Square corner mass (×) + two redented cardinal projections (+_1, +_2)
+        if (s === 0) {
+          // Hollow cella walls around 4.6m inner sanctuary chamber
+          const w = Math.max(1.1, r * 0.42);
+          box(cx - r + w * 0.5, y, cz, w, tierH, r * 1.5, MAT_SANDSTONE, ts, 999, 2, 1.1, 0.65, 1.1);
+          box(cx + r - w * 0.5, y, cz, w, tierH, r * 1.5, MAT_SANDSTONE, ts, 999, 2, 1.1, 0.65, 1.1);
+          box(cx, y, cz - r + w * 0.5, r * 1.5, tierH, w, MAT_SANDSTONE, ts, 999, 2, 1.1, 0.65, 1.1);
+          box(cx, y, cz + r - w * 0.5, r * 1.5, tierH, w, MAT_SANDSTONE, ts, 999, 2, 1.1, 0.65, 1.1);
+        } else {
+          // Stepped corbelled spire courses
+          box(cx, y, cz, r * 1.68, tierH * 0.94, r * 1.68, MAT_SANDSTONE, ts, 999, 2, 1.0, 0.55, 1.0);
+          box(cx, y, cz, r * 2.02, tierH * 0.78, r * 1.16, MAT_SANDSTONE, ts + 0.2, 999, 2, 1.0, 0.55, 1.0);
+          box(cx, y, cz, r * 1.16, tierH * 0.78, r * 2.02, MAT_SANDSTONE, ts + 0.2, 999, 2, 1.0, 0.55, 1.0);
+        }
+      }
+      // Circular lotus-bud crown (kalasa) converging to axis pinnacle
+      const yCrown = y0 + H * 0.84;
+      const hCrown = H * 0.16;
+      emit(cx, yCrown + hCrown * 0.35, cz, R0 * 0.52, hCrown * 0.7, R0 * 0.52, MAT_SANDSTONE, t0 + 9.0, 999, 2);
+      emit(cx, yCrown + hCrown * 0.80, cz, R0 * 0.24, hCrown * 0.40, R0 * 0.24, MAT_SANDSTONE, t0 + 9.5, 999, 2);
+
+      if (withScaff) {
+        scaffold(cx, cz, y0, R0 * 2.15, R0 * 2.15, H, t0 + 1.2, tCarve + 3.5);
+      }
+    }
+
+    // Dry-stack Ogival Corbelled Gallery Segment (+ optional outer half-vault flying buttress!)
+    function corbelGallerySeg(x1, z1, x2, z2, yFloor, span, withHalfV, matWall, t0, tCarve, extraFlags = 0) {
+      const alongX = Math.abs(x2 - x1) >= Math.abs(z2 - z1);
+      const len = alongX ? Math.abs(x2 - x1) : Math.abs(z2 - z1);
+      if (len < 1.0) return;
+      const cx = (x1 + x2) * 0.5, cz = (z1 + z2) * 0.5;
+      const wallH = 3.25, vaultH = 3.15;
+      const wallT = 0.88;
+      // Outward normal sign (+1 or -1) relative to temple center
+      const outSign = alongX ? (cz >= 0 ? 1 : -1) : (cx >= -20 ? 1 : -1);
+      const isSouthWing = (alongX && cz > 75) ? 8 : 0;
+      const fBase = extraFlags | isSouthWing;
+
+      // Inner solid wall (bas-relief canvas on Ring 3!) & outer wall/pillars
+      const offIn = -outSign * (span * 0.5 + wallT * 0.5);
+      const offOut = outSign * (span * 0.5 + wallT * 0.5);
+      if (alongX) {
+        box(cx, yFloor + wallH * 0.5, cz + offIn, len, wallH, wallT, matWall, t0, 999, 2 | fBase, 2.2, 0.8, 0.9);
+      } else {
+        box(cx + offIn, yFloor + wallH * 0.5, cz, wallT, wallH, len, matWall, t0, 999, 2 | fBase, 0.9, 0.8, 2.2);
+      }
+
+      if (withHalfV) {
+        // Monolithic 0.45 x 0.45 m outer nave pillars + architrave beam + outer half-corbel verandah buttress
+        const bay = discrete ? 2.4 : 4.8;
+        const nPiers = Math.max(2, Math.floor(len / bay));
+        for (let i = 0; i <= nPiers; i++) {
+          const p = -len * 0.5 + (len * i) / nPiers;
+          const px = alongX ? cx + p : cx + offOut;
+          const pz = alongX ? cz + offOut : cz + p;
+          // Main nave outer pillar (32 = vertical face-bedded monolith!)
+          emit(px, yFloor + wallH * 0.5, pz, 0.52, wallH, 0.52, MAT_SANDSTONE, t0 + 0.4, 999, 2 | 32 | fBase);
+          // Outermost verandah buttress pillar (1.95 m further out)
+          const vx = alongX ? px : px + outSign * 1.95;
+          const vz = alongX ? pz + outSign * 1.95 : pz;
+          emit(vx, yFloor + 1.25, vz, 0.44, 2.5, 0.44, MAT_HALF_VAULT, t0 + 0.9, 999, 2 | fBase);
+        }
+        // Continuous architrave & inward-leaning half-corbel flying-buttress roof
+        const hvOff = outSign * (span * 0.5 + wallT + 0.95);
+        if (alongX) {
+          box(cx, yFloor + wallH + 0.28, cz + offOut, len, 0.55, 0.65, MAT_SANDSTONE, t0 + 0.8, 999, 2 | fBase, 2.4, 0.55, 0.65);
+          box(cx, yFloor + 2.75, cz + hvOff, len, 0.95, 1.95, MAT_HALF_VAULT, t0 + 1.4, 999, 2 | fBase, 2.2, 0.35, 0.65);
+        } else {
+          box(cx + offOut, yFloor + wallH + 0.28, cz, 0.65, 0.55, len, MAT_SANDSTONE, t0 + 0.8, 999, 2 | fBase, 0.65, 0.55, 2.4);
+          box(cx + hvOff, yFloor + 2.75, cz, 1.95, 0.95, len, MAT_HALF_VAULT, t0 + 1.4, 999, 2 | fBase, 0.65, 0.35, 2.2);
+        }
+      } else {
+        // Windowed sandstone outer gallery wall
+        if (alongX) {
+          box(cx, yFloor + wallH * 0.5, cz + offOut, len, wallH, wallT, MAT_SANDSTONE, t0 + 0.3, 999, 2 | fBase, 2.2, 0.8, 0.9);
+        } else {
+          box(cx + offOut, yFloor + wallH * 0.5, cz, wallT, wallH, len, MAT_SANDSTONE, t0 + 0.3, 999, 2 | fBase, 0.9, 0.8, 2.2);
+        }
+      }
+
+      // Stepped Horizontal Ogival Corbel Vault Courses (0.14 m inward overhang per 0.35 m course!)
+      const nCourses = discrete ? 7 : 3;
+      const cH = vaultH / nCourses;
+      for (let c = 0; c < nCourses; c++) {
+        const frac = c / nCourses;
+        const inset = (span * 0.5) * Math.pow(frac, 0.88);
+        const sideW = Math.max(0.45, wallT * (1.0 - frac * 0.38));
+        const yC = yFloor + wallH + c * cH + cH * 0.5;
+        const offL = -(span * 0.5 + wallT * 0.45 - inset - sideW * 0.35);
+        const offR = +(span * 0.5 + wallT * 0.45 - inset - sideW * 0.35);
+        if (alongX) {
+          box(cx, yC, cz + offL, len, cH * 0.96, sideW, MAT_SANDSTONE, t0 + 1.2 + frac * 1.6, 999, 2 | fBase, 2.2, cH, sideW);
+          box(cx, yC, cz + offR, len, cH * 0.96, sideW, MAT_SANDSTONE, t0 + 1.2 + frac * 1.6, 999, 2 | fBase, 2.2, cH, sideW);
+        } else {
+          box(cx + offL, yC, cz, sideW, cH * 0.96, len, MAT_SANDSTONE, t0 + 1.2 + frac * 1.6, 999, 2 | fBase, sideW, cH, 2.2);
+          box(cx + offR, yC, cz, sideW, cH * 0.96, len, MAT_SANDSTONE, t0 + 1.2 + frac * 1.6, 999, 2 | fBase, sideW, cH, 2.2);
+        }
+      }
+      // Ogival apex saddle capstone locking the two cantilevered half-stacks (H_crown = 4.93 kN/m)
+      const scOff = outSign * (span * 0.5 + wallT + (withHalfV ? 2.45 : 0.85));
+      if (alongX) {
+        box(cx, yFloor + wallH + vaultH + 0.25, cz, len, 0.52, 0.95, MAT_SANDSTONE, t0 + 3.0, 999, 2 | fBase, 2.2, 0.52, 0.95);
+        // Internal timber centering props + exterior bamboo carving catwalks during assembly
+        emit(cx, yFloor + wallH + vaultH * 0.45, cz, len * 0.92, 0.22, span * 0.85, MAT_BAMBOO, t0 + 0.8, tCarve - 1.5, 4);
+        emit(cx, yFloor + 2.4, cz + scOff, len * 0.94, 0.18, 0.22, MAT_BAMBOO, t0 + 0.6, tCarve + 1.5, 4);
+        emit(cx, yFloor + 4.8, cz + scOff, len * 0.94, 0.18, 0.22, MAT_BAMBOO, t0 + 1.2, tCarve + 1.5, 4);
+        for (let p = -len * 0.46; p <= len * 0.46; p += 9.5) {
+          emit(cx + p, yFloor + 3.1, cz + scOff, 0.18, 6.2, 0.18, MAT_BAMBOO, t0 + 0.5, tCarve + 1.5, 4);
+        }
+      } else {
+        box(cx, yFloor + wallH + vaultH + 0.25, cz, 0.95, 0.52, len, MAT_SANDSTONE, t0 + 3.0, 999, 2 | fBase, 0.95, 0.52, 2.2);
+        emit(cx, yFloor + wallH + vaultH * 0.45, cz, span * 0.85, 0.22, len * 0.92, MAT_BAMBOO, t0 + 0.8, tCarve - 1.5, 4);
+        emit(cx + scOff, yFloor + 2.4, cz, 0.22, 0.18, len * 0.94, MAT_BAMBOO, t0 + 0.6, tCarve + 1.5, 4);
+        emit(cx + scOff, yFloor + 4.8, cz, 0.22, 0.18, len * 0.94, MAT_BAMBOO, t0 + 1.2, tCarve + 1.5, 4);
+        for (let p = -len * 0.46; p <= len * 0.46; p += 9.5) {
+          emit(cx + scOff, yFloor + 3.1, cz + p, 0.18, 6.2, 0.18, MAT_BAMBOO, t0 + 0.5, tCarve + 1.5, 4);
+        }
+      }
+    }
+
+    // ==========================================================================
+    // THE 4-TERM MANDALA OPERATOR EXECUTED FOR EVERY RING k ∈ {5..0}
+    // ==========================================================================
+    function mandala(r) {
+      const yTop = r.y0 + r.dy;
+
+      // 0. SACRED (0, y, 0) SEED & TROUVÉ 1934 23.0 m VERTICAL GOLD DEPOSIT SHAFT
+      if (r.k === 0) {
+        // Laterite deposit box at natural ground y = 0.0 m + 2 circular gold leaves
+        emit(0, 0.35, 0, 1.8, 0.7, 1.8, MAT_LATERITE, 0.5, 999, 1);
+        emit(-0.28, 0.76, 0, 0.48, 0.14, 0.48, MAT_GOLD_SEED, 0.8, 999, 1);
+        emit(+0.28, 0.76, 0, 0.48, 0.14, 0.48, MAT_GOLD_SEED, 1.0, 999, 1);
+        // 23.0 m vertical axis mundi shaft ascending through the compacted Angkor sand core
+        emit(0, 11.5, 0, 1.35, 23.0, 1.35, MAT_GOLD_SEED, 1.4, 999, 1);
+        // Central 42.0 m Lotus Prasat (+23.0 -> +65.0 m = +62.0 m above causeway)
+        prasat(0, 0, 23.0, 6.8, 42.0, 9.5, r.tCarve, true);
+        return;
+      }
+
+      // 1. ∑ PLINTH (Moat Dual Cut at k=5; Sand Core + Stepped Laterite + Sandstone Skin at k=1..4)
+      if (r.k === 5) {
+        // Alluvial Floodplain Surrounding Base & Phreatic Water Table (-0.8 to -3.8 m)
+        emit(-210, -2.6, 0, 2150, 4.8, 2250, MAT_TERRAIN, 0.0, 999, 1);
+        emit(-210, -1.9, 0, 1650, 1.6, 1450, MAT_WATER, 0.0, 999, 0);
+
+        // 4 Excavated Moat Channels (1,500 x 1,300 m outer, 190 m wide -> 91.67 ha water mirror)
+        const ix = r.hx - r.wall, iz = r.hz - r.wall; // 560 x 460
+        // North & South moat arms
+        emit(r.cx, 0.45, -(iz + r.wall * 0.5), r.hx * 2, 1.5, r.wall, MAT_WATER, 7.5, 999, 0);
+        emit(r.cx, 0.45, +(iz + r.wall * 0.5), r.hx * 2, 1.5, r.wall, MAT_WATER, 7.5, 999, 0);
+        // East moat arm & West moat arms split around the 190 x 15 m Western Causeway Dike
+        emit(r.cx + ix + r.wall * 0.5, 0.45, 0, r.wall, 1.5, iz * 2, MAT_WATER, 7.5, 999, 0);
+        const wArmZ = iz - 8.5;
+        emit(r.cx - ix - r.wall * 0.5, 0.45, -(8.5 + wArmZ * 0.5), r.wall, 1.5, wArmZ, MAT_WATER, 7.5, 999, 0);
+        emit(r.cx - ix - r.wall * 0.5, 0.45, +(8.5 + wArmZ * 0.5), r.wall, 1.5, wArmZ, MAT_WATER, 7.5, 999, 0);
+
+        // Western Permanent Moat Dike & Sandstone Naga Bridge (190 m x 16 m) + Eastern Earth Access
+        box(r.cx - ix - r.wall * 0.5, 1.5, 0, r.wall, 3.2, 16.0, MAT_LATERITE, 10.0, 999, 1, 14, 1.6, 8);
+        box(r.cx - ix - r.wall * 0.5, 3.2, 0, r.wall, 0.6, 14.5, MAT_SANDSTONE, 28.0, 999, 2, 12, 0.6, 7);
+        emit(r.cx + ix + r.wall * 0.5, 1.2, 0, r.wall, 2.4, 24.0, MAT_SAND_CORE, 9.0, 999, 1);
+
+        // 10.2 km Stepped Sandstone-and-Laterite Moat Revetments (completed in late phase T 42..49)
+        const revT = 42.0;
+        for (const sgn of [-1, 1]) {
+          box(r.cx, 1.5, sgn * iz, ix * 2, 2.4, 4.5, MAT_SANDSTONE, revT, 999, 2, 28, 1.2, 4.5);
+          box(r.cx, 0.9, sgn * r.hz, r.hx * 2, 1.8, 4.5, MAT_LATERITE, revT + 1.5, 999, 1, 32, 1.8, 4.5);
+          box(r.cx + sgn * ix, 1.5, 0, 4.5, 2.4, iz * 2, MAT_SANDSTONE, revT + 0.5, 999, 2, 4.5, 1.2, 28);
+          box(r.cx + sgn * r.hx, 0.9, 0, 4.5, 1.8, r.hz * 2, MAT_LATERITE, revT + 1.8, 999, 1, 4.5, 1.8, 32);
+        }
+
+        // Phnom Kulen 34 km Canal Landing Channel at NE Corner + Timber Stone-Delivery Rafts
+        emit(r.cx + r.hx - 85, 0.5, -r.hz - 140, 26.0, 1.4, 280.0, MAT_WATER, 13.0, 999, 0);
+        for (let rf = 0; rf < 5; rf++) {
+          const rz = -r.hz - 220 + rf * 55;
+          emit(r.cx + r.hx - 85, 1.35, rz, 8.5, 0.6, 15.0, MAT_BAMBOO, 15.0 + rf * 1.2, 42.0, 4);
+          emit(r.cx + r.hx - 85, 2.15, rz, 5.2, 1.2, 7.5, MAT_SANDSTONE, 15.2 + rf * 1.2, 42.0, 2 | 4);
+        }
+
+        // 8 Coiled Rectilinear Spiral Sand-Embankments South of Moat (Evans et al. 2013 PNAS LiDAR!)
+        for (let sp = 0; sp < 8; sp++) {
+          const sx0 = r.cx - 490 + sp * 140;
+          const sz0 = r.hz + 175;
+          for (let ring = 1; ring <= 3; ring++) {
+            const rw = ring * 18.0;
+            emit(sx0, 1.1, sz0 - rw, rw * 2, 1.7, 5.5, MAT_SAND_CORE, 9.5 + sp * 0.3, 999, 1);
+            emit(sx0, 1.1, sz0 + rw, rw * 2, 1.7, 5.5, MAT_SAND_CORE, 9.5 + sp * 0.3, 999, 1);
+            emit(sx0 - rw, 1.1, sz0, 5.5, 1.7, rw * 2, MAT_SAND_CORE, 9.5 + sp * 0.3, 999, 1);
+            emit(sx0 + rw, 1.1, sz0 + 3, 5.5, 1.7, rw * 1.8, MAT_SAND_CORE, 9.5 + sp * 0.3, 999, 1);
+          }
+          emit(sx0, 0.35, sz0, 96.0, 0.7, 96.0, MAT_WATER, 10.5, 999, 0);
+        }
+        return;
+      }
+
+      if (r.k === 4) {
+        // 82-Hectare Raised Flood-Free Island Platform (+3.0 m compacted moat sand)
+        emit(r.cx, 1.5, 0, r.hx * 2.08, 3.0, r.hz * 2.08, MAT_SAND_CORE, 7.0, 999, 1);
+        emit(r.cx, 3.02, 0, r.hx * 2.0, 0.16, r.hz * 2.0, MAT_TERRAIN, 8.0, 999, 1);
+
+        // 4.5 m Outer Vesicular Laterite Enclosure Wall (1,025 x 800 m)
+        const wh = 4.5;
+        box(r.cx, 3.0 + wh * 0.5, -r.hz, r.hx * 2, wh, r.wall, MAT_LATERITE, 18.0, 999, 1, 28, 2.2, 1.5);
+        box(r.cx, 3.0 + wh * 0.5, +r.hz, r.hx * 2, wh, r.wall, MAT_LATERITE, 18.0, 999, 1, 28, 2.2, 1.5);
+        box(r.cx + r.hx, 3.0 + wh * 0.5, 0, r.wall, wh, r.hz * 2, MAT_LATERITE, 18.5, 999, 1, 1.5, 2.2, 28);
+        // Western Wall flanking the 235 m-wide 3-Tower Royal Western Gopura
+        const wGap = 117.5;
+        const wSeg = r.hz - wGap;
+        box(r.cx - r.hx, 3.0 + wh * 0.5, -(wGap + wSeg * 0.5), r.wall, wh, wSeg, MAT_LATERITE, 18.5, 999, 1, 1.5, 2.2, 24);
+        box(r.cx - r.hx, 3.0 + wh * 0.5, +(wGap + wSeg * 0.5), r.wall, wh, wSeg, MAT_LATERITE, 18.5, 999, 1, 1.5, 2.2, 24);
+
+        // 235 m-wide Western Gopura ("Royal Porch") with 3 Lotus Towers
+        corbelGallerySeg(r.cx - r.hx, -115, r.cx - r.hx, +115, 3.2, 2.45, false, MAT_SANDSTONE, 24.0, r.tCarve);
+        prasat(r.cx - r.hx,   0.0, 6.5, 4.4, 15.5, 24.5, r.tCarve, false);
+        prasat(r.cx - r.hx, -46.0, 6.5, 3.8, 12.5, 25.0, r.tCarve, false);
+        prasat(r.cx - r.hx, +46.0, 6.5, 3.8, 12.5, 25.0, r.tCarve, false);
+
+        // N, S, E Outer Cardinal Gopuras
+        prasat(r.cx, -r.hz, 3.2, 3.8, 11.0, 26.0, r.tCarve, false);
+        prasat(r.cx, +r.hz, 3.2, 3.8, 11.0, 26.0, r.tCarve, false);
+        prasat(r.cx + r.hx, 0, 3.2, 3.8, 11.0, 26.0, r.tCarve, false);
+
+        // 350 m Raised Cruciform Sandstone Naga Causeway (x: -718 -> -155, +4.2 m)
+        box(-436.0, 3.65, 0, 562.0, 1.3, 10.2, MAT_SANDSTONE, 27.0, 999, 2, 22, 1.3, 10.2);
+        for (let cb = 0; cb < 6; cb++) {
+          emit(-660 + cb * 92, 3.65, 0, 7.0, 1.32, 24.0, MAT_SANDSTONE, 27.5, 999, 2);
+        }
+        // Twin Outer Sandstone Libraries & Twin Equinox Reflecting Pools
+        for (const sgn of [-1, 1]) {
+          box(-375, 4.4, sgn * 68, 34.0, 2.8, 16.0, MAT_LATERITE, 26.5, 999, 1, 8, 1.4, 8);
+          corbelGallerySeg(-390, sgn * 68, -360, sgn * 68, 5.8, 2.4, false, MAT_SANDSTONE, 27.5, r.tCarve);
+          emit(-248, 3.12, sgn * 54, 62.0, 0.35, 44.0, MAT_WATER, 29.0, 999, 0);
+        }
+
+        // Sonnemann et al. (2015) 8 Buried Phase-1 Cross-Shaped Western Towers (GPR discovery!)
+        // Built T 2.5..18, demolished to foundation bases at T 33.5 (foundations remain underground at y=1.4..2.9m!)
+        for (let ix = 0; ix < 4; ix++) {
+          for (const sgn of [-1, 1]) {
+            const gx = -665 + ix * 24;
+            const gz = sgn * (28 + (ix % 2) * 20);
+            // Subsurface cross-shaped foundation base (permanently preserved underground!)
+            emit(gx, 2.0, gz, 8.5, 1.7, 4.5, MAT_GPR_BURIED, 2.5, 999, 1);
+            emit(gx, 2.0, gz, 4.5, 1.7, 8.5, MAT_GPR_BURIED, 2.5, 999, 1);
+            // Early Phase-1 superstructure demolished when Western causeway & gopura closed at T 33.5
+            emit(gx, 5.4, gz, 5.2, 5.2, 5.2, MAT_GPR_BURIED, 3.2, 33.5, 1);
+          }
+        }
+
+        // Evans & Fletcher (2013/2015) LiDAR Orthogonal Grid of Habitation Mounds & Trapeang Ponds inside 82 ha Wall
+        for (let gx = -640; gx <= 240; gx += 88) {
+          for (let gz = -335; gz <= 335; gz += 76) {
+            // Leave central temple & western royal causeway avenue clear
+            if (gx > -195 && gx < 120 && Math.abs(gz) < 145) continue;
+            if (gx <= -195 && Math.abs(gz) < 105) continue;
+            emit(gx, 3.65, gz, 44.0, 1.3, 34.0, MAT_SAND_CORE, 32.0, 999, 1);
+            emit(gx + 24, 3.08, gz + 18, 18.0, 0.25, 14.0, MAT_WATER, 33.0, 999, 0);
+          }
+        }
+        return;
+      }
+
+      // RINGS k = 3, 2, 1: 1:2:4 STEPPED TEMPLE-MOUNTAIN PLINTHS
+      // Compacted unsaturated "Angkor sand" core (SPT N=100-200) + stepped laterite retaining shell + sandstone cladding
+      const retW = r.k === 1 ? 4.6 : 3.6;
+      const flankFlag = (r.k <= 2) ? 16 : 0;
+      const subSteps = r.k === 1 ? 3 : 2;
+      const stepH = r.dy / subSteps;
+      for (let st = 0; st < subSteps; st++) {
+        const shrink = (r.k === 1) ? st * 2.5 : st * 0.9;
+        const sx = (r.hx - shrink) * 2.0;
+        const sz = (r.hz - shrink) * 2.0;
+        const yc = r.y0 + st * stepH + stepH * 0.5;
+        const ts = r.t0 + st * 1.1;
+        // Inner compacted Angkor sand core
+        box(r.cx, yc, 0, sx - retW * 2.0, stepH, sz - retW * 2.0, MAT_SAND_CORE, ts, 999, 1 | flankFlag, 6.5, stepH, 6.5);
+        // Perimeter vesicular laterite retaining shell (4 walls)
+        box(r.cx, yc, -(sz * 0.5 - retW * 0.5), sx, stepH, retW, MAT_LATERITE, ts + 0.3, 999, 1, 3.2, 1.3, retW);
+        box(r.cx, yc, +(sz * 0.5 - retW * 0.5), sx, stepH, retW, MAT_LATERITE, ts + 0.3, 999, 1 | flankFlag, 3.2, 1.3, retW);
+        box(r.cx - (sx * 0.5 - retW * 0.5), yc, 0, retW, stepH, sz - retW * 2, MAT_LATERITE, ts + 0.3, 999, 1, retW, 1.3, 3.2);
+        box(r.cx + (sx * 0.5 - retW * 0.5), yc, 0, retW, stepH, sz - retW * 2, MAT_LATERITE, ts + 0.3, 999, 1 | flankFlag, retW, 1.3, 3.2);
+        // Moulded Phnom Kulen sandstone revetment skin
+        const sk = 0.85;
+        box(r.cx, yc, -(sz * 0.5 + sk * 0.4), sx + sk * 2, stepH * 0.96, sk, MAT_SANDSTONE, ts + 3.8, 999, 2, 2.2, 1.1, sk);
+        box(r.cx, yc, +(sz * 0.5 + sk * 0.4), sx + sk * 2, stepH * 0.96, sk, MAT_SANDSTONE, ts + 3.8, 999, 2 | flankFlag, 2.2, 1.1, sk);
+        box(r.cx - (sx * 0.5 + sk * 0.4), yc, 0, sk, stepH * 0.96, sz, MAT_SANDSTONE, ts + 3.8, 999, 2, sk, 1.1, 2.2);
+        box(r.cx + (sx * 0.5 + sk * 0.4), yc, 0, sk, stepH * 0.96, sz, MAT_SANDSTONE, ts + 3.8, 999, 2 | flankFlag, sk, 1.1, 2.2);
+      }
+      // Tightly fitted sandstone courtyard paving shedding monsoon squalls (preserving unsaturated sand suction!)
+      const topHX = r.k === 1 ? 30.0 : r.hx;
+      const topHZ = r.k === 1 ? 30.0 : r.hz;
+      emit(r.cx, yTop - 0.12, 0, topHX * 2.0, 0.28, topHZ * 2.0, MAT_SANDSTONE, r.t0 + 4.5, 999, 2);
+
+      // Temporary Inclined Earth Hauling Ramps + Log Rollers (Dumarçay 2003: cleared away at tCarve - 4!)
+      if (r.k === 1 || r.k === 2) {
+        const nSteps = 7;
+        const rampLen = r.dy * 2.7;
+        const rampBaseX = r.cx - r.hx;
+        for (let rs = 0; rs < nSteps; rs++) {
+          const frac = (rs + 0.5) / nSteps;
+          const rh = r.dy * (1.0 - rs / nSteps);
+          const rx = rampBaseX - frac * rampLen;
+          box(rx, r.y0 + rh * 0.5, 16.0 * (r.k === 1 ? 1 : -1), rampLen / nSteps, rh, 8.5, MAT_EARTH_RAMP, r.t0 + 0.8, r.tCarve - 3.5, 4, 3.0, 1.5, 4.2);
+          // Timber log roller + hauled sandstone block on ramp
+          emit(rx, r.y0 + rh + 0.22, 16.0 * (r.k === 1 ? 1 : -1), 0.45, 0.35, 7.6, MAT_BAMBOO, r.t0 + 1.5, r.tCarve - 3.8, 4);
+        }
+      }
+
+      // 2. ∂ PERIMETER CORBELLED GALLERY LOOP (+ Half-Vault Flying Buttress on Ring 3)
+      const gT0 = r.t0 + 5.5;
+      const wallMat = (r.k === 3) ? MAT_RELIEF : MAT_SANDSTONE;
+      // South, West, North, East perimeter galleries
+      corbelGallerySeg(r.cx - topHX, +topHZ, r.cx + topHX, +topHZ, yTop, r.span, r.halfV, wallMat, gT0, r.tCarve);
+      corbelGallerySeg(r.cx - topHX, -topHZ, r.cx - topHX, +topHZ, yTop, r.span, r.halfV, wallMat, gT0, r.tCarve);
+      // On Ring 3, mark the two NE bas-relief panels left uncarved ca. 1150 and carved in 1546-1564 under Ang Chan I!
+      if (r.k === 3) {
+        corbelGallerySeg(r.cx - topHX, -topHZ, r.cx, -topHZ, yTop, r.span, true, MAT_RELIEF, gT0, r.tCarve);
+        corbelGallerySeg(r.cx, -topHZ, r.cx + topHX, -topHZ, yTop, r.span, true, MAT_ANG_CHAN, gT0, 56.0);
+        corbelGallerySeg(r.cx + topHX, -topHZ, r.cx + topHX, 0, yTop, r.span, true, MAT_ANG_CHAN, gT0, 56.0);
+        corbelGallerySeg(r.cx + topHX, 0, r.cx + topHX, +topHZ, yTop, r.span, true, MAT_RELIEF, gT0, r.tCarve);
+      } else {
+        corbelGallerySeg(r.cx - topHX, -topHZ, r.cx + topHX, -topHZ, yTop, r.span, r.halfV, wallMat, gT0, r.tCarve);
+        corbelGallerySeg(r.cx + topHX, -topHZ, r.cx + topHX, +topHZ, yTop, r.span, r.halfV, wallMat, gT0, r.tCarve);
+      }
+
+      // 3. + CARDINAL AXIAL CROSS (4 Gopuras, 50° West vs. 70° N/S/E Stairs, Cruciform Galleries & Préah Poan Basins)
+      prasat(r.cx - topHX, 0, yTop, 4.2, r.gopH, gT0 + 1.0, r.tCarve, r.k === 1);
+      prasat(r.cx + topHX, 0, yTop, 3.8, r.gopH * 0.88, gT0 + 1.2, r.tCarve, false);
+      prasat(r.cx, -topHZ, yTop, 3.8, r.gopH * 0.88, gT0 + 1.2, r.tCarve, false);
+      prasat(r.cx, +topHZ, yTop, 3.8, r.gopH * 0.88, gT0 + 1.2, r.tCarve, false);
+
+      // Axial Staircases: Bakan West stair = ~50° gentler ceremonial slope; N, S, E = ~70° cliff stairs!
+      if (r.k === 1) {
+        const stSteps = 8;
+        // West 50° stair (run = 13 / tan(50°) ≈ 10.9 m)
+        for (let s = 0; s < stSteps; s++) {
+          const f = (s + 0.5) / stSteps;
+          emit(-30.0 - (1 - f) * 10.9, 10.0 + f * 13.0 * 0.5, 0, 1.8, f * 13.0, 5.4, MAT_SANDSTONE, r.t0 + 4.8, 999, 2);
+        }
+        // East, North, South 70° stairs (run = 13 / tan(70°) ≈ 4.7 m!)
+        for (let s = 0; s < stSteps; s++) {
+          const f = (s + 0.5) / stSteps;
+          emit(+30.0 + (1 - f) * 4.7, 10.0 + f * 13.0 * 0.5, 0, 1.2, f * 13.0, 4.6, MAT_SANDSTONE, r.t0 + 4.8, 999, 2);
+          emit(0, 10.0 + f * 13.0 * 0.5, -30.0 - (1 - f) * 4.7, 4.6, f * 13.0, 1.2, MAT_SANDSTONE, r.t0 + 4.8, 999, 2);
+          emit(0, 10.0 + f * 13.0 * 0.5, +30.0 + (1 - f) * 4.7, 4.6, f * 13.0, 1.2, MAT_SANDSTONE, r.t0 + 4.8, 999, 2);
+        }
+        // Bakan + Cruciform Axial Galleries linking Central Prasat to 4 Cardinal Gopuras (4 inner courtyards)
+        corbelGallerySeg(-28.0, 0, -7.5, 0, yTop, 2.00, false, MAT_SANDSTONE, gT0 + 1.4, r.tCarve);
+        corbelGallerySeg(+7.5, 0, +28.0, 0, yTop, 2.00, false, MAT_SANDSTONE, gT0 + 1.4, r.tCarve);
+        corbelGallerySeg(0, -28.0, 0, -7.5, yTop, 2.00, false, MAT_SANDSTONE, gT0 + 1.4, r.tCarve);
+        corbelGallerySeg(0, +7.5, 0, +28.0, yTop, 2.00, false, MAT_SANDSTONE, gT0 + 1.4, r.tCarve);
+      }
+
+      // Ring 2 West Extension: Préah Poan ("Hall of a Thousand Buddhas") Cruciform Cloister & 4 Sunken Water Basins
+      if (r.k === 2) {
+        const px = -101.5, pw = 34.0; // bridges x = -135.5 (Ring 3 W) to -67.5 (Ring 2 W)
+        box(px, 5.1, 0, 68.0, 3.2, 46.0, MAT_LATERITE, 19.0, 999, 1, 8, 1.6, 8);
+        corbelGallerySeg(px - pw, 0, px + pw, 0, 6.7, 2.45, false, MAT_SANDSTONE, 21.5, r.tCarve);
+        corbelGallerySeg(px, -21.0, px, +21.0, 6.7, 2.45, false, MAT_SANDSTONE, 21.5, r.tCarve);
+        corbelGallerySeg(px - pw, -21.0, px + pw, -21.0, 6.7, 2.2, false, MAT_SANDSTONE, 21.8, r.tCarve);
+        corbelGallerySeg(px - pw, +21.0, px + pw, +21.0, 6.7, 2.2, false, MAT_SANDSTONE, 21.8, r.tCarve);
+        // 4 Sunken Stone-Lined Ritual Water Basins (kunda) in the 4 Quadrants!
+        for (const sx of [-1, 1]) {
+          for (const sz of [-1, 1]) {
+            emit(px + sx * 15.5, 6.45, sz * 10.5, 21.0, 0.45, 13.0, MAT_WATER, 23.0, 999, 0);
+          }
+          // Twin inner courtyard libraries flanking Préah Poan
+          corbelGallerySeg(-52.0 - 8, sx * 32.0, -52.0 + 8, sx * 32.0, 10.0, 2.0, false, MAT_SANDSTONE, 22.5, r.tCarve);
+        }
+      }
+
+      // Ring 3 West Cruciform Stepped Naga Portico
+      if (r.k === 3) {
+        box(-147.0, 4.6, 0, 23.0, 3.2, 18.0, MAT_SANDSTONE, 25.0, 999, 2, 6, 1.6, 6);
+      }
+
+      // 4. × DIAGONAL QUINCUNX CORNER TOWERS (4 Corners around 1 Central Axis = 4 + 1 = 5 Meru!)
+      if (r.corH > 0.5) {
+        const cr = r.k === 1 ? 4.9 : (r.k === 2 ? 3.8 : 3.4);
+        for (const sx of [-1, 1]) {
+          for (const sz of [-1, 1]) {
+            prasat(r.cx + sx * topHX, sz * topHZ, yTop, cr, r.corH, gT0 + 1.5, r.tCarve, r.k === 1);
+          }
+        }
+      }
+    }
+
+    // Execute mandala(r) across all 6 concentric levels k = 5..0
+    for (const ring of RINGS) mandala(ring);
+
+    // +0.75° Vernal Equinox Sunrise Sightline Beam (Stencel, Gifford & Morón, Science 193, 1976)
+    emit(-360.0, 44.0, -4.7, 740.0, 0.55, 0.55, MAT_SUN_RAY, 55.0, 999, 4);
+
+    return new Float32Array(data);
+  }
+
+  // ============================================================================
+  // WEBGL2 HARDWARE-INSTANCED DUAL-MODE RENDERER
+  // ============================================================================
+  const glCanvas = document.getElementById('glCanvas');
+  const hudCanvas = document.getElementById('hudCanvas');
+  const ctx2d = hudCanvas.getContext('2d');
+  const gl = glCanvas.getContext('webgl2', { antialias: true, alpha: false, depth: true });
+  if (!gl) {
+    document.body.innerHTML = '<div style="padding:32px;color:#fff">WebGL2 is required for this 3D study.</div>';
+    return;
+  }
+
+  const VS_SRC = `#version 300 es
+  precision highp float;
+  precision highp int;
+
+  layout(location = 0) in vec3 aVert;
+  layout(location = 1) in vec3 aNorm;
+
+  // Per-instance attributes (11 floats = 44 bytes)
+  layout(location = 2) in vec3 aPos;
+  layout(location = 3) in vec3 aSize;
+  layout(location = 4) in float aMat;
+  layout(location = 5) in float aT0;
+  layout(location = 6) in float aT1;
+  layout(location = 7) in float aFlags;
+  layout(location = 8) in float aRnd;
+
+  uniform mat4 uProjView;
+  uniform float uTurn;
+  uniform int uEngineMode;
+  uniform int uScaffMode; // 0=Auto, 1=On, 2=Off
+  uniform int uCutMode;   // 0=Off, 1=EW Axial, 2=SE Quadrant
+  uniform int uStressMode;// 0..4
+  uniform int uPass;      // 0=Core/Opaque, 1=Translucent Skin/Water/Scaff
+  uniform int uStyle;     // 0=Pagoda Semi-Opaque, 1=Sculptural, 2=Paper, 3=X-Ray
+  uniform float uModeTime;
+
+  out vec3 vNorm;
+  out vec3 vWorld;
+  out vec3 vLocal;
+  out vec3 vSize;
+  flat out int vMat;
+  flat out int vFlags;
+  out float vRnd;
+  out float vCarveProg;
+  out float vStress;
+
+  void main() {
+    int mat = int(aMat + 0.5);
+    int flags = int(aFlags + 0.5);
+    bool isScaff = (flags & 4) != 0 && mat != 12;
+    bool isCore = (flags & 1) != 0;
+    bool isWater = (mat == 11 || mat == 12);
+
+    // Pass filtering for artifact-free semi-transparency
+    bool translucentStyle = (uStyle == 0 || uStyle == 3);
+    bool goesToPass1 = isWater || (translucentStyle && !isCore);
+    if ((uPass == 0 && goesToPass1) || (uPass == 1 && !goesToPass1)) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      return;
+    }
+
+    // Timeline visibility & scaffolding override
+    float effT0 = aT0;
+    float effT1 = aT1;
+    if (isScaff) {
+      if (uScaffMode == 2) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+      if (uScaffMode == 1) { effT0 = 0.0; effT1 = 999.0; }
+    }
+    if (mat == 12 && uTurn < 54.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+    if (uTurn < effT0 || uTurn > effT1) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      return;
+    }
+
+    // Per-pixel precision cutaway happens in Fragment Shader so large plinths & sand cores slice cleanly!
+
+    // Smooth lowering arrival animation
+    float grow = clamp((uTurn - effT0) / 1.35, 0.0, 1.0);
+    float drop = (1.0 - grow) * (1.0 - grow) * (isScaff ? 3.0 : 5.5);
+
+    // Rough quarry lifting bosses before in-situ carving (T 32..44)
+    float carveProg = clamp((uTurn - 32.0) / 10.0, 0.0, 1.0);
+    if (mat == 5) carveProg = clamp((uTurn - 54.0) / 4.0, 0.0, 1.0);
+    vec3 sz = aSize;
+    if ((flags & 2) != 0 && uEngineMode == 1 && mat != 11) {
+      sz += vec3(0.08 * (1.0 - carveProg));
+    }
+
+    vec3 pos = aPos + vec3(0.0, drop, 0.0);
+    float stress = 0.25;
+
+    // Counterfactual Structural & Geotechnical Regimes (Damped one-way physics)
+    float imp = 1.0 - exp(-2.4 * uModeTime);
+    if (uStressMode == 1) {
+      // Intact suction & half-vault buttress equilibrium
+      if (mat == 1) stress = 0.22; // Suction-stabilized Angkor sand (SF > 10x)
+      else if (mat == 6) stress = 0.58; // Active half-vault flying buttress compression
+      else if (mat == 3 || mat == 4) stress = clamp(0.30 + (65.0 - pos.y) * 0.006, 0.2, 0.72);
+      else if (mat == 2) stress = 0.45;
+    } else if (uStressMode == 2) {
+      // Mode 2: Remove Half-Vault Verandah Buttress + 1947 Southern Gallery Collapse
+      if (mat == 6) {
+        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+        return;
+      }
+      if ((flags & 8) != 0) {
+        stress = 0.96;
+        float hFrac = clamp((pos.y - 3.0) / 6.5, 0.0, 1.0);
+        pos.z += imp * (2.65 * hFrac + 0.45);
+        pos.y -= imp * (2.45 * hFrac * hFrac + 0.38);
+      } else if (mat == 3 || mat == 4) {
+        stress = 0.48;
+      }
+    } else if (uStressMode == 3) {
+      // Mode 3: 10-Min Submerged Angkor-Sand Slaking Blowout (Iwasaki 2026 / 1943 Baphuon Mode)
+      if (mat == 11 && abs(pos.x + 210.0) > 400.0) {
+        // Moat drained!
+        pos.y -= 1.4 * imp;
+      }
+      if ((flags & 16) != 0 && (pos.x > -8.0 || pos.z > -8.0)) {
+        stress = 0.98;
+        vec2 radial = normalize(vec2(max(0.1, pos.x + 8.0), max(0.1, pos.z + 8.0)));
+        float slake = imp * clamp((25.0 - pos.y) / 15.0, 0.22, 1.0);
+        pos.xz += radial * (9.5 * slake);
+        pos.y -= 3.6 * slake;
+      } else if (mat == 1) {
+        stress = 0.82;
+      }
+    } else if (uStressMode == 4) {
+      // Mode 4: Pre-Angkor Vertical Face-Bedding Exfoliation Buckling (<12% vs 50%)
+      if ((flags & 32) != 0) {
+        stress = 0.97;
+        pos.x += imp * 0.28 * sin(aRnd * 18.0);
+        sz.x *= (1.0 + 0.22 * imp);
+      } else {
+        stress = 0.18;
+      }
+    }
+
+    vec3 local = aVert * sz;
+    // Slight +0.75° astronomical tilt on the Vernal Equinox Sun Beam
+    if (mat == 12) {
+      float t = aVert.x;
+      local.y += t * 38.0;
+      local.z += t * 9.7;
+    }
+
+    vec3 world = pos + local;
+    vWorld = world;
+    vLocal = aVert;
+    vSize = sz;
+    vNorm = aNorm;
+    vMat = mat;
+    vFlags = flags;
+    vRnd = aRnd;
+    vCarveProg = carveProg;
+    vStress = stress;
+    gl_Position = uProjView * vec4(world, 1.0);
+  }`;
+
+  const FS_SRC = `#version 300 es
+  precision highp float;
+  precision highp int;
+
+  in vec3 vNorm;
+  in vec3 vWorld;
+  in vec3 vLocal;
+  in vec3 vSize;
+  flat in int vMat;
+  flat in int vFlags;
+  in float vRnd;
+  in float vCarveProg;
+  in float vStress;
+
+  uniform int uEngineMode;
+  uniform int uStyle;      // 0=Pagoda Semi-Opaque, 1=Sculptural, 2=Paper, 3=X-Ray
+  uniform int uCutMode;    // 0=Off, 1=EW Axial, 2=SE Quadrant
+  uniform int uStressMode;
+  uniform float uTurn;
+
+  out vec4 fragColor;
+
+  vec3 heatColor(float t) {
+    vec3 c1 = vec3(0.14, 0.74, 0.58);
+    vec3 c2 = vec3(0.95, 0.74, 0.16);
+    vec3 c3 = vec3(0.94, 0.20, 0.18);
+    return t < 0.5 ? mix(c1, c2, t * 2.0) : mix(c2, c3, (t - 0.5) * 2.0);
+  }
+
+  void main() {
+    // Razor-sharp per-pixel architectural cutaway (keeping Trouvé's central gold shaft & plain intact!)
+    bool isCentralGold = (vMat == 7 && length(vWorld.xz) < 1.9);
+    if (!isCentralGold && vMat != 0 && vMat != 12) {
+      if (uCutMode == 1 && vWorld.z > 0.0 && vWorld.x > -760.0 && vWorld.x < 350.0) discard;
+      if (uCutMode == 2 && vWorld.x > 0.0 && vWorld.z > 0.0 && vWorld.x < 350.0 && vWorld.z < 350.0) discard;
+    }
+    bool paper = (uStyle == 2);
+    vec3 base = vec3(0.76, 0.73, 0.66);
+    float alpha = 1.0;
+
+    if (vMat == 0) { // Alluvial plain
+      base = paper ? vec3(0.84, 0.81, 0.73) : vec3(0.11, 0.14, 0.11);
+    } else if (vMat == 1) { // Compacted Angkor sand (SPT N=100-200)
+      base = paper ? vec3(0.84, 0.71, 0.45) : vec3(0.83, 0.67, 0.36);
+    } else if (vMat == 2) { // Vesicular laterite retaining masonry
+      base = paper ? vec3(0.70, 0.35, 0.25) : vec3(0.66, 0.28, 0.19);
+    } else if (vMat == 3) { // Phnom Kulen sandstone
+      base = paper ? vec3(0.85, 0.82, 0.75) : vec3(0.78, 0.75, 0.67);
+    } else if (vMat == 4) { // 12th-c. carved bas-reliefs
+      base = paper ? vec3(0.79, 0.73, 0.61) : vec3(0.85, 0.78, 0.62);
+    } else if (vMat == 5) { // 1546-1564 Ang Chan I NE bas-relief panels
+      base = mix(vec3(0.74, 0.72, 0.66), vec3(0.92, 0.76, 0.42), vCarveProg);
+    } else if (vMat == 6) { // Half-vault verandah flying buttress
+      base = paper ? vec3(0.75, 0.78, 0.74) : vec3(0.68, 0.76, 0.73);
+    } else if (vMat == 7) { // Trouvé (1934) gold leaves & 23m axis shaft
+      base = vec3(1.00, 0.80, 0.18);
+    } else if (vMat == 8) { // Sonnemann GPR buried Phase-1 western towers
+      base = vec3(0.74, 0.44, 0.88);
+    } else if (vMat == 9) { // Temporary earth hauling ramps
+      base = vec3(0.58, 0.43, 0.25);
+    } else if (vMat == 10) { // Bamboo & hardwood lattice scaffolding
+      base = paper ? vec3(0.68, 0.47, 0.18) : vec3(0.85, 0.59, 0.22);
+    } else if (vMat == 11) { // Constant-head moat, Préah Poan basins & pools
+      base = paper ? vec3(0.24, 0.46, 0.60) : vec3(0.11, 0.48, 0.66);
+      alpha = paper ? 0.80 : 0.74;
+    } else if (vMat == 12) { // Vernal Equinox sunrise ray (soft feathered beam)
+      float core = clamp(1.0 - length(vLocal.yz) * 2.0, 0.0, 1.0);
+      fragColor = vec4(1.0, 0.86, 0.34, 0.52 * core);
+      return;
+    }
+
+    // Subtle Phnom Kulen magnetic-susceptibility block variation in Game Engine mode
+    if (uEngineMode == 1 && vMat >= 2 && vMat <= 6) {
+      base *= (0.93 + 0.14 * vRnd);
+    }
+
+    // Stress heatmap override in Modes 1..4
+    if (uStressMode > 0 && vMat >= 1 && vMat <= 6) {
+      base = mix(base, heatColor(vStress), 0.76);
+    }
+
+    // Clean shapes3d directional Lambertian lighting + solid section-plane shading when sliced!
+    vec3 N = normalize(gl_FrontFacing ? vNorm : -vNorm);
+    vec3 L1 = normalize(vec3(0.62, 0.78, -0.34)); // Equinox morning sun from East
+    vec3 L2 = normalize(vec3(-0.45, 0.40, 0.65)); // Sky fill
+    float diff = max(0.0, dot(N, L1));
+    float fill = max(0.0, dot(N, L2));
+    float shade = gl_FrontFacing ? (0.28 + 0.66 * diff + 0.16 * fill) : 0.82;
+
+    // Edge & dry-rubbed ashlar joint treatment
+    vec3 dEdge = abs(vLocal) * 2.0;
+    float maxE = max(max(dEdge.x, dEdge.y), dEdge.z);
+    float midE = dEdge.x + dEdge.y + dEdge.z - maxE - min(min(dEdge.x, dEdge.y), dEdge.z);
+    float edgeMask = smoothstep(0.93, 1.0, midE);
+
+    if (uEngineMode == 1 && vMat >= 2 && vMat <= 6) {
+      // Dry-rubbed 1.2 cm ashlar joint shadow + quarry lifting-peg socket before in-situ carving!
+      shade *= (1.0 - 0.18 * edgeMask);
+      if ((vFlags & 2) != 0 && vCarveProg < 0.92 && abs(N.y) < 0.5) {
+        float peg = length(vLocal.xz) < 0.11 && abs(vLocal.y) < 0.14 ? 1.0 : 0.0;
+        shade *= (1.0 - 0.45 * (1.0 - vCarveProg) * peg);
+      }
+    } else if (paper) {
+      // Crisp EFEO architectural plate ink contour accent
+      shade *= (1.0 - 0.14 * edgeMask);
+    }
+
+    vec3 col = base * shade;
+    if (vMat == 7) col = base * (0.75 + 0.45 * diff); // Gleaming beaten gold
+
+    // Style-specific opacity & X-Ray blueprint glow
+    if (uStyle == 0 && vMat != 0 && vMat != 7 && vMat != 11) {
+      // Pagoda Semi-Opaque: velvety multi-layer translucency revealing Angkor sand + laterite + gold shaft!
+      if (vMat == 1 || vMat == 2 || vMat == 8) {
+        alpha = 0.90;
+      } else if (vMat == 9 || vMat == 10) {
+        alpha = 0.88;
+      } else {
+        alpha = 0.38 + 0.14 * edgeMask;
+        col = mix(col, base * 1.06, 0.18);
+      }
+    } else if (uStyle == 3 && vMat != 7) {
+      // X-Ray Blueprint
+      bool isCore = (vFlags & 1) != 0;
+      if (vMat == 0) {
+        col = vec3(0.03, 0.06, 0.10);
+        alpha = 1.0;
+      } else if (isCore) {
+        alpha = 0.92;
+      } else {
+        alpha = (vMat == 11) ? 0.30 : 0.20;
+        col = mix(col, vec3(0.32, 0.78, 1.0), 0.42 * edgeMask);
+      }
+    }
+
+    fragColor = vec4(col, alpha);
+  }`;
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error(gl.getShaderInfoLog(sh));
+      throw new Error(gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS_SRC));
+  gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS_SRC));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    throw new Error(gl.getProgramInfoLog(prog));
+  }
+  gl.useProgram(prog);
+
+  const uLoc = {
+    projView:   gl.getUniformLocation(prog, 'uProjView'),
+    turn:       gl.getUniformLocation(prog, 'uTurn'),
+    engineMode: gl.getUniformLocation(prog, 'uEngineMode'),
+    scaffMode:  gl.getUniformLocation(prog, 'uScaffMode'),
+    cutMode:    gl.getUniformLocation(prog, 'uCutMode'),
+    stressMode: gl.getUniformLocation(prog, 'uStressMode'),
+    pass:       gl.getUniformLocation(prog, 'uPass'),
+    style:      gl.getUniformLocation(prog, 'uStyle'),
+    modeTime:   gl.getUniformLocation(prog, 'uModeTime'),
+  };
+
+  // Unit cube geometry (36 vertices: position + outward normal, CCW winding)
+  const CUBE_VERTS = new Float32Array([
+    // +Y
+    -0.5, 0.5,-0.5, 0,1,0,  -0.5, 0.5, 0.5, 0,1,0,   0.5, 0.5, 0.5, 0,1,0,
+    -0.5, 0.5,-0.5, 0,1,0,   0.5, 0.5, 0.5, 0,1,0,   0.5, 0.5,-0.5, 0,1,0,
+    // -Y
+    -0.5,-0.5, 0.5, 0,-1,0, -0.5,-0.5,-0.5, 0,-1,0,  0.5,-0.5,-0.5, 0,-1,0,
+    -0.5,-0.5, 0.5, 0,-1,0,  0.5,-0.5,-0.5, 0,-1,0,  0.5,-0.5, 0.5, 0,-1,0,
+    // +Z
+    -0.5,-0.5, 0.5, 0,0,1,   0.5,-0.5, 0.5, 0,0,1,   0.5, 0.5, 0.5, 0,0,1,
+    -0.5,-0.5, 0.5, 0,0,1,   0.5, 0.5, 0.5, 0,0,1,  -0.5, 0.5, 0.5, 0,0,1,
+    // -Z
+     0.5,-0.5,-0.5, 0,0,-1, -0.5,-0.5,-0.5, 0,0,-1, -0.5, 0.5,-0.5, 0,0,-1,
+     0.5,-0.5,-0.5, 0,0,-1, -0.5, 0.5,-0.5, 0,0,-1,  0.5, 0.5,-0.5, 0,0,-1,
+    // +X
+     0.5,-0.5, 0.5, 1,0,0,   0.5,-0.5,-0.5, 1,0,0,   0.5, 0.5,-0.5, 1,0,0,
+     0.5,-0.5, 0.5, 1,0,0,   0.5, 0.5,-0.5, 1,0,0,   0.5, 0.5, 0.5, 1,0,0,
+    // -X
+    -0.5,-0.5,-0.5,-1,0,0,  -0.5,-0.5, 0.5,-1,0,0,  -0.5, 0.5, 0.5,-1,0,0,
+    -0.5,-0.5,-0.5,-1,0,0,  -0.5, 0.5, 0.5,-1,0,0,  -0.5, 0.5,-0.5,-1,0,0,
+  ]);
+
+  const cubeVbo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, cubeVbo);
+  gl.bufferData(gl.ARRAY_BUFFER, CUBE_VERTS, gl.STATIC_DRAW);
+
+  function createInstancedVao(floatData) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, cubeVbo);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+
+    const ibo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, ibo);
+    gl.bufferData(gl.ARRAY_BUFFER, floatData, gl.STATIC_DRAW);
+    const stride = 11 * 4;
+    const attrs = [
+      [2, 3, 0],  // aPos
+      [3, 3, 12], // aSize
+      [4, 1, 24], // aMat
+      [5, 1, 28], // aT0
+      [6, 1, 32], // aT1
+      [7, 1, 36], // aFlags
+      [8, 1, 40], // aRnd
+    ];
+    for (const [loc, size, off] of attrs) {
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride, off);
+      gl.vertexAttribDivisor(loc, 1);
+    }
+    gl.bindVertexArray(null);
+    return { vao, count: floatData.length / 11, raw: floatData };
+  }
+
+  const studioMesh = createInstancedVao(buildWorld(false));
+  let discreteMesh = null; // Lazy-built in <45ms when Game Engine · on is toggled
+
+  // ============================================================================
+  // INTERACTIVE STATE, CAMERA PRESETS & MATRIX MATH
+  // ============================================================================
+  const STYLES = [
+    'Style · Pagoda Semi-Opaque',
+    'Style · Sculptural (shapes3d)',
+    'Style · EFEO Folio Paper',
+    'Style · X-Ray Blueprint'
+  ];
+  const SCAFF_LABELS = ['Scaffolding · Auto', 'Scaffolding · On', 'Scaffolding · Off'];
+  const CUT_LABELS   = ['Cutaway · Off', 'Cutaway · Axial E–W', 'Cutaway · SE Quadrant'];
+
+  const state = {
+    turn: 56.0,
+    playing: false,
+    style: 0,
+    engineMode: 0,
+    scaffMode: 0,
+    cutMode: 0,
+    stressMode: 0,
+    modeStartTime: performance.now(),
+    // Orbit camera (target + spherical angles + distance)
+    tx: -24.0, ty: 16.0, tz: 0.0,
+    yaw: -2.28, pitch: 0.44, dist: 310.0,
+    goalTx: -24.0, goalTy: 16.0, goalTz: 0.0,
+    goalYaw: -2.28, goalPitch: 0.44, goalDist: 310.0,
+  };
+
+  const CAM_PRESETS = {
+    1: { tx: -210, ty:  8, tz:  60, yaw: -2.15, pitch: 0.58, dist: 1580, cut: 0 },
+    2: { tx:  -24, ty: 16, tz:   0, yaw: -2.28, pitch: 0.44, dist:  310, cut: 0 },
+    3: { tx:   -4, ty: 24, tz:   0, yaw:  1.26, pitch: 0.23, dist:  126, cut: 1 },
+    4: { tx:  -22, ty:  8, tz:  88, yaw:  0.98, pitch: 0.25, dist:   54, cut: 2 },
+    5: { tx: -120, ty: 28, tz:   0, yaw: -3.128, pitch: 0.06, dist: 560, cut: 0 },
+  };
+
+  function setCameraPreset(id) {
+    const p = CAM_PRESETS[id];
+    if (!p) return;
+    state.goalTx = p.tx; state.goalTy = p.ty; state.goalTz = p.tz;
+    state.goalYaw = p.yaw; state.goalPitch = p.pitch; state.goalDist = p.dist;
+    state.cutMode = p.cut;
+    document.getElementById('btnCut').textContent = CUT_LABELS[state.cutMode];
+    document.getElementById('btnCut').classList.toggle('active', state.cutMode > 0);
+    for (let i = 1; i <= 5; i++) {
+      document.getElementById('cam' + i).classList.toggle('active', i === id);
+    }
+    if (id === 5 && state.turn < 54.0) setTurn(60.0);
+  }
+
+  function mat4Perspective(fov, aspect, near, far) {
+    const f = 1.0 / Math.tan(fov * 0.5);
+    const nf = 1.0 / (near - far);
+    return new Float32Array([
+      f / aspect, 0, 0, 0,
+      0, f, 0, 0,
+      0, 0, (far + near) * nf, -1,
+      0, 0, (2 * far * near) * nf, 0
+    ]);
+  }
+  function mat4LookAt(ex, ey, ez, tx, ty, tz) {
+    let zx = ex - tx, zy = ey - ty, zz = ez - tz;
+    let zl = Math.hypot(zx, zy, zz) || 1;
+    zx /= zl; zy /= zl; zz /= zl;
+    let xx = zz, xy = 0, xz = -zx; // cross(up=(0,1,0), z)
+    let xl = Math.hypot(xx, xy, xz) || 1;
+    xx /= xl; xz /= xl;
+    const yx = zy * xz - zz * xy;
+    const yy = zz * xx - zx * xz;
+    const yz = zx * xy - zy * xx;
+    return new Float32Array([
+      xx, yx, zx, 0,
+      xy, yy, zy, 0,
+      xz, yz, zz, 0,
+      -(xx * ex + xy * ey + xz * ez),
+      -(yx * ex + yy * ey + yz * ez),
+      -(zx * ex + zy * ey + zz * ez),
+      1
+    ]);
+  }
+  function mat4Mul(a, b) {
+    const out = new Float32Array(16);
+    for (let i = 0; i < 4; i++) {
+      for (let j = 0; j < 4; j++) {
+        out[j * 4 + i] =
+          a[0 * 4 + i] * b[j * 4 + 0] +
+          a[1 * 4 + i] * b[j * 4 + 1] +
+          a[2 * 4 + i] * b[j * 4 + 2] +
+          a[3 * 4 + i] * b[j * 4 + 3];
+      }
+    }
+    return out;
+  }
+
+  // ============================================================================
+  // HISTORICAL PHASE METADATA & HUD TELEMETRY
+  // ============================================================================
+  const PHASES = [
+    {
+      maxT: 6.5, title: 'Phase 0 · Sacred Axis Seed & Early Shrines', epoch: 'Pre-1113 – c. 1115 CE',
+      desc: 'Quaternary silty-sand floodplain (0 to −5 m water table; zero bedrock). Masons align the +0.75° equinoctial axis, seal 2 beaten gold leaves in a laterite box at (0,0,0) (Trouvé 1935), and raise 8 western cross-shrines later detected by GPR (Sonnemann 2015).'
+    },
+    {
+      maxT: 18.0, title: 'Phase 1 · Moat Excavation & 1:2:4 Sand-Laterite Core', epoch: 'c. 1115 – 1122 CE',
+      desc: 'Inside-out construction: cutting the 190 m-wide outer moat (1.83M m³ = 3.39 Mt) and 8 southern LiDAR spiral embankments supplies hand-rammed unsaturated "Angkor sand" (SPT N=100–200) inside stepped 1:2:4 laterite shells (+3.5, +10, +23 m) with earth hauling ramps.'
+    },
+    {
+      maxT: 32.0, title: 'Phase 2 · Kulen 34 km Canal, Corbel Vaults & Bamboo Scaffolds', epoch: 'c. 1122 – 1135 CE',
+      desc: 'Feldspathic arenite blocks (>88% horizontal bedding, Uchida 1998) float down the 34 km Phnom Kulen canal (Uchida & Shimoda 2013), hoisted by pegged lifting holes & sheerlegs inside lashed bamboo/timber scaffolding to close 2.45 m ogival corbelled galleries & 5 Bakan towers.'
+    },
+    {
+      maxT: 44.0, title: 'Phase 3 · Top-Down In-Situ Carving & Buried GPR Towers', epoch: 'c. 1135 – 1150 CE',
+      desc: 'Rough quarry bosses are dressed top-down in situ into redented lotus-bud towers and 600+ m of seamless bas-reliefs (incl. 88 devas / 92 asuras Churning of the Ocean of Milk). Earth ramps clear away; Phase-1 western shrines are buried under the Naga causeway.'
+    },
+    {
+      maxT: 54.0, title: 'Phase 4 · 10.2 km Moat Revetments, 82 ha Grid & Préah Poan', epoch: 'Late 12th – 14th c. CE',
+      desc: 'Stepped sandstone-and-laterite moat revetments lock the constant-head groundwater buffer; the 82 ha enclosure houses an orthogonal grid of habitation mounds & trapeang ponds (Evans & Fletcher 2015); bamboo scaffolds strike and Préah Poan becomes a Theravāda pilgrim cloister.'
+    },
+    {
+      maxT: 65.0, title: 'Phase 5 · Ang Chan 1546–1564 Reliefs & Equinox Crown', epoch: '1546 – 1564 CE → Present',
+      desc: 'King Ang Chan I’s artisans carve the two unfinished northeastern bas-relief panels four centuries after Sūryavarman II (Paramaviṣṇuloka). On the spring equinox, the rising sun sights +0.75° straight over the 65.0 m central lotus pinnacle (62.0 m above causeway).'
+    }
+  ];
+
+  const STRESS_READOUTS = [
+    { txt: 'Suction SF >10× · Pier 2.8×', col: 'var(--ok)' },
+    { txt: 'Bearing 0.27 MPa (SF 5.5–11×)', col: 'var(--ok)' },
+    { txt: '1947 Pier Collapse: SF 1.17→0.82×', col: 'var(--danger)' },
+    { txt: '10-Min Wet Slake: SF 0.57× BLOWOUT', col: 'var(--danger)' },
+    { txt: 'Face-Bedded (<12%): Lamina Buckling', col: 'var(--accent)' }
+  ];
+
+  function updateHudText() {
+    const t = state.turn;
+    const ph = PHASES.find(p => t <= p.maxT) || PHASES[PHASES.length - 1];
+    document.getElementById('phaseTitle').textContent = ph.title;
+    document.getElementById('phaseEpoch').textContent = ph.epoch;
+    document.getElementById('phaseDesc').textContent = ph.desc;
+    document.getElementById('turnReadout').textContent = `T ${t.toFixed(1)} / 64`;
+    document.getElementById('scrub').value = t;
+
+    const earthFrac = Math.min(1, Math.max(0, (t - 5) / 14));
+    const stoneFrac = Math.min(1, Math.max(0, (t - 8) / 36));
+    document.getElementById('mEarth').textContent = `${(1.83 * earthFrac).toFixed(2)}M m³ (${(3.39 * earthFrac).toFixed(2)} Mt)`;
+    document.getElementById('mStone').textContent = `${(0.48 * stoneFrac).toFixed(2)}M m³ (${(1.12 * stoneFrac).toFixed(2)} Mt)`;
+
+    const sr = STRESS_READOUTS[state.stressMode];
+    const elSF = document.getElementById('mSF');
+    elSF.textContent = sr.txt;
+    elSF.style.color = sr.col;
+
+    const btns = document.querySelectorAll('.phase-btn');
+    let activeIdx = PHASES.indexOf(ph);
+    btns.forEach((b, idx) => b.classList.toggle('current', idx === activeIdx));
+  }
+
+  function setTurn(v) {
+    state.turn = Math.max(0, Math.min(64, v));
+    updateHudText();
+  }
+
+  // ============================================================================
+  // POINTER ORBIT / PAN / ZOOM & KEYBOARD CONTROLS
+  // ============================================================================
+  let dragging = false, panDrag = false, lx = 0, ly = 0;
+  glCanvas.addEventListener('pointerdown', e => {
+    dragging = true;
+    panDrag = e.shiftKey || e.button === 2 || e.button === 1;
+    lx = e.clientX; ly = e.clientY;
+    glCanvas.setPointerCapture(e.pointerId);
+  });
+  glCanvas.addEventListener('contextmenu', e => e.preventDefault());
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    lx = e.clientX; ly = e.clientY;
+    if (panDrag) {
+      const s = state.goalDist * 0.0014;
+      const cosY = Math.cos(state.goalYaw), sinY = Math.sin(state.goalYaw);
+      state.goalTx -= (-sinY * dx) * s;
+      state.goalTz -= ( cosY * dx) * s;
+      state.goalTy += dy * s;
+    } else {
+      state.goalYaw -= dx * 0.0055;
+      state.goalPitch = Math.max(0.03, Math.min(1.48, state.goalPitch + dy * 0.0055));
+    }
+  });
+  window.addEventListener('pointerup', () => { dragging = false; });
+  glCanvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const factor = Math.exp(e.deltaY * 0.0011);
+    state.goalDist = Math.max(22.0, Math.min(2400.0, state.goalDist * factor));
+  }, { passive: false });
+
+  // UI Bindings
+  for (let i = 1; i <= 5; i++) {
+    document.getElementById('cam' + i).addEventListener('click', () => setCameraPreset(i));
+  }
+  document.getElementById('btnPlay').addEventListener('click', () => {
+    state.playing = !state.playing;
+    if (state.playing && state.turn >= 63.9) state.turn = 0.0;
+    document.getElementById('btnPlay').textContent = state.playing ? '⏸ Pause' : '▶ Play';
+  });
+  document.getElementById('scrub').addEventListener('input', e => {
+    state.playing = false;
+    document.getElementById('btnPlay').textContent = '▶ Play';
+    setTurn(parseFloat(e.target.value));
+  });
+  document.querySelectorAll('.phase-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.playing = false;
+      document.getElementById('btnPlay').textContent = '▶ Play';
+      setTurn(parseFloat(btn.dataset.t));
+    });
+  });
+
+  function toggleStyle() {
+    state.style = (state.style + 1) % STYLES.length;
+    document.getElementById('btnStyle').textContent = STYLES[state.style];
+    document.body.classList.toggle('paper-theme', state.style === 2);
+  }
+  function toggleEngine() {
+    state.engineMode = state.engineMode ? 0 : 1;
+    if (state.engineMode === 1 && !discreteMesh) {
+      discreteMesh = createInstancedVao(buildWorld(true));
+    }
+    const b = document.getElementById('btnEngine');
+    b.textContent = state.engineMode ? 'Game Engine · on' : 'Game Engine · off';
+    b.classList.toggle('active', state.engineMode === 1);
+  }
+  function toggleScaff() {
+    state.scaffMode = (state.scaffMode + 1) % 3;
+    const b = document.getElementById('btnScaff');
+    b.textContent = SCAFF_LABELS[state.scaffMode];
+    b.classList.toggle('active', state.scaffMode !== 2);
+  }
+  function toggleCut() {
+    state.cutMode = (state.cutMode + 1) % 3;
+    const b = document.getElementById('btnCut');
+    b.textContent = CUT_LABELS[state.cutMode];
+    b.classList.toggle('active', state.cutMode > 0);
+  }
+  function toggleKernel() {
+    const d = document.getElementById('kernelDrawer');
+    const open = d.classList.toggle('open');
+    document.getElementById('btnKernel').classList.toggle('active', open);
+  }
+
+  document.getElementById('btnStyle').addEventListener('click', toggleStyle);
+  document.getElementById('btnEngine').addEventListener('click', toggleEngine);
+  document.getElementById('btnScaff').addEventListener('click', toggleScaff);
+  document.getElementById('btnCut').addEventListener('click', toggleCut);
+  document.getElementById('btnKernel').addEventListener('click', toggleKernel);
+  document.getElementById('btnCloseKernel').addEventListener('click', toggleKernel);
+  document.getElementById('selMode').addEventListener('change', e => {
+    state.stressMode = parseInt(e.target.value, 10);
+    state.modeStartTime = performance.now();
+    updateHudText();
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    const k = e.key.toLowerCase();
+    if (k === ' ') { e.preventDefault(); document.getElementById('btnPlay').click(); }
+    else if (k >= '1' && k <= '5') setCameraPreset(parseInt(k, 10));
+    else if (k === 'f') toggleStyle();
+    else if (k === 'e') toggleEngine();
+    else if (k === 'c') toggleScaff();
+    else if (k === 'x') toggleCut();
+    else if (k === 'k') toggleKernel();
+  });
+
+  // ============================================================================
+  // 3D LABEL CALLOUTS & RENDER LOOP
+  // ============================================================================
+  const LABELS = [
+    { x:    0, y: 67.5, z:    0, txt: 'Central Bakan Prasat · +65.0 m (+62 m above causeway)', minT: 16, maxD: 1900 },
+    { x:    0, y:  1.4, z:    0, txt: 'Trouvé (1934) 23.0 m Shaft & 2 Beaten Gold Leaves (0,0,0)', minT: 0.5, maxD: 420, needCut: true },
+    { x: -101, y: 12.0, z:    0, txt: 'Préah Poan · 4-Basin Cruciform Cloister', minT: 20, maxD: 520 },
+    { x:  -28, y: 13.0, z:   95, txt: '3rd Gallery · 2.45 m Corbel + ½-Vault Flying Buttress', minT: 18, maxD: 600 },
+    { x:   79, y: 12.5, z:  -46, txt: '1546–1564 Ang Chan I NE Bas-Relief Completion', minT: 52, maxD: 650 },
+    { x: -630, y:  9.0, z:   35, txt: 'Sonnemann (2015) GPR Buried Phase-1 Towers', minT: 2.5, maxD: 1650, maxT: 33.5, xRayAlways: true },
+    { x: -722, y: 24.0, z:    0, txt: 'Western Gopura (235 m) & +3 m Naga Causeway', minT: 24, maxD: 1900 },
+    { x: -210, y:  6.0, z: -555, txt: '190 m Constant-Head Moat (1,500 × 1,300 m · 91.7 ha)', minT: 8, maxD: 2300 },
+    { x: -210, y:  8.0, z:  825, txt: '8 Coiled Rectilinear LiDAR Sand Spirals (Evans 2013)', minT: 10, maxD: 2300 },
+    { x:  455, y:  9.0, z: -720, txt: 'Phnom Kulen 34 km Canal Raft Landing (Uchida & Shimoda 2013)', minT: 14, maxD: 2300 },
+  ];
+
+  function projectToScreen(wx, wy, wz, pv, w, h) {
+    const x = pv[0]*wx + pv[4]*wy + pv[8]*wz  + pv[12];
+    const y = pv[1]*wx + pv[5]*wy + pv[9]*wz  + pv[13];
+    const wClip = pv[3]*wx + pv[7]*wy + pv[11]*wz + pv[15];
+    if (wClip <= 0.1) return null;
+    return {
+      sx: (x / wClip * 0.5 + 0.5) * w,
+      sy: (0.5 - y / wClip * 0.5) * h
+    };
+  }
+
+  let lastTime = performance.now();
+  function syncPanelOffsets() {
+    const tb = document.querySelector('.topbar');
+    if (!tb) return;
+    const topPx = Math.max(60, Math.round(tb.getBoundingClientRect().bottom + 10)) + 'px';
+    document.getElementById('sideHud').style.top = topPx;
+    document.getElementById('kernelDrawer').style.top = topPx;
+  }
+  window.addEventListener('resize', syncPanelOffsets);
+  syncPanelOffsets();
+  updateHudText();
+
+  function frame(now) {
+    syncPanelOffsets();
+    const dt = Math.min(0.05, (now - lastTime) * 0.001);
+    lastTime = now;
+
+    if (state.playing) {
+      setTurn(state.turn + dt * 3.1);
+      if (state.turn >= 64.0) {
+        state.playing = false;
+        document.getElementById('btnPlay').textContent = '▶ Play';
+      }
+    }
+
+    // Smooth damped camera glide
+    const damp = 1.0 - Math.exp(-10.0 * dt);
+    state.tx += (state.goalTx - state.tx) * damp;
+    state.ty += (state.goalTy - state.ty) * damp;
+    state.tz += (state.goalTz - state.tz) * damp;
+    state.yaw += (state.goalYaw - state.yaw) * damp;
+    state.pitch += (state.goalPitch - state.pitch) * damp;
+    state.dist += (state.goalDist - state.dist) * damp;
+
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.floor(window.innerWidth * dpr);
+    const h = Math.floor(window.innerHeight * dpr);
+    if (glCanvas.width !== w || glCanvas.height !== h) {
+      glCanvas.width = w; glCanvas.height = h;
+      hudCanvas.width = w; hudCanvas.height = h;
+    }
+
+    gl.viewport(0, 0, w, h);
+    if (state.style === 2) gl.clearColor(0.918, 0.898, 0.855, 1.0);
+    else if (state.style === 3) gl.clearColor(0.016, 0.031, 0.058, 1.0);
+    else gl.clearColor(0.020, 0.027, 0.039, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    const ex = state.tx + state.dist * Math.cos(state.pitch) * Math.cos(state.yaw);
+    const ey = Math.max(2.0, state.ty + state.dist * Math.sin(state.pitch));
+    const ez = state.tz + state.dist * Math.cos(state.pitch) * Math.sin(state.yaw);
+
+    // Dynamic near/far prevents 24-bit Z-fighting from 22 m zoom out to 2,400 m!
+    const near = Math.max(0.5, state.dist * 0.0045);
+    const far  = Math.max(3200.0, state.dist * 6.5);
+    const proj = mat4Perspective(42 * Math.PI / 180, w / Math.max(1, h), near, far);
+    const view = mat4LookAt(ex, ey, ez, state.tx, state.ty, state.tz);
+    const pv   = mat4Mul(proj, view);
+
+    const mesh = (state.engineMode === 1 && discreteMesh) ? discreteMesh : studioMesh;
+    document.getElementById('mBlocks').textContent =
+      mesh.count.toLocaleString() + (state.engineMode ? ' GPU blocks' : ' studio vols');
+
+    gl.useProgram(prog);
+    gl.uniformMatrix4fv(uLoc.projView, false, pv);
+    gl.uniform1f(uLoc.turn, state.turn);
+    gl.uniform1i(uLoc.engineMode, state.engineMode);
+    gl.uniform1i(uLoc.scaffMode, state.scaffMode);
+    gl.uniform1i(uLoc.cutMode, state.cutMode);
+    gl.uniform1i(uLoc.stressMode, state.stressMode);
+    gl.uniform1i(uLoc.style, state.style);
+    gl.uniform1f(uLoc.modeTime, (now - state.modeStartTime) * 0.001);
+
+    gl.bindVertexArray(mesh.vao);
+    gl.enable(gl.DEPTH_TEST);
+
+    // PASS 0: Opaque / Structural Core Skeleton (render backfaces on cutaway planes for solid section fill!)
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    if (state.cutMode > 0) {
+      gl.disable(gl.CULL_FACE);
+    } else {
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.BACK);
+    }
+    gl.uniform1i(uLoc.pass, 0);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, mesh.count);
+
+    // PASS 1: Two-sided sorted translucent skin, water & bamboo scaffolding
+    gl.enable(gl.CULL_FACE);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.uniform1i(uLoc.pass, 1);
+    gl.cullFace(gl.FRONT);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, mesh.count);
+    gl.cullFace(gl.BACK);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, mesh.count);
+    gl.depthMask(true);
+
+    // 2D Architectural Callout Overlay & Vernal Equinox Sun Disc
+    ctx2d.clearRect(0, 0, w, h);
+    ctx2d.save();
+    ctx2d.scale(dpr, dpr);
+    const cw = window.innerWidth, ch = window.innerHeight;
+    const paper = (state.style === 2);
+
+    // Draw Equinox Rising Sun Orb in the Eastern Sky at T >= 54
+    if (state.turn >= 54.0) {
+      const sunP = projectToScreen(360, 82, 5.0, pv, cw, ch);
+      if (sunP) {
+        const grad = ctx2d.createRadialGradient(sunP.sx, sunP.sy, 2, sunP.sx, sunP.sy, 34);
+        grad.addColorStop(0, 'rgba(255, 240, 170, 0.96)');
+        grad.addColorStop(0.35, 'rgba(245, 178, 38, 0.55)');
+        grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx2d.fillStyle = grad;
+        ctx2d.beginPath(); ctx2d.arc(sunP.sx, sunP.sy, 34, 0, Math.PI * 2); ctx2d.fill();
+      }
+    }
+
+    ctx2d.font = '550 11px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+    for (const lb of LABELS) {
+      if (state.turn < lb.minT) continue;
+      if (lb.maxT && state.turn > lb.maxT && !(lb.xRayAlways && (state.style === 0 || state.style === 3))) continue;
+      if (lb.needCut && state.cutMode === 0 && state.style === 1 && state.style === 2) continue;
+      if (state.dist > lb.maxD) continue;
+      const p = projectToScreen(lb.x, lb.y, lb.z, pv, cw, ch);
+      if (!p || p.sx < 40 || p.sx > cw - 40 || p.sy < 55 || p.sy > ch - 75) continue;
+
+      const tw = ctx2d.measureText(lb.txt).width + 12;
+      ctx2d.fillStyle = paper ? 'rgba(246,242,233,0.86)' : 'rgba(10,13,20,0.76)';
+      ctx2d.strokeStyle = paper ? 'rgba(40,35,28,0.28)' : 'rgba(255,255,255,0.20)';
+      ctx2d.lineWidth = 1;
+      ctx2d.beginPath();
+      ctx2d.roundRect(p.sx - tw * 0.5, p.sy - 22, tw, 18, 5);
+      ctx2d.fill(); ctx2d.stroke();
+
+      ctx2d.fillStyle = paper ? '#9a3412' : '#eab308';
+      ctx2d.beginPath(); ctx2d.arc(p.sx, p.sy, 2.6, 0, Math.PI * 2); ctx2d.fill();
+
+      ctx2d.fillStyle = paper ? '#1c1917' : '#f3f4f6';
+      ctx2d.textAlign = 'center';
+      ctx2d.textBaseline = 'middle';
+      ctx2d.fillText(lb.txt, p.sx, p.sy - 13);
+    }
+    ctx2d.restore();
+
+    requestAnimationFrame(frame);
+  }
+
+  // URL query deep-link support (?view=, ?mode=, ?layer=, ?style=, ?engine=, ?cut=, ?scaff=, ?t=, ?play=, ?from=)
+  (function applyQueryDeepLinks() {
+    const q = new URLSearchParams(window.location.search);
+    const fromId = q.get('from');
+    const backEl = document.getElementById('daoBackLink');
+    if (backEl) {
+      const targetId = fromId && /^[a-z0-9-]+$/i.test(fromId) ? fromId : 'angkor-wat-mandala-build';
+      const onDaoHost = window.location.pathname.indexOf('/dao/') !== -1;
+      backEl.href = (onDaoHost ? '/dao/' : 'https://futuro.studio/dao/') + targetId + '/';
+      if (fromId) backEl.textContent = '← /dao/' + targetId + '/';
+    }
+    if (q.has('layer') && typeof setLayer === 'function') {
+      const lv = parseInt(q.get('layer'), 10);
+      if (!Number.isNaN(lv)) {
+        setLayer(lv);
+        const ls = document.getElementById('layerSlider');
+        if (ls) ls.value = String(state.layer);
+      }
+    }
+    if (q.has('view')) {
+      const vw = parseInt(q.get('view'), 10);
+      if (!Number.isNaN(vw) && CAM_PRESETS[vw]) {
+        setCameraPreset(vw);
+        state.tx = state.goalTx; state.ty = state.goalTy; state.tz = state.goalTz;
+        state.yaw = state.goalYaw; state.pitch = state.goalPitch; state.dist = state.goalDist;
+      }
+    }
+    if (q.has('mode')) {
+      const md = parseInt(q.get('mode'), 10);
+      if (!Number.isNaN(md) && md >= 0 && md <= 4) {
+        state.stressMode = md;
+        const sel = document.getElementById('selMode');
+        if (sel) sel.value = String(md);
+        state.modeStartTime = performance.now();
+        updateHudText();
+      }
+    }
+    if (q.has('style')) {
+      const st = parseInt(q.get('style'), 10);
+      if (!Number.isNaN(st) && st >= 0 && st < STYLES.length) {
+        state.style = st;
+        document.getElementById('btnStyle').textContent = STYLES[st];
+        document.body.classList.toggle('paper-theme', st === 2);
+      }
+    }
+    if (q.get('engine') === '1' && state.engineMode === 0) toggleEngine();
+    if (q.has('cut')) {
+      const cm = parseInt(q.get('cut'), 10);
+      if (!Number.isNaN(cm) && cm >= 0 && cm <= 2) {
+        state.cutMode = cm;
+        const b = document.getElementById('btnCut');
+        b.textContent = CUT_LABELS[cm];
+        b.classList.toggle('active', cm > 0);
+      }
+    }
+    if (q.has('scaff')) {
+      const sm = parseInt(q.get('scaff'), 10);
+      if (!Number.isNaN(sm) && sm >= 0 && sm <= 2) {
+        state.scaffMode = sm;
+        const b = document.getElementById('btnScaff');
+        b.textContent = SCAFF_LABELS[sm];
+        b.classList.toggle('active', sm !== 2);
+      }
+    }
+    if (q.has('t')) {
+      const tv = parseFloat(q.get('t'));
+      if (!Number.isNaN(tv)) setTurn(tv);
+    }
+    if (q.get('play') === '1' && !state.playing) {
+      document.getElementById('btnPlay').click();
+    }
+    if (typeof syncPanelOffsets === 'function') syncPanelOffsets();
+  })();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
