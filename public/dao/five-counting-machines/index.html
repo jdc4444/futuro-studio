@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Five counting machines — Dao · Futuro</title>
+  <link rel="stylesheet" href="/dao/ladder-family/utilities.css">
+  <link rel="stylesheet" href="/dao/ladder-family/study.css">
+  <script src="/dao/ladder-family/theme.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <header class="study-heading"><nav class="study-nav" aria-label="Study navigation"><a href="/dao/?index=1">Dao studies</a><a href="/dao/ladder-family/">Ladder family</a><a class="study-prev" aria-label="Previous study: Four dials" href="/dao/four-dials-machine/">← Previous</a><a aria-label="Next study: Rosary and spectral carry" href="/dao/rosary-spectral-carry/">Next →</a></nav><h1>Five counting machines</h1></header>
+  <div class="py-2 space-y-2 min-w-0">
+    <!-- Top row: 5 counting machines -->
+    <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap pb-2 border-b border-[var(--card-border)] text-xs">
+      <button data-m="rosary" class="m-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">1. Rosary (1D)</button>
+      <button data-m="abacus" class="m-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">2. Abacus (2D Rods)</button>
+      <button data-m="leibniz" class="m-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">3. Gear &amp; Marble Carry</button>
+      <button data-m="binary" class="m-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">4. 0/1 Logic &amp; Card</button>
+      <button data-m="quantum" class="m-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">5. Quantum Register</button>
+    </div>
+
+    <!-- Compact counter controls -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="font-mono">
+        Count <b>N = <span id="nVal">7</span></b>
+        <span id="binVal" class="text-[var(--muted-foreground)] ml-2">(binary 000111)</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="stepBtn" class="px-2.5 py-1 rounded border border-[var(--card-border)] font-semibold">+1 Step</button>
+        <button id="plus5Btn" class="px-2 py-1 rounded border border-[var(--card-border)] font-medium">+5</button>
+        <button id="autoBtn" class="px-2.5 py-1 rounded border border-[var(--card-border)] font-medium">Auto</button>
+        <button id="rstBtn" class="px-2 py-1 rounded border border-[var(--card-border)] text-[var(--muted-foreground)]">0</button>
+      </div>
+    </div>
+
+    <canvas id="cv" class="w-full block" style="height: 230px;"></canvas>
+
+    <div id="caption" class="pt-1.5 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]"></div>
+  </div>
+
+  <script>
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const nVal = document.getElementById('nVal');
+    const binVal = document.getElementById('binVal');
+    const caption = document.getElementById('caption');
+    const stepBtn = document.getElementById('stepBtn');
+    const plus5Btn = document.getElementById('plus5Btn');
+    const autoBtn = document.getElementById('autoBtn');
+    const rstBtn = document.getElementById('rstBtn');
+    const btns = Array.from(document.querySelectorAll('.m-btn'));
+
+    let mode = 'abacus';
+    let N = 7;
+    let prevN = 6;
+    let flashTimer = 0;
+    let auto = false;
+    let autoAcc = 0;
+    let qSnapped = false;
+    let t = 0;
+    let lastTs = performance.now();
+
+    const CAPS = {
+      rosary: '1. ROSARY (1D Serial Loop): All counts sit end-to-end on ONE string — great for 50 ticks, but no parallel place-value columns.',
+      abacus: '2. SOROBAN ABACUS (2D Orthogonal Rods): Parallel 10^k columns! Above the beam = ONE binary 0/1 Heaven bead (worth 5); below = 4 Earth beads. Your FINGER is still the carry wire!',
+      leibniz: '3. PASCALINE (1642) & LEIBNIZ BINARY MARBLE GATE (1679): Automates the carry in hardware! In Leibniz’s 1679 sketch, a 2nd marble tips the bucket to 0 and rolls 1 marble to the next power of 2.',
+      binary: '4. JACQUARD / ZUSE / SHANNON (0/1 Logic + Stored Program): Shrink every abacus rod to pure 0/1, wire automatic AND/XOR electric carries, and let 0/1 holes encode the RULES too.',
+      quantum: '5. QUANTUM QUBIT ABACUS (Hilbert Sphere): Lift the 0/1 rods into superposition across all 2ⁿ states at once (∑|c_w|² = 1) — click "+1 Step" to Measure/Snap vs. Glide!'
+    };
+
+    function bump(delta) {
+      prevN = N;
+      N = (N + delta) % 10000;
+      flashTimer = 1.0;
+      if (mode === 'quantum') qSnapped = !qSnapped;
+      updateReadout();
+      draw();
+    }
+
+    function updateReadout() {
+      nVal.textContent = String(N);
+      binVal.textContent = `(binary ${(N % 64).toString(2).padStart(6, '0')})`;
+    }
+
+    function setMode(m) {
+      mode = m;
+      btns.forEach(b => {
+        const on = b.dataset.m === m;
+        b.style.background = on ? 'var(--primary)' : 'transparent';
+        b.style.color = on ? 'var(--primary-foreground)' : 'var(--foreground)';
+      });
+      stepBtn.textContent = m === 'quantum' ? (qSnapped ? 'Glide Wave' : '⚡ Measure') : '+1 Step';
+      caption.textContent = CAPS[m];
+      draw();
+    }
+
+    btns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+    stepBtn.addEventListener('click', () => {
+      bump(1);
+      if (mode === 'quantum') stepBtn.textContent = qSnapped ? 'Glide Wave' : '⚡ Measure';
+    });
+    plus5Btn.addEventListener('click', () => bump(5));
+    rstBtn.addEventListener('click', () => { prevN = N; N = 0; flashTimer = 1; updateReadout(); draw(); });
+    autoBtn.addEventListener('click', () => {
+      auto = !auto;
+      autoBtn.textContent = auto ? 'Pause' : 'Auto';
+      lastTs = performance.now();
+    });
+
+    function drawArrow(x1, y1, x2, y2, color, lw) {
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const ux = dx / len, uy = dy / len, ah = Math.min(6.5, len * 0.42);
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - ux * ah - uy * ah * 0.55, y2 - uy * ah + ux * ah * 0.55);
+      ctx.lineTo(x2 - ux * ah + uy * ah * 0.55, y2 - uy * ah - ux * ah * 0.55);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = cv.getBoundingClientRect();
+      const W = Math.max(320, rect.width);
+      const H = 230;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const cs = getComputedStyle(document.documentElement);
+      const fg = cs.getPropertyValue('--foreground').trim() || '#e5e7eb';
+      const muted = cs.getPropertyValue('--muted-foreground').trim() || '#9ca3af';
+      const border = cs.getPropertyValue('--card-border').trim() || 'rgba(128,128,128,0.28)';
+      const isLight = document.documentElement.classList.contains('light');
+
+      const cBlue   = isLight ? '#2563eb' : '#60a5fa';
+      const cAmber  = isLight ? '#d97706' : '#f59e0b';
+      const cGreen  = isLight ? '#059669' : '#34d399';
+      const cPurple = isLight ? '#7c3aed' : '#a78bfa';
+      const cRed    = isLight ? '#dc2626' : '#fb7185';
+
+      // =========================================================
+      // 1. ROSARY (1D Serial Loop of 50 Beads + Lap Tally)
+      // =========================================================
+      if (mode === 'rosary') {
+        const cx = W * 0.5, cy = 112, rx = Math.min(W * 0.34, 145), ry = 78;
+        const posInLoop = N % 50;
+        const laps = Math.floor(N / 50);
+
+        ctx.strokeStyle = border; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+
+        for (let k = 0; k < 50; k++) {
+          const a = -Math.PI / 2 + (k / 50) * Math.PI * 2;
+          const bx = cx + Math.cos(a) * rx, by = cy + Math.sin(a) * ry;
+          const isTen = k % 10 === 0;
+          const on = k <= posInLoop && (N > 0 || k === 0);
+          const cur = k === posInLoop;
+
+          ctx.fillStyle = cur ? cGreen : (isTen ? cAmber : (on ? cBlue : border));
+          ctx.beginPath();
+          ctx.arc(bx, by, cur ? 6.2 : (isTen ? 5.0 : 2.9), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.textAlign = 'center';
+        ctx.font = '700 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = fg;
+        ctx.fillText(`Bead ${posInLoop}/50  ·  Manual Laps remembered = ${laps}`, cx, cy + 4);
+      }
+
+      // =========================================================
+      // 2. SOROBAN ABACUS (4 Parallel Place-Value Rods: 10³, 10², 10¹, 10⁰)
+      // Top Deck = 1 Binary Heaven Bead (worth 5); Bottom Deck = 4 Earth Beads (worth 1 each)
+      // =========================================================
+      else if (mode === 'abacus') {
+        const frameW = Math.min(W - 60, 380);
+        const fx0 = (W - frameW) / 2, fy0 = 24, fH = 176;
+        const beamY = fy0 + 54; // Horizontal Reckoning Beam separating Heaven (0/1) & Earth (0..4)!
+
+        // Outer wooden frame + Reckoning Beam
+        ctx.strokeStyle = fg; ctx.lineWidth = 2.4;
+        ctx.strokeRect(fx0, fy0, frameW, fH);
+        ctx.beginPath(); ctx.moveTo(fx0, beamY); ctx.lineTo(fx0 + frameW, beamY); ctx.stroke();
+
+        // Deck labels
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.fillStyle = cAmber; ctx.textAlign = 'left';
+        if (fx0 > 84) {
+          ctx.fillText('Heaven (0/1 ×5)', 8, fy0 + 30);
+          ctx.fillStyle = cBlue;
+          ctx.fillText('Earth (4 ×1)', 8, fy0 + 120);
+        }
+
+        const places = [1000, 100, 10, 1];
+        const digits = places.map(p => Math.floor(N / p) % 10);
+        const prevDigits = places.map(p => Math.floor(prevN / p) % 10);
+
+        places.forEach((p, col) => {
+          const rx = fx0 + ((col + 0.5) / 4) * frameW;
+          const d = digits[col];
+          const heavenOn = d >= 5;   // 1 binary bit!
+          const earthCount = d % 5;  // 0..4 unary beads pushed UP to beam!
+
+          // Vertical rod
+          ctx.strokeStyle = muted; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(rx, fy0); ctx.lineTo(rx, fy0 + fH); ctx.stroke();
+
+          // Draw Bi-conical Soroban Bead helper
+          const drawBead = (by, color, active) => {
+            const bw = 22, bh = 8;
+            ctx.fillStyle = color;
+            ctx.globalAlpha = active ? 0.95 : 0.35;
+            ctx.beginPath();
+            ctx.moveTo(rx - bw, by);
+            ctx.lineTo(rx - bw * 0.55, by - bh);
+            ctx.lineTo(rx + bw * 0.55, by - bh);
+            ctx.lineTo(rx + bw, by);
+            ctx.lineTo(rx + bw * 0.55, by + bh);
+            ctx.lineTo(rx - bw * 0.55, by + bh);
+            ctx.closePath();
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = active ? fg : border;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          };
+
+          // Heaven Bead (snapped DOWN against beamY - 12 when active, UP at fy0 + 14 when 0!)
+          const hy = heavenOn ? (beamY - 12) : (fy0 + 14);
+          drawBead(hy, cAmber, heavenOn);
+
+          // 4 Earth Beads (active ones pushed UP against beamY + 12 + i*18; inactive resting at bottom!)
+          for (let i = 0; i < 4; i++) {
+            const isUp = i < earthCount;
+            const ey = isUp
+              ? (beamY + 13 + i * 18)
+              : (fy0 + fH - 14 - (3 - i) * 18);
+            drawBead(ey, cBlue, isUp);
+          }
+
+          // Column digit & power readout below frame
+          ctx.textAlign = 'center';
+          ctx.font = '700 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = fg;
+          ctx.fillText(`${d}`, rx, fy0 + fH + 18);
+
+          // Flash human finger-carry arc when a column wrapped 9 -> 0!
+          if (flashTimer > 0.1 && prevDigits[col] === 9 && d === 0 && col > 0) {
+            const prevRx = fx0 + ((col - 0.5) / 4) * frameW;
+            ctx.strokeStyle = cGreen;
+            ctx.globalAlpha = flashTimer;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc((rx + prevRx) / 2, fy0 + 4, (rx - prevRx) / 2, Math.PI, 0);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+        });
+      }
+
+      // =========================================================
+      // 3. LEIBNIZ 1679 BINARY MARBLE CARRY MACHINE & PASCALINE GEAR TOOTH!
+      // 5倾斜 marble buckets (16, 8, 4, 2, 1): 1 marble = ●, 2nd marble tips bucket -> 0 & rolls 1 carry marble left!
+      // =========================================================
+      else if (mode === 'leibniz') {
+        ctx.textAlign = 'center';
+        ctx.font = '700 12px system-ui, sans-serif';
+        ctx.fillStyle = fg;
+        ctx.fillText('Leibniz’s 1679 Binary Marble Gate (Machina Dyadica: 1+1 tips to 0 & rolls 1 carry marble!)', W * 0.5, 18);
+
+        const powers = [16, 8, 4, 2, 1];
+        const val5 = N % 32;
+        const prev5 = prevN % 32;
+        const startX = (W - 420) / 2 + 42;
+        const stepX = Math.min((W - 84) / 4.2, 96);
+
+        powers.forEach((pw, i) => {
+          const bx = Math.max(44, startX) + i * stepX;
+          const by = 92 + i * 14; // gently stepped downward right-to-left or left-to-right!
+          const bit = (val5 / pw) & 1;
+          const prevBit = (prev5 / pw) & 1;
+          const justTipped = flashTimer > 0.15 && prevBit === 1 && bit === 0;
+
+          // Tilting U-bucket gate
+          ctx.save();
+          ctx.translate(bx, by);
+          if (justTipped) ctx.rotate(-0.38 * flashTimer); // physically tips left to dump & carry!
+          ctx.strokeStyle = justTipped ? cAmber : (bit ? cBlue : border);
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(-18, -14); ctx.lineTo(-14, 14); ctx.lineTo(14, 14); ctx.lineTo(18, -14);
+          ctx.stroke();
+
+          // Marble inside bucket when bit === 1!
+          if (bit === 1) {
+            ctx.fillStyle = cAmber;
+            ctx.beginPath(); ctx.arc(0, 3, 8.5, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+
+          // Carry chute ramp to next higher power on the left (i -> i - 1)
+          if (i > 0) {
+            const nx = Math.max(44, startX) + (i - 1) * stepX;
+            const ny = 92 + (i - 1) * 14;
+            ctx.strokeStyle = justTipped ? cGreen : border;
+            ctx.setLineDash([3, 3]);
+            ctx.lineWidth = justTipped ? 2.4 : 1.2;
+            ctx.beginPath();
+            ctx.moveTo(bx - 18, by - 6);
+            ctx.lineTo(nx + 18, ny - 10);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            if (justTipped) {
+              const mx = bx - 18 + (nx + 18 - (bx - 18)) * (1 - flashTimer);
+              const my = by - 6 + (ny - 10 - (by - 6)) * (1 - flashTimer);
+              ctx.fillStyle = cGreen;
+              ctx.beginPath(); ctx.arc(mx, my, 6.5, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+
+          ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = bit ? fg : muted;
+          ctx.fillText(`2^${4 - i}=${pw}`, bx, by + 34);
+          ctx.fillStyle = bit ? cAmber : muted;
+          ctx.fillText(bit ? '● (1)' : '○ (0)', bx, by + 50);
+        });
+      }
+
+      // =========================================================
+      // 4. SHANNON / ZUSE 0/1 RELAY ADDER + JACQUARD PROGRAM CARD!
+      // =========================================================
+      else if (mode === 'binary') {
+        const val6 = N % 64;
+        const cardW = Math.min(W - 48, 430);
+        const cx0 = (W - cardW) / 2;
+
+        // Top: Jacquard / Babbage Punched Card (same 0/1 bits act as CODE / INSTRUCTIONS!)
+        ctx.strokeStyle = cAmber; ctx.lineWidth = 1.8;
+        ctx.strokeRect(cx0, 22, cardW, 66);
+        ctx.textAlign = 'left';
+        ctx.font = '700 12px system-ui, sans-serif';
+        ctx.fillStyle = cAmber;
+        ctx.fillText('Jacquard / Babbage / von Neumann: 0/1 Holes = Both Data & Program Rule', cx0 + 10, 40);
+
+        for (let b = 5; b >= 0; b--) {
+          const bit = (val6 >> b) & 1;
+          const hx = cx0 + ((5 - b + 0.5) / 6) * cardW;
+          const hy = 64;
+          if (bit) {
+            ctx.fillStyle = cAmber;
+            ctx.beginPath(); ctx.arc(hx, hy, 8, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.strokeStyle = border; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.arc(hx, hy, 8, 0, Math.PI * 2); ctx.stroke();
+          }
+        }
+
+        // Bottom: Parallel XOR Sum + AND Carry Ripple Chain
+        for (let b = 5; b >= 0; b--) {
+          const bit = (val6 >> b) & 1;
+          const sx = cx0 + ((5 - b + 0.5) / 6) * cardW;
+          const sy = 152;
+
+          ctx.strokeStyle = bit ? cGreen : border;
+          ctx.lineWidth = 2.2;
+          ctx.strokeRect(sx - 22, sy - 20, 44, 40);
+
+          ctx.textAlign = 'center';
+          ctx.font = '700 15px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = bit ? cGreen : muted;
+          ctx.fillText(String(bit), sx, sy + 5);
+
+          ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = muted;
+          ctx.fillText(`b${b}`, sx, sy + 36);
+
+          if (b > 0) {
+            const nextX = cx0 + ((5 - (b - 1) + 0.5) / 6) * cardW;
+            drawArrow(nextX - 23, sy, sx + 23, sy, bit ? cBlue : border, 1.8);
+          }
+        }
+        ctx.textAlign = 'center';
+        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = cBlue;
+        ctx.fillText('← Automatic electric AND-carry wire (no human finger needed)', W * 0.5, H - 10);
+      }
+
+      // =========================================================
+      // 5. QUANTUM QUBIT ABACUS (3 Qubit Rods in Superposition on Hilbert Sphere -> Snap!)
+      // =========================================================
+      else if (mode === 'quantum') {
+        const mid = W * 0.5;
+        // Left: 3 Qubit Abacus Rods (blurry glowing wave beads when gliding; crisp 0/1 when snapped!)
+        const lx0 = 40, rw = mid - 70;
+        ctx.textAlign = 'left';
+        ctx.font = '700 12px system-ui, sans-serif';
+        ctx.fillStyle = cPurple;
+        ctx.fillText(qSnapped ? 'Measured: Snapped to 1 crisp 0/1 state!' : 'Unmeasured: Qubit beads in 0 & 1 AT ONCE', lx0, 20);
+
+        const snapState = N % 8;
+        for (let q = 0; q < 3; q++) {
+          const rx = lx0 + ((q + 0.5) / 3) * rw;
+          ctx.strokeStyle = border; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(rx, 42); ctx.lineTo(rx, 188); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(lx0, 115); ctx.lineTo(lx0 + rw, 115); ctx.stroke();
+
+          const bit = (snapState >> (2 - q)) & 1;
+          if (qSnapped) {
+            const by = bit ? 82 : 154;
+            ctx.fillStyle = bit ? cAmber : cBlue;
+            ctx.beginPath(); ctx.arc(rx, by, 11, 0, Math.PI * 2); ctx.fill();
+          } else {
+            const w1 = 0.5 + 0.42 * Math.sin(t * 2.4 + q * 1.1);
+            const w0 = 1 - w1;
+            ctx.fillStyle = cAmber; ctx.globalAlpha = 0.2 + w1 * 0.75;
+            ctx.beginPath(); ctx.arc(rx, 82, 8 + w1 * 6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = cBlue; ctx.globalAlpha = 0.2 + w0 * 0.75;
+            ctx.beginPath(); ctx.arc(rx, 154, 8 + w0 * 6, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+          ctx.textAlign = 'center';
+          ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = muted;
+          ctx.fillText(`q${2 - q}`, rx, 208);
+        }
+
+        // Right: 2³ = 8-Arm Hilbert R = 1 Sphere!
+        const rcx = mid + (W - mid) * 0.5, rcy = 116, rR = 72;
+        ctx.strokeStyle = cPurple; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(rcx, rcy, rR, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        for (let k = 0; k < 8; k++) {
+          const a = -Math.PI / 2 + (k / 8) * Math.PI * 2;
+          const tx = rcx + Math.cos(a) * rR, ty = rcy + Math.sin(a) * rR;
+          const on = qSnapped ? (k === snapState) : true;
+          const pulse = qSnapped ? (on ? 1 : 0.1) : (0.3 + 0.4 * (0.5 + 0.5 * Math.sin(t * 2.2 - k * 0.8)));
+
+          ctx.strokeStyle = cPurple; ctx.globalAlpha = pulse;
+          ctx.lineWidth = on && qSnapped ? 3 : 1.4;
+          ctx.beginPath(); ctx.moveTo(rcx, rcy); ctx.lineTo(tx, ty); ctx.stroke();
+
+          ctx.fillStyle = on && qSnapped ? cAmber : cPurple;
+          ctx.beginPath(); ctx.arc(tx, ty, on && qSnapped ? 6 : 3.5, 0, Math.PI * 2); ctx.fill();
+
+          ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = on && qSnapped ? fg : muted;
+          ctx.globalAlpha = qSnapped && !on ? 0.35 : 0.9;
+          ctx.fillText(k.toString(2).padStart(3, '0'), rcx + Math.cos(a) * (rR + 18), rcy + Math.sin(a) * (rR + 14) + 4);
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function loop(ts) {
+      const dt = Math.max(0, ts - lastTs) / 1000;
+      lastTs = ts;
+      t += dt;
+      if (flashTimer > 0) flashTimer = Math.max(0, flashTimer - dt * 1.8);
+      if (auto) {
+        autoAcc += dt;
+        if (autoAcc > 0.65) {
+          autoAcc = 0;
+          bump(1);
+        }
+      }
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', draw);
+    window.addEventListener('themechange', draw);
+    updateReadout();
+    setMode('abacus');
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

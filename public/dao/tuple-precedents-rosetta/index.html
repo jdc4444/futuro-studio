@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Precedents for the four-part framework — Dao · Futuro</title>
+  <link rel="stylesheet" href="/dao/ladder-family/utilities.css">
+  <link rel="stylesheet" href="/dao/ladder-family/study.css">
+  <script src="/dao/ladder-family/theme.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <header class="study-heading"><nav class="study-nav" aria-label="Study navigation"><a href="/dao/?index=1">Dao studies</a><a href="/dao/ladder-family/">Ladder family</a><a class="study-prev" aria-label="Previous study: Connes’s five letters" href="/dao/connes-five-letters/">← Previous</a></nav><h1>Precedents for the four-part framework</h1></header>
+  <div class="py-2 space-y-2 min-w-0">
+    <!-- 4 Canonical Published Precedents -->
+    <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-2 border-b border-[var(--card-border)] text-xs">
+      <button data-p="connes" class="p-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">1. Connes Spectral Triple (1994)</button>
+      <button data-p="marsden" class="p-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">2. Marsden–West Discrete Action (2001)</button>
+      <button data-p="bellman" class="p-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">3. Bellman MDP / HJB (1957)</button>
+      <button data-p="regge" class="p-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">4. Regge–Wilson Lattice RG (1961/74)</button>
+    </div>
+
+    <!-- Live 4-Slot Symbol Alignment Strip: Our (H_d, Δ, Q, S) <-> Published Tuple -->
+    <div id="slotBar" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs font-mono"></div>
+
+    <canvas id="cv" class="w-full block" style="height: 205px;"></canvas>
+  </div>
+
+  <script>
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const slotBar = document.getElementById('slotBar');
+    const btns = Array.from(document.querySelectorAll('.p-btn'));
+
+    let prec = 'connes';
+    let t = 0;
+    let lastTs = performance.now();
+
+    const DATA = {
+      connes: {
+        slots: [
+          ['H_d (Stage)', 'H  (Hilbert space)'],
+          ['Δ (Grain)', 'ds = D⁻¹ (Dirac inv)'],
+          ['Q (Invariant)', '(A, J, γ)  algebra'],
+          ['S (Engine)', 'Tr f(D/Λ)  action']
+        ]
+      },
+      marsden: {
+        slots: [
+          ['H_d (Stage)', 'Q × Q  (config pairs)'],
+          ['Δ (Grain)', 'h = Δt  (time step)'],
+          ['Q (Invariant)', 'J_d  (Discrete Noether)'],
+          ['S (Engine)', 'δ ∑ L_d(q_k,q_{k+1})=0']
+        ]
+      },
+      bellman: {
+        slots: [
+          ['H_d (Stage)', 'S  (state graph/space)'],
+          ['Δ (Grain)', 'A  (discrete step set)'],
+          ['Q (Invariant)', 'V*(x)  (value shell)'],
+          ['S (Engine)', 'argmin [c + V*]']
+        ]
+      },
+      regge: {
+        slots: [
+          ['H_d (Stage)', 'H_a  (lattice / 4-simplex)'],
+          ['Δ (Grain)', 'a, l_e  (edge length)'],
+          ['Q (Invariant)', 'RG Fixed Point (1)'],
+          ['S (Engine)', '∑ A_h ε_h → ∫ R√−g']
+        ]
+      }
+    };
+
+    function renderSlots() {
+      const isLight = document.documentElement.classList.contains('light');
+      const cols = isLight
+        ? ['#2563eb', '#7c3aed', '#d97706', '#059669']
+        : ['#60a5fa', '#a78bfa', '#f59e0b', '#34d399'];
+
+      slotBar.innerHTML = DATA[prec].slots.map(([ours, theirs], i) => `
+        <div class="px-2 py-1 rounded border border-[var(--card-border)] min-w-0">
+          <div class="text-[var(--muted-foreground)] truncate">${ours}</div>
+          <div class="font-bold truncate" style="color:${cols[i]}">↔ ${theirs}</div>
+        </div>
+      `).join('');
+    }
+
+    function setPrec(p) {
+      prec = p;
+      btns.forEach(b => {
+        const on = b.dataset.p === p;
+        b.style.background = on ? 'var(--primary)' : 'transparent';
+        b.style.color = on ? 'var(--primary-foreground)' : 'var(--foreground)';
+      });
+      renderSlots();
+      draw();
+    }
+
+    btns.forEach(b => b.addEventListener('click', () => setPrec(b.dataset.p)));
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = cv.getBoundingClientRect();
+      const W = Math.max(320, rect.width);
+      const H = 205;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const cs = getComputedStyle(document.documentElement);
+      const fg = cs.getPropertyValue('--foreground').trim() || '#e5e7eb';
+      const muted = cs.getPropertyValue('--muted-foreground').trim() || '#9ca3af';
+      const border = cs.getPropertyValue('--card-border').trim() || 'rgba(128,128,128,0.28)';
+      const isLight = document.documentElement.classList.contains('light');
+
+      const cBlue   = isLight ? '#2563eb' : '#60a5fa';
+      const cPurple = isLight ? '#7c3aed' : '#a78bfa';
+      const cAmber  = isLight ? '#d97706' : '#f59e0b';
+      const cGreen  = isLight ? '#059669' : '#34d399';
+
+      const mid = W / 2;
+
+      // =========================================================
+      // 1. ALAIN CONNES: SPECTRAL TRIPLE (A, H, D, J, γ) + SPECTRAL ACTION
+      // One single distance formula d(p,q) = sup{ |f(p)−f(q)| : ||[D,f]||≤1 }
+      // gives Shortest-Path on Discrete Graphs AND Geodesics on Curved Einstein Manifolds!
+      // =========================================================
+      if (prec === 'connes') {
+        ctx.strokeStyle = border; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(mid, 8); ctx.lineTo(mid, H - 26); ctx.stroke();
+
+        // Left: Discrete Graph inside H (D = adjacency matrix -> shortest graph hops!)
+        const lcx = mid * 0.5, lcy = 96, rG = 58;
+        ctx.textAlign = 'center';
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.fillStyle = cPurple;
+        ctx.fillText('Discrete Graph: D = Matrix (shortest hops)', lcx, 18);
+
+        const gNodes = [];
+        for (let i = 0; i < 6; i++) {
+          const a = -Math.PI / 2 + (i / 6) * Math.PI * 2;
+          gNodes.push([lcx + Math.cos(a) * rG, lcy + Math.sin(a) * rG]);
+        }
+        // Graph edges
+        ctx.strokeStyle = border; ctx.lineWidth = 1.4;
+        for (let i = 0; i < 6; i++) {
+          for (const j of [(i + 1) % 6, (i + 2) % 6]) {
+            ctx.beginPath(); ctx.moveTo(gNodes[i][0], gNodes[i][1]); ctx.lineTo(gNodes[j][0], gNodes[j][1]); ctx.stroke();
+          }
+        }
+        // Shortest path 0 -> 1 -> 3
+        const hopPhase = Math.floor((t * 1.8) % 3);
+        const pathIdx = [0, 1, 3];
+        ctx.strokeStyle = cGreen; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(gNodes[0][0], gNodes[0][1]);
+        if (hopPhase >= 1) ctx.lineTo(gNodes[1][0], gNodes[1][1]);
+        if (hopPhase >= 2) ctx.lineTo(gNodes[3][0], gNodes[3][1]);
+        ctx.stroke();
+
+        gNodes.forEach((p, idx) => {
+          const act = pathIdx.slice(0, hopPhase + 1).includes(idx);
+          ctx.fillStyle = act ? cGreen : cBlue;
+          ctx.beginPath(); ctx.arc(p[0], p[1], act ? 5 : 3.5, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // Right: Smooth Curved Manifold inside H (D = ∂̸ Dirac operator -> Einstein Gravity + Geodesic!)
+        const rcx = mid + mid * 0.5, rcy = 96, rM = 60;
+        ctx.fillStyle = cGreen;
+        ctx.fillText('Smooth Manifold: D = ∂̸ (Einstein geodesic)', rcx, 18);
+
+        ctx.strokeStyle = cBlue; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(rcx, rcy, rM, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(rcx, rcy, rM, rM * 0.34, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(rcx, rcy, rM * 0.34, rM, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Smooth geodesic arc between p and q on curved sphere
+        ctx.strokeStyle = cGreen; ctx.lineWidth = 3;
+        ctx.beginPath();
+        const prog = (Math.sin(t * 1.6) * 0.5 + 0.5);
+        for (let i = 0; i <= 36; i++) {
+          const f = (i / 36) * prog;
+          const a = -1.2 + f * 2.3;
+          const px = rcx + Math.cos(a) * rM * 0.88;
+          const py = rcy + Math.sin(a) * rM * 0.56;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = muted;
+        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText('Same formula:  d(p,q) = sup { |f(p)−f(q)| : ||[D,f]|| ≤ 1 }   &   S = Tr f(D/Λ) → Einstein Gravity', mid, H - 7);
+      }
+
+      // =========================================================
+      // 2. MARSDEN & WEST (2001): DISCRETE VARIATIONAL MECHANICS
+      // Discretize the Action Sum FIRST -> Principia triangles stay 100% EXACT at finite step h!
+      // =========================================================
+      else if (prec === 'marsden') {
+        const lcx = W * 0.34, lcy = 102, rO = 66;
+        const N = 7; // coarse finite step h!
+        const pts = [];
+        for (let i = 0; i <= N; i++) {
+          const a = (i / N) * Math.PI * 2;
+          pts.push([lcx - 14 + Math.cos(a) * rO * 1.15, lcy + Math.sin(a) * rO * 0.78]);
+        }
+        const k = Math.floor((t * 1.6) % N);
+
+        // Highlight consecutive equal-area wedges (Discrete Noether J_d = exact constant!)
+        for (let j = 0; j < 2; j++) {
+          const idx = (k + j) % N;
+          ctx.fillStyle = j === 0 ? cAmber : cGreen;
+          ctx.globalAlpha = 0.24;
+          ctx.beginPath();
+          ctx.moveTo(lcx + 12, lcy);
+          ctx.lineTo(pts[idx][0], pts[idx][1]);
+          ctx.lineTo(pts[idx + 1][0], pts[idx + 1][1]);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.strokeStyle = cPurple; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+        ctx.stroke();
+
+        pts.forEach(p => {
+          ctx.fillStyle = cBlue;
+          ctx.beginPath(); ctx.arc(p[0], p[1], 3.5, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = cAmber;
+        ctx.beginPath(); ctx.arc(lcx + 12, lcy, 5.5, 0, Math.PI * 2); ctx.fill();
+
+        // Right side: Flat horizontal Noether conservation line vs drifting naive Euler!
+        const rx0 = W * 0.60, rw = W * 0.34, ryMid = 102;
+        ctx.textAlign = 'left';
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.fillStyle = cAmber;
+        ctx.fillText('Discrete Noether Invariant J_d (exact at coarse step h!):', rx0 - 14, 26);
+
+        // Drifting naive curve
+        ctx.strokeStyle = muted; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 30; i++) {
+          const x = rx0 + (i / 30) * rw;
+          const y = ryMid + 22 - (i / 30) * 44;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Exact flat conserved J_d line!
+        ctx.strokeStyle = cAmber; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(rx0, ryMid); ctx.lineTo(rx0 + rw, ryMid); ctx.stroke();
+
+        ctx.font = '500 12px system-ui, sans-serif';
+        ctx.fillStyle = muted;
+        ctx.fillText('Naive step drifts away', rx0, ryMid - 28);
+        ctx.fillStyle = cGreen;
+        ctx.fillText('Variational step (Principia): ZERO drift!', rx0, ryMid + 24);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = muted;
+        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText('D₂ L_d(q_{k−1}, q_k) + D₁ L_d(q_k, q_{k+1}) = 0  ⟹  exact Kepler equal areas BEFORE h → 0', mid, H - 7);
+      }
+
+      // =========================================================
+      // 3. BELLMAN (1957): MYOPIC 1-STEP GREEDY vs. FULL-HORIZON GEODESIC
+      // =========================================================
+      else if (prec === 'bellman') {
+        const start = [56, 106], goal = [W - 56, 106];
+        const barrierX = mid - 10;
+
+        // Shell barrier / curvature well in the middle
+        ctx.fillStyle = border;
+        ctx.fillRect(barrierX - 8, 56, 16, 100);
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = muted;
+        ctx.fillText('Shell Wall', barrierX, 48);
+
+        // Greedy 1-step Nearest-Neighbor path (walks straight into wall, detours sharply!)
+        const greedyPts = [start, [barrierX - 18, 106], [barrierX - 18, 40], [barrierX + 22, 40], goal];
+        ctx.strokeStyle = cAmber; ctx.setLineDash([4, 3]); ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        greedyPts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Full-Horizon Bellman / Least-Action Geodesic (smoothly curves around from the start!)
+        ctx.strokeStyle = cGreen; ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const u = i / 40;
+          const x = start[0] + (goal[0] - start[0]) * u;
+          const y = 106 + Math.sin(u * Math.PI) * 66;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Moving comparison dots
+        const prog = (t * 0.45) % 1;
+        const gx = start[0] + (goal[0] - start[0]) * prog;
+        const gy = 106 + Math.sin(prog * Math.PI) * 66;
+        ctx.fillStyle = cGreen;
+        ctx.beginPath(); ctx.arc(gx, gy, 5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = cBlue;
+        ctx.beginPath(); ctx.arc(start[0], start[1], 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(goal[0], goal[1], 5.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = cAmber; ctx.fillText('1-Step Greedy: min c(x_k, y) only', 64, 24);
+        ctx.fillStyle = cGreen; ctx.fillText('Full Bellman / Geodesic: min ∑ c (looks ahead to Home 1)', 64, 184);
+      }
+
+      // =========================================================
+      // 4. REGGE (1961) & WILSON (1974): FLAT PYRAMIDS + LADDER -> EINSTEIN
+      // =========================================================
+      else if (prec === 'regge') {
+        ctx.strokeStyle = border; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(mid, 8); ctx.lineTo(mid, H - 26); ctx.stroke();
+
+        // Left: Regge Calculus — 5 flat Euclidean triangles hinged around a vertex with Deficit Angle ε_h = Curvature!
+        const lcx = mid * 0.5, lcy = 102, rT = 62;
+        ctx.textAlign = 'center';
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.fillStyle = cPurple;
+        ctx.fillText('Regge (1961): Flat Triangles + Gap ε_h = Curvature', lcx, 18);
+
+        const gap = 0.42 + 0.18 * Math.sin(t * 1.8); // deficit angle ε_h!
+        const N_TRI = 5;
+        const span = Math.PI * 2 - gap;
+        for (let i = 0; i < N_TRI; i++) {
+          const a0 = (i / N_TRI) * span;
+          const a1 = ((i + 1) / N_TRI) * span;
+          ctx.fillStyle = cBlue; ctx.globalAlpha = 0.14;
+          ctx.beginPath();
+          ctx.moveTo(lcx, lcy);
+          ctx.lineTo(lcx + Math.cos(a0) * rT, lcy + Math.sin(a0) * rT);
+          ctx.lineTo(lcx + Math.cos(a1) * rT, lcy + Math.sin(a1) * rT);
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = cBlue; ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
+        // Highlight deficit wedge ε_h in Amber!
+        ctx.fillStyle = cAmber; ctx.globalAlpha = 0.35;
+        ctx.beginPath();
+        ctx.moveTo(lcx, lcy);
+        ctx.arc(lcx, lcy, rT * 0.72, span, Math.PI * 2);
+        ctx.closePath();
+        ctx.fill(); ctx.globalAlpha = 1;
+        ctx.fillStyle = cAmber;
+        ctx.fillText('ε_h', lcx + rT * 0.85, lcy - 6);
+
+        // Right: Wilson Renormalization Ladder (a -> 2a -> 4a -> Fixed Point Invariant 1!)
+        const rcx = mid + mid * 0.5;
+        ctx.fillStyle = cGreen;
+        ctx.fillText('Wilson RG (1974): Climb Scale Ladder → Fixed Point 1', rcx, 18);
+
+        const levels = [
+          { y: 152, n: 8, w: 120, lbl: 'a (fine)' },
+          { y: 112, n: 4, w: 88,  lbl: '2a (carry)' },
+          { y: 74,  n: 2, w: 54,  lbl: '4a' },
+          { y: 40,  n: 1, w: 22,  lbl: '1 (Fixed Pt)' }
+        ];
+        levels.forEach((lv, idx) => {
+          const x0 = rcx - lv.w / 2;
+          const cw = lv.w / lv.n;
+          for (let j = 0; j < lv.n; j++) {
+            ctx.strokeStyle = idx === 3 ? cAmber : cGreen;
+            ctx.lineWidth = idx === 3 ? 2.6 : 1.6;
+            ctx.strokeRect(x0 + j * cw, lv.y, cw - 2, 16);
+          }
+        });
+
+        ctx.fillStyle = muted;
+        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText('S_Regge = ∑ A_h ε_h  ──(edge Δ → 0, Cheeger–Müller–Schrader 1984)──▶  Einstein ∫ R √−g d⁴x', mid, H - 7);
+      }
+    }
+
+    function loop(ts) {
+      const dt = Math.max(0, ts - lastTs) / 1000;
+      lastTs = ts;
+      t += dt;
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', draw);
+    window.addEventListener('themechange', () => { renderSlots(); draw(); });
+    setPrec('connes');
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The original nearest-neighbor pathseeker — Dao · Futuro</title>
+  <link rel="stylesheet" href="/dao/ladder-family/utilities.css">
+  <link rel="stylesheet" href="/dao/ladder-family/study.css">
+  <script src="/dao/ladder-family/theme.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <header class="study-heading"><nav class="study-nav" aria-label="Study navigation"><a href="/dao/?index=1">Dao studies</a><a href="/dao/ladder-family/">Ladder family</a><a class="study-prev" aria-label="Previous study: Diotima’s ladder" href="/dao/diotima-invariance-ladder/">← Previous</a><a aria-label="Next study: Ankh and the carry loop" href="/dao/ankh-and-carry-loop/">Next →</a></nav><h1>The original nearest-neighbor pathseeker</h1><nav class="related-studies" aria-label="Related studies"><a href="/dao/outward-pathhome-3d/">Dao counter version</a><a href="/dao/unified-master-framework/#pathseeker">Pathseeker in the framework</a></nav></header>
+  <div class="py-1.5 space-y-2 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1.5">
+        <button id="prevBtn" class="px-2 py-1 rounded border border-[var(--card-border)] font-mono">-1</button>
+        <button id="nextBtn" class="px-2.5 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)] font-mono">+1 Layer Out</button>
+        <button id="playBtn" class="px-2 py-1 rounded border border-[var(--card-border)]">Pause</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="sl" type="range" min="0" max="7" value="0" class="w-24 sm:w-32 accent-[var(--foreground)]" />
+        <span id="readout" class="font-mono"></span>
+      </div>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="block cursor-grab"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+
+    // Outward WHOLE-NUMBER shells: exact integer triples (x, y, z) in Z^3 with x^2 + y^2 + z^2 = M!
+    // ZERO fractions, ZERO normalization (v / |v|)! Every dot is pure whole numbers!
+    const shellMs = [0, 1, 3, 9, 41, 81, 225];
+    const shells = shellMs.map(M => {
+      const lim = Math.ceil(Math.sqrt(M));
+      const pts = [];
+      for (let x = -lim; x <= lim; x++) {
+        for (let y = -lim; y <= lim; y++) {
+          for (let z = -lim; z <= lim; z++) {
+            if (x * x + y * y + z * z === M) pts.push([x, y, z]);
+          }
+        }
+      }
+      // Greedy nearest-neighbor pathseeker ordering all integer points on this shell into one continuous tour!
+      if (pts.length <= 1) return { M, R: Math.sqrt(M), path: pts };
+      const used = new Uint8Array(pts.length);
+      // Start near (+R, 0, 0)
+      let cur = 0, bestX = -Infinity;
+      pts.forEach((p, idx) => { if (p[0] > bestX) { bestX = p[0]; cur = idx; } });
+      const ordered = [pts[cur]];
+      used[cur] = 1;
+      for (let step = 1; step < pts.length; step++) {
+        let nxt = -1, bestD = Infinity;
+        const a = pts[cur];
+        for (let j = 0; j < pts.length; j++) {
+          if (used[j]) continue;
+          const b = pts[j];
+          const d = (a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2;
+          if (d < bestD) { bestD = d; nxt = j; }
+        }
+        used[nxt] = 1;
+        ordered.push(pts[nxt]);
+        cur = nxt;
+      }
+      return { M, R: Math.sqrt(M), path: ordered };
+    });
+
+    let layerIdx = 0;  // 0..7 (0..6 = outward integer shells, 7 = path loops home into 1!)
+    let walkProg = 0;  // 0..1 progress of pathseeker along current shell
+    let returnProg = 0;// 0..1 return-home inversion progress on stage 7
+    let playing = true;
+    let curZoom = 1.0;
+    let yaw = 0.56, pitch = 0.34;
+    let drag = false, lx = 0, ly = 0;
+    let lastTs = null;
+
+    function css(name, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+    }
+
+    function rot3(v) {
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = v[0] * cyw - v[2] * syw;
+      const z1 = v[0] * syw + v[2] * syw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const y2 = v[1] * cp - z1 * sp;
+      const z2 = v[1] * sp + z1 * cp;
+      return [x1, y2, z2];
+    }
+
+    function setLayer(idx) {
+      layerIdx = idx;
+      walkProg = 0.15;
+      returnProg = 0;
+      document.getElementById('sl').value = layerIdx;
+    }
+
+    function frame(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min(Math.max(0, ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+
+      if (!drag) yaw += dt * 0.38;
+
+      if (playing) {
+        if (layerIdx < 7) {
+          const speed = layerIdx <= 2 ? 0.65 : 0.48;
+          walkProg += dt * speed;
+          if (walkProg >= 1.22) {
+            setLayer(layerIdx + 1);
+          }
+        } else {
+          returnProg += dt * 0.55;
+          if (returnProg >= 1.35) {
+            setLayer(0);
+          }
+        }
+      } else {
+        walkProg = 1.0;
+        if (layerIdx === 7) returnProg = 0.85;
+      }
+
+      // Scale camera smoothly as outward whole-number radius grows from R=1 up to R=15!
+      const activeR = layerIdx === 0 ? 1 : (layerIdx === 7 ? 15 : Math.max(1, shells[layerIdx].R));
+      const targetZoom = 1 / activeR;
+      curZoom += (targetZoom - curZoom) * 0.10;
+
+      const W = Math.max(300, Math.floor(wrap.clientWidth));
+      const H = 250;
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = css('--foreground', '#fff');
+      const muted = css('--muted-foreground', '#888');
+      const blue = css('--chart-1', '#3b82f6');
+      const gold = css('--chart-2', '#f59e0b');
+
+      const cx = W * 0.5, cy = H * 0.46;
+      const sc = Math.min(82, H * 0.34) * curZoom;
+
+      if (layerIdx < 7) {
+        const sh = shells[layerIdx];
+        document.getElementById('readout').textContent = layerIdx === 0
+          ? 'Origin (0,0,0) · 1 pt'
+          : `R = √${sh.M} · ${sh.path.length} integer pts`;
+
+        // Draw faint inner completed whole-number shells so you SEE the outward layers nesting!
+        for (let prev = 1; prev < layerIdx; prev++) {
+          const pSh = shells[prev];
+          ctx.save();
+          ctx.fillStyle = muted;
+          ctx.globalAlpha = 0.22;
+          pSh.path.forEach(v => {
+            const [x, y] = rot3(v);
+            ctx.beginPath();
+            ctx.arc(cx + x * sc, cy - y * sc, 1.6, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+        }
+
+        // Draw current shell's whole-number points & the pathseeking trail!
+        const path = sh.path;
+        const pClamp = Math.min(1, walkProg);
+        const maxIdx = Math.max(1, Math.floor(pClamp * path.length));
+
+        // Faint unvisited integer targets on this layer
+        path.forEach((v, idx) => {
+          const [x, y, z] = rot3(v);
+          const visited = idx < maxIdx;
+          ctx.save();
+          ctx.beginPath();
+          const r = path.length > 80 ? (visited ? 2.6 : 1.5) : (visited ? 4.2 : 2.2);
+          ctx.arc(cx + x * sc, cy - y * sc, r, 0, Math.PI * 2);
+          ctx.fillStyle = visited ? (z >= 0 ? fg : blue) : muted;
+          ctx.globalAlpha = visited ? (z >= 0 ? 0.92 : 0.42) : 0.18;
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Continuous pathseeking trail weaving through the shell and closing the loop!
+        if (path.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = blue;
+          ctx.lineWidth = path.length > 80 ? 1.15 : 1.65;
+          ctx.globalAlpha = 0.72;
+          ctx.beginPath();
+          for (let idx = 0; idx < maxIdx; idx++) {
+            const [x, y] = rot3(path[idx]);
+            if (idx === 0) ctx.moveTo(cx + x * sc, cy - y * sc);
+            else ctx.lineTo(cx + x * sc, cy - y * sc);
+          }
+          // Close the loop back to path[0] when pClamp >= 1
+          if (pClamp >= 0.99) {
+            const [x0, y0] = rot3(path[0]);
+            ctx.lineTo(cx + x0 * sc, cy - y0 * sc);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Glowing traveler head
+          const headV = path[Math.min(path.length - 1, maxIdx - 1)];
+          const [hx, hy] = rot3(headV);
+          ctx.beginPath();
+          ctx.arc(cx + hx * sc, cy - hy * sc, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = gold;
+          ctx.fill();
+        } else {
+          // Origin dot
+          ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = gold; ctx.fill();
+        }
+
+      } else {
+        // STAGE 7: The Return Home! Outward shells invert / curve back along a great returning loop into Center = 1!
+        document.getElementById('readout').textContent = 'Return Home → 1';
+        const p = Math.min(1, returnProg);
+        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+
+        // Every integer point across all shells flows radially inward/around along a returning circle back to (0,0,0)!
+        for (let sIdx = 1; sIdx < shells.length; sIdx++) {
+          const sh = shells[sIdx];
+          sh.path.forEach((v, idx) => {
+            if (sh.path.length > 80 && idx % 2 === 1) return;
+            const shrink = 1 - ease;
+            // Add a gentle toroidal return swirl so you see the circular return home rather than a flat implode
+            const swirl = ease * Math.PI * 0.65;
+            const cs = Math.cos(swirl), ss = Math.sin(swirl);
+            const wx = (v[0] * cs - v[1] * ss) * shrink;
+            const wy = (v[0] * ss + v[1] * cs) * shrink;
+            const wz = v[2] * shrink;
+            const [x, y] = rot3([wx, wy, wz]);
+            ctx.save();
+            ctx.globalAlpha = (1 - ease * 0.75) * 0.65;
+            ctx.beginPath();
+            ctx.arc(cx + x * sc, cy - y * sc, 2.1, 0, Math.PI * 2);
+            ctx.fillStyle = blue;
+            ctx.fill();
+            ctx.restore();
+          });
+        }
+
+        // Center "Home = 1" dot blooming bright as the whole journey arrives back at 1!
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3 + ease * 7, 0, Math.PI * 2);
+        ctx.fillStyle = gold;
+        ctx.fill();
+        if (ease > 0.6) {
+          ctx.save();
+          ctx.strokeStyle = fg;
+          ctx.globalAlpha = (ease - 0.6) * 2;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      const captions = [
+        'Layer 0: Start at Home (0,0,0). Only outward whole numbers allowed—zero inward fractions.',
+        'Layer 1 (x²+y²+z² = 1): Traveler visits 6 whole-number points — the 3D + Cross.',
+        'Layer 2 (x²+y²+z² = 3): Traveler visits 8 whole-number points — the Dual Pyramids.',
+        'Layer 3 (x²+y²+z² = 9): 30 whole-number points ((±3,0,0) & (±2,±2,±1)) naturally share radius 3!',
+        'Layer 4 (x²+y²+z² = 41): 96 whole-number points naturally form a rounder sphere — zero pushing!',
+        'Layer 5 (x²+y²+z² = 81): 102 whole-number points — outer integer shells become spherical on their own.',
+        'Layer 6 (x²+y²+z² = 225): 150 whole-number points — traveler completes a smooth spherical tour!',
+        'Return Seam: Having reached the spherical horizon, the path loops back home to the center as 1.'
+      ];
+      ctx.font = '12px sans-serif';
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(captions[layerIdx], cx, H - 8);
+
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+
+    document.getElementById('nextBtn').onclick = () => {
+      playing = false; document.getElementById('playBtn').textContent = 'Play';
+      setLayer((layerIdx + 1) % 8);
+    };
+    document.getElementById('prevBtn').onclick = () => {
+      playing = false; document.getElementById('playBtn').textContent = 'Play';
+      setLayer((layerIdx + 7) % 8);
+    };
+    document.getElementById('sl').oninput = (e) => {
+      playing = false; document.getElementById('playBtn').textContent = 'Play';
+      setLayer(Number(e.target.value));
+    };
+    document.getElementById('playBtn').onclick = (e) => {
+      playing = !playing;
+      e.target.textContent = playing ? 'Pause' : 'Play';
+    };
+
+    canvas.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener('pointerup', () => drag = false);
+    canvas.addEventListener('pointermove', e => {
+      if (!drag) return;
+      yaw += (e.clientX - lx) * 0.012;
+      pitch = Math.max(-1.45, Math.min(1.45, pitch + (e.clientY - ly) * 0.012));
+      lx = e.clientX; ly = e.clientY;
+    });
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

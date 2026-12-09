@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The stepped dome — Dao · Futuro</title>
+  <link rel="stylesheet" href="/dao/ladder-family/utilities.css">
+  <link rel="stylesheet" href="/dao/ladder-family/study.css">
+  <script src="/dao/ladder-family/theme.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <header class="study-heading"><nav class="study-nav" aria-label="Study navigation"><a href="/dao/?index=1">Dao studies</a><a href="/dao/ladder-family/">Ladder family</a><a class="study-prev" aria-label="Previous study: The geometry of a sum" href="/dao/sigma-sum-shape/">← Previous</a><a aria-label="Next study: From arithmetic to calculus" href="/dao/calculus-slider/">Next →</a></nav><h1>The stepped dome</h1></header>
+  <div class="py-2 space-y-2 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1">
+        <span class="text-[var(--muted-foreground)] mr-1">Camera:</span>
+        <button data-cam="iso" class="cam-btn px-2 py-1 rounded border border-[var(--card-border)] font-medium">3D Both</button>
+        <button data-cam="top" class="cam-btn px-2 py-1 rounded border border-[var(--card-border)] font-medium">Top (Circle)</button>
+        <button data-cam="side" class="cam-btn px-2 py-1 rounded border border-[var(--card-border)] font-medium">Side (Stairs)</button>
+      </div>
+      <div class="flex items-center gap-3">
+        <label class="text-[var(--muted-foreground)] flex items-center gap-1.5">
+          <span>Steps → Smooth</span>
+          <input id="resEl" type="range" min="1" max="100" value="22" class="w-24 accent-[var(--primary)]" />
+          <span id="resLabel" class="font-mono tabular-nums text-[var(--foreground)] w-14 text-right">6 steps</span>
+        </label>
+        <label class="text-[var(--muted-foreground)] flex items-center gap-1.5">
+          <span>Spot</span>
+          <input id="spotEl" type="range" min="0" max="100" value="38" class="w-16 accent-[var(--primary)]" />
+        </label>
+      </div>
+    </div>
+
+    <canvas id="cv" class="w-full block cursor-grab active:cursor-grabbing" style="height: 270px;"></canvas>
+
+    <div class="pt-1.5 border-t border-[var(--card-border)] text-xs flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span><b id="legDelta">∆</b> = 1 chunky step</span>
+        <span><b id="legSigma">∑</b> = all steps stacked (loop &amp; height)</span>
+        <span><b id="legPartial">∂</b> = smooth 1-axis slice (Y frozen)</span>
+      </div>
+      <span class="text-[var(--muted-foreground)]">Drag 3D shape to rotate</span>
+    </div>
+  </div>
+
+  <script>
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const resEl = document.getElementById('resEl');
+    const resLabel = document.getElementById('resLabel');
+    const spotEl = document.getElementById('spotEl');
+    const camBtns = Array.from(document.querySelectorAll('.cam-btn'));
+
+    // Camera angles (orthographic turntable):
+    // Side view (looking along +Y at X-Z plane): yaw = 0, pitch = 0
+    // Top view (looking straight down -Z at X-Y plane): yaw = 0, pitch = PI/2
+    // 3D Iso view: yaw = -0.58, pitch = 0.46
+    let yaw = -0.58;
+    let pitch = 0.46;
+    let targetYaw = yaw;
+    let targetPitch = pitch;
+    let activeCam = 'iso';
+
+    function updateCamButtons() {
+      camBtns.forEach(b => {
+        const on = b.dataset.cam === activeCam;
+        b.style.background = on ? 'var(--primary)' : 'transparent';
+        b.style.color = on ? 'var(--primary-foreground)' : 'var(--foreground)';
+      });
+    }
+
+    camBtns.forEach(b => {
+      b.addEventListener('click', () => {
+        activeCam = b.dataset.cam;
+        if (activeCam === 'iso') { targetYaw = -0.58; targetPitch = 0.46; }
+        else if (activeCam === 'top') { targetYaw = 0; targetPitch = Math.PI / 2; }
+        else if (activeCam === 'side') { targetYaw = 0; targetPitch = 0; }
+        updateCamButtons();
+      });
+    });
+
+    // Drag to rotate 3D pane
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+    cv.addEventListener('pointerdown', e => {
+      const rect = cv.getBoundingClientRect();
+      if (e.clientX - rect.left > rect.width * 0.58) return; // only drag on 3D left pane
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      yaw += dx * 0.012;
+      pitch = Math.max(-0.1, Math.min(Math.PI / 2, pitch + dy * 0.012));
+      targetYaw = yaw;
+      targetPitch = pitch;
+      activeCam = '';
+      updateCamButtons();
+      draw();
+    });
+    cv.addEventListener('pointerup', () => { dragging = false; });
+
+    function getResolution() {
+      const v = Number(resEl.value); // 1..100
+      if (v >= 88) return { smooth: true, tiers: 36, sides: 64, blend: 1 };
+      // Map 1..87 to 4..18 tiers
+      const tiers = Math.round(4 + ((v - 1) / 86) * 14);
+      const sides = Math.max(6, tiers * 2);
+      return { smooth: false, tiers, sides, blend: v / 100 };
+    }
+
+    resEl.addEventListener('input', () => {
+      const r = getResolution();
+      resLabel.textContent = r.smooth ? 'Smooth ∞' : `${r.tiers} steps`;
+      draw();
+    });
+    spotEl.addEventListener('input', draw);
+
+    function project3D(x, y, z, cx, cy, scale) {
+      // Rotate around Z by yaw, then tilt by pitch
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = x * cyw - y * syw;
+      const y1 = x * syw + y * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      // pitch = 0 -> looking at (x1, z): screenX = x1, screenY = -z
+      // pitch = PI/2 -> looking down at (x1, y1): screenX = x1, screenY = -y1
+      const sx = cx + x1 * scale;
+      const sy = cy - (z * cp + y1 * sp) * scale;
+      return [sx, sy];
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = cv.getBoundingClientRect();
+      const W = Math.max(320, rect.width);
+      const H = 270;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const cs = getComputedStyle(document.documentElement);
+      const fg = cs.getPropertyValue('--foreground').trim() || '#e5e7eb';
+      const muted = cs.getPropertyValue('--muted-foreground').trim() || '#9ca3af';
+      const border = cs.getPropertyValue('--card-border').trim() || 'rgba(128,128,128,0.28)';
+      const isLight = document.documentElement.classList.contains('light');
+
+      const cBlue = isLight ? '#2563eb' : '#60a5fa';   // ∆ step
+      const cGreen = isLight ? '#059669' : '#34d399';  // ∑ sum
+      const cAmber = isLight ? '#d97706' : '#f59e0b';  // ∂ smooth slice
+
+      document.getElementById('legDelta').style.color = cBlue;
+      document.getElementById('legSigma').style.color = cGreen;
+      document.getElementById('legPartial').style.color = cAmber;
+
+      const res = getResolution();
+      const spotFrac = Number(spotEl.value) / 100; // 0..1
+
+      // Layout: Left 57% = Unified 3D Shape; Right 43% = Simultaneous Top + Side Blueprints
+      const splitX = Math.round(W * 0.57);
+
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(splitX, 6);
+      ctx.lineTo(splitX, H - 6);
+      ctx.moveTo(splitX + 8, H / 2);
+      ctx.lineTo(W - 8, H / 2);
+      ctx.stroke();
+
+      // =========================================================
+      // 1. LEFT PANE: UNIFIED 3D TERRACED DOME -> SMOOTH SPHERE
+      // =========================================================
+      const cx3 = splitX * 0.48;
+      const cy3 = H * 0.62 - Math.sin(pitch) * 32;
+      const R3 = Math.min(splitX * 0.36, 92);
+
+      ctx.fillStyle = fg;
+      ctx.font = '600 12px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('ONE 3D SHAPE (Terraced Dome → Sphere)', 10, 18);
+
+      const K = res.tiers;
+      const M = res.sides;
+      const activeTier = Math.min(K - 1, Math.floor(spotFrac * K));
+      const activeSide = Math.min(M - 1, Math.floor(spotFrac * M));
+
+      // Draw terraced polygon rings in 3D
+      for (let k = 0; k < K; k++) {
+        const z0 = k / K;
+        const z1 = (k + 1) / K;
+        const rBase = Math.sqrt(Math.max(0, 1 - z0 * z0));
+        const rTop = res.smooth ? Math.sqrt(Math.max(0, 1 - z1 * z1)) : rBase;
+
+        // Horizontal polygon ring at z1 (or smooth latitude ring)
+        ctx.strokeStyle = k === 0 ? cGreen : border;
+        ctx.globalAlpha = k === 0 ? 0.75 : (res.smooth ? 0.35 : 0.6);
+        ctx.lineWidth = k === 0 ? 2 : 1;
+        ctx.beginPath();
+        for (let j = 0; j <= M; j++) {
+          const a = (j / M) * Math.PI * 2;
+          const [px, py] = project3D(Math.cos(a) * rTop, Math.sin(a) * rTop, z1, cx3, cy3, R3);
+          if (j === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Base equator ring at z = 0 (∑ full circle loop)
+        if (k === 0) {
+          ctx.strokeStyle = cGreen;
+          ctx.globalAlpha = 0.85;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let j = 0; j <= M; j++) {
+            const a = (j / M) * Math.PI * 2;
+            const [px, py] = project3D(Math.cos(a) * rBase, Math.sin(a) * rBase, 0, cx3, cy3, R3);
+            if (j === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Highlight ONE ∆ chord on the base polygon ring in 3D
+      if (!res.smooth) {
+        const a0 = (activeSide / M) * Math.PI * 2;
+        const a1 = ((activeSide + 1) / M) * Math.PI * 2;
+        const [p0x, p0y] = project3D(Math.cos(a0), Math.sin(a0), 0, cx3, cy3, R3);
+        const [p1x, p1y] = project3D(Math.cos(a1), Math.sin(a1), 0, cx3, cy3, R3);
+        ctx.strokeStyle = cBlue;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(p0x, p0y);
+        ctx.lineTo(p1x, p1y);
+        ctx.stroke();
+      }
+
+      // Highlight the Y = 0 Cross-Section Plane (where Side Staircase & ∂ live!)
+      // Translucent amber slice arch
+      ctx.fillStyle = cAmber;
+      ctx.globalAlpha = 0.13;
+      ctx.beginPath();
+      const [sL0, sL1] = project3D(-1, 0, 0, cx3, cy3, R3);
+      ctx.moveTo(sL0, sL1);
+      for (let i = 0; i <= 40; i++) {
+        const x = -1 + (2 * i) / 40;
+        const z = Math.sqrt(Math.max(0, 1 - x * x));
+        const [px, py] = project3D(x, 0, z, cx3, cy3, R3);
+        ctx.lineTo(px, py);
+      }
+      const [sR0, sR1] = project3D(1, 0, 0, cx3, cy3, R3);
+      ctx.lineTo(sR0, sR1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      if (!res.smooth) {
+        // Draw the stepped profile right on the Y = 0 slice in 3D!
+        for (let k = 0; k < K; k++) {
+          const z0 = k / K;
+          const z1 = (k + 1) / K;
+          const xOuter = -Math.sqrt(Math.max(0, 1 - z0 * z0));
+          const xInner = -Math.sqrt(Math.max(0, 1 - z1 * z1));
+          const [b0x, b0y] = project3D(xOuter, 0, z0, cx3, cy3, R3);
+          const [b1x, b1y] = project3D(xOuter, 0, z1, cx3, cy3, R3);
+          const [b2x, b2y] = project3D(xInner, 0, z1, cx3, cy3, R3);
+
+          // Vertical riser
+          ctx.strokeStyle = k === activeTier ? cBlue : cGreen;
+          ctx.lineWidth = k === activeTier ? 4 : 2;
+          ctx.beginPath();
+          ctx.moveTo(b0x, b0y);
+          ctx.lineTo(b1x, b1y);
+          ctx.stroke();
+
+          // Flat tread
+          ctx.strokeStyle = muted;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(b1x, b1y);
+          ctx.lineTo(b2x, b2y);
+          ctx.stroke();
+        }
+      } else {
+        // Smooth ∂ arch on Y = 0 slice + smooth tangent line
+        ctx.strokeStyle = cAmber;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i <= 48; i++) {
+          const x = -1 + (2 * i) / 48;
+          const z = Math.sqrt(Math.max(0, 1 - x * x));
+          const [px, py] = project3D(x, 0, z, cx3, cy3, R3);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Smooth tangent tilt on left climb x in [-0.92, -0.08]
+        const xSpot = -0.92 + spotFrac * 0.84;
+        const zSpot = Math.sqrt(Math.max(0.001, 1 - xSpot * xSpot));
+        const slope = -xSpot / zSpot; // ∂z/∂x with y = 0 frozen!
+        const dxT = 0.22 / Math.hypot(1, slope);
+        const [t0x, t0y] = project3D(xSpot - dxT, 0, zSpot - slope * dxT, cx3, cy3, R3);
+        const [t1x, t1y] = project3D(xSpot + dxT, 0, zSpot + slope * dxT, cx3, cy3, R3);
+        const [pSx, pSy] = project3D(xSpot, 0, zSpot, cx3, cy3, R3);
+
+        ctx.strokeStyle = cAmber;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(t0x, t0y);
+        ctx.lineTo(t1x, t1y);
+        ctx.stroke();
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(pSx, pSy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Center vertical ∑ total height pole (z: 0 -> 1)
+      const [c0x, c0y] = project3D(0, 0, 0, cx3, cy3, R3);
+      const [c1x, c1y] = project3D(0, 0, 1, cx3, cy3, R3);
+      ctx.strokeStyle = cGreen;
+      ctx.setLineDash([3, 3]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(c0x, c0y);
+      ctx.lineTo(c1x, c1y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // =========================================================
+      // 2. TOP-RIGHT PANE: TOP VIEW = CHART 1 (CIRCLE / POLYGON)
+      // =========================================================
+      const rxMid = splitX + (W - splitX) * 0.5;
+      const topCy = H * 0.27;
+      const rMini = Math.min((W - splitX) * 0.27, 42);
+
+      ctx.fillStyle = muted;
+      ctx.font = '600 12px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('TOP VIEW → Circle Chart', splitX + 12, 18);
+
+      // Concentric rings from above
+      for (let k = 1; k < K; k += Math.max(1, Math.floor(K / 4))) {
+        const z0 = k / K;
+        const rk = Math.sqrt(Math.max(0, 1 - z0 * z0)) * rMini;
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let j = 0; j <= M; j++) {
+          const a = (j / M) * Math.PI * 2;
+          const px = rxMid + Math.cos(a) * rk;
+          const py = topCy - Math.sin(a) * rk;
+          if (j === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+
+      // Outer ∑ loop
+      ctx.strokeStyle = cGreen;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let j = 0; j <= M; j++) {
+        const a = (j / M) * Math.PI * 2;
+        const px = rxMid + Math.cos(a) * rMini;
+        const py = topCy - Math.sin(a) * rMini;
+        if (j === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Frozen Y = 0 ∂ slice line straight across the middle!
+      ctx.strokeStyle = cAmber;
+      ctx.setLineDash([3, 2]);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(rxMid - rMini - 8, topCy);
+      ctx.lineTo(rxMid + rMini + 8, topCy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (!res.smooth) {
+        // Highlight ONE blue ∆ chord on the circle
+        const a0 = (activeSide / M) * Math.PI * 2;
+        const a1 = ((activeSide + 1) / M) * Math.PI * 2;
+        ctx.strokeStyle = cBlue;
+        ctx.lineWidth = 3.8;
+        ctx.beginPath();
+        ctx.moveTo(rxMid + Math.cos(a0) * rMini, topCy - Math.sin(a0) * rMini);
+        ctx.lineTo(rxMid + Math.cos(a1) * rMini, topCy - Math.sin(a1) * rMini);
+        ctx.stroke();
+      } else {
+        const xSpot = -0.92 + spotFrac * 0.84;
+        ctx.fillStyle = cAmber;
+        ctx.beginPath();
+        ctx.arc(rxMid + xSpot * rMini, topCy, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // =========================================================
+      // 3. BOTTOM-RIGHT PANE: SIDE VIEW = CHART 2 (STAIRS / HILL)
+      // =========================================================
+      const sideBaseY = H - 18;
+      const rSideX = Math.min((W - splitX) * 0.36, 68);
+      const rSideZ = Math.min(H * 0.31, 74);
+
+      ctx.fillStyle = muted;
+      ctx.font = '600 12px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('SIDE VIEW → Stair / Hill Chart', splitX + 12, H / 2 + 18);
+
+      // Baseline
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(rxMid - rSideX - 8, sideBaseY);
+      ctx.lineTo(rxMid + rSideX + 20, sideBaseY);
+      ctx.stroke();
+
+      // Faint smooth reference arch
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const x = -1 + (2 * i) / 40;
+        const z = Math.sqrt(Math.max(0, 1 - x * x));
+        const px = rxMid + x * rSideX;
+        const py = sideBaseY - z * rSideZ;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      if (!res.smooth) {
+        // Stepped staircase climbing both sides of the dome + green ∑ total bar on right
+        for (let k = 0; k < K; k++) {
+          const z0 = k / K;
+          const z1 = (k + 1) / K;
+          const xOuter = -Math.sqrt(Math.max(0, 1 - z0 * z0));
+          const xInner = -Math.sqrt(Math.max(0, 1 - z1 * z1));
+
+          const x0p = rxMid + xOuter * rSideX;
+          const x1p = rxMid + xInner * rSideX;
+          const y0p = sideBaseY - z0 * rSideZ;
+          const y1p = sideBaseY - z1 * rSideZ;
+
+          // Riser (∆ jump)
+          ctx.strokeStyle = k === activeTier ? cBlue : cGreen;
+          ctx.lineWidth = k === activeTier ? 4 : 2;
+          ctx.beginPath();
+          ctx.moveTo(x0p, y0p);
+          ctx.lineTo(x0p, y1p);
+          ctx.stroke();
+
+          // Tread
+          ctx.strokeStyle = muted;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(x0p, y1p);
+          ctx.lineTo(x1p, y1p);
+          ctx.stroke();
+
+          // Mirror right side faintly
+          const rx0p = rxMid - xOuter * rSideX;
+          const rx1p = rxMid - xInner * rSideX;
+          ctx.strokeStyle = border;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(rx0p, y0p);
+          ctx.lineTo(rx0p, y1p);
+          ctx.lineTo(rx1p, y1p);
+          ctx.stroke();
+        }
+
+        // Stacked ∑ total height bar right next to dome
+        const barX = rxMid + rSideX + 8;
+        for (let k = 0; k < K; k++) {
+          const y0p = sideBaseY - (k / K) * rSideZ;
+          const y1p = sideBaseY - ((k + 1) / K) * rSideZ;
+          ctx.fillStyle = k === activeTier ? cBlue : cGreen;
+          ctx.fillRect(barX, y1p, 8, Math.max(1, y0p - y1p - 1));
+        }
+      } else {
+        // Smooth ∂ hill slice + tangent slope line!
+        ctx.strokeStyle = cAmber;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let i = 0; i <= 48; i++) {
+          const x = -1 + (2 * i) / 48;
+          const z = Math.sqrt(Math.max(0, 1 - x * x));
+          const px = rxMid + x * rSideX;
+          const py = sideBaseY - z * rSideZ;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const xSpot = -0.92 + spotFrac * 0.84;
+        const zSpot = Math.sqrt(Math.max(0.001, 1 - xSpot * xSpot));
+        const slope = -xSpot / zSpot;
+        const dxT = 0.25 / Math.hypot(1, slope);
+        const px = rxMid + xSpot * rSideX;
+        const py = sideBaseY - zSpot * rSideZ;
+
+        ctx.strokeStyle = cAmber;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(rxMid + (xSpot - dxT) * rSideX, sideBaseY - (zSpot - slope * dxT) * rSideZ);
+        ctx.lineTo(rxMid + (xSpot + dxT) * rSideX, sideBaseY - (zSpot + slope * dxT) * rSideZ);
+        ctx.stroke();
+
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(px, py, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function animate() {
+      const dy = targetYaw - yaw;
+      const dp = targetPitch - pitch;
+      if (Math.abs(dy) > 0.002 || Math.abs(dp) > 0.002) {
+        yaw += dy * 0.16;
+        pitch += dp * 0.16;
+        draw();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', draw);
+    window.addEventListener('themechange', draw);
+    updateCamButtons();
+    draw();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

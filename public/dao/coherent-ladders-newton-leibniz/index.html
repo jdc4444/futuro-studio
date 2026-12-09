@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The ladders, Leibniz and Newton — Dao · Futuro</title>
+  <link rel="stylesheet" href="/dao/ladder-family/utilities.css">
+  <link rel="stylesheet" href="/dao/ladder-family/study.css">
+  <script src="/dao/ladder-family/theme.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <header class="study-heading"><nav class="study-nav" aria-label="Study navigation"><a href="/dao/?index=1">Dao studies</a><a href="/dao/ladder-family/">Ladder family</a><a class="study-prev" aria-label="Previous study: Ankh and the carry loop" href="/dao/ankh-and-carry-loop/">← Previous</a><a aria-label="Next study: The ladders, Leibniz, Newton and Einstein" href="/dao/coherent-all-four/">Next →</a></nav><h1>The ladders, Leibniz and Newton</h1></header>
+  <div class="py-2 space-y-2 min-w-0">
+    <!-- Single compact control row: Spotlight + Camera angle -->
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap">
+        <span class="text-[var(--muted-foreground)] mr-0.5">Focus:</span>
+        <button data-foc="all" class="foc-btn px-2 py-1 rounded border border-[var(--card-border)] font-semibold">All One Shape</button>
+        <button data-foc="ladders" class="foc-btn px-2 py-1 rounded border border-[var(--card-border)] font-semibold">Ladders (Z)</button>
+        <button data-foc="leibniz" class="foc-btn px-2 py-1 rounded border border-[var(--card-border)] font-semibold">Leibniz (0/1 ↔ ∂/∫)</button>
+        <button data-foc="newton" class="foc-btn px-2 py-1 rounded border border-[var(--card-border)] font-semibold">Newton (Time t)</button>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button data-cam="iso" class="cam-btn px-2 py-1 rounded border border-[var(--card-border)] font-medium">3D</button>
+        <button data-cam="side" class="cam-btn px-2 py-1 rounded border border-[var(--card-border)] font-medium">Side</button>
+        <button data-cam="top" class="cam-btn px-2 py-1 rounded border border-[var(--card-border)] font-medium">Top</button>
+      </div>
+    </div>
+
+    <canvas id="cv" class="w-full block cursor-grab active:cursor-grabbing" style="height: 280px;"></canvas>
+
+    <div id="caption" class="pt-1.5 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]"></div>
+  </div>
+
+  <script>
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const caption = document.getElementById('caption');
+    const focBtns = Array.from(document.querySelectorAll('.foc-btn'));
+    const camBtns = Array.from(document.querySelectorAll('.cam-btn'));
+
+    let focus = 'all';
+    let cam = 'iso';
+    let yaw = -0.34;
+    let pitch = 0.44;
+    let targetYaw = yaw;
+    let targetPitch = pitch;
+    let t = 0;
+    let lastTs = performance.now();
+
+    const CAPTIONS = {
+      all: 'ONE 3D STRUCTURE: Vertical Z = Ladders (Many ↔ Invariant 1) · Left→Right = Leibniz (0/1 steps ∆,∑ → smooth ∂,∫) · Horizontal Ring = Newton (Principia taps → Fluxions in Time t).',
+      ladders: 'VERTICAL SPINE (Z): Plato/Diotima climbs UP (Many → Mathēmata → Invariant 1); Jacob/Dao runs UP & DOWN (1 ↔ W/E/N/S earthly dust + return loop).',
+      leibniz: 'LEFT → RIGHT SURFACE: Left hemisphere is built of discrete 0/1 binary steps (∆, ∑); crossing the center seam melts them into Leibniz’s smooth calculus dome (dy/dx, ∂, ∫).',
+      newton: 'HORIZONTAL ORBIT (Time t): The central law moves physical bodies — Left half = Newton’s Principia discrete coasts + 1/r² inward taps; Right half = smooth Fluxions (ẋ, ẏ).'
+    };
+
+    function updateButtons() {
+      focBtns.forEach(b => {
+        const on = b.dataset.foc === focus;
+        b.style.background = on ? 'var(--primary)' : 'transparent';
+        b.style.color = on ? 'var(--primary-foreground)' : 'var(--foreground)';
+      });
+      camBtns.forEach(b => {
+        const on = b.dataset.cam === cam;
+        b.style.background = on ? 'var(--primary)' : 'transparent';
+        b.style.color = on ? 'var(--primary-foreground)' : 'var(--foreground)';
+      });
+      caption.textContent = CAPTIONS[focus];
+    }
+
+    focBtns.forEach(b => b.addEventListener('click', () => {
+      focus = b.dataset.foc;
+      updateButtons();
+      draw();
+    }));
+
+    camBtns.forEach(b => b.addEventListener('click', () => {
+      cam = b.dataset.cam;
+      if (cam === 'iso') { targetYaw = -0.34; targetPitch = 0.44; }
+      else if (cam === 'side') { targetYaw = 0; targetPitch = 0.03; }
+      else if (cam === 'top') { targetYaw = 0; targetPitch = Math.PI / 2; }
+      updateButtons();
+    }));
+
+    let dragging = false, lx = 0, ly = 0;
+    cv.addEventListener('pointerdown', e => {
+      dragging = true;
+      lx = e.clientX;
+      ly = e.clientY;
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      yaw += (e.clientX - lx) * 0.012;
+      pitch = Math.max(0.0, Math.min(Math.PI / 2, pitch + (e.clientY - ly) * 0.012));
+      targetYaw = yaw;
+      targetPitch = pitch;
+      cam = '';
+      updateButtons();
+      draw();
+    });
+    cv.addEventListener('pointerup', () => { dragging = false; });
+
+    function proj(x, y, z, cx, cy, R) {
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = x * cyw - y * syw;
+      const y1 = x * syw + y * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      return [cx + x1 * R, cy - (z * cp + y1 * sp) * R];
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, lw, alpha = 1) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const ux = dx / len, uy = dy / len, ah = Math.min(6.5, len * 0.42);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - ux * ah - uy * ah * 0.55, y2 - uy * ah + ux * ah * 0.55);
+      ctx.lineTo(x2 - ux * ah + uy * ah * 0.55, y2 - uy * ah - ux * ah * 0.55);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = cv.getBoundingClientRect();
+      const W = Math.max(320, rect.width);
+      const H = 280;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const cs = getComputedStyle(document.documentElement);
+      const fg = cs.getPropertyValue('--foreground').trim() || '#e5e7eb';
+      const muted = cs.getPropertyValue('--muted-foreground').trim() || '#9ca3af';
+      const border = cs.getPropertyValue('--card-border').trim() || 'rgba(128,128,128,0.28)';
+      const isLight = document.documentElement.classList.contains('light');
+
+      const cAmber = isLight ? '#d97706' : '#f59e0b';  // Ladders: Central Spine & Invariant 1
+      const cPurple = isLight ? '#7c3aed' : '#a78bfa'; // Leibniz Left: 0/1 Binary Steps (∆, ∑)
+      const cGreen = isLight ? '#059669' : '#34d399';  // Leibniz Right: Smooth Calculus Dome (∂, ∫)
+      const cBlue = isLight ? '#2563eb' : '#60a5fa';   // Newton Orbit (Principia -> Fluxions)
+      const cRed = isLight ? '#dc2626' : '#fb7185';    // Newton 1/r² inward tap
+
+      const aLad = (focus === 'all' || focus === 'ladders') ? 1.0 : 0.2;
+      const aLei = (focus === 'all' || focus === 'leibniz') ? 1.0 : 0.2;
+      const aNew = (focus === 'all' || focus === 'newton') ? 1.0 : 0.2;
+
+      const cx = W * 0.5;
+      const cy = H * 0.68 - Math.sin(pitch) * 44;
+      const R = Math.min(W * 0.27, 108);
+      const P = (x, y, z) => proj(x, y, z, cx, cy, R);
+
+      // =========================================================
+      // LAYER 1: BASE W-E / N-S GROUND CROSS & SEAM DIVIDER (x = 0)
+      // =========================================================
+      ctx.save();
+      ctx.globalAlpha = Math.max(aLad, 0.3);
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1.4;
+      for (const [ax, ay, bx, by] of [[-1.12, 0, 1.12, 0], [0, -1.12, 0, 1.12]]) {
+        const [x1, y1] = P(ax, ay, 0), [x2, y2] = P(bx, by, 0);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      }
+      ctx.restore();
+
+      // =========================================================
+      // LAYER 2: LEIBNIZ'S DOME — LEFT DISCRETE (0/1, ∆, ∑) vs. RIGHT SMOOTH (dy/dx, ∂, ∫)
+      // =========================================================
+      ctx.save();
+      const TIERS = 6;
+      const HALF_SIDES = 5; // chunky polygon facets on Left (x <= 0: angle PI/2 .. 3*PI/2)
+
+      // 2A. LEFT HEMISPHERE (x <= 0): Stepped 0/1 Binary Ziggurat (∆ risers, ∑ stack)
+      ctx.globalAlpha = aLei;
+      for (let k = 0; k < TIERS; k++) {
+        const z0 = k / TIERS;
+        const z1 = (k + 1) / TIERS;
+        const rStep = Math.sqrt(Math.max(0, 1 - z0 * z0));
+        const rNext = Math.sqrt(Math.max(0, 1 - z1 * z1));
+
+        // Horizontal half-polygon terrace at top of step z1 (angles PI/2 to 3PI/2 -> x <= 0)
+        ctx.strokeStyle = cPurple;
+        ctx.lineWidth = k === 2 ? 2.2 : 1.3;
+        ctx.beginPath();
+        for (let j = 0; j <= HALF_SIDES; j++) {
+          const ang = Math.PI / 2 + (j / HALF_SIDES) * Math.PI;
+          const [sx, sy] = P(Math.cos(ang) * rStep, Math.sin(ang) * rStep, z1);
+          if (j === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+
+        // Front y = 0 stepped profile staircase climbing up Left side (-x, 0, z)!
+        const [b0x, b0y] = P(-rStep, 0, z0);
+        const [b1x, b1y] = P(-rStep, 0, z1);
+        const [b2x, b2y] = P(-rNext, 0, z1);
+
+        ctx.strokeStyle = cPurple;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(b0x, b0y); // ∆ vertical riser
+        ctx.lineTo(b1x, b1y);
+        ctx.lineTo(b2x, b2y); // horizontal tread
+        ctx.stroke();
+      }
+
+      // 3-bit binary labels along Left stepped staircase (000 -> 111)
+      if (pitch < 1.25) {
+        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = cPurple;
+        ctx.textAlign = 'right';
+        const [l0x, l0y] = P(-1.04, 0, 0.08);
+        const [l1x, l1y] = P(-0.76, 0, 0.68);
+        ctx.fillText('0/1 · ∆ · ∑', l0x - 6, l0y);
+        ctx.fillText('stepped bricks', l1x - 8, l1y - 4);
+      }
+
+      // 2B. RIGHT HEMISPHERE (x >= 0): Smooth Calculus Dome (dy/dx, ∂, ∫)
+      // Smooth latitude curves (angles -PI/2 to +PI/2 -> x >= 0)
+      ctx.strokeStyle = cGreen;
+      for (const zLat of [0, 0.33, 0.66]) {
+        const rLat = Math.sqrt(Math.max(0, 1 - zLat * zLat));
+        ctx.lineWidth = zLat === 0 ? 2 : 1.1;
+        ctx.globalAlpha = aLei * (zLat === 0 ? 0.9 : 0.45);
+        ctx.beginPath();
+        for (let i = 0; i <= 32; i++) {
+          const ang = -Math.PI / 2 + (i / 32) * Math.PI;
+          const [sx, sy] = P(Math.cos(ang) * rLat, Math.sin(ang) * rLat, zLat);
+          if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+      }
+
+      // Smooth ∫ filled meridian slice on Right (y = 0, x in [0, 1]) + ∂ tangent slope!
+      ctx.globalAlpha = aLei * 0.16;
+      ctx.fillStyle = cGreen;
+      ctx.beginPath();
+      const [o0x, o0y] = P(0, 0, 0);
+      ctx.moveTo(o0x, o0y);
+      for (let i = 0; i <= 36; i++) {
+        const x = i / 36;
+        const z = Math.sqrt(Math.max(0, 1 - x * x));
+        const [sx, sy] = P(x, 0, z);
+        ctx.lineTo(sx, sy);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.globalAlpha = aLei;
+      ctx.strokeStyle = cGreen;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i <= 36; i++) {
+        const x = i / 36;
+        const z = Math.sqrt(Math.max(0, 1 - x * x));
+        const [sx, sy] = P(x, 0, z);
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+
+      // Smooth dy/dx (∂) tangent line gliding on Right arch
+      const xTan = 0.58;
+      const zTan = Math.sqrt(1 - xTan * xTan);
+      const sl = -xTan / zTan;
+      const dxT = 0.22 / Math.hypot(1, sl);
+      const [t0x, t0y] = P(xTan - dxT, 0, zTan - sl * dxT);
+      const [t1x, t1y] = P(xTan + dxT, 0, zTan + sl * dxT);
+      const [tMx, tMy] = P(xTan, 0, zTan);
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(t0x, t0y); ctx.lineTo(t1x, t1y); ctx.stroke();
+      ctx.fillStyle = cGreen;
+      ctx.beginPath(); ctx.arc(tMx, tMy, 4, 0, Math.PI * 2); ctx.fill();
+
+      if (pitch < 1.25) {
+        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = cGreen;
+        ctx.textAlign = 'left';
+        ctx.fillText('dy/dx · ∂ · ∫', tMx + 10, tMy - 4);
+        const [r0x, r0y] = P(1.04, 0, 0.08);
+        ctx.fillText('smooth dome', r0x + 6, r0y);
+      }
+      ctx.restore();
+
+      // =========================================================
+      // LAYER 3: NEWTON'S ORBIT AROUND THE SPINE IN TIME t (z = 0.36)
+      // Left Half (x <= 0): Principia Discrete Polygon + 1/r² Inward Taps & Equal-Area Triangles!
+      // Right Half (x >= 0): Smooth Fluxions Orbit (ẋ, ẏ flowing in Time t)!
+      // =========================================================
+      ctx.save();
+      const zOrb = 0.36;
+      const rOrb = 1.08; // clear orbital ring wrapping right around the dome at tier z = 0.36!
+      const [hubX, hubY] = P(0, 0, zOrb);
+
+      // 3A. Left Half of Orbit (angles PI/2 .. 3PI/2): 5 chunky Principia polygon segments!
+      const N_POLY = 5;
+      const polyPts3D = [];
+      for (let j = 0; j <= N_POLY; j++) {
+        const ang = Math.PI / 2 + (j / N_POLY) * Math.PI;
+        polyPts3D.push([Math.cos(ang) * rOrb, Math.sin(ang) * rOrb, zOrb]);
+      }
+
+      // Equal-area Euclidean triangles radiating to central spine hub (0, 0, zOrb)!
+      for (let j = 1; j <= 2; j++) {
+        const [pAx, pAy] = P(...polyPts3D[j]);
+        const [pBx, pBy] = P(...polyPts3D[j + 1]);
+        ctx.fillStyle = j === 1 ? cBlue : cRed;
+        ctx.globalAlpha = aNew * 0.18;
+        ctx.beginPath();
+        ctx.moveTo(hubX, hubY);
+        ctx.lineTo(pAx, pAy);
+        ctx.lineTo(pBx, pBy);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = aNew;
+      ctx.strokeStyle = cBlue;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      polyPts3D.forEach((pt, idx) => {
+        const [sx, sy] = P(...pt);
+        if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      });
+      ctx.stroke();
+
+      // Show Principia inward 1/r² tap at vertex 2 toward central spine!
+      const v2 = polyPts3D[2];
+      const [v2x, v2y] = P(...v2);
+      drawArrow(v2x, v2y, v2x + (hubX - v2x) * 0.38, v2y + (hubY - v2y) * 0.38, cRed, 2.3, aNew);
+
+      // 3B. Right Half of Orbit (angles -PI/2 .. +PI/2): Smooth Fluxions Trajectory (ẋ, ẏ in Time t)!
+      ctx.strokeStyle = cBlue;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const ang = -Math.PI / 2 + (i / 40) * Math.PI;
+        const [sx, sy] = P(Math.cos(ang) * rOrb, Math.sin(ang) * rOrb, zOrb);
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+
+      // Moving Planet flowing continuously around the entire ring (chunky hop on Left -> smooth flow on Right!)
+      const angFlow = (t * 0.95) % (Math.PI * 2); // 0 .. 2PI
+      let px3, py3, vx3, vy3;
+      if (angFlow >= Math.PI / 2 && angFlow <= (3 * Math.PI) / 2) {
+        // On Left Principia Polygon: interpolate straight along polygon chord!
+        const frac = (angFlow - Math.PI / 2) / Math.PI; // 0..1 across N_POLY
+        const seg = Math.min(N_POLY - 1, Math.floor(frac * N_POLY));
+        const sub = frac * N_POLY - seg;
+        const A = polyPts3D[seg], B = polyPts3D[seg + 1];
+        px3 = A[0] + (B[0] - A[0]) * sub;
+        py3 = A[1] + (B[1] - A[1]) * sub;
+        vx3 = (B[0] - A[0]) * 1.4;
+        vy3 = (B[1] - A[1]) * 1.4;
+      } else {
+        // On Right Fluxion Curve: smooth circular velocity (ẋ, ẏ)!
+        px3 = Math.cos(angFlow) * rOrb;
+        py3 = Math.sin(angFlow) * rOrb;
+        vx3 = -Math.sin(angFlow) * 0.38;
+        vy3 = Math.cos(angFlow) * 0.38;
+      }
+      const [plX, plY] = P(px3, py3, zOrb);
+      const [velX, velY] = P(px3 + vx3, py3 + vy3, zOrb);
+      drawArrow(plX, plY, velX, velY, cBlue, 2.4, aNew);
+
+      ctx.fillStyle = fg;
+      ctx.beginPath(); ctx.arc(plX, plY, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      // Orbit callouts
+      const [nLx, nLy] = P(-0.85, -0.82, zOrb);
+      const [nRx, nRy] = P(0.85, -0.82, zOrb);
+      ctx.font = '600 12px system-ui, sans-serif';
+      ctx.fillStyle = cRed;
+      ctx.textAlign = 'right';
+      ctx.fillText('Principia 1/r² taps', nLx, nLy + 12);
+      ctx.fillStyle = cBlue;
+      ctx.textAlign = 'left';
+      ctx.fillText('Fluxions (ẋ, ẏ in t)', nRx, nRy + 12);
+      ctx.restore();
+
+      // =========================================================
+      // LAYER 4: THE CENTRAL VERTICAL SPINE — THE TWO LADDERS (Z: 0 ↔ 1.12)
+      // =========================================================
+      ctx.save();
+      ctx.globalAlpha = aLad;
+      const [botX, botY] = P(0, 0, 0);
+      const [topX, topY] = P(0, 0, 1.12);
+
+      // Central Z Axis Spine
+      ctx.strokeStyle = cAmber;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(botX, botY); ctx.lineTo(topX, topY); ctx.stroke();
+
+      if (pitch < 1.35) {
+        // Diotima's Upward Arrow (Left of spine: Many -> Mathēmata -> Invariant 1)
+        const [d0x, d0y] = P(-0.12, 0, 0.08);
+        const [d1x, d1y] = P(-0.12, 0, 0.96);
+        drawArrow(d0x, d0y, d1x, d1y, cAmber, 2.2, aLad);
+
+        // Jacob / Dao Two-Way Traffic (Right of spine: Ascending & Descending + Return Loop)
+        const upZ = (t * 0.42) % 0.95;
+        const dnZ = 0.95 - ((t * 0.42 + 0.45) % 0.95);
+        const [jUx, jUy] = P(0.11, 0, upZ + 0.05);
+        const [jDx, jDy] = P(0.11, 0, dnZ + 0.05);
+        ctx.fillStyle = cAmber;
+        ctx.beginPath(); ctx.arc(jUx, jUy, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = cGreen;
+        ctx.beginPath(); ctx.arc(jDx, jDy, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Base Stone (0, 0, 0) — Bethel / Origin
+      ctx.fillStyle = fg;
+      ctx.strokeStyle = cAmber;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.rect(botX - 5.5, botY - 4.5, 11, 9); ctx.fill(); ctx.stroke();
+
+      // Apex Invariant Sphere (0, 0, 1.12) — Mono-eidēs / Gate of Heaven (NEVER warps from any angle!)
+      ctx.fillStyle = cAmber;
+      ctx.globalAlpha = aLad * 0.25;
+      ctx.beginPath(); ctx.arc(topX, topY, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = aLad;
+      ctx.strokeStyle = cAmber;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(topX, topY, 13, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(topX, topY, 3.5, 0, Math.PI * 2); ctx.fill();
+
+      // Spine Labels
+      ctx.font = '700 12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = cAmber;
+      ctx.fillText('Invariant 1 (Mono-eidēs · Gate)', topX, topY - 18);
+      ctx.fillStyle = fg;
+      ctx.fillText('Origin Stone (0,0,0 · Many)', botX, botY + 20);
+      ctx.restore();
+    }
+
+    function loop(ts) {
+      const dt = Math.max(0, ts - lastTs) / 1000;
+      lastTs = ts;
+      t += dt;
+      yaw += (targetYaw - yaw) * 0.16;
+      pitch += (targetPitch - pitch) * 0.16;
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', draw);
+    window.addEventListener('themechange', draw);
+    updateButtons();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

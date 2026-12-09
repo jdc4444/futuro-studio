@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The geometry of a sum — Dao · Futuro</title>
+  <link rel="stylesheet" href="/dao/ladder-family/utilities.css">
+  <link rel="stylesheet" href="/dao/ladder-family/study.css">
+  <script src="/dao/ladder-family/theme.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <header class="study-heading"><nav class="study-nav" aria-label="Study navigation"><a href="/dao/?index=1">Dao studies</a><a href="/dao/ladder-family/">Ladder family</a><a class="study-prev" aria-label="Previous study: Step, sum and slice" href="/dao/delta-sigma-partial/">← Previous</a><a aria-label="Next study: The stepped dome" href="/dao/unified-dome-three-symbols/">Next →</a></nav><h1>The geometry of a sum</h1></header>
+  <div class="py-2 space-y-2 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1.5">
+        <span class="text-[var(--muted-foreground)] mr-1">90° Arms:</span>
+        <button data-n="2" class="arm-btn px-2.5 py-1 rounded border border-[var(--card-border)] font-medium">2 (Circle)</button>
+        <button data-n="3" class="arm-btn px-2.5 py-1 rounded border border-[var(--card-border)] font-medium">3 (Sphere)</button>
+        <button data-n="8" class="arm-btn px-2.5 py-1 rounded border border-[var(--card-border)] font-medium">8 (Hilbert)</button>
+      </div>
+      <div class="flex items-center gap-3">
+        <label class="text-[var(--muted-foreground)] flex items-center gap-1.5">
+          Glide
+          <input id="phase" type="range" min="0" max="360" value="38" class="w-24 accent-[var(--primary)]" />
+        </label>
+        <button id="playBtn" class="px-2.5 py-1 rounded border border-[var(--card-border)] font-medium">Pause</button>
+      </div>
+    </div>
+
+    <canvas id="cv" class="w-full block" style="height: 240px;"></canvas>
+
+    <div id="formulaBar" class="pt-1 border-t border-[var(--card-border)] text-xs font-mono tabular-nums flex flex-wrap items-center justify-between gap-2"></div>
+  </div>
+
+  <script>
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const phaseEl = document.getElementById('phase');
+    const playBtn = document.getElementById('playBtn');
+    const formulaBar = document.getElementById('formulaBar');
+    const armBtns = Array.from(document.querySelectorAll('.arm-btn'));
+
+    let numArms = 3;
+    let playing = true;
+    let angleDeg = 38;
+    let lastTs = performance.now();
+
+    const PALETTE_DARK = ['#60a5fa', '#34d399', '#f59e0b', '#f472b6', '#a78bfa', '#2dd4bf', '#fb7185', '#facc15'];
+    const PALETTE_LIGHT = ['#2563eb', '#059669', '#d97706', '#db2777', '#7c3aed', '#0d9488', '#e11d48', '#ca8a04'];
+
+    function setArms(n) {
+      numArms = n;
+      armBtns.forEach(b => {
+        const active = Number(b.dataset.n) === n;
+        b.style.background = active ? 'var(--primary)' : 'transparent';
+        b.style.color = active ? 'var(--primary-foreground)' : 'var(--foreground)';
+      });
+      draw();
+    }
+
+    armBtns.forEach(b => b.addEventListener('click', () => setArms(Number(b.dataset.n))));
+    phaseEl.addEventListener('input', () => {
+      angleDeg = Number(phaseEl.value);
+      playing = false;
+      playBtn.textContent = 'Play';
+      draw();
+    });
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? 'Pause' : 'Play';
+      if (playing) lastTs = performance.now();
+    });
+
+    function getAmplitudes(n, deg) {
+      const t = (deg * Math.PI) / 180;
+      if (n === 2) {
+        return [Math.cos(t), Math.sin(t)];
+      }
+      if (n === 3) {
+        const phi = t;
+        const elev = 0.55 * Math.sin(t * 0.7 + 0.6);
+        const ce = Math.cos(elev);
+        return [ce * Math.cos(phi), ce * Math.sin(phi), Math.sin(elev)];
+      }
+      const raw = [];
+      let sumSq = 0;
+      for (let i = 0; i < n; i++) {
+        const v = Math.cos(t * (1 + (i % 3) * 0.5) + i * 0.85);
+        raw.push(v);
+        sumSq += v * v;
+      }
+      const norm = Math.sqrt(sumSq) || 1;
+      return raw.map(v => v / norm);
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = cv.getBoundingClientRect();
+      const W = Math.max(300, rect.width);
+      const H = 240;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const cs = getComputedStyle(document.documentElement);
+      const fg = cs.getPropertyValue('--foreground').trim() || '#e5e7eb';
+      const muted = cs.getPropertyValue('--muted-foreground').trim() || '#9ca3af';
+      const border = cs.getPropertyValue('--card-border').trim() || 'rgba(128,128,128,0.25)';
+      const isLight = document.documentElement.classList.contains('light');
+      const cols = isLight ? PALETTE_LIGHT : PALETTE_DARK;
+
+      const amps = getAmplitudes(numArms, angleDeg);
+      const sqs = amps.map(a => a * a);
+
+      // Left half: geometric sphere/circle + perpendicular arms
+      const cx = Math.min(W * 0.28, 135);
+      const cy = H * 0.52;
+      const R = Math.min(cx - 26, 78);
+
+      // Unit circle / sphere outline
+      ctx.save();
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (numArms >= 3) {
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, R, R * 0.34, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Draw each arm direction and its current component projection
+      const armAngles = [];
+      if (numArms === 2) {
+        armAngles.push(0, -Math.PI / 2);
+      } else if (numArms === 3) {
+        armAngles.push(0.35, -Math.PI / 2, Math.PI - 0.45);
+      } else {
+        for (let i = 0; i < numArms; i++) {
+          armAngles.push(-Math.PI / 2 + (i * Math.PI * 2) / numArms);
+        }
+      }
+
+      const names = numArms <= 3 ? ['x', 'y', 'z'] : ['c₁', 'c₂', 'c₃', 'c₄', 'c₅', 'c₆', 'c₇', 'c₈'];
+
+      for (let i = 0; i < numArms; i++) {
+        const ang = armAngles[i];
+        const ux = Math.cos(ang);
+        const uy = Math.sin(ang);
+
+        // Faint full axis arm
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx - ux * R, cy - uy * R);
+        ctx.lineTo(cx + ux * R, cy + uy * R);
+        ctx.stroke();
+
+        // Active colored projection along this arm
+        const val = amps[i];
+        const px = cx + ux * val * R;
+        const py = cy + uy * val * R;
+        ctx.strokeStyle = cols[i % cols.length];
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        ctx.fillStyle = cols[i % cols.length];
+        ctx.beginPath();
+        ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Arm label at tip
+        const lx = cx + ux * (R + 14);
+        const ly = cy + uy * (R + 14);
+        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = cols[i % cols.length];
+        ctx.fillText(names[i], lx, ly);
+      }
+
+      // If 2D, also show the actual point on the unit circle
+      if (numArms === 2) {
+        const sx = cx + amps[0] * R;
+        const sy = cy - amps[1] * R;
+        ctx.setLineDash([2, 2]);
+        ctx.strokeStyle = muted;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx + amps[0] * R, cy);
+        ctx.lineTo(sx, sy);
+        ctx.lineTo(cx, cy - amps[1] * R);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Middle big ∑ symbol = "ADD ALL SQUARES"
+      const midX = cx + R + 38;
+      ctx.fillStyle = fg;
+      ctx.font = '700 28px ui-serif, Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('∑', midX, cy - 8);
+      ctx.font = '500 12px system-ui, sans-serif';
+      ctx.fillStyle = muted;
+      ctx.fillText('add all', midX, cy + 16);
+
+      // Right half: individual squared pieces -> stacked sum bar = 1.00
+      const rightStart = midX + 34;
+      const rightW = Math.max(120, W - rightStart - 12);
+
+      // Top label
+      ctx.textAlign = 'left';
+      ctx.font = '600 12px system-ui, sans-serif';
+      ctx.fillStyle = muted;
+      ctx.fillText('Each arm squared, added together (∑):', rightStart, 28);
+
+      // Stacked horizontal bar that ALWAYS equals 1.00
+      const barY = 48;
+      const barH = 30;
+      let curX = rightStart;
+      for (let i = 0; i < numArms; i++) {
+        const segW = sqs[i] * rightW;
+        ctx.fillStyle = cols[i % cols.length];
+        ctx.fillRect(curX, barY, Math.max(0, segW - 1), barH);
+        if (segW > 34) {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${names[i]}²`, curX + segW / 2, barY + barH / 2);
+        }
+        curX += segW;
+      }
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(rightStart, barY, rightW, barH);
+
+      // Bracket / total = 1.00 (Radius = 1 sphere!)
+      ctx.fillStyle = fg;
+      ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('Total = 1.00 (stays on R = 1 sphere)', rightStart + rightW, barY + barH + 18);
+
+      // Individual mini bars underneath so user sees pieces breathing while sum stays locked at 1
+      const listTop = 114;
+      const colsGrid = numArms <= 3 ? numArms : 4;
+      const cellW = rightW / colsGrid;
+      const rowH = 48;
+
+      for (let i = 0; i < numArms; i++) {
+        const r = Math.floor(i / colsGrid);
+        const c = i % colsGrid;
+        const bx = rightStart + c * cellW;
+        const by = listTop + r * rowH;
+        const miniW = cellW - 10;
+
+        ctx.fillStyle = cols[i % cols.length];
+        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${names[i]}²=${sqs[i].toFixed(2)}`, bx, by + 10);
+
+        ctx.fillStyle = border;
+        ctx.fillRect(bx, by + 20, miniW, 10);
+        ctx.fillStyle = cols[i % cols.length];
+        ctx.fillRect(bx, by + 20, miniW * sqs[i], 10);
+      }
+
+      // Formula bar readout
+      if (numArms === 2) {
+        formulaBar.innerHTML = `<span>2D Pythagoras: <b>x² + y² = 1</b></span><span class="text-[var(--muted-foreground)]">${sqs[0].toFixed(2)} + ${sqs[1].toFixed(2)} = 1.00</span>`;
+      } else if (numArms === 3) {
+        formulaBar.innerHTML = `<span>3D Pythagoras: <b>x² + y² + z² = 1</b></span><span class="text-[var(--muted-foreground)]">${sqs[0].toFixed(2)} + ${sqs[1].toFixed(2)} + ${sqs[2].toFixed(2)} = 1.00</span>`;
+      } else {
+        formulaBar.innerHTML = `<span>Ran out of letters (x,y,z) → write <b>∑ cᵢ² = 1</b> ("add all 8 squares")</span><span class="text-[var(--muted-foreground)]">Sum = 1.00</span>`;
+      }
+    }
+
+    function tick(ts) {
+      if (playing) {
+        const dt = Math.max(0, ts - lastTs) / 1000;
+        lastTs = ts;
+        angleDeg = (angleDeg + dt * 36) % 360;
+        phaseEl.value = Math.round(angleDeg);
+        draw();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('resize', draw);
+    window.addEventListener('themechange', draw);
+    setArms(3);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

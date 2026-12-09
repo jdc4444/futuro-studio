@@ -1,0 +1,74 @@
+:root {
+  --background: #0b0b0c;
+  --foreground: #f2f2f3;
+  --muted-foreground: #8e8e96;
+  --card: #151518;
+  --card-border: #2a2a30;
+  --border: #2a2a30;
+  --primary: #f2f2f3;
+  --primary-foreground: #0b0b0c;
+  --chart-1: #4f8cff;
+  --chart-2: #f5a524;
+  --success: #17c964;
+  --warning: #f5a524;
+  --error: #f31260;
+  color-scheme: dark light;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #ffffff;
+    --foreground: #111113;
+    --muted-foreground: #66666e;
+    --card: #f5f5f7;
+    --card-border: #dcdce2;
+    --border: #dcdce2;
+    --primary: #111113;
+    --primary-foreground: #ffffff;
+    --chart-1: #2563eb;
+    --chart-2: #d97706;
+    --success: #059669;
+    --warning: #d97706;
+    --error: #dc2626;
+  }
+}
+html, body {
+  background: var(--background) !important;
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  margin: 0;
+  padding: 0;
+}
+body > div {
+  max-width: 780px;
+  margin: 16px auto !important;
+  padding: 12px 16px !important;
+}
+button {
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  color: var(--foreground);
+}
+.hidden { display: none !important; }
+
+*, *::before, *::after { box-sizing: border-box; }
+body { min-width: 0; }
+.study-heading, .family-index { width: min(100%, 780px); margin: auto; padding: 16px; }
+.study-heading h1, .family-index h1 { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 550; margin: 1.1em 0 0; }
+.study-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; }
+.study-nav a, .family-index a { color: inherit; text-underline-offset: .22em; }
+.study-prev { margin-inline-start: auto; }
+.study-heading + div { margin-top: 0 !important; }
+.family-index h2 { font-size: 1.05rem; margin: 2.5em 0 .7em; color: var(--muted-foreground); }
+.family-index ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr)); gap: 0 24px; }
+.family-index li { border-top: 1px solid var(--border); }
+.family-index li a { display: block; padding: .75em 0; }
+canvas { max-width: 100%; }
+@media (max-width: 420px) { .study-nav { gap: 8px 12px; } }
+.related-studies { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: .7em; font-size: 13px; }
+.related-studies a { color: inherit; text-underline-offset: .22em; }

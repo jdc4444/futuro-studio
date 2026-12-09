@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The origins of spectral geometry — Dao · Futuro</title>
+  <link rel="stylesheet" href="/dao/ladder-family/utilities.css">
+  <link rel="stylesheet" href="/dao/ladder-family/study.css">
+  <script src="/dao/ladder-family/theme.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <header class="study-heading"><nav class="study-nav" aria-label="Study navigation"><a href="/dao/?index=1">Dao studies</a><a href="/dao/ladder-family/">Ladder family</a><a class="study-prev" aria-label="Previous study: The chain and the Dirac operator" href="/dao/what-is-d-chain/">← Previous</a><a aria-label="Next study: Connes’s five letters" href="/dao/connes-five-letters/">Next →</a></nav><h1>The origins of spectral geometry</h1></header>
+  <div class="py-2 space-y-2 min-w-0">
+    <!-- 4 Historical Acts -->
+    <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-2 border-b border-[var(--card-border)] text-xs">
+      <button data-act="1" class="act-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">1. 1925 · Heisenberg (A, H)</button>
+      <button data-act="2" class="act-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">2. 1928 · Dirac’s √Pythagoras (D, γ, J)</button>
+      <button data-act="3" class="act-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">3. 1942–63 · Gelfand · Kantorovich · Bott</button>
+      <button data-act="4" class="act-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">4. 1985–96 · Connes Synthesis</button>
+    </div>
+
+    <canvas id="cv" class="w-full block" style="height: 235px;"></canvas>
+
+    <div id="caption" class="pt-1.5 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]"></div>
+  </div>
+
+  <script>
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const caption = document.getElementById('caption');
+    const btns = Array.from(document.querySelectorAll('.act-btn'));
+
+    let act = 2;
+    let t = 0;
+    let lastTs = performance.now();
+
+    const CAPS = {
+      1: '1925–1929 (Heisenberg & von Neumann): Threw out smooth unobservable atomic orbits for discrete jump tables (noncommuting algebra A) acting on Hilbert space (H).',
+      2: '1928 (Paul Dirac): Needed √(∂x² + ∂y² + ∂z²) to match Einstein’s single time derivative. Sign-flipping matrices (γ₁γ₂ = −γ₂γ₁) canceled the xy cross-rectangles — birthing D, γ, and antimatter J!',
+      3: '1942–1963 (Kantorovich, Gelfand, Bott & Atiyah–Singer): Kantorovich found taut-chain distance; Gelfand proved Space = Algebra A; Bott & Atiyah–Singer found mod-8 periodicity inside D.',
+      4: '1985–1996 (Alain Connes): Fused all four into (A, H, D, J, γ). On TWO parallel 4D sheets (0 & 1), smooth D along the sheets gives Einstein Gravity while discrete D hopping 0↔1 gives the Higgs!'
+    };
+
+    function setAct(a) {
+      act = a;
+      btns.forEach(b => {
+        const on = Number(b.dataset.act) === a;
+        b.style.background = on ? 'var(--primary)' : 'transparent';
+        b.style.color = on ? 'var(--primary-foreground)' : 'var(--foreground)';
+      });
+      caption.textContent = CAPS[a];
+      draw();
+    }
+
+    btns.forEach(b => b.addEventListener('click', () => setAct(Number(b.dataset.act))));
+
+    function drawArrow(x1, y1, x2, y2, color, lw) {
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const ux = dx / len, uy = dy / len, ah = Math.min(6.5, len * 0.42);
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - ux * ah - uy * ah * 0.55, y2 - uy * ah + ux * ah * 0.55);
+      ctx.lineTo(x2 - ux * ah + uy * ah * 0.55, y2 - uy * ah - ux * ah * 0.55);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = cv.getBoundingClientRect();
+      const W = Math.max(320, rect.width);
+      const H = 235;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const cs = getComputedStyle(document.documentElement);
+      const fg = cs.getPropertyValue('--foreground').trim() || '#e5e7eb';
+      const muted = cs.getPropertyValue('--muted-foreground').trim() || '#9ca3af';
+      const border = cs.getPropertyValue('--card-border').trim() || 'rgba(128,128,128,0.28)';
+      const isLight = document.documentElement.classList.contains('light');
+
+      const cBlue   = isLight ? '#2563eb' : '#60a5fa';
+      const cAmber  = isLight ? '#d97706' : '#f59e0b';
+      const cGreen  = isLight ? '#059669' : '#34d399';
+      const cPurple = isLight ? '#7c3aed' : '#a78bfa';
+      const cRed    = isLight ? '#dc2626' : '#fb7185';
+
+      const mid = W / 2;
+
+      // =========================================================
+      // ACT 1: 1925 HEISENBERG (Broken Orbits -> Discrete Jump Matrix A on H)
+      // =========================================================
+      if (act === 1) {
+        ctx.strokeStyle = border; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(mid, 8); ctx.lineTo(mid, H - 8); ctx.stroke();
+
+        // Left: Crossed-out classical Bohr planetary orbit
+        const lcx = mid * 0.5, lcy = 118;
+        ctx.textAlign = 'center';
+        ctx.font = '700 12px system-ui, sans-serif';
+        ctx.fillStyle = muted;
+        ctx.fillText('Old Picture: Classical Point Orbit', lcx, 20);
+
+        ctx.strokeStyle = border; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(lcx, lcy, 72, 42, -0.2, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = cAmber; ctx.beginPath(); ctx.arc(lcx, lcy, 6, 0, Math.PI * 2); ctx.fill();
+
+        // Red X over unobservable classical trajectory
+        ctx.strokeStyle = cRed; ctx.globalAlpha = 0.55; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(lcx - 56, lcy - 36); ctx.lineTo(lcx + 56, lcy + 36);
+        ctx.moveTo(lcx + 56, lcy - 36); ctx.lineTo(lcx - 56, lcy + 36);
+        ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.fillStyle = cRed;
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.fillText('Never observed inside an atom!', lcx, H - 14);
+
+        // Right: Heisenberg Energy Rungs & Jump Matrix A_mn (a·b ≠ b·a!)
+        const rcx = mid + mid * 0.5;
+        ctx.fillStyle = cBlue;
+        ctx.font = '700 12px system-ui, sans-serif';
+        ctx.fillText('1925 Helgoland: Rung-to-Rung Jump Table (A on H)', rcx, 20);
+
+        const rungsY = [176, 128, 84, 48];
+        rungsY.forEach((ry, i) => {
+          ctx.strokeStyle = border; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(rcx - 74, ry); ctx.lineTo(rcx + 20, ry); ctx.stroke();
+          ctx.fillStyle = muted;
+          ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText(`|${i}⟩`, rcx - 80, ry + 4);
+        });
+
+        const jmp = Math.floor((t * 1.4) % 3);
+        const pairs = [[3, 1], [1, 0], [0, 2]];
+        const [fromR, toR] = pairs[jmp];
+        const xJ = rcx - 26;
+        drawArrow(xJ, rungsY[fromR], xJ, rungsY[toR], cGreen, 3.0);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = cGreen;
+        ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText(`Jump A[${toR},${fromR}]`, rcx + 28, 106);
+        ctx.fillStyle = cPurple;
+        ctx.fillText('x·p ≠ p·x !', rcx + 28, 128);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = fg;
+        ctx.fillText('Born & von Neumann: A acts on Hilbert Sphere H', rcx, H - 14);
+      }
+
+      // =========================================================
+      // ACT 2: 1928 PAUL DIRAC — TAKING THE SQUARE ROOT OF PYTHAGORAS!
+      // Ordinary (x + y)² = x² + y² + 2xy (leftover rectangles!)
+      // Dirac (γ₁x + γ₂y)² = x² + y² + (γ₁γ₂ + γ₂γ₁)xy = x² + y² because γ₁γ₂ = −γ₂γ₁!
+      // =========================================================
+      else if (act === 2) {
+        ctx.strokeStyle = border; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(mid, 8); ctx.lineTo(mid, H - 8); ctx.stroke();
+
+        const xS = 62, yS = 44; // geometric square sides x and y!
+
+        // LEFT: Ordinary numbers (x + y)² -> unwanted +xy and +yx cross-rectangles!
+        const lx0 = mid * 0.5 - (xS + yS) / 2, ly0 = 48;
+        ctx.textAlign = 'center';
+        ctx.font = '700 12px system-ui, sans-serif';
+        ctx.fillStyle = muted;
+        ctx.fillText('Ordinary Numbers: (x + y)² ≠ x² + y²', mid * 0.5, 20);
+
+        // x² square
+        ctx.fillStyle = cBlue; ctx.globalAlpha = 0.25;
+        ctx.fillRect(lx0, ly0, xS, xS);
+        ctx.globalAlpha = 1; ctx.strokeStyle = cBlue; ctx.lineWidth = 2;
+        ctx.strokeRect(lx0, ly0, xS, xS);
+
+        // y² square
+        ctx.fillStyle = cGreen; ctx.globalAlpha = 0.25;
+        ctx.fillRect(lx0 + xS, ly0 + xS, yS, yS);
+        ctx.globalAlpha = 1; ctx.strokeStyle = cGreen;
+        ctx.strokeRect(lx0 + xS, ly0 + xS, yS, yS);
+
+        // Two unwanted +xy rectangles!
+        ctx.fillStyle = cRed; ctx.globalAlpha = 0.25;
+        ctx.fillRect(lx0 + xS, ly0, yS, xS);
+        ctx.fillRect(lx0, ly0 + xS, xS, yS);
+        ctx.globalAlpha = 1; ctx.strokeStyle = cRed;
+        ctx.strokeRect(lx0 + xS, ly0, yS, xS);
+        ctx.strokeRect(lx0, ly0 + xS, xS, yS);
+
+        ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = cBlue;  ctx.fillText('x²', lx0 + xS/2, ly0 + xS/2 + 4);
+        ctx.fillStyle = cGreen; ctx.fillText('y²', lx0 + xS + yS/2, ly0 + xS + yS/2 + 4);
+        ctx.fillStyle = cRed;
+        ctx.fillText('+xy', lx0 + xS + yS/2, ly0 + xS/2 + 4);
+        ctx.fillText('+yx', lx0 + xS/2, ly0 + xS + yS/2 + 4);
+        ctx.fillText('Leftover +2xy ruins √Pythagoras!', mid * 0.5, H - 14);
+
+        // RIGHT: Dirac's 1928 Epiphany — Sign-flipping 4×4 γ matrices (γ₁γ₂ = −γ₂γ₁) CANCEL +xy and −xy to ZERO!
+        const rx0 = mid + mid * 0.5 - (xS + yS) / 2, ry0 = 48;
+        ctx.fillStyle = cAmber;
+        ctx.font = '700 12px system-ui, sans-serif';
+        ctx.fillText('Dirac (1928): (γ₁x + γ₂y)² = x² + y² !', mid + mid * 0.5, 20);
+
+        // x² and y² survive intact!
+        ctx.fillStyle = cBlue; ctx.globalAlpha = 0.30;
+        ctx.fillRect(rx0, ry0, xS, xS);
+        ctx.globalAlpha = 1; ctx.strokeStyle = cBlue; ctx.lineWidth = 2.2;
+        ctx.strokeRect(rx0, ry0, xS, xS);
+
+        ctx.fillStyle = cGreen; ctx.globalAlpha = 0.30;
+        ctx.fillRect(rx0 + xS, ry0 + xS, yS, yS);
+        ctx.globalAlpha = 1; ctx.strokeStyle = cGreen;
+        ctx.strokeRect(rx0 + xS, ry0 + xS, yS, yS);
+
+        // Pulsing cancellation of +γ₁γ₂xy and −γ₁γ₂xy!
+        const fade = 0.12 + 0.25 * (0.5 + 0.5 * Math.sin(t * 2.6));
+        ctx.strokeStyle = cPurple; ctx.setLineDash([3, 3]); ctx.globalAlpha = fade + 0.25;
+        ctx.strokeRect(rx0 + xS, ry0, yS, xS);
+        ctx.strokeRect(rx0, ry0 + xS, xS, yS);
+        ctx.setLineDash([]); ctx.globalAlpha = 1;
+
+        ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = cBlue;   ctx.fillText('x²', rx0 + xS/2, ry0 + xS/2 + 4);
+        ctx.fillStyle = cGreen;  ctx.fillText('y²', rx0 + xS + yS/2, ry0 + xS + yS/2 + 4);
+        ctx.fillStyle = cPurple;
+        ctx.fillText('+γ₁γ₂', rx0 + xS + yS/2, ry0 + xS/2 + 4);
+        ctx.fillText('−γ₁γ₂', rx0 + xS/2, ry0 + xS + yS/2 + 4);
+        ctx.fillStyle = cAmber;
+        ctx.fillText('D = γ·∂  births D, γ (parity) & J (antimatter)!', mid + mid * 0.5, H - 14);
+      }
+
+      // =========================================================
+      // ACT 3: 1942–1963 THREE CONVERGING MATHEMATICAL RIVERS
+      // =========================================================
+      else if (act === 3) {
+        const boxes = [
+          { y: 26,  col: cAmber,  who: '1942 · Kantorovich (Optimal Transport)', what: 'Taut-chain rule: max |f(q)−f(p)| with link stretch ≤ 1 = shortest path' },
+          { y: 88,  col: cBlue,   who: '1943 · Gelfand & Naimark (Moscow)',       what: 'Any geometric shape X can be 100% rebuilt from its Algebra A alone' },
+          { y: 150, col: cPurple, who: '1959–63 · Bott & Atiyah–Singer',          what: 'Dirac’s physics operator D holds ALL geometry + cycles mod 8!' }
+        ];
+        const bw = Math.min(W - 48, 520), bx = (W - bw) / 2;
+        boxes.forEach(b => {
+          ctx.strokeStyle = b.col; ctx.lineWidth = 1.8;
+          ctx.strokeRect(bx, b.y, bw, 48);
+          ctx.textAlign = 'left';
+          ctx.font = '700 12px system-ui, sans-serif';
+          ctx.fillStyle = b.col;
+          ctx.fillText(b.who, bx + 12, b.y + 18);
+          ctx.font = '500 12px system-ui, sans-serif';
+          ctx.fillStyle = fg;
+          ctx.fillText(b.what, bx + 12, b.y + 37);
+        });
+      }
+
+      // =========================================================
+      // ACT 4: 1985–1996 ALAIN CONNES'S TWO-SHEETED (0 / 1) UNIVERSE!
+      // Smooth 4D Sheet 0 + Smooth 4D Sheet 1:
+      // D along sheets = Einstein Gravity; D hopping 0 <-> 1 = Higgs / Standard Model!
+      // =========================================================
+      else if (act === 4) {
+        const cx = W * 0.5;
+        ctx.textAlign = 'center';
+        ctx.font = '700 13px system-ui, sans-serif';
+        ctx.fillStyle = fg;
+        ctx.fillText('1996 Chamseddine–Connes: Smooth 4D Spacetime × Discrete {0, 1} Binary Space', cx, 22);
+
+        // Draw two parallel curved 2D sheets (Sheet 0 top, Sheet 1 bottom)
+        function drawSheet(yBase, col, label) {
+          ctx.strokeStyle = col; ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let i = 0; i <= 48; i++) {
+            const u = i / 48;
+            const x = cx - 170 + u * 340;
+            const curve = Math.sin(u * Math.PI) * 18;
+            const y = yBase - curve;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillStyle = col;
+          ctx.fillText(label, cx + 178, yBase + 4);
+        }
+
+        drawSheet(82,  cBlue,  'Sheet 0 (Left γ = +1)');
+        drawSheet(166, cAmber, 'Sheet 1 (Right γ = −1)');
+
+        // Smooth D along Sheet 0 -> Einstein Gravity!
+        const uG = 0.22 + 0.56 * (0.5 + 0.5 * Math.sin(t * 1.4));
+        const gx = cx - 170 + uG * 340;
+        const gy0 = 82 - Math.sin(uG * Math.PI) * 18;
+        const gy1 = 166 - Math.sin(uG * Math.PI) * 18;
+
+        drawArrow(gx - 28, gy0 + 2, gx + 28, gy0 - 2, cGreen, 2.6);
+
+        // Discrete D hopping vertically between Sheet 0 and Sheet 1 -> Higgs field!
+        ctx.strokeStyle = cPurple; ctx.setLineDash([4, 3]); ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(cx, 64); ctx.lineTo(cx, 148); ctx.stroke();
+        ctx.setLineDash([]);
+
+        const hopUp = Math.sin(t * 3.0) > 0;
+        drawArrow(cx, hopUp ? 144 : 68, cx, hopUp ? 68 : 144, cPurple, 2.6);
+
+        ctx.textAlign = 'center';
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.fillStyle = cGreen;
+        ctx.fillText('Smooth D along sheet = Einstein Gravity', cx - 105, 48);
+        ctx.fillStyle = cPurple;
+        ctx.fillText('Discrete 0↔1 D hop = Higgs Force!', cx + 105, 126);
+
+        ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = fg;
+        ctx.fillText('One formula  Tr f(D/Λ)  outputs BOTH Gravity and Particle Physics!', cx, H - 12);
+      }
+    }
+
+    function loop(ts) {
+      const dt = Math.max(0, ts - lastTs) / 1000;
+      lastTs = ts;
+      t += dt;
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', draw);
+    window.addEventListener('themechange', draw);
+    setAct(2);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

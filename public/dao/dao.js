@@ -9,7 +9,9 @@ import {studies as lattices} from './lattices.js';
 import {studies as counters} from './counters.js';
 import {studies as films} from './films.js';
 
-const catalog=[...spheres,...counters,...films,...lattices,...changes];
+import {studies as ladderStudies} from './ladder-family.js';
+
+const catalog=[...spheres,...counters,...films,...lattices,...changes,...ladderStudies];
 const byId=new Map(catalog.map(s=>[s.id,s]));
 const $=id=>document.getElementById(id);
 
@@ -457,6 +459,11 @@ function updateHistory() {
   $('history-view').textContent=view.framing;
 }
 function select(id,mode='push'){
+  if(byId.get(id)?.standalone){
+    const path='/dao/'+id+'/';
+    if(mode==='none')location.replace(path);else location.assign(path);
+    return;
+  }
   const receivedTarget=id==='king-wen-pairs-3d'||id==='king-wen-pairs'||id==='king-wen-six-dots'||id==='king-wen-nested-spheres';
   const receivedSource=selected?.reader || selected?.id==='king-wen-pairs-3d' || selected?.id==='king-wen-pairs' || selected?.id==='king-wen-six-dots' || selected?.id==='king-wen-nested-spheres';
   const fromAtlas=receivedTarget && receivedSource ? clock.value : undefined;
@@ -531,6 +538,14 @@ function buildIndex(){
   },{root:$('library'),rootMargin:'100px'});
   const frag=document.createDocumentFragment();
   for(const s of order){
+    if(s.standalone){
+      const link=document.createElement('a');
+      link.className='entry original-entry';link.href='/dao/'+s.id+'/';name(link,s.title);
+      const preview=document.createElement('img');
+      preview.src='/dao/ladder-family/previews/'+s.id+'.png';preview.alt='';preview.loading='lazy';
+      link.append(preview);frag.append(link);
+      continue;
+    }
     const b=document.createElement('button');b.className='entry';b.type='button';b.dataset.id=s.id;name(b,s.title);
     b.setAttribute('aria-current',String(s.id===selected.id));const c=document.createElement('canvas');c.width=c.height=144;c.setAttribute('aria-hidden','true');b.append(c);
     b.onclick=()=>select(s.id);frag.append(b);observer.observe(b);
@@ -602,3 +617,5 @@ surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=()=>{dr
 surface.onkeydown=e=>{const key=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(key)){e.preventDefault();if(key===' ')setPlaying(!playing);else rotate(key==='ArrowLeft'?-.12:key==='ArrowRight'?.12:0,key==='ArrowUp'?-.12:key==='ArrowDown'?.12:0)}};
 new ResizeObserver(()=>{stage.resize();if(selected)draw()}).observe(surface);
 stage.resize();select(activeId(),'none');
+
+if(selected&&new URLSearchParams(location.search).get('index')==='1')showPanel('library');

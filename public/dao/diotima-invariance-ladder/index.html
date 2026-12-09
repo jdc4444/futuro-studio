@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Diotima’s ladder — Dao · Futuro</title>
+  <link rel="stylesheet" href="/dao/ladder-family/utilities.css">
+  <link rel="stylesheet" href="/dao/ladder-family/study.css">
+  <script src="/dao/ladder-family/theme.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <header class="study-heading"><nav class="study-nav" aria-label="Study navigation"><a href="/dao/?index=1">Dao studies</a><a href="/dao/ladder-family/">Ladder family</a><a class="study-prev" aria-label="Previous study: Jacob’s Ladder · Stairway and return" href="/dao/jacobs-stairway-axes/">← Previous</a><a aria-label="Next study: The original nearest-neighbor pathseeker" href="/dao/nearest-neighbor-pathseeker/">Next →</a></nav><h1>Diotima’s ladder</h1></header>
+  <div class="py-2 space-y-2 min-w-0">
+    <div class="flex items-center justify-between gap-1.5 overflow-x-auto whitespace-nowrap pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1">
+        <button data-r="1" class="rg-btn px-2 py-1 rounded border border-[var(--card-border)] font-semibold">1. One</button>
+        <button data-r="2" class="rg-btn px-2 py-1 rounded border border-[var(--card-border)] font-semibold">2. Two</button>
+        <button data-r="3" class="rg-btn px-2 py-1 rounded border border-[var(--card-border)] font-semibold">3. All Bodies</button>
+        <button data-r="4" class="rg-btn px-2 py-1 rounded border border-[var(--card-border)] font-semibold">4. Practices</button>
+        <button data-r="5" class="rg-btn px-2 py-1 rounded border border-[var(--card-border)] font-semibold">5. Mathēmata</button>
+        <button data-r="6" class="rg-btn px-2 py-1 rounded border border-[var(--card-border)] font-semibold">6. Mono-eidēs (1)</button>
+      </div>
+      <button id="cmpBtn" class="px-2.5 py-1 rounded border border-[var(--card-border)] font-medium shrink-0">vs. Jacob / Dao</button>
+    </div>
+
+    <canvas id="cv" class="w-full block cursor-grab active:cursor-grabbing" style="height: 255px;"></canvas>
+
+    <div id="caption" class="pt-1.5 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]"></div>
+  </div>
+
+  <script>
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const caption = document.getElementById('caption');
+    const cmpBtn = document.getElementById('cmpBtn');
+    const rgBtns = Array.from(document.querySelectorAll('.rg-btn'));
+
+    let rung = 6;
+    let compareMode = false;
+    let yaw = -0.55;
+    let pitch = 0.36;
+    let t = 0;
+    let lastTs = performance.now();
+
+    const CAPS = {
+      1: '211c (Rung 1 — One Particular): Fixated on ONE tilted appearance; drag to rotate — its apparent width warps depending on your viewpoint.',
+      2: '211c (Rung 2 — "From One to Two"): Comparing TWO perpendicular appearances reveals neither projection is the whole truth — a shared structure sits above both.',
+      3: '211c (Rung 3 — "From Two to All Bodies"): Every particular body around the base waxes, wanes, and foreshortens differently from each angle.',
+      4: '211c (Rung 4 — Practices / Laws in Motion): Step up from static objects to the continuous transformation rule linking them as they move.',
+      5: '211c (Rung 5 — Kalà Mathēmata, "Beautiful Sciences"): Strip away flesh, color, earth & sky to isolate pure mathematical symmetry.',
+      6: '211a–e (Rung 6 — Mono-eidēs, Singularity of Form): Drag to rotate — every lower shadow warps by position, while the Invariant Apex stays R = 1.00 from EVERY angle.'
+    };
+
+    function updateUI() {
+      rgBtns.forEach(b => {
+        const on = !compareMode && Number(b.dataset.r) === rung;
+        b.style.background = on ? 'var(--primary)' : 'transparent';
+        b.style.color = on ? 'var(--primary-foreground)' : 'var(--foreground)';
+      });
+      cmpBtn.style.background = compareMode ? 'var(--primary)' : 'transparent';
+      cmpBtn.style.color = compareMode ? 'var(--primary-foreground)' : 'var(--foreground)';
+      if (compareMode) {
+        caption.textContent = 'TWO OPPOSITE DIRECTIONS ON THE SAME LADDER: Plato climbs UP & OUT of earth/sky (Many → 1); Genesis 28 & Dao 42 run TWO-WAY (1 ↔ Many, returning into the dust).';
+      } else {
+        caption.textContent = CAPS[rung];
+      }
+      draw();
+    }
+
+    rgBtns.forEach(b => b.addEventListener('click', () => {
+      compareMode = false;
+      rung = Number(b.dataset.r);
+      updateUI();
+    }));
+
+    cmpBtn.addEventListener('click', () => {
+      compareMode = !compareMode;
+      updateUI();
+    });
+
+    // Drag to test Plato's "not affected by position/viewpoint"!
+    let dragging = false, lx = 0, ly = 0;
+    cv.addEventListener('pointerdown', e => {
+      dragging = true;
+      lx = e.clientX;
+      ly = e.clientY;
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      yaw += (e.clientX - lx) * 0.014;
+      pitch = Math.max(0.05, Math.min(1.3, pitch + (e.clientY - ly) * 0.012));
+      lx = e.clientX;
+      ly = e.clientY;
+      draw();
+    });
+    cv.addEventListener('pointerup', () => { dragging = false; });
+
+    function proj(x, y, z, cx, cy, R) {
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = x * cyw - y * syw;
+      const y1 = x * syw + y * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      return [cx + x1 * R, cy - (z * cp + y1 * sp) * R];
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, lw) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const ux = dx / len, uy = dy / len, ah = 7;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - ux * ah - uy * ah * 0.55, y2 - uy * ah + ux * ah * 0.55);
+      ctx.lineTo(x2 - ux * ah + uy * ah * 0.55, y2 - uy * ah - ux * ah * 0.55);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = cv.getBoundingClientRect();
+      const W = Math.max(320, rect.width);
+      const H = 255;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const cs = getComputedStyle(document.documentElement);
+      const fg = cs.getPropertyValue('--foreground').trim() || '#e5e7eb';
+      const muted = cs.getPropertyValue('--muted-foreground').trim() || '#9ca3af';
+      const border = cs.getPropertyValue('--card-border').trim() || 'rgba(128,128,128,0.28)';
+      const isLight = document.documentElement.classList.contains('light');
+
+      const cAmber = isLight ? '#d97706' : '#f59e0b';
+      const cBlue = isLight ? '#2563eb' : '#60a5fa';
+      const cGreen = isLight ? '#059669' : '#34d399';
+      const cPurple = isLight ? '#7c3aed' : '#a78bfa';
+
+      if (compareMode) {
+        // =========================================================
+        // SIDE-BY-SIDE COMPARISON: PLATO (211c) vs. JACOB / DAO 42
+        // =========================================================
+        const mid = W / 2;
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(mid, 10); ctx.lineTo(mid, H - 10); ctx.stroke();
+
+        // LEFT: Plato's Symposium 211 (One-Way Inductive Climb OUT of Earth/Sky)
+        const lcx = mid * 0.5;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = cPurple;
+        ctx.font = '700 13px system-ui, sans-serif';
+        ctx.fillText('Plato (Symposium 211a–e)', lcx, 22);
+        ctx.fillStyle = muted;
+        ctx.font = '500 12px system-ui, sans-serif';
+        ctx.fillText('One-way abstraction: Many → 1', lcx, 40);
+
+        // Stepped cone narrowing UP to invariant 1
+        for (let k = 0; k < 5; k++) {
+          const yB = 208 - k * 26;
+          const hw = 78 * (1 - k * 0.17);
+          ctx.strokeStyle = cPurple;
+          ctx.globalAlpha = 0.55;
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(lcx - hw, yB - 18, hw * 2, 18);
+        }
+        ctx.globalAlpha = 1;
+        drawArrow(lcx, 214, lcx, 78, cPurple, 2.8);
+
+        // Invariant Sphere at top (detached from earth/sky!)
+        ctx.fillStyle = cAmber;
+        ctx.beginPath(); ctx.arc(lcx, 62, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText('Mono-eidēs (1)', lcx, 48);
+        ctx.fillStyle = muted;
+        ctx.fillText('Leaves earth & sky behind', lcx, 236);
+
+        // RIGHT: Genesis 28 & Dao 42 (Two-Way Axis + Outward Dust + Return Loop)
+        const rcx = mid + mid * 0.5;
+        ctx.fillStyle = cGreen;
+        ctx.font = '700 13px system-ui, sans-serif';
+        ctx.fillText('Genesis 28 & Dao De Jing 42', rcx, 22);
+        ctx.fillStyle = muted;
+        ctx.font = '500 12px system-ui, sans-serif';
+        ctx.fillText('Generative & Returning: 1 ↔ Many', rcx, 40);
+
+        // W-E & N-S ground cross + dust + Up AND Down arrows + returning loop
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(rcx - 76, 198); ctx.lineTo(rcx + 76, 198);
+        ctx.moveTo(rcx - 36, 216); ctx.lineTo(rcx + 36, 180);
+        ctx.stroke();
+
+        // Up AND Down bidirectional stairway
+        drawArrow(rcx - 8, 194, rcx - 8, 76, cBlue, 2.4);
+        drawArrow(rcx + 8, 76, rcx + 8, 194, cAmber, 2.4);
+
+        // Returning circle loop from stone out to world and back
+        ctx.strokeStyle = cGreen;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(rcx + 36, 198, 36, 14, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = fg;
+        ctx.fillRect(rcx - 5, 193, 10, 10);
+        ctx.fillStyle = cAmber;
+        ctx.beginPath(); ctx.arc(rcx, 62, 8, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = muted;
+        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText('Up & Down · In THIS place', rcx, 236);
+        return;
+      }
+
+      // =========================================================
+      // MAIN 3D VIEW: DIOTIMA'S 6-RUNG INVARIANCE CONE
+      // =========================================================
+      const cx = W * 0.46;
+      const cy = H * 0.77;
+      const R = Math.min(W * 0.28, 108);
+
+      // 6 vertical levels z from 0 (particulars) to 1.05 (Mono-eidēs Apex)
+      // Base circle (z = 0): 6 upright flat 2D hoops facing different azimuths!
+      // When you rotate yaw, each flat 2D hoop foreshortens into a different ellipse or razor-line ("affected by position")!
+      const N_PARTICULARS = 6;
+      const showCount = rung === 1 ? 1 : (rung === 2 ? 2 : N_PARTICULARS);
+
+      // Faint cone guidelines rising from particulars to the Apex (0, 0, 1.05)
+      const [apX, apY] = proj(0, 0, 1.08, cx, cy, R);
+      if (rung >= 2) {
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1;
+        for (let k = 0; k < showCount; k++) {
+          const ang = k === 1 && rung === 2 ? Math.PI / 2 : (k * Math.PI * 2) / N_PARTICULARS;
+          const bx = Math.cos(ang) * 0.92;
+          const by = Math.sin(ang) * 0.92;
+          const [px, py] = proj(bx, by, 0, cx, cy, R);
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(apX, apY);
+          ctx.stroke();
+        }
+      }
+
+      // Draw the base particulars (flat vertical 2D hoops that wax/wane in time AND foreshorten by viewpoint!)
+      const activeAngles = [];
+      for (let k = 0; k < showCount; k++) {
+        const ang = (k === 1 && rung === 2) ? Math.PI / 2 : (k * Math.PI * 2) / N_PARTICULARS;
+        activeAngles.push(ang);
+        const bx = Math.cos(ang) * 0.92;
+        const by = Math.sin(ang) * 0.92;
+        // Waxing & waning mortal pulse ("coming to be and perishing, waxing and waning")
+        const wax = 0.72 + 0.25 * Math.sin(t * 2.1 + k * 1.3);
+        const hr = 0.19 * wax;
+
+        // Upright flat 2D disc oriented perpendicular to radial angle `ang`
+        const tx = -Math.sin(ang), ty = Math.cos(ang);
+        ctx.strokeStyle = rung <= 3 ? cBlue : muted;
+        ctx.globalAlpha = rung >= 5 ? 0.28 : 0.9;
+        ctx.lineWidth = rung <= 3 ? 2.2 : 1.3;
+        ctx.beginPath();
+        for (let i = 0; i <= 28; i++) {
+          const a = (i / 28) * Math.PI * 2;
+          const px3 = bx + tx * Math.cos(a) * hr;
+          const py3 = by + ty * Math.cos(a) * hr;
+          const pz3 = 0.12 + Math.sin(a) * hr;
+          const [sx, sy] = proj(px3, py3, pz3, cx, cy, R);
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Rung 4: Practices / Lawful Motion Ring (z = 0.42)
+      if (rung >= 4) {
+        ctx.strokeStyle = cGreen;
+        ctx.globalAlpha = rung === 4 ? 0.95 : 0.45;
+        ctx.lineWidth = rung === 4 ? 2.5 : 1.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 48; i++) {
+          const a = (i / 48) * Math.PI * 2;
+          const [sx, sy] = proj(Math.cos(a) * 0.56, Math.sin(a) * 0.56, 0.44, cx, cy, R);
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+
+        // Orbiting law-governed dot
+        const aMove = t * 1.5;
+        const [mx, my] = proj(Math.cos(aMove) * 0.56, Math.sin(aMove) * 0.56, 0.44, cx, cy, R);
+        ctx.fillStyle = cGreen;
+        ctx.beginPath(); ctx.arc(mx, my, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // Rung 5: Mathēmata (z = 0.76 — Pure Orthogonal Geometric Symmetry Ring + Cross)
+      if (rung >= 5) {
+        ctx.strokeStyle = cPurple;
+        ctx.globalAlpha = rung === 5 ? 0.95 : 0.55;
+        ctx.lineWidth = rung === 5 ? 2.4 : 1.5;
+        const rM = 0.28, zM = 0.76;
+        ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const a = (i / 40) * Math.PI * 2;
+          const [sx, sy] = proj(Math.cos(a) * rM, Math.sin(a) * rM, zM, cx, cy, R);
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+        // Pure 90° symmetry axes inside Mathēmata
+        const [x1, y1] = proj(-rM, 0, zM, cx, cy, R), [x2, y2] = proj(rM, 0, zM, cx, cy, R);
+        const [x3, y3] = proj(0, -rM, zM, cx, cy, R), [x4, y4] = proj(0, rM, zM, cx, cy, R);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+        ctx.moveTo(x3, y3); ctx.lineTo(x4, y4);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // Rung 6: MONO-EIDĒS APEX (z = 1.08 — True 3D Invariant Sphere: NEVER foreshortens, NEVER waxes/wanes!)
+      if (rung >= 6) {
+        const invR = 20;
+        ctx.fillStyle = cAmber;
+        ctx.globalAlpha = 0.2;
+        ctx.beginPath(); ctx.arc(apX, apY, invR, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+
+        ctx.strokeStyle = cAmber;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(apX, apY, invR, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.fillStyle = cAmber;
+        ctx.beginPath(); ctx.arc(apX, apY, 4, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // Faint unreached apex dot
+        ctx.fillStyle = border;
+        ctx.beginPath(); ctx.arc(apX, apY, 4, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Right-hand live invariance readout proving 211a ("affected by position" vs "grows neither greater nor less")!
+      const rx = Math.max(cx + R + 18, W - 185);
+      const apparentWidth0 = Math.abs(Math.cos(yaw)); // foreshortening of hoop #1 as user drags yaw!
+      const wax0 = 0.72 + 0.25 * Math.sin(t * 2.1);
+
+      ctx.textAlign = 'left';
+      ctx.font = '600 12px system-ui, sans-serif';
+      ctx.fillStyle = muted;
+      ctx.fillText('Drag 3D to test viewpoint:', rx, 34);
+
+      ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = cBlue;
+      ctx.fillText(`Shadow width: ${(apparentWidth0 * wax0).toFixed(2)}`, rx, 62);
+      ctx.font = '500 12px system-ui, sans-serif';
+      ctx.fillStyle = muted;
+      ctx.fillText('(warps with angle & time)', rx, 80);
+
+      if (rung >= 6) {
+        ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = cAmber;
+        ctx.fillText('Apex Form R : 1.00', rx, 120);
+        ctx.font = '500 12px system-ui, sans-serif';
+        ctx.fillStyle = muted;
+        ctx.fillText('(invariant from EVERY angle)', rx, 138);
+      }
+    }
+
+    function loop(ts) {
+      const dt = Math.max(0, ts - lastTs) / 1000;
+      lastTs = ts;
+      t += dt;
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', draw);
+    window.addEventListener('themechange', draw);
+    updateUI();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

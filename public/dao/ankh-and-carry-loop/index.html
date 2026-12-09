@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ankh and the carry loop — Dao · Futuro</title>
+  <link rel="stylesheet" href="/dao/ladder-family/utilities.css">
+  <link rel="stylesheet" href="/dao/ladder-family/study.css">
+  <script src="/dao/ladder-family/theme.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <header class="study-heading"><nav class="study-nav" aria-label="Study navigation"><a href="/dao/?index=1">Dao studies</a><a href="/dao/ladder-family/">Ladder family</a><a class="study-prev" aria-label="Previous study: The original nearest-neighbor pathseeker" href="/dao/nearest-neighbor-pathseeker/">← Previous</a><a aria-label="Next study: The ladders, Leibniz and Newton" href="/dao/coherent-ladders-newton-leibniz/">Next →</a></nav><h1>Ankh and the carry loop</h1></header>
+  <div class="py-2 space-y-2 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+        <button data-m="rotate" class="m-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">1. Rotate 90° → Ankh ☥</button>
+        <button data-m="cross" class="m-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">2. Cross (+) + Return Loop (○)</button>
+        <button data-m="lineage" class="m-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">3. Cord-Knot History</button>
+      </div>
+      <label id="sliderWrap" class="text-[var(--muted-foreground)] flex items-center gap-2">
+        <span id="sliderLbl">Turn upright:</span>
+        <input id="sliderEl" type="range" min="0" max="100" value="65" class="w-24 accent-[var(--primary)]" />
+      </label>
+    </div>
+
+    <canvas id="cv" class="w-full block" style="height: 240px;"></canvas>
+
+    <div id="caption" class="pt-1.5 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]"></div>
+  </div>
+
+  <script>
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const sliderEl = document.getElementById('sliderEl');
+    const sliderWrap = document.getElementById('sliderWrap');
+    const sliderLbl = document.getElementById('sliderLbl');
+    const caption = document.getElementById('caption');
+    const btns = Array.from(document.querySelectorAll('.m-btn'));
+
+    let mode = 'rotate';
+    let t = 0;
+    let lastTs = performance.now();
+    const LOOP_N = 55;
+
+    const CAPS = {
+      rotate: 'ROTATE 90°: Our horizontal Decade Carry & Return diagram turned upright puts the 55-bead Return Loop (○) on top, the 3-way Hub at the knot, and the Stem + Crossbar hanging below — the Ankh silhouette.',
+      cross: 'TOPOLOGICAL RECIPE: Start with a 2D Cross (+). Bend its top ray out and back into the central knot so it closes into an S¹ Return Loop (○) → you get ☥ (linear axis + bilateral arms + cyclic return).',
+      lineage: 'HISTORICAL SEAM: Not a direct design copy, yet linked by cord-knot geometry — Gardiner S34 sandal-strap knot (c. 3000 BCE) → Egyptian Coptic crux ansata & desert prayer cords (4th c. CE) → medieval Rosary.'
+    };
+
+    function setMode(m) {
+      mode = m;
+      btns.forEach(b => {
+        const on = b.dataset.m === m;
+        b.style.background = on ? 'var(--primary)' : 'transparent';
+        b.style.color = on ? 'var(--primary-foreground)' : 'var(--foreground)';
+      });
+      if (m === 'rotate') {
+        sliderWrap.style.display = 'flex';
+        sliderLbl.textContent = 'Turn upright:';
+      } else if (m === 'cross') {
+        sliderWrap.style.display = 'flex';
+        sliderLbl.textContent = 'Open ray → loop:';
+      } else {
+        sliderWrap.style.display = 'none';
+      }
+      caption.textContent = CAPS[m];
+      draw();
+    }
+
+    btns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+    sliderEl.addEventListener('input', draw);
+
+    // Teardrop / Ankh loop param u in [0, 1], starting and ending at knot (0, 0), extending along +uAxis!
+    // In local coords: knot is at (0, 0); loop extends into +x up to Lx, half-width Ly; stem extends into -x!
+    function loopPointLocal(u, Lx, Ly) {
+      // Teardrop curve: pinched smoothly at u=0 and u=1 at (0,0), round crown at u=0.5 at (Lx, 0)
+      const theta = u * Math.PI * 2; // 0 -> 2pi
+      // (1 - cos theta)/2 goes 0 -> 1 -> 0
+      const s = (1 - Math.cos(theta)) * 0.5;
+      const x = Lx * Math.pow(s, 0.78);
+      const y = Ly * Math.sin(theta) * Math.pow(s, 0.32);
+      return [x, y];
+    }
+
+    function rot2D(pt, ang, ox, oy) {
+      const c = Math.cos(ang), s = Math.sin(ang);
+      return [ox + pt[0] * c - pt[1] * s, oy + pt[0] * s + pt[1] * c];
+    }
+
+    function drawAnkhGlyph(cx, knotY, loopH, loopW, stemH, armW, color, alpha, lineW) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineW;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Top teardrop loop (local +x rotated by -PI/2 -> straight UP!)
+      ctx.beginPath();
+      const N = 64;
+      for (let i = 0; i <= N; i++) {
+        const loc = loopPointLocal(i / N, loopH, loopW);
+        const p = rot2D(loc, -Math.PI / 2, cx, knotY);
+        if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.closePath();
+      ctx.stroke();
+
+      // Horizontal crossbar right at the knot
+      ctx.beginPath();
+      ctx.moveTo(cx - armW, knotY);
+      ctx.lineTo(cx + armW, knotY);
+      ctx.stroke();
+
+      // Vertical shaft down from knot
+      ctx.beginPath();
+      ctx.moveTo(cx, knotY);
+      ctx.lineTo(cx, knotY + stemH);
+      ctx.stroke();
+
+      // Central tie-knot collar
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(cx, knotY, lineW * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = cv.getBoundingClientRect();
+      const W = Math.max(320, rect.width);
+      const H = 240;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const cs = getComputedStyle(document.documentElement);
+      const fg = cs.getPropertyValue('--foreground').trim() || '#e5e7eb';
+      const muted = cs.getPropertyValue('--muted-foreground').trim() || '#9ca3af';
+      const border = cs.getPropertyValue('--card-border').trim() || 'rgba(128,128,128,0.28)';
+      const isLight = document.documentElement.classList.contains('light');
+
+      const cBlue   = isLight ? '#2563eb' : '#60a5fa';
+      const cAmber  = isLight ? '#d97706' : '#f59e0b';
+      const cGreen  = isLight ? '#059669' : '#34d399';
+      const cPurple = isLight ? '#7c3aed' : '#a78bfa';
+
+      // =========================================================
+      // MODE 1: ROTATE HORIZONTAL DECADE CARRY -> UPRIGHT + ANKH SIDE-BY-SIDE
+      // =========================================================
+      if (mode === 'rotate') {
+        const u = Number(sliderEl.value) / 100; // 0..1
+        // 0..0.65 rotates from 0 deg (horizontal) to -90 deg (upright: loop on top, stem hanging down!)
+        const rotFrac = Math.min(1, u / 0.65);
+        const overlayFrac = Math.max(0, (u - 0.45) / 0.55);
+        const ang = -rotFrac * (Math.PI / 2); // 0 -> -90°
+
+        const leftCx = overlayFrac > 0.02 ? W * (0.5 - 0.16 * overlayFrac) : W * 0.5;
+        const knotX = leftCx - Math.cos(ang) * 14;
+        const knotY = 122 - Math.sin(ang) * 6;
+
+        const loopLen = 92, loopHalfW = 46;
+        const stemLen = 84;
+
+        // Cord of 55-bead loop (pinched teardrop meeting at 3-way Hub!)
+        const pts = [];
+        for (let k = 0; k < LOOP_N; k++) {
+          const loc = loopPointLocal(k / LOOP_N, loopLen, loopHalfW);
+          pts.push(rot2D(loc, ang, knotX, knotY));
+        }
+
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+        ctx.closePath();
+        ctx.stroke();
+
+        // Stem extending in -x local direction
+        const stemTip = rot2D([-stemLen, 0], ang, knotX, knotY);
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(knotX, knotY);
+        ctx.lineTo(stemTip[0], stemTip[1]);
+        ctx.stroke();
+
+        // Stem beads (1 large, 3 small, 1 large)
+        [0.2, 0.38, 0.5, 0.62, 0.78].forEach((f, idx) => {
+          const bp = rot2D([-stemLen * f, 0], ang, knotX, knotY);
+          const big = (idx === 0 || idx === 4);
+          ctx.fillStyle = big ? cAmber : muted;
+          ctx.beginPath();
+          ctx.arc(bp[0], bp[1], big ? 4.3 : 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // + Crossbar near stem tip
+        const crossC = rot2D([-stemLen - 6, 0], ang, knotX, knotY);
+        const cArm1  = rot2D([-stemLen - 6, -11], ang, knotX, knotY);
+        const cArm2  = rot2D([-stemLen - 6,  11], ang, knotX, knotY);
+        const cHead  = rot2D([-stemLen + 4, 0], ang, knotX, knotY);
+        const cFoot  = rot2D([-stemLen - 16, 0], ang, knotX, knotY);
+        ctx.strokeStyle = cAmber;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(cArm1[0], cArm1[1]); ctx.lineTo(cArm2[0], cArm2[1]);
+        ctx.moveTo(cHead[0], cHead[1]); ctx.lineTo(cFoot[0], cFoot[1]);
+        ctx.stroke();
+
+        // Animated carry pulse around the 55-bead loop
+        const activeBead = Math.floor((t * 8) % LOOP_N);
+        pts.forEach((p, k) => {
+          const isHub = k === 0;
+          const isPater = k > 0 && (k % 11 === 0);
+          const isNow = k === activeBead;
+          const visited = k <= activeBead;
+          if (isHub) {
+            ctx.fillStyle = cBlue;
+            ctx.beginPath(); ctx.arc(p[0], p[1], 6.8, 0, Math.PI * 2); ctx.fill();
+          } else if (isPater) {
+            ctx.fillStyle = visited ? cAmber : muted;
+            ctx.beginPath(); ctx.arc(p[0], p[1], isNow ? 6.8 : 4.8, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.fillStyle = isNow ? cGreen : (visited ? cBlue : muted);
+            ctx.globalAlpha = visited ? 0.95 : 0.42;
+            ctx.beginPath(); ctx.arc(p[0], p[1], isNow ? 4.6 : 2.5, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        });
+
+        ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = fg;
+        const deg = Math.round(rotFrac * 90);
+        ctx.fillText(`Decade Carry (${deg}°)`, knotX, H - 8);
+
+        // Side-by-side Egyptian Ankh (☥) appearing as slider passes 45%!
+        if (overlayFrac > 0.02) {
+          const ankhX = W * (0.5 + 0.20 * overlayFrac);
+          const ankhKnotY = 122;
+          drawAnkhGlyph(ankhX, ankhKnotY, 90, 42, 86, 38, cAmber, overlayFrac, 4.5);
+
+          ctx.save();
+          ctx.globalAlpha = overlayFrac;
+          ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = cAmber;
+          ctx.textAlign = 'center';
+          ctx.fillText('Egyptian Ankh (☥, S34)', ankhX, H - 8);
+
+          // Shared structural callouts between the two!
+          if (W >= 460 && overlayFrac > 0.55) {
+            const midX = (knotX + ankhX) * 0.5;
+            ctx.font = '600 12px system-ui, sans-serif';
+            ctx.fillStyle = cBlue;
+            ctx.fillText('← S¹ Return Loop →', midX, 58);
+            ctx.fillStyle = fg;
+            ctx.fillText('← 3-Way Knot/Hub →', midX, 125);
+            ctx.fillStyle = muted;
+            ctx.fillText('Crossbar: tip vs. neck', midX, 182);
+          }
+          ctx.restore();
+        }
+        return;
+      }
+
+      // =========================================================
+      // MODE 2: HOW A 2D CROSS (+) BECOMES AN ANKH (☥) WHEN TOP RAY CLOSES INTO A LOOP
+      // =========================================================
+      if (mode === 'cross') {
+        const s = Number(sliderEl.value) / 100; // 0 = pure + Cross; 1 = closed Ankh ☥!
+        const cx = W * 0.5, knotY = 122;
+        const armW = 54, stemH = 88, rayH = 92;
+
+        // Horizontal arms (2D polarity: -X / +X)
+        ctx.strokeStyle = cBlue;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - armW, knotY);
+        ctx.lineTo(cx + armW, knotY);
+        ctx.stroke();
+
+        // Vertical grounding shaft (-Z / entry)
+        ctx.strokeStyle = cGreen;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx, knotY);
+        ctx.lineTo(cx, knotY + stemH);
+        ctx.stroke();
+
+        // Top ray morphing from straight 1D ray (s=0) into closed S¹ return loop (s=1)!
+        // Split top ray into left & right branches that bow outward and curl back down to (cx, knotY)!
+        const N = 40;
+        ctx.strokeStyle = cAmber;
+        ctx.lineWidth = 4;
+        [-1, 1].forEach(side => {
+          ctx.beginPath();
+          for (let i = 0; i <= N; i++) {
+            const u = i / N; // 0 at knot, 1 at end of branch
+            // Straight ray point: (cx, knotY - u * rayH)
+            const straightX = cx;
+            const straightY = knotY - u * rayH;
+
+            // Open the +Z ray cleanly into left (1 -> 0.5) & right (0 -> 0.5) halves of the S¹ loop!
+            const halfLoopLoc = loopPointLocal(side > 0 ? (u * 0.5) : (1 - u * 0.5), rayH, 42);
+            const loopP = rot2D(halfLoopLoc, -Math.PI / 2, cx, knotY);
+
+            const px = straightX * (1 - s) + loopP[0] * s;
+            const py = straightY * (1 - s) + loopP[1] * s;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        });
+
+        // Origin Hub / Knot
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(cx, knotY, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Clean geometric annotations
+        ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'left';
+        const lx = Math.min(W - 185, cx + 66);
+        ctx.fillStyle = cAmber;
+        ctx.fillText(s < 0.2 ? 'Top Ray: open +Z' : (s > 0.85 ? 'Top Loop: S¹ Return (○)' : 'Bending ray home...'), lx, 56);
+        ctx.fillStyle = cBlue;
+        ctx.fillText('Crossbar: ±X Horizon', lx, knotY + 4);
+        ctx.fillStyle = cGreen;
+        ctx.fillText('Stem: Linear Axis (|)', lx, knotY + 56);
+        return;
+      }
+
+      // =========================================================
+      // MODE 3: THREE HISTORICAL CORD-KNOT STATIONS
+      // =========================================================
+      const cols = [W * 0.18, W * 0.50, W * 0.82];
+      const knotY = 108;
+
+      // 1. Egyptian Gardiner S34 Sandal-Strap / Cord Knot (c. 3000 BCE)
+      drawAnkhGlyph(cols[0], knotY, 72, 33, 68, 30, cAmber, 1, 4);
+      // Tie collar lines showing physical cord wrap
+      ctx.strokeStyle = fg; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cols[0] - 6, knotY - 3); ctx.lineTo(cols[0] + 6, knotY - 3);
+      ctx.moveTo(cols[0] - 6, knotY + 4); ctx.lineTo(cols[0] + 6, knotY + 4);
+      ctx.stroke();
+
+      // 2. 4th-5th c. Egyptian Coptic Crux Ansata + Knotted Prayer Cord
+      // Braided loop + flaring Coptic crossbars
+      drawAnkhGlyph(cols[1], knotY, 70, 32, 68, 32, cPurple, 1, 3.6);
+      // Knots along the Coptic loop
+      for (let k = 1; k < 12; k++) {
+        const loc = loopPointLocal(k / 12, 70, 32);
+        const p = rot2D(loc, -Math.PI / 2, cols[1], knotY);
+        ctx.fillStyle = cPurple;
+        ctx.beginPath(); ctx.arc(p[0], p[1], 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 3. Rosary Carry Loop (13th-15th c. synthesis)
+      for (let k = 0; k < 25; k++) {
+        const loc = loopPointLocal(k / 25, 72, 34);
+        const p = rot2D(loc, -Math.PI / 2, cols[2], knotY);
+        const big = (k % 5 === 0);
+        ctx.fillStyle = k === 0 ? cBlue : (big ? cAmber : fg);
+        ctx.globalAlpha = big ? 1 : 0.65;
+        ctx.beginPath(); ctx.arc(p[0], p[1], big ? 4.2 : 2.3, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = border; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(cols[2], knotY); ctx.lineTo(cols[2], knotY + 54); ctx.stroke();
+      // Small + cross at tip of pendant
+      ctx.strokeStyle = cAmber; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(cols[2] - 9, knotY + 62); ctx.lineTo(cols[2] + 9, knotY + 62);
+      ctx.moveTo(cols[2], knotY + 53); ctx.lineTo(cols[2], knotY + 72);
+      ctx.stroke();
+
+      // Arrows between columns
+      ctx.strokeStyle = muted; ctx.lineWidth = 1.4;
+      [0, 1].forEach(i => {
+        const x1 = cols[i] + 44, x2 = cols[i + 1] - 44;
+        if (x2 > x1 + 8) {
+          ctx.beginPath();
+          ctx.moveTo(x1, knotY); ctx.lineTo(x2, knotY);
+          ctx.lineTo(x2 - 5, knotY - 4);
+          ctx.moveTo(x2, knotY); ctx.lineTo(x2 - 5, knotY + 4);
+          ctx.stroke();
+        }
+      });
+
+      // Labels underneath
+      ctx.textAlign = 'center';
+      ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = cAmber;  ctx.fillText('1. Ankh (S34)', cols[0], H - 24);
+      ctx.fillStyle = cPurple; ctx.fillText('2. Coptic Ansata', cols[1], H - 24);
+      ctx.fillStyle = cBlue;   ctx.fillText('3. Rosary Carry', cols[2], H - 24);
+
+      ctx.font = '500 12px system-ui, sans-serif';
+      ctx.fillStyle = muted;
+      ctx.fillText('Tied strap knot', cols[0], H - 7);
+      ctx.fillText('4th c. Egypt cords', cols[1], H - 7);
+      ctx.fillText('5×10 loop + stem', cols[2], H - 7);
+    }
+
+    function loop(ts) {
+      const dt = Math.max(0, ts - lastTs) / 1000;
+      lastTs = ts;
+      t += dt;
+      if (mode === 'rotate') draw();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', draw);
+    window.addEventListener('themechange', draw);
+    setMode('rotate');
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Six eras of the curve — Dao · Futuro</title>
+  <link rel="stylesheet" href="/dao/ladder-family/utilities.css">
+  <link rel="stylesheet" href="/dao/ladder-family/study.css">
+  <script src="/dao/ladder-family/theme.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <header class="study-heading"><nav class="study-nav" aria-label="Study navigation"><a href="/dao/?index=1">Dao studies</a><a href="/dao/ladder-family/">Ladder family</a><a class="study-prev" aria-label="Previous study: The nine-part framework" href="/dao/unified-master-framework/">← Previous</a><a aria-label="Next study: From staircase to hill" href="/dao/simple-delta-sigma-partial/">Next →</a></nav><h1>Six eras of the curve</h1></header>
+  <div class="py-2 space-y-2 min-w-0">
+    <!-- Single horizontal scrollable tab strip -->
+    <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-2 border-b border-[var(--card-border)] text-xs">
+      <button data-era="rhind" class="era-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">1. Rhind (1550 BCE)</button>
+      <button data-era="euclid" class="era-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">2. Euclid (300 BCE)</button>
+      <button data-era="kepler" class="era-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">3. Kepler (1609)</button>
+      <button data-era="principia" class="era-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">4. Principia Gravity (1687)</button>
+      <button data-era="fluxions" class="era-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">5. Newton Fluxions (1665)</button>
+      <button data-era="leibniz" class="era-btn px-2.5 py-1.5 rounded border border-[var(--card-border)] font-semibold">6. Leibniz (1684)</button>
+    </div>
+
+    <!-- Single compact control row for the active era -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <span id="eraSub" class="font-medium text-[var(--foreground)]"></span>
+      <label class="text-[var(--muted-foreground)] flex items-center gap-2">
+        <span id="sliderPrompt">Control:</span>
+        <input id="ctrl" type="range" min="0" max="100" value="100" class="w-32 accent-[var(--primary)]" />
+        <span id="ctrlVal" class="font-mono tabular-nums text-[var(--foreground)] min-w-[54px] text-right"></span>
+      </label>
+    </div>
+
+    <canvas id="cv" class="w-full block" style="height: 245px;"></canvas>
+
+    <div id="caption" class="pt-1.5 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]"></div>
+  </div>
+
+  <script>
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const ctrl = document.getElementById('ctrl');
+    const ctrlVal = document.getElementById('ctrlVal');
+    const eraSub = document.getElementById('eraSub');
+    const sliderPrompt = document.getElementById('sliderPrompt');
+    const caption = document.getElementById('caption');
+    const btns = Array.from(document.querySelectorAll('.era-btn'));
+
+    let era = 'principia';
+
+    const DEFAULTS = {
+      rhind: 100,
+      euclid: 30,
+      kepler: 35,
+      principia: 12,
+      fluxions: 48,
+      leibniz: 28
+    };
+
+    function setEra(e) {
+      era = e;
+      btns.forEach(b => {
+        const on = b.dataset.era === e;
+        b.style.background = on ? 'var(--primary)' : 'transparent';
+        b.style.color = on ? 'var(--primary-foreground)' : 'var(--foreground)';
+      });
+      ctrl.value = DEFAULTS[e];
+      draw();
+    }
+
+    btns.forEach(b => b.addEventListener('click', () => setEra(b.dataset.era)));
+    ctrl.addEventListener('input', draw);
+
+    function drawArrow(x1, y1, x2, y2, color, lw) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const ux = dx / len, uy = dy / len;
+      const ah = Math.min(7, len * 0.4);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - ux * ah - uy * ah * 0.55, y2 - uy * ah + ux * ah * 0.55);
+      ctx.lineTo(x2 - ux * ah + uy * ah * 0.55, y2 - uy * ah - ux * ah * 0.55);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = cv.getBoundingClientRect();
+      const W = Math.max(320, rect.width);
+      const H = 245;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const cs = getComputedStyle(document.documentElement);
+      const fg = cs.getPropertyValue('--foreground').trim() || '#e5e7eb';
+      const muted = cs.getPropertyValue('--muted-foreground').trim() || '#9ca3af';
+      const border = cs.getPropertyValue('--card-border').trim() || 'rgba(128,128,128,0.28)';
+      const isLight = document.documentElement.classList.contains('light');
+
+      const cBlue = isLight ? '#2563eb' : '#60a5fa';
+      const cGreen = isLight ? '#059669' : '#34d399';
+      const cAmber = isLight ? '#d97706' : '#f59e0b';
+      const cRed = isLight ? '#dc2626' : '#fb7185';
+      const cPurple = isLight ? '#7c3aed' : '#a78bfa';
+
+      const v = Number(ctrl.value) / 100;
+
+      // =========================================================
+      // 1. RHIND PAPYRUS (1550 BCE): 9x9 Octagon Chop + Binary Doubling
+      // =========================================================
+      if (era === 'rhind') {
+        eraSub.textContent = 'Practical Recipe: 9×9 Grid Corner-Chop + Binary Doubling';
+        sliderPrompt.textContent = 'Chop corners:';
+        ctrlVal.textContent = `${Math.round(v * 100)}%`;
+        caption.textContent = 'No π, no axioms, no infinity: chop 4 corners off a 9×9 square (81 − 18 = 63 ≈ 64 = 8²) and multiply by doubling 1, 2, 4, 8.';
+
+        const S = Math.min(H - 38, W * 0.42, 180);
+        const x0 = 32;
+        const y0 = (H - S) / 2;
+        const cell = S / 9;
+
+        // 9x9 grid
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 0.8;
+        for (let i = 0; i <= 9; i++) {
+          ctx.beginPath();
+          ctx.moveTo(x0 + i * cell, y0);
+          ctx.lineTo(x0 + i * cell, y0 + S);
+          ctx.moveTo(x0, y0 + i * cell);
+          ctx.lineTo(x0 + S, y0 + i * cell);
+          ctx.stroke();
+        }
+        // Bold 3x3 trisection lines
+        ctx.strokeStyle = muted;
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i <= 9; i += 3) {
+          ctx.beginPath();
+          ctx.moveTo(x0 + i * cell, y0);
+          ctx.lineTo(x0 + i * cell, y0 + S);
+          ctx.moveTo(x0, y0 + i * cell);
+          ctx.lineTo(x0 + S, y0 + i * cell);
+          ctx.stroke();
+        }
+
+        // True circle diameter 9
+        ctx.strokeStyle = cBlue;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x0 + S / 2, y0 + S / 2, S / 2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Chopped octagon
+        const t3 = 3 * cell * v;
+        ctx.fillStyle = cGreen;
+        ctx.globalAlpha = 0.2;
+        ctx.beginPath();
+        ctx.moveTo(x0 + t3, y0);
+        ctx.lineTo(x0 + S - t3, y0);
+        ctx.lineTo(x0 + S, y0 + t3);
+        ctx.lineTo(x0 + S, y0 + S - t3);
+        ctx.lineTo(x0 + S - t3, y0 + S);
+        ctx.lineTo(x0 + t3, y0 + S);
+        ctx.lineTo(x0, y0 + S - t3);
+        ctx.lineTo(x0, y0 + t3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = cGreen;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // Right side: Egyptian binary doubling table for 8 x 8 = 64
+        const rx = x0 + S + 34;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = fg;
+        ctx.font = '600 13px system-ui, sans-serif';
+        ctx.fillText('Egyptian Binary Doubling (8 × 8):', rx, 44);
+
+        const rows = [
+          ['   1', '8', false],
+          ['   2', '16', false],
+          ['   4', '32', false],
+          ['✓  8', '64  ← take this row', true]
+        ];
+        ctx.font = '600 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+        rows.forEach((r, idx) => {
+          const ry = 76 + idx * 26;
+          ctx.fillStyle = r[2] ? cGreen : muted;
+          ctx.fillText(`${r[0]}   →   ${r[1]}`, rx, ry);
+        });
+
+        ctx.font = '500 12px system-ui, sans-serif';
+        ctx.fillStyle = fg;
+        ctx.fillText('Octagon = 81 − 18 = 63 squares', rx, 192);
+        ctx.fillStyle = cBlue;
+        ctx.fillText('True circle = 63.62  (99.4% match with 8² = 64!)', rx, 212);
+      }
+
+      // =========================================================
+      // 2. EUCLID (300 BCE): Static Straightedge/Compass + Exhaustion
+      // =========================================================
+      else if (era === 'euclid') {
+        const N = Math.round(4 + v * 20); // 4..24 sides
+        eraSub.textContent = 'Axiomatic Proof: Static Straightedge & Compass (No Time, No ∞)';
+        sliderPrompt.textContent = 'Polygon sides:';
+        ctrlVal.textContent = `${N} sides`;
+        caption.textContent = 'Euclid bans motion & decimals: trap the circle between an inner and outer polygon and prove by logic what its ratio MUST be.';
+
+        const cx = W * 0.34, cy = H * 0.52;
+        const R = Math.min(H * 0.36, 82);
+
+        // True circle (compass)
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Outer circumscribed polygon (amber)
+        const rOut = R / Math.cos(Math.PI / N);
+        ctx.strokeStyle = cAmber;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const a = (i / N) * Math.PI * 2;
+          const px = cx + Math.cos(a) * rOut;
+          const py = cy + Math.sin(a) * rOut;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Inner inscribed polygon (blue)
+        ctx.fillStyle = cBlue;
+        ctx.globalAlpha = 0.16;
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const a = (i / N) * Math.PI * 2 + Math.PI / N;
+          const px = cx + Math.cos(a) * R;
+          const py = cy + Math.sin(a) * R;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = cBlue;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Compass radius line
+        ctx.strokeStyle = muted;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + R, cy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const rx = cx + R + 42;
+        const inArea = 0.5 * N * Math.sin((2 * Math.PI) / N);
+        const outArea = N * Math.tan(Math.PI / N);
+        ctx.textAlign = 'left';
+        ctx.font = '600 13px system-ui, sans-serif';
+        ctx.fillStyle = cBlue;
+        ctx.fillText(`Inner ${N}-gon  = ${inArea.toFixed(3)} R²`, rx, 78);
+        ctx.fillStyle = fg;
+        ctx.fillText(`True Circle   = 3.142 R²`, rx, 110);
+        ctx.fillStyle = cAmber;
+        ctx.fillText(`Outer ${N}-gon  = ${outArea.toFixed(3)} R²`, rx, 142);
+        ctx.fillStyle = muted;
+        ctx.font = '500 12px system-ui, sans-serif';
+        ctx.fillText('Purely static shapes — nothing "moves."', rx, 178);
+      }
+
+      // =========================================================
+      // 3. KEPLER (1609): Ellipse Focus + Summing Thin Sliver Areas
+      // =========================================================
+      else if (era === 'kepler') {
+        eraSub.textContent = 'Empirical Geometry: Ellipse Focus + Adding Thin Triangle Slivers (∑)';
+        sliderPrompt.textContent = 'Orbit sweep:';
+        ctrlVal.textContent = `${Math.round(v * 360)}°`;
+        caption.textContent = 'Kepler had no calculus symbols: he broke circles for ellipses and summed thousands of thin radial slivers to find Equal Areas in Equal Times.';
+
+        const cx = W * 0.42, cy = H * 0.52;
+        const a = Math.min(W * 0.28, 128);
+        const e = 0.58;
+        const b = a * Math.sqrt(1 - e * e);
+        const c = a * e;
+        const sunX = cx + c, sunY = cy; // Sun at right focus!
+
+        // Helper: solve Kepler's equation M = E - e sin E
+        function pointAtMeanAnom(M) {
+          let E = M;
+          for (let k = 0; k < 6; k++) E = M + e * Math.sin(E);
+          return [cx + a * Math.cos(E), cy - b * Math.sin(E)];
+        }
+
+        // Draw equal-time wedge 1 (near perihelion: short & wide!) and wedge 2 (movable!)
+        const dM = 0.52; // equal time duration!
+        function drawSliverWedge(M0, color) {
+          const SLIVERS = 12;
+          ctx.fillStyle = color;
+          ctx.globalAlpha = 0.22;
+          ctx.beginPath();
+          ctx.moveTo(sunX, sunY);
+          for (let i = 0; i <= SLIVERS; i++) {
+            const [px, py] = pointAtMeanAnom(M0 + (i / SLIVERS) * dM);
+            ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha = 0.7;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1;
+          for (let i = 0; i <= SLIVERS; i++) {
+            const [px, py] = pointAtMeanAnom(M0 + (i / SLIVERS) * dM);
+            ctx.beginPath();
+            ctx.moveTo(sunX, sunY);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        drawSliverWedge(-0.26, cAmber);          // Fast, short & fat near Sun
+        drawSliverWedge(0.7 + v * 4.6, cBlue);   // User-swept equal-time wedge!
+
+        // Ellipse outline
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, a, b, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Empty focus + Sun focus
+        ctx.strokeStyle = muted;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(cx - c, cy, 3.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = cAmber;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        const rx = cx + a + 22;
+        if (rx < W - 135) {
+          ctx.textAlign = 'left';
+          ctx.font = '600 12px system-ui, sans-serif';
+          ctx.fillStyle = cAmber;
+          ctx.fillText('Near Sun: fast & wide', rx, 86);
+          ctx.fillStyle = cBlue;
+          ctx.fillText('Far away: slow & skinny', rx, 114);
+          ctx.fillStyle = cGreen;
+          ctx.fillText('∑ slivers = SAME AREA', rx, 142);
+          ctx.fillStyle = muted;
+          ctx.fillText('(Still couldn’t prove 1/r²!)', rx, 170);
+        }
+      }
+
+      // =========================================================
+      // 4. NEWTON'S PRINCIPIA (1687): Moving Euclidean Polygon Impulses!
+      // =========================================================
+      else if (era === 'principia') {
+        const steps = Math.round(6 + v * 58); // 6 chunky kicks -> 64 smooth kicks
+        const smooth = steps >= 56;
+        eraSub.textContent = 'Principia Proof: Straight Coast + Inward Gravity Tap → Equal-Area Triangles';
+        sliderPrompt.textContent = 'Gravity taps:';
+        ctrlVal.textContent = smooth ? 'Smooth ∞' : `${steps} taps`;
+        caption.textContent = 'No calculus equations in Principia! Coast straight (AB = Bc), tap toward Sun (c→C ∥ SB preserves Euclid triangle area), then slide Taps → ∞.';
+
+        const sunX = W * 0.44, sunY = H * 0.50;
+        const scale = Math.min(H * 0.38, 86);
+
+        // True reference ellipse in background: r0 = (1, 0), v0 = (0, 0.82), GM = 1
+        // Semi-major a = 1 / (2 - 0.82^2) = 0.753, e = 1 - 1*0.82^2 = 0.3276
+        const GM = 1.0;
+        let px = 1.0, py = 0.0;
+        let vx = 0.0, vy = 0.82;
+        const aOrb = 1 / (2 - vy * vy);
+        const period = 2 * Math.PI * Math.pow(aOrb, 1.5);
+        const dt = period / steps;
+
+        const pts = [[px, py]];
+        const ghosts = [];
+        for (let i = 0; i < steps; i++) {
+          const nx = px + vx * dt;
+          const ny = py + vy * dt;
+          // Ghost coast from (nx, ny) if NO gravity acted at step i+1:
+          const gx = nx + vx * dt;
+          const gy = ny + vy * dt;
+          ghosts.push([gx, gy]);
+
+          // Inward 1/r^2 impulse at (nx, ny) toward Sun (0,0)!
+          const r2 = nx * nx + ny * ny;
+          const r = Math.sqrt(r2);
+          const ax = (-GM * nx) / (r2 * r);
+          const ay = (-GM * ny) / (r2 * r);
+          vx += ax * dt;
+          vy += ay * dt;
+          px = nx;
+          py = ny;
+          pts.push([px, py]);
+        }
+
+        const toScr = p => [sunX + p[0] * scale, sunY - p[1] * scale];
+
+        // Highlight step A -> B -> C (with ghost c!)
+        const k = Math.min(steps - 2, Math.max(0, Math.floor(steps * 0.12)));
+        const A = toScr(pts[k]);
+        const B = toScr(pts[k + 1]);
+        const C = toScr(pts[k + 2]);
+        const cGhost = toScr(ghosts[k]);
+
+        // Equal-area triangles SAB (blue) and SBC (green)!
+        ctx.fillStyle = cBlue;
+        ctx.globalAlpha = 0.22;
+        ctx.beginPath();
+        ctx.moveTo(sunX, sunY);
+        ctx.lineTo(A[0], A[1]);
+        ctx.lineTo(B[0], B[1]);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = cGreen;
+        ctx.beginPath();
+        ctx.moveTo(sunX, sunY);
+        ctx.lineTo(B[0], B[1]);
+        ctx.lineTo(C[0], C[1]);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // Orbit polygon / smooth curve
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = smooth ? 2.4 : 1.8;
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const [sx, sy] = toScr(p);
+          if (idx === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+
+        if (!smooth) {
+          pts.forEach(p => {
+            const [sx, sy] = toScr(p);
+            ctx.fillStyle = muted;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Dotted ghost straight coast B -> c
+          ctx.strokeStyle = muted;
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(B[0], B[1]);
+          ctx.lineTo(cGhost[0], cGhost[1]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Red inward gravity deflection c -> C (strictly parallel to B -> Sun!)
+          drawArrow(cGhost[0], cGhost[1], C[0], C[1], cRed, 2.4);
+
+          // Labels A, B, c, C
+          ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = cBlue;
+          ctx.fillText('A', A[0] + 6, A[1]);
+          ctx.fillStyle = fg;
+          ctx.fillText('B', B[0] + 6, B[1] - 6);
+          ctx.fillStyle = muted;
+          ctx.fillText('c (coast)', cGhost[0] + 5, cGhost[1] - 4);
+          ctx.fillStyle = cGreen;
+          ctx.fillText('C', C[0] - 12, C[1] - 6);
+        }
+
+        // Sun S
+        ctx.fillStyle = cAmber;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '700 12px system-ui, sans-serif';
+        ctx.fillText('Sun S', sunX + 10, sunY + 4);
+
+        // Left legend notes
+        ctx.textAlign = 'left';
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.fillStyle = cBlue;
+        ctx.fillText('△SAB area', 14, 34);
+        ctx.fillStyle = cGreen;
+        ctx.fillText('= △SBC area (Euclid I.37!)', 14, 52);
+        ctx.fillStyle = cRed;
+        ctx.fillText('c→C = 1/r² inward tap', 14, 70);
+      }
+
+      // =========================================================
+      // 5. NEWTON'S FLUXIONS (1665): One Dot Flowing in Time t
+      // =========================================================
+      else if (era === 'fluxions') {
+        eraSub.textContent = 'Newton’s Private Calculus: A Dot Flowing in Physical Time t (ẋ, ẏ)';
+        sliderPrompt.textContent = 'Flow time t:';
+        ctrlVal.textContent = `t = ${v.toFixed(2)}`;
+        caption.textContent = 'Curves aren’t static shapes — they are traced by a moving point ("fluent") with horizontal & vertical speeds ("fluxions" ẋ, ẏ).';
+
+        const lx = 44, baseY = H - 34;
+        const pW = Math.min(W - 140, 340);
+        const pH = 148;
+
+        const fx = t => t;
+        const fy = t => Math.sin(t * Math.PI * 0.85) * 0.88;
+        const dfy = t => Math.PI * 0.85 * Math.cos(t * Math.PI * 0.85) * 0.88;
+
+        // Axes
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(lx, baseY - pH - 10);
+        ctx.lineTo(lx, baseY);
+        ctx.lineTo(lx + pW + 20, baseY);
+        ctx.stroke();
+
+        // Faint full path ahead
+        ctx.strokeStyle = border;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        for (let i = 0; i <= 50; i++) {
+          const u = i / 50;
+          const px = lx + fx(u) * pW;
+          const py = baseY - fy(u) * pH;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Solid contrail traced up to current time t = v
+        const tNow = 0.06 + v * 0.82;
+        ctx.strokeStyle = cBlue;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const u = (i / 40) * tNow;
+          const px = lx + fx(u) * pW;
+          const py = baseY - fy(u) * pH;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const curX = lx + fx(tNow) * pW;
+        const curY = baseY - fy(tNow) * pH;
+        const vxPx = 56;
+        const vyPx = -dfy(tNow) * 56 * (pH / pW);
+
+        // Fluxion component arrows: ẋ (horizontal speed) & ẏ (vertical speed)
+        drawArrow(curX, curY, curX + vxPx, curY, cGreen, 2.2);
+        drawArrow(curX, curY, curX, curY + vyPx, cAmber, 2.2);
+        drawArrow(curX, curY, curX + vxPx, curY + vyPx, fg, 2.6);
+
+        ctx.fillStyle = cBlue;
+        ctx.beginPath();
+        ctx.arc(curX, curY, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = '700 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = cGreen;
+        ctx.fillText('ẋ (x-speed)', curX + vxPx + 6, curY + 4);
+        ctx.fillStyle = cAmber;
+        ctx.fillText('ẏ (y-speed)', curX - 10, curY + vyPx + (vyPx < 0 ? -8 : 14));
+        ctx.fillStyle = muted;
+        ctx.fillText('slope = ẏ / ẋ', lx + 14, 28);
+      }
+
+      // =========================================================
+      // 6. LEIBNIZ (1684): Symbolic Machine (dy/dx fraction & ∫ y dx)
+      // =========================================================
+      else if (era === 'leibniz') {
+        const N = Math.round(5 + (1 - v) * 28); // drag right -> shrink dx!
+        const tiny = v > 0.82;
+        eraSub.textContent = 'Leibniz’s Symbolic Machine: dy/dx Ratio & ∫ y dx Sum (No Clock Needed)';
+        sliderPrompt.textContent = 'Shrink dx:';
+        ctrlVal.textContent = tiny ? 'dx → 0' : `dx = 1/${N}`;
+        caption.textContent = 'Leibniz designed notation that thinks for you: dy/dx acts like a cancelable fraction, and ∫ y dx stacks thin strips mechanically.';
+
+        const lx = 44, baseY = H - 34;
+        const pW = Math.min(W - 210, 290);
+        const pH = 142;
+        const fn = u => 0.18 + 0.75 * u * u;
+
+        // ∫ y dx strips
+        const strips = Math.round(6 + v * 34);
+        for (let k = 0; k < strips; k++) {
+          const u0 = k / strips;
+          const w = pW / strips;
+          const h = fn(u0 + 0.5 / strips) * pH;
+          ctx.fillStyle = cGreen;
+          ctx.globalAlpha = 0.2;
+          ctx.fillRect(lx + u0 * pW, baseY - h, Math.max(1, w - (tiny ? 0 : 1)), h);
+          ctx.globalAlpha = 1;
+        }
+
+        // Curve
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 50; i++) {
+          const u = i / 50;
+          const px = lx + u * pW;
+          const py = baseY - fn(u) * pH;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Characteristic triangle (dx, dy) at u = 0.58
+        const uA = 0.52;
+        const du = Math.max(0.05, 0.28 * (1 - v * 0.82));
+        const uB = uA + du;
+        const xA = lx + uA * pW, yA = baseY - fn(uA) * pH;
+        const xB = lx + uB * pW, yB = baseY - fn(uB) * pH;
+
+        ctx.strokeStyle = cBlue;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(xA, yA);
+        ctx.lineTo(xB, yA); // dx
+        ctx.stroke();
+
+        ctx.strokeStyle = cAmber;
+        ctx.beginPath();
+        ctx.moveTo(xB, yA);
+        ctx.lineTo(xB, yB); // dy
+        ctx.stroke();
+
+        ctx.strokeStyle = cPurple;
+        ctx.beginPath();
+        ctx.moveTo(xA, yA);
+        ctx.lineTo(xB, yB);
+        ctx.stroke();
+
+        ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = cBlue;
+        ctx.fillText('dx', (xA + xB) / 2 - 6, yA + 14);
+        ctx.fillStyle = cAmber;
+        ctx.fillText('dy', xB + 6, (yA + yB) / 2 + 4);
+
+        // Right-hand symbolic algebra panel
+        const rx = lx + pW + 26;
+        ctx.textAlign = 'left';
+        ctx.font = '700 14px ui-serif, Georgia, serif';
+        ctx.fillStyle = cPurple;
+        ctx.fillText('Slope = dy / dx', rx, 66);
+        ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = muted;
+        ctx.fillText('(dz/dy)·(dy/dx) = dz/dx', rx, 88);
+
+        ctx.font = '700 14px ui-serif, Georgia, serif';
+        ctx.fillStyle = cGreen;
+        ctx.fillText('Area  = ∫ y dx', rx, 126);
+        ctx.font = '500 12px system-ui, sans-serif';
+        ctx.fillStyle = muted;
+        ctx.fillText('Plus 0/1 binary (1703)!', rx, 152);
+      }
+    }
+
+    window.addEventListener('resize', draw);
+    window.addEventListener('themechange', draw);
+    setEra('principia');
+  </script>
+</body>
+</html>

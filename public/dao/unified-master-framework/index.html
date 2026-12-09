@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The nine-part framework — Dao · Futuro</title>
+  <link rel="stylesheet" href="/dao/ladder-family/utilities.css">
+  <link rel="stylesheet" href="/dao/ladder-family/study.css">
+  <script src="/dao/ladder-family/theme.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <header class="study-heading"><nav class="study-nav" aria-label="Study navigation"><a href="/dao/?index=1">Dao studies</a><a href="/dao/ladder-family/">Ladder family</a><a class="study-prev" aria-label="Previous study: Connecting the dots · The returning loop" href="/dao/connected-dots-circle/">← Previous</a><a aria-label="Next study: Six eras of the curve" href="/dao/six-eras-of-curve/">Next →</a></nav><h1>The nine-part framework</h1></header>
+  <div class="py-2 space-y-1.5 min-w-0">
+    <!-- Single horizontal scrollable regime strip -->
+    <div class="flex items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap min-w-0">
+        <button data-m="all" class="m-btn px-2 py-1 rounded border border-[var(--card-border)] font-semibold">★ All 9</button>
+        <button data-m="rhind" class="m-btn px-2 py-1 rounded border border-[var(--card-border)] font-medium">1. Rhind</button>
+        <button data-m="euclid" class="m-btn px-2 py-1 rounded border border-[var(--card-border)] font-medium">2. Euclid</button>
+        <button data-m="ladders" class="m-btn px-2 py-1 rounded border border-[var(--card-border)] font-medium">3. Ziggurat</button>
+        <button data-m="path" class="m-btn px-2 py-1 rounded border border-[var(--card-border)] font-medium">4. Pathseeker</button>
+        <button data-m="kepler" class="m-btn px-2 py-1 rounded border border-[var(--card-border)] font-medium">5. Kepler</button>
+        <button data-m="leibniz" class="m-btn px-2 py-1 rounded border border-[var(--card-border)] font-medium">6. Leibniz</button>
+        <button data-m="newton" class="m-btn px-2 py-1 rounded border border-[var(--card-border)] font-medium">7. Newton</button>
+        <button data-m="einstein" class="m-btn px-2 py-1 rounded border border-[var(--card-border)] font-medium">8. Einstein</button>
+        <button data-m="hilbert" class="m-btn px-2 py-1 rounded border border-[var(--card-border)] font-medium">9. Hilbert</button>
+      </div>
+    </div>
+
+    <!-- Live 4-Knob Master Equation Parameter Readout -->
+    <div id="knobs" class="text-xs font-mono tabular-nums px-1 py-1 rounded border border-[var(--card-border)] flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5"></div>
+
+    <canvas id="cv" class="w-full block cursor-grab active:cursor-grabbing" style="height: 265px;"></canvas>
+
+    <div id="caption" class="pt-1 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]"></div>
+  </div>
+
+  <script>
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const knobsEl = document.getElementById('knobs');
+    const captionEl = document.getElementById('caption');
+    const btns = Array.from(document.querySelectorAll('.m-btn'));
+
+    let mode = 'all';
+    let yaw = -0.44;
+    let pitch = 0.46;
+    let t = 0;
+    let lastTs = performance.now();
+
+    const META = {
+      all: {
+        d: '2 → 3+1 → 2ⁿ',
+        delta: '1 → dx→0',
+        inv: 'Q(x) = 1',
+        rule: 'δ∑ L_Δ = 0  ↔  Unitary e^{-iHt}',
+        cap: 'MASTER FRAMEWORK M = (H_d, Δ, Q, S): Every regime is a setting of 4 knobs — Orthogonal Dimension d, Step Scale Δ, Conserved Invariant Q, and Minimum-Step / Action Rule S.'
+      },
+      rhind: {
+        d: 'd = 2 (grid)',
+        delta: 'Δ = 1/3 (9×9)',
+        inv: '8² = 64 ≈ 63',
+        rule: 'Binary 2^k + corner chop',
+        cap: '1. RHIND: Coarse Δ = 1/3 grid on 2 axes + binary doubling (1,2,4,8) approximates the R = 1 circle invariant as an area-63 octagon.'
+      },
+      euclid: {
+        d: 'd = 2, 3',
+        delta: 'Δ = 2π/N (finite)',
+        inv: 'P_in < S¹ < P_out',
+        rule: 'Axiomatic squeeze (no t)',
+        cap: '2. EUCLID: Static two-sided polygon bounds around the R = 1 invariant with time t = 0 and no completed limit.'
+      },
+      ladders: {
+        d: 'd = 3 (+ cross)',
+        delta: 'Δz = 1/7 tiers',
+        inv: 'Mono-eidēs Q = 1',
+        rule: 'R↑ quotient ↔ R↓ unfold',
+        cap: '3. ZIGGURAT LADDERS: Scale operator R along Z — Diotima quotients particulars UP to viewpoint-invariant 1; Jacob/Dao unfolds 1 ↔ Many and returns.'
+      },
+      path: {
+        d: 'd = 3 (Z³)',
+        delta: 'Δ = 1 integer',
+        inv: 'x²+y²+z² = M',
+        rule: 'argmin ||y − x_k||₂ → 1',
+        cap: '4. GREEDY PATHSEEKER: 1-step minimum-distance hop across outward whole-number shells (M = 0→1→3→9) closing through the apex back into Origin 1.'
+      },
+      kepler: {
+        d: 'd = 2 (focal)',
+        delta: 'Δθ slivers',
+        inv: 'L = r²θ̇ = const',
+        rule: '∑ ½ r² Δθ equal areas',
+        cap: '5. KEPLER: Discrete sum (∑) of focal area slivers locks onto angular-momentum invariance (Equal Areas) along a conic ellipse.'
+      },
+      leibniz: {
+        d: 'd = any + {0,1}*',
+        delta: 'Δ → dx → 0',
+        inv: 'F(b)−F(a) = ∫dF',
+        rule: '∆ → d/∂  and  ∑ → ∫',
+        cap: '6. LEIBNIZ: The Continuum Functor sending discrete binary bricks (0/1, ∆, ∑) on the left to smooth differential calculus (dy/dx, ∂, ∫) on the right.'
+      },
+      newton: {
+        d: 'R³ × R_t (flat)',
+        delta: 'Δt → dt → 0',
+        inv: 'E, L, Runge–Lenz',
+        rule: 'x_{k+1} = 2x_k−x_{k-1} − ∇VΔt²',
+        cap: '7. NEWTON: Discrete variational step equals Principia’s ghost coast (2x_k−x_{k-1}) + inward 1/r² tap (−∇VΔt²), melting as Δt→0 into Fluxions (ẋ, ẏ).'
+      },
+      einstein: {
+        d: 'd = 3+1 (−,+,+,+)',
+        delta: 'ds → 0 manifold',
+        inv: 'ds² = g_μν dx^μ dx^ν',
+        rule: 'δ∫ ds = 0 (V ≡ 0 geodesic)',
+        cap: '8. EINSTEIN: Absorbs V(r) into the curved 3D+Time metric g_μν — with ZERO force, the exact same minimum-step rule coasts up Space+Time as a helical geodesic.'
+      },
+      hilbert: {
+        d: 'd = 2ⁿ → ∞ (C^{2ⁿ})',
+        delta: 'All paths (∑ e^{iS/ħ})',
+        inv: '∑ |c_w|² = 1',
+        rule: 'iħ ∂_t|ψ⟩ = H|ψ⟩ → Snap |w⟩',
+        cap: '9. HILBERT SPACE: Every binary state gets its own 90° axis; Feynman phase-sums glide smoothly on the R = 1 unit sphere and project back to 1 stone on measurement.'
+      }
+    };
+
+    // Build exact whole-number lattice shells M in {0, 1, 3, 9} with z >= 0 and compute true Greedy Nearest-Neighbor tour!
+    function buildGreedyLatticeTour() {
+      const shells = [0, 1, 3, 9];
+      const nodes = [];
+      shells.forEach(M => {
+        const lim = Math.ceil(Math.sqrt(M));
+        const shellPts = [];
+        for (let x = -lim; x <= lim; x++) {
+          for (let y = -lim; y <= lim; y++) {
+            for (let z = 0; z <= lim; z++) {
+              if (x * x + y * y + z * z === M) {
+                // Normalize display radius cleanly into nested shells 0 -> 0.34 -> 0.60 -> 0.88
+                const rDisp = M === 0 ? 0 : (M === 1 ? 0.36 : (M === 3 ? 0.62 : 0.88));
+                const norm = Math.sqrt(M) || 1;
+                shellPts.push({
+                  M, raw: [x, y, z],
+                  pos: [(x / norm) * rDisp, (y / norm) * rDisp, (z / norm) * rDisp]
+                });
+              }
+            }
+          }
+        }
+        nodes.push(shellPts);
+      });
+
+      // Greedy nearest-neighbor walk outward shell-by-shell, ending at top pole (0,0,3) -> returning down spine to (0,0,0)!
+      const tour = [nodes[0][0].pos];
+      let cur = nodes[0][0].pos;
+      const allPts = [];
+      for (let s = 1; s < nodes.length; s++) {
+        const pool = nodes[s].slice();
+        pool.forEach(p => allPts.push(p.pos));
+        // Reserve apex (0,0,sqrt(M)) on final shell for last so return goes cleanly down the Z-axis to Origin 1!
+        while (pool.length > 0) {
+          let bestIdx = 0, bestD = Infinity;
+          for (let i = 0; i < pool.length; i++) {
+            const isApex = (s === nodes.length - 1 && pool[i].raw[0] === 0 && pool[i].raw[1] === 0 && pool.length > 1);
+            if (isApex) continue;
+            const p = pool[i].pos;
+            const d = Math.hypot(p[0] - cur[0], p[1] - cur[1], p[2] - cur[2]);
+            if (d < bestD) { bestD = d; bestIdx = i; }
+          }
+          cur = pool.splice(bestIdx, 1)[0].pos;
+          tour.push(cur);
+        }
+      }
+      tour.push([0, 0, 0]); // Return seam home to 1!
+      return { allPts, tour };
+    }
+    const LATTICE = buildGreedyLatticeTour();
+
+    function setMode(m) {
+      mode = m;
+      btns.forEach(b => {
+        const on = b.dataset.m === m;
+        b.style.background = on ? 'var(--primary)' : 'transparent';
+        b.style.color = on ? 'var(--primary-foreground)' : 'var(--foreground)';
+      });
+      const info = META[m];
+      knobsEl.innerHTML =
+        `<span><span class="text-[var(--muted-foreground)]">Axes:</span> <b>${info.d}</b></span>` +
+        `<span><span class="text-[var(--muted-foreground)]">Step:</span> <b>${info.delta}</b></span>` +
+        `<span><span class="text-[var(--muted-foreground)]">Invariant:</span> <b>${info.inv}</b></span>` +
+        `<span><span class="text-[var(--muted-foreground)]">Engine:</span> <b>${info.rule}</b></span>`;
+      captionEl.textContent = info.cap;
+      draw();
+    }
+
+    btns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+
+    let dragging = false, lx = 0, ly = 0;
+    cv.addEventListener('pointerdown', e => {
+      dragging = true; lx = e.clientX; ly = e.clientY;
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      yaw += (e.clientX - lx) * 0.012;
+      pitch = Math.max(0.04, Math.min(1.48, pitch + (e.clientY - ly) * 0.012));
+      lx = e.clientX; ly = e.clientY;
+      draw();
+    });
+    cv.addEventListener('pointerup', () => { dragging = false; });
+
+    function proj(x, y, z, cx, cy, R) {
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = x * cyw - y * syw;
+      const y1 = x * syw + y * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      return [cx + x1 * R, cy - (z * cp + y1 * sp) * R];
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, lw, alpha = 1) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const ux = dx / len, uy = dy / len, ah = Math.min(6.5, len * 0.42);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - ux * ah - uy * ah * 0.55, y2 - uy * ah + ux * ah * 0.55);
+      ctx.lineTo(x2 - ux * ah + uy * ah * 0.55, y2 - uy * ah - ux * ah * 0.55);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = cv.getBoundingClientRect();
+      const W = Math.max(320, rect.width);
+      const H = 265;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const cs = getComputedStyle(document.documentElement);
+      const fg = cs.getPropertyValue('--foreground').trim() || '#e5e7eb';
+      const border = cs.getPropertyValue('--card-border').trim() || 'rgba(128,128,128,0.28)';
+      const isLight = document.documentElement.classList.contains('light');
+
+      const cOrange = isLight ? '#ea580c' : '#fb923c'; // 1. Rhind
+      const cIndigo = isLight ? '#4f46e5' : '#818cf8'; // 2. Euclid
+      const cAmber  = isLight ? '#d97706' : '#f59e0b'; // 3. Ziggurat Ladders
+      const cLime   = isLight ? '#65a30d' : '#a3e635'; // 4. Greedy Lattice Pathseeker
+      const cPink   = isLight ? '#db2777' : '#f472b6'; // 5. Kepler
+      const cPurple = isLight ? '#7c3aed' : '#a78bfa'; // 6L. Leibniz 0/1
+      const cGreen  = isLight ? '#059669' : '#34d399'; // 6R. Leibniz Smooth
+      const cBlue   = isLight ? '#2563eb' : '#60a5fa'; // 7. Newton
+      const cRed    = isLight ? '#dc2626' : '#fb7185'; // 7B. Newton tap
+      const cCyan   = isLight ? '#0891b2' : '#22d3ee'; // 8. Einstein
+      const cFuchs  = isLight ? '#c026d3' : '#e879f9'; // 9. Hilbert Space 2ⁿ Unit Sphere
+
+      const A = k => (mode === 'all' ? 0.88 : (mode === k ? 1.0 : 0.11));
+
+      const cx = W * 0.5;
+      const cy = H * 0.69 - Math.sin(pitch) * 38;
+      const R = Math.min(W * 0.24, 92);
+      const P = (x, y, z) => proj(x, y, z, cx, cy, R);
+
+      // 8A. EINSTEIN CURVED SPACETIME METRIC WELL
+      ctx.save();
+      ctx.strokeStyle = cCyan;
+      ctx.lineWidth = mode === 'einstein' ? 1.4 : 0.9;
+      ctx.globalAlpha = A('einstein') * (mode === 'einstein' ? 0.6 : 0.26);
+      for (let g = -3; g <= 3; g += 2) {
+        for (const sw of [false, true]) {
+          ctx.beginPath();
+          for (let s = -24; s <= 24; s++) {
+            const u = (s / 24) * 1.3, v = (g / 3) * 1.2;
+            const x0 = sw ? v : u, y0 = sw ? u : v;
+            const d2 = x0 * x0 + y0 * y0 + 0.30;
+            const pinch = 1 - 0.19 / (d2 + 0.35);
+            const dip = -0.05 - 0.15 / (d2 + 0.25);
+            const [sx, sy] = P(x0 * pinch, y0 * pinch, dip);
+            if (s === -24) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // 1. RHIND 9×9 OCTAGON PLINTH
+      ctx.save();
+      const rhS = 1.04, t3 = rhS / 3;
+      const octPts = [[-t3,-rhS],[t3,-rhS],[rhS,-t3],[rhS,t3],[t3,rhS],[-t3,rhS],[-rhS,t3],[-rhS,-t3]];
+      ctx.strokeStyle = cOrange;
+      ctx.globalAlpha = A('rhind') * (mode === 'rhind' ? 0.95 : 0.55);
+      ctx.lineWidth = mode === 'rhind' ? 2.4 : 1.4;
+      ctx.beginPath();
+      octPts.forEach(([ox, oy], idx) => {
+        const [sx, sy] = P(ox, oy, 0);
+        if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      });
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. EUCLID POLYGON TRAP
+      ctx.save();
+      const rOutE = 1 / Math.cos(Math.PI / 6);
+      for (const [rad, dash] of [[1.0, false], [rOutE, true]]) {
+        ctx.strokeStyle = cIndigo;
+        ctx.globalAlpha = A('euclid') * (mode === 'euclid' ? 0.95 : 0.5);
+        ctx.lineWidth = mode === 'euclid' ? 2.1 : 1.25;
+        if (dash) ctx.setLineDash([3, 2]);
+        ctx.beginPath();
+        for (let i = 0; i <= 6; i++) {
+          const a = (i / 6) * Math.PI * 2 + (dash ? 0 : Math.PI / 6);
+          const [sx, sy] = P(Math.cos(a) * rad, Math.sin(a) * rad, 0.03);
+          if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+
+      // 3. INNER 7-TIER SQUARE ZIGGURAT (LADDERS)
+      ctx.save();
+      const ZIG = 7;
+      for (let k = 0; k < ZIG; k++) {
+        const z0 = (k / ZIG) * 0.96, z1 = ((k + 1) / ZIG) * 0.96;
+        const hw = 0.52 * (1 - k / (ZIG + 0.5));
+        const corners = [[-hw,-hw],[hw,-hw],[hw,hw],[-hw,hw]];
+        ctx.strokeStyle = cAmber;
+        ctx.globalAlpha = A('ladders') * (mode === 'ladders' ? 0.9 : 0.55);
+        ctx.lineWidth = mode === 'ladders' ? 1.8 : 1.15;
+        ctx.beginPath();
+        corners.forEach(([ux, uy], idx) => {
+          const [sx, sy] = P(ux, uy, z1);
+          if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        });
+        ctx.closePath();
+        ctx.stroke();
+        corners.forEach(([ux, uy]) => {
+          const [b0x, b0y] = P(ux, uy, z0), [b1x, b1y] = P(ux, uy, z1);
+          ctx.beginPath(); ctx.moveTo(b0x, b0y); ctx.lineTo(b1x, b1y); ctx.stroke();
+        });
+      }
+      ctx.restore();
+
+      // 6. LEIBNIZ OUTER DOME (Left 0/1 steps -> Right smooth ∂/∫)
+      ctx.save();
+      const TIERS = 6;
+      for (let k = 0; k < TIERS; k++) {
+        const z0 = k / TIERS, z1 = (k + 1) / TIERS;
+        const rS = Math.sqrt(Math.max(0, 1 - z0 * z0)), rN = Math.sqrt(Math.max(0, 1 - z1 * z1));
+        ctx.strokeStyle = cPurple;
+        ctx.globalAlpha = A('leibniz') * 0.85;
+        ctx.lineWidth = 2.2;
+        const [b0x, b0y] = P(-rS, 0, z0), [b1x, b1y] = P(-rS, 0, z1), [b2x, b2y] = P(-rN, 0, z1);
+        ctx.beginPath(); ctx.moveTo(b0x, b0y); ctx.lineTo(b1x, b1y); ctx.lineTo(b2x, b2y); ctx.stroke();
+      }
+      ctx.strokeStyle = cGreen;
+      ctx.globalAlpha = A('leibniz') * 0.9;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 32; i++) {
+        const x = i / 32, z = Math.sqrt(Math.max(0, 1 - x * x));
+        const [sx, sy] = P(x, 0, z);
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. GREEDY NEAREST-NEIGHBOR PATHSEEKER ON WHOLE-NUMBER SHELLS (x²+y²+z² = M -> return 1)!
+      ctx.save();
+      const aPath = A('path');
+      // Lattice vertices
+      LATTICE.allPts.forEach(pt => {
+        const [sx, sy] = P(...pt);
+        ctx.fillStyle = cLime;
+        ctx.globalAlpha = aPath * (mode === 'path' ? 0.85 : 0.45);
+        ctx.beginPath(); ctx.arc(sx, sy, mode === 'path' ? 2.8 : 2.0, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Animated greedy nearest-neighbor trail returning home to (0,0,0)!
+      const tour = LATTICE.tour;
+      const totalSegs = tour.length - 1;
+      const headFloat = ((t * 3.2) % totalSegs);
+      const headIdx = Math.floor(headFloat);
+      const headSub = headFloat - headIdx;
+
+      ctx.strokeStyle = cLime;
+      ctx.lineWidth = mode === 'path' ? 2.4 : 1.6;
+      ctx.globalAlpha = aPath * (mode === 'path' ? 0.95 : 0.65);
+      ctx.beginPath();
+      for (let i = 0; i <= headIdx; i++) {
+        const [sx, sy] = P(...tour[i]);
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      const pA = tour[headIdx], pB = tour[headIdx + 1];
+      const curG = [
+        pA[0] + (pB[0] - pA[0]) * headSub,
+        pA[1] + (pB[1] - pA[1]) * headSub,
+        pA[2] + (pB[2] - pA[2]) * headSub
+      ];
+      const [gx, gy] = P(...curG);
+      ctx.lineTo(gx, gy);
+      ctx.stroke();
+
+      ctx.globalAlpha = aPath;
+      ctx.fillStyle = cLime;
+      ctx.beginPath(); ctx.arc(gx, gy, 4.4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // 5 & 7. KEPLER FOCAL SLIVERS + NEWTON DISCRETE VARIATIONAL (2x_k - x_{k-1} - ∇VΔt²) -> FLUXIONS
+      const zBelt = 0.30, aEll = 1.14, eEll = 0.28, cEll = aEll * eEll;
+      const bEll = aEll * Math.sqrt(1 - eEll * eEll);
+      const ellPt = E => [-cEll + aEll * Math.cos(E), bEll * Math.sin(E), zBelt];
+      const [focX, focY] = P(0, 0, zBelt);
+
+      ctx.save();
+      for (const M0 of [-0.22, Math.PI - 0.22]) {
+        ctx.fillStyle = cPink;
+        ctx.globalAlpha = A('kepler') * (mode === 'kepler' ? 0.28 : 0.12);
+        ctx.beginPath(); ctx.moveTo(focX, focY);
+        for (let i = 0; i <= 6; i++) {
+          let M = M0 + (i / 6) * 0.44, E = M;
+          for (let k = 0; k < 4; k++) E = M + eEll * Math.sin(E);
+          const [sx, sy] = P(...ellPt(E));
+          ctx.lineTo(sx, sy);
+        }
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.save();
+      const aKN = Math.max(A('newton'), mode === 'kepler' ? 0.85 : 0);
+      ctx.globalAlpha = aKN;
+      ctx.strokeStyle = mode === 'kepler' ? cPink : cBlue;
+      ctx.lineWidth = 2.1;
+      const N_POLY = 6, polyPts = [];
+      ctx.beginPath();
+      for (let j = 0; j <= N_POLY; j++) {
+        const pt = ellPt(Math.PI / 2 + (j / N_POLY) * Math.PI);
+        polyPts.push(pt);
+        const [sx, sy] = P(...pt);
+        if (j === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      const [tapX, tapY] = P(...polyPts[2]);
+      drawArrow(tapX, tapY, tapX + (focX - tapX) * 0.34, tapY + (focY - tapY) * 0.34, cRed, 2.1, A('newton'));
+
+      ctx.beginPath();
+      for (let i = 0; i <= 36; i++) {
+        const [sx, sy] = P(...ellPt(-Math.PI / 2 + (i / 36) * Math.PI));
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // 8B. EINSTEIN HELICAL GEODESIC (δ∫ ds = 0)
+      ctx.save();
+      const epsGR = 0.11, eGR = 0.24, pGR = 0.78;
+      const rGR = ph => pGR / (1 + eGR * Math.cos((1 - epsGR) * ph));
+      const spanPhi = Math.PI * 3.4, basePhi = t * 0.95 - spanPhi;
+      ctx.globalAlpha = A('einstein');
+      ctx.strokeStyle = cCyan;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 90; i++) {
+        const frac = i / 90, ph = basePhi + frac * spanPhi, rr = rGR(ph);
+        const [sx, sy] = P(rr * Math.cos(ph), rr * Math.sin(ph), 0.06 + frac * 0.96);
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // 9. HILBERT SPACE (2³ = 8 Orthogonal Basis Rays on Outer Unit Sphere ∑|c_w|² = 1 + Superposition & Snap!)
+      ctx.save();
+      const aHil = A('hilbert');
+      const rHil = 1.26;
+      // 8 unit-sphere basis tips representing |000⟩ .. |111⟩ around the upper dome!
+      const basisTips = [];
+      for (let i = 0; i < 8; i++) {
+        const az = (i / 8) * Math.PI * 2 + 0.25;
+        const el = (i % 2 === 0) ? 0.22 : 0.62;
+        basisTips.push([
+          Math.cos(el) * Math.cos(az) * rHil,
+          Math.cos(el) * Math.sin(az) * rHil,
+          Math.sin(el) * rHil
+        ]);
+      }
+
+      // Outer Hilbert unit-sphere great-circle halo
+      ctx.strokeStyle = cFuchs;
+      ctx.globalAlpha = aHil * (mode === 'hilbert' ? 0.55 : 0.28);
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let i = 0; i <= 56; i++) {
+        const a = (i / 56) * Math.PI * 2;
+        const [sx, sy] = P(Math.cos(a) * rHil, Math.sin(a) * rHil, 0.35);
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Superposition cycle: 75% smooth unitary glide across all 8 tips, 25% Born-rule measurement SNAP onto 1 tip!
+      const hCycle = (t * 0.35) % 1;
+      const snappedIdx = hCycle > 0.76 ? (Math.floor(t * 0.35) % 8) : -1;
+      const [origX, origY] = P(0, 0, 0.35);
+
+      basisTips.forEach((tp, idx) => {
+        const [tx, ty] = P(...tp);
+        const ampSq = snappedIdx >= 0
+          ? (idx === snappedIdx ? 1.0 : 0.04)
+          : (0.125 + 0.11 * Math.cos(t * 2.2 - idx * 0.9));
+
+        ctx.strokeStyle = cFuchs;
+        ctx.globalAlpha = aHil * (0.15 + ampSq * 0.85);
+        ctx.lineWidth = snappedIdx === idx ? 3.0 : (1 + ampSq * 3.5);
+        ctx.beginPath(); ctx.moveTo(origX, origY); ctx.lineTo(tx, ty); ctx.stroke();
+
+        ctx.fillStyle = snappedIdx === idx ? fg : cFuchs;
+        ctx.beginPath(); ctx.arc(tx, ty, snappedIdx === idx ? 5.2 : (2.2 + ampSq * 4), 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Smooth gliding quantum state vector |ψ(t)⟩ on the Hilbert sphere
+      if (snappedIdx < 0) {
+        const qAz = t * 1.3;
+        const qEl = 0.38 + 0.22 * Math.sin(t * 1.9);
+        const [qx, qy] = P(
+          Math.cos(qEl) * Math.cos(qAz) * rHil,
+          Math.cos(qEl) * Math.sin(qAz) * rHil,
+          Math.sin(qEl) * rHil
+        );
+        drawArrow(origX, origY, qx, qy, cFuchs, 2.5, aHil);
+      }
+      ctx.restore();
+
+      // CENTRAL SPINE & INVARIANT 1 APEX
+      ctx.save();
+      const [botX, botY] = P(0, 0, 0), [topX, topY] = P(0, 0, 1.12);
+      ctx.strokeStyle = cAmber;
+      ctx.globalAlpha = Math.max(A('ladders'), A('path') * 0.7, 0.35);
+      ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(botX, botY); ctx.lineTo(topX, topY); ctx.stroke();
+
+      ctx.fillStyle = fg; ctx.strokeStyle = cAmber; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.rect(botX - 4.5, botY - 3.5, 9, 7); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = cAmber;
+      ctx.globalAlpha = 0.24;
+      ctx.beginPath(); ctx.arc(topX, topY, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.95;
+      ctx.beginPath(); ctx.arc(topX, topY, 11, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(topX, topY, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function loop(ts) {
+      const dt = Math.max(0, ts - lastTs) / 1000;
+      lastTs = ts;
+      t += dt;
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', draw);
+    window.addEventListener('themechange', draw);
+    setMode(location.hash === '#pathseeker' ? 'path' : 'all');
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

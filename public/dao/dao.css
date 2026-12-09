@@ -78,3 +78,8 @@ body.browsing #switches{visibility:hidden}
 #carry-verse[hidden],body.browsing #carry-verse{display:none}
 body:has(#carry-verse:not([hidden])) #world{height:76%}
 @media(max-height:510px){#carry-verse{left:52%;bottom:45%}body:has(#carry-verse:not([hidden])) #world{width:55%}}
+
+.index-collections{max-width:1280px;margin:0 auto 18px;font-size:14px}
+.index-collections a{color:var(--ink);text-underline-offset:.24em}
+.original-entry{display:grid;place-items:center}
+.original-entry img{width:100%;height:100%;object-fit:contain}

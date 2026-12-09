@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Jacob’s Ladder · Stairway and return — Dao · Futuro</title>
+  <link rel="stylesheet" href="/dao/ladder-family/utilities.css">
+  <link rel="stylesheet" href="/dao/ladder-family/study.css">
+  <script src="/dao/ladder-family/theme.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <header class="study-heading"><nav class="study-nav" aria-label="Study navigation"><a href="/dao/?index=1">Dao studies</a><a href="/dao/ladder-family/">Ladder family</a><a aria-label="Next study: Diotima’s ladder" href="/dao/diotima-invariance-ladder/">Next →</a></nav><h1>Jacob’s Ladder · Stairway and return</h1></header>
+  <div class="py-2 space-y-2 min-w-0">
+    <div class="flex items-center justify-between gap-2 overflow-x-auto whitespace-nowrap pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1">
+        <button data-st="1" class="st-btn px-2.5 py-1 rounded border border-[var(--card-border)] font-semibold">1. Stone (0D)</button>
+        <button data-st="2" class="st-btn px-2.5 py-1 rounded border border-[var(--card-border)] font-semibold">2. Stairway (Z)</button>
+        <button data-st="3" class="st-btn px-2.5 py-1 rounded border border-[var(--card-border)] font-semibold">3. W·E / N·S (+)</button>
+        <button data-st="4" class="st-btn px-2.5 py-1 rounded border border-[var(--card-border)] font-semibold">4. Dust &amp; Dome</button>
+        <button data-st="5" class="st-btn px-2.5 py-1 rounded border border-[var(--card-border)] font-semibold">5. Return Loop</button>
+      </div>
+      <button id="playBtn" class="px-2.5 py-1 rounded border border-[var(--card-border)] font-medium shrink-0">Pause</button>
+    </div>
+
+    <canvas id="cv" class="w-full block cursor-grab active:cursor-grabbing" style="height: 255px;"></canvas>
+
+    <div id="caption" class="pt-1.5 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]"></div>
+  </div>
+
+  <script>
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const caption = document.getElementById('caption');
+    const playBtn = document.getElementById('playBtn');
+    const stBtns = Array.from(document.querySelectorAll('.st-btn'));
+
+    let stage = 5;
+    let yaw = -0.62;
+    let pitch = 0.42;
+    let playing = true;
+    let time = 0;
+    let lastTs = performance.now();
+
+    const CAPTIONS = {
+      1: 'v. 11 — One localized Origin ("a stone at his head" / Ha-Maqom, "The Place") along the flat Beersheba → Haran ground line.',
+      2: 'v. 12 — Vertical Z-axis opens: sullām (stepped ziggurat ramp) planted on earth, apex at heaven, traffic moving UP (+∆z) and DOWN (−∆z).',
+      3: 'v. 14 — Two 90° ground axes burst from the Stone: West ↔ East (±X), then North ↔ South (±Y) — completing the 6-ray 3D + cross.',
+      4: 'vv. 14, 17 — Discrete steps multiply outward like "the dust of the earth" across all 4 quadrants beneath the Gate/Dome of Heaven.',
+      5: 'v. 15 — Closed loop in time (shuv): "I will go with you wherever you go, and bring you BACK to this ground" — returning home to 1.'
+    };
+
+    // Deterministic radial "dust of the earth" lattice/phyllotaxis points on ground z = 0
+    const DUST = [];
+    for (let i = 1; i <= 68; i++) {
+      const r = 0.16 + 0.82 * Math.sqrt(i / 68);
+      const a = i * 2.399963; // golden angle
+      DUST.push([r * Math.cos(a), r * Math.sin(a), r]);
+    }
+
+    function setStage(s) {
+      stage = s;
+      stBtns.forEach(b => {
+        const on = Number(b.dataset.st) === s;
+        b.style.background = on ? 'var(--primary)' : 'transparent';
+        b.style.color = on ? 'var(--primary-foreground)' : 'var(--foreground)';
+      });
+      caption.textContent = CAPTIONS[s];
+      draw();
+    }
+
+    stBtns.forEach(b => b.addEventListener('click', () => setStage(Number(b.dataset.st))));
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? 'Pause' : 'Play';
+      if (playing) lastTs = performance.now();
+    });
+
+    // Drag turntable rotation
+    let dragging = false, lx = 0, ly = 0;
+    cv.addEventListener('pointerdown', e => {
+      dragging = true;
+      lx = e.clientX;
+      ly = e.clientY;
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      yaw += (e.clientX - lx) * 0.011;
+      pitch = Math.max(0.08, Math.min(1.25, pitch + (e.clientY - ly) * 0.011));
+      lx = e.clientX;
+      ly = e.clientY;
+      draw();
+    });
+    cv.addEventListener('pointerup', () => { dragging = false; });
+
+    function proj(x, y, z, cx, cy, R) {
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = x * cyw - y * syw;
+      const y1 = x * syw + y * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      return [cx + x1 * R, cy - (z * cp + y1 * sp) * R];
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = cv.getBoundingClientRect();
+      const W = Math.max(320, rect.width);
+      const H = 255;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const cs = getComputedStyle(document.documentElement);
+      const fg = cs.getPropertyValue('--foreground').trim() || '#e5e7eb';
+      const muted = cs.getPropertyValue('--muted-foreground').trim() || '#9ca3af';
+      const border = cs.getPropertyValue('--card-border').trim() || 'rgba(128,128,128,0.28)';
+      const isLight = document.documentElement.classList.contains('light');
+
+      const cAmber = isLight ? '#d97706' : '#f59e0b';  // Vertical Stairway / Gate of Heaven
+      const cBlue = isLight ? '#2563eb' : '#60a5fa';   // West-East & Ascending
+      const cGreen = isLight ? '#059669' : '#34d399';  // North-South & Return Loop
+      const cPurple = isLight ? '#7c3aed' : '#a78bfa'; // Descending
+
+      const cx = W * 0.5;
+      const cy = H * 0.67;
+      const R = Math.min(W * 0.28, 102);
+
+      // Ground horizon circle (faint)
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 0; i <= 64; i++) {
+        const a = (i / 64) * Math.PI * 2;
+        const [px, py] = proj(Math.cos(a), Math.sin(a), 0, cx, cy, R);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // =====================================================
+      // STAGE 4+: DOME OF HEAVEN & DUST OF THE EARTH
+      // =====================================================
+      if (stage >= 4) {
+        // Overarching hemisphere meridian arches ("Gate of Heaven" at apex (0,0,1))
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1;
+        for (const ang of [0, Math.PI / 2]) {
+          ctx.beginPath();
+          for (let i = 0; i <= 40; i++) {
+            const th = (i / 40) * Math.PI;
+            const hr = Math.cos(th);
+            const hz = Math.sin(th);
+            const [px, py] = proj(hr * Math.cos(ang), hr * Math.sin(ang), hz, cx, cy, R);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // Dust of the earth expanding outward across the 4 quadrants
+        const pulse = 0.55 + 0.45 * Math.sin(time * 1.1);
+        DUST.forEach(([dx, dy, dr]) => {
+          const [px, py] = proj(dx, dy, 0, cx, cy, R);
+          ctx.fillStyle = fg;
+          ctx.globalAlpha = dr <= 0.35 + pulse * 0.65 ? 0.55 : 0.18;
+          ctx.beginPath();
+          ctx.arc(px, py, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      // =====================================================
+      // STAGE 3+: WEST <-> EAST (X) & NORTH <-> SOUTH (Y) CROSS
+      // =====================================================
+      if (stage >= 3) {
+        // West (-X) <-> East (+X)
+        const [wx, wy] = proj(-1.05, 0, 0, cx, cy, R);
+        const [ex, ey] = proj(1.05, 0, 0, cx, cy, R);
+        ctx.strokeStyle = cBlue;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(wx, wy);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+
+        // North (+Y) <-> South (-Y)
+        const [nx, ny] = proj(0, 1.05, 0, cx, cy, R);
+        const [sx, sy] = proj(0, -1.05, 0, cx, cy, R);
+        ctx.strokeStyle = cGreen;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(nx, ny);
+        ctx.stroke();
+
+        ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = cBlue;
+        ctx.fillText('WEST', wx - 16, wy + 4);
+        ctx.fillText('EAST', ex + 16, ey + 4);
+        ctx.fillStyle = cGreen;
+        ctx.fillText('NORTH', nx, ny - 8);
+        ctx.fillText('SOUTH', sx, sy + 14);
+      } else {
+        // Faint 1D road Beersheba -> Haran before the 4-way cross bursts open
+        const [p1x, p1y] = proj(-0.85, -0.35, 0, cx, cy, R);
+        const [p2x, p2y] = proj(0.85, 0.35, 0, cx, cy, R);
+        ctx.strokeStyle = muted;
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(p1x, p1y);
+        ctx.lineTo(p2x, p2y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // =====================================================
+      // STAGE 2+: STEPPED ZIGGURAT STAIRWAY (סֻלָּם) & UP/DOWN TRAFFIC
+      // =====================================================
+      if (stage >= 2) {
+        const TIERS = 7;
+        // Stepped ziggurat pyramid tiers centered on (0,0) rising z: 0 -> 1
+        for (let k = 0; k < TIERS; k++) {
+          const z0 = k / TIERS;
+          const z1 = (k + 1) / TIERS;
+          const half = 0.38 * (1 - k / (TIERS + 0.6));
+          const corners = [
+            [-half, -half], [half, -half], [half, half], [-half, half]
+          ];
+          ctx.strokeStyle = cAmber;
+          ctx.globalAlpha = 0.42;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          corners.forEach(([ux, uy], idx) => {
+            const [px, py] = proj(ux, uy, z1, cx, cy, R);
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.closePath();
+          ctx.stroke();
+
+          // Vertical corner risers
+          corners.forEach(([ux, uy]) => {
+            const [b0x, b0y] = proj(ux, uy, z0, cx, cy, R);
+            const [b1x, b1y] = proj(ux, uy, z1, cx, cy, R);
+            ctx.beginPath();
+            ctx.moveTo(b0x, b0y);
+            ctx.lineTo(b1x, b1y);
+            ctx.stroke();
+          });
+        }
+        ctx.globalAlpha = 1;
+
+        // Central vertical Z axis (Earth (0,0,0) -> Heaven Gate (0,0,1.08))
+        const [z0x, z0y] = proj(0, 0, 0, cx, cy, R);
+        const [z1x, z1y] = proj(0, 0, 1.08, cx, cy, R);
+        ctx.strokeStyle = cAmber;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(z0x, z0y);
+        ctx.lineTo(z1x, z1y);
+        ctx.stroke();
+
+        // Apex ("Gate of Heaven")
+        ctx.fillStyle = cAmber;
+        ctx.beginPath();
+        ctx.arc(z1x, z1y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '700 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Gate of Heaven (Z = 1)', z1x, z1y - 11);
+
+        // Bidirectional messengers: ASCENDING (+∆z, blue) and DESCENDING (−∆z, purple)
+        for (let m = 0; m < 2; m++) {
+          const upZ = ((time * 0.38 + m * 0.5) % 1);
+          const dnZ = 1 - ((time * 0.38 + m * 0.5 + 0.25) % 1);
+
+          const upStep = Math.floor(upZ * TIERS) / TIERS;
+          const dnStep = Math.floor(dnZ * TIERS) / TIERS;
+
+          const [ux, uy] = proj(-0.07, -0.07, upStep + 0.05, cx, cy, R);
+          const [dx, dy] = proj(0.07, 0.07, dnStep + 0.05, cx, cy, R);
+
+          ctx.fillStyle = cBlue;
+          ctx.beginPath();
+          ctx.arc(ux, uy, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = cPurple;
+          ctx.beginPath();
+          ctx.arc(dx, dy, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // =====================================================
+      // STAGE 5: RETURNING COVENANT LOOP (שׁוּב "BRING YOU BACK")
+      // =====================================================
+      if (stage >= 5) {
+        // Closed loop leaving Origin (0,0,0) -> journeying northeast (Haran) -> returning home to (0,0,0)!
+        // Circle passing right through Origin (0,0,0) centered at (0.46, 0.36, 0)
+        const loopCx = 0.44, loopCy = 0.34;
+        const loopR = Math.hypot(loopCx, loopCy);
+        const startAng = Math.atan2(-loopCy, -loopCx);
+
+        ctx.strokeStyle = cGreen;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 60; i++) {
+          const a = startAng + (i / 60) * Math.PI * 2;
+          const lxP = loopCx + loopR * Math.cos(a);
+          const lyP = loopCy + loopR * Math.sin(a);
+          const lzP = 0.14 * Math.sin((i / 60) * Math.PI); // gentle arc above plain returning to 0
+          const [px, py] = proj(lxP, lyP, lzP, cx, cy, R);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Traveling traveler dot returning around the loop back to the Stone!
+        const frac = (time * 0.24) % 1;
+        const aNow = startAng + frac * Math.PI * 2;
+        const tx = loopCx + loopR * Math.cos(aNow);
+        const ty = loopCy + loopR * Math.sin(aNow);
+        const tz = 0.14 * Math.sin(frac * Math.PI);
+        const [tpx, tpy] = proj(tx, ty, tz, cx, cy, R);
+
+        ctx.fillStyle = cGreen;
+        ctx.beginPath();
+        ctx.arc(tpx, tpy, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        const [farX, farY] = proj(loopCx * 2, loopCy * 2, 0.14, cx, cy, R);
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = cGreen;
+        ctx.fillText('Haran → Return (shuv)', farX + 8, farY);
+      }
+
+      // =====================================================
+      // STAGE 1+: THE STONE AT ORIGIN (0, 0, 0) — HA-MAQOM / BETHEL
+      // =====================================================
+      const [ox, oy] = proj(0, 0, 0, cx, cy, R);
+      ctx.fillStyle = fg;
+      ctx.strokeStyle = cAmber;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.rect(ox - 6, oy - 5, 12, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = '700 12px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = fg;
+      ctx.fillText('Stone (Bethel · 0,0,0)', ox + 10, oy + 14);
+    }
+
+    function loop(ts) {
+      if (playing) {
+        const dt = Math.max(0, ts - lastTs) / 1000;
+        lastTs = ts;
+        time += dt;
+        draw();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', draw);
+    window.addEventListener('themechange', draw);
+    setStage(5);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

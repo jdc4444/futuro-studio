@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Newton and Einstein — Dao · Futuro</title>
+  <link rel="stylesheet" href="/dao/ladder-family/utilities.css">
+  <link rel="stylesheet" href="/dao/ladder-family/study.css">
+  <script src="/dao/ladder-family/theme.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <header class="study-heading"><nav class="study-nav" aria-label="Study navigation"><a href="/dao/?index=1">Dao studies</a><a href="/dao/ladder-family/">Ladder family</a><a class="study-prev" aria-label="Previous study: From arithmetic to calculus" href="/dao/calculus-slider/">← Previous</a><a aria-label="Next study: Seven eras in one monument" href="/dao/unified-all-eras-3d/">Next →</a></nav><h1>Newton and Einstein</h1></header>
+  <div class="py-2 space-y-2 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <span class="font-semibold">Newton (1687: Force in Flat Space)  vs.  Einstein (1915: Geodesic in Curved Space + Time)</span>
+      <div class="flex items-center gap-3">
+        <label class="text-[var(--muted-foreground)] flex items-center gap-1.5">
+          <span>Curvature</span>
+          <input id="curvEl" type="range" min="0" max="100" value="35" class="w-24 accent-[var(--primary)]" />
+          <span id="curvVal" class="font-mono tabular-nums text-[var(--foreground)] w-16 text-right">Moderate</span>
+        </label>
+        <button id="playBtn" class="px-2.5 py-1 rounded border border-[var(--card-border)] font-medium">Pause</button>
+      </div>
+    </div>
+
+    <canvas id="cv" class="w-full block cursor-grab active:cursor-grabbing" style="height: 260px;"></canvas>
+
+    <div class="pt-1.5 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
+      <span>Left: Flat 90° grid + <b class="text-[var(--foreground)]">1/r² pull force</b> · Right: <b class="text-[var(--foreground)]">ZERO force</b> — straight path through warped <b class="text-[var(--foreground)]">Space + Time (t↑)</b></span>
+      <span>Drag right pane to tilt 3D</span>
+    </div>
+  </div>
+
+  <script>
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const curvEl = document.getElementById('curvEl');
+    const curvVal = document.getElementById('curvVal');
+    const playBtn = document.getElementById('playBtn');
+
+    let playing = true;
+    let simT = 0;
+    let lastTs = performance.now();
+    let yaw = -0.55;
+    let pitch = 0.42;
+
+    // Drag 3D camera on Right pane
+    let dragging = false, lx = 0, ly = 0;
+    cv.addEventListener('pointerdown', e => {
+      const rect = cv.getBoundingClientRect();
+      if (e.clientX - rect.left < rect.width * 0.48) return;
+      dragging = true;
+      lx = e.clientX;
+      ly = e.clientY;
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      yaw += (e.clientX - lx) * 0.012;
+      pitch = Math.max(0.08, Math.min(1.25, pitch + (e.clientY - ly) * 0.012));
+      lx = e.clientX;
+      ly = e.clientY;
+      draw();
+    });
+    cv.addEventListener('pointerup', () => { dragging = false; });
+
+    curvEl.addEventListener('input', () => {
+      const v = Number(curvEl.value);
+      curvVal.textContent = v < 15 ? 'Weak (Earth)' : (v < 60 ? 'Moderate' : 'Strong (BH)');
+      draw();
+    });
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? 'Pause' : 'Play';
+      if (playing) lastTs = performance.now();
+    });
+
+    function proj3(x, y, z, cx, cy, R) {
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = x * cyw - y * syw;
+      const y1 = x * syw + y * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      return [cx + x1 * R, cy - (z * cp + y1 * sp) * R];
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, lw) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const ux = dx / len, uy = dy / len, ah = Math.min(6.5, len * 0.42);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - ux * ah - uy * ah * 0.55, y2 - uy * ah + ux * ah * 0.55);
+      ctx.lineTo(x2 - ux * ah + uy * ah * 0.55, y2 - uy * ah - ux * ah * 0.55);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Exact orbital polar equation r(phi) = p / (1 + e cos((1 - eps)*phi))
+    // eps = 0 -> Newton closed Kepler ellipse; eps > 0 -> Einstein GR perihelion precession (1/r^2 + 3GM/(c^2 r^4) effective geodesic term)!
+    function orbitPoint(phi, eps) {
+      const e = 0.44;
+      const p = 0.68;
+      const r = p / (1 + e * Math.cos((1 - eps) * phi));
+      return [r * Math.cos(phi), r * Math.sin(phi), r];
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = cv.getBoundingClientRect();
+      const W = Math.max(320, rect.width);
+      const H = 260;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const cs = getComputedStyle(document.documentElement);
+      const fg = cs.getPropertyValue('--foreground').trim() || '#e5e7eb';
+      const muted = cs.getPropertyValue('--muted-foreground').trim() || '#9ca3af';
+      const border = cs.getPropertyValue('--card-border').trim() || 'rgba(128,128,128,0.28)';
+      const isLight = document.documentElement.classList.contains('light');
+
+      const cBlue = isLight ? '#2563eb' : '#60a5fa';
+      const cAmber = isLight ? '#d97706' : '#f59e0b';
+      const cRed = isLight ? '#dc2626' : '#fb7185';
+      const cGreen = isLight ? '#059669' : '#34d399';
+      const cPurple = isLight ? '#7c3aed' : '#a78bfa';
+
+      const splitX = Math.round(W * 0.47);
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(splitX, 6); ctx.lineTo(splitX, H - 6); ctx.stroke();
+
+      const curv = Number(curvEl.value) / 100; // 0..1
+      const epsGR = 0.015 + curv * 0.16;       // GR precession rate
+
+      // =========================================================
+      // LEFT PANE: NEWTON (1687) — FLAT 90° SPACE + 1/r² PULL FORCE
+      // =========================================================
+      const lcx = splitX * 0.54;
+      const lcy = H * 0.54;
+      const lR = Math.min(splitX * 0.36, 78);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = cBlue;
+      ctx.font = '700 13px system-ui, sans-serif';
+      ctx.fillText('Newton (1687): Flat Space + Force', 10, 18);
+      ctx.fillStyle = muted;
+      ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillText('Separate universal clock t · 1/r² yank', 10, 35);
+
+      // Rigid unwarped 90° Euclidean grid
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 0.9;
+      const gStep = 22;
+      for (let gx = -4; gx <= 4; gx++) {
+        const x = lcx + gx * gStep;
+        if (x > 8 && x < splitX - 8) {
+          ctx.beginPath(); ctx.moveTo(x, 46); ctx.lineTo(x, H - 14); ctx.stroke();
+        }
+      }
+      for (let gy = -3; gy <= 3; gy++) {
+        const y = lcy + gy * gStep;
+        if (y > 46 && y < H - 14) {
+          ctx.beginPath(); ctx.moveTo(10, y); ctx.lineTo(splitX - 10, y); ctx.stroke();
+        }
+      }
+
+      // Fixed closed Newtonian ellipse (never precesses!)
+      ctx.strokeStyle = cBlue;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 90; i++) {
+        const phi = (i / 90) * Math.PI * 2;
+        const [ox, oy] = orbitPoint(phi, 0);
+        const sx = lcx + ox * lR, sy = lcy - oy * lR;
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+
+      // Sun at focus (lcx, lcy)
+      ctx.fillStyle = cAmber;
+      ctx.beginPath(); ctx.arc(lcx, lcy, 6.5, 0, Math.PI * 2); ctx.fill();
+
+      // Planet + straight coast tangent + RED INWARD 1/r² FORCE ARROW!
+      const phiNow = simT * 1.35;
+      const [nx, ny, nr] = orbitPoint(phiNow, 0);
+      const [nx2, ny2] = orbitPoint(phiNow + 0.05, 0);
+      const pxL = lcx + nx * lR, pyL = lcy - ny * lR;
+      const txL = (nx2 - nx) * lR, tyL = -(ny2 - ny) * lR;
+      const tNorm = Math.hypot(txL, tyL) || 1;
+
+      // Dotted "wants to coast straight" line
+      ctx.strokeStyle = muted;
+      ctx.setLineDash([3, 3]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pxL, pyL);
+      ctx.lineTo(pxL + (txL / tNorm) * 32, pyL + (tyL / tNorm) * 32);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Red inward 1/r² force yank arrow toward Sun!
+      const fLen = Math.min(36, 15 / (nr * nr));
+      const fxU = (lcx - pxL) / (Math.hypot(lcx - pxL, lcy - pyL) || 1);
+      const fyU = (lcy - pyL) / (Math.hypot(lcx - pxL, lcy - pyL) || 1);
+      drawArrow(pxL, pyL, pxL + fxU * fLen, pyL + fyU * fLen, cRed, 2.5);
+
+      ctx.fillStyle = fg;
+      ctx.beginPath(); ctx.arc(pxL, pyL, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = cRed;
+      ctx.font = '600 12px system-ui, sans-serif';
+      ctx.fillText('F = GMm/r² pull', 12, H - 12);
+
+      // =========================================================
+      // RIGHT PANE: EINSTEIN (1915) — CURVED (SPACE + TIME) GEODESIC
+      // =========================================================
+      const rcx = splitX + (W - splitX) * 0.52;
+      const rcy = H * 0.72;
+      const rR = Math.min((W - splitX) * 0.34, 86);
+
+      ctx.fillStyle = cGreen;
+      ctx.font = '700 13px system-ui, sans-serif';
+      ctx.fillText('Einstein (1915): Curved Space + Time (t↑)', splitX + 12, 18);
+      ctx.fillStyle = muted;
+      ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillText('ds² = −c²dt² + dx² + dy² + dz² · ZERO force', splitX + 12, 35);
+
+      // 1. Warped Spatial Floor Grid (z = 0): radial curving grid around mass!
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      for (let g = -3; g <= 3; g++) {
+        // X-lines pinched inward toward (0,0) proportional to curvature
+        ctx.beginPath();
+        for (let s = -30; s <= 30; s++) {
+          const u = s / 25, v = g / 2.6;
+          const dist = Math.hypot(u, v) + 0.28;
+          const pinch = 1 - (0.12 + curv * 0.22) / (dist * dist + 0.55);
+          const [sx, sy] = proj3(u * pinch, v * pinch, 0, rcx, rcy, rR);
+          if (s === -30) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+
+        // Y-lines pinched inward
+        ctx.beginPath();
+        for (let s = -30; s <= 30; s++) {
+          const v = s / 25, u = g / 2.6;
+          const dist = Math.hypot(u, v) + 0.28;
+          const pinch = 1 - (0.12 + curv * 0.22) / (dist * dist + 0.55);
+          const [sx, sy] = proj3(u * pinch, v * pinch, 0, rcx, rcy, rR);
+          if (s === -30) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+      }
+
+      // 2. Sun's Worldline Pillar rising vertically along TIME t (z: 0 -> 1.15)!
+      const [s0x, s0y] = proj3(0, 0, 0, rcx, rcy, rR);
+      const [s1x, s1y] = proj3(0, 0, 1.15, rcx, rcy, rR);
+      ctx.strokeStyle = cAmber;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(s0x, s0y); ctx.lineTo(s1x, s1y); ctx.stroke();
+      drawArrow(s0x, s0y, s1x, s1y, cAmber, 2.6);
+      ctx.fillStyle = cAmber;
+      ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillText('Sun in Time t↑', s1x + 8, s1y + 4);
+
+      // Show warped time-tick rings around Sun pillar (clocks tick slower closer to Sun -> inner time slices droop!)
+      for (const tz of [0.38, 0.76]) {
+        ctx.strokeStyle = cPurple;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let j = 0; j <= 32; j++) {
+          const a = (j / 32) * Math.PI * 2;
+          const rad = 0.32;
+          const [tx, ty] = proj3(Math.cos(a) * rad, Math.sin(a) * rad, tz - (0.04 + curv * 0.09), rcx, rcy, rR);
+          if (j === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // 3. Floor Shadow (z = 0): Precessing Relativistic Rosette Orbit!
+      const totalTurns = Math.PI * 5.2;
+      const STEPS = 180;
+      const phiStart = phiNow - totalTurns * 0.75;
+
+      ctx.strokeStyle = cPurple;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i <= STEPS; i++) {
+        const ph = phiStart + (i / STEPS) * totalTurns;
+        const [ox, oy] = orbitPoint(ph, epsGR);
+        const [sx, sy] = proj3(ox, oy, 0, rcx, rcy, rR);
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // 4. 3D HELICAL GEODESIC WORLDLINE IN (X, Y, TIME t) — ZERO FORCE, LOCALLY STRAIGHT!
+      ctx.strokeStyle = cGreen;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      const HELIX_STEPS = 110;
+      const helixSpan = Math.PI * 3.4;
+      for (let i = 0; i <= HELIX_STEPS; i++) {
+        const frac = i / HELIX_STEPS;
+        const ph = (phiNow - helixSpan) + frac * helixSpan;
+        const [ox, oy] = orbitPoint(ph, epsGR);
+        const tz = frac * 1.02; // climbing smoothly up Time t!
+        const [sx, sy] = proj3(ox, oy, tz, rcx, rcy, rR);
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+
+      // Current planet event on the 4D worldline + vertical projection drop-line to floor shadow!
+      const [ex, ey] = orbitPoint(phiNow, epsGR);
+      const [pTopX, pTopY] = proj3(ex, ey, 1.02, rcx, rcy, rR);
+      const [pFlrX, pFlrY] = proj3(ex, ey, 0, rcx, rcy, rR);
+
+      ctx.strokeStyle = muted;
+      ctx.setLineDash([2, 2]);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(pTopX, pTopY); ctx.lineTo(pFlrX, pFlrY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Little 4D light-cone flare at current spacetime event!
+      const [lc1x, lc1y] = proj3(ex - 0.11, ey, 1.15, rcx, rcy, rR);
+      const [lc2x, lc2y] = proj3(ex + 0.11, ey, 1.15, rcx, rcy, rR);
+      ctx.strokeStyle = cAmber;
+      ctx.globalAlpha = 0.75;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(lc1x, lc1y); ctx.lineTo(pTopX, pTopY); ctx.lineTo(lc2x, lc2y);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = cGreen;
+      ctx.beginPath(); ctx.arc(pTopX, pTopY, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = cPurple;
+      ctx.beginPath(); ctx.arc(pFlrX, pFlrY, 3.5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = cPurple;
+      ctx.font = '600 12px system-ui, sans-serif';
+      ctx.fillText('Floor shadow = Rosette orbit', splitX + 12, H - 12);
+    }
+
+    function loop(ts) {
+      if (playing) {
+        const dt = Math.max(0, ts - lastTs) / 1000;
+        lastTs = ts;
+        simT += dt;
+        draw();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', draw);
+    window.addEventListener('themechange', draw);
+    draw();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

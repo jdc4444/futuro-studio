@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const gallery = fileURLToPath(new URL('../dist/client/dao/', import.meta.url));
-const modules = ['spheres', 'counters', 'films', 'lattices', 'changes'];
+const modules = ['spheres', 'counters', 'films', 'lattices', 'changes', 'ladder-family'];
 const studies = (await Promise.all(modules.map(async name =>
   (await import(pathToFileURL(join(gallery, name + '.js')))).studies
 ))).flat();
@@ -35,10 +35,15 @@ function escapeTitle(s) {
   return s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 const ids = new Set();
-for (const { id, title } of studies) {
+for (const { id, title, standalone } of studies) {
   if (!/^[a-z0-9-]+$/.test(id) || ids.has(id)) throw new Error('Invalid or duplicate study ID: ' + id);
   ids.add(id);
   const dir = join(gallery, id);
+  if (standalone) {
+    // These originals ship with their own canvas, controls and deep link.
+    await readFile(join(dir, 'index.html'));
+    continue;
+  }
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, 'index.html'), template.replace(/<title>.*?<\/title>/,
     () => '<title>' + escapeTitle(title) + ' — Dao · Futuro</title>'));

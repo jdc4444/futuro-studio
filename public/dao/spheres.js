@@ -481,7 +481,7 @@ export const studies=[
   study('sphere_formation_3d','Sphere formation · equator',11,'Point, line, triangle, four corners, tetrahedra, three refinements of the octahedron and two larger shells. Midpoint normalization is an embedding rule.',a=>formation(a,false)),
   study('sphere_formation_3d_clean','Sphere formation · front plane',11,'The planar forms open in XY before depth appears. Great-circle subdivision yields 32, 128 and 512 triangles.',a=>formation(a,true)),
   study('step6_to_7_decision','Flat midpoint or spherical midpoint',32,'The same 128 triangles move from a subdivided octahedron to the unit sphere; the six original vertices remain fixed.',decision),
-  study('outward_pathhome_3d','Integer shells and the return home',64,'Exact integer triples at squared radii 0, 1, 3, 9, 41, 81 and 225. A nearest-neighbor tour visits each shell. The returning swirl is a drawing choice.',pathHome),
+  {...study('outward_pathhome_3d','Integer shells and the return home',64,'Exact integer triples at squared radii 0, 1, 3, 9, 41, 81 and 225. A nearest-neighbor tour visits each shell. The returning swirl is a drawing choice.',pathHome),sourceUrl:'/dao/nearest-neighbor-pathseeker/'},
   study('lightning_vs_carry','Lightning and carry',32,'The binary path through 000–1000 is compared with a ten-station lightning path.',lightning),
   study('tree_3d','Tree in three dimensions',10,'Ten helical vertices, the hidden point and the 22 paths. The lightning order is drawn through the stations.',a=>tree(a,false)),
   study('two_cubes_tree','Two stacked cubes',10,'Twelve lattice corners form two joined cubes. The diagram places the ten stations and the two cube centers in that frame.',a=>tree(a,true)),
