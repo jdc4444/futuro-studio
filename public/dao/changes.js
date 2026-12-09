@@ -1,3 +1,4 @@
+import {cornerSeed} from './counters.js';
 import {voiced} from './voiced.js';
 import {helix, hiddenTreePoint, treePaths, hexagramShells} from './spheres.js';
 
@@ -252,15 +253,43 @@ function pairAt(turn){
   const {number,name,gloss,sourceUrl}=hexagrams[index];
   return {number,name,gloss,sourceUrl,word:index%2?partner:opening,complement};
 }
-function pairedSequence(a){
+// Three incident edges have midpoints on +x, +y, +z. Their half-turn
+// images on the dual give the slots for lines 6, 5, 4, respectively.
+const halfTurn=([x,y,z])=>[-y,-x,-z];
+const lower=[3,2,1,0].map(i=>cornerSeed[i].map(x=>x*.56));
+const upper=lower.map(halfTurn);
+const hexEdges=[
+  ...lower.slice(1).map(p=>[lower[0],p]),
+  ...upper.slice(1).reverse().map(p=>[upper[0],p])
+];
+function turnOnGrid(p,angle){
+  if(angle===0)return p;
+  if(angle===Math.PI)return halfTurn(p);
+  const [x,y,z]=p,axis=(x-y)/2,c=Math.cos(angle),s=Math.sin(angle)*Math.SQRT1_2;
+  return [axis+(x-axis)*c-z*s,-axis+(y+axis)*c-z*s,z*c+(x+y)*s];
+}
+function pairedSequence(a,spatial=false){
   const current=pairAt(a.turn),next=pairAt(a.turn+1),carry=(a.turn&1)===1;
   const rotate=!carry&&!current.complement;
   const progress=Math.max(0,Math.min(1,(a.phase-.12)/.76));
   const u=progress*progress*(3-2*progress);
   const angle=rotate?Math.PI*u:0, c=Math.cos(angle),s=Math.sin(angle);
+  if(spatial){
+    for(const tetra of [lower,upper]){
+      const corners=tetra.map(p=>turnOnGrid(p,angle));
+      for(let i=1;i<4;i++)for(let j=1;j<i;j++)
+        a.line(corners[i],corners[j],'rgba(127,127,127,.33)',1);
+      for(const corner of corners)a.dot(corner,2.8,null,true);
+    }
+  }
   for(let row=0;row<6;row++){
     const y=(2.5-row)*.24;
-    const point=x=>[c*x-s*y,s*x+c*y,0];
+    const [p,q]=hexEdges[5-row];
+    function point(x){
+      if(!spatial)return [c*x-s*y,s*x+c*y,0];
+      const t=(x+.58)/1.16;
+      return turnOnGrid(p.map((v,i)=>v+(q[i]-v)*t),angle);
+    }
     const gap0=current.word[row]==='0'?.115:0;
     const gap1=rotate?gap0:(next.word[row]==='0'?.115:0);
     const gap=gap0+(gap1-gap0)*u;
@@ -269,12 +298,19 @@ function pairedSequence(a){
     const ink=tracked&&a.flag('color')?'#e4aa71':null;
     if(gap===0)a.line(point(-.58),point(.58),ink,5);
     else{a.line(point(-.58),point(-gap),ink,5);a.line(point(gap),point(.58),ink,5)}
+    if(spatial){
+      const on=rotate||u<.5?current.word[row]==='1':next.word[row]==='1';
+      a.dot(point(0),Math.max(3,Math.min(6,a.scale*.027)),ink,on);
+      // These are slot numbers fixed to the reading frame, like the face of a clock.
+      a.label(p.map((v,i)=>(v+q[i])*.66),String(6-row));
+    }
   }
   const display=u===1?next:current;
   const pair=Math.ceil(display.number/2),phase=display.number%2?'○':'●';
-  a.label([0,1.03,0],display.number+' · '+display.name+' · '+display.gloss);
+  const title=display.number+' · '+display.name+' · '+display.gloss;
+  if(!spatial)a.label([0,1.03,0],title);
   const action=carry?'Carry → pair '+Math.ceil(next.number/2):rotate?'Half-turn':'Complement all six lines';
-  a.caption('Pair '+pair+' / 32   '+phase+'\n'+current.number+' → '+next.number+' · '+action);
+  a.caption((spatial?title+'\n':'')+'Pair '+pair+' / 32   '+phase+'\n'+current.number+' → '+next.number+' · '+action);
 }
 
 const shared={group:'I Ching and Hermetic Qabalah',objectOrbit:true,source:'The Chinese Cosmos · Aleister Crowley',sourceUrl:crowley};
@@ -292,6 +328,10 @@ export const studies=[
     planar:true,startPaused:true,previewTurn:40,turnMs:1550,animateStep:true,figureAt:pairAt,draw:pairedSequence,
     source:'Zhouyi · Sequence of the Hexagrams',sourceUrl:'https://ctext.org/book-of-changes/xu-gua',
     details:'The received text supplies 32 ordered opening figures. The low bit turns each opener upside down, or complements all six lines when reversal leaves it unchanged. Its return to zero carries into the next pair. Gold follows the broken fifth line of Decrease into the second line of Increase. After 64 the viewer cycles to 1.'},
+  {id:'king-wen-pairs-3d',title:'King Wen pairs · double tetrahedron',group:'I Ching',period:64,
+    startPaused:true,previewTurn:40,turnMs:1800,animateStep:true,figureAt:pairAt,draw:a=>pairedSequence(a,true),
+    source:'Zhouyi · Sequence of the Hexagrams',sourceUrl:'https://ctext.org/book-of-changes/xu-gua',
+    details:'Lines 1–3 are the three edges incident to the positive corner of the original seed. Their midpoints lie on x, y and z. A half-turn around (1,−1,0) sends these edges to lines 6–4 on the dual. Gaps and open dots read yin. This assignment is ours. The book supplies the pair openings. Complement changes values in place. Carry advances to the next opening.'},
   {id:'king-wen-six-dots',title:'Six dots · King Wen sequence',group:'I Ching',period:hexagrams.length,
     turnMs:2450,animateStep:true,figureAt:receivedFigure,draw:kingWen,
     source:'Zhouyi · received text',sourceUrl:'https://ctext.org/book-of-changes',

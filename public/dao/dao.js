@@ -295,8 +295,11 @@ function syncReader(){
   $('book-reading').hidden=selected?.id!=='nested-spheres-carry'||isBook;
   const reading=selected===voicedSpheres||selected===harmonySpheres||isBook;
   $('harmony-reading').hidden=selected?.id!=='nested-spheres-carry'||selected===harmonySpheres||isBook;
-  const paired=selected?.id==='king-wen-pairs';
-  $('hex-pairs').hidden=!(reader||flat||spatial||isCarryStudy());
+  const pair3d=selected?.id==='king-wen-pairs-3d';
+  const paired=selected?.id==='king-wen-pairs'||pair3d;
+  $('hex-pairs-3d').hidden=!(paired&&!pair3d);
+  $('hex-pairs').hidden=!(reader||flat||spatial||pair3d||isCarryStudy());
+  $('hex-pairs').textContent=pair3d?'2D lines':'32 pairs';
   const sequence=flat||spatial||paired, sourceShell=selected?.id==='nested-spheres-carry';
   $('shell-reading').hidden=!sourceShell&&selected?.id!=='ase-qi';
   $('shell-reading').textContent=reading?'Original spheres':sourceShell?'Àṣẹ / Qì':'Nested spheres';
@@ -454,8 +457,8 @@ function updateHistory() {
   $('history-view').textContent=view.framing;
 }
 function select(id,mode='push'){
-  const receivedTarget=id==='king-wen-pairs'||id==='king-wen-six-dots'||id==='king-wen-nested-spheres';
-  const receivedSource=selected?.reader || selected?.id==='king-wen-pairs' || selected?.id==='king-wen-six-dots' || selected?.id==='king-wen-nested-spheres';
+  const receivedTarget=id==='king-wen-pairs-3d'||id==='king-wen-pairs'||id==='king-wen-six-dots'||id==='king-wen-nested-spheres';
+  const receivedSource=selected?.reader || selected?.id==='king-wen-pairs-3d' || selected?.id==='king-wen-pairs' || selected?.id==='king-wen-six-dots' || selected?.id==='king-wen-nested-spheres';
   const fromAtlas=receivedTarget && receivedSource ? clock.value : undefined;
   const fromCycle=selected?.figureAt&&id==='i-ching-64' ? selected.figureAt(clock.sample(selected.period)) : null;
   const fromPair=selected?.id==='decrease-increase-crowley'&&id==='i-ching-64';

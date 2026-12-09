@@ -567,7 +567,7 @@ function tips(a,manual=false){
  }
  if(!manual)a.dot(mul(bits,.7),3.3);caption(a,'h/r = '+Number(h.toFixed(2)));
 }
-const cornerSeed=[0,1,2,3].map(j=>{const x=j>>1,y=j&1;return [x,y,(x+y+1)&1].map(v=>2*v-1)});
+export const cornerSeed=[0,1,2,3].map(j=>{const x=j>>1,y=j&1;return [x,y,(x+y+1)&1].map(v=>2*v-1)});
 function cornerChild(vertices,j){
  const base=vertices[j];
  return [base,...[1,2,3].map(k=>add(base,mul(sub(base,vertices[(j+k)%4]),.45)))];
