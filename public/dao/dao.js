@@ -295,7 +295,9 @@ function syncReader(){
   $('book-reading').hidden=selected?.id!=='nested-spheres-carry'||isBook;
   const reading=selected===voicedSpheres||selected===harmonySpheres||isBook;
   $('harmony-reading').hidden=selected?.id!=='nested-spheres-carry'||selected===harmonySpheres||isBook;
-  const sequence=flat||spatial, sourceShell=selected?.id==='nested-spheres-carry';
+  const paired=selected?.id==='king-wen-pairs';
+  $('hex-pairs').hidden=!(reader||flat||spatial||isCarryStudy());
+  const sequence=flat||spatial||paired, sourceShell=selected?.id==='nested-spheres-carry';
   $('shell-reading').hidden=!sourceShell&&selected?.id!=='ase-qi';
   $('shell-reading').textContent=reading?'Original spheres':sourceShell?'Àṣẹ / Qì':'Nested spheres';
   $('shell-reading').href=reading?'/dao/nested-spheres-carry/':'/dao/nested-spheres-carry/?reading=ase-qi';
@@ -303,8 +305,8 @@ function syncReader(){
   $('hex-shells').hidden=reading||(!sourceShell&&!flat);
   $('hex-cycle').hidden=!reader&&!sequence;
   $('hex-sequence').hidden=!reader&&(!cycle||flat);
-  $('change-reader').hidden=!reader&&!pair&&!original&&!cycle&&!sourceShell&&selected?.id!=='ase-qi';
-  $('change-reader').lastElementChild.hidden=original||cycle||sourceShell||selected?.id==='ase-qi';
+  $('change-reader').hidden=!reader&&!pair&&!original&&!cycle&&!sourceShell&&!isCarryStudy()&&selected?.id!=='ase-qi';
+  $('change-reader').lastElementChild.hidden=original||cycle||isCarryStudy()||sourceShell||selected?.id==='ase-qi';
   $('hex-choice').hidden=!reader&&!sequence; $('hex-text').hidden=!reader&&!cycle; $('hex-atlas').hidden=!pair&&!original&&!cycle;
   if(cycle){
     const h=selected.figureAt(clock.sample(selected.period));
@@ -452,8 +454,8 @@ function updateHistory() {
   $('history-view').textContent=view.framing;
 }
 function select(id,mode='push'){
-  const receivedTarget=id==='king-wen-six-dots'||id==='king-wen-nested-spheres';
-  const receivedSource=selected?.reader || selected?.id==='king-wen-six-dots' || selected?.id==='king-wen-nested-spheres';
+  const receivedTarget=id==='king-wen-pairs'||id==='king-wen-six-dots'||id==='king-wen-nested-spheres';
+  const receivedSource=selected?.reader || selected?.id==='king-wen-pairs' || selected?.id==='king-wen-six-dots' || selected?.id==='king-wen-nested-spheres';
   const fromAtlas=receivedTarget && receivedSource ? clock.value : undefined;
   const fromCycle=selected?.figureAt&&id==='i-ching-64' ? selected.figureAt(clock.sample(selected.period)) : null;
   const fromPair=selected?.id==='decrease-increase-crowley'&&id==='i-ching-64';

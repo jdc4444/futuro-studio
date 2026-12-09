@@ -242,6 +242,41 @@ function kingWen(a) {
   a.caption(change.caption);
 }
 
+// The five high counter bits address the book's ordered pair openings.
+const pairOpenings=hexagrams.filter((_,index)=>index%2===0).map(h=>h.word);
+function pairAt(turn){
+  const index=turn%64, opening=pairOpenings[index>>1];
+  const reversed=Array.from(opening).reverse().join('');
+  const complement=reversed===opening;
+  const partner=complement?Array.from(opening,b=>b==='0'?'1':'0').join(''):reversed;
+  const {number,name,gloss,sourceUrl}=hexagrams[index];
+  return {number,name,gloss,sourceUrl,word:index%2?partner:opening,complement};
+}
+function pairedSequence(a){
+  const current=pairAt(a.turn),next=pairAt(a.turn+1),carry=(a.turn&1)===1;
+  const rotate=!carry&&!current.complement;
+  const progress=Math.max(0,Math.min(1,(a.phase-.12)/.76));
+  const u=progress*progress*(3-2*progress);
+  const angle=rotate?Math.PI*u:0, c=Math.cos(angle),s=Math.sin(angle);
+  for(let row=0;row<6;row++){
+    const y=(2.5-row)*.24;
+    const point=x=>[c*x-s*y,s*x+c*y,0];
+    const gap0=current.word[row]==='0'?.115:0;
+    const gap1=rotate?gap0:(next.word[row]==='0'?.115:0);
+    const gap=gap0+(gap1-gap0)*u;
+    // The tortoise passage travels with Decrease 5 into Increase 2.
+    const tracked=(current.number===41&&row===1)||(current.number===42&&row===4&&(!carry||u===0));
+    const ink=tracked&&a.flag('color')?'#e4aa71':null;
+    if(gap===0)a.line(point(-.58),point(.58),ink,5);
+    else{a.line(point(-.58),point(-gap),ink,5);a.line(point(gap),point(.58),ink,5)}
+  }
+  const display=u===1?next:current;
+  const pair=Math.ceil(display.number/2),phase=display.number%2?'○':'●';
+  a.label([0,1.03,0],display.number+' · '+display.name+' · '+display.gloss);
+  const action=carry?'Carry → pair '+Math.ceil(next.number/2):rotate?'Half-turn':'Complement all six lines';
+  a.caption('Pair '+pair+' / 32   '+phase+'\n'+current.number+' → '+next.number+' · '+action);
+}
+
 const shared={group:'I Ching and Hermetic Qabalah',objectOrbit:true,source:'The Chinese Cosmos · Aleister Crowley',sourceUrl:crowley};
 export const studies=[
   voiced,
@@ -253,6 +288,10 @@ export const studies=[
     period:seasons.length,turnMs:1850,animateStep:true,draw:waxingWaning,figureAt:seasonAt,
     source:'Stanford Encyclopedia of Philosophy · The Yijing',sourceUrl:'https://plato.stanford.edu/archives/fall2020/entries/chinese-change/',
     details:'The traditional twelve waxing and waning hexagrams (消息卦) follow the growth of yang from below and then of yin from below. A six-bit Johnson counter generates these figures from six broken lines. Each dot keeps its identity as it moves. Five rise one place. The top dot follows the curved path, changes value near the bottom, and becomes the new bottom line. One turn completes one hexagram change. The feedback circuit is our mathematical model of this twelve-figure sequence within the 64.'},
+  {id:'king-wen-pairs',title:'King Wen · one bit per pair',group:'I Ching',period:64,
+    planar:true,startPaused:true,previewTurn:40,turnMs:1550,animateStep:true,figureAt:pairAt,draw:pairedSequence,
+    source:'Zhouyi · Sequence of the Hexagrams',sourceUrl:'https://ctext.org/book-of-changes/xu-gua',
+    details:'The received text supplies 32 ordered opening figures. The low bit turns each opener upside down, or complements all six lines when reversal leaves it unchanged. Its return to zero carries into the next pair. Gold follows the broken fifth line of Decrease into the second line of Increase. After 64 the viewer cycles to 1.'},
   {id:'king-wen-six-dots',title:'Six dots · King Wen sequence',group:'I Ching',period:hexagrams.length,
     turnMs:2450,animateStep:true,figureAt:receivedFigure,draw:kingWen,
     source:'Zhouyi · received text',sourceUrl:'https://ctext.org/book-of-changes',
