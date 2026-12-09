@@ -281,7 +281,9 @@ function foldedStroke(row, x, angle){
   const up=side*level/Math.sqrt(3);
   const depth=side*(jointDepth+3*distance/Math.sqrt(6));
   const c=Math.cos(angle),s=Math.sin(angle),unit=.225;
-  return [unit*across,unit*(up*c-depth*s),unit*(up*s+depth*c)];
+  const y=up*c-depth*s,z=up*s+depth*c;
+  // Use the lattice's z-axis as world up. A sideways orbit now exposes the fold.
+  return [unit*across,unit*(y+Math.SQRT2*z)/Math.sqrt(3),unit*(z-Math.SQRT2*y)/Math.sqrt(3)];
 }
 function pairedSequence(a,mode){
   const spatial=mode==='tetrahedra', folded=mode==='projection';
@@ -350,7 +352,7 @@ export const studies=[
     startPaused:true,previewTurn:40,turnMs:1800,animateStep:true,figureAt:pairAt,draw:a=>pairedSequence(a,'tetrahedra'),
     source:'Zhouyi · Sequence of the Hexagrams',sourceUrl:'https://ctext.org/book-of-changes/xu-gua',
     details:'Lines 1–3 are the three edges incident to the positive corner of the original seed. Their midpoints lie on x, y and z. A half-turn around (1,−1,0) sends these edges to lines 6–4 on the dual. Gaps and open dots read yin. This assignment is ours. The book supplies the pair openings. Complement changes values in place. Carry advances to the next opening.'},
-  {id:'hexagram-projection',title:'Hexagrams · the reading angle',group:'I Ching',period:64,
+  {id:'hexagram-projection',title:'Hexagrams · the reading angle',readingPitch:Math.atan(Math.SQRT2),group:'I Ching',period:64,
     startPaused:true,previewTurn:40,turnMs:1800,animateStep:true,figureAt:pairAt,draw:a=>pairedSequence(a,'projection'),
     source:'Zhouyi · received sequence',sourceUrl:'https://ctext.org/book-of-changes/xu-gua',
     details:'Each bar follows two edges of a translated tetrahedral face. Looking along (−1,−1,2) projects the fold to a horizontal line. Yin opens a gap at the joint. Drag to reveal the folds, then choose Reading angle to align them again. The row placements and camera are our construction. The pair rule makes the half-turn or complement. The book supplies the 32 pair openings.'},

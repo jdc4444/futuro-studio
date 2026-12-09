@@ -38,7 +38,7 @@ const originalNotes = {
 };
 export function intendedView(s) {
   const flat = Boolean(s.profile || s.planar || front.has(s.id));
-  const [yaw,pitch] = cameras[s.id] || (flat ? [0,0] : [.55,.27]);
+  const [yaw,pitch] = cameras[s.id] || (flat ? [0,s.readingPitch || 0] : [.55,.27]);
   return {yaw,pitch,turn:openings[s.id] || 0, note:originalNotes[s.id] || s.details,
     framing: s.objectOrbit ? 'Original helical Tree · drag to orbit' : s.planar ? 'Camera preset built into the original projection' : cameras[s.id] ? 'Archive camera adapted to the gallery' : flat ? 'Front view' : 'Reconstructed three-quarter view',
     flags: {geometry:true,edges:true,faces:true,color:true,camera:true,interpolate:true,

@@ -509,7 +509,7 @@ $('book-reading').onclick=$('harmony-reading').onclick=$('shell-reading').onclic
   history.pushState(null,'',url);
   select(voicedSpheres.id,'none');
 };
-$('reading-angle').onclick=()=>{stage.yaw=0;stage.pitch=0;stage.zoom=1;draw()};
+$('reading-angle').onclick=()=>{stage.yaw=0;stage.pitch=selected.readingPitch;stage.zoom=1;draw()};
 // Keep the live canvas when following a study link within the gallery.
 $('change-reader').addEventListener('click',e=>{
   const link=e.target.closest('a[data-study]');
