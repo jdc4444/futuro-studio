@@ -299,7 +299,10 @@ function syncReader(){
   $('harmony-reading').hidden=selected?.id!=='nested-spheres-carry'||selected===harmonySpheres||isBook;
   const pair3d=selected?.id==='king-wen-pairs-3d';
   document.body.classList.toggle('spatial-pairs',pair3d);
-  const paired=selected?.id==='king-wen-pairs'||pair3d;
+  const projected=selected?.id==='hexagram-projection';
+  const paired=selected?.id==='king-wen-pairs'||pair3d||projected;
+  $('hex-projection').hidden=projected||!(paired||reader||flat||selected?.id==='return-waxing-waning');
+  $('reading-angle').hidden=!projected;
   $('hex-pairs-3d').hidden=!(paired&&!pair3d);
   $('hex-pairs').hidden=!(reader||flat||spatial||pair3d||isCarryStudy());
   $('hex-pairs').textContent=pair3d?'2D lines':'32 pairs';
@@ -465,9 +468,10 @@ function select(id,mode='push'){
     if(mode==='none')location.replace(path);else location.assign(path);
     return;
   }
-  const receivedTarget=id==='king-wen-pairs-3d'||id==='king-wen-pairs'||id==='king-wen-six-dots'||id==='king-wen-nested-spheres';
-  const receivedSource=selected?.reader || selected?.id==='king-wen-pairs-3d' || selected?.id==='king-wen-pairs' || selected?.id==='king-wen-six-dots' || selected?.id==='king-wen-nested-spheres';
-  const fromAtlas=receivedTarget && receivedSource ? clock.value : undefined;
+  const receivedTarget=id==='hexagram-projection'||id==='king-wen-pairs-3d'||id==='king-wen-pairs'||id==='king-wen-six-dots'||id==='king-wen-nested-spheres';
+  const receivedSource=selected?.reader || selected?.id==='hexagram-projection' || selected?.id==='king-wen-pairs-3d' || selected?.id==='king-wen-pairs' || selected?.id==='king-wen-six-dots' || selected?.id==='king-wen-nested-spheres';
+  const fromAtlas=receivedTarget && receivedSource ? clock.value :
+    id==='hexagram-projection' && selected?.id==='return-waxing-waning' ? selected.figureAt(clock.sample(selected.period)).number-1 : undefined;
   const fromCycle=selected?.figureAt&&id==='i-ching-64' ? selected.figureAt(clock.sample(selected.period)) : null;
   const fromPair=selected?.id==='decrease-increase-crowley'&&id==='i-ching-64';
   const pairTurn=fromPair?clock.sample(8):0;
@@ -505,6 +509,7 @@ $('book-reading').onclick=$('harmony-reading').onclick=$('shell-reading').onclic
   history.pushState(null,'',url);
   select(voicedSpheres.id,'none');
 };
+$('reading-angle').onclick=()=>{stage.yaw=0;stage.pitch=0;stage.zoom=1;draw()};
 // Keep the live canvas when following a study link within the gallery.
 $('change-reader').addEventListener('click',e=>{
   const link=e.target.closest('a[data-study]');

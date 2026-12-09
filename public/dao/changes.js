@@ -268,7 +268,23 @@ function turnOnGrid(p,angle){
   const [x,y,z]=p,axis=(x-y)/2,c=Math.cos(angle),s=Math.sin(angle)*Math.SQRT1_2;
   return [axis+(x-axis)*c-z*s,-axis+(y+axis)*c-z*s,z*c+(x+y)*s];
 }
-function pairedSequence(a,spatial=false){
+// Orthonormal reading frame: across (1,-1,0), up (1,1,1), eye (-1,-1,2).
+// In each upper row the two rays from the joint are (-1,0,1) and (0,-1,1):
+// equal tetrahedral edges at 60 degrees. Both project to the same horizontal.
+function foldedStroke(row, x, angle){
+  const level=Math.abs(5-2*row);
+  const rail=Math.round(level/3);
+  const distance=4*Math.abs(x)/.58;
+  const jointDepth=(2*(level-2*rail)-2*rail)/Math.sqrt(6);
+  const side=row<3?1:-1;
+  const across=Math.sign(x)*distance/Math.sqrt(2);
+  const up=side*level/Math.sqrt(3);
+  const depth=side*(jointDepth+3*distance/Math.sqrt(6));
+  const c=Math.cos(angle),s=Math.sin(angle),unit=.225;
+  return [unit*across,unit*(up*c-depth*s),unit*(up*s+depth*c)];
+}
+function pairedSequence(a,mode){
+  const spatial=mode==='tetrahedra', folded=mode==='projection';
   const current=pairAt(a.turn),next=pairAt(a.turn+1),carry=(a.turn&1)===1;
   const rotate=!carry&&!current.complement;
   const progress=Math.max(0,Math.min(1,(a.phase-.12)/.76));
@@ -286,6 +302,7 @@ function pairedSequence(a,spatial=false){
     const y=(2.5-row)*.24;
     const [p,q]=hexEdges[5-row];
     function point(x){
+      if(folded)return foldedStroke(row,x,angle);
       if(!spatial)return [c*x-s*y,s*x+c*y,0];
       const t=(x+.58)/1.16;
       return turnOnGrid(p.map((v,i)=>v+(q[i]-v)*t),angle);
@@ -296,7 +313,7 @@ function pairedSequence(a,spatial=false){
     // The tortoise passage travels with Decrease 5 into Increase 2.
     const tracked=(current.number===41&&row===1)||(current.number===42&&row===4&&(!carry||u===0));
     const ink=tracked&&a.flag('color')?'#e4aa71':null;
-    if(gap===0)a.line(point(-.58),point(.58),ink,5);
+    if(gap===0&&!folded)a.line(point(-.58),point(.58),ink,5);
     else{a.line(point(-.58),point(-gap),ink,5);a.line(point(gap),point(.58),ink,5)}
     if(spatial){
       const on=rotate||u<.5?current.word[row]==='1':next.word[row]==='1';
@@ -308,6 +325,7 @@ function pairedSequence(a,spatial=false){
   const display=u===1?next:current;
   const pair=Math.ceil(display.number/2),phase=display.number%2?'○':'●';
   const title=display.number+' · '+display.name+' · '+display.gloss;
+  if(folded)return; // The shared reader already shows the name and binary word.
   if(!spatial)a.label([0,1.03,0],title);
   const action=carry?'Carry → pair '+Math.ceil(next.number/2):rotate?'Half-turn':'Complement all six lines';
   a.caption((spatial?title+'\n':'')+'Pair '+pair+' / 32   '+phase+'\n'+current.number+' → '+next.number+' · '+action);
@@ -329,9 +347,13 @@ export const studies=[
     source:'Zhouyi · Sequence of the Hexagrams',sourceUrl:'https://ctext.org/book-of-changes/xu-gua',
     details:'The received text supplies 32 ordered opening figures. The low bit turns each opener upside down, or complements all six lines when reversal leaves it unchanged. Its return to zero carries into the next pair. Gold follows the broken fifth line of Decrease into the second line of Increase. After 64 the viewer cycles to 1.'},
   {id:'king-wen-pairs-3d',title:'King Wen pairs · double tetrahedron',group:'I Ching',period:64,
-    startPaused:true,previewTurn:40,turnMs:1800,animateStep:true,figureAt:pairAt,draw:a=>pairedSequence(a,true),
+    startPaused:true,previewTurn:40,turnMs:1800,animateStep:true,figureAt:pairAt,draw:a=>pairedSequence(a,'tetrahedra'),
     source:'Zhouyi · Sequence of the Hexagrams',sourceUrl:'https://ctext.org/book-of-changes/xu-gua',
     details:'Lines 1–3 are the three edges incident to the positive corner of the original seed. Their midpoints lie on x, y and z. A half-turn around (1,−1,0) sends these edges to lines 6–4 on the dual. Gaps and open dots read yin. This assignment is ours. The book supplies the pair openings. Complement changes values in place. Carry advances to the next opening.'},
+  {id:'hexagram-projection',title:'Hexagrams · the reading angle',group:'I Ching',period:64,
+    startPaused:true,previewTurn:40,turnMs:1800,animateStep:true,figureAt:pairAt,draw:a=>pairedSequence(a,'projection'),
+    source:'Zhouyi · received sequence',sourceUrl:'https://ctext.org/book-of-changes/xu-gua',
+    details:'Each bar follows two edges of a translated tetrahedral face. Looking along (−1,−1,2) projects the fold to a horizontal line. Yin opens a gap at the joint. Drag to reveal the folds, then choose Reading angle to align them again. The row placements and camera are our construction. The pair rule makes the half-turn or complement. The book supplies the 32 pair openings.'},
   {id:'king-wen-six-dots',title:'Six dots · King Wen sequence',group:'I Ching',period:hexagrams.length,
     turnMs:2450,animateStep:true,figureAt:receivedFigure,draw:kingWen,
     source:'Zhouyi · received text',sourceUrl:'https://ctext.org/book-of-changes',
