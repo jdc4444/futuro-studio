@@ -25,6 +25,8 @@ const cameras = {
   'what-is-d-chain':[.38,.22], 'origin-of-spectral-math':[.56,.33], 'rosary-spectral-carry':[.42,.26],
   'five-counting-machines':[.44,.28], 'wampum-binary-belt':[.38,.26], 'inca-khipu-tree':[.42,.24],
   'inca-yupana-khipu':[.54,.38],
+  'cortical-carry-laugh':[.24,.18], 'laugh-and-goosebumps':[-.94,.22],
+  'plexus-vector-loom':[.38,.18], 'shi-sticks-harp':[.22,.14],
 };
 for(const id of ['eight-turns','nested-eight','third-turn','sphere-return','two-registers']) cameras[id]=[2*Math.PI-5.7,-.3];
 for(const id of ['carry-one-corner','one-clock-carry-spheres','flip-carry-edges']) cameras[id]=[24*Math.PI/180,-16*Math.PI/180];

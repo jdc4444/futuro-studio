@@ -11,8 +11,12 @@ import {studies as films} from './films.js';
 
 import {studies as ladderStudies} from './ladder-family.js';
 import {studies as wheelStudies} from './wheel.js';
+import {studies as neuralStudies} from './neural.js';
+import {studies as harpStudies} from './harp.js';
+import {createDaoSound} from './sound.js';
 
-const catalog=[...spheres,...counters,...films,...lattices,...changes,...ladderStudies,...wheelStudies];
+const catalog=[...spheres,...counters,...films,...lattices,...changes,...ladderStudies,...wheelStudies,...neuralStudies,...harpStudies];
+const daoSound=createDaoSound();
 const byId=new Map(catalog.map(s=>[s.id,s]));
 const $=id=>document.getElementById(id);
 
@@ -366,6 +370,14 @@ function showRegister(word){
     $('register').setAttribute('aria-label',(selected===book?.study?'Figure bits ':'Turn '+clock.value+', binary ')+word);
   }
 }
+function currentWord(){
+  return selected?.wordAt ? selected.wordAt(clock.sample(selected.period),clock.value) : selected?.figureAt ? selected.figureAt(clock.sample(selected.period)).word : clock.value.toString(2);
+}
+function maybeSonifyTurn(){
+  if(!daoSound.enabled||!selected)return;
+  if(selected.narration||(isCarryStudy()&&carryVerse.following)||(book&&selected===book.study&&readChinese))return;
+  daoSound.sonifyTurn(selected,clock.sample(selected.period),clock.value,currentWord());
+}
 function transport(){
   syncReader();
   const score=selected===harmonySpheres;
@@ -378,8 +390,7 @@ function transport(){
     $('voiced-turn').value=n;
     $('voiced-passage').value=[35,49,255,256].includes(n)?String(n):'';
   }
-  const word=selected?.wordAt ? selected.wordAt(clock.sample(selected.period),clock.value) : selected?.figureAt ? selected.figureAt(clock.sample(selected.period)).word : clock.value.toString(2);
-  showRegister(word);
+  showRegister(currentWord());
   $('previous-turn').disabled=clock.value===BigInt(selected?.firstTurn??0);
   const key=playing?'pause':'play';
   if($('play').dataset.icon!==key){$('play').dataset.icon=key;$('play').innerHTML=icon(key);name($('play'),playing?'Pause':'Play')}
@@ -411,8 +422,8 @@ function motion(now){
   if(stopAtTurn!==null && clock.value>=stopAtTurn){
     phase=0;setPlaying(false,false);draw();return;
   }
-  if(changed)transport();
-  if(changed||((flags.interpolate||selected.narration||selected===book?.study)&&now>=nextPaint)){draw();nextPaint=now+1000/30}
+  if(changed){transport();maybeSonifyTurn()}
+  if(changed||selected.activeMotion?.()||((flags.interpolate||selected.narration||selected===book?.study)&&now>=nextPaint)){draw();nextPaint=now+1000/30}
   frame=requestAnimationFrame(motion);
 }
 function setPlaying(value,remember=true){
@@ -623,7 +634,7 @@ function step(delta){
   const reveal=isCarryStudy() && delta===1 && arrival.toString(4).length>previous.toString(4).length
     && flags.geometry && flags.camera && flags.interpolate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   phase=isCarryStudy() && !reveal ? .70 : 0;
-  transport();draw();
+  transport();maybeSonifyTurn();draw();
   if(reveal){
     const start=performance.now();
     function pullBack(now){
@@ -640,6 +651,15 @@ $('cycle-step').onclick=()=>step(1);
 $('play').onclick=()=>setPlaying(!playing);
 $('restore-view').onclick=()=>{restoreView();if(playing&&selected.narration)cueVoice()};
 $('history-toggle').onclick=()=>showPanel(panel==='history'?null:'history',true);
+const soundBtn=$('sound-toggle');
+if(soundBtn){
+  soundBtn.onclick=()=>{
+    const on=daoSound.setEnabled(!daoSound.enabled);
+    soundBtn.setAttribute('aria-pressed',String(on));
+    soundBtn.innerHTML=icon(on?'sound':'mute');
+    name(soundBtn,on?'Mute mathematical sound':'Enable mathematical sound');
+  };
+}
 $('reset').onclick=()=>{setPlaying(false);carryVerse.forget();clock.set(selected.firstTurn??0);phase=0;transport();draw()};
 $('previous-study').onclick=()=>neighbor(-1);$('next-study').onclick=()=>neighbor(1);
 $('index-toggle').onclick=()=>showPanel(panel==='library'?null:'library',true);
@@ -654,11 +674,60 @@ document.addEventListener('keydown',e=>{
 });
 window.addEventListener('popstate',()=>select(activeId(),'none'));window.addEventListener('hashchange',()=>{if(selected.id!==activeId())select(activeId(),'none')});
 document.addEventListener('visibilitychange',()=>{lastTime=0});
-const surface=$('world');let drag=null;
+const surface=$('world');let drag=null,downOrigin=null,movedDist=0,hoverPt=null,decayFrame=0;
+function scheduleDecay(){
+  if(playing||decayFrame||!selected?.activeMotion?.())return;
+  decayFrame=requestAnimationFrame(function tickDecay(){
+    decayFrame=0;
+    if(playing||!selected)return;
+    draw();
+    if(selected.activeMotion?.())scheduleDecay();
+  });
+}
+function localXY(e){
+  const box=surface.getBoundingClientRect();
+  return [e.clientX-box.left,e.clientY-box.top];
+}
 function rotate(dx,dy){if(!flags.camera)return;stopFold();stage.yaw+=dx;stage.pitch=Math.max(-1.5,Math.min(1.5,stage.pitch+dy));draw()}
-surface.onpointerdown=e=>{drag=[e.clientX,e.clientY];surface.setPointerCapture(e.pointerId)};
-surface.onpointermove=e=>{if(drag){rotate((drag[0]-e.clientX)*.007,(e.clientY-drag[1])*.007);drag=[e.clientX,e.clientY]}};
-surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=()=>{drag=null};
+surface.onpointerdown=e=>{
+  daoSound.unlock();
+  drag=[e.clientX,e.clientY];downOrigin=[e.clientX,e.clientY];movedDist=0;
+  hoverPt=localXY(e);
+  surface.setPointerCapture(e.pointerId);
+};
+surface.onpointermove=e=>{
+  const [x,y]=localXY(e);
+  if(drag){
+    const stepDist=Math.hypot(e.clientX-drag[0],e.clientY-drag[1]);
+    movedDist+=stepDist;
+    if(movedDist>4||!selected?.onClick){
+      rotate((drag[0]-e.clientX)*.007,(e.clientY-drag[1])*.007);
+    }
+    drag=[e.clientX,e.clientY];
+    hoverPt=[x,y];
+    return;
+  }
+  if(flags.geometry&&selected?.onPointerMove){
+    const changed=selected.onPointerMove({
+      x,y,px:hoverPt?hoverPt[0]:null,py:hoverPt?hoverPt[1]:null,dragging:false,
+      turn:clock.sample(selected.period),phase,projectPoint:p=>stage.projectPoint(p),
+    },daoSound);
+    if(changed){draw();scheduleDecay()}
+  }
+  hoverPt=[x,y];
+};
+surface.onpointerup=e=>{
+  if(drag&&downOrigin&&movedDist<6&&flags.geometry&&selected?.onClick){
+    const [x,y]=localXY(e);
+    const changed=selected.onClick({
+      x,y,turn:clock.sample(selected.period),phase,projectPoint:p=>stage.projectPoint(p),
+    },daoSound);
+    if(changed){draw();scheduleDecay()}
+  }
+  drag=null;downOrigin=null;
+};
+surface.onpointercancel=surface.onlostpointercapture=()=>{drag=null;downOrigin=null};
+surface.onpointerleave=()=>{hoverPt=null};
 surface.onkeydown=e=>{const key=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(key)){e.preventDefault();if(key===' ')setPlaying(!playing);else rotate(key==='ArrowLeft'?-.12:key==='ArrowRight'?.12:0,key==='ArrowUp'?-.12:key==='ArrowDown'?.12:0)}};
 new ResizeObserver(()=>{stage.resize();if(selected)draw()}).observe(surface);
 stage.resize();select(activeId(),'none');

@@ -32,11 +32,13 @@ export class Stage{
       const v=sy*x+cy*z;return [w/2+scale*(cy*x-sy*z),h/2-scale*(cp*y-sp*v),cp*v+sp*y];
     }
     const color=c=>{
+      if(c==='paper')return this.paper;
       if(typeof c!=='string'||c.includes('var('))return this.ink;
       const gray=c.match(/^rgba\(127,127,127,([.\d]+)\)$/);
       if(gray)return 'rgba('+this.inkRGB+','+gray[1]+')';
       return flag('color')?c:this.ink;
     };
+    this.lastProject=project;
     function push(kind,pts,col,size,fill,offset=0){marks.push({kind,pts,col,size,fill,z:pts.reduce((a,p)=>a+p[2],0)/pts.length+offset})}
     const api={clockValue:clock.value,scale,orbitYaw,orbitPitch,turn,turnPhase:phase,firstTurn:clock.value===0n,phase:flag('interpolate')?phase:0,t:turn+(flag('interpolate')?phase:0),flag,bit,hamming,
       dot:(p,r=3,c=null,filled=true)=>push('dot',[project(p)],color(c),Math.max(.45,r),filled,.0001),
@@ -78,4 +80,5 @@ export class Stage{
     }
     const caption=captions.join('\n');if(this.captionNode.textContent!==caption)this.captionNode.textContent=caption;
   }
+  projectPoint(p){return this.lastProject?this.lastProject(p):[this.width/2,this.height/2,0]}
 }
