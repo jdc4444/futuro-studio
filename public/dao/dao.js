@@ -13,9 +13,10 @@ import {studies as ladderStudies} from './ladder-family.js';
 import {studies as wheelStudies} from './wheel.js';
 import {studies as neuralStudies} from './neural.js';
 import {studies as harpStudies} from './harp.js';
+import {studies as threeBodyStudies} from './three-body.js';
 import {createDaoSound} from './sound.js';
 
-const catalog=[...spheres,...counters,...films,...lattices,...changes,...ladderStudies,...wheelStudies,...neuralStudies,...harpStudies];
+const catalog=[...spheres,...counters,...films,...lattices,...changes,...ladderStudies,...wheelStudies,...neuralStudies,...harpStudies,...threeBodyStudies];
 const daoSound=createDaoSound();
 const byId=new Map(catalog.map(s=>[s.id,s]));
 const $=id=>document.getElementById(id);
