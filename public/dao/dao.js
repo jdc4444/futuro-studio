@@ -10,8 +10,9 @@ import {studies as counters} from './counters.js';
 import {studies as films} from './films.js';
 
 import {studies as ladderStudies} from './ladder-family.js';
+import {studies as wheelStudies} from './wheel.js';
 
-const catalog=[...spheres,...counters,...films,...lattices,...changes,...ladderStudies];
+const catalog=[...spheres,...counters,...films,...lattices,...changes,...ladderStudies,...wheelStudies];
 const byId=new Map(catalog.map(s=>[s.id,s]));
 const $=id=>document.getElementById(id);
 

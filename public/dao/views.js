@@ -35,6 +35,7 @@ const front = new Set([
   'handoff-only','one-two-three-link','bottlenecks','shapes-2-bottleneck','shapes-3-relay','calm-shapes',
   'bcc-2-meshing','bcc-2-clear','mc33-decider','dual-contouring','bypass-1-silicon','bypass-2-adaptive',
   'tree-lightning-flash','tree-vs-numogram','angelic-script-guide','compact-assembler','dots-compile',
+  'ichthys-wheel',
 ]);
 const openings = {
   'king-wen-pairs-3d':40,'king-wen-pairs':40,'third-turn':63,'carry-center':8,'king-wen-nested-spheres':40,'nested-spheres-carry':8,'simplex-in-cube':6,'pure-math-3d-time':1,
