@@ -1617,7 +1617,589 @@ function incaYupanaKhipu(a) {
 }
 
 // ============================================================================
-// CATALOG EXPORT (28 NATIVE 3D STAGE STUDIES)
+// THE UNBUILT PYRAMID (CHOI 2021 · DUBRAY & CHOI 202609.1287 v2 · DAMILEE 2026)
+// ============================================================================
+
+const UNBUILT_SCALE_M = 255;
+const UNBUILT_Y_FLOOR = -0.20;
+const UNBUILT_OUTCROP_MT = 0.45;
+
+function unbuiltTablelandY(x, z) {
+  return UNBUILT_Y_FLOOR - 0.032 * x - 0.026 * z + 0.024 * Math.cos(x * 1.35 + 0.35) * Math.cos(z * 1.45 - 0.2);
+}
+
+// 11 macro-steps on Khufu (440 / 11 = 40 royal cubits per step):
+//   Step 9 sits at exact 9/11 * 146.6 m = 119.95 m (229.1 cubits) where pyramid width = 80.00 cubits (41.87 m)!
+const UNBUILT_KHUFU    = { b: 230.3,  h: 146.6, tFull: 80.0, stubTier: 9, M: 5.80, dM_full: 2.79, dM_stub: 0.073, courses: 11, notchRatio: 0.082, pos: [-0.36,  0.04] };
+const UNBUILT_KHAFRE   = { b: 215.25, h: 136.4, tFull: 68.0, M: 4.88, W: 6.50, courses: 9,  notchRatio: 0.080, pos: [ 0.42, -0.16] };
+const UNBUILT_MENKAURE = { b: 103.4,  h: 65.5,  tFull: 34.0, M: 0.60, W: 0.80, courses: 6,  notchRatio: 0.080, pos: [ 0.90, -0.44] };
+const UNBUILT_QUARRY_POS = [-0.56, 0.56];
+const UNBUILT_Y_BASE = unbuiltTablelandY(UNBUILT_KHUFU.pos[0], UNBUILT_KHUFU.pos[1]) - 0.008;
+
+const clampUnit = v => Math.max(0, Math.min(1, v));
+const spanUnit = (u, lo, hi) => clampUnit((u - lo) / (hi - lo));
+const lerpNum = (a, b, t) => a + (b - a) * t;
+
+function unbuiltStepGeomM(site, k, mode) {
+  const N = site.courses, u0 = k / N, u1 = (k + 1) / N, um = (k + 0.5) / N;
+  const nr = site.notchRatio || 0.08;
+  if (mode === 'stub' && site === UNBUILT_KHUFU) {
+    if (k < UNBUILT_KHUFU.stubTier) return { stepped: false, w0: site.b * (1 - u0), w1: site.b * (1 - u1), notchM: 0 };
+    const wStub = site.b * (1 - UNBUILT_KHUFU.stubTier / N);
+    const wComp = wStub / Math.sqrt(1 - 4 * nr * nr);
+    return { stepped: true, w0: wComp, w1: wComp, notchM: nr * wComp };
+  }
+  const wMid = site.b + (site.tFull - site.b) * um;
+  const wComp = wMid / Math.sqrt(1 - 4 * nr * nr);
+  return { stepped: true, w0: wComp, w1: wComp, notchM: nr * wComp };
+}
+
+// Build 3D solid triangular WEDGE TONGUES flush against the stepped risers (Video 11:48-11:56 + Preprint Fig. 8)
+function buildUnbuiltTongues(site, mode) {
+  const tan7 = Math.tan((7 * Math.PI) / 180);
+  const N = site.courses, dh = site.h / N;
+  const list = [];
+  for (let k = 0; k < N; k++) {
+    const g = unbuiltStepGeomM(site, k, mode);
+    const yBase = k * dh;
+    const widthM = site === UNBUILT_KHUFU ? (yBase < 43 ? 9.0 : 3.6) : (site.b * 0.032);
+    const faces = (mode === 'stub' && site === UNBUILT_KHUFU)
+      ? [0]
+      : (site !== UNBUILT_KHUFU ? [0, 1, 2, 3] : (k < 4 ? [0, 1, 2, 3] : (k < 8 ? [0, 1] : [0])));
+    const clearSpanM = Math.max(18, g.w0 - 2 * g.notchM - 2.0);
+    const legs = Math.max(1, Math.ceil((dh / tan7) / clearSpanM));
+    const riseM = dh / legs, runM = riseM / tan7;
+    for (let leg = 0; leg < legs; leg++) {
+      const f0 = leg / legs, f1 = (leg + 1) / legs;
+      const y0 = yBase + f0 * dh, y1 = yBase + f1 * dh;
+      const hw0 = 0.5 * lerpNum(g.w0, g.w1, f0), hw1 = 0.5 * lerpNum(g.w0, g.w1, f1);
+      const dir = (k + leg) % 2 === 0 ? 1 : -1;
+      const sEnd = dir * Math.min(0.5 * clearSpanM, 0.5 * runM), sStart = sEnd - dir * runM;
+      const laneOff = leg * (widthM * 0.42);
+      for (const face of faces) {
+        const mapF = (lat, out, yy) => face === 0 ? [lat, yy, out] : face === 1 ? [out, yy, -lat] : face === 2 ? [-lat, yy, -out] : [-out, yy, lat];
+        const r0In = mapF(sStart, hw0 + laneOff, y0), r0Out = mapF(sStart, hw0 + laneOff + widthM, y0);
+        const r1Out = mapF(sEnd, hw1 + laneOff + widthM, y1), r1In = mapF(sEnd, hw1 + laneOff, y1);
+        const cBotEndIn = mapF(sEnd, hw1 + laneOff, y0), cBotEndOut = mapF(sEnd, hw1 + laneOff + widthM, y0);
+        list.push({
+          k, leg, legs, face, widthM, riseM, runM, y0, y1,
+          r0In, r0Out, r1Out, r1In, cBotEndIn, cBotEndOut,
+          midStart: mapF(sStart, hw0 + laneOff + widthM * 0.5, y0 + 0.6),
+          midEnd: mapF(sEnd, hw1 + laneOff + widthM * 0.5, y1 + 0.6),
+          postM: mapF(sEnd + dir * Math.max(2.2, g.notchM * 0.45), hw1 - Math.max(0, g.notchM * 0.35) + laneOff * 0.3, y1),
+        });
+      }
+    }
+  }
+  const meanDeg = list.reduce((acc, t) => acc + (Math.atan2(t.riseM, t.runM) * 180) / Math.PI, 0) / list.length;
+  return { list, gradeDeg: meanDeg };
+}
+
+const UNBUILT_TONGUES = {
+  frustum: buildUnbuiltTongues(UNBUILT_KHUFU, 'frustum'),
+  stub: buildUnbuiltTongues(UNBUILT_KHUFU, 'stub'),
+  khafre: buildUnbuiltTongues(UNBUILT_KHAFRE, 'frustum'),
+  menkaure: buildUnbuiltTongues(UNBUILT_MENKAURE, 'frustum'),
+};
+const UNBUILT_PYR_DEG = (Math.atan2(UNBUILT_KHUFU.h, UNBUILT_KHUFU.b / 2) * 180) / Math.PI;
+
+// Measure exact surplus volume directly from our drawn 12-gon notched steps (Check #2!)
+function unbuiltSlabSurplusM3(mode) {
+  const b = UNBUILT_KHUFU.b, h = UNBUILT_KHUFU.h, N = UNBUILT_KHUFU.courses, dh = h / N;
+  let vEnv = 0;
+  for (let k = 0; k < N; k++) {
+    const g = unbuiltStepGeomM(UNBUILT_KHUFU, k, mode);
+    if (!g.stepped) vEnv += (dh / 3) * (g.w0 * g.w0 + g.w0 * g.w1 + g.w1 * g.w1);
+    else vEnv += dh * (g.w0 * g.w0 - 4 * g.notchM * g.notchM);
+  }
+  return vEnv - (b * b * h) / 3;
+}
+const UNBUILT_SURPLUS = { frustum: unbuiltSlabSurplusM3('frustum'), stub: unbuiltSlabSurplusM3('stub') };
+
+export function unbuiltPyramidState(u) {
+  // Turns 0..47: Choi 80 m stepped scaffolding + video plateau loop; Turns 48..63: Preprint §4a 42 m stub above 120 m (38x cheaper!)
+  const inStub = u >= 48;
+  const sch = inStub ? 'stub' : 'frustum';
+  const dM1 = inStub ? UNBUILT_KHUFU.dM_stub : UNBUILT_KHUFU.dM_full;
+  const W1  = UNBUILT_KHUFU.M + dM1;
+
+  const pTerrace = inStub ? 1 : spanUnit(u, 0.35, 6);
+  const pBuild1  = inStub ? spanUnit(u, 48, 56) : spanUnit(u, 6, 20);
+  const pCarve1  = inStub ? spanUnit(u, 56, 62) : spanUnit(u, 20, 34);
+  const pBuild2  = inStub ? 0 : spanUnit(u, 31, 40);
+  const pCarve2  = inStub ? 0 : spanUnit(u, 40, 46);
+  const pBuild3  = inStub ? 0 : spanUnit(u, 43, 46);
+  const pCarve3  = inStub ? 0 : spanUnit(u, 46, 48);
+
+  const shaved = UNBUILT_OUTCROP_MT * pTerrace;
+  const staging = shaved * (1 - pBuild1);
+  const drawn1 = W1 * pBuild1, rel1 = dM1 * pCarve1, mass1 = drawn1 - rel1;
+  if (inStub) {
+    const quarryExcavated = staging + drawn1;
+    const bedrock = 14.00 - quarryExcavated;
+    return { sch, inStub, pTerrace, pBuild1, pCarve1, pBuild2: 0, pCarve2: 0, pBuild3: 0, pCarve3: 0,
+      bedrock, staging, quarryExcavated, mass1, mass2: 0, mass3: 0, annexMass: rel1, transit: 0, remainder: 0, total: bedrock + staging + mass1 + rel1 };
+  }
+
+  const abs1 = Math.min(rel1, dM1 * pBuild2), transit12 = rel1 - abs1;
+  const drawn2 = (6.50 - dM1) * pBuild2, rel2 = 1.62 * pCarve2;
+  const mass2 = abs1 + drawn2 - rel2;
+  const toMenk  = Math.min((0.80 / 1.62) * rel2, 0.80 * pBuild3);
+  const toAnnex = Math.min((0.82 / 1.62) * rel2, 0.82 * pBuild3);
+  const transit23 = rel2 - toMenk - toAnnex;
+
+  const rel3 = 0.20 * pCarve3, mass3 = toMenk - rel3;
+  const drawn3 = 0.70 * pBuild3;
+  const annexMass = toAnnex + rel3 + drawn3;
+  const remainder = 1.00 * pCarve3;
+  const quarryExcavated = staging + drawn1 + drawn2 + drawn3 + remainder;
+  const bedrock = 14.00 - quarryExcavated;
+  const transit = transit12 + transit23;
+  const total = bedrock + staging + mass1 + mass2 + mass3 + annexMass + transit + remainder;
+
+  return { sch, inStub, pTerrace, pBuild1, pCarve1, pBuild2, pCarve2, pBuild3, pCarve3, bedrock, staging, quarryExcavated, mass1, mass2, mass3, annexMass, transit, remainder, total };
+}
+
+function drawUnbuiltEarthworks(a, st, u, cutaway) {
+  const [kx, kz] = UNBUILT_KHUFU.pos, baseHW = (0.5 * UNBUILT_KHUFU.b) / UNBUILT_SCALE_M;
+  const [qx, qz] = UNBUILT_QUARRY_POS, pT = st.pTerrace;
+  const excFrac = clampUnit((st.quarryExcavated - st.staging) / 13.4);
+
+  // Continuous sloping Mokattam limestone tableland (ZERO pre-piled mounds at Turn 0!)
+  const terrainY = (x, z) => {
+    let y = unbuiltTablelandY(x, z);
+    if (pT > 0.001) {
+      const boxDist = Math.max(Math.abs(x - kx), Math.abs(z - kz));
+      if (boxDist < baseHW * 1.12) {
+        const isCore = boxDist < baseHW * 0.66;
+        const tgtY = isCore ? (UNBUILT_Y_BASE + (7.6 / UNBUILT_SCALE_M) * (boxDist < baseHW * 0.36 ? 1.0 : 0.55)) : UNBUILT_Y_BASE;
+        const blend = boxDist > baseHW * 1.04 ? (1 - (boxDist - baseHW * 1.04) / (baseHW * 0.08)) : 1.0;
+        y = lerpNum(y, tgtY, pT * clampUnit(blend));
+      }
+    }
+    if (excFrac > 0.001) {
+      const qdx = (x - qx) / 0.28, qdz = (z - qz) / 0.19, th = Math.atan2(qdz, qdx);
+      const horse = 1 + 0.14 * Math.cos(2 * th) - 0.22 * Math.max(0, -Math.sin(th));
+      const rNorm = Math.hypot(qdx, qdz) / horse;
+      if (rNorm < 1.0) y -= excFrac * 0.145 * (0.25 + 0.75 * (Math.floor((1 - rNorm) * 4.5) / 4.5));
+    }
+    return y;
+  };
+
+  for (let iz = 0; iz <= 10; iz++) {
+    const z = lerpNum(-0.76, 0.82, iz / 10);
+    lines(a, seq(25).map(ix => { const x = lerpNum(-1.14, 1.20, ix / 24); return [x, terrainY(x, z), z]; }), false, quiet, 0.75);
+  }
+  for (let ix = 0; ix <= 12; ix++) {
+    const x = lerpNum(-1.14, 1.20, ix / 12);
+    lines(a, seq(21).map(iz => { const z = lerpNum(-0.76, 0.82, iz / 20); return [x, terrainY(x, z), z]; }), false, quiet, 0.7);
+  }
+
+  // Level perimeter socket & 7.5 m living-bedrock core knoll left inside Khufu's base
+  if (pT > 0.02) {
+    const sHW = baseHW * 1.03;
+    lines(a, [[kx - sHW, UNBUILT_Y_BASE, kz - sHW], [kx + sHW, UNBUILT_Y_BASE, kz - sHW], [kx + sHW, UNBUILT_Y_BASE, kz + sHW], [kx - sHW, UNBUILT_Y_BASE, kz + sHW]], true, gold, 1.05);
+    const xClip = cutaway ? kx + 0.01 : Infinity;
+    for (const [fw, hM] of [[0.64, 4.2], [0.36, 7.6]]) {
+      const hw = baseHW * fw, yh = UNBUILT_Y_BASE + (hM / UNBUILT_SCALE_M) * pT, xR = Math.min(kx + hw, xClip);
+      if (xR > kx - hw) quad(a, [kx - hw, yh, kz - hw], [xR, yh, kz - hw], [xR, yh, kz + hw], [kx - hw, yh, kz + hw], gray, gray, 0.8);
+    }
+  }
+
+  // Horseshoe quarry benches appear only AFTER quarrying begins (excFrac > 0.02)
+  if (excFrac > 0.02) {
+    for (let r = 1; r <= 4; r++) {
+      const rf = r / 4, rx = 0.27 * (1 - 0.58 * rf), rz = 0.18 * (1 - 0.58 * rf);
+      const pts = seq(25).map(i => {
+        const th = (i / 24) * tau, horse = 1 + 0.14 * Math.cos(2 * th) - 0.22 * Math.max(0, -Math.sin(th));
+        const px = qx + rx * horse * Math.cos(th), pz = qz + rz * horse * Math.sin(th);
+        return [px, terrainY(px, pz), pz];
+      });
+      lines(a, pts, false, gold, 0.95);
+    }
+  }
+
+  if (st.staging > 0.01) {
+    const sProg = st.staging / UNBUILT_OUTCROP_MT;
+    const sx = kx - baseHW - 0.14, sz = kz + 0.18, shw = 0.066 * Math.sqrt(sProg), sh = 0.020 * sProg;
+    box3D(a, [sx, unbuiltTablelandY(sx, sz) + sh, sz], [shw, sh, shw], gold, gold, 0.85);
+  }
+
+  // Quarry limestone arc + Aswan red-granite monolith delivery arc (43..64 m Pagoda!)
+  const yBuiltM = st.pBuild1 * UNBUILT_KHUFU.h;
+  const b1 = st.pBuild1 > 0.01 && st.pBuild1 < 0.99 && st.pCarve1 < 0.02;
+  const b2 = !st.inStub && st.pBuild2 > 0.01 && st.pBuild2 < 0.99;
+  if (b1 || b2) {
+    const tgt = b1
+      ? [kx, UNBUILT_Y_BASE + (UNBUILT_KHUFU.h / UNBUILT_SCALE_M) * st.pBuild1, kz + 0.08]
+      : [UNBUILT_KHAFRE.pos[0], unbuiltTablelandY(UNBUILT_KHAFRE.pos[0], UNBUILT_KHAFRE.pos[1]) + (UNBUILT_KHAFRE.h / UNBUILT_SCALE_M) * st.pBuild2, UNBUILT_KHAFRE.pos[1] + 0.08];
+    const src = [qx, terrainY(qx, qz), qz];
+    const pk  = [(src[0] + tgt[0]) * 0.5, Math.max(tgt[1], UNBUILT_Y_BASE) + 0.18, (src[2] + tgt[2]) * 0.5];
+    const arcPts = seq(13).map(s => { const t = s / 12, mt = 1 - t; return [mt*mt*src[0]+2*mt*t*pk[0]+t*t*tgt[0], mt*mt*src[1]+2*mt*t*pk[1]+t*t*tgt[1], mt*mt*src[2]+2*mt*t*pk[2]+t*t*tgt[2]]; });
+    lines(a, arcPts, false, gold, 1.3);
+  }
+  if (b1 && yBuiltM >= 38.0 && yBuiltM <= 68.0) {
+    const aSrc = [0.55, unbuiltTablelandY(0.55, 0.72), 0.72], pTgt = [kx + 0.01, UNBUILT_Y_BASE + yBuiltM / UNBUILT_SCALE_M, kz - 0.03];
+    const mid = [0.10, pTgt[1] + 0.22, 0.38];
+    const gPts = seq(13).map(s => { const t = s / 12, mt = 1 - t; return [mt*mt*aSrc[0]+2*mt*t*mid[0]+t*t*pTgt[0], mt*mt*aSrc[1]+2*mt*t*mid[1]+t*t*pTgt[1], mt*mt*aSrc[2]+2*mt*t*mid[2]+t*t*pTgt[2]]; });
+    lines(a, gPts, false, coral, 1.5);
+    for (let d = 0; d < 3; d++) {
+      const t = (u * 0.55 + d / 3) % 1, mt = 1 - t;
+      a.dot([mt*mt*aSrc[0]+2*mt*t*mid[0]+t*t*pTgt[0], mt*mt*aSrc[1]+2*mt*t*mid[1]+t*t*pTgt[1], mt*mt*aSrc[2]+2*mt*t*mid[2]+t*t*pTgt[2]], 3.1, rgb(a, coral), true);
+    }
+  }
+}
+
+// Khufu's Interior Passages & 5-Tier Aswan Red-Granite King's Chamber Pagoda (+43.0..65.0 m), rising course-by-course with yBuiltM!
+function drawUnbuiltInteriorPagoda(a, st) {
+  const [kx, kz] = UNBUILT_KHUFU.pos, y0 = UNBUILT_Y_BASE;
+  const toW = (xm, ym, zm) => [kx + xm / UNBUILT_SCALE_M, y0 + ym / UNBUILT_SCALE_M, kz + zm / UNBUILT_SCALE_M];
+  const boxM = (xC, yBot, zC, wx, hy, wz, fCol, eCol) => {
+    box3D(a, toW(xC, yBot + hy * 0.5, zC), [wx * 0.5 / UNBUILT_SCALE_M, hy * 0.5 / UNBUILT_SCALE_M, wz * 0.5 / UNBUILT_SCALE_M], fCol, eCol, 0.95);
+  };
+  const pT = st.pTerrace, yBuiltM = st.pBuild1 * UNBUILT_KHUFU.h;
+
+  // Subterranean shaft & -30 m chamber cut into living rock during Stage 1
+  if (pT > 0.05) {
+    const sp = clampUnit((pT - 0.05) / 0.90);
+    lines(a, [toW(3.5, 0, 67.3), toW(3.5, -30.0 * sp, lerpNum(67.3, 6.4, sp))], false, cyan, 1.45);
+    if (sp > 0.82) boxM(1.5, -32.5, -5.5, 14.0, 5.0, 8.5, blue, cyan);
+  }
+  if (yBuiltM <= 0.5) return;
+
+  // Descending upper leg (+17 m North Entrance), Ascending Passage (+6..21.4 m), Queen's Chamber (+21.4 m), Corbelled Grand Gallery (+21.4..43 m)
+  const yDesc = Math.min(17.0, yBuiltM);
+  lines(a, [toW(3.5, 0, 67.3), toW(3.5, yDesc, lerpNum(67.3, 101.8, yDesc / 17.0))], false, cyan, 1.45);
+  if (yBuiltM > 6.0) {
+    const fA = clampUnit((yBuiltM - 6.0) / 15.4);
+    lines(a, [toW(3.5, 6.0, 79.5), toW(3.5, lerpNum(6.0, 21.4, fA), lerpNum(79.5, 48.2, fA))], false, cyan, 1.5);
+  }
+  if (yBuiltM > 21.4) {
+    const fQ = clampUnit((yBuiltM - 21.4) / 6.2);
+    lines(a, [toW(3.5, 21.4, 48.2), toW(3.5, 21.4, 2.8)], false, cyan, 1.3);
+    boxM(1.5, 21.4, 0.0, 6.5, 4.8 * fQ, 5.6, ivory, ivory);
+    const fGG = clampUnit((yBuiltM - 21.4) / 21.6), zE = lerpNum(48.2, 5.5, fGG), yE = lerpNum(21.4, 43.0, fGG);
+    quad(a, toW(3.5, 21.4, 48.2), toW(3.5, yE, zE), toW(3.5, Math.min(yBuiltM, yE + 8.5), zE), toW(3.5, Math.min(yBuiltM, 30.0), 48.2), gold, ivory, 1.2);
+  }
+
+  // THE 5-TIER RED-GRANITE KING'S CHAMBER PAGODA (+43.0 m -> +65.2 m: Davison, Wellington, Nelson, Lady Arbuthnot, Campbell + Chevron Gable!)
+  if (yBuiltM > 42.5) {
+    const zKC = -8.5, xKC = 1.0, wEW = 12.8, wNS = 7.2;
+    const hKC = Math.min(6.0, Math.max(0.4, yBuiltM - 43.0));
+    boxM(2.5, 43.0, 1.0, 3.6, Math.min(3.8, hKC), 3.4, coral, coral); // Antechamber
+    boxM(xKC, 43.0, zKC, wEW, hKC, wNS, coral, ivory);                // Red-granite King's Chamber
+    if (yBuiltM > 43.8) boxM(xKC - 3.2, 43.2, zKC, 2.4, 1.3, 1.3, ivory, ivory); // Sarcophagus
+    for (let tIdx = 0; tIdx < 5; tIdx++) {
+      const ty = 49.2 + tIdx * 2.4;
+      if (yBuiltM < ty) break;
+      const bp = clampUnit((yBuiltM - ty) / 1.4);
+      boxM(xKC, ty, zKC, (wEW + 2.6 - tIdx * 0.18) * bp, 1.15, wNS + 2.4 - tIdx * 0.12, coral, ivory);
+    }
+    if (yBuiltM > 60.1) {
+      const gP = clampUnit((yBuiltM - 60.1) / 4.2), yRidge = lerpNum(60.2, 65.4, gP);
+      const xL = xKC - (wEW * 0.5 + 1.4), xR = xKC + (wEW * 0.5 + 1.4), zN = zKC + (wNS * 0.5 + 2.4), zS = zKC - (wNS * 0.5 + 2.4);
+      const nw = toW(xL, 60.2, zN), ne = toW(xR, 60.2, zN), sw = toW(xL, 60.2, zS), se = toW(xR, 60.2, zS), rW = toW(xL, yRidge, zKC), rE = toW(xR, yRidge, zKC);
+      quad(a, nw, ne, rE, rW, gold, ivory, 1.3);
+      quad(a, se, sw, rW, rE, gold, ivory, 1.3);
+    }
+    if (yBuiltM > 45.0) {
+      const ySh = Math.min(79.5, yBuiltM), dy = ySh - 45.0;
+      lines(a, [toW(xKC, 45.0, zKC + wNS * 0.5), toW(xKC, ySh, zKC + wNS * 0.5 + dy / Math.tan((32.5 * Math.PI) / 180))], false, cyan, 1.15);
+      lines(a, [toW(xKC, 45.0, zKC - wNS * 0.5), toW(xKC, ySh, zKC - wNS * 0.5 - dy)], false, cyan, 1.15);
+    }
+  }
+}
+
+function drawUnbuiltNotchedStep(a, cx, cz, y0, y1, hw, cn, innerNextHW, cutaway = false) {
+  const s = Math.max(0, hw - cn);
+  if (cutaway) {
+    const westPts = cn > 1e-4
+      ? [[0, hw], [-s, hw], [-s, s], [-hw, s], [-hw, -s], [-s, -s], [-s, -hw], [0, -hw]]
+      : [[0, hw], [-hw, hw], [-hw, -hw], [0, -hw]];
+    for (let i = 0; i < westPts.length - 1; i++) {
+      const [xA, zA] = westPts[i], [xB, zB] = westPts[i + 1];
+      const bA = [cx + xA, y0, cz + zA], bB = [cx + xB, y0, cz + zB], tA = [cx + xA, y1, cz + zA], tB = [cx + xB, y1, cz + zB];
+      if (a.flag('faces')) a.face([bA, bB, tB, tA], rgb(a, gold));
+      lines(a, [tA, tB], false, gold, 0.85);
+    }
+    lines(a, [[cx, y0, cz + hw], [cx, y1, cz + hw]], false, ivory, 1.15);
+    lines(a, [[cx, y0, cz - hw], [cx, y1, cz - hw]], false, ivory, 1.15);
+    const inHW = Math.max(0, Math.min(s, innerNextHW));
+    if (a.flag('faces') && s - inHW > 0.002) {
+      a.face([[cx - s, y1, cz + inHW], [cx, y1, cz + inHW], [cx, y1, cz + hw], [cx - s, y1, cz + hw]], rgb(a, gold));
+      a.face([[cx - s, y1, cz - hw], [cx, y1, cz - hw], [cx, y1, cz - inHW], [cx - s, y1, cz - inHW]], rgb(a, gold));
+      a.face([[cx - hw, y1, cz - s], [cx - inHW, y1, cz - inHW], [cx - inHW, y1, cz + inHW], [cx - hw, y1, cz + s]], rgb(a, gold));
+    }
+    return;
+  }
+  const ringXZ = cn > 1e-4 ? [
+    [-s,  hw], [ s,  hw], [ s,  s], [ hw,  s],
+    [ hw, -s], [ s, -s], [ s, -hw], [-s, -hw],
+    [-s, -s], [-hw, -s], [-hw,  s], [-s,  s],
+  ] : [[-hw, hw], [hw, hw], [hw, -hw], [-hw, -hw]];
+  const M = ringXZ.length;
+  for (let i = 0; i < M; i++) {
+    const [xA, zA] = ringXZ[i], [xB, zB] = ringXZ[(i + 1) % M];
+    const bA = [cx + xA, y0, cz + zA], bB = [cx + xB, y0, cz + zB];
+    const tA = [cx + xA, y1, cz + zA], tB = [cx + xB, y1, cz + zB];
+    if (a.flag('faces')) a.face([bA, bB, tB, tA], rgb(a, gold));
+    lines(a, [tA, tB], false, gold, 0.85);
+    if (i % 3 === 0 || cn <= 1e-4) lines(a, [bA, tA], false, gold, 0.65);
+  }
+  const inHW = Math.max(0, Math.min(s, innerNextHW));
+  if (a.flag('faces') && s - inHW > 0.002) {
+    const strips = [
+      [[-s, inHW], [ s, inHW], [ s,  hw], [-s,  hw]],
+      [[-s, -hw],  [ s, -hw],  [ s, -inHW], [-s, -inHW]],
+      [[ inHW, -inHW], [ hw, -s], [ hw,  s], [ inHW,  inHW]],
+      [[-hw, -s], [-inHW, -inHW], [-inHW,  inHW], [-hw,  s]],
+    ];
+    for (const stXZ of strips) a.face(stXZ.map(([dx, dz]) => [cx + dx, y1, cz + dz]), rgb(a, gold));
+  }
+}
+
+function drawUnbuiltSite(a, site, pBuild, pCarve, mode, tPack, withSeams, u, cutaway = false) {
+  if (pBuild <= 1e-4) return;
+  const [cx, cz] = site.pos;
+  const isKhufu = site === UNBUILT_KHUFU;
+  const isCut = isKhufu && cutaway;
+  const yOrigin = isKhufu ? UNBUILT_Y_BASE : unbuiltTablelandY(cx, cz);
+  const H = site.h / UNBUILT_SCALE_M, B = site.b / UNBUILT_SCALE_M, N = site.courses;
+  const uBuilt = clampUnit(pBuild);
+  const tipPeek = (pBuild >= 0.95 && pCarve < 0.09) ? 0.09 * spanUnit(pBuild, 0.95, 1.0) : 0;
+  const effCarve = Math.max(pCarve, tipPeek);
+  const uCut = 1 - effCarve;
+  const scaffTopU = Math.min(uBuilt, uCut);
+  const yTopM = scaffTopU * site.h;
+  const isBuildingNow = pBuild > 0.01 && pBuild < 0.99 && pCarve < 0.02;
+  const isCarvingNow  = pCarve > 0.01 && pCarve < 0.99;
+
+  const maxScaffTiers = Math.ceil(scaffTopU * N - 1e-6);
+  let activeDeckHW = 0, activeDeckCN = 0, activeDeckY = yOrigin;
+
+  for (let k = 0; k < maxScaffTiers; k++) {
+    const u0 = k / N, u1 = Math.min((k + 1) / N, scaffTopU);
+    if (u1 - u0 <= 1e-4) continue;
+    const tierFrac = (u1 - u0) * N;
+    const y0 = yOrigin + u0 * H, y1 = yOrigin + u1 * H;
+    const g = unbuiltStepGeomM(site, k, mode);
+    if (!g.stepped) {
+      const hw0 = 0.5 * B * (1 - u0), hw1 = 0.5 * B * (1 - u1);
+      const b0 = [cx - hw0, y0, cz - hw0], b1 = [cx + hw0, y0, cz - hw0], b2 = [cx + hw0, y0, cz + hw0], b3 = [cx - hw0, y0, cz + hw0];
+      const t0 = [cx - hw1, y1, cz - hw1], t1 = [cx + hw1, y1, cz - hw1], t2 = [cx + hw1, y1, cz + hw1], t3 = [cx - hw1, y1, cz + hw1];
+      quad(a, b0, b1, t1, t0, ivory, null, 0.6);
+      quad(a, b1, b2, t2, t1, ivory, null, 0.6);
+      quad(a, b2, b3, t3, t2, ivory, null, 0.6);
+      quad(a, b3, b0, t0, t3, ivory, null, 0.6);
+      activeDeckHW = hw1; activeDeckCN = 0; activeDeckY = y1;
+    } else {
+      const fullHW = (0.5 * g.w0) / UNBUILT_SCALE_M, fullCN = g.notchM / UNBUILT_SCALE_M;
+      const isTop = (k === maxScaffTiers - 1);
+      const shaveIn = (isTop && isCarvingNow && tierFrac < 0.35) ? (tierFrac / 0.35) : 1.0;
+      const hw = lerpNum(0.5 * B * (1 - u0), fullHW, shaveIn), cn = fullCN * shaveIn;
+      const nextIn = !isTop ? (0.5 * unbuiltStepGeomM(site, k + 1, mode).w0) / UNBUILT_SCALE_M : (uBuilt > uCut ? 0.5 * B * (1 - u1) : 0);
+      drawUnbuiltNotchedStep(a, cx, cz, y0, y1, hw, cn, nextIn, isCut);
+      activeDeckHW = hw; activeDeckCN = cn; activeDeckY = y1;
+    }
+  }
+
+  if (activeDeckHW > 0.005 && effCarve < 0.99) {
+    const s = Math.max(0, activeDeckHW - activeDeckCN);
+    const ring = activeDeckCN > 1e-4 ? [
+      [-s, activeDeckHW], [s, activeDeckHW], [s, s], [activeDeckHW, s],
+      [activeDeckHW, -s], [s, -s], [s, -activeDeckHW], [-s, -activeDeckHW],
+      [-s, -s], [-activeDeckHW, -s], [-activeDeckHW, s], [-s, s],
+    ] : [[-activeDeckHW, activeDeckHW], [activeDeckHW, activeDeckHW], [activeDeckHW, -activeDeckHW], [-activeDeckHW, -activeDeckHW]];
+    lines(a, ring.map(([dx, dz]) => [cx + dx, activeDeckY, cz + dz]), true, isCarvingNow ? coral : ivory, isCarvingNow ? 1.5 : 1.3);
+    if (a.flag('faces') && uBuilt <= uCut + 1e-4) {
+      a.face([[-s, -s], [s, -s], [s, s], [-s, s]].map(([dx, dz]) => [cx + dx, activeDeckY, cz + dz]), rgb(a, gold));
+    }
+    if (isCarvingNow) {
+      const pyrHW = 0.5 * B * (1 - scaffTopU);
+      for (let side = 0; side < 4; side++) {
+        const pulse = (u * 1.3 + side * 0.25) % 1, rad = lerpNum(pyrHW, activeDeckHW * 1.04, pulse), drop = pulse * 0.024, lat = Math.sin(u * 2.1 + side) * s * 0.45;
+        const pt = side === 0 ? [cx + lat, activeDeckY - drop, cz + rad] : side === 1 ? [cx + rad, activeDeckY - drop, cz - lat] : side === 2 ? [cx - lat, activeDeckY - drop, cz - rad] : [cx - rad, activeDeckY - drop, cz + lat];
+        a.dot(pt, 2.7, rgb(a, gold), true);
+      }
+    }
+  }
+
+  // Smoothly plane-clipped 3D triangular WEDGE TONGUES + sledges climbing UP (Build) or descending DOWN (Carve)
+  if (tPack) {
+    for (const tg of tPack.list) {
+      if (yTopM <= tg.y0 + 0.05) continue;
+      if (isCut && (tg.face === 1 || ((tg.face === 0 || tg.face === 2) && tg.r0In[0] > 8 && tg.r1In[0] > 8))) continue;
+      const fClip = clampUnit((yTopM - tg.y0) / (tg.y1 - tg.y0));
+      const clampX = m => isCut ? [Math.min(0, m[0]), m[1], m[2]] : m;
+      const toW = m => { const cm = clampX(m); return [cx + cm[0] / UNBUILT_SCALE_M, yOrigin + cm[1] / UNBUILT_SCALE_M, cz + cm[2] / UNBUILT_SCALE_M]; };
+      const rClipIn = mix(tg.r0In, tg.r1In, fClip), rClipOut = mix(tg.r0Out, tg.r1Out, fClip);
+      const cBotIn = mix(tg.r0In, tg.cBotEndIn, fClip), cBotOut = mix(tg.r0Out, tg.cBotEndOut, fClip);
+      const rq = [tg.r0In, tg.r0Out, rClipOut, rClipIn].map(toW), ct = [tg.r0Out, cBotOut, rClipOut].map(toW), eq = [cBotOut, cBotIn, rClipIn, rClipOut].map(toW);
+      quad(a, rq[0], rq[1], rq[2], rq[3], blue, blue, 0.95);
+      if (a.flag('faces')) {
+        a.face(ct, rgb(a, gold));
+        a.face(eq, rgb(a, fClip < 0.98 && isCarvingNow ? coral : gold));
+      }
+      lines(a, [ct[0], ct[1], ct[2]], false, gold, 0.8);
+      if (fClip > 0.92) {
+        const p3 = toW(tg.postM);
+        a.dot([p3[0], p3[1] + 0.004, p3[2]], 2.0, rgb(a, ivory), true);
+      }
+      if ((isBuildingNow || isCarvingNow) && tg.face === 0 && fClip > 0.25) {
+        const rawP = (u * 0.9 + tg.k * 0.37 + tg.leg * 0.5) % 1;
+        const sF = (isCarvingNow ? (1 - rawP) : rawP) * fClip;
+        a.dot(toW(mix(tg.midStart, tg.midEnd, sF)), 2.5, rgb(a, isCarvingNow ? gold : ivory), true);
+      }
+    }
+  }
+
+  // Smooth, un-stepped, razor-sharp 51.85° inner pyramid emerging above the lowering scaffolding collar!
+  if (uBuilt > uCut + 1e-4) {
+    const bands = 5;
+    const pCol = pCarve < 0.08 ? gold : ivory;
+    for (let b = 0; b < bands; b++) {
+      const v0 = lerpNum(uCut, uBuilt, b / bands), v1 = lerpNum(uCut, uBuilt, (b + 1) / bands);
+      const y0 = yOrigin + v0 * H, y1 = yOrigin + v1 * H;
+      const hw0 = 0.5 * B * (1 - v0), hw1 = 0.5 * B * (1 - v1);
+      const xR0 = isCut ? 0 : hw0, xR1 = isCut ? 0 : hw1;
+      const p0 = [cx - hw0, y0, cz - hw0], p1 = [cx + xR0, y0, cz - hw0], p2 = [cx + xR0, y0, cz + hw0], p3 = [cx - hw0, y0, cz + hw0];
+      const q0 = [cx - hw1, y1, cz - hw1], q1 = [cx + xR1, y1, cz - hw1], q2 = [cx + xR1, y1, cz + hw1], q3 = [cx - hw1, y1, cz + hw1];
+      if (a.flag('faces')) {
+        if (hw1 < 1e-4) {
+          const ap = [cx, y1, cz];
+          const tris = isCut ? [[p0, p1, ap], [p2, p3, ap], [p3, p0, ap]] : [[p0, p1, ap], [p1, p2, ap], [p2, p3, ap], [p3, p0, ap]];
+          tris.forEach(tri => a.face(tri, rgb(a, pCol)));
+        } else {
+          const qds = isCut ? [[p0, p1, q1, q0], [p2, p3, q3, q2], [p3, p0, q0, q3]] : [[p0, p1, q1, q0], [p1, p2, q2, q1], [p2, p3, q3, q2], [p3, p0, q0, q3]];
+          qds.forEach(qd => a.face(qd, rgb(a, pCol)));
+        }
+      }
+    }
+    const yCollar = yOrigin + uCut * H, hwCollar = 0.5 * B * (1 - uCut);
+    const yPeak   = yOrigin + uBuilt * H, hwPeak = 0.5 * B * (1 - uBuilt);
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz]) =>
+      lines(a, [[cx + sx * hwPeak, yPeak, cz + sz * hwPeak], [cx + sx * hwCollar, yCollar, cz + sz * hwCollar]], false, ivory, 1.55));
+    lines(a, [[cx - hwCollar, yCollar, cz - hwCollar], [cx + hwCollar, yCollar, cz - hwCollar], [cx + hwCollar, yCollar, cz + hwCollar], [cx - hwCollar, yCollar, cz + hwCollar]], true, ivory, 1.15);
+  }
+
+  // Four exterior sight lines to apex (Preprint §4)
+  if (site === UNBUILT_KHUFU && pBuild >= 0.95 && pCarve < 0.92) {
+    const apex = [cx, yOrigin + H, cz], out = 0.5 * B * 1.16;
+    [[-out, -out], [out, -out], [out, out], [-out, out]].forEach(([ox, oz]) =>
+      lines(a, [[cx + ox, yOrigin, cz + oz], apex], false, jade, 0.9));
+  }
+
+  if (withSeams && pCarve > 0.35) {
+    for (const off of [-0.24, 0.21]) {
+      for (let face = 0; face < 4; face++) {
+        for (let s = 1; s < 7; s += 2) {
+          const uu0 = Math.max(uCut + 0.02, 0.10 + (s / 7) * 0.75);
+          const uu1 = Math.max(uCut + 0.02, 0.10 + ((s + 0.65) / 7) * 0.75);
+          if (uu1 <= uu0 + 0.01) continue;
+          const ptAt = uu => {
+            const hw = 0.5 * B * (1 - uu) + 0.003, lat = off * B * (1 - uu), yy = yOrigin + uu * H;
+            return face === 0 ? [cx + lat, yy, cz + hw] : face === 1 ? [cx + lat, yy, cz - hw]
+              : face === 2 ? [cx + hw, yy, cz + lat] : [cx - hw, yy, cz + lat];
+          };
+          lines(a, [ptAt(uu0), ptAt(uu1)], false, blue, 1.1);
+        }
+      }
+    }
+  }
+}
+
+function unbuiltPyramid(a, uOffset = 0, period = 64, cutaway = false) {
+  const n = frame(a, period), u = Math.min(63.999, uOffset + n + a.phase);
+  const st = unbuiltPyramidState(u);
+
+  // 1. Continuous sloping Mokattam tableland (Turn 0 untouched -> perimeter socket cut + flush quarry opening)
+  drawUnbuiltEarthworks(a, st, u, cutaway);
+
+  // 2. Sites + Khufu Interior Passages & 5-Tier Aswan Red-Granite King's Chamber Pagoda (+43..65 m)
+  const tPack = UNBUILT_TONGUES[st.sch];
+  drawUnbuiltSite(a, UNBUILT_KHUFU, st.pBuild1, st.pCarve1, st.sch, tPack, false, u, cutaway);
+  drawUnbuiltInteriorPagoda(a, st);
+  if (!st.inStub) {
+    drawUnbuiltSite(a, UNBUILT_KHAFRE, st.pBuild2, st.pCarve2, 'frustum', UNBUILT_TONGUES.khafre, true, u, false);
+    drawUnbuiltSite(a, UNBUILT_MENKAURE, st.pBuild3, st.pCarve3, 'frustum', UNBUILT_TONGUES.menkaure, false, u, false);
+  }
+
+  // 3. Unbuilt scaffolding offcut haul streams from active carving collar
+  const haul = (fromS, yOrig, toXZ, active, prog) => {
+    if (!active && !a.flag('trails')) return;
+    const yCol = yOrig + (fromS.h / UNBUILT_SCALE_M) * Math.max(0.06, 1 - prog);
+    const hwCol = (0.5 * fromS.b / UNBUILT_SCALE_M) * Math.min(0.95, 0.35 + 0.65 * prog);
+    const p0 = [fromS.pos[0] + hwCol * 0.7, yCol, fromS.pos[1]];
+    const pm = [(p0[0] + toXZ[0]) * 0.5, UNBUILT_Y_FLOOR + 0.025, (p0[2] + toXZ[1]) * 0.5];
+    const p1 = [toXZ[0], UNBUILT_Y_FLOOR + 0.02, toXZ[1]];
+    lines(a, [p0, pm, p1], false, active ? gold : quiet, active ? 1.2 : 0.75);
+    if (active) {
+      for (let b = 0; b < 5; b++) {
+        const f = (u * 0.48 + b / 5) % 1;
+        a.dot(f < 0.5 ? mix(p0, pm, f * 2) : mix(pm, p1, (f - 0.5) * 2), 2.8, rgb(a, gold), true);
+      }
+    }
+  };
+  haul(UNBUILT_KHUFU, UNBUILT_Y_BASE, st.inStub ? [0.22, 0.44] : UNBUILT_KHAFRE.pos, st.pCarve1 > 0.01 && (st.inStub ? st.pCarve1 < 0.99 : st.pBuild2 < 0.99), st.pCarve1);
+  if (!st.inStub) haul(UNBUILT_KHAFRE, UNBUILT_Y_FLOOR, UNBUILT_MENKAURE.pos, st.pCarve2 > 0.01 && st.pBuild3 < 0.99, st.pCarve2);
+
+  // 4. Annexes / 4th-Dynasty absorption & Video 13:16 1.00 Mt stacked reusable stone grid
+  if (st.annexMass > 0.01) {
+    const g = Math.min(1.2, Math.max(0.25, st.annexMass / 1.72));
+    box3D(a, [0.22, UNBUILT_Y_FLOOR + 0.020 * g, 0.44], [0.12 * g, 0.020 * g, 0.060 * g], jade, jade, 0.85);
+  }
+  if (st.remainder > 0.02) {
+    const rows = Math.max(1, Math.round(4 * st.remainder));
+    for (let c = 0; c < 3; c++) {
+      for (let r = 0; r < rows; r++) {
+        const bx = 0.86 + (c - 1) * 0.055, by = UNBUILT_Y_FLOOR + r * 0.018 + 0.012, bz = 0.34;
+        quad(a, [bx - 0.02, by, bz - 0.016], [bx + 0.02, by, bz - 0.016], [bx + 0.02, by, bz + 0.016], [bx - 0.02, by, bz + 0.016], gold, gold, 0.85);
+      }
+    }
+  }
+
+  // 5. Optional guides (8:02 base-angle error missing apex + Preprint Fig. 17 5.38M m³ straight-ramp earth cube) under `trails`
+  if (a.flag('trails')) {
+    const [cx, cz] = UNBUILT_KHUFU.pos, B = UNBUILT_KHUFU.b / UNBUILT_SCALE_M, H = UNBUILT_KHUFU.h / UNBUILT_SCALE_M;
+    const eL = [cx - 0.055, UNBUILT_Y_BASE + H * 1.06, cz + 0.03], eR = [cx + 0.065, UNBUILT_Y_BASE + H * 0.95, cz - 0.03];
+    lines(a, [[cx - B * 0.5, UNBUILT_Y_BASE, cz], eL], false, coral, 1.2);
+    lines(a, [[cx + B * 0.5, UNBUILT_Y_BASE, cz], eR], false, coral, 1.2);
+    a.dot(eL, 2.8, rgb(a, coral), false);
+    a.dot(eR, 2.8, rgb(a, coral), false);
+    const side = Math.cbrt(5.38e6) / UNBUILT_SCALE_M;
+    box3D(a, [-1.04, UNBUILT_Y_FLOOR + side * 0.5, -0.36], [side * 0.5, side * 0.5, side * 0.5], null, coral, 0.85);
+  }
+
+  if (a.flag('labels')) {
+    if (u < 0.36 && !st.inStub) {
+      a.label([0, unbuiltTablelandY(0, 0) + 0.12, 0], 'Turn 0 BEFORE · Untouched sloping Mokattam tableland');
+    } else {
+      a.label([UNBUILT_KHUFU.pos[0], UNBUILT_Y_FLOOR - 0.07, UNBUILT_KHUFU.pos[1] + 0.50],
+        `Khufu ${st.mass1.toFixed(2)} Mt (${st.inStub ? '42 m stub >120 m' : '80 m stepped scaffolding'})`);
+    }
+    if ((st.quarryExcavated - st.staging) > 0.15) {
+      a.label([UNBUILT_QUARRY_POS[0], UNBUILT_Y_FLOOR - 0.16, UNBUILT_QUARRY_POS[1] + 0.14],
+        `Quarry −${(st.quarryExcavated - st.staging).toFixed(2)} Mt (0 earth fill)`);
+    }
+    if (st.pBuild1 * UNBUILT_KHUFU.h > 43.0 && (cutaway || !a.flag('faces'))) {
+      a.label([UNBUILT_KHUFU.pos[0] + 0.10, UNBUILT_Y_BASE + 56 / UNBUILT_SCALE_M, UNBUILT_KHUFU.pos[1] - 0.05],
+        `King’s Chamber 5-Tier Pagoda (+43–64 m · 9m→3.6m switch)`);
+    }
+    if (!st.inStub && st.pBuild2 > 0.02) {
+      a.label([UNBUILT_KHAFRE.pos[0], UNBUILT_Y_FLOOR - 0.06, UNBUILT_KHAFRE.pos[1] + 0.44], `Khafre ${st.mass2.toFixed(2)} Mt [video loop]`);
+      if (st.pBuild3 > 0.02) a.label([UNBUILT_MENKAURE.pos[0], UNBUILT_Y_FLOOR - 0.05, UNBUILT_MENKAURE.pos[1] + 0.24], `Menkaure ${st.mass3.toFixed(2)} Mt`);
+    }
+  }
+
+  const builtSum = st.staging + st.mass1 + st.mass2 + st.mass3 + st.annexMass;
+  const surpTxt = st.inStub
+    ? `stub surplus ${(UNBUILT_SURPLUS.stub / 1e3).toFixed(1)}k m³ (38× cheaper)`
+    : `scaffolding surplus ${(UNBUILT_SURPLUS.frustum / 1e6).toFixed(2)}M m³ (47%)`;
+  caption(a, `Stone: ${st.bedrock.toFixed(2)} bedrock + ${builtSum.toFixed(2)} plinth/built + ${st.transit.toFixed(2)} transit + ${st.remainder.toFixed(2)} rem = ${st.total.toFixed(2)} Mt · ${surpTxt} · 3D wedge tongues ${tPack.gradeDeg.toFixed(1)}° [video], 9m/3.6m · slope ${UNBUILT_PYR_DEG.toFixed(2)}°`);
+}
+
+// ============================================================================
+// CATALOG EXPORT (29 NATIVE 3D STAGE STUDIES)
 // ============================================================================
 
 const make = (id, title, group, period, previewTurn, sourceFile, details, draw, extra = {}) => ({
@@ -1663,6 +2245,21 @@ export const studies = [
   make('unified-master-framework', 'The nine-part framework', LADDERS, 54, 27, 'unified_master_framework',
     'Nine discrete, variational, geometric and quantum regimes orbit the central {0,1}³ interlocking parity-tetrahedra core.',
     unifiedMasterFramework),
+  make('unbuilt-pyramid', 'The unbuilt pyramid · Moving earth, stepped scaffolding and carve', LADDERS, 64, 25, 'unbuilt_pyramid',
+    'Choi’s (2021) top-down pyramid reconstruction as measured in Dubray & Choi (Preprints.org 202609.1287 v2, Sept 20, 2026, not peer-reviewed) alongside DamiLee’s (Jan 29, 2026) visual earthwork and plateau-loop reading. Turns 0–6 shave and square a contoured limestone hill outcrop into a 3-step foundation plinth; Turns 6–20 excavate the central-field horseshoe quarry pit south of Khufu (0 m³ imported earth fill) while raising Choi’s 80 m-top stepped masonry scaffolding (8.59 Mt vs. spoken "8 Mt"; recessed L-corner pockets, turning posts, solid 3D triangular wedge tongues 9 m wide below 43 m and 3.6 m above, 4 exterior sight lines); Turns 20–34 unbuild the scaffolding collar top-down as the smooth 51.85° pyramid (5.80 Mt, 1.21M m³ = 47% ≈ 2.79 Mt surplus) emerges cleanly above it; Turns 48–63 spotlight the preprint’s 38×-cheaper 42 m (80-cubit) stub collar above 120 m (31,759 m³ surplus). Honest seam: 7.0° tongue grade and the 14.00 Mt Khufu→Khafre→Menkaure plateau loop (1.00 Mt reusable grid) come from the video only; Khafre’s vertical bonding-stone seam positions are supplied; switch History and guides off for the unadorned source layer.',
+    a => unbuiltPyramid(a, 0, 64), { day: 9 }),
+  make('unbuilt-pyramid-earthworks', 'The unbuilt pyramid · Untouched tableland, rock core and quarry', LADDERS, 14, 0, 'unbuilt_pyramid',
+    'Before-and-earthworks stage (Turns 0–13): Turn 0 shows Giza’s untouched sloping Mokattam limestone tableland (zero pre-piled mounds); Turns 1–6 cut a dead-level 230.3 m perimeter socket around the natural 7.5 m living-bedrock core knoll and drive the 26.2° Descending Passage to the −30 m Subterranean Chamber before sinking the central-field horseshoe quarry pit south of Khufu.',
+    a => unbuiltPyramid(a, 0, 14, true), { day: 9 }),
+  make('unbuilt-pyramid-pagoda', 'The unbuilt pyramid · King’s Chamber 5-tier pagoda cutaway', LADDERS, 22, 5, 'unbuilt_pyramid',
+    'Meridian half-section cutaway (Turns 8–29): reveals the open-sky course-by-course assembly of the Queen’s Chamber (+21.4 m), corbelled Grand Gallery (+21.4–43.0 m), and the Aswan red-granite King’s Chamber crowned by its five stacked 50–80 t granite-beam relieving chambers (Davison’s, Wellington’s, Nelson’s, Lady Arbuthnot’s, Campbell’s) and pitched limestone chevron gable roof (+43.0–64.5 m)—the exact horizon where Choi’s tongues narrow from 9.0 m (17 cubits) to 3.6 m (7 cubits)—followed by top-down scaffolding carving around the sealed interior pagoda.',
+    a => unbuiltPyramid(a, 8, 22, true), { day: 9 }),
+  make('unbuilt-pyramid-plateau-loop', 'The unbuilt pyramid · Three-pyramid stone cascade', LADDERS, 18, 12, 'unbuilt_pyramid',
+    'Plateau-wide stone conservation stage (Turns 30–47, DamiLee 2026 video model): as Khufu’s 2.79 Mt notched scaffolding unbuilds top-down, offcut blocks feed Khafre (4.88 Mt final + 1.62 Mt offcuts), Menkaure (0.60 Mt) and a 1.00 Mt reusable stone grid while conserving 14.00 Mt total plateau limestone.',
+    a => unbuiltPyramid(a, 30, 18), { day: 9 }),
+  make('unbuilt-pyramid-stub', 'The unbuilt pyramid · Preprint 42 m apex stub', LADDERS, 16, 10, 'unbuilt_pyramid',
+    'Dubray & Choi (2026, §4a) optimized apex stub stage (Turns 48–63): normal smooth courses rise directly to 120 m (width 41.9 m = 80 royal cubits), and only the top 26.6 m uses a stepped masonry collar—shrinking temporary surplus stone 38× from 1.21M m³ (47%) to ~31.2k m³ (1.2%).',
+    a => unbuiltPyramid(a, 48, 16), { day: 9 }),
 
   // 2 · Curves and gravity
   make('six-eras-of-curve', 'Six eras of the curve', CURVES, 48, 35, 'six_eras_of_curve',

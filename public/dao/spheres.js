@@ -176,12 +176,17 @@ function sixEight(a){
   caption(a,['Six directions and their center','Eight corners and the two parity tetrahedra','Six cube-face centers inside eight corners'][n]);
 }
 const iso=v=>[(v[1]-v[2])/Math.sqrt(2),-(v[0]+v[1]+v[2])/Math.sqrt(3),(2*v[0]-v[1]-v[2])/Math.sqrt(6)];
-function pillars(a){
+const pillarViews=[
+  {id:'honest_cube_pillars',title:'Three pillars of the cube',yaw:0,pitch:0,previewTurn:7,details:'Front elevation of the orthonormal basis that turns the 000–111 body diagonal upright: the eight cube corners align strictly into three vertical pillars (−1/√2, 0, +1/√2).'},
+  {id:'honest_cube_star',title:'Six-rayed dual star of the cube',yaw:0,pitch:Math.PI/2,previewTurn:7,details:'Overhead orthographic view straight down the upright 000–111 diagonal: black (000) and white (111) meet at the center while the six remaining corners form two interlocked equilateral parity triangles.'},
+  {id:'honest_cube_3d',title:'Tilted cube · Three-quarter view',yaw:.52,pitch:.30,previewTurn:7,details:'Three-quarter 3D view of the upright body-diagonal cube showing how the even and odd parity tetrahedra span the three vertical pillars.'},
+];
+function pillars(a,label='black–white diagonal vertical'){
   const n=frame(a,9),r=.54;
   body(a,seq(8),r,origin,[1,2],{basis:iso,lit:i=>i===n,active:n});
   if(a.flag('trails'))lines(a,seq(Math.min(n+1,8)).map(i=>mul(iso(cube[i]),r)),false,gold,2);
   if(n===8)a.dot(origin,5,rgb(a,gold));
-  caption(a,n===8?'Carry at the center':'Address '+n.toString(2).padStart(3,'0')+' · black–white diagonal vertical');
+  caption(a,n===8?'Carry at the center':'Address '+n.toString(2).padStart(3,'0')+' · '+label);
 }
 function simplex(a){
   const n=frame(a,8)+1;
@@ -343,7 +348,9 @@ export const treePaths=[[1,2],[1,3],[1,6],[2,3],[2,4],[2,6],[3,5],[3,6],[4,5],[4
 const u=Math.sqrt(3)/2;
 export const helix=[[0,1.45,0],[u,1.02,.5],[-u,1.02,.5],[u,.34,-.5],[-u,.34,-.5],[0,-.02,0],[u,-.46,.5],[-u,-.46,.5],[0,-.92,-1],[0,-1.45,0]].map(p=>mul(p,.62));
 export const hiddenTreePoint=[0,.67,.62];
-const gridNode=([x,y,z])=>[(x-y)*.54,(2*z-x-y)*.31,-(x+y+z-2)*.44];
+// Raw centered 3D coordinates of two stacked unit cubes {0,1}×{0,1}×{0,1,2} in Stage (+Y up) space.
+// Viewing along [yaw = π/4, pitch = atan(1/√2)] projects [X,Y,Z] onto three exact Tree-of-Life pillars!
+const gridNode=([x,y,z])=>[(x-.5)*.48,(z-.62)*.48,(y-.5)*.48];
 const gridTree=[[0,0,2],[1,0,2],[0,1,2],[1,0,1],[0,1,1],[.5,.5,.5],[1,0,0],[0,1,0],[1,1,0],[1,1,-.85]].map(gridNode);
 function follow(a,points,p,color){
   const progress=Math.min(points.length-1,Math.max(p,0)),i=Math.floor(progress);
@@ -474,7 +481,7 @@ export const studies=[
   study('pure_math_3d_time','Three scales on one clock',65,'Three adjacent registers fill one corner every 1, 8 and 64 turns.',cellRow),
   study('single_clock_branch','Center branch on carry',65,'The slow central cage advances when the outer cage overflows. At 64 both registers carry.',single),
   study('dual_tetrahedra','One counter or two registers',18,'Two successive demonstrations contrast the parity classes of one clock with independently fillable buckets, shown in a transfer run.',a=>registers(a,false)),
-  study('honest_cube_pillars','Three pillars of the cube',9,'An orthonormal basis turns the 000–111 body diagonal upright. Orbit to see the six-rayed overhead projection.',pillars),
+  ...pillarViews.map(v=>({...study(v.id,v.title,9,v.details,a=>pillars(a,v.id==='honest_cube_star'?'overhead dual parity triangles':v.id==='honest_cube_3d'?'upright diagonal in 3D':'three vertical pillars')),source:'archive/three-axes-and-spheres/honest_cube_pillars.html',previewTurn:v.previewTurn})),
   study('fastest_circle','Bit-reversed circle',32,'Sequential base-two radical inversion compared with the complete regular polygon at the next power of two.',fastest),
   study('hoop_vs_ball','Hoop and ball',24,'A plane tilts through a quarter-turn. Its circle foreshortens, while a spherical silhouette has constant radius.',hoopBall),
   study('hilbert_space_vs_3d','Basis hop and unit vector',60,'Discrete basis-axis visits beside a normalized three-component real vector. Every fifteen turns, a bit-reversed sample selects an axis using the squared component weights. Measurement is deterministic for replay.',hilbert),
@@ -484,7 +491,9 @@ export const studies=[
   {...study('outward_pathhome_3d','Integer shells and the return home',64,'Exact integer triples at squared radii 0, 1, 3, 9, 41, 81 and 225. A nearest-neighbor tour visits each shell. The returning swirl is a drawing choice.',pathHome),sourceUrl:'/dao/nearest-neighbor-pathseeker/'},
   study('lightning_vs_carry','Lightning and carry',32,'The binary path through 000–1000 is compared with a ten-station lightning path.',lightning),
   study('tree_3d','Tree in three dimensions',10,'Ten helical vertices, the hidden point and the 22 paths. The lightning order is drawn through the stations.',a=>tree(a,false)),
-  study('two_cubes_tree','Two stacked cubes',10,'Twelve lattice corners form two joined cubes. The diagram places the ten stations and the two cube centers in that frame.',a=>tree(a,true)),
+  {...study('two_cubes_tree','Two stacked cubes · Tree projection',10,'Twelve lattice corners form two joined 3D cubes. Looking straight down the [1, 1, 1] isometric sightline aligns the corners, lower-cube 3D center (Tiferet) and pendant stem into the three vertical pillars and ten stations.',a=>tree(a,true)),previewTurn:5},
+  {...study('two_cubes_3d','Two stacked cubes · 3D tower',10,'Second view from the stacked-cube draft: rotating off the isometric diagonal reveals the upright double-cube lattice tower with Tiferet (0.5, 0.5, 0.5) and Da’at (0.5, 0.5, 1.5) suspended at the exact 3D centers of the two cubes.',a=>tree(a,true)),source:'archive/three-axes-and-spheres/two_cubes_tree.html',previewTurn:5},
+  {...study('two_cubes_flat_face','Two stacked cubes · Flat square face',10,'Third view from the stacked-cube draft: looking straight at a flat square cube face collapses the twelve 3D corners into two vertical columns of three dots, showing why a flat face has no central pillar.',a=>tree(a,true)),source:'archive/three-axes-and-spheres/two_cubes_tree.html',previewTurn:5},
   study('seed_handoff','Seed handoff',32,'A checkpoint simulation triggers at counts 6 and 12. Its sparse and dense word models are scheduled demonstrations, not compilation proofs.',seed),
   study('handoff_only','Six-beat handoff',6,'Three hosts pass a live count and two jobs through six source storyboard states.',handoff),
   study('one_two_three_link','Wheel, word, interpreter',22,'A 22-spoke wheel, a three-bit word printer and an illustrative interpreter share the turn.',linked),

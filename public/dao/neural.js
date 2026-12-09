@@ -73,9 +73,9 @@ function tickCarryFlash() {
   else carryInteractive.flash = 0;
 }
 
-function drawCorticalCarry(a) {
+function drawCorticalCarry(a, neuronOnly = false) {
   tickCarryFlash();
-  const period = 24;
+  const period = neuronOnly ? 12 : 24;
   const turn = ((a.turn % period) + period) % period;
   const ph = a.phase;
   const col = c => (a.flag('color') ? c : null);
@@ -378,9 +378,10 @@ function grpColor(grp, a) {
   return grp === 'shared' ? jade : grp === 'laugh' ? gold : cyan;
 }
 
-function drawBrainMRA(a) {
-  const period = 36;
-  const turn = ((a.turn % period) + period) % period;
+function drawBrainMRA(a, fixedMode = null) {
+  const period = fixedMode ? 14 : 36;
+  const rawTurn = ((a.turn % period) + period) % period;
+  const turn = fixedMode === 'chills' ? rawTurn + 14 : rawTurn;
   const ph = a.phase;
 
   // Act I (0..13): Laugh (collapse -> ○)
@@ -561,6 +562,177 @@ function mraClick({ x, y, projectPoint }, sound) {
   return true;
 }
 
+// ---------------------------------------------------------------------------
+// Study 3: Spatial MRI and ternary weight stack · Semantic spotlight
+// Adapted from apple_figma_tensor_ux.html:
+//   Left (-0.54): Ghosted 3T TOF MRA shell + glowing active circuit spotlight
+//   Right (+0.54): 4-layer (L0..L3) isometric glass Transformer slab stack
+//                  with ternary W ∈ {-1, 0, +1} micro-weights at 4x semantic zoom
+//   Bridge: 3D quadratic Bézier causal ribbons coupling biological & silicon gates
+//           across #204 Carry Gate (NAc ●), #089 Reset (→ ○), #512 Scale Bloom.
+// ---------------------------------------------------------------------------
+const TENSOR_WEIGHT_GRID = (() => {
+  const out = [];
+  let s0 = 1337;
+  const rnd = () => { s0 = (s0 * 16807) % 2147483647; return (s0 - 1) / 2147483646; };
+  for (let l = 0; l < 4; l++) {
+    const layer = [];
+    for (let r = 0; r < 6; r++) {
+      const row = [];
+      for (let c = 0; c < 6; c++) {
+        const u = rnd();
+        row.push(u < 0.24 ? -1 : u > 0.74 ? 1 : 0);
+      }
+      layer.push(row);
+    }
+    out.push(layer);
+  }
+  return out;
+})();
+
+const TENSOR_FEATURES = [
+  {
+    id: '#204 Carry Gate',
+    col: gold,
+    nodes: ['pstg', 'ains', 'caud', 'vta', 'nac'],
+    heads: [[0, 1], [1, 2], [2, 2], [3, 1]],
+    caption: '#204 Carry Gate · 98% ghosted shell + NAc ● [±8,10,−8] coupled to Layer 2–3 carry heads',
+  },
+  {
+    id: '#089 Reset (→ ○)',
+    col: coral,
+    nodes: ['nac', 'pacc', 'dcb', 'oper', 'pag'],
+    heads: [[0, 3], [1, 1], [2, 0], [3, 2]],
+    caption: '#089 Reset (→ ○) · pACC & inhibitory −1 weight heads prune clash and vent surplus via PAG',
+  },
+  {
+    id: '#512 Scale Bloom',
+    col: cyan,
+    nodes: ['nac', 'mpfc', 'thal', 'pcu', 'hyp'],
+    heads: [[0, 0], [1, 2], [2, 3], [3, 0], [3, 3]],
+    caption: '#512 Scale Bloom · mPFC & global attention heads open 4× ternary W ∈ {−1, 0, +1} micro-weights',
+  },
+];
+
+function rotLocal([x, y, z], yaw, pitch) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const v = sy * x + cy * z;
+  return [cy * x - sy * z, cp * y - sp * v, cp * v + sp * y];
+}
+
+function drawSpatialTensorUX(a) {
+  const period = 27;
+  const turn = ((a.turn % period) + period) % period;
+  const featIdx = Math.floor(turn / 9) % 3;
+  const sub = (turn % 9) + a.phase; // 0..9: 0..3 = 1x Shell, 3..6 = 2x Flow, 6..9 = 4x Ternary Cells
+  const zoomTier = sub < 3 ? 1 : sub < 6 ? 2 : 4;
+  const F = TENSOR_FEATURES[featIdx];
+  const fCol = a.flag('color') ? F.col : null;
+  const leftC = [-0.54, 0.02, 0], rightC = [0.54, 0.02, 0];
+  const mraScale = 0.44;
+  const mapLeft = p => add(leftC, mul(rotLocal(p, -0.82, 0.20), mraScale));
+
+  // 1. Left: 98%-ghosted 3T MRA cortical shell & Circle of Willis + 100% active circuit spotlight
+  for (let e = 0; e < C_EDGES.length; e += 2) {
+    const [u, v] = C_EDGES[e];
+    a.line(mapLeft(C_VERTS[u]), mapLeft(C_VERTS[v]), gray(0.14), 0.55);
+  }
+  if (a.flag('trails')) {
+    const vCol = a.flag('color') ? 'rgba(224,99,119,0.28)' : gray(0.22);
+    for (const poly of VESSELS) {
+      for (let i = 1; i < poly.length; i += 2) {
+        a.line(mapLeft(poly[i - 1]), mapLeft(poly[Math.min(poly.length - 1, i + 1)]), vCol, 0.7);
+      }
+    }
+  }
+  const spotPts = F.nodes.map(id => mapLeft(mniToStage(NODE_MAP[id].mni)));
+  for (let i = 1; i < spotPts.length; i++) {
+    const A = spotPts[i - 1], C = spotPts[i];
+    const B = [(A[0] + C[0]) * 0.5, Math.max(A[1], C[1]) + 0.08, (A[2] + C[2]) * 0.5];
+    let prev = A;
+    for (let s = 1; s <= 8; s++) {
+      const cur = bezier3(A, B, C, s / 8);
+      a.line(prev, cur, fCol, 1.9);
+      prev = cur;
+    }
+  }
+  const pulseSeg = ((sub * 0.55) % 1) * (spotPts.length - 1);
+  const si = Math.min(spotPts.length - 2, Math.floor(pulseSeg)), su = pulseSeg - si;
+  const pA = spotPts[si], pC = spotPts[si + 1];
+  a.dot(bezier3(pA, [(pA[0] + pC[0]) * 0.5, Math.max(pA[1], pC[1]) + 0.08, (pA[2] + pC[2]) * 0.5], pC, su), 4.2, fCol, true);
+  spotPts.forEach((p, idx) => {
+    const nd = NODE_MAP[F.nodes[idx]];
+    const key = idx === spotPts.length - 1;
+    a.dot(p, key ? 4.8 : 3.2, fCol, true);
+    if (a.flag('labels') && (key || (zoomTier >= 2 && idx === 0))) {
+      a.label(add(p, [0, 0.115, 0]), zoomTier === 4 && key ? nd.label + ' [' + nd.mni.join(',') + ']' : nd.label);
+    }
+  });
+
+  // 2. Right: 4-Layer Isometric Glass Transformer Slab Stack (L0 bottom -> L3 top)
+  const activeSet = new Set(F.heads.map(([l, h]) => l + '_' + h));
+  const headPos = Array.from({ length: 4 }, () => []);
+  const mapRight = p => add(rightC, rotLocal(p, 0.36, 0.32));
+
+  for (let l = 0; l < 4; l++) {
+    const ly = (l - 1.5) * 0.25;
+    const hw = 0.34, hd = 0.17;
+    const slab = [[-hw, ly, -hd], [hw, ly, -hd], [hw, ly, hd], [-hw, ly, hd]].map(mapRight);
+    if (a.flag('faces')) a.face(slab, gray(0.06));
+    for (let k = 0; k < 4; k++) a.line(slab[k], slab[(k + 1) % 4], gray(0.28), 0.75);
+    if (a.flag('labels')) a.label(mapRight([-hw - 0.08, ly, 0]), 'L' + l);
+
+    for (let h = 0; h < 4; h++) {
+      const hx = (h - 1.5) * 0.16;
+      const isAct = activeSet.has(l + '_' + h);
+      const hc = mapRight([hx, ly + 0.006, 0]);
+      headPos[l][h] = hc;
+      const tw = 0.062, td = 0.095;
+      const tile = [[hx - tw, ly + 0.005, -td], [hx + tw, ly + 0.005, -td], [hx + tw, ly + 0.005, td], [hx - tw, ly + 0.005, td]].map(mapRight);
+      if (a.flag('faces') && isAct) a.face(tile, fCol || gray(0.22));
+      for (let k = 0; k < 4; k++) a.line(tile[k], tile[(k + 1) % 4], isAct ? fCol : gray(0.22), isAct ? 1.45 : 0.65);
+
+      // 4x Semantic Zoom: peel active attention heads open into ternary W ∈ {-1, 0, +1} micro-weights!
+      if (zoomTier === 4 && isAct) {
+        for (let rr = 0; rr < 2; rr++) {
+          for (let cc = 0; cc < 3; cc++) {
+            const wv = TENSOR_WEIGHT_GRID[l][h + rr][cc];
+            const mp = mapRight([hx + (cc - 1) * 0.032, ly + 0.012, (rr - 0.5) * 0.08]);
+            const wCol = a.flag('color') ? (wv > 0 ? cyan : wv < 0 ? coral : gray(0.35)) : null;
+            a.dot(mp, wv === 0 ? 1.4 : 2.5, wCol, wv !== 0);
+          }
+        }
+      } else {
+        a.dot(hc, isAct ? 3.5 : 1.7, isAct ? fCol : gray(0.35), isAct);
+      }
+    }
+  }
+
+  // Inter-layer attention circuits inside the 4-layer stack
+  for (let i = 1; i < F.heads.length; i++) {
+    const [l0, h0] = F.heads[i - 1], [l1, h1] = F.heads[i];
+    if (l0 !== l1) a.line(headPos[l0][h0], headPos[l1][h1], fCol, 1.35);
+  }
+
+  // 3. Cross-domain causal Bézier ribbons bridging MNI nuclei <-> Transformer Carry Heads across (0,0,0)
+  for (let b = 0; b < Math.min(3, F.heads.length); b++) {
+    const src = spotPts[Math.min(spotPts.length - 1, b + 2)];
+    const [tl, th] = F.heads[b];
+    const dst = headPos[tl][th];
+    const ctrl = [0, Math.max(src[1], dst[1]) + 0.14 - b * 0.06, 0.12];
+    let prev = src;
+    for (let s = 1; s <= 12; s++) {
+      const cur = bezier3(src, ctrl, dst, s / 12);
+      a.line(prev, cur, b === 0 ? fCol : gray(0.32), b === 0 ? 1.4 : 0.85);
+      prev = cur;
+    }
+    if (b === 0) a.dot(bezier3(src, ctrl, dst, (sub * 0.45) % 1), 3.6, fCol, true);
+  }
+  a.dot([0, 0.02, 0], 3.0, fCol, false);
+
+  a.caption(zoomTier + '× semantic zoom · ' + F.caption);
+}
+
 export const studies = [{
   id: 'cortical-carry-laugh',
   title: 'Cortical compression and the carry laugh',
@@ -582,7 +754,29 @@ export const studies = [{
     if (sound?.enabled) sound.playNeuralEvent('carry-spike');
     return true;
   },
-  draw: drawCorticalCarry,
+  draw: a => drawCorticalCarry(a, false),
+}, {
+  id: 'spiking-neuron-carry',
+  title: 'Single spiking neuron · Integrate-and-fire carry',
+  group: 'Neuroscience and vectors',
+  period: 12,
+  previewTurn: 3,
+  turnMs: 820,
+  day: 9,
+  style: '3d',
+  source: 'research/cs-lattices-and-bypasses.md',
+  sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/research/cs-lattices-and-bypasses.md',
+  details: 'Second button mode of the cortical carry draft: six dendritic branches deliver synaptic packets into a local {0,1}³ soma cube until V_m hits the Mēden agan threshold ring, firing one saltatory pulse down a five-node myelinated axon into the next-scale {0,1}³ register while resetting local potential cleanly to ○.',
+  wordAt: turn => carryWordAt(((turn % 12) + 12) % 12),
+  onSoundTurn: (turn, cv, sound) => carrySoundTurn(((turn % 12) + 12) % 12, cv, sound),
+  activeMotion: () => carryInteractive.flash > 0.004,
+  onClick(_info, sound) {
+    carryInteractive.flash = 1.0;
+    carryInteractive.lastMs = performance.now();
+    if (sound?.enabled) sound.playNeuralEvent('carry-spike');
+    return true;
+  },
+  draw: a => drawCorticalCarry(a, true),
 }, {
   id: 'laugh-and-goosebumps',
   title: 'Neural laugh and goosebumps · Collapse to ○ vs. shell',
@@ -598,5 +792,52 @@ export const studies = [{
   wordAt: mraWordAt,
   onSoundTurn: mraSoundTurn,
   onClick: mraClick,
-  draw: drawBrainMRA,
+  draw: a => drawBrainMRA(a, null),
+}, {
+  id: 'mra-neural-laugh',
+  title: '3T MRA · Neural laugh discharge to ○',
+  group: 'Neuroscience and vectors',
+  period: 14,
+  previewTurn: 11,
+  turnMs: 760,
+  day: 9,
+  style: '3d',
+  source: '3T TOF MRA · Caruana 2015 · Wattendorf 2013',
+  sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/research/cs-lattices-and-bypasses.md',
+  details: 'Dedicated Laugh (→ ○) mode of the 3T MRA study: after the shared striatal anticipation ramp reaches Nucleus Accumbens [±8, 10, −8], pregenual ACC, Dorsal Cingulum and Frontal Operculum trigger ~5 Hz Periaqueductal Gray expiratory rings that vent prepared tension back to zero.',
+  wordAt: turn => mraWordAt(((turn % 14) + 14) % 14),
+  onSoundTurn: (turn, cv, sound) => mraSoundTurn(((turn % 14) + 14) % 14, cv, sound),
+  onClick: mraClick,
+  draw: a => drawBrainMRA(a, 'laugh'),
+}, {
+  id: 'mra-goosebumps-shell',
+  title: '3T MRA · Goosebumps and expanding 2× shell',
+  group: 'Neuroscience and vectors',
+  period: 14,
+  previewTurn: 11,
+  turnMs: 760,
+  day: 9,
+  style: '3d',
+  source: '3T TOF MRA · Salimpoor 2011 · Wassiliwizky 2017 · Sachs 2016',
+  sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/research/cs-lattices-and-bypasses.md',
+  details: 'Dedicated Goosebumps / Frisson (→ 2× shell) mode of the 3T MRA study: from the same Nucleus Accumbens [±8, 10, −8] carry gate, safe-vastness appraisal opens mPFC, Mediodorsal Thalamus, Precuneus, Hypothalamus and Locus Coeruleus, inflating the outer 2× cortical frame and radial piloerection bristles.',
+  wordAt: turn => mraWordAt(14 + (((turn % 14) + 14) % 14)),
+  onSoundTurn: (turn, cv, sound) => mraSoundTurn(14 + (((turn % 14) + 14) % 14), cv, sound),
+  onClick: mraClick,
+  draw: a => drawBrainMRA(a, 'chills'),
+}, {
+  id: 'spatial-tensor-ux',
+  title: 'Spatial MRI and ternary weight stack · Semantic spotlight',
+  group: 'Neuroscience and vectors',
+  period: 27,
+  previewTurn: 7,
+  turnMs: 820,
+  day: 9,
+  planar: true,
+  style: '3d',
+  source: '3T TOF MRA · Elhage et al. 2022 · Ma et al. 2024 (BitNet b1.58)',
+  sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/research/cs-lattices-and-bypasses.md',
+  details: 'Coupled spatial tensor twin: a 98%-ghosted 3T MRA cortical shell highlighting only the active 2% circuit spotlight (left) linked by 3D causal Bézier ribbons to a four-layer (L0–L3) isometric Transformer attention stack (right). Semantic zoom steps through 1× shell, 2× causal flow and 4× ternary W ∈ {−1, 0, +1} micro-weights across #204 Carry Gate, #089 Reset (→ ○) and #512 Scale Bloom.',
+  wordAt: turn => (((turn % 27) + 27) % 27).toString(2).padStart(5, '0'),
+  draw: drawSpatialTensorUX,
 }];

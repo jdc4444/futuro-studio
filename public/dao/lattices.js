@@ -269,6 +269,11 @@ function loop(a,points,color=null,width=1){points.forEach((p,i)=>a.line(p,points
 function path(a,points,c=null,w=1){for(let i=1;i<points.length;i++)a.line(points[i-1],points[i],c,w)}
 function graph(a,pts,d=1,color=null,w=1){pts.forEach((p,i)=>{for(let j=0;j<i;j++)if(pop(i^j)===d)a.line(p,pts[j],color,w)})}
 function panel(k,p,sz=.46){return [(k?0.65:-0.65)+p[0]*sz,p[1]*sz,(p[2]||0)*sz]}
+function rot3([x,y,z=0],yaw,pitch){
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),v=sy*x+cy*z;
+  return [cy*x-sy*z,cp*y-sp*v,cp*v+sp*y];
+}
+function panel3D(k,p,sz,yaw,pitch){return panel(k,rot3(p,yaw,pitch),sz)}
 function caption(a,s){if(a.flag('labels'))a.caption(s)}
 function gray(v){const c=Math.round(Math.max(0,Math.min(1,v))*255);return 'rgb('+c+','+c+','+c+')'}
 function hexMix(c,d,t){const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return 'rgb('+mix(rgb(c),rgb(d),t).map(Math.round).join(',')+')'}
@@ -303,30 +308,43 @@ function rgbDraw(a,view){
 function morton(a){
   const n=a.turn%9,blend=n===8?Math.min(1,a.phase*2):0;
   for(let side=0;side<2;side++){
-    const pts=cube.slice(0,Math.min(8,n+1)).map(p=>panel(side,p.map(x=>x*(1-.72*blend)-.62*blend),.37));
+    const pts=cube.slice(0,Math.min(8,n+1)).map(p=>panel3D(side,p.map(x=>x*(1-.72*blend)-.62*blend),.36,.52,.44));
     side?graph(a,pts,2,warm,1.6):path(a,pts,cool,2);
     pts.forEach((p,i)=>a.dot(p,3.2,side?(pop(i)%2?warm:cool):null));
-    if(n===8){const parent=cube.map(p=>panel(side,p,.37));graph(a,parent,1,faint,.8);a.dot(parent[1],6)}
+    if(n===8){const parent=cube.map(p=>panel3D(side,p,.36,.52,.44));graph(a,parent,1,faint,.8);a.dot(parent[1],6)}
   }
   caption(a,n===8?'1000 · carry to the parent cell':'Morton path / parity tetrahedra · '+word(n));
 }
 const t3=[[0,0,2],[1,0,2],[0,1,2],[1,0,1],[0,1,1],[.5,.5,.5],[1,0,0],[0,1,0],[1,1,0],[1,1,-.82]];
 const paths=[[1,2],[1,3],[1,6],[2,3],[2,4],[2,6],[3,5],[3,6],[4,5],[4,6],[4,7],[5,6],[5,8],[6,7],[6,8],[6,9],[7,8],[7,9],[7,10],[8,9],[8,10],[9,10]];
 const names=['Keter','Chokhmah','Binah','Chesed','Gevurah','Tiferet','Netzach','Hod','Yesod','Malkhut'];
-function treeCompare(a){
-  const verts=cube.map(p=>panel(0,p,.39));graph(a,verts,1,faint);graph(a,verts,2,cool,.8);verts.forEach((p,i)=>a.dot(p,3+(i===a.turn%8?2:0)));
-  const pts=t3.map(([i,j,k])=>panel(1,[i-.5,k-.78,j-.5],.59));
-  paths.forEach(([i,j])=>a.line(pts[i-1],pts[j-1],faint));pts.forEach((p,i)=>a.dot(p,i===a.turn%10?6:3,i===5?warm:null));
-  caption(a,word(a.turn%8)+' · '+names[a.turn%10]);
+const treeCompareViews=[
+  {id:'binary-vs-tree',title:'Binary cube / Tree of Life · Three pillars',yaw:Math.PI/4,pitch:Math.atan(1/Math.sqrt(2)),tag:'three pillars'},
+  {id:'binary-vs-tree-flat',title:'Binary cube / Tree of Life · Flat square face',yaw:0,pitch:0,tag:'flat face (two columns)'},
+  {id:'binary-vs-tree-3d',title:'Binary cube / Tree of Life · 3D side reveal',yaw:.58,pitch:.28,tag:'3D stacked cubes'},
+];
+function treeCompare(a,view=treeCompareViews[0]){
+  const verts=cube.map(p=>panel3D(0,p,.36,view.yaw,view.pitch));
+  graph(a,verts,1,faint);if(a.flag('trails'))graph(a,verts,2,cool,.8);
+  verts.forEach((p,i)=>a.dot(p,3+(i===a.turn%8?2:0)));
+  const tPt=([i,j,k])=>panel3D(1,[i-.5,k-.78,j-.5],.52,view.yaw,view.pitch);
+  for(const k of [0,1,2]){
+    loop(a,[[0,0,k],[1,0,k],[1,1,k],[0,1,k]].map(tPt),k===0?cool:faint,.65);
+    if(k<2)for(const [i,j] of [[0,0],[1,0],[1,1],[0,1]])a.line(tPt([i,j,k]),tPt([i,j,k+1]),k===0?cool:faint,.65);
+  }
+  const pts=t3.map(tPt);
+  paths.forEach(([i,j])=>a.line(pts[i-1],pts[j-1],faint));pts.forEach((p,i)=>a.dot(p,i===a.turn%10?6:3,i===5?warm:i>=6&&i<=8?cool:i===9?green:null));
+  caption(a,word(a.turn%8)+' · '+names[a.turn%10]+' · '+view.tag);
 }
-function sampling(a){
-  const space=a.turn%16>=8;
+function sampling(a,fixedSpace=null){
+  const space=fixedSpace!==null?fixedSpace:a.turn%16>=8;
   for(let side=0;side<2;side++){
     const raw=cube.concat(side?(space?[O]:axes):[]);
-    const pts=raw.map(p=>panel(side,p,.34));graph(a,pts.slice(0,8),1,faint,.6);
-    pts.forEach((p,i)=>{a.dot(p,space?3:2.4,i>=8?warm:null);if(!space)a.ring(p,.34/(side?Math.SQRT2:1),i>=8?warm:faint,.8)});
+    const pts=raw.map(p=>panel3D(side,p,.33,.56,.42));graph(a,pts.slice(0,8),1,faint,.6);
+    if(space&&side)cube.forEach((_,i)=>a.line(pts[i],pts[8],warm,.75));
+    pts.forEach((p,i)=>{a.dot(p,space?3.2:2.4,i>=8?warm:null);if(!space)a.ring(p,.33/(side?Math.SQRT2:1),i>=8?warm:faint,.8)});
   }
-  caption(a,space?'Real space · simple cubic / body-centered cubic':'Reciprocal space · simple cubic / face-centered cubic');
+  caption(a,space?'Real space · simple cubic (8 corners) vs. body-centered cubic (+1 center)':'Reciprocal space · simple cubic (52.4%) vs. FCC Nyquist spheres (74.05%)');
 }
 const square=[[-1,-1],[1,-1],[1,1],[-1,1]];
 function cut(a,pts,values,k){
@@ -361,12 +379,12 @@ function meshing(a){
   }
   caption(a,'Marching triangles · one diagonal / four center triangles');
 }
-function multigrid(a){
- const mode=a.turn%16>=8,dt=a.t%8;
+function multigrid(a,fixedMode=null){
+ const mode=fixedMode!==null?fixedMode:a.turn%16>=8,dt=a.t%8;
  for(let side=0;side<2;side++){
    const amp=Math.sin(dt*4.5)*(side?Math.exp(-dt*1.15):1);
-   const pts=cube.map((p,i)=>panel(side,[p[0],p[1]+(mode?0:(pop(i)%2?-1:1)*amp*.24),p[2]],.34));
-   graph(a,pts,1,faint,.6);graph(a,pts,2,side?warm:cool,1);const c=panel(side,O);
+   const pts=cube.map((p,i)=>panel3D(side,[p[0],p[1]+(mode?0:(pop(i)%2?-1:1)*amp*.24),p[2]],.33,.52,.36));
+   graph(a,pts,1,faint,.6);graph(a,pts,2,side?warm:cool,1);const c=panel3D(side,O,.33,.52,.36);
    pts.forEach((p,i)=>{a.dot(p,3, pop(i)%2?warm:cool);if(mode||side){a.line(p,c,faint,.5);if(mode)a.dot(mix(p,c,side?1-dt/8:dt/8),3,green)}});
    if(mode||side)a.dot(c,4,green);
  }
@@ -493,22 +511,32 @@ function letters(a){
 }
 const orders=[[1,2,4],[1,4,2],[2,1,4],[2,4,1],[4,1,2],[4,2,1]];
 function rosetta(a,variant){
- const dim=variant==='blind'?3:Math.min(3,Math.floor((a.turn%32)/4)),shell=Math.min(2,Math.floor(a.turn/8));
- const k=(variant==='sixteen'&&a.flag('camera'))?(.77/2**shell):.65;
- const pts=range(1<<dim).map(i=>cube[i].map((v,j)=>j<dim?k*v:0));graph(a,pts);pts.forEach((p,i)=>a.dot(p,i===a.turn%pts.length?5:2.8));
+ const dim=variant==='blind'?3:Math.min(3,Math.floor((a.turn%32)/4)),shell=Math.min(2,Math.floor((a.turn%32)/10));
+ const radii=variant==='blind'?[1]:variant==='ten'?[1,2,4]:range(shell+1).map(n=>2**n);
+ const maxS=radii.at(-1);
+ const baseK=variant==='blind'?.54:(a.flag('camera')?(.52/maxS):.13);
+ const pts=range(1<<dim).map(i=>cube[i].map((v,j)=>j<dim?baseK*v:0));
+ graph(a,pts);pts.forEach((p,i)=>a.dot(p,i===a.turn%pts.length?5:2.8));
  if(dim===3){
-   graph(a,pts,2,cool,.8);
-   const core=axes.map(v=>scale(v,k));
+   graph(a,pts,2,cool,.85);
+   const core=axes.map(v=>scale(v,baseK));
    core.forEach((v,i)=>{a.dot(v,2.7,warm);for(let j=0;j<i;j++)if((i>>1)!==(j>>1))a.line(v,core[j],warm,.7)});
-   const radii=variant==='ten'?[1,2,4]:range(shell+1).map(n=>2**n);
-   if(variant==='ten'&&a.turn%32>=24){radii.forEach(s=>graph(a,cube.map(v=>scale(v,.23*s)),1,faint,.7))}
-   else radii.forEach(s=>a.ring(O,k*s*Math.sqrt(3),faint,.7));
+   radii.forEach((s,idx)=>{
+     const ks=baseK*s;
+     if(s>1){
+       const sPts=cube.map(v=>scale(v,ks));
+       graph(a,sPts,1,faint,.65);
+       if(idx===radii.length-1)graph(a,sPts,2,cool,.7);
+       sPts.forEach((p,i)=>a.dot(p,i===a.turn%8&&idx===radii.length-1?4.4:2.1,idx===radii.length-1?cool:faint));
+     }
+     a.ring(O,ks*Math.sqrt(3),idx===radii.length-1?warm:faint,idx===radii.length-1?.9:.65);
+   });
    if(variant==='blind'){let address=0;const visit=[pts[0]];
      for(const mask of orders[Math.floor(a.turn/4)%6]){address|=mask;visit.push(pts[address])}
      path(a,visit,green,2);
    }
  }
- caption(a,variant==='blind'?'T4 · one of six shortest paths':dim+'D · '+(1<<dim)+' addresses');
+ caption(a,variant==='blind'?'T4 · one of six shortest paths':dim+'D · '+(1<<dim)+' addresses · shells '+radii.map(r=>r+'×').join(', '));
 }
 const CS='archive/cs-lattices-and-bypasses/',SEFER='archive/sefer-raziel-and-charakteres/';
 const study=(id,title,group,period,source,details,draw)=>({id,title,group,period,source,details,draw});
@@ -516,12 +544,14 @@ const cs=(file,title,period,details,draw)=>study(file.replaceAll('_','-'),title,
 export const studies=[
  cs('rgb_hsl_pillar','RGB / grayscale pillar',32,'RGB bits select the original Carbon palette. A rigid Rodrigues rotation tilts the cube onto its black–white body diagonal. The equatorial wheel, triangle faces, midpoint and grayscale gradient are drawing layers. The six extra tetrahedral ribs use Trails.',rgbDraw),
  ...colorViews.map(view=>({...study(view.id,view.title,'Lattice studies',8,CS+'rgb_hsl_pillar.html','Original Carbon camera preset. Each turn highlights the next RGB address. Drag to orbit from this view.',a=>rgbDraw(a,view)),planar:true})),
- cs('morton_vs_pyramids','Morton path / parity tetrahedra',9,'The same eight words connect in visitation order on the left and at Hamming distance two on the right. The ninth address starts the next octree cell. The contraction uses the source scale and offset.',morton),
- cs('binary_vs_tree','Binary cube / Tree of Life',40,'Three bits describe eight cube corners. The second construction adds another cell, a center, a stem and the archived 22 path connections. The historical diagram is an interpretive overlay.',treeCompare),
- cs('bcc_1_sampling','Cubic / body-centered sampling',16,'The frame compares the point sets in real space and their reciprocal packings. FCC uses six face centers. Packing is represented by equal world-radius outlines. The frequency/real switch follows the counter.',sampling),
+ {...cs('morton_vs_pyramids','Morton path / parity tetrahedra',9,'The same eight words connect in visitation order on the left and at Hamming distance two on the right. The ninth address starts the next octree cell. Both sub-panels apply their 3D isometric rotation locally so the pair remains horizontally level.',morton),planar:true,previewTurn:7},
+ ...treeCompareViews.map(v=>({...study(v.id,v.title,'Lattice studies',40,CS+'binary_vs_tree.html','Side-by-side 3D comparison of one {0,1}³ binary cube (left) with two stacked cubes, interior Tiferet center, Malkhut carry stem and 22 paths (right), projected locally at the '+v.tag+' preset.',a=>treeCompare(a,v)),planar:true,previewTurn:5})),
+ {...cs('bcc_1_sampling','BCC sampling · Reciprocal FCC spheres',16,'First view of the BCC sampling study: in reciprocal space, adding the body center changes simple-cubic spheres (52.36% packing) into face-centered cubic Nyquist spheres (74.05% densest 3D packing).',a=>sampling(a)),planar:true,previewTurn:2},
+ {...study('bcc-real-voxels','BCC sampling · Real-space body center','Lattice studies',8,CS+'bcc_1_sampling.html','Second view of the BCC sampling study: real-space comparison between the 8-corner simple cubic voxel cell and the 9-node body-centered cubic cell with eight diagonal bonds to (0,0,0).',a=>sampling(a,true)),planar:true,previewTurn:3},
  cs('bcc_2_clear','One saddle cell',4,'Two diagonals resolve the same four alternating signs differently. On the right a measured fifth sign chooses the connection. The low bits select the diagonal and center sign.',saddle),
  cs('bcc_2_meshing','Four cells / circle contour',16,'Marching triangles linearly interpolates the circular field on a 2 × 2 grid. The two panels compare a shared diagonal with four center-routed triangles per cell. Radius is a periodic inspection parameter.',meshing),
- cs('bcc_3_multigrid','Checkerboard / multigrid',16,'Two parity groups oscillate with opposite signs. The reference damping curve is compared with its undamped counterpart, followed by restriction to the center and prolongation to eight corners.',multigrid),
+ {...cs('bcc_3_multigrid','BCC multigrid · Checkerboard decoupling',16,'First view of the multigrid study: two parity tetrahedra oscillate with opposite signs; adding the body-center hub damps the high-frequency checkerboard mode.',a=>multigrid(a)),planar:true,previewTurn:2},
+ {...study('bcc-multigrid-prolongation','BCC multigrid · 8 → 1 → 8 restriction','Lattice studies',8,CS+'bcc_3_multigrid.html','Second view of the multigrid study: eight corner residuals restrict inward to the central body node (8 → 1) and prolongate back out to the eight corners (1 → 8).',a=>multigrid(a,true)),planar:true,previewTurn:3},
  cs('mc33_decider','Bilinear saddle / decider',16,'Four alternating measurements define a bilinear field. The cell is symmetric here, so its center sign resolves which edges meet. Field examples repeat on the counter.',decider),
  cs('dual_contouring','Wall crossings / dual contouring',8,'Two planes meet at 16 degrees of rotation about the archived apex. Edge samples are compared to cell-owned positions from either an averaged surface net or a regularized 2D QEF.',contour),
  cs('bypass_1_silicon','Interpolation / simplex noise',64,'The source uses two-dimensional cross sections for the hardware and simplex footprints. The counter samples a grid of probes or compares the original Perlin and simplex fields.',silicon),
@@ -529,6 +559,6 @@ export const studies=[
  ...[['tree_lightning_flash','Lightning flash',20,'Ten sephirot and 22 paths. A moving point descends and then ascends the archived diagram. Paths and the retained flash are independent display layers.',flash],
  ['tree_vs_numogram','Tree / decimal numogram',10,'The ten-node diagram is compared with five nine-sum pairs, their difference currents and triangular-number gates. The turn selects the highlighted node.',numogram],
  ['angelic_script_guide','Ring letters / charaktêres',24,'The archive supplies skeleton strokes, ring endpoints and flanking seals for Shaddai, YHWH and four nonverbal signs. The caption supplies the conventional spelling. The kernel sequences the drawing stages.',letters]].map(([f,title,n,desc,draw])=>study(f.replaceAll('_','-'),title,'Sefer studies',n,SEFER+f+'.html',desc,draw)),
- ...[['double-blind','blind','T4 geometry / six shortest paths'],['minimal-10','ten','Ten-entry basis / shell handoff'],['minimal-16','sixteen','Sixteen-entry basis / dimensional lift']].map(([dir,key,title])=>study('rosetta-'+dir,title,'Rosetta geometry',key==='blind'?24:32,'archive/rosetta-'+dir+'/index.html','Live geometry port of the archived runner. The clock selects the dimensional or shortest-path view; the original lexicon, compiler tests and inspection tables are separate research interfaces.',a=>rosetta(a,key)))
+ ...[['double-blind','blind','T4 geometry / six shortest paths',10],['minimal-10','ten','Ten-entry basis / shell handoff',26],['minimal-16','sixteen','Sixteen-entry basis / dimensional lift',22]].map(([dir,key,title,pt])=>({...study('rosetta-'+dir,title,'Rosetta geometry',key==='blind'?24:32,'archive/rosetta-'+dir+'/index.html','Live geometry port of the archived runner. The clock selects the dimensional or shortest-path view; concentric 1×, 2× and 4× {0,1}³ parity shells fit inside the circumscribed sphere rings.',a=>rosetta(a,key)),previewTurn:pt}))
 ];
 

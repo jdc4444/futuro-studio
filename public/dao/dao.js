@@ -13,9 +13,11 @@ import {studies as ladderStudies} from './ladder-family.js';
 import {studies as wheelStudies} from './wheel.js';
 import {studies as neuralStudies} from './neural.js';
 import {studies as harpStudies} from './harp.js';
+import {studies as vortexStudies} from './vortex-lightning.js';
+import {studies as gearRayStudies} from './gears-and-rays.js';
 import {createDaoSound} from './sound.js';
 
-const catalog=[...spheres,...counters,...films,...lattices,...changes,...ladderStudies,...wheelStudies,...neuralStudies,...harpStudies];
+const catalog=[...spheres,...counters,...films,...lattices,...changes,...ladderStudies,...wheelStudies,...neuralStudies,...harpStudies,...vortexStudies,...gearRayStudies];
 const daoSound=createDaoSound();
 const byId=new Map(catalog.map(s=>[s.id,s]));
 const $=id=>document.getElementById(id);
@@ -130,7 +132,11 @@ const creationOrder = [
   'tree-3d',
   'single-clock-branch',
   'honest-cube-pillars',
+  'honest-cube-star',
+  'honest-cube-3d',
   'two-cubes-tree',
+  'two-cubes-3d',
+  'two-cubes-flat-face',
   'six-vs-eight',
   'smush-stella',
   'one-two-three-link',
@@ -154,13 +160,17 @@ const creationOrder = [
   'angelic-script-guide',
   'morton-vs-pyramids',
   'binary-vs-tree',
+  'binary-vs-tree-flat',
+  'binary-vs-tree-3d',
   'tilted-grayscale-pillar',
   'top-down-color-wheel',
   'untilt-rgb-cube',
   'rgb-hsl-pillar',
   'bcc-1-sampling',
+  'bcc-real-voxels',
   'bcc-2-meshing',
   'bcc-3-multigrid',
+  'bcc-multigrid-prolongation',
   'bcc-2-clear',
   'mc33-decider',
   'dual-contouring',
