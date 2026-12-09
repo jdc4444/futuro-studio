@@ -3,7 +3,8 @@
 const tau = 2 * Math.PI, origin = [0, 0, 0];
 const blue = '#518bdc', gold = '#d89a43', gray = '#82919d';
 const violet = '#9673d4', jade = '#58a882', coral = '#d46a6a', ivory = '#f4f5f1';
-const quiet = 'rgba(127,127,127,.24)';
+const cyan = '#38bdf8', pink = '#e879a8', indigo = '#818cf8';
+const quiet = 'rgba(127,127,127,.24)', ghost = 'rgba(127,127,127,.11)';
 
 const seq = n => Array.from({ length: n }, (_, i) => i);
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -471,50 +472,291 @@ function connectedDotsCircle(a) {
     : count + ' vertices per great circle · orthogonal returning loops span the sphere');
 }
 
-function newtonOrbitLayer(a, yPlane, r, stepIdx, sides = 12) {
-  const pts = seq(sides).map(i => {
-    const th = (tau * i) / sides;
-    return [r * (Math.cos(th) * 1.08 - 0.14), yPlane, r * Math.sin(th) * 0.88];
-  });
-  const sun = [-0.14 * r, yPlane, 0];
-  a.dot(sun, 4.8, rgb(a, gold));
-  const cur = stepIdx % sides, prev = (cur + sides - 1) % sides, nxt = (cur + 1) % sides;
-  for (let i = 0; i < sides; i++) {
-    const j = (i + 1) % sides;
-    if (a.flag('faces') && (i === prev || i === cur)) a.face([sun, pts[i], pts[j]], rgb(a, i === cur ? gold : blue));
-    lines(a, [pts[i], pts[j]], false, i <= cur ? blue : gray, i === cur ? 1.8 : 0.9);
+function arrow3D(a, p1, p2, col, width = 1.8, headLen = 0.055) {
+  lines(a, [p1, p2], false, col, width);
+  const d = sub(p2, p1), len = Math.hypot(d[0], d[1], d[2]);
+  if (len < 1e-4) return;
+  const u = mul(d, 1 / len), hl = Math.min(headLen, len * 0.42);
+  const ref = Math.abs(u[1]) < 0.85 ? [0, 1, 0] : [1, 0, 0];
+  const side = unit(cross3(u, ref));
+  const base = sub(p2, mul(u, hl));
+  const w1 = add(base, mul(side, hl * 0.52)), w2 = sub(base, mul(side, hl * 0.52));
+  lines(a, [w1, p2, w2], false, col, width);
+  if (a.flag('faces')) a.face([p2, w1, w2], rgb(a, col));
+}
+
+function pinchedMetricFloor3D(a, ctr, yBase, sc, active = true) {
+  const col = active ? cyan : ghost;
+  for (let g = -3; g <= 3; g++) {
+    if (g === 0) continue;
+    for (const swap of [false, true]) {
+      const strip = seq(29).map(idx => {
+        const s = idx - 14;
+        const u = (s / 14) * 1.24, v = (g / 3) * 1.14;
+        const x0 = swap ? v : u, z0 = swap ? u : v;
+        const d2 = x0 * x0 + z0 * z0 + 0.32;
+        const pinch = 1 - 0.20 / (d2 + 0.35);
+        const dip = -0.15 / (d2 + 0.25);
+        return [ctr[0] + x0 * pinch * sc, yBase + dip * sc, ctr[2] + z0 * pinch * sc];
+      });
+      lines(a, strip, false, col, active ? 0.95 : 0.55);
+    }
   }
-  // Inertial straight coast Bc + inward central impulse c -> C parallel to SB
-  const coast = add(pts[cur], sub(pts[cur], pts[prev]));
-  lines(a, [pts[cur], coast], false, gray, 1.1);
-  lines(a, [coast, pts[nxt]], false, coral, 1.6);
-  lines(a, [pts[cur], sun], false, gold, 1.2);
-  a.dot(coast, 2.6, rgb(a, gray), false);
-  a.dot(pts[nxt], 4.4, rgb(a, blue));
+}
+
+function splitLeibnizDome3D(a, yBase, R, active = true, showLabels = false) {
+  const cLeft = active ? violet : ghost, cRight = active ? jade : ghost;
+  const tiers = 6, halfSides = 5;
+
+  // Left Hemisphere (x <= 0): 6-tier stepped 0/1 binary half-ziggurat (∆, ∑)
+  for (let k = 0; k < tiers; k++) {
+    const u0 = k / tiers, u1 = (k + 1) / tiers;
+    const y0 = yBase + u0 * R, y1 = yBase + u1 * R;
+    const rStep = R * Math.sqrt(Math.max(0, 1 - u0 * u0));
+    const rNext = R * Math.sqrt(Math.max(0, 1 - u1 * u1));
+    const shelf = seq(halfSides + 1).map(j => {
+      const ang = Math.PI / 2 + (j / halfSides) * Math.PI;
+      return [Math.cos(ang) * rStep, y1, Math.sin(ang) * rStep];
+    });
+    lines(a, shelf, false, cLeft, active ? 1.2 : 0.6);
+    if (active && a.flag('faces')) {
+      const inner = seq(halfSides + 1).map(j => {
+        const ang = Math.PI / 2 + (j / halfSides) * Math.PI;
+        return [Math.cos(ang) * rNext, y1, Math.sin(ang) * rNext];
+      });
+      for (let j = 0; j < halfSides; j++) a.face([shelf[j], shelf[j + 1], inner[j + 1], inner[j]], rgb(a, violet));
+    }
+    // Bold stepped z = 0 front staircase profile (-rStep, y0, 0) -> (-rStep, y1, 0) -> (-rNext, y1, 0)
+    lines(a, [[-rStep, y0, 0], [-rStep, y1, 0], [-rNext, y1, 0]], false, cLeft, active ? 2.4 : 0.8);
+  }
+
+  // Right Hemisphere (x >= 0): Smooth symbolic calculus dome (dy/dx, ∂, ∫)
+  for (const zLat of [0, 0.35, 0.70]) {
+    const rLat = R * Math.sqrt(Math.max(0, 1 - zLat * zLat));
+    const arc = seq(29).map(i => {
+      const ang = -Math.PI / 2 + (i / 28) * Math.PI;
+      return [Math.cos(ang) * rLat, yBase + zLat * R, Math.sin(ang) * rLat];
+    });
+    lines(a, arc, false, cRight, active ? (zLat === 0 ? 1.7 : 0.95) : 0.55);
+  }
+  for (const ang of [-Math.PI / 3, 0, Math.PI / 3]) {
+    const mer = seq(25).map(i => {
+      const th = (i / 24) * (Math.PI / 2);
+      return [R * Math.cos(th) * Math.cos(ang), yBase + R * Math.sin(th), R * Math.cos(th) * Math.sin(ang)];
+    });
+    lines(a, mer, false, cRight, active ? (ang === 0 ? 2.5 : 0.9) : 0.55);
+  }
+
+  // Shaded ∫ meridian quadrant slice (z = 0, x >= 0)
+  if (active && a.flag('faces')) {
+    const ctr = [0, yBase, 0];
+    for (let i = 0; i < 12; i++) {
+      const t0 = (i / 12) * (Math.PI / 2), t1 = ((i + 1) / 12) * (Math.PI / 2);
+      a.face([ctr, [R * Math.cos(t0), yBase + R * Math.sin(t0), 0], [R * Math.cos(t1), yBase + R * Math.sin(t1), 0]], rgb(a, jade));
+    }
+  }
+
+  // Smooth ∂ (dy/dx) tangent vector at (0.6 R, yBase + 0.8 R, 0)
+  const xT = 0.6 * R, yT = 0.8 * R, sl = -0.6 / 0.8, dxT = (0.22 * R) / Math.hypot(1, sl);
+  const tMid = [xT, yBase + yT, 0];
+  lines(a, [[xT - dxT, yBase + yT - sl * dxT, 0], [xT + dxT, yBase + yT + sl * dxT, 0]], false, active ? ivory : ghost, active ? 2.1 : 0.7);
+  a.dot(tMid, active ? 3.8 : 2.0, rgb(a, cRight), active);
+
+  if (showLabels && active) {
+    a.label([-R * 0.98, yBase + 0.72 * R, 0], '0/1 · ∆ · ∑');
+    a.label([xT + 0.26 * R, yBase + yT + 0.06 * R, 0], '∂ · ∫');
+  }
+}
+
+function splitNewtonKeplerBelt3D(a, yBelt, aEll, eEll, flowAng, activeNewton = true, showKepler = false, activeKepler = true, showLabels = false) {
+  const cEll = aEll * eEll, bEll = aEll * Math.sqrt(1 - eEll * eEll);
+  const ellPt = E => [-cEll + aEll * Math.cos(E), yBelt, bEll * Math.sin(E)];
+  const focusHub = [0, yBelt, 0];
+
+  // Optional Kepler equal-area summed (∑) perihelion & aphelion sliver wedges around focus (0, yBelt, 0)
+  if (showKepler) {
+    const cKep = activeKepler ? pink : ghost;
+    for (const M0 of [-0.24, Math.PI - 0.24]) {
+      const SL = 7, wPts = [];
+      for (let i = 0; i <= SL; i++) {
+        const M = M0 + (i / SL) * 0.48;
+        let E = M;
+        for (let k = 0; k < 5; k++) E = M + eEll * Math.sin(E);
+        wPts.push(ellPt(E));
+      }
+      if (activeKepler && a.flag('faces')) {
+        for (let i = 0; i < SL; i++) a.face([focusHub, wPts[i], wPts[i + 1]], rgb(a, pink));
+      }
+      wPts.forEach(pt => lines(a, [focusHub, pt], false, cKep, activeKepler ? 0.95 : 0.5));
+    }
+  }
+
+  const cOrb = activeNewton ? blue : (showKepler && activeKepler ? pink : ghost);
+  const cTap = activeNewton ? coral : ghost;
+  const nPoly = showKepler ? 6 : 5;
+  const polyPts = seq(nPoly + 1).map(j => ellPt(Math.PI / 2 + (j / nPoly) * Math.PI));
+
+  // Left Half (x <= 0): Principia discrete polygon chords + 2 equal-area radial triangles + 1/r² inward tap
+  if (activeNewton && !showKepler && a.flag('faces')) {
+    a.face([focusHub, polyPts[1], polyPts[2]], rgb(a, blue));
+    a.face([focusHub, polyPts[2], polyPts[3]], rgb(a, coral));
+  }
+  lines(a, polyPts, false, cOrb, activeNewton ? 2.2 : 0.75);
+
+  // Inertial ghost-coast extension Bc + inward 1/r² central tap arrow toward spine focus
+  const v1 = polyPts[1], v2 = polyPts[2];
+  const coast = add(v2, mul(sub(v2, v1), 0.55));
+  if (activeNewton) lines(a, [v2, coast], false, quiet, 1.0);
+  arrow3D(a, v2, mix(v2, focusHub, 0.38), cTap, activeNewton ? 2.1 : 0.7, 0.048);
+
+  // Right Half (x >= 0): Smooth Fluxions arc (ẋ, ẏ flowing in flat external Time t)
+  const rightArc = seq(37).map(i => ellPt(-Math.PI / 2 + (i / 36) * Math.PI));
+  lines(a, rightArc, false, cOrb, activeNewton ? 2.3 : 0.75);
+
+  // Moving planet transitioning live between Left polygonal chord-hops and Right smooth Fluxions flow
+  const ang = ((flowAng % tau) + tau) % tau;
+  let pos, vel;
+  if (ang >= Math.PI / 2 && ang <= (3 * Math.PI) / 2) {
+    const frac = (ang - Math.PI / 2) / Math.PI;
+    const seg = Math.min(nPoly - 1, Math.floor(frac * nPoly));
+    const subF = frac * nPoly - seg;
+    pos = mix(polyPts[seg], polyPts[seg + 1], subF);
+    vel = mul(unit(sub(polyPts[seg + 1], polyPts[seg])), 0.16);
+  } else {
+    pos = ellPt(ang);
+    vel = mul(unit([-aEll * Math.sin(ang), 0, bEll * Math.cos(ang)]), 0.16);
+  }
+  if (activeNewton) arrow3D(a, pos, add(pos, vel), blue, 1.8, 0.042);
+  a.dot(pos, activeNewton ? 4.3 : 2.2, rgb(a, activeNewton ? ivory : ghost), activeNewton);
+
+  if (showLabels && activeNewton) {
+    a.label(add(v2, [-0.10, 0.04, 0]), '1/r²');
+  }
+}
+
+function einsteinHelixAndCone3D(a, ctr, yBase, yTop, sc, basePhi, active = true, showLabels = false) {
+  const col = active ? cyan : ghost;
+  const epsGR = 0.11, eOrb = 0.25, pOrb = 0.80 * sc;
+  const rAt = ph => pOrb / (1 + eOrb * Math.cos((1 - epsGR) * ph));
+  const spanPhi = Math.PI * 3.7, steps = 96;
+
+  // Floor rosette projection (y = yBase) showing relativistic perihelion precession
+  for (let i = 0; i < steps; i += 2) {
+    const p0 = basePhi + (i / steps) * spanPhi, p1 = basePhi + ((i + 1) / steps) * spanPhi;
+    const r0 = rAt(p0), r1 = rAt(p1);
+    lines(a, [
+      [ctr[0] + r0 * Math.cos(p0), yBase, ctr[2] + r0 * Math.sin(p0)],
+      [ctr[0] + r1 * Math.cos(p1), yBase, ctr[2] + r1 * Math.sin(p1)],
+    ], false, active ? quiet : ghost, 0.9);
+  }
+
+  // Force-free 3D + Time (ct↑) helical geodesic worldline rising around the spine
+  const helix = seq(steps + 1).map(i => {
+    const frac = i / steps, ph = basePhi + frac * spanPhi, rr = rAt(ph);
+    return [ctr[0] + rr * Math.cos(ph), yBase + 0.03 + frac * (yTop - yBase - 0.03), ctr[2] + rr * Math.sin(ph)];
+  });
+  lines(a, helix, false, col, active ? 2.5 : 0.75);
+
+  // Current 4D spacetime event + miniature 3D ds² = 0 future Light Cone at head of worldline
+  const head = helix.at(-1);
+  const cR = 0.072 * sc, cH = 0.088 * sc, rimY = head[1] + cH;
+  const rimCol = active ? gold : ghost;
+  polygon3D(a, [head[0], rimY, head[2]], cR, 18, 0, rimCol, 1, active ? 1.2 : 0.6);
+  for (let k = 0; k < 4; k++) {
+    const th = (tau * k) / 4;
+    lines(a, [head, [head[0] + cR * Math.cos(th), rimY, head[2] + cR * Math.sin(th)]], false, rimCol, active ? 1.2 : 0.6);
+  }
+  a.dot(head, active ? 4.6 : 2.2, rgb(a, col), active);
+  if (showLabels && active) a.label([head[0] + 0.14, rimY + 0.045, head[2]], 'ds² = 0');
+}
+
+function laddersSpine3D(a, yBase, yTop, sc, progU, active = true, withZiggurat = false, showLabels = false) {
+  const col = active ? gold : ghost;
+  // Base W–E and N–S cardinal cross (y = yBase)
+  const arm = 1.20 * sc;
+  lines(a, [[-arm, yBase, 0], [arm, yBase, 0]], false, active ? gold : ghost, active ? 1.4 : 0.6);
+  lines(a, [[0, yBase, -arm], [0, yBase, arm]], false, active ? gold : ghost, active ? 1.4 : 0.6);
+
+  // Optional inner 7-tier square Mesopotamian ziggurat + front stepped ramp inscribed inside the dome
+  if (withZiggurat) {
+    const zTiers = 7, zH = (yTop - yBase) * 0.86;
+    for (let k = 0; k < zTiers; k++) {
+      const f0 = k / zTiers, f1 = (k + 1) / zTiers;
+      const hw = 0.54 * sc * (1 - k / (zTiers + 0.5));
+      const yc = yBase + (f0 + f1) * 0.5 * zH;
+      box3D(a, [0, yc, 0], [hw, (zH / zTiers) * 0.48, hw], active ? gold : null, col, active ? 1.05 : 0.55);
+    }
+    // Front stepped staircase ramp climbing +Z face
+    const ramp = [];
+    for (let k = 0; k < zTiers; k++) {
+      const y0 = yBase + (k / zTiers) * zH, y1 = yBase + ((k + 1) / zTiers) * zH;
+      const hw0 = 0.54 * sc * (1 - k / (zTiers + 0.5)), hw1 = 0.54 * sc * (1 - (k + 1) / (zTiers + 0.5));
+      ramp.push([0, y0, hw0], [0, y1, hw0], [0, y1, hw1]);
+    }
+    lines(a, ramp, false, active ? ivory : ghost, active ? 1.8 : 0.6);
+  }
+
+  // Central Vertical Spine (0, yBase, 0) <-> (0, yTop, 0)
+  lines(a, [[0, yBase, 0], [0, yTop, 0]], false, col, active ? 2.8 : 1.0);
+
+  // Foundation 0D Stone at (0, yBase, 0)
+  box3D(a, [0, yBase, 0], [0.045 * sc, 0.035 * sc, 0.045 * sc], active ? ivory : null, col, 1.4);
+
+  // Diotima's one-way upward invariance arrow (-X side of spine)
+  const spanH = yTop - yBase;
+  arrow3D(a, [-0.11 * sc, yBase + 0.08 * spanH, 0], [-0.11 * sc, yBase + 0.84 * spanH, 0], col, active ? 1.9 : 0.65, 0.05);
+
+  // Jacob & Dao 42 two-way ascending (gold) & descending (jade) pulses (+X side of spine)
+  const upF = (progU * 0.45) % 0.82, dnF = 0.82 - ((progU * 0.45 + 0.41) % 0.82);
+  a.dot([0.10 * sc, yBase + (0.06 + upF) * spanH, 0], active ? 3.5 : 1.8, rgb(a, col), active);
+  a.dot([0.10 * sc, yBase + (0.06 + dnF) * spanH, 0], active ? 3.5 : 1.8, rgb(a, active ? jade : ghost), active);
+
+  // Apex Invariant 1 Sphere (Mono-eidēs / Gate)
+  const apex = [0, yTop + 0.055 * sc, 0];
+  sphereWire(a, apex, 0.095 * sc, col, 20);
+  a.dot(apex, active ? 4.2 : 2.2, rgb(a, col), active);
+  if (showLabels && active) a.label([0, apex[1] + 0.14 * sc, 0], 'Invariant 1');
 }
 
 function coherentNewtonLeibniz(a) {
   const n = frame(a, 48), u = n + a.phase;
-  ziggurat3D(a, origin, -0.34, 0.56, 0.24, 0.07, 5, quiet, gray);
-  newtonOrbitLayer(a, -0.06, 0.60, Math.floor(n / 2), 12);
+  // Turns 0..23: All 3 layers together; 24..31: 1. Ladders; 32..39: 2. Leibniz; 40..47: 3. Newton
+  const mode = n < 24 ? 'all' : n < 32 ? 'ladders' : n < 40 ? 'leibniz' : 'newton';
+  const sc = 0.62, yBase = -0.34, yTop = yBase + 1.12 * sc;
 
-  // Outer Leibniz smooth differential ribbon (dx, dy, dz)
-  const rib = seq(64).map(i => {
-    const th = (tau * i) / 64;
-    return [0.76 * Math.cos(th), 0.16 + 0.10 * Math.sin(2 * th), 0.76 * Math.sin(th)];
-  });
-  lines(a, rib, true, jade, 1.3);
-  const k = Math.floor(((u / 48) * 64) % 64), p = rib[k], q = rib[(k + 1) % 64];
-  const tang = mul(unit(sub(q, p)), 0.24);
-  lines(a, [p, add(p, tang)], false, gold, 2.0);
-  a.dot(p, 4.2, rgb(a, jade));
-  caption(a, 'Inner stepped ramp · Newton equal-area polygon · Leibniz smooth differential curve');
+  splitLeibnizDome3D(a, yBase, sc, mode === 'all' || mode === 'leibniz', mode !== 'newton');
+  splitNewtonKeplerBelt3D(a, yBase + 0.36 * sc, 1.08 * sc, 0, u * 0.24, mode === 'all' || mode === 'newton', false, false, mode !== 'leibniz');
+  laddersSpine3D(a, yBase, yTop, sc, u * 0.12, mode === 'all' || mode === 'ladders', false, mode === 'all' || mode === 'ladders');
+
+  const caps = {
+    all: 'Spine: Ladders (0 ↔ Invariant 1) · Dome: Leibniz (Left 0/1 steps ∆,∑ → Right ∂,∫) · Ring: Newton (Left Principia 1/r² taps → Right Fluxions)',
+    ladders: '1 · Ladders (vertical spine): Diotima climbs one-way up to Invariant 1; Jacob & Dao move up and down across the W/E/N/S ground cross',
+    leibniz: '2 · Leibniz (split dome): Left half built from discrete 0/1 binary steps (∆, ∑) · Right half smooth symbolic calculus (dy/dx, ∂, ∫)',
+    newton: '3 · Newton (split flat ring): Left half Principia straight coasts + 1/r² inward taps & equal-area triangles · Right half smooth Fluxions (ẋ, ẏ)',
+  };
+  caption(a, caps[mode]);
 }
 
 function coherentAllFour(a) {
-  flammWell3D(a, origin, 0.82, 0.42, -0.24, 6, 16, blue);
-  coherentNewtonLeibniz(a);
-  caption(a, 'Stepped ziggurat · Newton central impulses · Leibniz differential · Einstein curved spacetime');
+  const n = frame(a, 64), u = n + a.phase;
+  // Turns 0..31: All 4 layers together; 32..39: Ladders; 40..47: Leibniz; 48..55: Newton; 56..63: Einstein
+  const mode = n < 32 ? 'all' : n < 40 ? 'ladders' : n < 48 ? 'leibniz' : n < 56 ? 'newton' : 'einstein';
+  const sc = 0.60, yBase = -0.35, yTop = yBase + 1.14 * sc;
+
+  pinchedMetricFloor3D(a, origin, yBase, sc, mode === 'all' || mode === 'einstein');
+  splitLeibnizDome3D(a, yBase, sc, mode === 'all' || mode === 'leibniz', mode === 'all' || mode === 'leibniz');
+  splitNewtonKeplerBelt3D(a, yBase + 0.28 * sc, 1.12 * sc, 0, u * 0.22, mode === 'all' || mode === 'newton', false, false, mode === 'all' || mode === 'newton');
+  einsteinHelixAndCone3D(a, origin, yBase, yTop - 0.04, sc, u * 0.18 - Math.PI * 3.7, mode === 'all' || mode === 'einstein', mode === 'all' || mode === 'einstein');
+  laddersSpine3D(a, yBase, yTop, sc, u * 0.12, mode === 'all' || mode === 'ladders' || mode === 'einstein', false, mode === 'all' || mode === 'ladders');
+
+  const caps = {
+    all: 'All four layers · Ladders spine (0 ↔ 1) · Leibniz dome (0/1 ∆,∑ → ∂,∫) · Newton ring (1/r² taps → Fluxions) · Einstein rising ds² helix',
+    ladders: '1 · Ladders (vertical spine Z): Diotima climbs up to viewpoint-invariant 1; Jacob & Dao run two-way between earthly cross and gate',
+    leibniz: '2 · Leibniz (spatial height z): Left 0/1 binary step-ziggurat (∆, ∑) melts across the center seam into smooth calculus (∂, ∫)',
+    newton: '3 · Newton (flat slice + external Time t): Left Principia polygon + 1/r² inward taps · Right smooth Fluxions (ẋ, ẏ)',
+    einstein: '4 · Einstein (seam: vertical axis shifts to ct): pinched metric floor, precessing floor rosette & force-free rising ds² helix with light cone',
+  };
+  caption(a, caps[mode]);
 }
 
 function unifiedMasterFramework(a) {
@@ -598,8 +840,9 @@ function sixErasCurve(a) {
     a.dot(ell[Math.floor(subU * 48) % 48], 4.4, rgb(a, blue));
     caption(a, '3 · Kepler (1609) · elliptical focus and equal swept-area sectors');
   } else if (era === 3) {
-    newtonOrbitLayer(a, 0, 0.62, Math.floor(subU * 12), 12);
-    caption(a, '4 · Newton Principia Prop. 1 (1687) · inertial coast plus central radial impulse');
+    splitNewtonKeplerBelt3D(a, 0, 0.64, 0.22, subU * tau, true, false, false, true);
+    a.dot(origin, 4.8, rgb(a, gold));
+    caption(a, '4 · Newton Principia Prop. 1 (1687) · inertial coast plus 1/r² central impulse → Fluxions');
   } else if (era === 4) {
     const curve = seq(56).map(i => {
       const th = (tau * i) / 55;
@@ -718,57 +961,92 @@ function calculusSlider(a) {
 }
 
 function newtonVsEinstein(a) {
-  const n = frame(a, 48), u = (n + a.phase) / 48, ang = u * tau;
-  // Left (-X): Newton flat Euclidean grid + central force spoke
-  const lc = [-0.48, 0.04, 0], rc = [0.48, 0.14, 0];
-  for (let i = -2; i <= 2; i++) {
-    lines(a, [add(lc, [i * 0.16, 0, -0.34]), add(lc, [i * 0.16, 0, 0.34])], false, quiet, 0.7);
-    lines(a, [add(lc, [-0.34, 0, i * 0.16]), add(lc, [0.34, 0, i * 0.16])], false, quiet, 0.7);
+  const n = frame(a, 48), u = n + a.phase, ang = (u / 48) * tau * 2;
+  // Left (-X): Newton (1687) flat 90° Euclidean grid + separate clock t + 1/r² pull arrow
+  const lc = [-0.48, -0.06, 0], rc = [0.46, -0.34, 0];
+  for (let i = -3; i <= 3; i++) {
+    lines(a, [add(lc, [i * 0.11, 0, -0.33]), add(lc, [i * 0.11, 0, 0.33])], false, quiet, 0.75);
+    lines(a, [add(lc, [-0.33, 0, i * 0.11]), add(lc, [0.33, 0, i * 0.11])], false, quiet, 0.75);
   }
-  a.dot(lc, 4.8, rgb(a, gold));
-  polygon3D(a, lc, 0.30, 12, 0, blue, 1, 1.1);
-  const np = add(lc, [0.30 * Math.cos(ang), 0, 0.30 * Math.sin(ang)]);
-  const tang = add(np, [-0.14 * Math.sin(ang), 0, 0.14 * Math.cos(ang)]);
-  lines(a, [np, lc], false, coral, 1.7);
-  lines(a, [np, tang], false, gray, 1.1);
-  a.dot(np, 4.2, rgb(a, blue));
+  a.dot(lc, 5.0, rgb(a, gold));
+  const eN = 0.24, aN = 0.29, bN = aN * Math.sqrt(1 - eN * eN), cN = aN * eN;
+  const nOrb = seq(48).map(i => {
+    const th = (tau * i) / 48;
+    return add(lc, [-cN + aN * Math.cos(th), 0, bN * Math.sin(th)]);
+  });
+  lines(a, nOrb, true, blue, 1.6);
+  const np = add(lc, [-cN + aN * Math.cos(ang), 0, bN * Math.sin(ang)]);
+  const coast = add(np, mul(unit([-aN * Math.sin(ang), 0, bN * Math.cos(ang)]), 0.15));
+  lines(a, [np, coast], false, gray, 1.1);
+  arrow3D(a, np, mix(np, lc, 0.46), coral, 2.1, 0.045);
+  a.dot(np, 4.3, rgb(a, ivory));
+  if (a.flag('labels')) a.label(add(lc, [0, -0.22, 0.34]), 'Flat space + 1/r² force');
 
-  // Right (+X): Einstein curved 3D Flamm well with free geodesic orbit
-  const wellY = flammWell3D(a, rc, 0.38, 0.34, 0.14, 5, 14, blue);
-  a.dot([rc[0], wellY(0.06), rc[2]], 4.8, rgb(a, gold));
-  const yOrb = wellY(0.28);
-  polygon3D(a, [rc[0], yOrb, rc[2]], 0.28, 36, 0, jade, 1, 1.4);
-  a.dot([rc[0] + 0.28 * Math.cos(ang), yOrb, rc[2] + 0.28 * Math.sin(ang)], 4.2, rgb(a, jade));
-  caption(a, 'Newton force spokes on flat space (left) · Einstein free geodesic on curved spacetime (right)');
+  // Right (+X): Einstein (1915) pinched spatial floor + Sun ct↑ worldline pillar + force-free rising ds² helix & light cone!
+  pinchedMetricFloor3D(a, rc, rc[1], 0.31, true);
+  lines(a, [rc, [rc[0], 0.38, rc[2]]], false, gold, 2.4);
+  arrow3D(a, [rc[0], 0.30, rc[2]], [rc[0], 0.43, rc[2]], gold, 1.8, 0.045);
+  einsteinHelixAndCone3D(a, rc, rc[1], 0.36, 0.34, u * 0.20 - Math.PI * 3.7, true, false);
+  if (a.flag('labels')) a.label([rc[0], -0.49, 0.30], 'Curved metric + ct↑ helix');
+
+  caption(a, 'Newton: flat 3D grid + external 1/r² force (left) · Einstein: Sun ct↑ worldline + force-free precessing ds² helix (right)');
 }
 
 function monument3D(a, withInnerZiggurat) {
-  const n = frame(a, 56), u = (n + a.phase) / 56;
-  // Sub-foundation: Einstein curved gravity well
-  flammWell3D(a, origin, 0.76, 0.36, -0.28, 5, 16, blue);
+  const n = frame(a, 64), u = n + a.phase;
+  // Turns 0..28: All 7 eras together; 29..63: 7 x 5-turn era spotlights
+  const keys = ['rhind', 'euclid', 'ladders', 'kepler', 'leibniz', 'newton', 'einstein'];
+  const focus = n < 29 ? 'all' : keys[Math.min(6, Math.floor((n - 29) / 5))];
+  const on = k => focus === 'all' || focus === k;
+  const sc = 0.57, yBase = -0.35, yTop = yBase + 1.14 * sc;
 
-  // Inner 7-tier square Mesopotamian ziggurat core (when enabled)
-  if (withInnerZiggurat) ziggurat3D(a, origin, -0.28, 0.68, 0.34, 0.08, 7, gold, gold);
+  // 7A. Einstein pinched Cartesian metric well beneath the plinth
+  pinchedMetricFloor3D(a, origin, yBase - 0.02, sc, on('einstein'));
 
-  // Outer polygonal -> circular calculus shells (Rhind 8-gon, Archimedes 12-gon, 24-gon)
-  discTier3D(a, origin, -0.28, -0.10, 0.56, 0.52, 8, withInnerZiggurat ? null : blue, gray);
-  discTier3D(a, origin, -0.10, 0.08, 0.48, 0.42, 12, null, blue);
-  discTier3D(a, origin, 0.08, 0.24, 0.38, 0.30, 24, null, jade);
+  // 1. Rhind Papyrus 9×9 trisected square plinth + chopped area-63 octagon (y = yBase)
+  const rhS = 1.04 * sc, t3 = rhS / 3, cRh = on('rhind') ? gold : ghost;
+  for (const frac of [-1, -1 / 3, 1 / 3, 1]) {
+    const c = frac * rhS;
+    lines(a, [[-rhS, yBase, c], [rhS, yBase, c]], false, on('rhind') ? quiet : ghost, 0.75);
+    lines(a, [[c, yBase, -rhS], [c, yBase, rhS]], false, on('rhind') ? quiet : ghost, 0.75);
+  }
+  const oct = [[-t3, -rhS], [t3, -rhS], [rhS, -t3], [rhS, t3], [t3, rhS], [-t3, rhS], [-rhS, t3], [-rhS, -t3]]
+    .map(([x, z]) => [x, yBase, z]);
+  if (focus === 'rhind' && a.flag('faces')) a.face(oct, rgb(a, gold));
+  lines(a, oct, true, cRh, focus === 'rhind' ? 2.2 : 1.25);
 
-  // Tilted Kepler-Newton equal-area orbital ring + planet
-  const orb = seq(36).map(i => {
-    const th = (tau * i) / 36;
-    return [0.70 * Math.cos(th), 0.04 + 0.18 * Math.sin(th), 0.62 * Math.sin(th)];
-  });
-  lines(a, orb, true, gold, 1.3);
-  a.dot(orb[Math.floor(u * 36) % 36], 4.5, rgb(a, gold));
+  // 2. Euclid inscribed & circumscribed hexagon exhaustion trap (y = yBase + 0.02)
+  const cEu = on('euclid') ? indigo : ghost;
+  polygon3D(a, [0, yBase + 0.018, 0], sc, 6, Math.PI / 6, cEu, 1, focus === 'euclid' ? 2.0 : 1.15);
+  polygon3D(a, [0, yBase + 0.018, 0], sc / Math.cos(Math.PI / 6), 6, 0, cEu, 1, focus === 'euclid' ? 1.6 : 0.9);
 
-  // Spherical geodesic crown
-  sphereWire(a, [0, 0.44, 0], 0.18, ivory, 24);
-  lines(a, [[0, -0.52, 0], [0, 0.66, 0]], false, quiet, 0.9);
-  caption(a, withInnerZiggurat
-    ? 'Seven eras united around the inner 7-tier square Mesopotamian ziggurat'
-    : 'Seven eras of curve and gravity layered along one vertical axis');
+  // 5. Leibniz outer split dome (Left 0/1 steps ∆,∑ -> Right smooth ∂,∫) arching over the ziggurat
+  splitLeibnizDome3D(a, yBase, sc, on('leibniz'), focus === 'leibniz');
+
+  // 4 & 6. Kepler off-center focal ellipse (e = 0.28, spine at focus!) + Newton Left Principia / Right Fluxions
+  splitNewtonKeplerBelt3D(
+    a, yBase + 0.30 * sc, 1.14 * sc, 0.28, u * 0.21,
+    on('newton'), true, on('kepler'), focus === 'newton'
+  );
+
+  // 7B. Einstein force-free rising ds² helical geodesic worldline + ds² = 0 light cone
+  einsteinHelixAndCone3D(a, origin, yBase, yTop - 0.03, sc, u * 0.18 - Math.PI * 3.7, on('einstein'), focus === 'einstein');
+
+  // 3. Central spine & Ladders (with inner 7-tier square Mesopotamian ziggurat + front ramp when enabled!)
+  laddersSpine3D(a, yBase, yTop, sc, u * 0.12, on('ladders') || focus === 'einstein', withInnerZiggurat, focus === 'ladders');
+
+  const caps = {
+    all: (withInnerZiggurat ? '7-tier square ziggurat inside ' : 'All 7 eras · ')
+      + 'Rhind 9×9 octagon · Euclid trap · Kepler focus · Leibniz 0/1→∂/∫ dome · Newton ring · Einstein ct↑ helix',
+    rhind: '1 · Rhind Papyrus (c. 1650 BCE): 9×9 trisected square chopped into an area-63 ≈ 8² octagon',
+    euclid: '2 · Euclid (c. 300 BCE): circle bounded strictly between inscribed and circumscribed polygons',
+    ladders: '3 · Stepped sullām & Diotima’s ladder: ' + (withInnerZiggurat ? '7 square ziggurat terraces ' : 'axial spine ') + 'between (0,0,0) and Invariant 1',
+    kepler: '4 · Kepler (1609): spine sits at one ellipse focus · summed (∑) perihelion and aphelion wedges sweep equal area',
+    leibniz: '5 · Leibniz (1684–1703): Left 0/1 binary step-dome (∆, ∑) melts across the center seam into smooth ∂, ∫',
+    newton: '6 · Newton (1665–1687): Left Principia polygon + 1/r² taps toward focus · Right smooth Fluxions (ẋ, ẏ)',
+    einstein: '7 · Einstein (1905–1915, vertical axis = ct): pinched metric grid, floor rosette & rising ds² geodesic with light cone',
+  };
+  caption(a, caps[focus]);
 }
 
 function reggePaperDome(a) {
@@ -1325,11 +1603,11 @@ export const studies = [
   make('ankh-and-carry-loop', 'Ankh and the carry loop', LADDERS, 60, 34, 'ankh_and_carry_loop',
     'Turning the 55-bead decade carry loop 90° upright aligns its returning S¹ loop, three-way hub and linear cross-stem with the Egyptian Ankh (Gardiner S34 tied cord knot) and Coptic crux ansata.',
     ankhCarryLoop, { day: 9 }),
-  make('coherent-ladders-newton-leibniz', 'The ladders, Leibniz and Newton', LADDERS, 48, 26, 'coherent_ladders_newton_leibniz',
-    'One shared 3D axis couples the inner stepped ziggurat, Newton’s Principia Prop. 1 equal-area impulse polygon and Leibniz’s smooth differential space curve.',
+  make('coherent-ladders-newton-leibniz', 'The ladders, Leibniz and Newton', LADDERS, 48, 8, 'coherent_ladders_newton_leibniz',
+    'Three layers share one vertical spine: Diotima’s one-way climb and Jacob’s two-way sullām between (0,0,0) and Invariant 1; Leibniz’s dome split between Left 0/1 binary steps (∆, ∑) and Right smooth calculus (∂, ∫); and Newton’s ring split between Left Principia 1/r² force-tap polygons and Right smooth Fluxions (ẋ, ẏ). Advance past turn 24 to spotlight each layer.',
     coherentNewtonLeibniz),
-  make('coherent-all-four', 'The ladders, Leibniz, Newton and Einstein', LADDERS, 56, 36, 'coherent_all_four',
-    'Adds Einstein’s curved 3D Flamm-paraboloid spacetime funnel beneath the stepped ziggurat, Newton’s area-preserving polygon and Leibniz’s differential ribbon.',
+  make('coherent-all-four', 'The ladders, Leibniz, Newton and Einstein', LADDERS, 64, 10, 'coherent_all_four',
+    'Adds Einstein’s pinched Cartesian metric floor, precessing floor rosette and force-free rising ds² helical worldline (crowned by a ds² = 0 light cone) to the Ladders spine, split Leibniz dome and split Newton ring. Honest seam: combining 4D spacetime with 3D spatial domes multiplexes the vertical axis across abstraction height (0 ↔ 1), dome height z, extrinsic metric dip and coordinate time ct. Advance past turn 32 (+8) to spotlight each layer.',
     coherentAllFour),
   make('connected-dots-circle', 'Connecting the dots · The returning loop', LADDERS, 36, 22, 'connected_dots_circle',
     'Discrete vertices refine from a single origin point through polygons on three orthogonal great circles to span the 3D sphere.',
@@ -1358,13 +1636,13 @@ export const studies = [
     'Continuous 3D refinement from a four-sided stepped pyramid to a smooth hemisphere.',
     calculusSlider),
   make('newton-vs-einstein-gravity', 'Newton and Einstein', CURVES, 48, 24, 'newton_vs_einstein_gravity',
-    'Side-by-side 3D comparison of Newton’s inward radial force spokes on a flat Euclidean plane and Einstein’s force-free geodesic on a curved spacetime well.',
+    'Side-by-side 3D comparison: Newton’s closed ellipse on a rigid flat 90° grid pulled by external 1/r² force arrows in separate time t (left), versus Einstein’s pinched spatial metric, vertical Sun worldline (ct↑) and force-free precessing helical geodesic with light cone (right).',
     newtonVsEinstein),
-  make('unified-all-eras-3d', 'Seven eras in one monument', CURVES, 56, 38, 'unified_all_eras_3d',
-    'Concentric 3D monument layering Einstein’s gravity well, the Rhind octagon, Archimedes’s polygonal shells, the Kepler–Newton orbital ring, Leibniz’s tangent frame and a geodesic spherical crown.',
+  make('unified-all-eras-3d', 'Seven eras in one monument', CURVES, 64, 10, 'unified_all_eras_3d',
+    'Layers the Rhind 9×9 octagon plinth, Euclid’s polygon trap, the Ladders spine, Kepler’s off-center focal ellipse with equal-area ∑ wedges, Leibniz’s 0/1-to-smooth split dome, Newton’s Principia-to-Fluxions belt and Einstein’s rising ct↑ helical geodesic (explicitly multiplexing spatial height z and relativistic time ct on the shared vertical spine; turns 29–63 spotlight each era).',
     a => monument3D(a, false)),
-  make('unified-all-eras-ziggurat-3d', 'Seven eras with the ziggurat', CURVES, 56, 40, 'unified_all_eras_ziggurat_3d',
-    'Restores the inner seven-tier square Mesopotamian stepped ziggurat rising up the core of the seven-era 3D monument.',
+  make('unified-all-eras-ziggurat-3d', 'Seven eras with the ziggurat', CURVES, 64, 12, 'unified_all_eras_ziggurat_3d',
+    'Inscribes the seven-tier square Mesopotamian stepped ziggurat and front stairway ramp directly inside Leibniz’s split 0/1-to-smooth dome across all seven eras (turns 29–63 spotlight each era in sequence).',
     a => monument3D(a, true)),
   make('regge-paper-dome', 'Regge’s paper dome', CURVES, 40, 26, 'regge_paper_dome',
     'Tullio Regge’s (1961) coordinate-free curvature: closing missing deficit angles ε_h at the hinges folds flat Euclidean triangles upward into a curved 3D simplicial dome.',
