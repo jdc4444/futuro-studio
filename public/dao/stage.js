@@ -17,7 +17,7 @@ export class Stage{
     const w=this.width,h=this.height,ctx=this.ctx;if(!w||!h)return;
     const turn=clock.sample(study.period),flag=k=>Boolean(flags[k]);
     const marks=[],captions=[],labels=[];
-    const scale=Math.min(w*.345,h*.33)*(flag('camera')?this.zoom:1);
+    const scale=Math.min(w*.345,h*.33)*(study.stageScale??1)*(flag('camera')?this.zoom:1);
     const orbitYaw=flag('camera')?this.yaw:0,orbitPitch=flag('camera')?this.pitch:0;
     const yaw=study.objectOrbit?0:orbitYaw,pitch=study.objectOrbit?0:orbitPitch;
     const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);

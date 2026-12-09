@@ -14,8 +14,9 @@ import {studies as wheelStudies} from './wheel.js';
 import {studies as neuralStudies} from './neural.js';
 import {studies as harpStudies} from './harp.js';
 import {createDaoSound} from './sound.js';
+import {studies as atlasStudies} from './atlas.js';
 
-const catalog=[...spheres,...counters,...films,...lattices,...changes,...ladderStudies,...wheelStudies,...neuralStudies,...harpStudies];
+const catalog=[...spheres,...counters,...films,...lattices,...changes,...ladderStudies,...wheelStudies,...neuralStudies,...harpStudies,...atlasStudies];
 const daoSound=createDaoSound();
 const byId=new Map(catalog.map(s=>[s.id,s]));
 const $=id=>document.getElementById(id);
@@ -284,6 +285,17 @@ function draw(){
     showRegister(bits);$('book-copy').hidden=!flags.labels;
   }
   stage.draw(selected,clock,phase,flags);
+  if(selected.atlasScenes){
+    const turn=clock.sample(selected.period);
+    const note=$('atlas-note');
+    if(note.dataset.turn!==String(turn)){
+      note.dataset.turn=String(turn);
+      note.textContent=selected.atlasScenes[turn].note;
+      for(const [i,button] of Array.from($('atlas-scenes').children).entries()){
+        button.setAttribute('aria-pressed',String(i===turn));
+      }
+    }
+  }
   if(selected.openingAt){
     const open=foldTarget??(flags.camera&&selected.openingAt(stage.yaw,stage.pitch)>.5);
     $('reading-angle').textContent=open?'Fold to Tree':'Unfold hexagram';
@@ -472,6 +484,44 @@ function restoreView(previewTurn) {
   clock.set(previewTurn ?? selected.firstTurn ?? view.turn); phase=0; lastTime=0;
   layers(); transport();
 }
+
+function selectAtlas(){
+  const study=selected.atlasScenes?selected:null;
+  const panel=$('atlas-handoff');
+  panel.hidden=!study;
+  document.body.classList.toggle('reading-atlas',Boolean(study));
+  if(!study)return;
+  $('atlas-note').dataset.turn='';
+  const scenes=study.atlasScenes.map(({title},i)=>{
+    const button=document.createElement('button');
+    button.type='button';button.textContent=title;
+    button.onclick=()=>{
+      setPlaying(false,false);clock.set(i);phase=0;transport();draw();
+      const address=new URL(location.href);
+      if(i)address.searchParams.set('turn',i);
+      else address.searchParams.delete('turn');
+      history.replaceState(null,'',address);
+    };
+    return button;
+  });
+  $('atlas-scenes').replaceChildren(...scenes);
+  const evidence=study.atlasEvidence;
+  $('atlas-export').textContent=`Export ${evidence.version} · ${evidence.catalog_sha256.slice(0,12)}`;
+  const list=$('atlas-evidence'), items=[];
+  function add(text,url){
+    const item=document.createElement('li');
+    if(url){
+      const link=document.createElement('a');link.href=url;link.textContent=text;
+      item.append(link);
+    }else item.textContent=text;
+    items.push(item);
+  }
+  for(const site of evidence.founding_sites)add(site.name,site.source_url);
+  for(const source of evidence.sources)add(`${source.name} · ${source.rows.toLocaleString()} records`,source.url);
+  for(const gap of evidence.verification.open)add(gap);
+  list.replaceChildren(...items);
+  draw();
+}
 function updateHistory() {
   const i=order.indexOf(byId.get(selected.id));
   const firstRadial=order.findIndex(s=>s.id==='film-polygons-radial-polygons');
@@ -516,12 +566,14 @@ function select(id,mode='push'){
   selected=reading==='yijing'?book.study:reading==='harmony'?harmonySpheres:reading==='ase-qi'?voicedSpheres:(byId.get(id)||order[0]);phase=0;lastTime=0;
   syncVoiceChoices();
   const shouldPlay=autoplay && !selected.reader && !selected.startPaused;
-  const turnParam=mode==='none'&&(selected.narration||selected===harmonySpheres)?new URLSearchParams(location.search).get('turn'):null;
-  const requested=turnParam!==null&&/^\d{1,3}$/.test(turnParam)?Math.max(selected.firstTurn??0,Math.min(256,Number(turnParam))):undefined;
+  const turnParam=mode==='none'&&(selected.narration||selected===harmonySpheres||selected.atlasScenes)?params.get('turn'):null;
+  const lastTurn=selected.atlasScenes ? selected.period-1 : 256;
+  const requested=turnParam!==null&&/^\d{1,3}$/.test(turnParam)?Math.max(selected.firstTurn??0,Math.min(lastTurn,Number(turnParam))):undefined;
   const figureParam=mode==='none'&&selected.id==='hexagram-projection'?params.get('figure'):null;
   const figureIndex=/^(?:[1-9]|[1-5][0-9]|6[0-4])$/.test(figureParam)?Number(figureParam)-1:undefined;
   restoreView((reading==='yijing'?book.address(params):undefined) ?? figureIndex ?? requested ?? fromAtlas ?? (shouldPlay ? undefined : selected.previewTurn));
   setPlaying(shouldPlay,false);
+  selectAtlas();
   updateHistory();
   if(fromCycle)readHexagram(fromCycle.number-1);
   if(fromPair)readHexagram(pairTurn>=2&&pairTurn<6?41:40);
