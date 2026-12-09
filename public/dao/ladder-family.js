@@ -220,66 +220,111 @@ const pathShells = [0, 1, 3, 9, 41, 81, 225].map(m => {
 // GROUP 1 · LADDERS AND RETURNING PATHS
 // ============================================================================
 
+// Precomputed deterministic 4-quadrant earthly dust for Jacob's Stairway
+const jacobDust = seq(36).map(i => {
+  const th = i * 2.399963, r = 0.18 + 0.78 * Math.sqrt((i + 0.5) / 36);
+  return [r * Math.cos(th), r * Math.sin(th), r];
+});
+
+function shuvLoop3D(a, yBase, sc, progU, active = true, showLabel = false) {
+  // Closed returning loop passing directly through Origin Stone (0, yBase, 0) -> northeast (Haran) -> home!
+  const lCx = 0.44 * sc, lCz = -0.34 * sc;
+  const lR = Math.hypot(lCx, lCz), startA = Math.atan2(-lCz, -lCx);
+  const col = active ? jade : ghost;
+  const loopPts = seq(49).map(i => {
+    const f = i / 48, ang = startA + f * tau;
+    return [lCx + lR * Math.cos(ang), yBase + 0.13 * sc * Math.sin(f * Math.PI), lCz + lR * Math.sin(ang)];
+  });
+  lines(a, loopPts, false, col, active ? 2.2 : 0.7);
+  const fNow = (progU * 0.28) % 1, aNow = startA + fNow * tau;
+  const tPos = [lCx + lR * Math.cos(aNow), yBase + 0.13 * sc * Math.sin(fNow * Math.PI), lCz + lR * Math.sin(aNow)];
+  a.dot(tPos, active ? 4.3 : 2.0, rgb(a, col), active);
+  if (showLabel && active) a.label([lCx * 2.08, yBase + 0.15 * sc, lCz * 2.08], 'Return (shuv)');
+}
+
 function jacobsStairway(a) {
-  const n = frame(a, 48), u = n + a.phase;
-  const y0 = -0.54, h = 0.84, tiers = 7;
-  ziggurat3D(a, origin, y0, h, 0.48, 0.12, tiers, quiet, gray);
+  const n = frame(a, 56), u = n + a.phase;
+  // Turns 0..27: Complete Stage 5 monument (Ziggurat + W/E/N/S + Dome/Dust + Returning shuv loop)!
+  // Turns 28..55: Step-by-step build Stages 1 -> 5
+  const stage = n < 28 ? 5 : Math.min(5, 1 + Math.floor((n - 28) / 6));
+  const sc = 0.68, y0 = -0.38, h = 0.96 * sc, tiers = 7;
 
-  // Stepped front stairway ramp projecting in +Z
-  const steps = [];
-  for (let k = 0; k <= tiers; k++) {
-    const f = k / tiers;
-    const y = y0 + f * h, z = 0.54 - f * 0.40;
-    steps.push([0, y, z]);
-    lines(a, [[-0.08, y, z], [0.08, y, z]], false, gold, 1.2);
-  }
-  lines(a, steps.map(p => add(p, [-0.08, 0, 0])), false, gold, 1);
-  lines(a, steps.map(p => add(p, [0.08, 0, 0])), false, gold, 1);
+  // Ground horizon ring
+  polygon3D(a, [0, y0, 0], sc, 48, 0, quiet, 1, 0.8);
 
-  // 0D Stone pillow (Ha-Maqom) & Heaven gate ring
-  a.dot([0, y0, 0.54], 4.8, rgb(a, gold));
-  polygon3D(a, [0, y0 + h + 0.08, 0], 0.16, 24, u * 0.04, blue, 1, 1.2);
-
-  // Bidirectional Z travelers: one ascending, one descending simultaneously
-  const prog = (u % 16) / 16;
-  const ascIdx = prog * tiers, descIdx = (1 - prog) * tiers;
-  const sampleStep = s => {
-    const i = Math.min(tiers - 1, Math.floor(s));
-    return mix(steps[i], steps[i + 1], s - i);
-  };
-  a.dot(add(sampleStep(ascIdx), [-0.045, 0.03, 0]), 4.4, rgb(a, gold));
-  a.dot(add(sampleStep(descIdx), [0.045, 0.03, 0]), 4.4, rgb(a, blue));
-
-  // W/E & N/S cardinal axes + outward dust + returning shuv loop
-  if (n >= 16) {
-    const spread = Math.min(1, (u - 16) / 12);
-    const r = 0.78 * spread;
-    lines(a, [[-r, y0, 0], [r, y0, 0]], false, blue, 1.3);
-    lines(a, [[0, y0, -r], [0, y0, r]], false, blue, 1.3);
-    if (a.flag('labels') && spread > 0.8) {
-      a.label([r + 0.08, y0, 0], 'E'); a.label([-r - 0.08, y0, 0], 'W');
-      a.label([0, y0, r + 0.08], 'S'); a.label([0, y0, -r - 0.08], 'N');
+  // Stage 4+: Overarching Dome of Heaven meridian arches & pulsing Dust of the Earth
+  if (stage >= 4) {
+    for (const ang of [0, Math.PI / 2]) {
+      const arch = seq(33).map(i => {
+        const th = (i / 32) * Math.PI;
+        return [sc * Math.cos(th) * Math.cos(ang), y0 + sc * Math.sin(th), sc * Math.cos(th) * Math.sin(ang)];
+      });
+      lines(a, arch, false, quiet, 0.9);
     }
-    for (let i = 0; i < 24; i++) {
-      const th = i * 2.39996, rad = (0.22 + 0.54 * ((i + 1) / 24)) * spread;
-      a.dot([rad * Math.cos(th), y0 + 0.02 * (i % 3), rad * Math.sin(th)], 1.8, rgb(a, gray));
-    }
-  }
-  if (n >= 32) {
-    const ret = (u - 32) / 16;
-    const arc = seq(28).map(i => {
-      const s = (i / 27) * ret;
-      const ang = s * tau, rad = 0.72 * Math.sin(s * Math.PI);
-      return [rad * Math.cos(ang), y0 + Math.sin(s * Math.PI) * 0.76, rad * Math.sin(ang) + 0.54 * (1 - Math.sin(s * Math.PI))];
+    const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(u * 0.25));
+    jacobDust.forEach(([dx, dz, dr]) => {
+      a.dot([dx * sc, y0, dz * sc], 1.7, rgb(a, dr <= pulse ? ivory : gray), dr <= pulse);
     });
-    if (a.flag('trails')) lines(a, arc, false, jade, 2);
-    a.dot(arc.at(-1), 4.6, rgb(a, jade));
   }
-  caption(a, n < 16
-    ? 'Genesis 28 sullām · stepped ramp with ascending and descending paths'
-    : n < 32
-      ? 'West, east, north and south open from the foundation stone'
-      : 'Outward dispersion closes home along the returning loop');
+
+  // Stage 3+: West <-> East (blue) & North <-> South (jade) cardinal cross
+  if (stage >= 3) {
+    const arm = 1.08 * sc;
+    lines(a, [[-arm, y0, 0], [arm, y0, 0]], false, blue, 2.2);
+    lines(a, [[0, y0, -arm], [0, y0, arm]], false, jade, 2.2);
+    if (a.flag('labels')) {
+      a.label([-arm - 0.10, y0, 0], 'WEST');
+      a.label([arm + 0.10, y0, 0], 'EAST');
+      a.label([0, y0, -arm - 0.09], 'NORTH');
+      a.label([0, y0, arm + 0.09], 'SOUTH');
+    }
+  } else {
+    // 1D Beersheba -> Haran road before the 4-way cross opens
+    lines(a, [[-0.82 * sc, y0, 0.34 * sc], [0.82 * sc, y0, -0.34 * sc]], false, quiet, 1.1);
+  }
+
+  // Stage 2+: 7-Tier Stepped Square Ziggurat (sullām) + Front Staircase + Up/Down Messengers
+  if (stage >= 2) {
+    for (let k = 0; k < tiers; k++) {
+      const f0 = k / tiers, f1 = (k + 1) / tiers;
+      const hw = 0.42 * sc * (1 - k / (tiers + 0.6));
+      const yc = y0 + (f0 + f1) * 0.5 * h;
+      box3D(a, [0, yc, 0], [hw, (h / tiers) * 0.48, hw], gold, gold, 1.05);
+    }
+    const ramp = [];
+    for (let k = 0; k < tiers; k++) {
+      const yA = y0 + (k / tiers) * h, yB = y0 + ((k + 1) / tiers) * h;
+      const hw0 = 0.42 * sc * (1 - k / (tiers + 0.6)), hw1 = 0.42 * sc * (1 - (k + 1) / (tiers + 0.6));
+      ramp.push([0, yA, hw0], [0, yB, hw0], [0, yB, hw1]);
+    }
+    lines(a, ramp, false, ivory, 1.9);
+    lines(a, [[0, y0, 0], [0, y0 + 1.08 * sc, 0]], false, gold, 2.6);
+    a.dot([0, y0 + 1.08 * sc, 0], 4.8, rgb(a, gold));
+    if (a.flag('labels')) a.label([0, y0 + 1.18 * sc, 0], 'Gate of Heaven');
+
+    for (let m = 0; m < 2; m++) {
+      const upStep = Math.floor(((u * 0.09 + m * 0.5) % 1) * tiers) / tiers;
+      const dnStep = Math.floor((1 - ((u * 0.09 + m * 0.5 + 0.25) % 1)) * tiers) / tiers;
+      a.dot([-0.06 * sc, y0 + (upStep + 0.05) * h, 0.06 * sc], 3.8, rgb(a, blue));
+      a.dot([0.06 * sc, y0 + (dnStep + 0.05) * h, -0.06 * sc], 3.8, rgb(a, violet));
+    }
+  }
+
+  // Stage 5: Returning Covenant Loop (shuv — leaving Origin Stone to Haran and closing home to (0,0,0))
+  if (stage >= 5) shuvLoop3D(a, y0, sc, u * 0.32, true, a.flag('labels'));
+
+  // Stage 1+: Origin Stone at (0, 0, 0) — Ha-Maqom
+  box3D(a, [0, y0, 0], [0.05 * sc, 0.038 * sc, 0.05 * sc], ivory, gold, 1.6);
+
+  const stageCaps = [
+    '',
+    'Stage 1 · Origin Stone at Ha-Maqom (0, 0, 0) along a 1D road',
+    'Stage 2 · 7-tier stepped Mesopotamian ziggurat (sullām) with ascending & descending messengers',
+    'Stage 3 · West ↔ East and North ↔ South ground axes burst open at 90°',
+    'Stage 4 · Overarching Dome of Heaven and outward Dust of the Earth across all 4 quadrants',
+    'Genesis 28:10–17 · 7-tier sullām ziggurat, W/E/N/S cross, earthly dust & returning shuv loop to (0,0,0)',
+  ];
+  caption(a, stageCaps[stage]);
 }
 
 function diotimaLadder(a) {
@@ -711,6 +756,9 @@ function laddersSpine3D(a, yBase, yTop, sc, progU, active = true, withZiggurat =
   a.dot([0.10 * sc, yBase + (0.06 + upF) * spanH, 0], active ? 3.5 : 1.8, rgb(a, col), active);
   a.dot([0.10 * sc, yBase + (0.06 + dnF) * spanH, 0], active ? 3.5 : 1.8, rgb(a, active ? jade : ghost), active);
 
+  // Returning shuv covenant loop passing through Origin Stone (0, yBase, 0) & returning home
+  shuvLoop3D(a, yBase, sc, progU * 2.2, active, false);
+
   // Apex Invariant 1 Sphere (Mono-eidēs / Gate)
   const apex = [0, yTop + 0.055 * sc, 0];
   sphereWire(a, apex, 0.095 * sc, col, 20);
@@ -726,11 +774,11 @@ function coherentNewtonLeibniz(a) {
 
   splitLeibnizDome3D(a, yBase, sc, mode === 'all' || mode === 'leibniz', mode !== 'newton');
   splitNewtonKeplerBelt3D(a, yBase + 0.36 * sc, 1.08 * sc, 0, u * 0.24, mode === 'all' || mode === 'newton', false, false, mode !== 'leibniz');
-  laddersSpine3D(a, yBase, yTop, sc, u * 0.12, mode === 'all' || mode === 'ladders', false, mode === 'all' || mode === 'ladders');
+  laddersSpine3D(a, yBase, yTop, sc, u * 0.12, mode === 'all' || mode === 'ladders', true, mode === 'all' || mode === 'ladders');
 
   const caps = {
-    all: 'Spine: Ladders (0 ↔ Invariant 1) · Dome: Leibniz (Left 0/1 steps ∆,∑ → Right ∂,∫) · Ring: Newton (Left Principia 1/r² taps → Right Fluxions)',
-    ladders: '1 · Ladders (vertical spine): Diotima climbs one-way up to Invariant 1; Jacob & Dao move up and down across the W/E/N/S ground cross',
+    all: '7-tier ziggurat & shuv return loop (0 ↔ 1) · Leibniz dome (0/1 ∆,∑ → ∂,∫) · Newton ring (1/r² taps → Fluxions)',
+    ladders: '1 · Ladders: 7-tier square ziggurat, Diotima climb, Jacob two-way steps, W/E/N/S cross & returning shuv loop',
     leibniz: '2 · Leibniz (split dome): Left half built from discrete 0/1 binary steps (∆, ∑) · Right half smooth symbolic calculus (dy/dx, ∂, ∫)',
     newton: '3 · Newton (split flat ring): Left half Principia straight coasts + 1/r² inward taps & equal-area triangles · Right half smooth Fluxions (ẋ, ẏ)',
   };
@@ -747,11 +795,11 @@ function coherentAllFour(a) {
   splitLeibnizDome3D(a, yBase, sc, mode === 'all' || mode === 'leibniz', mode === 'all' || mode === 'leibniz');
   splitNewtonKeplerBelt3D(a, yBase + 0.28 * sc, 1.12 * sc, 0, u * 0.22, mode === 'all' || mode === 'newton', false, false, mode === 'all' || mode === 'newton');
   einsteinHelixAndCone3D(a, origin, yBase, yTop - 0.04, sc, u * 0.18 - Math.PI * 3.7, mode === 'all' || mode === 'einstein', mode === 'all' || mode === 'einstein');
-  laddersSpine3D(a, yBase, yTop, sc, u * 0.12, mode === 'all' || mode === 'ladders' || mode === 'einstein', false, mode === 'all' || mode === 'ladders');
+  laddersSpine3D(a, yBase, yTop, sc, u * 0.12, mode === 'all' || mode === 'ladders' || mode === 'einstein', true, mode === 'all' || mode === 'ladders');
 
   const caps = {
-    all: 'All four layers · Ladders spine (0 ↔ 1) · Leibniz dome (0/1 ∆,∑ → ∂,∫) · Newton ring (1/r² taps → Fluxions) · Einstein rising ds² helix',
-    ladders: '1 · Ladders (vertical spine Z): Diotima climbs up to viewpoint-invariant 1; Jacob & Dao run two-way between earthly cross and gate',
+    all: '7-tier ziggurat & shuv loop · Leibniz dome (0/1 ∆,∑ → ∂,∫) · Newton ring (1/r² taps → Fluxions) · Einstein rising ds² helix',
+    ladders: '1 · Ladders: 7-tier square sullām ziggurat, Diotima climb, Jacob two-way steps, W/E/N/S cross & returning shuv loop',
     leibniz: '2 · Leibniz (spatial height z): Left 0/1 binary step-ziggurat (∆, ∑) melts across the center seam into smooth calculus (∂, ∫)',
     newton: '3 · Newton (flat slice + external Time t): Left Principia polygon + 1/r² inward taps · Right smooth Fluxions (ẋ, ẏ)',
     einstein: '4 · Einstein (seam: vertical axis shifts to ct): pinched metric floor, precessing floor rosette & force-free rising ds² helix with light cone',
@@ -1591,7 +1639,7 @@ const CORDS = 'Counting, cords and spectral geometry';
 
 export const studies = [
   // 1 · Ladders and returning paths
-  make('jacobs-stairway-axes', 'Jacob’s Ladder · Stairway and return', LADDERS, 48, 30, 'jacobs_stairway_axes',
+  make('jacobs-stairway-axes', 'Jacob’s Ladder · Stairway and return', LADDERS, 56, 10, 'jacobs_stairway_axes',
     'Genesis 28:10–17 modeled in 3D: a seven-tier stepped Mesopotamian sullām ramp anchored on the foundation stone, bidirectional vertical traffic, four cardinal directions, outward dispersion and the returning shuv arc.',
     jacobsStairway),
   make('diotima-invariance-ladder', 'Diotima’s ladder', LADDERS, 36, 28, 'diotima_invariance_ladder',
