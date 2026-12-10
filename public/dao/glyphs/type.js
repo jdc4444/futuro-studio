@@ -34,7 +34,7 @@ export function readCode(code) {
 export function setInk(node, value) {
   node.classList.toggle('emoji-ink', isEmoji(value));
   const families = clusterFaces.get(value);
-  node.style.fontFamily = families ? families.map(name => '"Dao ' + name + '"').join(',') + ',var(--dao-ink)' : '';
+  node.style.fontFamily = families ? families.map(name => '"Dao cluster ' + name + '"').join(',') + ',var(--dao-ink)' : '';
 }
 
 // Ordinary runs stay together so ligatures and cursive joining work across faces.

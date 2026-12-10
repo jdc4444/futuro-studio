@@ -40,3 +40,5 @@ uv run --script scripts/glyph-type.py /tmp/dao-repertoire.json /tmp/dao-font-cac
 ```
 
 With HarfBuzz’s `hb-shape` installed, `uv run --script scripts/check-glyph-type.py` checks the released font subsets against every catalogue entry, including the decomposed outlines required for Thai shaping.
+
+With Chromium and `playwright-cli` installed, `node scripts/check-glyph-browser.mjs https://futuro.studio/dao/glyphs/` pages through the live catalogue and checks the actual font that painted each visible specimen.
