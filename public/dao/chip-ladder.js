@@ -23,21 +23,22 @@ const mul = (p, s) => p.map(v => v * s), add = (p, q) => p.map((v, i) => v + q[i
 const mix = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t);
 
 // The masks, in the order the factory uses them. `verb` is what is done to the
-// rock through that mask. Heights are in nanometres above the silicon surface.
+// rock through that mask. Heights are in nanometres above the silicon surface,
+// from the table in mbalestrini/GDS2glTF; well and implant slabs are ours.
 export const PROCESS = [
-  {key: 'nwell', name: 'n-well', verb: 'implant the n-well', z: [-120, -20], tone: '#7d8794', kind: 'area'},
-  {key: 'diff', name: 'diffusion', verb: 'keep active silicon, grow oxide around it', z: [0, 120], tone: '#6dbb63'},
-  {key: 'tap', name: 'tap', verb: 'keep the well and substrate ties', z: [0, 120], tone: '#a5bf6b'},
-  {key: 'poly', name: 'polysilicon', verb: 'deposit polysilicon, etch the gates', z: [326, 506], tone: '#e2574c'},
-  {key: 'nsdm', name: 'n+ implant', verb: 'implant n+ sources and drains', z: [120, 130], tone: '#6aa9c9', kind: 'outline'},
-  {key: 'psdm', name: 'p+ implant', verb: 'implant p+ sources and drains', z: [120, 130], tone: '#c98a6a', kind: 'outline'},
+  {key: 'nwell', name: 'n-well', verb: 'implant the n-well', z: [-500, -125], tone: '#7d8794', kind: 'area'},
+  {key: 'diff', name: 'diffusion', verb: 'keep active silicon, grow oxide around it', z: [-120, 0], tone: '#6dbb63'},
+  {key: 'tap', name: 'tap', verb: 'keep the well and substrate ties', z: [-120, 0], tone: '#a5bf6b'},
+  {key: 'poly', name: 'polysilicon', verb: 'deposit polysilicon, etch the gates', z: [0, 180], tone: '#e2574c'},
+  {key: 'nsdm', name: 'n+ implant', verb: 'implant n+ sources and drains', z: [0, 5], tone: '#6aa9c9', kind: 'outline'},
+  {key: 'psdm', name: 'p+ implant', verb: 'implant p+ sources and drains', z: [0, 5], tone: '#c98a6a', kind: 'outline'},
   {key: 'licon', name: 'contact', verb: 'etch contact holes, fill with tungsten', z: [0, 936], tone: '#e9eae4', kind: 'cut'},
-  {key: 'li1', name: 'local interconnect', verb: 'deposit titanium nitride, etch the local wires', z: [936, 1036], tone: '#c79a55'},
-  {key: 'mcon', name: 'metal contact', verb: 'etch, fill with tungsten', z: [1036, 1376], tone: '#e9eae4', kind: 'cut'},
+  {key: 'li1', name: 'local interconnect', verb: 'deposit titanium nitride, etch the local wires', z: [936, 1136], tone: '#c79a55'},
+  {key: 'mcon', name: 'metal contact', verb: 'etch, fill with tungsten', z: [1011, 1376], tone: '#e9eae4', kind: 'cut'},
   {key: 'met1', name: 'metal 1', verb: 'deposit aluminium, etch metal 1', z: [1376, 1736], tone: '#5c93e6'},
-  {key: 'via', name: 'via 1', verb: 'etch, fill with tungsten', z: [1736, 2006], tone: '#e9eae4', kind: 'cut'},
-  {key: 'met2', name: 'metal 2', verb: 'deposit aluminium, etch metal 2', z: [2006, 2366], tone: '#c873d6'},
-  {key: 'via2', name: 'via 2', verb: 'etch, fill with tungsten', z: [2366, 2786], tone: '#e9eae4', kind: 'cut'},
+  {key: 'via', name: 'via 1', verb: 'etch, fill with tungsten', z: [1736, 2000], tone: '#e9eae4', kind: 'cut'},
+  {key: 'met2', name: 'metal 2', verb: 'deposit aluminium, etch metal 2', z: [2000, 2360], tone: '#c873d6'},
+  {key: 'via2', name: 'via 2', verb: 'etch, fill with tungsten', z: [2360, 2786], tone: '#e9eae4', kind: 'cut'},
   {key: 'met3', name: 'metal 3', verb: 'deposit aluminium, etch metal 3', z: [2786, 3631], tone: '#4cc7b8'},
   {key: 'via3', name: 'via 3', verb: 'etch, fill with tungsten', z: [3631, 4021], tone: '#e9eae4', kind: 'cut'},
   {key: 'met4', name: 'metal 4', verb: 'deposit aluminium, etch metal 4', z: [4021, 4866], tone: '#dcc45a'},
@@ -121,7 +122,7 @@ const layersOf = rec => PROCESS.filter(l => rec.L[l.key]);
 // ── drawing a record of real layout ────────────────────────────────────────
 // m maps layout units (5 nm) to the stage. opts: {u, layers, values, hot, fets,
 // clip:[x0,y0,x1,y1], weight}
-function fit(box, span = [2.5, 1.75], lift = .12) {
+function fit(box, span = [2.7, 1.85], lift = .14) {
   const k = Math.min(span[0] / box[0], span[1] / box[1]);
   return {k, cx: box[0] / 2, cy: box[1] / 2, lift, p(x, y, z = 0) { return [(x - this.cx) * this.k, (y - this.cy) * this.k + this.lift, z * this.k]; }};
 }
@@ -204,10 +205,11 @@ function drawRecord(a, rec, m, o) {
 // places: array of 0/1 (or -1 unknown), low place first. Three places to a
 // shell, on x, y, z; shell i has radius 2^i. `count` fills the cube corners of
 // each shell the way the gallery's counter does.
-function shellRadius(i, shells) { return shells <= 4 ? .96 * 2 ** (i - (shells - 1)) : .12 + .84 * (i + 1) / shells; }
-function tipOf(k, shells) { return mul(axes[k % 3], shellRadius(Math.floor(k / 3), shells)); }
+const SHELL = .84, SHELL_AT = [0, .16, 0];
+function shellRadius(i, shells) { return shells <= 4 ? SHELL * 2 ** (i - (shells - 1)) : .1 + (SHELL - .1) * (i + 1) / shells; }
+function tipOf(k, shells) { return add(SHELL_AT, mul(axes[k % 3], shellRadius(Math.floor(k / 3), shells))); }
 function drawShells(a, places, o = {}) {
-  const P = places.length, S = Math.max(1, Math.ceil(P / 3)), w = o.weight ?? 1, small = S > 4, c0 = o.centre || origin;
+  const P = places.length, S = Math.max(1, Math.ceil(P / 3)), w = o.weight ?? 1, small = S > 4, c0 = o.centre || SHELL_AT;
   const at = p => add(p, c0), dotR = small ? Math.max(1.1, Math.min(2.4, a.scale * .006)) : Math.max(3.8, Math.min(8, a.scale * .027));
   if (!small) for (let k = 0; k < 3; k++) a.line(at(mul(axes[k], -shellRadius(0, S) / Math.sqrt(3))), at(mul(axes[k], shellRadius(0, S) / Math.sqrt(3))), rgba(a, gold, .8 * w), 1);
   for (let i = 0; i < S; i++) {
@@ -231,7 +233,7 @@ function drawShells(a, places, o = {}) {
   if (o.skipPlaces) return;
   for (let k = 0; k < P; k++) {
     const i = Math.floor(k / 3), tone = [gray, blue, gold][i % 3];
-    a.dot(at(tipOf(k, S)), dotR, rgba(a, tone, w), places[k] === 1);
+    a.dot(add(tipOf(k, S), add(c0, mul(SHELL_AT, -1))), dotR, rgba(a, tone, w), places[k] === 1);
   }
   if (o.count === 0 && !small) a.dot(c0, 4, null, false);
 }
@@ -277,7 +279,7 @@ function aerialImages(cell) {
 function drawLight(a) {
   if (!DATA) return wait(a, 'Light and mask');
   const cell = DATA.cells.nand2_1, img = aerialImages(cell), u = a.turn + a.phase, t = treatment;
-  const m = fit(cell.box, [1.05, 1.5], -.18); m.cx += cell.box[0] * .62;      // the mask sits on the left
+  const m = fit(cell.box, [1.0, 1.55], .28); m.cx += cell.box[0] * .68;      // the mask sits on the left
   const poly = {...cell, L: {diff: cell.L.diff, poly: cell.L.poly}};
   // turns 0-7: the mask is written, a point running out to lines, band after band
   const written = clamp(u / 8), bandY = written * cell.box[1];
@@ -290,7 +292,7 @@ function drawLight(a) {
   // turns 8-15: three lights print the same cut
   const shown = clamp((u - 8) / 7), x0 = .12, wPlot = 1.18, N = img.mask.length;
   LIGHTS.forEach((L, row) => {
-    const base = .62 - row * .62, hgt = .44, curve = img.curves[row], n = Math.floor(shown * (N - 1));
+    const base = .84 - row * .55, hgt = .34, curve = img.curves[row], n = Math.floor(shown * (N - 1));
     a.line([x0, base, 0], [x0 + wPlot, base, 0], ink(a, .3), .7);
     for (let s = 0; s < N - 1; s++) if (img.mask[s] === 0) a.line([x0 + wPlot * s / N, base - .03, 0], [x0 + wPlot * (s + 1) / N, base - .03, 0], rgba(a, PROCESS[3].tone, .9), 2);
     if (t >= .5) for (let s = 0; s < n; s += 2)
@@ -302,10 +304,10 @@ function drawLight(a) {
     a.label([x0 + wPlot * .72, base + hgt + .07, 0], L.nm + ' nm · NA ' + L.na);
   });
   const gate = wPlot * 150 / (cell.box[0] * 5);
-  a.line([x0, -.86, 0], [x0 + gate, -.86, 0], rgba(a, PROCESS[3].tone, 1), 2); a.label([x0 + wPlot * .6, -.86, 0], 'gate length 150 nm');
+  a.line([x0, -.6, 0], [x0 + gate, -.6, 0], rgba(a, PROCESS[3].tone, 1), 2); a.label([x0 + wPlot * .72, -.6, 0], '150 nm · the gate');
   a.caption((u < 8 ? 'Writing the mask: a point runs out to a line, line after line. ' + marks.schematic
     : 'One cut through the polysilicon mask of nand2_1 ' + marks.layout + ', printed by three lights ' + marks.calc)
-    + '\nSKY130 is a 130 nm process printed with deep-ultraviolet light. No open kit exists for an EUV factory: the 13.5 nm curve is arithmetic, not a process.');
+    + '\nSKY130 is 130 nm, printed with deep-ultraviolet light. No open kit exists for an EUV factory: the 13.5 nm curve is arithmetic.');
 }
 
 // 2, 3, 4 · cells ────────────────────────────────────────────────────────────
@@ -321,10 +323,10 @@ let gateIndex = 0;
 function drawCellShells(a, g, rec, n, values, w) {
   // The gate as the gallery draws a rule: the cube of its inputs, a corner
   // filled where the output is one. For a flip of three that is a tetrahedron.
-  const rows = truth(rec, g.inputs, g.outputs), k = g.inputs.length, r = .62, pts = [];
+  const rows = truth(rec, g.inputs, g.outputs), k = g.inputs.length, r = .6, pts = [], up = p => add(p, SHELL_AT);
   if (g.cell === 'dfxtp_1') return drawShells(a, [values ? values[rec.nets.indexOf('Q')] : 0], {weight: w, count: values && values[rec.nets.indexOf('Q')] ? 1 : 0});
   for (let c = 0; c < 1 << k; c++) {
-    const p = k === 3 ? mul(cube[c], r) : [cube[c][0] * r, cube[c][1] * r, 0]; pts.push(p);
+    const p = up(k === 3 ? mul(cube[c], r) : [cube[c][0] * r, cube[c][1] * r, 0]); pts.push(p);
     for (let d = 0; d < c; d++) {
       const h = a.hamming(c, d);
       if (h === 1) a.line(pts[d], p, rgba(a, gray, .5 * w), .7);
@@ -335,7 +337,7 @@ function drawCellShells(a, g, rec, n, values, w) {
     a.dot(p, c === n ? 6.5 : 3.6, rgba(a, rows[c][0] ? blue : gray, w), Boolean(rows[c][0]));
     if (rows[c][1]) a.ring(p, 9 / a.scale, rgba(a, gold, w), c === n ? 2.2 : 1.3);
   });
-  for (let i = 0; i < k; i++) a.label(mul(axes[i], r * 1.32), g.inputs[i]);
+  for (let i = 0; i < k; i++) a.label(up(mul(axes[i], r * 1.32)), g.inputs[i]);
 }
 function cellStudy(a, g, o) {
   if (!DATA) return wait(a, o.title);
@@ -350,15 +352,15 @@ function cellStudy(a, g, o) {
   const m = o.clip ? fitClip(o.clip(rec)) : fit(rec.box, [2.4, 1.6]);
   const w0 = clamp(1 - t);
   if (t > .02) drawRecord(a, rec, m, {treat: t, layers, u, values, hot, clip: o.clip ? o.clip(rec) : null});
-  if (w0 > .02) {
+  if (w0 > .02 && !running) drawShells(a, [], {weight: w0, count: a.turn, skipPlaces: true});
+  else if (w0 > .02) {
     if (o.transistor) {
       // one switch: two points, and the line between them when the gate says so
       const f = 0, on = values ? (rec.fets[0] ? !values[rec.fets[1]] : !!values[rec.fets[1]]) : false;
       a.dot([-.6, 0, 0], 6, rgba(a, gray, w0), true); a.dot([.6, 0, 0], 6, rgba(a, gray, w0), on);
       if (on) a.line([-.6, 0, 0], [.6, 0, 0], rgba(a, gold, w0), 2);
       a.dot([0, .5, 0], 5, rgba(a, blue, w0), Boolean(values && values[rec.fets[1]])); a.label([0, .68, 0], 'gate');
-    } else if (running || t < .02) drawCellShells(a, g, rec, running ? n : -1, values, w0);
-    if (!running) drawShells(a, [], {weight: w0 * .9, count: a.turn, skipPlaces: true, centre: o.transistor ? [0, -.1, 0] : origin});
+    } else drawCellShells(a, g, rec, n, values, w0);
   }
   if (t > .5 && running && rec.box[0] * m.k * a.scale > 150) for (const p of [...g.inputs, ...g.outputs]) {
     const net = rec.nets.indexOf(p), li = rec.L.li1; let sx = 0, sy = 0, c = 0;
@@ -378,7 +380,7 @@ function drawCounter(a) {
   if (!DATA) return wait(a, 'Four places');
   const rec = DATA.counter, layers = layersOf(rec), build = layers.length * 4, t = treatment;
   const running = a.turn >= build, u = running ? 1e9 : a.turn + a.phase, tick = (a.turn - build) & 15;
-  const trace = counterTrace(), m = fit(rec.box, [2.5, 1.8]);
+  const trace = counterTrace(), m = fit(rec.box, [2.9, 2.0]);
   let values = null, hot = null, s = null;
   if (running) {
     s = stateAt(trace, tick, a.phase); values = s.v;
@@ -396,8 +398,7 @@ function drawCounter(a) {
     const pos = k => mix(tipOf(k, 2), home(k), clamp(t));
     const dotR = Math.max(3.8, Math.min(8, a.scale * .027));
     // the carries: the One comes in at the centre and is handed from place to place
-    const chain = [origin, pos(0), pos(1), pos(2), pos(3), mix(mul(axes[1], shellRadius(1, 2)), m.p(rec.portAt.carry[0], rec.portAt.carry[1]), clamp(t))];
-    chain[0] = mix(origin, m.p(rec.portAt.one[0], rec.portAt.one[1]), clamp(t));
+    const chain = [mix(SHELL_AT, m.p(rec.portAt.one[0], rec.portAt.one[1]), clamp(t)), pos(0), pos(1), pos(2), pos(3), mix(tipOf(4, 2), m.p(rec.portAt.carry[0], rec.portAt.carry[1]), clamp(t))];
     for (let k = 0; k < 5; k++) {
       const on = values ? values[carries[k]] : 0, isHot = hot && hot.has(carries[k]);
       a.line(chain[k], chain[k + 1], on ? rgba(a, gold, wp) : ink(a, .28 * wp), on ? (isHot ? 3 : 2) : .8);
@@ -408,7 +409,7 @@ function drawCounter(a) {
   }
   const word = [3, 2, 1, 0].map(q).join('');
   a.caption((running
-    ? 'Count ' + word + (values[P.carry] ? ' · every place full: the carry goes out, one whole turn counts as one' : '') + ' · wave ' + s.wave + ' of ' + s.waves + ' ' + marks.sim
+    ? 'Count ' + word + (word === '1111' && values[P.carry] ? ' · every place full: the carry goes out, one whole turn counts as one' : '') + ' · wave ' + s.wave + ' of ' + s.waves + ' ' + marks.sim
     : 'Carving the counter · step ' + (a.turn + 1) + ' of ' + build + ' · ' + stepName(layers, a.turn) + ' ' + marks.schematic)
     + '\n' + treatLine() + ' · 168 transistors in 8 cells, ' + rec.shapes + ' boxes ' + marks.layout + ' · placed and wired by LibreLane, DRC and LVS clean ' + marks.flow);
 }
@@ -465,13 +466,13 @@ function drawChip(a, key) {
     for (let k = 0; k < 4; k++) a.line(c[k], c[(k + 1) & 3], ink(a, wt), 1.2);
   } else if (wt > .02) {
     const focus = rec.insts[rec.focus], clip = d === 3 ? [focus[2] - 20, focus[3] - 60, focus[2] + focus[4] + 20, focus[3] + focus[5] + 60] : null;
-    const m = clip ? fitClip(clip) : fit(rec.box, [2.6, 1.8]);
+    const m = clip ? fitClip(clip) : fit(rec.box, [2.5, 1.55], .2);
     // all sixteen masks keep their four turns, present over this window or not
     const layers = PROCESS.map(l => rec.L[l.key] ? l : {...l, key: '-'});
     drawRecord(a, rec, m, {treat: Math.max(t, 1), layers, u, clip});
   }
   const cnt = chip.counts;
-  a.caption(chip.title + ' · ' + DEPTHS[d] + ' · click to go ' + (d === 3 ? 'back out' : 'deeper') + ' · step ' + (a.turn + 1) + ' of 64 · ' + (layer ? stepName(PROCESS, a.turn) : '') + ' ' + marks.schematic
+  a.caption(chip.title + ' · ' + DEPTHS[d] + ' (click: ' + (d === 3 ? 'back out' : 'deeper') + ') · step ' + (a.turn + 1) + ' of 64 · ' + (layer ? layer.name + ' · ' + STEPS[a.turn % 4] : '') + ' ' + marks.schematic
     + '\n' + treatLine() + ' · ' + cnt.instances.toLocaleString('en') + ' cells, ' + cnt.transistors.toLocaleString('en') + ' transistors, ' + cnt.boxes.toLocaleString('en') + ' boxes, ' + nPlaces.toLocaleString('en') + ' places ' + marks.layout);
 }
 

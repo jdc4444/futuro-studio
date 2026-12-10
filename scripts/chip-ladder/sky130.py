@@ -10,23 +10,23 @@ import klayout.db as db
 GRID = 5  # nm. SKY130's manufacturing grid; every coordinate is a multiple.
 
 # key, GDS layer, datatype, bottom (nm), top (nm), decomposition direction.
-# Heights are the nominal SKY130 stack as tabulated in the open process kit's
-# documentation and reused by mbalestrini/GDS2glTF; implants and the well are
-# given thin slabs so they can be drawn at all.
+# Heights of conductors and cuts are the table in mbalestrini/GDS2glTF
+# (gds2gltf.py at 43b444e, opened December 10, 2026). The well and the implants
+# have no height there; they are given slabs of our own so they can be drawn.
 LAYERS = [
-    ('nwell', 64, 20, -120, -20, 'h'),
-    ('diff', 65, 20, 0, 120, 'h'),
-    ('tap', 65, 44, 0, 120, 'h'),
-    ('psdm', 94, 20, 120, 130, 'h'),
-    ('nsdm', 93, 44, 120, 130, 'h'),
-    ('poly', 66, 20, 326, 506, 'v'),
+    ('nwell', 64, 20, -500, -125, 'h'),
+    ('diff', 65, 20, -120, 0, 'h'),
+    ('tap', 65, 44, -120, 0, 'h'),
+    ('psdm', 94, 20, 0, 5, 'h'),
+    ('nsdm', 93, 44, 0, 5, 'h'),
+    ('poly', 66, 20, 0, 180, 'v'),
     ('licon', 66, 44, 0, 936, 'h'),
-    ('li1', 67, 20, 936, 1036, 'v'),
-    ('mcon', 67, 44, 1036, 1376, 'h'),
+    ('li1', 67, 20, 936, 1136, 'v'),
+    ('mcon', 67, 44, 1011, 1376, 'h'),
     ('met1', 68, 20, 1376, 1736, 'h'),
-    ('via', 68, 44, 1736, 2006, 'h'),
-    ('met2', 69, 20, 2006, 2366, 'v'),
-    ('via2', 69, 44, 2366, 2786, 'h'),
+    ('via', 68, 44, 1736, 2000, 'h'),
+    ('met2', 69, 20, 2000, 2360, 'v'),
+    ('via2', 69, 44, 2360, 2786, 'h'),
     ('met3', 70, 20, 2786, 3631, 'h'),
     ('via3', 70, 44, 3631, 4021, 'h'),
     ('met4', 71, 20, 4021, 4866, 'v'),
