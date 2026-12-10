@@ -109,6 +109,16 @@ The tiled field of The Dao and Futuro redrawn as the film has it, at the film's 
 
 Precedents for the passages of the first Dao animation found and their primary sources opened where they could be: `docs/dao-precedents.md`. This file is the thread.
 
+Before pushing he was asked whether the branch should go to this public repository with the frames of the archived films and the code ported from the private scripts in it.
+
+> ?
+
+(reply) Taken as not yet a yes; the question was put again in plain words.
+
+> Yes, push it all
+
+(reply) The branch `claude/dao-fields-and-waves` pushed to origin. Not `main`: nothing is deployed, and merging is his to decide.
+
 ## What is open
 
 - The X post was never found; that cut 5 is the cut he posted is his word ("it was one before any of those", then "i like 5"), not something checked against the post.
