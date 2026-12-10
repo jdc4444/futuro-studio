@@ -201,13 +201,38 @@ const pillarViews=[
   {id:'honest_cube_pillars',title:'Three pillars of the cube',yaw:0,pitch:0,previewTurn:7,details:'Stand the cube upright on its 000–111 diagonal. Seen from the front, its eight corners fall onto three vertical pillars at −1/√2, 0, and +1/√2.'},
   {id:'honest_cube_star',title:'Six-rayed star of the cube',yaw:0,pitch:Math.PI/2,previewTurn:7,details:'Sight straight down the upright 000–111 diagonal. Empty (000) and full (111) meet at the center while the six remaining corners form two interlocked parity triangles.'},
   {id:'honest_cube_3d',title:'Upright cube · Oblique view',yaw:.52,pitch:.30,previewTurn:7,details:'Turn off the front plane to see the upright cube in depth: even and odd parity tetrahedra span the same three vertical pillars.'},
+  // Two alts of the views above: the same cube and the same marks, with one tweak each.
+  // An alt of Three pillars: the lit address is an answer; a click on a corner gives your own.
+  {id:'first_question_favourite_number',title:'First question · What is your favourite number?',yaw:0,pitch:0,previewTurn:5,ask:true,details:'An alt of Three pillars of the cube. Each turn lights the next three-bit address as an answer, zero to seven; the ninth turn is eight, the carry at the center. Click a corner to give your own.'},
+  // An alt of the Six-rayed star: the corners are visited as a stair, one step along each axis, three turns round.
+  {id:'endless_stair_hidden_carry',title:'Endless stair · The carry hidden on the line of sight',yaw:0,pitch:Math.PI/2,previewTurn:3,stair:true,period:12,details:'An alt of the Six-rayed star of the cube. Sight straight down the 000–111 diagonal and walk one step along each axis: 000, 001, 011, 111. On the page the third step is home, at the center where empty and full meet, and the walk can go round again; in depth it is one whole diagonal up. The page keeps the step and hides the count of whole turns. Drag to turn the cube and see the climb.'},
 ];
-function pillars(a,label='black–white diagonal vertical'){
-  const n=frame(a,9),r=.54;
+const NUMBER_WORDS=['zero','one','two','three','four','five','six','seven'],STAIR=[0,1,3,7];
+const asked={at:null,turn:-1};
+const cornerPoints=r=>seq(8).map(i=>mul(iso(cube[i]),r));
+function answerNumber(ev){
+  let best=-1,bd=Infinity;
+  cornerPoints(.54).forEach((p,i)=>{const q=ev.projectPoint(p),d=Math.hypot(q[0]-ev.x,q[1]-ev.y);if(d<bd){bd=d;best=i}});
+  if(best<0||bd>34)return false;
+  asked.at=best;asked.turn=ev.turn;return true;
+}
+function pillars(a,label='black–white diagonal vertical',view=null){
+  const r=.54;
+  if(view&&view.stair){
+    // the stair: one step along each axis; the third step is home on the page and one whole diagonal up
+    const t=frame(a,12),step=t%4,turns=Math.floor(t/4),at=STAIR[step];
+    body(a,seq(8),r,origin,[1,2],{basis:iso,lit:i=>i===at,active:at});
+    lines(a,STAIR.slice(0,step+1).map(i=>mul(iso(cube[i]),r)),false,gold,2);
+    if(step===3)a.dot(origin,5,rgb(a,gold));
+    caption(a,'Step '+step+' of 3 · '+at.toString(2).padStart(3,'0')+' · on the page: '+['home','one step from home','two steps from home','home'][step]+' · whole turns '+(turns+(step===3?1:0)));
+    return;
+  }
+  if(view&&view.ask&&asked.at!==null&&a.turn!==asked.turn)asked.at=null;
+  const n=view&&view.ask&&asked.at!==null?asked.at:frame(a,9);
   body(a,seq(8),r,origin,[1,2],{basis:iso,lit:i=>i===n,active:n});
   if(a.flag('trails'))lines(a,seq(Math.min(n+1,8)).map(i=>mul(iso(cube[i]),r)),false,gold,2);
   if(n===8)a.dot(origin,5,rgb(a,gold));
-  caption(a,n===8?'Carry at the center':'Address '+n.toString(2).padStart(3,'0')+' · '+label);
+  caption(a,view&&view.ask?(n===8?'Eight · carry at the center':'Address '+n.toString(2).padStart(3,'0')+' · '+NUMBER_WORDS[n]):n===8?'Carry at the center':'Address '+n.toString(2).padStart(3,'0')+' · '+label);
 }
 function simplex(a){
   const n=frame(a,8)+1;
@@ -502,7 +527,7 @@ export const studies=[
   study('pure_math_3d_time','Three scales on one clock',65,'Three cubes stand side by side on one clock, advancing one corner every 1, 8, and 64 turns.',cellRow),
   study('single_clock_branch','Center branch on carry',65,'An inner cube waits at the center while the outer cube walks eight corners. Each eighth turn carries inward by one corner; at 64, both shells carry together.',single),
   study('dual_tetrahedra','One counter or two registers',18,'One counter contrasted with two registers. First, one clock alternates between even and odd parity tetrahedra; then two independent four-place vessels pour one count from full to empty—the minimal move of a two-register machine.',a=>registers(a,false)),
-  ...pillarViews.map(v=>({...study(v.id,v.title,9,v.details,a=>pillars(a,v.id==='honest_cube_star'?'dual parity triangles overhead':v.id==='honest_cube_3d'?'upright diagonal in depth':'three vertical pillars')),source:'archive/three-axes-and-spheres/honest_cube_pillars.html',previewTurn:v.previewTurn})),
+  ...pillarViews.map(v=>({...study(v.id,v.title,v.period||9,v.details,a=>pillars(a,v.id==='honest_cube_star'?'dual parity triangles overhead':v.id==='honest_cube_3d'?'upright diagonal in depth':'three vertical pillars',v)),source:'archive/three-axes-and-spheres/honest_cube_pillars.html',previewTurn:v.previewTurn,...(v.ask?{onClick:answerNumber}:{})})),
   study('fastest_circle','Bit-reversed circle',32,'Bit-reversed radical inversion beside the regular polygon at the next power of two. Bit reversal balances every half, quarter, and eighth of the rim before the level finishes.',fastest),
   study('hoop_vs_ball','Hoop and ball',24,'Tilt a circle through a quarter-turn: the hoop foreshortens toward a line, while the sphere keeps one silhouette because a third axis stands perpendicular to the plane.',hoopBall),
   study('hilbert_space_vs_3d','Basis hop and unit vector',60,'Discrete hops among three axis tips beside a continuous unit vector on a quantum state sphere. Every fifteenth turn, squared components weight a deterministic bit-reversed draw onto one signed axis.',hilbert),

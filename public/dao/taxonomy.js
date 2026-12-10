@@ -128,6 +128,7 @@ const EXTRA_TAGS = {
   'angkor-wat-corbel-and-sand-mechanics': 'angkor wat matric suction rankine corbel flying buttress heyman',
   'first-question-favourite-colour': 'favorite favourite color colour wheel rgb cube hexagon hue afterimage complement grey gray first question start where you are',
   'endless-stair-hidden-carry': 'endless staircase penrose stairs necker cube schroder impossible figure illusion hexagon isometric hidden carry line of sight',
+  'first-question-favourite-number': 'favorite favourite number count zero one two three four five six seven eight carry first question start where you are',
 };
 
 // Explicit 6-bit generative rule masks [C, S, I, N, F, U] (bits 0..5) pinned where
