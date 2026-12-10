@@ -53,7 +53,7 @@ for(const id of ['carry-one-corner','one-clock-carry-spheres','flip-carry-edges'
 for (const id of ['chip-layers-on-rock','chip-one-transistor','chip-one-gate','chip-counter-carry','chip-cpu-tinyqv','chip-gpu-tinygpu']) cameras[id]=[.24,.36];
 cameras['chip-light-and-mask']=[0,0];
 for (const id of ['fold-strip-is-the-counter','light-on-a-line']) cameras[id]=[.3,.3];
-for (const id of ['places-are-waves','fidelity-dial','depends-on-your-angle','string-shape-travels','string-octaves','cats-cradle-loop']) cameras[id]=[0,0];
+for (const id of ['places-are-waves','fidelity-dial','depends-on-your-angle','string-shape-travels','string-octaves','cats-cradle-loop','tide-gauge-palmer','tide-predicter-thomson']) cameras[id]=[0,0];
 
 const front = new Set([
   'hexagram-projection','return-waxing-waning','king-wen-six-dots','ase-qi',
