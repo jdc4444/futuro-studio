@@ -48,6 +48,11 @@ export const THREADS = [
     'film-root-2d-slower-fill', 'film-root-3d', 'film-root-2d', 'film-root-2d-fluid-inversion', 'film-root-3d-fluid-inversion',
     'film-root-final-2d', 'film-root-final', 'film-root-final-sliding-verse', 'film-root-zero-to-one', 'film-root-short-cut',
     'film-root-verse-handoff', 'film-root-cellular-grain',
+    // the gallery's own first redrawings of twelve of these, 9 December 2026
+    'film-root-test-insert-first-redrawing', 'film-sol-3d-dao-3d-faceted-study-first-redrawing', 'film-root-test-composite-first-redrawing',
+    'film-root-2d-local-rules-first-redrawing', 'film-sol-3d-dao-3d-faceted-study-v2-first-redrawing', 'film-root-3d-faceted-study-first-redrawing',
+    'film-root-3d-slower-fill-first-redrawing', 'film-root-2d-slower-fill-first-redrawing', 'film-root-3d-first-redrawing', 'film-root-2d-first-redrawing',
+    'film-root-2d-fluid-inversion-first-redrawing', 'film-root-3d-fluid-inversion-first-redrawing',
   ]},
 ];
 export const ENTRY = THREADS[0].face;

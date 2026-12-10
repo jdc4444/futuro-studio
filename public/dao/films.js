@@ -866,6 +866,126 @@ const EARLY={
 const EARLY_OF={'film-early-inversion':'inverse','film-early-geometry-of-nothing':'zero','film-early-chapter-42':'chapter','film-early-the-dao':'dao','film-early-futuro':'tile',
  'film-early-slow-cut':'slow','film-early-futuro-3d':'3d','film-early-the-dao-first':'first','film-early-flat-opening':'flat',
  'film-early-continuous-verse':'cont','film-early-ten-thousand-things':'myriad'};
+// ── The solid passage, ported from the film's own script ─────────────────────
+// archive/dao-sol-3d/render.py in the research repository draws the ten seconds in which the triangle lifts a fourth
+// corner behind it, each face divides into four, and four again, and again, and the solid settles onto the sphere.
+// This is that script's geometry, turning, lighting and wave of lit faces, with its own numbers. What is not carried
+// over: the film stipples each face with a fixed grain (here each face is one tone, the mean of its stipple), and it
+// cross-fades from one division to the next (here the new dividing lines are drawn out across each face).
+const v3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]};
+const solidLight=unit([-.43,-.57,.7]);
+const solidMeshes=(()=>{
+ const base=[0,1,2].map(k=>-Math.PI/2+k*TAU/3).map(a=>[Math.cos(a)*Math.sqrt(8/9),Math.sin(a)*Math.sqrt(8/9),1/3]).concat([[0,0,-1]]);
+ const flat=base.map(p=>p.slice()),sph=base.map(p=>p.slice());
+ let faces=[[0,1,2],[0,1,3],[1,2,3],[0,2,3]].map(([a,b,c])=>v3.dot(v3.cross(v3.sub(base[b],base[a]),v3.sub(base[c],base[a])),[0,1,2].map(k=>base[a][k]+base[b][k]+base[c][k]))>0?[a,b,c]:[a,c,b]);
+ const out=[];
+ for(let level=0;level<4;level++){
+   const edge=new Map(),adj=faces.map(()=>[]);
+   faces.forEach((f,k)=>{for(const [p,q] of [[f[0],f[1]],[f[1],f[2]],[f[2],f[0]]]){const e=p<q?p+','+q:q+','+p;
+     if(edge.has(e)){const o=edge.get(e);adj[k].push(o);adj[o].push(k)}else edge.set(e,k)}});
+   const mesh={flat:flat.map(p=>p.slice()),unit:sph.map(p=>p.slice()),faces,adj,parents:[]};
+   // births need a neighbouring lit face; three seeds face the viewer; age leads to afterglow and quiet
+   const centers=faces.map(f=>[0,1,2].map(k=>(mesh.unit[f[0]][k]+mesh.unit[f[1]][k]+mesh.unit[f[2]][k])/3));
+   const age=new Int16Array(faces.length).fill(-1);
+   for(const seed of [[0,-1,.46],[.6,.49,.5],[-.52,.48,.4]]){let best=0,bd=Infinity;centers.forEach((c,i)=>{const d=(c[0]-seed[0])**2+(c[1]-seed[1])**2+(c[2]-seed[2])**2;if(d<bd){bd=d;best=i}});age[best]=0}
+   mesh.history=[];
+   for(let tick=0;tick<30;tick++){
+     mesh.history.push(Float32Array.from(age,a=>a>=0?Math.exp(-Math.max(0,a-1)*.31):0));
+     const birth=faces.map((_,i)=>age[i]<0&&adj[i].some(j=>age[j]>=0&&age[j]<=1));
+     for(let i=0;i<age.length;i++){if(age[i]>=0)age[i]++;if(birth[i])age[i]=0}}
+   out.push(mesh);
+   const mid=new Map(),next=[],parents=[];
+   const split=(a,b)=>{const e=a<b?a+','+b:b+','+a;if(!mid.has(e)){mid.set(e,flat.length);flat.push(blend(flat[a],flat[b],.5));sph.push(unit([0,1,2].map(k=>sph[a][k]+sph[b][k])));parents.push([a,b])}return mid.get(e)};
+   for(const [a,b,c] of faces){const ab=split(a,b),bc=split(b,c),ca=split(c,a);next.push([a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca])}
+   mesh.parents=parents;mesh.count=mesh.flat.length;faces=next;
+ }
+ return out;
+})();
+function solidRot(x,y,z){const sx=Math.sin(x),cx=Math.cos(x),sy=Math.sin(y),cy=Math.cos(y),sz=Math.sin(z),cz=Math.cos(z);
+ const A=[[cz,-sz,0],[sz,cz,0],[0,0,1]],B=[[cy,0,sy],[0,1,0],[-sy,0,cy]],C=[[1,0,0],[0,cx,-sx],[0,sx,cx]];
+ const mul=(P,Q)=>P.map(r=>[0,1,2].map(j=>r[0]*Q[0][j]+r[1]*Q[1][j]+r[2]*Q[2][j]));return mul(mul(A,B),C)}
+function hull2(points){                                       // the outline of a set of points seen from the front
+ const p=points.map((q,i)=>[q[0],q[1],i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),turn=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],hi=[];
+ for(const q of p){while(lo.length>1&&turn(lo.at(-2),lo.at(-1),q)<=0)lo.pop();lo.push(q)}
+ for(const q of p.slice().reverse()){while(hi.length>1&&turn(hi.at(-2),hi.at(-1),q)<=0)hi.pop();hi.push(q)}
+ return lo.slice(0,-1).concat(hi.slice(0,-1)).map(q=>points[q[2]]);
+}
+function solidFilm(api,t,cuts){
+ if(t<=.035){stroke(api,regular(3),true,null,1.6);return}
+ if(t>=9.75){stroke(api,regular(96),true,null,1.5);return}
+ const unfold=smooth(.31,2.65,t),morph=smooth(1.4,6.3,t),go=smooth(.15,2.85,t),home=1-smooth(6.7,8.62,t);
+ const yaw=(.82*go+.53*Math.sin((t-1.8)*.52)*go)*home,pitch=(-.58*go+.22*Math.sin(t*.86)*go)*home,roll=(.15*Math.sin(t*.74)*go)*home;
+ let li=0;for(const at of [2.15,3.3,4.82])if(t>=at+.52)li++;
+ const dividing=li<3?smooth([2.15,3.3,4.82][li],[2.15,3.3,4.82][li]+.52,t):0;
+ const gain=smooth(.32,1.43,t)*(1-smooth(7.73,9.28,t)),seedfill=smooth(.6,2.45,t),density=smooth(2.2,5.45,t),quiet=smooth(6.8,8.65,t);
+ const gf=Math.max(0,(t-1.25)*4),g0=Math.min(28,Math.floor(gf)),gu=gf%1;
+ // a corner's place: between the flat triangle and the sphere, lifted out of the plane, then turned (the script's own
+ // coordinates have y downward; it is turned over only as it is handed to the stage)
+ const placer=M=>(f,u)=>{const p=blend(f,u,morph);p[2]=1/3+(p[2]-1/3)*unfold;return [0,1,2].map(r=>M[r][0]*p[0]+M[r][1]*p[1]+M[r][2]*p[2])};
+ const here=placer(solidRot(pitch,yaw,roll)),show=p=>[p[0],-p[1],p[2]],tone=v=>material(Math.max(0,Math.min(1,v*gain/246)));
+ const m=solidMeshes[li],pos=m.flat.map((f,i)=>here(f,m.unit[i]));
+ const lit=[],front=[];
+ m.faces.forEach((f,i)=>{const a=pos[f[0]],b=pos[f[1]],c=pos[f[2]],n=unit(v3.cross(v3.sub(b,a),v3.sub(c,a)));front[i]=n[2]>=-.035;lit[i]=Math.max(0,Math.min(1,v3.dot(n,solidLight)))});
+ const wave=i=>m.history[g0][i]*(1-gu)+m.history[g0+1][i]*gu,edgeTone=new Map();
+ m.faces.forEach((f,i)=>{if(!front[i])return;
+   const ca=wave(i),v=(10+56*lit[i]+48*ca)*(.6+.4*density)*seedfill*(1-.77*quiet),on=Math.min(1,v/220),mean=on*(87+1.17*v)+(1-on)*.16*v;   // the mean of the film's stipple
+   if(api.flag('faces'))api.face(f.map(k=>show(pos[k])),tone(mean));
+   const b=(37+100*lit[i]+100*ca)*(1-.76*quiet)+(li<=1?17:0);
+   for(const [p,q] of [[f[0],f[1]],[f[1],f[2]],[f[2],f[0]]]){const e=p<q?p+','+q:q+','+p;edgeTone.set(e,Math.max(edgeTone.get(e)||0,b))}
+   if(ca>.45&&t>2&&t<6.5){const c=[0,1,2].map(k=>(pos[f[0]][k]+pos[f[1]][k]+pos[f[2]][k])/3);api.dot(show([c[0],c[1],c[2]+.004]),.9+.7*ca,tone(180+60*ca))}
+   // the next division: three lines drawn out across the face, corner of a side to corner of a side, as its sides' middles move out to the sphere
+   if(dividing>0&&api.flag('edges')){const nx=solidMeshes[li+1],mids=[[f[0],f[1]],[f[1],f[2]],[f[2],f[0]]].map(([p,q])=>{
+       const j=m.count+nx.parentsOf.get(p<q?p+','+q:q+','+p),own=here(nx.flat[j],nx.unit[j]),half=blend(pos[p],pos[q],.5);return blend(half,own,dividing)});
+     for(let k=0;k<3;k++){const from=mids[k],to=blend(from,mids[(k+1)%3],dividing);api.line(show([from[0],from[1],from[2]+.002]),show([to[0],to[1],to[2]+.002]),tone(b),li>=2?.8:1.1)}}
+ });
+ if(api.flag('edges'))for(const [e,b] of edgeTone){const [p,q]=e.split(',').map(Number);api.line(show([pos[p][0],pos[p][1],pos[p][2]+.002]),show([pos[q][0],pos[q][1],pos[q][2]+.002]),tone(b),li===3?.8:1.15)}
+ // the outline of the solid, and four fainter outlines as it would be seen from a little to either side
+ if(api.flag('edges')){
+   const nx=solidMeshes[Math.min(li+1,3)],outline=(place,ink,width)=>stroke(api,hull2(nx.flat.map((f,i)=>place(f,nx.unit[i]))).map(p=>show([p[0],p[1],.02])),true,ink,width);
+   const observe=smooth(.48,1.68,t)*(1-smooth(5.85,8.2,t)),unsure=(.07+.28*observe)*(1-smooth(4.7,8.4,t));
+   if(observe>.015)for(const k of [-2,-1,1,2])outline(placer(solidRot(pitch+k*unsure*.34,yaw+k*unsure*.51,roll+k*unsure*.13)),material((Math.abs(k)===1?74:42)*observe/246),.9);
+   if(gain>.006)outline(here,tone(124+66*smooth(2.4,6.45,t)),1.4);
+   const first=1-smooth(.27,2.14,t),last=smooth(8.02,9.6,t);
+   if(first>.004)stroke(api,regular(3).map(p=>[p[0],p[1],.03]),true,material(first),1.8);
+   if(last>.004)stroke(api,regular(96).map(p=>[p[0],p[1],.03]),true,material(last),1.5);
+   if(cuts&&t>4.2&&t<7.6)for(const tilt of [-.6,.1,.9])stroke(api,regular(20,0,.86).map(([x,y])=>[x,y*Math.cos(tilt),y*Math.sin(tilt)]),true,material(.3),.8);   // the three cut circles of the second study: kept from the earlier redrawing, not measured
+ }
+}
+for(let i=0;i<3;i++){const nx=solidMeshes[i+1];nx.parentsOf=new Map(solidMeshes[i].parents.map(([a,b],k)=>[a<b?a+','+b:b+','+a,k]))}
+// ── The loop films that are a whole turn with a ten-second passage set into it ──
+// The films were assembled so (archive/dao-root/assemble.py): the turn up to the triangle, then the passage, then the
+// circle. Each film's beats below are measured from its frames at five frames a second.
+const SIDES=[0,2.73,4.81,6.64,8.25,9.19,10];
+const FLUID={t:[0,.6,.8,1,1.2,1.4,1.6,1.8,2,2.4,2.8,3.2,4,4.4],r:[1,.857,.77,.674,.58,.488,.405,.335,.272,.18,.12,.08,.046,.043]};
+const allThings='Three gives rise to all things.';
+const turn37={len:37,disc:{rise:[.75,2.6],shrink:5,table:SHRINK},line:[16.4,18],tri:[19.4,21],at:22.233,dim:[37,38.3],preview:23,track:[[0,V,'道','The Dao'],...verse(1,16.6,19.4,22.2,35.8,allThings)]};
+const turn40={len:40.3,disc:{rise:[.7,4.5],shrink:7.2,table:SHRINK},line:[18.7,20.2],tri:[21.5,23.2],at:24.4,dim:[40.3,41.7],preview:23,track:[[0,V,'道','The Dao'],...verse(1.6,18.8,21.6,24.4,38.2,allThings)]};
+const turn35={len:34.767,disc:{rise:[.7,4.9],shrink:2,table:FLUID},line:[13.2,14.6],tri:[15.9,17.6],at:18.9,dim:[34.767,36.1],preview:22,track:[[0,V,'道','The Dao'],...verse(1.5,13.2,16,19,32.6,allThings)]};
+const passageOnly={len:10,only:true,preview:14,track:[[0,V,'二生三','Two gives rise to three.'],[.6,V,'三生萬物',allThings]]};
+const LOOP={
+ 'film-sol-3d-dao-3d-faceted-study':{...passageOnly,passage:'solid',track:[[0,'','','']]},
+ 'film-sol-3d-dao-3d-faceted-study-v2':{...passageOnly,passage:'solid',cuts:true,track:[[0,'','','']]},
+ 'film-root-test-insert':{...passageOnly,passage:'sides'},
+ 'film-root-test-composite':{...turn37,passage:'sides'},
+ 'film-root-2d-local-rules':{...turn37,passage:'cells'},
+ 'film-root-3d-faceted-study':{...turn37,passage:'solid'},
+ 'film-root-3d-slower-fill':{...turn40,passage:'solid'},
+ 'film-root-2d-slower-fill':{...turn40,passage:'cells'},
+ 'film-root-3d':{...turn40,passage:'solid'},
+ 'film-root-2d':{...turn40,passage:'cells'},
+ 'film-root-2d-fluid-inversion':{...turn35,passage:'cells'},
+ 'film-root-3d-fluid-inversion':{...turn35,passage:'solid'},
+};
+function passage(api,f,q){
+ if(f.passage==='solid'){solidFilm(api,q,f.cuts);return}
+ if(f.passage==='cells'){dyadic(api,q/10);if(q<9.1)localGrowth(api,q/9.1);return}        // the cells themselves are still the earlier redrawing
+ // the sides alone, doubling six times; each doubling is quicker than the last, in the proportions of the film's own script
+ const k=SIDES.findIndex((at,i)=>q<SIDES[i+1]);
+ if(k<0||k>=6){stroke(api,regular(192),true,null,1.5);return}
+ const n=3*2**k,old=regular(n),fine=regular(2*n),u=smooth(SIDES[k],SIDES[k+1],q);
+ stroke(api,old.flatMap((p,i)=>[p,blend(blend(p,old[(i+1)%n],.5),fine[2*i+1],u)]),true,null,1.5);
+ const dot=k===0?1:k===1?1-u:0;if(dot>.05)regular(3).forEach(p=>softDot(api,p,3*dot));
+}
 const sphereDots=Array.from({length:900},(_,j)=>{const z=(j+.5)/900,q=Math.sqrt(1-z*z),a=j*2.399963,p=[q*Math.cos(a),q*Math.sin(a),z];
   return [p,Math.max(0,-.5*p[0]+.55*p[1]+.67*p[2])]});
 // a disc at radius r: flat, or a sphere lit from the upper left and shown by its grain
@@ -881,6 +1001,7 @@ function earlyDisc(api,r,level,d){
  stroke(api,pts,true,level>=.999?(d.tone||null):material(Math.max(level,.25)),1.5);
 }
 function earlyFilm(api,f,t){
+ if(f.only){passage(api,f,t);return}
  const L=f.len,half=f.half||.88,wd=f.rods?3:1.4,dotR=f.rods?3.6:3,point=3/api.scale,Z=f.frame||1;
  // the plane the figure is drawn on, where a film turns it in depth
  let P=Z===1?p=>p:p=>[p[0]*Z,p[1]*Z,(p[2]||0)*Z];
@@ -919,6 +1040,7 @@ function earlyFilm(api,f,t){
    if(api.flag('faces'))for(let i=0;i<12;i++){const k=2.3-.165*i;api.face(regular(40,0,s*k).map(q=>[q[0],q[1],-.01*(12-i)]),material(p*(.05+.022*i)))}
    else softDot(api,origin);
    return}
+ if(f.at!==undefined&&t>=f.at){const q=t-f.at;if(q<10)passage(api,f,q);else stroke(api,regular(96),true,null,1.5);return}
  // the circle going out; in one film this runs across the end of the loop
  const td=t<f.dim[0]-L/2?t+L:t;
  if(td>=f.dim[0]&&td<f.dim[1]){const rim=1-.75*smooth(f.dim[0],f.dim[1],td);stroke(api,regular(96).map(P),true,material(rim),wd);return}
@@ -948,7 +1070,7 @@ function captionAt(list,t,cyclic){
 }
 function filmCaption(study,t,sec){
  const track=tracks[study.cue];
- if(study.film){const f=EARLY[study.film];return captionAt(f.track,sec*f.len/19.7,true).slice(2).filter(Boolean).join('\n')}
+ if(study.film||LOOP[study.id]){const f=study.film?EARLY[study.film]:LOOP[study.id];return captionAt(f.track,sec*f.len/19.7,true).slice(2).filter(Boolean).join('\n')}
  let entry=captionAt(canon,sec,true);
  if(study.profile==='early'&&study.style==='zero'){return sec>14?'0':''}
  if(!track)return entry.slice(2).join('\n');
@@ -989,6 +1111,7 @@ function filmFrame(api,s){
  if(api.flag('labels'))api.caption(filmCaption(s,total,sec));
  if(!api.flag('geometry'))return;
  if(s.film){earlyFilm(api,EARLY[s.film],u*EARLY[s.film].len);return}
+ if(LOOP[s.id]&&!s.sketch){earlyFilm(api,LOOP[s.id],u*LOOP[s.id].len);return}
  if(s.profile==='early'){earlyStudy(api,u,s.style);return}
  if(s.style==='insert'){grow(api,u,s);return}
  if(s.cue==='mirror'&&Math.floor(clock/32)===7){mirrorField(api,u);return}
@@ -1011,13 +1134,15 @@ const earlyPreviews = {
   flat:19, cont:22, myriad:2, first:6
 };
 // A film that has been redrawn from its frames keeps its address; its earlier, cut-down redrawing becomes a draft of its own.
-const redrawn=s=>{const key=EARLY_OF[s.id];return key?{...s,film:key,seconds:EARLY[key].len,details:EARLY[key].details+' Redrawn from the film\'s own frames, measured every tenth of a second.'}:s};
-const firstRedrawing=s=>({...s,id:s.id+'-first-redrawing',title:s.title+' · first redrawing',
-  details:'The gallery\'s first redrawing of '+s.title+', kept as a draft: '+s.details+' It leaves out the film\'s line, its triangle and the dividing sides.'});
-export const studies=[...films.map(redrawn),...films.filter(s=>EARLY_OF[s.id]).map(firstRedrawing)].map(s=>{
+const redrawn=s=>{const key=EARLY_OF[s.id],loop=LOOP[s.id];
+  if(loop)return {...s,seconds:loop.len,details:s.details+(loop.only?'':' The turn\'s beats are the film\'s own, measured from its frames.')+(loop.passage==='solid'?' The solid is drawn from the film\'s own script: its turning, its light, and the wave of lit faces.':'')};
+  return key?{...s,film:key,seconds:EARLY[key].len,details:EARLY[key].details+' Redrawn from the film\'s own frames, measured every tenth of a second.'}:s};
+const firstRedrawing=s=>({...s,id:s.id+'-first-redrawing',title:s.title+' · first redrawing',sketch:true,
+  details:'The gallery\'s first redrawing of '+s.title+', kept as a draft: '+s.details+(LOOP[s.id]?' Its beats were not the film\'s, and where it has a solid it is a see-through wire figure.':' It leaves out the film\'s line, its triangle and the dividing sides.')});
+export const studies=[...films.map(redrawn),...films.filter(s=>EARLY_OF[s.id]||LOOP[s.id]).map(firstRedrawing)].map(s=>{
  const laps=s.laps||1;
  const sec=s.seconds||(s.style==='insert'?10:['retreat','sliding','creep','reveal','assembled','composite'].includes(s.style)?32:s.style==='slow'&&s.group==='Dao loop films'?40.3:s.style==='fluid'?34.77:19.7);
  return {...s,period:32*laps,turnMs:sec*1000/32,
-   previewTurn:s.film ? EARLY[s.film].preview : s.profile==='early' ? earlyPreviews[s.style] : undefined,
+   previewTurn:s.film ? EARLY[s.film].preview : LOOP[s.id]&&!s.sketch ? LOOP[s.id].preview : s.profile==='early' ? earlyPreviews[s.style] : undefined,
    draw:api=>filmFrame(api,s)};
 });
