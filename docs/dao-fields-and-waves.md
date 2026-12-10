@@ -172,3 +172,17 @@ Nothing here was first made at a higher finish and then reduced: these fourteen 
 node scripts/fields-and-waves/check.mjs     # 18 of 18, then L1 to L3, T1, T2
 npm run build                               # 275 study pages
 ```
+
+## Added December 10, later: "no fades or cuts ever! one step at a time always"
+
+Jos, looking at `chip-counter-carry`: "no fades or cuts ever! one step at a time always". The chip ladder was reworked to it in full (see that note). On these fourteen figures, what was done and what was not:
+
+Done:
+- Every figure stops on its last turn instead of wrapping.
+- The folded strip: it keeps one place through every act; the creases open from flat; the rows of facings swell in and stay to the end; under the treatment control the strip narrows to its centre line and the dots swell, with no blending.
+- The square waves sink to their lines; the picture's squares shrink to dots; the string is one weight of ink, its tension drawn as thickness; the filings no longer dim when the lines are drawn over them.
+
+`[NOT DONE]`, and so still against the rule:
+- On the tide, light, angle and cat's cradle figures the treatment control still switches what is drawn at thresholds (a jump), and several parts arrive whole on their turn rather than being drawn: the gauge's wheels and rollers, the predicter's pulleys, the battery, the needle, the cube's faces.
+- The dial of light and dark is by its nature a slide of tone; the crease is not.
+- Lettering changes all at once.

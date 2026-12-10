@@ -23,7 +23,10 @@ export const treatment = {levels: LEVELS, get: treatmentControl.get, set: treatm
 const T = () => treatmentControl.get();
 const level = () => LEVELS[Math.round(T())].name;
 // how much of each way of drawing is present at the current setting
-const mixOf = () => { const t = T(); return {t, faces: clamp(t - 2), outline: clamp(1 - Math.abs(t - 2)) + clamp(t - 3) * .6, line: clamp(1 - Math.abs(t - 1)), dots: clamp(1 - t), marks: clamp(t - 3)}; };
+// Nothing blends: `wide` narrows a surface to its centre line (3 to 1), `dots` swells the dots of the plain end (1 to 0),
+// `marks` draws the lettering and marks of the full finish out (3 to 4).
+const mixOf = () => { const t = T(); return {t, wide: clamp((t - 1) / 2), faces: clamp((t - 1) / 2), outline: clamp((t - 1) / 2), line: 1, dots: clamp(1 - t), marks: clamp(t - 3)}; };
+const gline = (a, p, q, col, wd, g) => { if (g > .004) a.line(p, g >= 1 ? q : p.map((v, i) => v + (q[i] - v) * g), col, wd); };
 const sup = n => String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
 
 // ── A · the folded strip ────────────────────────────────────────────────────
@@ -56,11 +59,10 @@ function drawStrip(a, seg, at, mx, lit = -1) {
   for (const g of seg) for (const p of [g.a, g.b]) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, P = (p, z) => [p[0] - cx + at[0], p[1] - cy + at[1], z];
   seg.forEach((g, j) => {
-    const A = P(g.a, -HALF), B = P(g.b, -HALF), C = P(g.b, HALF), D = P(g.a, HALF), hot = j === lit;
-    if (mx.faces > .02) a.face([A, B, C, D], rgba(a, g.face > 0 ? paper : back, (g.face > 0 ? .92 : .8) * mx.faces * (hot ? 1 : .86)));
-    if (mx.outline > .02) { a.line(A, B, ink(a, .7 * mx.outline), .8); a.line(D, C, ink(a, .7 * mx.outline), .8); a.line(A, D, ink(a, .45 * mx.outline), .6); if (j === PIECES - 1) a.line(B, C, ink(a, .45 * mx.outline), .6); }
-    if (mx.line + mx.dots > .02) a.line(P(g.a, 0), P(g.b, 0), hot ? rgba(a, gold, 1) : ink(a, .3 + .6 * mx.line), hot ? 2 : 1.1);
-    if (mx.dots > .02) a.dot(P([(g.a[0] + g.b[0]) / 2, (g.a[1] + g.b[1]) / 2], 0), hot ? 5 : 3, rgba(a, hot ? gold : blue, mx.dots), g.face < 0);
+    const half = HALF * mx.wide, A = P(g.a, -half), B = P(g.b, -half), C = P(g.b, half), D = P(g.a, half), hot = j === lit;
+    if (half > .004) { a.face([A, B, C, D], rgba(a, g.face > 0 ? paper : back, g.face > 0 ? .92 : .8)); a.line(A, B, ink(a, .7), .8); a.line(D, C, ink(a, .7), .8); a.line(A, D, ink(a, .45), .6); if (j === PIECES - 1) a.line(B, C, ink(a, .45), .6); }
+    else a.line(P(g.a, 0), P(g.b, 0), hot ? rgba(a, gold, 1) : ink(a, .85), hot ? 2 : 1.1);
+    if (mx.dots > .004) a.dot(P([(g.a[0] + g.b[0]) / 2, (g.a[1] + g.b[1]) / 2], 0), (hot ? 5 : 3) * mx.dots, rgba(a, hot ? gold : blue, 1), g.face < 0);
   });
   return P;
 }
@@ -75,29 +77,27 @@ function drawFoldedStrip(a) {
   } else if (turn <= 1 + M) { const k = turn - 2; seg = foldedStrip(k, ease(clamp(u - turn)) * Math.PI || 1e-6); folds = k; phaseName = 'Fold ' + (k + 1) + ' of ' + M + ': the right end over onto the left.'; }
   else if (turn <= 1 + 2 * M) { const k = 2 * M + 1 - turn; seg = foldedStrip(k, (1 - ease(clamp(u - turn))) * Math.PI); folds = M; phaseName = 'Unfold ' + (turn - 1 - M) + ' of ' + M + '.'; }
   else if (turn < 11 + PIECES) {
-    delta = .1; seg = creasedStrip(delta); folds = M; readT = turn >= 11 ? turn - 11 : -1; lit = readT;
+    delta = turn === 10 ? .1 * ease(clamp(u - turn)) : .1; seg = creasedStrip(delta); folds = M; readT = turn >= 11 ? turn - 11 : -1; lit = readT;   // the creases open a little, from flat
     phaseName = readT < 0 ? 'Unfolded. The creases, by the fold that made them: ' + CREASES.map(c => c.fold).join(' ') + '.'
       : 'Piece ' + readT + ': its facings after each fold, top place down, are ' + W.facings(readT, M).map(f => f < 0 ? 1 : 0).join('') + ' = the count ' + readT + '.';
   } else { const k = clamp((u - 11 - PIECES) / 3.4); delta = .1 + (Math.PI / 2 - .1) * ease(k); seg = creasedStrip(delta); folds = M; phaseName = 'Open every crease to a right angle: the same strip is the dragon curve. It depends on the angle.'; }
-  if (turn > 1 + 2 * M && turn < 11 + PIECES) at[1] = .7;
-  if (turn >= 11 + PIECES) at[1] = .15;
   let P = null; if (seg) P = drawStrip(a, seg, at, mx, lit);
   // the creases, numbered by the fold that made them: the carries of the counter
-  if (P && turn > 1 + 2 * M && turn < 11 + PIECES && a.flag('labels')) CREASES.forEach((c, i) => {
+  if (P && turn > 1 + 2 * M && a.flag('labels') && delta >= .1 && delta < .2) CREASES.forEach((c, i) => {
     const p = seg[i].b; a.label(P([p[0], p[1] + .12 * (c.bend > 0 ? 1 : -1) + .02], 0), String(c.fold));
-    if (mx.marks > .02) a.line(P(p, -HALF), P(p, HALF), rgba(a, c.bend > 0 ? gold : blue, .9 * mx.marks), 1.2);
+    gline(a, P(p, -HALF * mx.wide), P(p, HALF * mx.wide), rgba(a, c.bend > 0 ? gold : blue, .9), 1.2, mx.marks);
   });
   // under the strip: which way up each piece faces after each fold. Row k is one place of the count.
-  if (turn >= 2 && turn < 11 + PIECES) {
-    const shown = turn <= 1 + M ? turn - 2 + (a.phase > .5 || !a.flag('interpolate') ? 0 : 0) : M, y0 = turn > 1 + 2 * M ? .28 : .2;
+  if (turn >= 2) {
+    const shown = turn <= 1 + M ? turn - 2 : M, y0 = -.02;
     for (let k = 1; k <= M; k++) {
       const vis = turn <= 1 + M ? (k <= shown ? 1 : k === shown + 1 ? clamp(u - turn) : 0) : 1; if (vis < .02) continue;
       const y = y0 - (k - 1) * .19;
       for (let t = 0; t < PIECES; t++) {
         const f = W.facings(t, M)[k - 1], x = -LEN / 2 + (t + .5) * PW, hot = t === readT;
-        a.dot([x, y, 0], hot ? 5.5 : 3.4, rgba(a, hot ? gold : [gold, blue, gray, blue][(k - 1) % 4], vis), f < 0);
+        a.dot([x, y, 0], (hot ? 5.5 : 3.4) * vis, rgba(a, hot ? gold : [gold, blue, gray, blue][(k - 1) % 4], 1), f < 0);
       }
-      if (a.flag('labels')) a.label([-LEN / 2 - .2, y, 0], '2' + sup(M - k));
+      if (a.flag('labels') && vis >= 1) a.label([-LEN / 2 - .2, y, 0], '2' + sup(M - k));
     }
     if (readT >= 0) a.line([-LEN / 2 + (readT + .5) * PW, y0 + .1, 0], [-LEN / 2 + (readT + .5) * PW, y0 - (M - 1) * .19 - .1, 0], rgba(a, gold, .8), 1);
   }
@@ -111,12 +111,12 @@ function waveRow(a, values, y, h, x0, wd, tone, mx, cursor, weight = 1) {
   const n = values.length, dx = wd / n;
   for (let t = 0; t < n; t++) {
     const v = values[t], xa = x0 + t * dx, xb = xa + dx, hot = t === cursor;
-    if (mx.faces > .02 && v < 0) a.face([[xa, y, 0], [xb, y, 0], [xb, y + h, 0], [xa, y + h, 0]], rgba(a, hot ? gold : tone, (hot ? 1 : .62) * mx.faces * weight));
-    if (mx.outline + mx.line > .02) {
+    if (mx.faces > .004 && v < 0) a.face([[xa, y + h * (1 - mx.faces), 0], [xb, y + h * (1 - mx.faces), 0], [xb, y + h, 0], [xa, y + h, 0]], rgba(a, hot ? gold : tone, (hot ? 1 : .62) * weight));
+    {
       const yy = v < 0 ? y + h : y; a.line([xa, yy, 0], [xb, yy, 0], rgba(a, tone, .95 * weight), 1.2);
       if (t + 1 < n && values[t + 1] !== v) a.line([xb, y, 0], [xb, y + h, 0], rgba(a, tone, .95 * weight), 1.2);
     }
-    if (mx.dots > .02) a.dot([xa + dx / 2, y + h / 2, 0], hot ? 3.4 : Math.max(1.3, Math.min(2.6, a.scale * .008)), rgba(a, hot ? gold : tone, mx.dots * weight), v < 0);
+    if (mx.dots > .004) a.dot([xa + dx / 2, y + h / 2, 0], (hot ? 3.4 : Math.max(1.3, Math.min(2.6, a.scale * .008))) * mx.dots, rgba(a, hot ? gold : tone, weight), v < 0);
   }
 }
 function hexagram(a, s, at, size) {
@@ -160,8 +160,8 @@ function board(a, values, at, size, mx, peak, tone, flags = null) {
   const cell = size / 8;
   for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
     const v = values[y * 8 + x], p = [at[0] + (x - 3.5) * cell, at[1] + (y - 3.5) * cell, 0], m = clamp(Math.abs(v) / peak), on = !flags || flags[y * 8 + x];
-    if (mx.faces > .02 && m > .01) { const h = cell * .48; a.face([[p[0] - h, p[1] - h, 0], [p[0] + h, p[1] - h, 0], [p[0] + h, p[1] + h, 0], [p[0] - h, p[1] + h, 0]], rgba(a, v < 0 ? blue : tone, m * mx.faces * (on ? 1 : .25))); }
-    if (mx.faces < .98) a.dot(p, Math.max(.6, m * cell * a.scale * .46), rgba(a, v < 0 ? blue : tone, (1 - mx.faces) * (on ? 1 : .3)), on && v >= 0);
+    if (mx.faces > .004 && m > .01) { const h = cell * .48 * mx.faces; a.face([[p[0] - h, p[1] - h, 0], [p[0] + h, p[1] - h, 0], [p[0] + h, p[1] + h, 0], [p[0] - h, p[1] + h, 0]], rgba(a, v < 0 ? blue : tone, m * (on ? 1 : .25))); }
+    if (mx.faces < 1) a.dot(p, Math.max(.6, m * cell * a.scale * .46) * (1 - mx.faces), rgba(a, v < 0 ? blue : tone, on ? 1 : .3), on && v >= 0);
   }
 }
 function drawFidelity(a) {
@@ -219,8 +219,7 @@ function drawString(a, u, y, amp, mx, opts = {}) {
   const n = u.length - 1, P = i => [SX + SW * i / n, y + u[i] * amp, 0];
   for (let i = 0; i < n; i++) {
     const pull = Math.abs(u[i + 1] - u[i]) * amp / (SW / n);       // how far the gap is stretched from straight
-    if (mx.t > .5) a.line(P(i), P(i + 1), mx.marks > .02 && pull > .02 ? rgba(a, gold, clamp(.45 + pull)) : ink(a, .5 + .45 * clamp(mx.t - .5)), 1 + 2.2 * clamp(pull) * mx.marks + (mx.faces > .5 ? .8 : 0));
-    else a.line(P(i), P(i + 1), ink(a, .35), .8);
+    a.line(P(i), P(i + 1), pull > .02 ? rgba(a, gold, 1) : ink(a, .85), 1 + 2.2 * clamp(pull) * mx.marks + .8 * mx.faces);
   }
   for (let i = 0; i <= n; i++) {
     const held = opts.held ? opts.held.includes(i) : i === 0 || i === n, r = held ? 4.2 : mx.t < 1.5 ? 3 : mx.t < 2.5 ? 2 : 1.4;
@@ -297,7 +296,7 @@ function drawCradle(a) {
 export function make(id, title, period, previewTurn, source, details, draw, extra = {}) {
   return {
     id, title, group: GRP_FIELDS, period, previewTurn, turnMs: 900, day: 10, style: '3d', profile: 'field',
-    source, sourceUrl: NOTE, details, draw, treatment,
+    source, sourceUrl: NOTE, details, draw, treatment, stopOnLast: true,
     wordAt: turn => (((turn % period) + period) % period).toString(2).padStart(Math.ceil(Math.log2(period)), '0'),
     ...extra,
   };

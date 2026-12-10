@@ -94,8 +94,8 @@ One control, the same on every rung and in the plate, kept between them.
 | :--- | :--- | :--- |
 | 4 | Full stack | Every box at its height |
 | 3 | Masks | Every box, flat, in factory order |
-| 2 | Cells and wires | Cell outlines and the routed metal |
-| 1 | Wires as lines | Every conductor as its centre line, every cut as a point |
+| 2 | Lines | Every conductor as its centre line, every cut as a point |
+| 1 | Routes | The routed wires as lines; the cells drawn in to points |
 | 0 | Dots and lines | The gallery's own form: places on nested shells |
 
 Between 1 and 0 the counter's four places travel from where their flip-flops sit on the rock to their axes on the shells, and the five carry nets (`one`, three between places, `carry`) stay drawn between them the whole way, lit by the same simulation. Moving the control changes what is drawn and nothing else: the dots are the flip-flops' outputs and the lines are those nets.
@@ -147,3 +147,21 @@ The counter is rehardened with `librelane --dockerized config.json` in a folder 
 ## Where the trail stops, and the next place to look
 
 This is my reading. The counter is the whole ladder in small: the same rule is the Verilog, the cells, the wires, the transistors, the waves, and the four dots on two shells, and each of those was checked against the next. The next rung of the same join is TinyQV: 64,244 transistors is within reach of the same simulator, and its first instruction fetch would be the first time a program is seen moving through an open chip's own shapes.
+
+## Added December 10, later: "no fades or cuts ever! one step at a time always"
+
+Jos, looking at `chip-counter-carry`: "no fades or cuts ever! one step at a time always". The seven gallery figures were reworked to that rule; where this section and the text above disagree, this section is how they are now.
+
+- **One point of light.** There is one dot, the light, from the first turn to the last. For each mask it travels to the mask's first box (point), outlines every box in turn, edge after edge (lines), fills every box in turn (surface), and the layer is cut to its height (volume). Four turns a mask as before; the scan line, the brightening while a mask was worked, and the fill by rising opacity are gone. Boxes come in the order the layout lists them, left to right. That a mask writer exposes one rectangle at a time is `[FROM MEMORY]`.
+- **No jump into the run.** After the carving one turn brings the supply on: the waves by which the cell or the counter settles are replayed one after another, so no net changes tone without a step of its own. The counter is now 81 turns (64, 1, 16); the transistor 41; the gate 45.
+- **No loop.** Each figure stops on its last turn rather than wrapping to its first.
+- **The treatment never blends.** From 4 to 3 the stack sinks flat. From 3 to 2 every box thins to its centre line, and what is not a wire draws in to a point and is gone. From 2 to 1 the cells' own lines draw in to points and the places swell out of their flip-flops. From 1 to 0 the routed lines draw in, the places travel to their axes, and the shells are drawn round. The names are now: 4 Full stack, 3 Masks, 2 Lines, 1 Routes, 0 Dots and lines. There is no longer a level of cell outlines.
+- **One way down on the CPU and GPU.** The click through four depths is gone. The stage's own zoom (pinch, or control and scroll) carries the view from the whole die to one flip-flop without a swap: the cells round the flip-flop draw their outlines in as they come into reach, and the boxes of the window grow out of points and lines the same way.
+
+What still breaks the rule, plainly:
+
+- `[NOT DONE]` The WebGL2 plate (`chip_ladder_sky130.html`) was not reworked: its treatment still blends, its masks still sweep in by a scan line, and its fly-to buttons jump the camera along a path.
+- Lettering (captions, the few labels) changes all at once.
+- A net changing value changes tone at once. That is one step, a place flipping, and is kept.
+- On the CPU and GPU the places appear across the die in order as the polysilicon is outlined, a column at a time rather than one at a time; only the cells near the chosen flip-flop are known to the stage, so outlines exist only there.
+- Stepping by hand past the last turn wraps to the first.

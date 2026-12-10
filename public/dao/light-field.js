@@ -180,7 +180,7 @@ function drawFilings(a) {
     if (turn >= 3 && t > 1.5) { const k = turn === 3 ? (ph || 1) : 1, c = [[-1.36, -.66 + oy, 0], [-1.36 + 2.72 * k, -.66 + oy, 0], [-1.36 + 2.72 * k, .92 + oy, 0], [-1.36, .92 + oy, 0]]; for (let i = 0; i < 4; i++) a.line(c[i], c[(i + 1) & 3], ink(a, .3), .8); }
     if (turn >= 4) {
       const taps = Math.max(0, Math.min(6, turn - 4 + (turn >= 5 ? ph : 0) - 1 + (turn >= 5 ? 1 : 0))), shown = turn === 4 ? (ph || 1) : 1, align = 1 - .55 ** Math.max(0, turn - 4 + (turn > 4 ? ph : 0));
-      const fade = turn >= 11 ? Math.max(.25, 1 - (turn - 11 + ph) / 4) : 1;
+      const fade = 1;                                         // the filings stay as they are; the lines are drawn over them
       for (const [x, y, ang0, order] of FILINGS) {
         if (order > shown) continue;
         const [fx, fy] = fieldAt(x, y), fa = Math.atan2(fy, fx); let d = fa - ang0; d = Math.atan2(Math.sin(d), Math.cos(d)); if (d > Math.PI / 2) d -= Math.PI; if (d < -Math.PI / 2) d += Math.PI;

@@ -84,8 +84,10 @@ export class SwitchSim {
 // the falling and rising half, so the stage can scrub through the carry.
 export function traceCounter(design, ticks = 16) {
   const sim = new SwitchSim(design), p = design.ports;
-  sim.force(p.clk, 0); sim.force(p.rst_n, 0); sim.force(p.one, 1); sim.settle();
-  sim.force(p.rst_n, 1); sim.settle();
+  // the supply comes on with the reset held, then the reset is let go: every wave is kept, so nothing has to jump
+  sim.force(p.clk, 0); sim.force(p.rst_n, 0); sim.force(p.one, 1); const on = sim.settle();
+  sim.force(p.rst_n, 1); const go = sim.settle();
+  const power = {before: new Uint8Array(design.nets.length), waves: [[sim.vdd, 1], ...on, [p.rst_n, 1], ...go]};
   const q = () => [0, 1, 2, 3].reduce((a, k) => a | sim.read(p['q[' + k + ']']) << k, 0);
   const steps = [];
   for (let t = 0; t < ticks; t++) {
@@ -94,12 +96,13 @@ export function traceCounter(design, ticks = 16) {
     sim.force(p.clk, 0); const fall = sim.settle();
     steps.push({before, count, carry, waves: [[p.clk, 1], ...rise, [p.clk, 0], ...fall], riseWaves: rise.length + 1});
   }
-  return {steps, final: q(), conflicts: sim.conflicts};
+  return {steps, power, final: q(), conflicts: sim.conflicts};
 }
 
 // Net values part-way through a tick: `phase` in [0,1) replays the waves.
-export function stateAt(trace, turn, phase, out) {
-  const step = trace.steps[turn % trace.steps.length], v = out || new Uint8Array(step.before.length);
+export function stateAt(trace, turn, phase, out) { return stateOf(trace.steps[turn % trace.steps.length], phase, out); }
+export function stateOf(step, phase, out) {
+  const v = out || new Uint8Array(step.before.length);
   v.set(step.before);
   const upto = Math.floor(Math.max(0, Math.min(.9999, phase)) * (step.waves.length + 1));
   let last = null;
@@ -110,11 +113,12 @@ export function stateAt(trace, turn, phase, out) {
   return {v, wave: upto, waves: step.waves.length, changed: last};
 }
 
-// The plain form: the same four places and the same carries, as a word.
+// The five treatments. Moving between them never blends two drawings: the stack sinks flat, boxes thin to
+// lines, lines draw in to points.
 export const TREATMENTS = [
-  {key: 'dots', name: 'Dots and lines', note: 'Places as dots, wires and carries as lines.'},
-  {key: 'nets', name: 'Wires as lines', note: 'Every drawn conductor as its centre line.'},
-  {key: 'cells', name: 'Cells and wires', note: 'Cell outlines and the routed metal.'},
+  {key: 'dots', name: 'Dots and lines', note: 'Places as dots on nested shells, carries as lines.'},
+  {key: 'routes', name: 'Routes', note: 'The routed wires as lines; the cells drawn in to points.'},
+  {key: 'lines', name: 'Lines', note: 'Every conductor as its centre line, every cut as a point.'},
   {key: 'masks', name: 'Masks', note: 'Every drawn shape, flat, as the light prints it.'},
   {key: 'full', name: 'Full stack', note: 'Every drawn shape at its height in the stack.'},
 ];
