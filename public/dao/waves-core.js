@@ -123,3 +123,44 @@ export const ruler = j => 32 - Math.clz32(j & -j);            // how many places
 export function bendRow(k) { if (k === 0) return []; const r = bendRow(k - 1); return [...r, 1, ...r.slice().reverse().map(v => -v)]; }
 // The facings of the 2^m smallest pieces after each fold.
 export const facings = (t, m) => foldHistory(2 * t + 1, m).faces;
+
+// ── light in a cell ─────────────────────────────────────────────────────────
+// Yee's cell of 1966 in three dimensions. The electric marks sit on the
+// edges of the cubes, the magnetic marks on their faces, half a tick apart.
+// A magnetic mark changes by (minus) the electric marks added round its face;
+// an electric mark by the magnetic marks added round its edge. The step in
+// time is half the step in space, as in Yee's own example, so every number
+// stays a whole number of halves and nothing is rounded. The box wraps round.
+export function yee3(n) {
+  const size = n * n * n, f = () => new Float64Array(size), id = (i, j, k) => ((i + n) % n) + n * (((j + n) % n) + n * ((k + n) % n));
+  // E[a] at (i,j,k): on the edge leaving corner (i,j,k) along axis a. B[a]: on the face at corner (i,j,k) whose normal is axis a.
+  const E = [f(), f(), f()], B = [f(), f(), f()], d = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  const curlE = (a, i, j, k) => { const b = (a + 1) % 3, c = (a + 2) % 3; return E[c][id(i + d[b][0], j + d[b][1], k + d[b][2])] - E[c][id(i, j, k)] - E[b][id(i + d[c][0], j + d[c][1], k + d[c][2])] + E[b][id(i, j, k)]; };
+  const curlB = (a, i, j, k) => { const b = (a + 1) % 3, c = (a + 2) % 3; return B[c][id(i, j, k)] - B[c][id(i - d[b][0], j - d[b][1], k - d[b][2])] - B[b][id(i, j, k)] + B[b][id(i - d[c][0], j - d[c][1], k - d[c][2])]; };
+  return {n, E, B, id, curlE, curlB,
+    step(current) {                                    // current: [[axis, i, j, k, amount], ...] flowing along edges this tick
+      for (let a = 0; a < 3; a++) { const nb = f(); for (let k = 0; k < n; k++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) nb[id(i, j, k)] = B[a][id(i, j, k)] - curlE(a, i, j, k) / 2; B[a] = nb; }
+      const ne = [f(), f(), f()];
+      for (let a = 0; a < 3; a++) for (let k = 0; k < n; k++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) ne[a][id(i, j, k)] = E[a][id(i, j, k)] + curlB(a, i, j, k) / 2;
+      if (current) for (const [a, i, j, k, amount] of current) ne[a][id(i, j, k)] -= amount;
+      for (let a = 0; a < 3; a++) E[a] = ne[a];
+    },
+    // the magnetic marks added over the six faces of the cube at (i,j,k): out minus in
+    outOfCube(i, j, k) { let s = 0; for (let a = 0; a < 3; a++) s += B[a][id(i + d[a][0], j + d[a][1], k + d[a][2])] - B[a][id(i, j, k)]; return s; },
+    energy() { let s = 0; for (let a = 0; a < 3; a++) for (let q = 0; q < size; q++) s += E[a][q] * E[a][q] + B[a][q] * B[a][q]; return s; },
+  };
+}
+// The same scheme in the plane: one magnetic mark in each square, electric
+// marks on the square's sides. Read as Maxwell's model of 1861, the squares
+// are his vortices and the marks on their sides his idle wheels; `loss` lets
+// the idle wheels' current die away, as resistance does.
+export function yee2(nx, ny, loss = 0) {
+  const H = new Float64Array(nx * ny), Ex = new Float64Array(nx * (ny + 1)), Ey = new Float64Array((nx + 1) * ny);
+  return {nx, ny, H, Ex, Ey,
+    step(drive) {                                     // drive: [[i, j, amount], ...] current along the lower side of square (i, j)
+      for (let j = 0; j <= ny; j++) for (let i = 0; i < nx; i++) { const up = j < ny ? H[i + nx * j] : 0, dn = j > 0 ? H[i + nx * (j - 1)] : 0; Ex[i + nx * j] = (1 - loss) * Ex[i + nx * j] + (up - dn) / 2; }
+      for (let j = 0; j < ny; j++) for (let i = 0; i <= nx; i++) { const rt = i < nx ? H[i + nx * j] : 0, lf = i > 0 ? H[i - 1 + nx * j] : 0; Ey[i + (nx + 1) * j] = (1 - loss) * Ey[i + (nx + 1) * j] - (rt - lf) / 2; }
+      if (drive) for (const [i, j, amount] of drive) Ex[i + nx * j] -= amount;
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) H[i + nx * j] -= (Ey[i + 1 + (nx + 1) * j] - Ey[i + (nx + 1) * j] - Ex[i + nx * (j + 1)] + Ex[i + nx * j]) / 2;
+    }};
+}

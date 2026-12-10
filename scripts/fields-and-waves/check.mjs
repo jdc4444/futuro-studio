@@ -78,5 +78,26 @@ for (let t = 0; t < 1 << m; t++) {
 }
 say('V18', 'facing after k folds = place m-k of the count: the places of V1 are the facings of a folded strip', v18);
 console.log('all: ' + (failed ? 'FALSE' : 'True') + ' (' + (18 - failed) + ' of 18)');
-export const failedCount = failed;
-if (process.argv[1] && process.argv[1].endsWith('check.mjs')) process.exitCode = failed ? 1 : 0;
+
+// Beyond waves.py: the cell in three dimensions, and the tide machine against the published prediction.
+{
+  const g = W.yee3(6); let zero = true, faraday = true, peak = 0;
+  for (let t = 0; t < 20; t++) {
+    const before = g.B.map(b => b.slice()), loops = [];
+    for (let a = 0; a < 3; a++) for (let q = 0; q < 216; q++) loops.push(g.curlE(a, q % 6, Math.floor(q / 6) % 6, Math.floor(q / 36)));
+    g.step(t < 4 ? [[2, 3, 3, 3, [1, 2, 2, 1][t]]] : null);
+    for (let a = 0; a < 3; a++) for (let q = 0; q < 216; q++) if (g.B[a][q] - before[a][q] !== -loops[a * 216 + q] / 2) faraday = false;
+    for (let q = 0; q < 216; q++) if (g.outOfCube(q % 6, Math.floor(q / 6) % 6, Math.floor(q / 36)) !== 0) zero = false;
+    peak = Math.max(peak, g.energy());
+  }
+  say('L1', 'in the cube cell, a magnetic mark changes by exactly half the electric marks added round its face, every face, 20 ticks (exact while the halves still fit in the machine’s numbers)', faraday);
+  say('L2', 'the magnetic marks added over the six faces of every cube stay exactly zero (no magnetic charge)', zero);
+  say('L3', 'after the current stops the sum of squares stays bounded (' + peak + ' at most)', peak < 1e4 && Number.isFinite(peak));
+}
+{
+  const M = await import('../../public/dao/tide-machine.js'), c = M.compare(), cm = v => (v * 100).toFixed(1) + ' cm';
+  say('T1', 'the sum of ten waves is within ' + cm(c.sumVsPublished) + ' (root mean square) of the published prediction over 336 hours, on a tide of ' + c.range.toFixed(2) + ' m', c.sumVsPublished < .07);
+  say('T2', 'the wire run over ten pulleys is within ' + cm(c.machineVsSum) + ' of that sum, and ' + cm(c.machineVsPublished) + ' of the published prediction (worst hour ' + cm(c.machineMax) + ')', c.machineVsSum < .05 && c.machineVsPublished < .08);
+}
+console.log(failed ? 'FAILED: ' + failed : 'every line True');
+process.exitCode = failed ? 1 : 0;
