@@ -77,12 +77,20 @@ const originalNotes = {
   'rosetta-minimal-16':'Sixteen lines of rule carry the count across a shell seam into a larger solid without naming its coordinates.',
   'rosetta-minimal-10':'Ten lines of rule test how little must be said before one whole turn hands off to the next scale.',
 };
+// Figures whose filled planes bury their own lines open with the Planes layer off. The layer is still there:
+// turn it on from the layers panel to see the fuller figure.
+const leanPlanes = new Set([
+  'a-turn-apart','returning-branch','ricochet','common-vertex','inverted-faces',
+  'sphere-formation-3d','sphere-formation-3d-clean','step6-to-7-decision',
+  'film-sol-3d-dao-3d-faceted-study','film-sol-3d-dao-3d-faceted-study-v2',
+  'plasma-smoked-quartz-spout','plasma-double-cone-spout',
+]);
 export function intendedView(s) {
   const flat = Boolean(s.profile || s.planar || front.has(s.id));
   const [yaw,pitch] = cameras[s.id] || (flat ? [0,s.readingPitch || 0] : [.55,.27]);
   return {yaw,pitch,turn:openings[s.id] || 0, note:originalNotes[s.id] || s.details,
     framing: s.objectOrbit ? 'Helical axis · drag to turn' : s.planar ? 'Fixed in the plane' : cameras[s.id] ? 'Set sightline · drag to turn' : flat ? 'In the plane' : 'Oblique elevation · drag to turn',
-    flags: {geometry:true,edges:true,faces:true,color:true,camera:true,interpolate:true,
+    flags: {geometry:true,edges:true,faces:!leanPlanes.has(s.id),color:true,camera:true,interpolate:true,
       shading:s.profile==='solid' || s.style==='3d' || s.id==='bcc-1-sampling',
       grain:Boolean(s.grain || s.profile==='grain' || ['tile','3d','dao','first'].includes(s.style)),
       trails:!s.planar && s.id!=='carry-driven-tips', labels:s.style!=='insert',
