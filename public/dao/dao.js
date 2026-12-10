@@ -462,6 +462,7 @@ function draw() {
     const bits = book.render(clock.sample(selected.period), phase);
     showRegister(bits); $('book-copy').hidden = !flags.labels;
   }
+  stage.typed = Boolean(selected.typed);
   stage.draw(selected, clock, phase, flags);
   if (selected.openingAt) {
     const open = foldTarget ?? (flags.camera && selected.openingAt(stage.yaw, stage.pitch) > .5);
@@ -1435,6 +1436,7 @@ $('bits-only').onclick = () => { flags.geometry = !flags.geometry; layers(); };
 function step(delta) {
   if (!selected || (selected.period ?? 0) <= 1) return;
   if (delta === 1 && selected.stopOnLast && clock.sample(selected.period) === selected.period - 1) {
+    if (selected.noWrap) return;                             // the last turn is the end; nothing jumps back to the start
     setPlaying(false, false); clock.set(0); phase = 0; transport(); draw(); return;
   }
   if (selected === book?.study) { readPassage(Math.max(0, Math.min(selected.period - 1, clock.sample(selected.period) + delta))); return; }
@@ -1449,7 +1451,7 @@ function step(delta) {
   const previous = clock.value;
   if (delta >= 0) clock.advance(delta);
   else if (previous > BigInt(selected.firstTurn ?? 0)) clock.set(previous - 1n);
-  else if (canWrapFrames()) clock.set(BigInt(selected.period - 1));
+  else if (canWrapFrames() && !selected.noWrap) clock.set(BigInt(selected.period - 1));
   const arrival = clock.value;
   const reveal = isCarryStudy() && delta === 1 && arrival.toString(4).length > previous.toString(4).length
     && flags.geometry && flags.camera && flags.interpolate && !reducedMotion.matches;

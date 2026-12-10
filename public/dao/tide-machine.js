@@ -127,81 +127,100 @@ export function compare() {
 }
 
 // ── drawing ────────────────────────────────────────────────────────────────
+// Nothing here fades or arrives whole: a ring is drawn round, a line drawn
+// out, a dot swells, and a part that leaves is drawn back the way it came.
+// A turn at rest shows the figure before that turn's step; playing it draws the step.
 let TRACE = null;
 const trace = () => TRACE || (TRACE = Array.from({length: PORT.hours + 1}, (_, hgt) => weightAt(hgt).tide));
 const K = .038, OX = -21.6 * K - .08, OY = .64;                      // machine centimetres to the stage
 const S = (x, y, z = 0) => [OX + x * K, OY + y * K, z];
-const ring = (a, c, r, col, wd = 1, n = 28) => { for (let i = 0; i < n; i++) { const u0 = 2 * Math.PI * i / n, u1 = 2 * Math.PI * (i + 1) / n; a.line([c[0] + r * Math.cos(u0), c[1] + r * Math.sin(u0), 0], [c[0] + r * Math.cos(u1), c[1] + r * Math.sin(u1), 0], col, wd); } };
+const smooth = v => v * v * (3 - 2 * v);
+const ring = (a, c, r, col, wd = 1, n = 28, g = 1) => { const upto = n * clamp(g); for (let i = 0; i < upto; i++) { const f = Math.min(1, upto - i), u0 = 2 * Math.PI * i / n, u1 = 2 * Math.PI * (i + f) / n; a.line([c[0] + r * Math.cos(u0), c[1] + r * Math.sin(u0), 0], [c[0] + r * Math.cos(u1), c[1] + r * Math.sin(u1), 0], col, wd); } };
+const gl2 = (a, p, q, col, wd, g = 1) => { g = clamp(g); if (g > .004) a.line([p[0], p[1], 0], g >= 1 ? [q[0], q[1], 0] : [p[0] + (q[0] - p[0]) * g, p[1] + (q[1] - p[1]) * g, 0], col, wd); };
+const gdot = (a, p, r, col, filled, g = 1) => { g = clamp(g); if (g > .004) a.dot([p[0], p[1], 0], r * g, col, filled); };
 // the band of paper: the newest hour is under the pen at the left, older hours have moved off to the right
-function band(a, now, x0, x1, yMid, half, t, opts = {}) {
-  const perHour = (x1 - x0) / PORT.hours, X = hgt => x0 + (now - hgt) * perHour, Y = v => yMid + v * 100 / MACHINE.scale * K;
-  if (t > 1.5) { const c = [[x0, yMid - half, 0], [x1, yMid - half, 0], [x1, yMid + half, 0], [x0, yMid + half, 0]]; for (let i = 0; i < 4; i++) a.line(c[i], c[(i + 1) & 3], ink(a, .28), .7); }
-  a.line([x0, yMid, 0], [x1, yMid, 0], ink(a, .18), .6);
-  if (t > 2.5) for (let d = 0; d * 24 <= now; d++) a.line([X(d * 24), yMid - half, 0], [X(d * 24), yMid - half + .04, 0], ink(a, .5), .8);   // the deeper notch at each midnight
-  const end = Math.floor(now), curve = opts.curve || trace();
-  if (!opts.noPublished) for (let hgt = 0; hgt <= end; hgt += t > 3.5 ? 1 : 2) a.dot([X(hgt), Y(PUBLISHED[Math.min(hgt, PORT.hours - 1)] / 1000), 0], t > .5 ? 1.5 : 1.2, rgba(a, blue, 1), true);
+function band(a, now, x0, x1, yMid, half, o = {}) {
+  const g = o.grow ?? 1, perHour = (x1 - x0) / PORT.hours, X = hgt => x0 + (now - hgt) * perHour, Y = v => yMid + v * 100 / MACHINE.scale * K;
+  const c = [[x0, yMid - half], [x1, yMid - half], [x1, yMid + half], [x0, yMid + half]];
+  for (let i = 0; i < 4; i++) gl2(a, c[i], c[(i + 1) & 3], ink(a, .28), .7, g * 4 - i);                       // the sheet, edge after edge
+  gl2(a, [x0, yMid], [x1, yMid], ink(a, .18), .6, g);
+  for (let d = 0; d * 24 <= now; d++) a.line([X(d * 24), yMid - half, 0], [X(d * 24), yMid - half + .04, 0], ink(a, .5), .8);   // a notch at each midnight, as it passes
+  const end = Math.floor(now), curve = o.curve || trace();
+  if (!o.noPublished) for (let hgt = 0; hgt <= end; hgt++) a.dot([X(hgt), Y(PUBLISHED[Math.min(hgt, PORT.hours - 1)] / 1000), 0], 1.5, rgba(a, blue, 1), true);
   let prev = null;
-  for (let hgt = 0; hgt <= end; hgt++) { const p = [X(hgt), Y(curve[hgt]), 0]; if (prev) a.line(prev, p, rgba(a, opts.tone || paper, 1), 1.5); prev = p; }
+  for (let hgt = 0; hgt <= end; hgt++) { const p = [X(hgt), Y(curve[hgt]), 0]; if (prev) a.line(prev, p, rgba(a, o.tone || paper, 1), 1.5); prev = p; }
+  if (prev && now > end) a.line(prev, [X(now), Y(curve[end] + (curve[Math.min(PORT.hours, end + 1)] - curve[end]) * (now - end)), 0], rgba(a, o.tone || paper, 1), 1.5);
   return {X, Y};
 }
+// Thomson's predicter, in his order of parts. 0 a point · 1 the wire · 2-4 one crank and its pulley, running (the two
+// models are told, not drawn) · 5 the wire is drawn back off · 6-14 shafts two to ten, each pulley drawn round ·
+// 15 the gearing, and the cranks swing to their starting angles · 16 the wire is threaded, with its ink-bottle · 17 on, it runs
 function drawPredictor(a) {
-  const t = T(), turn = a.turn, ph = a.flag('interpolate') ? a.phase : 0, u = turn + ph;
+  const turn = a.turn, ph = a.flag('interpolate') ? a.phase : 0, u = turn + ph;
   const running = turn >= 17, now = running ? Math.min(PORT.hours, (u - 17) * 6) : 0;
-  const count = turn <= 1 ? 0 : turn === 2 ? 1 : turn === 3 ? 8 : turn === 4 ? 2 : Math.min(10, turn - 4);
-  const hours = running ? now : turn === 2 || turn === 4 ? ph * 12.4 : turn === 3 ? ph * 6 : 0;
+  const count = turn <= 5 ? 1 : turn <= 14 ? turn - 4 : 10, adding = turn < 2 ? 0 : turn === 2 || (turn >= 6 && turn <= 14) ? ph : 1;
+  const hours = running ? now : turn < 2 ? 0 : turn < 5 ? (u - 2) * 6 : turn < 15 ? 18 : turn === 15 ? 18 * (1 - smooth(ph)) : 0;
+  const wire = turn < 1 ? 0 : turn === 1 ? ph : turn < 5 ? 1 : turn === 5 ? 1 - ph : turn < 16 ? 0 : turn === 16 ? ph : 1, geared = turn < 15 ? 0 : turn === 15 ? ph : 1;
   let text;
-  if (turn === 0) { a.dot(S(-2.4, 25), 4, rgba(a, gold, 1), true); text = 'A point: one end of a wire, made fast. August 1872: "Mr. Tower suggested, ‘Why not use Wheatstone’s plan of the chain passing round a number of pulleys…?’ … The plan was completed on the spot; with a fine steel hair-spring, or wire, instead of the chain". [REAL: Thomson 1881, pp. 15-16]'; }
-  else if (turn === 1) { const drop = (ph || 1) * 44; a.line(S(-2.4, 25), S(-2.4, 25 - drop), ink(a, .9), 1.3); a.dot(S(-2.4, 25), 4, rgba(a, gold, 1), true); a.dot(S(-2.4, 25 - drop), 5, rgba(a, paper, 1), true); text = 'A line: the wire, with a weight to keep it tight.'; }
-  else {
-    const w = weightAt(hours, count), R = MACHINE.R * K, wired = turn <= 4 || turn >= 16;
-    // the wire: on the models, and on the machine once its shafts are geared
-    if (wired) for (let i = 1; i < w.pts.length; i++) a.line(S(w.pts[i - 1][0], w.pts[i - 1][1]), S(w.pts[i][0], w.pts[i][1]), ink(a, .92), 1.2);
-    if (wired) a.dot(S(w.pts[w.pts.length - 1][0], w.pts[w.pts.length - 1][1]), 3.4, rgba(a, gold, 1), true);
-    w.P.forEach((p, i) => {
-      const c = S(p.x, p.y), sh = S(p.sx, p.sy), tone = [paper, gold, blue, gray][i % 4];
-      if (t > 2.5) { const m = 14, pts = []; for (let j = 0; j < m; j++) pts.push([c[0] + R * Math.cos(2 * Math.PI * j / m), c[1] + R * Math.sin(2 * Math.PI * j / m), -.01]); a.face(pts, rgba(a, tone, .2)); }
-      if (t > 1.5) ring(a, c, R, rgba(a, tone, .9), 1, 22); else if (t > .5) a.dot(c, 2.2, rgba(a, tone, 1), false);
-      a.line(sh, c, rgba(a, tone, 1), t > 2.5 ? 2 : 1.2);                      // the crank
-      a.dot(sh, t > .5 ? 2.2 : 3.2, rgba(a, tone, 1), true);                    // the shaft
-      if (t <= .5) ring(a, sh, Math.max(.012, p.r * K), rgba(a, tone, .6), .8, 18);   // at the plain end: a dot going round its circle
-      if (a.flag('labels') && t > 2.5 && count > 2) a.label([sh[0], sh[1] + (p.upper ? 1 : -1) * (R + .1), 0], SET[i].sym);
+  {
+    const w = weightAt(hours, count), R = MACHINE.R * K, fixed = w.pts[w.pts.length - 1];
+    // the point the wire is made fast to: there from the first turn to the last. It moves along as the shafts are added.
+    const f1 = [MACHINE.R, -MACHINE.rise / 2 - 14], f10 = [9 * 2 * MACHINE.R + MACHINE.R, MACHINE.rise / 2 + 14], k = smooth(clamp((u - 6) / 9)), fp = turn < 6 ? f1 : turn >= 15 ? f10 : [f1[0] + (f10[0] - f1[0]) * k, f1[1] + (f10[1] - f1[1]) * k];
+    a.dot(S(fp[0], fp[1]), 4, rgba(a, gold, 1), true);
+    if (turn >= 1) w.P.forEach((p, i) => {
+      const c = S(p.x, p.y), sh = S(p.sx, p.sy), tone = [paper, gold, blue, gray][i % 4], g = i === count - 1 ? adding : 1;
+      const g2 = i === 0 && turn < 2 ? 0 : g;
+      gdot(a, sh, 2.4, rgba(a, tone, 1), true, g2 * 4);                                                       // the shaft, then its crank, then the pulley drawn round
+      gl2(a, sh, c, rgba(a, tone, 1), 1.6, g2 * 4 - 1);
+      ring(a, c, R, rgba(a, tone, .9), 1, 22, g2 * 2 - 1);
+      if (a.flag('labels') && g2 >= 1 && count > 1) a.label([sh[0], sh[1] + (p.upper ? 1 : -1) * (R + .1), 0], SET[i].sym);
     });
-    // the driving shaft with its endless screws, and the handle (placing is ours)
-    if (turn >= 15 && t > 1.5) { const y = OY + (MACHINE.rise / 2 + 9) * K; a.line([S(-4, 0)[0], y, 0], [S(46, 0)[0], y, 0], ink(a, .6), 1.4); for (let i = 0; i < 10; i++) { const x = S(shaftAt(i)[0], 0)[0]; a.line([x - .02, y - .025, 0], [x + .02, y + .025, 0], rgba(a, gold, .9), 1.6); if (t > 3.5) a.line([x, y, 0], S(shaftAt(i)[0], shaftAt(i)[1]), ink(a, .14), .6); } a.line([S(46, 0)[0], y, 0], [S(46, 0)[0] + .07, y - .09, 0], ink(a, .8), 2); a.dot([S(46, 0)[0] + .07, y - .09, 0], 3, rgba(a, paper, 1), true); }
-    // the weight, its pen, and the band of paper
-    const wy = S(0, w.yw)[1], wx = S(-2.4, 0)[0];
-    if (!wired) { /* no wire yet, so nothing hangs */ } else if (t > 1.5) { const c = [[wx - .035, wy - .05, 0], [wx + .035, wy - .05, 0], [wx + .035, wy, 0], [wx - .035, wy, 0]]; if (t > 2.5) a.face(c, rgba(a, paper, .85)); for (let i = 0; i < 4; i++) a.line(c[i], c[(i + 1) & 3], ink(a, .9), 1); } else a.dot([wx, wy, 0], 4.5, rgba(a, paper, 1), true);
-    if (turn >= 16) {
-      const yMid = S(0, -MACHINE.rise / 2 - 16)[1], b = band(a, now, wx + .1, 1.36, yMid, 12 * K, t);
-      a.line([wx, wy - .02, 0], [wx + .1, b.Y(w.tide), 0], rgba(a, gold, 1), 1.2); a.dot([wx + .1, b.Y(w.tide), 0], 2.6, rgba(a, gold, 1), true);
+    // the main driving shaft with an endless screw to each shaft, and the handle (placing is ours)
+    if (geared > 0) { const y = OY + (MACHINE.rise / 2 + 9) * K, xa = S(-4, 0)[0], xb = S(46, 0)[0]; gl2(a, [xa, y], [xb, y], ink(a, .6), 1.4, geared * 2);
+      for (let i = 0; i < 10; i++) { const x = S(shaftAt(i)[0], 0)[0]; gl2(a, [x - .02, y - .025], [x + .02, y + .025], rgba(a, gold, .9), 1.6, (geared * 2 - 1) * 10 - i); }
+      gl2(a, [xb, y], [xb + .07, y - .09], ink(a, .8), 2, geared * 2 - 1); gdot(a, [xb + .07, y - .09], 3, rgba(a, paper, 1), true, geared * 2 - 1.5); }
+    // the wire, from where it is made fast, under and over the pulleys in order, to the weight at its free end
+    if (wire > 0) {
+      const pts = w.pts, n = pts.length - 1, upto = n * wire; let free = pts[n];
+      for (let i = 0; i < upto; i++) { const f = Math.min(1, upto - i), p = pts[n - i], q = pts[n - i - 1], e = [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; a.line(S(p[0], p[1]), S(e[0], e[1]), ink(a, .92), 1.2); free = e; }
+      const wx = S(free[0], 0)[0], wy = S(0, free[1])[1], c = [[wx - .035, wy - .05], [wx + .035, wy - .05], [wx + .035, wy], [wx - .035, wy]];
+      a.face(c.map(p => [p[0], p[1], 0]), rgba(a, paper, .85)); for (let i = 0; i < 4; i++) a.line([c[i][0], c[i][1], 0], [c[(i + 1) & 3][0], c[(i + 1) & 3][1], 0], ink(a, .9), 1);   // the weight: an ink-bottle
+      if (turn >= 16) {
+        const yMid = S(0, -MACHINE.rise / 2 - 16)[1], x0 = S(-2.4, 0)[0] + .1, b = band(a, now, x0, 1.36, yMid, 12 * K, {grow: turn === 16 ? ph * 2 - 1 : 1});
+        if (wire >= 1) { a.line([wx, wy - .02, 0], [x0, b.Y(w.tide), 0], rgba(a, gold, 1), 1.2); a.dot([x0, b.Y(w.tide), 0], 2.6, rgba(a, gold, 1), true); }
+      }
     }
-    const names = {2: 'One crank and its pulley. As the shaft turns, the weight rises and falls by twice the pulley’s rise: one simple wave. [REAL principle: Thomson and Tait, section 62 · SIMULATED]',
-      3: 'August 1872: the wooden model, "eight pulleys on cranks, and a cord… fixed at one end", ordered to help in the designing. [REAL: p. 16; its settings here are ours]',
-      4: 'Winter of 1872-73: the model combining two motions "on the rigorous plan", made by Légé under Roberts. [REAL: p. 20 · SIMULATED]',
-      15: 'The shafts are "geared together so that their periods are… proportional to the periods of the tidal constituents": a main driving shaft with an endless screw to each, turned by a handle; each crank is clamped at its starting angle. Screw gearing by Légé, its arithmetic by Roberts. [REAL: pp. 17-19, 22, 35; the tooth numbers are not given]',
+    const names = {1: 'A line: the wire, with a weight to keep it tight. It hangs over where the first pulley will be.',
+      2: 'One crank and its pulley. As the shaft turns, the weight rises and falls by twice the pulley’s rise: one simple wave. [REAL principle: Thomson and Tait, section 62 · SIMULATED]',
+      3: 'August 1872: a wooden model was ordered to help in the designing, "eight pulleys on cranks, and a cord… fixed at one end". [REAL: p. 16 · told, not drawn]',
+      4: 'Winter of 1872-73: a model combining two motions "on the rigorous plan", made by Légé under Roberts. [REAL: p. 20 · told, not drawn]',
+      5: 'The machine of ten shafts (shown 1873; in London 1876), in Thomson’s own order of parts. The wire comes last, so it is drawn back off.',
+      15: 'The shafts are "geared together so that their periods are… proportional to the periods of the tidal constituents": a main driving shaft with an endless screw to each, turned by a handle. Each crank is then clamped at its starting angle. [REAL: pp. 17-19, 22, 35; the tooth numbers are not given]',
       16: '"A fine wire… pass alternately over and under the pulleys in order" to a fixed point. "The hanging weight consists of an ink-bottle with a glass tubular pen", marking "a long band of paper moved horizontally". [REAL: p. 18]'};
     text = running
       ? (now >= PORT.hours ? 'Fourteen days run off.' : 'Running: ' + new Date(PORT.start + now * 3600000).toISOString().slice(5, 13).replace('T', ' ') + 'h GMT.') + ' The pen’s line beside the dots of the port’s published prediction: ' + CMP() + ' [SIMULATED wire · REAL constants and prediction, NOAA]'
-      : names[turn] || 'The machine of ten shafts (shown 1873; in London 1876): shaft ' + count + ', counting from where the weight will hang, a crank carrying a pulley set out by the size of the ' + SHAFTS[count - 1][0] + ' (' + SHAFTS[count - 1][1] + '). [REAL list: p. 18; that they were fitted in this order is not stated]';
+      : names[turn] || 'Shaft ' + count + ', counting from where the weight will hang: a crank carrying a pulley set out by the size of the ' + SHAFTS[count - 1][0] + ' (' + SHAFTS[count - 1][1] + '). [REAL list: p. 18; that they were fitted in this order is not stated]';
   }
+  if (turn === 0) text = 'A point: where a wire will be made fast. August 1872: "Mr. Tower suggested, ‘Why not use Wheatstone’s plan of the chain passing round a number of pulleys…?’ … The plan was completed on the spot; with a fine steel hair-spring, or wire, instead of the chain". [REAL: Thomson 1881, pp. 15-16]';
   a.caption(text + '\n' + level() + ' · Thomson’s tide predicter of 1873, set for ' + PORT.name + ' · every dimension is ours; none is given for this machine');
 }
 let CMPTEXT = null;
 function CMP() { if (!CMPTEXT) { const c = compare(); CMPTEXT = 'over fourteen days they differ by ' + (c.machineVsPublished * 100).toFixed(1) + ' cm on average (root mean square), ' + (c.machineMax * 100).toFixed(0) + ' cm at worst, on a tide of ' + c.range.toFixed(2) + ' m.'; } return CMPTEXT; }
 
-// The gauge, in the order the record gives: a rule in words, a table, Moray's
-// proposal, then Palmer's registrer part by part in the order of his own
-// description (he begins at the paper), and the rival claim for Sheerness.
+// The gauge, in the order the record gives. 0 a rule (a point) · 1 a table (a line of points), which stay · 2-4 Moray's
+// proposal · 5 it is taken down, last part first · 6-12 Palmer's registrer in the order of his description · 13 who was
+// first · 14 on, it runs. Each part is drawn in during its own turn.
 function drawGauge(a) {
-  const t = T(), turn = a.turn, ph = a.flag('interpolate') ? a.phase : 0, u = turn + ph, running = turn >= 13, now = running ? Math.min(PORT.hours, (u - 13) * 12) : 0;
+  const turn = a.turn, ph = a.flag('interpolate') ? a.phase : 0, u = turn + ph, running = turn >= 14, now = running ? Math.min(PORT.hours, (u - 14) * 12) : 0;
   const tide = hgt => { const i = Math.min(PORT.hours - 1, Math.floor(hgt)), f = hgt - i; return (PUBLISHED[i] + (PUBLISHED[Math.min(PORT.hours - 1, i + 1)] - PUBLISHED[i]) * f) / 1000; };
-  const level0 = -.05, wl = level0 + tide(now) * .26, moray = turn >= 2 && turn <= 4, grow = k => turn === k ? (ph || 1) : 1;
-  const L = (p, q, col = ink(a, .85), wd = 1.1) => a.line([p[0], p[1], 0], [q[0], q[1], 0], col, wd);
+  const g = k => turn > k ? 1 : turn === k ? ph : 0, down = j => turn < 5 ? 1 : turn === 5 ? clamp(3 - 3 * ph - (2 - j)) : 0;      // Moray's parts come down in turn 5: index, then float, then tube
+  const level0 = -.05, wl = level0 + tide(now) * .26, by = .78, bx = -.96, px = bx + 1.0;
   const texts = ['A point: a rule in words. About 725, Bede: the tide comes later each day by four fifths of an hour. [REAL, as read by the review’s reader: De temporum ratione, ch. 29; not opened here]',
     'A line: a table. Thirteenth century, "flod at london brigge", for each day of the moon’s age, each 48 minutes later than the last. [REAL, as described by Lubbock in 1837; the manuscript not opened by anyone here]',
     '1666: Moray proposes a gauge: "a Pump… placed perpendicularly by the Wall", its inlet hole "less than half as bigg as the Bore". [REAL]',
     'In it "a piece of floating wood", let down by a pulley, with a counterpoise. [REAL]',
     'On the pulley "a Wheele or two, to turn Indexes", read against pendulum watches. It shows the height; it keeps no record. [REAL]',
+    'It was a proposal. It is taken down again, last part first, for the gauge that keeps its own record.',
     'Palmer, read 10 March 1831: "the first that has been made for me". He begins at the paper: lined, from a brass roller, round "a cylinder one foot in diameter", held by "a roller pressing upon it by its own weight". [REAL]',
     'On the cylinder’s axis "a toothed wheel, which is to be acted upon by a clock". [REAL]',
     'The clock also turns "a Cam Wheel having six teeth", once in six hours, raising a hammer that marks each hour. [REAL · its punch, an arrow turned by a weathercock, is not drawn]',
@@ -210,38 +229,46 @@ function drawGauge(a) {
     'The well: the water is received "through a fine wire gauze", against the motion of the river in high winds. [REAL · the stilling is not simulated]',
     'From the float’s barrel to the pinion: a shaft under ground and "bevil wheels". The machine "will shortly be placed at the mouth of the new entrance to the London Docks". [REAL]',
     'Who was first is not settled. The National Maritime Museum’s record for its Sheerness gauge says James Mitchell realised "the first self-registering tide gauge" there in 1830, first used September 1831, and that Palmer "never built an instrument"; Palmer’s paper says one had been made for him. [REAL: both opened here]'];
-  if (turn === 0) { a.dot([-1.0, level0, 0], 4, rgba(a, gold, 1), true); L([-1.12, level0], [-.88, level0], ink(a, .5), .8); }
-  if (turn === 1) for (let d = 0; d < Math.round(30 * (ph || 1)); d++) { const p = [-1.2 + 2.4 * d / 29, -.3 + .9 * d / 29, 0]; a.dot(p, 2.6, rgba(a, paper, 1), d % 2 === 0); if (d) L([-1.2 + 2.4 * (d - 1) / 29, -.3 + .9 * (d - 1) / 29], p, ink(a, .5), .8); }
-  const well = moray || turn >= 10, float = (moray && turn >= 3) || turn >= 9, wk = moray ? grow(2) : grow(10);
-  if (well) {
-    L([-1.38, wl], [-1.08, wl], rgba(a, water, 1), 1.6); if (t > 2.5) a.face([[-1.38, -.6, 0], [-1.08, -.6, 0], [-1.08, wl, 0], [-1.38, wl, 0]], rgba(a, water, .3));
-    for (let i = 0; i < 6 && t > 1.5; i++) L([-1.36 + i * .05, wl + .012 * Math.sin(i * 2.1 + u * 3)], [-1.31 + i * .05, wl + .012 * Math.sin((i + 1) * 2.1 + u * 3)], rgba(a, water, .9), 1);
-    L([-1.08, -.6], [-1.08, -.6 + 1.25 * wk]); L([-.84, -.6], [-.84, -.6 + 1.25 * wk]); L([-1.08, -.6], [-.84, -.6]); a.dot([-1.08, -.52, 0], 2, rgba(a, gold, 1), false);
-    L([-1.08, wl], [-.84, wl], rgba(a, water, 1), 1.4); if (t > 2.5) a.face([[-1.08, -.6, 0], [-.84, -.6, 0], [-.84, wl, 0], [-1.08, wl, 0]], rgba(a, water, .4));
-  }
-  const fy = (well ? wl : level0) + .03, by = .78, bx = -.96, turnAng = ((well ? wl : level0) - level0) / .07;
-  if (float) {
-    const c = [[-1.03, fy - .035, 0], [-.89, fy - .035, 0], [-.89, fy + .035, 0], [-1.03, fy + .035, 0]]; if (t > 2.5) a.face(c, rgba(a, moray ? gold : gray, .8)); for (let i = 0; i < 4; i++) L(c[i], c[(i + 1) & 3]); if (t <= 1.5) a.dot([-.96, fy, 0], 4, rgba(a, paper, 1), true);
-    L([bx - .07, fy + .035], [bx - .07, by], ink(a, .8), 1); ring(a, [bx, by, 0], .07, ink(a, .9), 1.1, 20); const drop = (well ? wl : level0) - level0;
-    L([bx + .07, by], [bx + .07, by - .3 - drop], ink(a, .8), 1); a.dot([bx + .07, by - .3 - drop, 0], 3.4, rgba(a, gray, 1), true); L([bx, by], [bx + .07 * Math.cos(turnAng), by + .07 * Math.sin(turnAng)], rgba(a, gold, 1), 1.4);
-  }
-  if (turn === 4) { ring(a, [bx + .3, by, 0], .1, ink(a, .7), 1, 24); L([bx + .3, by], [bx + .3 + .09 * Math.cos(turnAng * .4 + 1.57), by + .09 * Math.sin(turnAng * .4 + 1.57)], rgba(a, gold, 1), 1.6); L([bx + .07, by], [bx + .2, by], ink(a, .5), .8); }
-  const px = bx + 1.0, py = .22 + (float && !moray ? tide(now) * .26 * .55 : 0);
-  if (turn >= 5) {                                                    // the paper, its rollers and the cylinder
-    if (t > 1.5) { ring(a, [px + .16, .22, 0], .16, ink(a, .35), .8, 30); ring(a, [px + .16, .22 + .2, 0], .035, ink(a, .6), .8, 12); ring(a, [1.3, .5, 0], .05, rgba(a, gold, .8), 1, 14); }
-    const c = Array.from({length: PORT.hours + 1}, (_, hgt) => tide(hgt) * .55 * .26 / (100 / MACHINE.scale * K)); band(a, now, px, 1.38, .22, .2, t, {curve: c, noPublished: true, tone: paper});
-  }
-  if (turn >= 6) { ring(a, [px + .16, -.2, 0], .07, ink(a, .8), 1, 18); L([px + .16, -.2], [px + .16 + .06 * Math.cos(-now * .26), -.2 + .06 * Math.sin(-now * .26)], rgba(a, gold, 1), 1.4); L([px + .16, -.13], [px + .16, .06], ink(a, .4), .8); }
-  if (turn >= 7) { const c = [px + .36, -.2, 0]; for (let i = 0; i < 6; i++) { const ang = i * Math.PI / 3 - now * Math.PI / 3; L([c[0] + .035 * Math.cos(ang), c[1] + .035 * Math.sin(ang)], [c[0] + .06 * Math.cos(ang), c[1] + .06 * Math.sin(ang)], rgba(a, gold, 1), 1.6); } ring(a, c, .035, ink(a, .8), 1, 14); const up = .03 * ((now % 1) < .2 ? 1 : 0); L([c[0] + .07, c[1] + up], [c[0] + .16, c[1] + .05 + up], ink(a, .9), 1.6); }
-  if (turn >= 8) { ring(a, [bx + .89, .28, 0], .035, rgba(a, gold, 1), 1.2, 14); L([px, -.12], [px, .62], ink(a, .7), 1.2); for (let i = 0; i < 12 && t > 2.5; i++) L([px, -.1 + i * .06], [px + .018, -.1 + i * .06], ink(a, .6), .8); a.dot([px, py, 0], 3.2, rgba(a, gold, 1), true); }
-  if (turn >= 11) { const k = grow(11), x = bx + .85; L([bx + .07, by], [bx + .07 + .78 * k, by], ink(a, .9), 1.5); ring(a, [x, by, 0], .04, rgba(a, gold, 1), 1.2, 14); ring(a, [x + .04, by - .05, 0], .04, rgba(a, gold, 1), 1.2, 14); L([x + .04, by - .05], [x + .04, by - .05 - .42 * k], ink(a, .9), 1.5); }
-  a.caption((running ? 'Running on ' + PORT.name + '’s published tide for fourteen days: the float rises and falls, the steel point marks it, smaller, on paper the clock carries past. [REAL parts · REAL tide, NOAA · the port is not Palmer’s Thames]' : texts[Math.min(turn, 12)])
+  // the rule and the table: a point, then thirty points in a line; they stay
+  a.dot([-1.2, 1.12, 0], 3, rgba(a, gold, 1), true);
+  for (let d = 1; d < 30 * g(1); d++) { const p = [-1.2 + 2.4 * d / 29, 1.12 + .14 * d / 29, 0]; a.dot(p, 2, rgba(a, paper, 1), d % 2 === 0); a.line([-1.2 + 2.4 * (d - 1) / 29, 1.12 + .14 * (d - 1) / 29, 0], p, ink(a, .4), .7); }
+  // the river: there from Moray on
+  gl2(a, [-1.38, wl], [-1.08, wl], rgba(a, water, 1), 1.6, g(2));
+  // the tube (Moray's pump, then Palmer's well): two walls and a floor, and the water inside it
+  const tube = turn < 6 ? Math.min(g(2), down(0)) : g(11);
+  gl2(a, [-1.08, -.6], [-1.08, .65], ink(a, .85), 1.1, tube * 3); gl2(a, [-1.08, -.6], [-.84, -.6], ink(a, .85), 1.1, tube * 3 - 1); gl2(a, [-.84, -.6], [-.84, .65], ink(a, .85), 1.1, tube * 3 - 2);
+  gdot(a, [-1.08, -.52], 2, rgba(a, gold, 1), false, tube * 3 - 2); gl2(a, [-1.08, wl], [-.84, wl], rgba(a, water, 1), 1.4, tube * 3 - 2);
+  // the float on its chain, over the pulley or barrel, to the counterweight
+  const fl = turn < 6 ? Math.min(g(3), down(1)) : g(10), fy = wl + .03, ang = (wl - level0) / .07, drop = wl - level0;
+  if (fl > 0) { const c = [[-1.03, fy - .035], [-.89, fy - .035], [-.89, fy + .035], [-1.03, fy + .035]]; for (let i = 0; i < 4; i++) gl2(a, c[i], c[(i + 1) & 3], ink(a, .85), 1.1, fl * 5 - i * .5);
+    gl2(a, [bx - .07, fy + .035], [bx - .07, by], ink(a, .8), 1, fl * 5 - 2); ring(a, [bx, by, 0], .07, ink(a, .9), 1.1, 20, fl * 5 - 3);
+    gl2(a, [bx + .07, by], [bx + .07, by - .3 - drop], ink(a, .8), 1, fl * 5 - 4); gdot(a, [bx + .07, by - .3 - drop], 3.4, rgba(a, gray, 1), true, fl * 5 - 4.5);
+    gl2(a, [bx, by], [bx + .07 * Math.cos(ang), by + .07 * Math.sin(ang)], rgba(a, gold, 1), 1.4, fl * 5 - 4); }
+  // Moray's index
+  const ix = turn < 6 ? Math.min(g(4), down(2)) : 0;
+  gl2(a, [bx + .07, by], [bx + .2, by], ink(a, .5), .8, ix * 3); ring(a, [bx + .3, by, 0], .1, ink(a, .7), 1, 24, ix * 3 - 1); gl2(a, [bx + .3, by], [bx + .3 + .09 * Math.cos(ang * .4 + 1.57), by + .09 * Math.sin(ang * .4 + 1.57)], rgba(a, gold, 1), 1.6, ix * 3 - 2);
+  // Palmer: paper, rollers, cylinder
+  const pp = g(6);
+  if (pp > 0) { ring(a, [1.3, .5, 0], .05, rgba(a, gold, .8), 1, 14, pp * 4); ring(a, [px + .16, .22, 0], .16, ink(a, .35), .8, 30, pp * 4 - 1); ring(a, [px + .16, .42, 0], .035, ink(a, .6), .8, 12, pp * 4 - 2);
+    const c = Array.from({length: PORT.hours + 1}, (_, hgt) => tide(hgt) * .55 * .26 / (100 / MACHINE.scale * K)); band(a, now, px, 1.38, .22, .2, {curve: c, noPublished: true, grow: pp * 4 - 3}); }
+  // the clock's toothed wheel
+  const ck = g(7); ring(a, [px + .16, -.2, 0], .07, ink(a, .8), 1, 18, ck * 3); gl2(a, [px + .16, -.2], [px + .16 + .06 * Math.cos(-now * .26), -.2 + .06 * Math.sin(-now * .26)], rgba(a, gold, 1), 1.4, ck * 3 - 1); gl2(a, [px + .16, -.13], [px + .16, .06], ink(a, .4), .8, ck * 3 - 2);
+  // the cam of six teeth and the hammer
+  const cm = g(8), cc = [px + .36, -.2, 0]; ring(a, cc, .035, ink(a, .8), 1, 14, cm * 8);
+  for (let i = 0; i < 6; i++) { const q = i * Math.PI / 3 - now * Math.PI / 3; gl2(a, [cc[0] + .035 * Math.cos(q), cc[1] + .035 * Math.sin(q)], [cc[0] + .06 * Math.cos(q), cc[1] + .06 * Math.sin(q)], rgba(a, gold, 1), 1.6, cm * 8 - 1 - i); }
+  const up = .03 * ((now % 1) < .2 && running ? 1 : 0); gl2(a, [cc[0] + .07, cc[1] + up], [cc[0] + .16, cc[1] + .05 + up], ink(a, .9), 1.6, cm * 8 - 7);
+  // the rack and its steel point, the pinion
+  const rk = g(9), py = .22 + (turn >= 10 ? tide(now) * .26 * .55 : 0);
+  gl2(a, [px, -.12], [px, .62], ink(a, .7), 1.2, rk * 3); for (let i = 0; i < 12; i++) gl2(a, [px, -.1 + i * .06], [px + .018, -.1 + i * .06], ink(a, .6), .8, rk * 3 * 12 - 12 - i); ring(a, [bx + .89, .28, 0], .035, rgba(a, gold, 1), 1.2, 14, rk * 3 - 1); gdot(a, [px, py], 3.2, rgba(a, gold, 1), true, rk * 3 - 2);
+  // the shaft under ground and the bevel wheels
+  const sf = g(12), x = bx + .85; gl2(a, [bx + .07, by], [x, by], ink(a, .9), 1.5, sf * 4); ring(a, [x, by, 0], .04, rgba(a, gold, 1), 1.2, 14, sf * 4 - 1); ring(a, [x + .04, by - .05, 0], .04, rgba(a, gold, 1), 1.2, 14, sf * 4 - 2); gl2(a, [x + .04, by - .05], [x + .04, .315], ink(a, .9), 1.5, sf * 4 - 3);
+  a.caption((running ? 'Running on ' + PORT.name + '’s published tide for fourteen days: the float rises and falls, the steel point marks it, smaller, on paper the clock carries past. [REAL parts · REAL tide, NOAA · the port is not Palmer’s Thames]' : texts[Math.min(turn, 13)])
     + '\n' + level() + ' · the gauge that measures, in the order the record gives · arrangement and sizes are ours; Palmer’s order is the order of his description');
 }
 
 export function tideStudies(make) {
   return [
-    make('tide-gauge-palmer', 'The tide gauge: a float, a clock, and a line', 41, 30, 'Palmer, Phil. Trans. 121 (1831) pp. 209-213 · Moray, Phil. Trans. 1 no. 17 pp. 298-301 · National Maritime Museum object NAV0996 · Bede and the London Bridge table as read by the review’s reader',
+    make('tide-gauge-palmer', 'The tide gauge: a float, a clock, and a line', 42, 31, 'Palmer, Phil. Trans. 121 (1831) pp. 209-213 · Moray, Phil. Trans. 1 no. 17 pp. 298-301 · National Maritime Museum object NAV0996 · Bede and the London Bridge table as read by the review’s reader',
       'The gauge that measures, in the order the record gives. A rule in words (Bede, about 725); a table for London Bridge (thirteenth century); Moray’s proposal of 1666, a float in a tube turning an index, which keeps no record; then the gauge that writes its own, Palmer’s of 1831, part by part in the order of his description: paper and cylinder, clock, six-toothed cam, rack and steel point, float and chain, well, shafts [REAL parts, quoted; SCHEMATIC arrangement and sizes]. Who was first is not settled: a museum record gives it to James Mitchell at Sheerness, 1830. It then runs for fourteen days on San Francisco’s published tide, which is not Palmer’s Thames [REAL data, NOAA].',
       drawGauge),
     make('tide-predicter-thomson', 'The tide predicter: one wire adds ten waves', 78, 60, 'Thomson, Min. Proc. ICE 65 (1881) pp. 15-25 · Thomson and Tait (1879) section 62 · NOAA station 9414290',

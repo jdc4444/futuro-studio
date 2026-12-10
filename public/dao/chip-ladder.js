@@ -140,12 +140,20 @@ function drawRecord(a, rec, m, o) {
   const t = o.treat, layers = o.layers || layersOf(rec), u = o.u ?? 1e9, values = o.values, clip = o.clip;
   const zs = clamp(t - 3), thin = clamp(t - 2), own = clamp(t - 1), routed = clamp(t), px = m.k * a.scale;
   if (rec.vdd === undefined) rec.vdd = rec.nets.indexOf('VPWR');
+  if (!rec.rank) {                                          // each box's turn within its own net, in the order the layout lists them
+    const size = new Uint32Array(rec.nets.length), seen = new Uint32Array(rec.nets.length); rec.rank = {};
+    for (const l of PROCESS) { const r = rec.L[l.key]; if (r) for (let i = 4; i < r.length; i += 5) if (r[i] >= 0) size[r[i]]++; }
+    for (const l of PROCESS) { const r = rec.L[l.key]; if (!r) continue; const k = rec.rank[l.key] = new Float32Array(r.length / 5); for (let i = 0; i < k.length; i++) { const net = r[i * 5 + 4]; k[i] = net >= 0 ? seen[net]++ / size[net] : 0; } }
+  }
+  let landing = null; if (o.next && values) { landing = new Map(); for (let i = 0; i < o.next.length; i += 2) landing.set(o.next[i], o.next[i + 1]); }
+  const part = o.part || 0;
   const powered = Boolean(values && values[rec.vdd]);
-  const tone = (net, role) => {
+  const tone = (net, role, rk) => {
     if (net <= -2) { const f = -2 - net, g = rec.fets[f * 8 + 1]; return powered && (rec.fets[f * 8] ? !values[g] : values[g]) ? .98 : .55; }
     if (net < 0) return .5;
     if (role === 'v') return .4; if (role === 'g') return .25;
-    return powered && values[net] ? .98 : .5;
+    const val = landing && landing.has(net) && rk < part ? landing.get(net) : values && values[net];   // a change lands on one box after another
+    return powered && val ? .98 : .5;
   };
   let light = null, last = [0, 0, 0];                     // where the one point of light is, and where it finished the mask before
   layers.forEach((layer, li) => {
@@ -176,7 +184,7 @@ function drawRecord(a, rec, m, o) {
         if (cut) { w = Math.max(w, 0); h = Math.max(h, 0); }
         x = cx - w / 2; y = cy - h / 2;
       }
-      const role = net >= 0 ? rec.roles[net] : '', lit = layer.kind === 'area' ? .13 : lines ? .4 : tone(net, role), c = rgba(a, layer.tone, lit);
+      const role = net >= 0 ? rec.roles[net] : '', lit = layer.kind === 'area' ? .13 : lines ? .4 : tone(net, role, rec.rank[layer.key][b]), c = rgba(a, layer.tone, lit);
       const wpx = w * px, hpx = h * px;
       if (Math.min(wpx, hpx) < 1.1) {
         // too thin to be a surface: a line along it, or a point
@@ -347,10 +355,10 @@ function cellStudy(a, g, o) {
   const rec = DATA.cells[g.cell], layers = layersOf(rec), build = layers.length * 4, t = treatment, grow = clamp(1 - t);
   const act = a.turn - build, running = act >= 0 && !o.carveOnly, u = running ? 1e9 : a.turn + a.phase;
   const period = 1 << g.inputs.length, trace = inputsTrace(rec, period, g.inputs);
-  let values = null, n = -1;
-  if (running) { const s = act === 0 ? stateOf(trace.power, a.phase) : stateAt(trace, (act - 1) % period, a.phase); values = s.v; n = act === 0 ? 0 : (act - 1) % period; }
+  let values = null, n = -1, s = null;
+  if (running) { s = act === 0 ? stateOf(trace.power, a.phase) : stateAt(trace, (act - 1) % period, a.phase); values = s.v; n = act === 0 ? 0 : (act - 1) % period; }
   const clip = o.clip ? o.clip(rec) : null, m = clip ? fitClip(clip) : fit(rec.box, [2.4, 1.6]);
-  drawRecord(a, rec, m, {treat: t, layers, u, values, clip, keepLight: true});
+  drawRecord(a, rec, m, {treat: t, layers, u, values, clip, next: s && s.next, part: s && s.part, keepLight: true});
   if (grow > .004 && !running) drawShells(a, [], {grow, count: a.turn, skipPlaces: true});
   else if (grow > .004) {
     if (o.transistor) {
@@ -379,7 +387,7 @@ function drawCounter(a) {
   if (running) { s = act === 0 ? stateOf(trace.power, a.phase) : stateAt(trace, tick, a.phase); values = s.v; }
   const P = rec.ports, q = k => values ? values[P['q[' + k + ']']] : 0;
   const count = running ? q(0) | q(1) << 1 | q(2) << 2 | q(3) << 3 : 0;
-  drawRecord(a, rec, m, {treat: t, layers, u, values, keepLight: true});
+  drawRecord(a, rec, m, {treat: t, layers, u, values, next: s && s.next, part: s && s.part, keepLight: true});
   // the places: they swell out of their flip-flops as the layout thins to lines, then travel to their axes on the shells
   const out = clamp(2 - t), move = clamp(t), shells = clamp(1 - t);
   const ff = k => rec.insts.find(i => i[0] === 'place' + k + '_ff'), home = k => { const i = ff(k); return m.p(i[2] + i[4] / 2, i[3] + i[5] / 2); };
@@ -467,7 +475,7 @@ function make(id, title, period, previewTurn, source, plateQuery, details, draw,
     id, title, group: GRP_CHIP, period, previewTurn, turnMs: 900, day: 10, style: '3d', profile: 'chip',
     source, sourceUrl: NOTE,
     draftUrl: PLATE + '?' + plateQuery + '&from=' + id, draftLabel: 'Plate · every box, instanced',
-    details, draw, treatment: treatmentControl, stopOnLast: true,
+    details, draw, treatment: treatmentControl, stopOnLast: true, noWrap: true, animateStep: true, typed: true,
     pending: () => !DATA && !failed, whenReady: cb => ensure(cb),
     wordAt: turn => (((turn % period) + period) % period).toString(2).padStart(Math.ceil(Math.log2(period)), '0'),
     ...extra,

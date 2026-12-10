@@ -25,7 +25,7 @@ function drawLightOnALine(a) {
   let text;
   if (turn === 0) { a.dot(at(0), 4, null, true); text = 'A point: one place.'; }
   else {
-    const reach = turn === 1 ? (ph || 1) : 1, n = Math.ceil(reach * R), run = turn >= 2 ? turn - 2 : -1;
+    const reach = turn === 1 ? ph : 1, n = Math.ceil(reach * R), run = turn >= 2 ? turn - 2 : -1;
     const [E0, B0] = LINE[Math.max(0, run)], [E1, B1] = LINE[Math.max(0, run) + 1], k = run < 0 ? 0 : ph;
     for (let i = 0; i < n; i++) {
       a.line(at(i), at(i + 1), ink(a, .3), .8);
@@ -121,7 +121,7 @@ const RING = (() => {
 })();
 function drawFaradayRing(a) {
   const t = T(), turn = a.turn, ph = a.flag('interpolate') ? a.phase : 0, u = turn + ph, c = [-.42, .3], inch = .5 / 3, Ro = 3 * inch, Ri = Ro - .875 * inch, Rm = (Ro + Ri) / 2;
-  const at = (ang, r) => [c[0] + r * Math.cos(ang), c[1] + r * Math.sin(ang), 0], has = k => turn >= k, grow = k => turn === k ? (ph || 1) : 1;
+  const at = (ang, r) => [c[0] + r * Math.cos(ang), c[1] + r * Math.sin(ang), 0], has = k => turn >= k, grow = k => turn === k ? ph : 1;
   const run = turn >= 7 ? Math.min(23.99, u - 7) : -1, st = run >= 0 ? RING.out[Math.floor(run * RING.per)] : [0, 0, 0];
   const texts = ['A point.', 'A line: a bar of "soft round bar-iron, the metal being seven-eighths of an inch in thickness". [REAL: paragraph 27]',
     '"A welded ring… six inches in external diameter." [REAL]',
@@ -130,7 +130,7 @@ function drawFaradayRing(a) {
     'B’s ends joined by a copper wire "passing to a distance, and just over a magnetic needle (three feet from wire ring)". [REAL: his diary, as Bence Jones prints it]',
     '"A battery of ten pairs of plates four inches square", for side A. [REAL]'];
   if (turn === 0) a.dot(at(Math.PI, Rm), 4, null, true);
-  if (turn === 1) { const k = ph || 1; a.line([c[0] - Rm * 3.1 * k / 2 - .0, c[1], 0], [c[0] + Rm * 3.1 * k / 2, c[1], 0], ink(a, .9), t > 2.5 ? 5 : 1.5); }
+  if (turn === 1) { const k = ph; a.line([c[0] - Rm * 3.1 * k / 2 - .0, c[1], 0], [c[0] + Rm * 3.1 * k / 2, c[1], 0], ink(a, .9), t > 2.5 ? 5 : 1.5); }
   if (has(2)) { const n = Math.round(72 * grow(2)), flux = Math.abs(st[0] + .92 * st[1]); for (let i = 0; i < n; i++) { const u0 = Math.PI + 2 * Math.PI * i / 72, u1 = Math.PI + 2 * Math.PI * (i + 1) / 72;
     if (t > 2.5) a.face([at(u0, Ri), at(u1, Ri), at(u1, Ro), at(u0, Ro)], rgba(a, gray, .3 + .6 * Math.min(1, flux)));
     if (t > 1.5) { a.line(at(u0, Ro), at(u1, Ro), ink(a, .8), 1); a.line(at(u0, Ri), at(u1, Ri), ink(a, .8), 1); } else a.line(at(u0, Rm), at(u1, Rm), ink(a, .9), 1.3); } }
@@ -142,7 +142,7 @@ function drawFaradayRing(a) {
   // B's wire out to the needle, three feet off (drawn nearer, with the gap marked)
   if (has(5)) { const nx = 1.12, ny = .3, k = grow(5), e0 = at(spanB / 2, Ro + .03), e1 = at(-spanB / 2, Ro + .03), lit = rgba(a, blue, .5 + .5 * Math.min(1, Math.abs(st[1]) * 5));
     a.line(e0, [e0[0] + (nx + .16 - e0[0]) * k, e0[1] + (ny + .34 - e0[1]) * k, 0], lit, 1.3); if (k >= 1) { a.line([nx + .16, ny + .34, 0], [nx + .16, ny - .34, 0], lit, 1.3); a.line([nx + .16, ny - .34, 0], e1, lit, 1.3); }
-    for (let i = 0; i < 30 && t > 1.5; i++) { const u0 = 2 * Math.PI * i / 30, u1 = 2 * Math.PI * (i + 1) / 30; a.line([nx + .2 * Math.cos(u0), ny + .2 * Math.sin(u0), 0], [nx + .2 * Math.cos(u1), ny + .2 * Math.sin(u1), 0], ink(a, .4), .8); }
+    for (let i = 0; i < 30 * k; i++) { const u0 = 2 * Math.PI * i / 30, u1 = 2 * Math.PI * (i + 1) / 30; a.line([nx + .2 * Math.cos(u0), ny + .2 * Math.sin(u0), 0], [nx + .2 * Math.cos(u1), ny + .2 * Math.sin(u1), 0], ink(a, .4), .8); }
     const ang = Math.PI / 2 + st[2]; a.line([nx - .17 * Math.cos(ang), ny - .17 * Math.sin(ang), 0], [nx + .17 * Math.cos(ang), ny + .17 * Math.sin(ang), 0], rgba(a, paper, 1), t > 2.5 ? 3 : 1.6); a.dot([nx + .17 * Math.cos(ang), ny + .17 * Math.sin(ang), 0], 3, rgba(a, gold, 1), true);
     if (a.flag('labels') && t > 2.5) a.label([.62, ny + .42, 0], 'three feet'); }
   // the battery of ten pairs, and the contact
@@ -171,15 +171,15 @@ function drawFilings(a) {
   const magnet = k => { const c = [[-.6, -.07 + oy, 0], [-.6 + 1.2 * k, -.07 + oy, 0], [-.6 + 1.2 * k, .07 + oy, 0], [-.6, .07 + oy, 0]]; if (t > 2.5) a.face(c, rgba(a, gray, .5)); for (let i = 0; i < 4; i++) a.line(c[i], c[(i + 1) & 3], ink(a, .7), 1); };
   if (turn === 0) { a.dot([-.3, .5 + oy, 0], 3, null, true); text = 'A point: one filing.'; }
   else if (turn === 1) {
-    const L = traceLine(-.52 + .07 * Math.cos(1.1), .07 * Math.sin(1.1), 260, 1), n = Math.max(2, Math.round(L.length * (ph || 1)));
+    const L = traceLine(-.52 + .07 * Math.cos(1.1), .07 * Math.sin(1.1), 260, 1), n = Math.max(2, Math.round(L.length * ph));
     for (let i = 1; i < n; i++) a.line([L[i - 1][0], L[i - 1][1] + oy, 0], [L[i][0], L[i][1] + oy, 0], ink(a, .8), 1.2);
     const p = L[n - 1], q = L[Math.max(0, n - 3)]; a.line([q[0], q[1] + oy, 0], [p[0], p[1] + oy, 0], rgba(a, gold, 1), 3); magnet(1);
     text = 'A line: "that line which is described by a very small magnetic needle, when it is so moved… that the needle is constantly a tangent to the line of motion". [REAL: paragraph 3071 · CALCULATED from two poles]';
   } else {
-    magnet(turn === 2 ? (ph || 1) : 1);
-    if (turn >= 3 && t > 1.5) { const k = turn === 3 ? (ph || 1) : 1, c = [[-1.36, -.66 + oy, 0], [-1.36 + 2.72 * k, -.66 + oy, 0], [-1.36 + 2.72 * k, .92 + oy, 0], [-1.36, .92 + oy, 0]]; for (let i = 0; i < 4; i++) a.line(c[i], c[(i + 1) & 3], ink(a, .3), .8); }
+    magnet(turn === 2 ? ph : 1);
+    if (turn >= 3 && t > 1.5) { const k = turn === 3 ? ph : 1, c = [[-1.36, -.66 + oy, 0], [-1.36 + 2.72 * k, -.66 + oy, 0], [-1.36 + 2.72 * k, .92 + oy, 0], [-1.36, .92 + oy, 0]]; for (let i = 0; i < 4; i++) a.line(c[i], c[(i + 1) & 3], ink(a, .3), .8); }
     if (turn >= 4) {
-      const taps = Math.max(0, Math.min(6, turn - 4 + (turn >= 5 ? ph : 0) - 1 + (turn >= 5 ? 1 : 0))), shown = turn === 4 ? (ph || 1) : 1, align = 1 - .55 ** Math.max(0, turn - 4 + (turn > 4 ? ph : 0));
+      const taps = Math.max(0, Math.min(6, turn - 4 + (turn >= 5 ? ph : 0) - 1 + (turn >= 5 ? 1 : 0))), shown = turn === 4 ? ph : 1, align = 1 - .55 ** Math.max(0, turn - 4 + (turn > 4 ? ph : 0));
       const fade = 1;                                         // the filings stay as they are; the lines are drawn over them
       for (const [x, y, ang0, order] of FILINGS) {
         if (order > shown) continue;
@@ -216,9 +216,9 @@ function drawVortices(a) {
   const wheel = (i, j) => [ox + (i + .5) * s, oy + j * s, 0];
   if (turn === 0) { a.dot(wheel(0, 3), 3.5, rgba(a, paper, 1), true); text = 'A point: one particle.'; }
   else {
-    const reach = turn === 1 ? (ph || 1) : 1;
+    const reach = turn === 1 ? ph : 1;
     if (turn >= 2) for (let j = 0; j < VY; j++) for (let i = 0; i < VX; i++) {
-      const q = i + VX * j, H = mixv(f0.H[q], f1.H[q]), ang = mixv(f0.spin[q], f1.spin[q]) * 1.4, c = [ox + (i + .5) * s, oy + (j + .5) * s, 0], r = s * .36 * (turn === 2 ? (ph || 1) : 1), tone = H > .004 ? gold : H < -.004 ? blue : gray, al = .35 + .65 * Math.min(1, Math.abs(H) * 2.2);
+      const q = i + VX * j, H = mixv(f0.H[q], f1.H[q]), ang = mixv(f0.spin[q], f1.spin[q]) * 1.4, c = [ox + (i + .5) * s, oy + (j + .5) * s, 0], r = s * .36 * (turn === 2 ? ph : 1), tone = H > .004 ? gold : H < -.004 ? blue : gray, al = .35 + .65 * Math.min(1, Math.abs(H) * 2.2);
       if (t > 1.5) { for (let m = 0; m < 6; m++) { const u0 = Math.PI / 6 + m * Math.PI / 3 + ang, u1 = u0 + Math.PI / 3; a.line([c[0] + r * Math.cos(u0), c[1] + r * Math.sin(u0), 0], [c[0] + r * Math.cos(u1), c[1] + r * Math.sin(u1), 0], rgba(a, tone, al), 1.1); } }
       if (t > 2.5) { const pts = []; for (let m = 0; m < 6; m++) pts.push([c[0] + r * Math.cos(Math.PI / 6 + m * Math.PI / 3 + ang), c[1] + r * Math.sin(Math.PI / 6 + m * Math.PI / 3 + ang), -.01]); a.face(pts, rgba(a, tone, .1 + .3 * Math.min(1, Math.abs(H) * 2.2))); }
       a.line(c, [c[0] + r * Math.cos(ang), c[1] + r * Math.sin(ang), 0], rgba(a, tone, al), t > .5 ? 1.3 : .9);

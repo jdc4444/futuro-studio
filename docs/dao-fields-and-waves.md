@@ -186,3 +186,13 @@ Done:
 - On the tide, light, angle and cat's cradle figures the treatment control still switches what is drawn at thresholds (a jump), and several parts arrive whole on their turn rather than being drawn: the gauge's wheels and rollers, the predicter's pulleys, the battery, the needle, the cube's faces.
 - The dial of light and dark is by its nature a slide of tone; the crease is not.
 - Lettering changes all at once.
+
+### Second pass on the rule, the same day
+
+Fixed since the list above:
+
+- **The tide figures were redrawn.** Every part is drawn in during its own turn: rings round, lines out, dots swelling, a sheet edge after edge. On the gauge the rule and the table stay at the top from their turns on; Moray's proposal is taken down again, last part first, in a turn of its own (the gauge is now 42 turns). On the predicter the two models are told and not drawn, so nothing is swapped: the one crank keeps running, the wire is drawn back off, the shafts are added with each pulley drawn round, the gearing is drawn along and the cranks swing to their starting angles, and the wire is threaded through with the ink-bottle at its free end. The point the wire is made fast to is there from the first turn and travels as the shafts are added. Neither figure switches anything on the treatment control any more.
+- **A turn at rest shows the figure before that turn's step**, on all fourteen, so that playing a turn draws its step from nothing rather than redrawing something already there. The cat's cradle has a seventh, resting turn.
+- **Stepping by hand** plays the turn through and does not wrap; **captions are written on** (see the chip ladder note).
+
+Still against the rule: on the light figures (the cube's lattice, the ring's battery and needle in part, the vortices' idle wheels) and the angle and cat's cradle, some parts still arrive whole and the treatment control still switches at thresholds; a string in the cat's cradle jumps to a finger rather than being carried there; a step back by hand; labels on the stage.

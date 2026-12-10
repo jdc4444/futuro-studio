@@ -72,7 +72,7 @@ function drawFoldedStrip(a) {
   let seg, folds = 0, phaseName, lit = -1, delta = 0, readT = -1;
   if (turn === 0) { a.dot([-LEN / 2, at[1], 0], 4, null, true); phaseName = 'A point.'; }
   else if (turn === 1) {
-    const reach = clamp(u - 1) || 1; seg = foldedStrip(0, 0).filter((_, j) => j < Math.ceil(reach * PIECES));
+    const reach = clamp(u - 1); seg = foldedStrip(0, 0).filter((_, j) => j < Math.ceil(reach * PIECES));
     a.dot([-LEN / 2 + reach * LEN, at[1], 0], 3, null, true); phaseName = 'A strip of paper is a line.';
   } else if (turn <= 1 + M) { const k = turn - 2; seg = foldedStrip(k, ease(clamp(u - turn)) * Math.PI || 1e-6); folds = k; phaseName = 'Fold ' + (k + 1) + ' of ' + M + ': the right end over onto the left.'; }
   else if (turn <= 1 + 2 * M) { const k = 2 * M + 1 - turn; seg = foldedStrip(k, (1 - ease(clamp(u - turn))) * Math.PI); folds = M; phaseName = 'Unfold ' + (turn - 1 - M) + ' of ' + M + '.'; }
@@ -80,7 +80,7 @@ function drawFoldedStrip(a) {
     delta = turn === 10 ? .1 * ease(clamp(u - turn)) : .1; seg = creasedStrip(delta); folds = M; readT = turn >= 11 ? turn - 11 : -1; lit = readT;   // the creases open a little, from flat
     phaseName = readT < 0 ? 'Unfolded. The creases, by the fold that made them: ' + CREASES.map(c => c.fold).join(' ') + '.'
       : 'Piece ' + readT + ': its facings after each fold, top place down, are ' + W.facings(readT, M).map(f => f < 0 ? 1 : 0).join('') + ' = the count ' + readT + '.';
-  } else { const k = clamp((u - 11 - PIECES) / 3.4); delta = .1 + (Math.PI / 2 - .1) * ease(k); seg = creasedStrip(delta); folds = M; phaseName = 'Open every crease to a right angle: the same strip is the dragon curve. It depends on the angle.'; }
+  } else { const k = clamp((u - 11 - PIECES) / 3); delta = .1 + (Math.PI / 2 - .1) * ease(k); seg = creasedStrip(delta); folds = M; phaseName = 'Open every crease to a right angle: the same strip is the dragon curve. It depends on the angle.'; }
   let P = null; if (seg) P = drawStrip(a, seg, at, mx, lit);
   // the creases, numbered by the fold that made them: the carries of the counter
   if (P && turn > 1 + 2 * M && a.flag('labels') && delta >= .1 && delta < .2) CREASES.forEach((c, i) => {
@@ -234,8 +234,8 @@ function drawTravellingShape(a) {
   const mx = mixOf(), turn = a.turn, ph = a.flag('interpolate') ? a.phase : 0; let text;
   // 0 point · 1 line · 2 held · 3-35 a shape travels and returns · 36-59 two shapes pass through each other
   if (turn === 0) { a.dot([SX, .2, 0], 4, rgba(a, gold, 1), true); text = 'A point: one held end.'; }
-  else if (turn === 1) { const reach = ph || 1; a.line([SX, .2, 0], [SX + SW * reach, .2, 0], ink(a, .9), 1.4); a.dot([SX, .2, 0], 4, rgba(a, gold, 1), true); a.dot([SX + SW * reach, .2, 0], 4, rgba(a, gold, 1), reach >= 1); text = 'A line: a string between two held ends, seventeen beads.'; }
-  else if (turn === 2) { drawString(a, REST.map(v => v * (ph || 1)), .0, .09, mx, {held: [0, 5, 16]}); text = 'Hold one bead aside. At rest every free bead sits at the average of its neighbours: straight between the held points.'; }
+  else if (turn === 1) { const reach = ph; a.line([SX, .2, 0], [SX + SW * reach, .2, 0], ink(a, .9), 1.4); a.dot([SX, .2, 0], 4, rgba(a, gold, 1), true); a.dot([SX + SW * reach, .2, 0], 4, rgba(a, gold, 1), reach >= 1); text = 'A line: a string between two held ends, seventeen beads.'; }
+  else if (turn === 2) { drawString(a, REST.map(v => v * ph), .0, .09, mx, {held: [0, 5, 16]}); text = 'Hold one bead aside. At rest every free bead sits at the average of its neighbours: straight between the held points.'; }
   else if (turn < 36) {
     const t = turn - 3, row = lerpRow(TRAVEL[t], TRAVEL[t + 1], ph); drawString(a, row, .2, .085, mx);
     text = t < 16 ? 'Tick ' + t + ': the shape goes one place per tick, unchanged.' : t === 16 ? 'Tick 16: back from the held end, upside down.' : t < 32 ? 'Tick ' + t + ': returning.' : 'Tick 32: the string is itself again, after twice its length.';
@@ -275,12 +275,12 @@ function drawCradle(a) {
   ];
   const s = stages[Math.min(turn, stages.length - 1)];
   if (turn === 0) a.dot([0, 0, 0], 4, null, true);
-  else if (turn === 1) { for (let i = 0; i < 60; i++) { const u0 = 2 * Math.PI * i / 60 * (ph || 1), u1 = 2 * Math.PI * (i + 1) / 60 * (ph || 1), R = LOOP / (2 * Math.PI) * .7; a.line([R * Math.cos(u0), R * Math.sin(u0), 0], [R * Math.cos(u1), R * Math.sin(u1), 0], ink(a, .9), 1.3); } }
+  else if (turn === 1) { for (let i = 0; i < 60; i++) { const u0 = 2 * Math.PI * i / 60 * ph, u1 = 2 * Math.PI * (i + 1) / 60 * ph, R = LOOP / (2 * Math.PI) * .7; a.line([R * Math.cos(u0), R * Math.sin(u0), 0], [R * Math.cos(u1), R * Math.sin(u1), 0], ink(a, .9), 1.3); } }
   else {
     // the hands stand as far apart as the loop allows; before the last stage they are a little closer, and the string hangs
     const len = gap => { let L = 0; for (let i = 0; i < s.path.length; i++) { const p = finger(s.path[i][0], s.path[i][1], gap), q = finger(s.path[(i + 1) % s.path.length][0], s.path[(i + 1) % s.path.length][1], gap); L += Math.hypot(p[0] - q[0], p[1] - q[1]); } return L; };
     let lo = .05, hi = 3; for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (len(mid) < LOOP) lo = mid; else hi = mid; }
-    const taut = turn >= 5 ? ease(ph || 1) : 0, gap = lo * (turn >= 5 ? .72 + .28 * taut : .72), slack = 1 - (turn >= 5 ? taut : 0);
+    const taut = turn > 5 ? 1 : turn === 5 ? ease(ph) : 0, gap = lo * (.72 + .28 * taut), slack = 1 - taut;
     for (let i = 0; i < s.path.length; i++) {
       const p = finger(s.path[i][0], s.path[i][1], gap), q = finger(s.path[(i + 1) % s.path.length][0], s.path[(i + 1) % s.path.length][1], gap), sag = .22 * slack * (p[0] * q[0] < 0 ? 1 : .3);
       let prev = p; for (let j = 1; j <= 12; j++) { const v = j / 12, pt = [p[0] + (q[0] - p[0]) * v, p[1] + (q[1] - p[1]) * v - sag * 4 * v * (1 - v), 0]; a.line(prev, pt, slack < .02 ? rgba(a, gold, 1) : ink(a, .85), 1.4); prev = pt; }
@@ -296,7 +296,7 @@ function drawCradle(a) {
 export function make(id, title, period, previewTurn, source, details, draw, extra = {}) {
   return {
     id, title, group: GRP_FIELDS, period, previewTurn, turnMs: 900, day: 10, style: '3d', profile: 'field',
-    source, sourceUrl: NOTE, details, draw, treatment, stopOnLast: true,
+    source, sourceUrl: NOTE, details, draw, treatment, stopOnLast: true, noWrap: true, animateStep: true, typed: true,
     wordAt: turn => (((turn % period) + period) % period).toString(2).padStart(Math.ceil(Math.log2(period)), '0'),
     ...extra,
   };
@@ -321,7 +321,7 @@ export const studies = [
   make('string-octaves', 'The string: octaves by count', 32, 5, SRC + ' · V12',
     'Four strings, with one, two, four and eight half-waves. They come round after 32, 16, 8 and 4 ticks. With the sound on, each sounds as it comes home [SIMULATED: sines, compared to nine places].',
     drawOctaves, {onSoundTurn(turn, _v, sound) { OCT.forEach((o, i) => { if (turn % (32 / o.k) === 0) sound.playHarp({degree: 1, octave: i - 1, velocity: .5 + .08 * i, pan: -.45 + .3 * i}); }); return true; }}),
-  make('cats-cradle-loop', 'The cat’s cradle: one loop pulled taut', 6, 5, 'Reasoning in the review, section 13.97; no source opened for the figure',
+  make('cats-cradle-loop', 'The cat’s cradle: one loop pulled taut', 7, 6, 'Reasoning in the review, section 13.97; no source opened for the figure',
     'A cat’s cradle is one loop of fixed length. Pulled taut it takes the shortest way between fingers, which is why the figure is made of straight lines [SCHEMATIC: the opening is drawn from memory; the loop’s length is kept exactly].',
     drawCradle),
   ...lightStudies(make),

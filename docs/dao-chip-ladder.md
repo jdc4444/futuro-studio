@@ -165,3 +165,14 @@ What still breaks the rule, plainly:
 - A net changing value changes tone at once. That is one step, a place flipping, and is kept.
 - On the CPU and GPU the places appear across the die in order as the polysilicon is outlined, a column at a time rather than one at a time; only the cells near the chosen flip-flop are known to the stage, so outlines exist only there.
 - Stepping by hand past the last turn wraps to the first.
+
+### Second pass on the rule, the same day
+
+Jos: "Yes, the plate" and, of the list of what still broke the rule, "how do we fix?". What was fixed, and how:
+
+- **The plate.** Reworked to the same model as the gallery. Each box carries its turn in the order of carving; the shader draws a box as an outline once the light has outlined it and as a surface once the light has filled it. One point of light. The treatment sinks the stack flat, thins boxes to their centre lines and draws lines in to points; nothing is blended (blending is switched off altogether). The run stops at the end. Links are put on one after another and taken off the same way; a layer switched off is un-filled and un-outlined box by box. Moving the view is travel, not a jump. On the CPU and GPU the order is across the die from the left, each column from the bottom; a mask of a million boxes still takes one turn, so its boxes come far faster than the eye can count, but in order.
+- **A net changing value.** A change now lands on one box of the net after another during its wave, in the order the layout lists the boxes (not outward from the driver, which the stage does not know).
+- **Stepping by hand.** A step forward plays that turn through; neither end wraps round. A step back still goes straight to the turn before.
+- **Lettering.** The caption is written on: what differs from the line already there is taken off from its end a few letters at a time, then the new letters are put on.
+
+Still against the rule: a step back by hand; the few labels drawn on the stage itself; choosing another chip on the plate, which replaces the figure.

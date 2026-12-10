@@ -117,7 +117,21 @@ export class Stage{
       for(const [[x,y],text] of labels)ctx.fillText(text,x,y);
       ctx.restore();
     }
-    const caption=captions.join('\n');if(this.captionNode.textContent!==caption)this.captionNode.textContent=caption;
+    const caption=captions.join('\n');if(this.typed)this.write(caption);else{this.wanted=null;if(this.captionNode.textContent!==caption)this.captionNode.textContent=caption}
+  }
+  // Lettering written on: what differs from the line already there is taken off a few letters at a time from its end,
+  // then the new letters are put on. Nothing is swapped whole.
+  write(text){
+    this.wanted=text;if(this.writing)return;
+    const tick=()=>{
+      const node=this.captionNode,now=node.textContent,want=this.wanted;
+      if(want===null||now===want){this.writing=0;return}
+      let same=0;while(same<now.length&&same<want.length&&now[same]===want[same])same++;
+      const far=Math.max(now.length-same,want.length-same),pace=Math.max(2,Math.ceil(far/10));
+      node.textContent=now.length>same?now.slice(0,Math.max(same,now.length-pace)):want.slice(0,Math.min(want.length,same+pace));
+      this.writing=requestAnimationFrame(tick);
+    };
+    this.writing=requestAnimationFrame(tick);
   }
   projectPoint(p){return this.lastProject?this.lastProject(p):[this.width/2,this.height/2,0]}
 }

@@ -110,7 +110,9 @@ export function stateOf(step, phase, out) {
     const c = step.waves[w]; for (let i = 0; i < c.length; i += 2) v[c[i]] = c[i + 1];
     last = c;
   }
-  return {v, wave: upto, waves: step.waves.length, changed: last};
+  // the wave in progress, and how far through it: its changes land box by box
+  const at = Math.max(0, Math.min(.9999, phase)) * (step.waves.length + 1);
+  return {v, wave: upto, waves: step.waves.length, changed: last, next: step.waves[upto] || null, part: at - upto};
 }
 
 // The five treatments. Moving between them never blends two drawings: the stack sinks flat, boxes thin to
