@@ -74,8 +74,16 @@ export class Stage{
     }
     if(labels.length){
       ctx.save();ctx.globalAlpha=1;ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.font=Math.max(10,Math.min(16,scale*.066))+'px Raleway, sans-serif';ctx.fillStyle=this.ink;
-      for(const [[x,y],text] of labels)ctx.fillText(text,x,y);
+      const size=Math.max(10,Math.min(16,scale*.066)),line=size*1.3,set=[];
+      ctx.font=size+'px Raleway, sans-serif';ctx.fillStyle=this.ink;
+      // Words on the stage do not collide or leave it: a label that would cross one already set steps a line
+      // down or up, and one that would run past an edge is drawn against that edge.
+      for(const [[x0,y],text] of labels){
+        const half=ctx.measureText(text).width/2+4,x=Math.max(half,Math.min(w-half,x0));
+        let at=y;
+        for(const step of [0,1,-1,2,-2,3,-3]){at=y+step*line;if(!set.some(b=>Math.abs(b[0]-x)<b[2]+half&&Math.abs(b[1]-at)<line))break}
+        set.push([x,at,half]);ctx.fillText(text,x,at);
+      }
       ctx.restore();
     }
     const caption=captions.join('\n');if(this.captionNode.textContent!==caption)this.captionNode.textContent=caption;
