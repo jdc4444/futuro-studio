@@ -35,13 +35,19 @@ function escapeTitle(s) {
   return s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 const ids = new Set();
-for (const { id, title, standalone } of studies) {
+for (const { id, title, standalone, sharedPage } of studies) {
   if (!/^[a-z0-9-]+$/.test(id) || ids.has(id)) throw new Error('Invalid or duplicate study ID: ' + id);
   ids.add(id);
   const dir = join(gallery, id);
   if (standalone) {
     // These originals ship with their own canvas, controls and deep link.
-    await readFile(join(dir, 'index.html'));
+    if (sharedPage && sharedPage !== id) {
+      const html = await readFile(join(gallery, sharedPage, 'index.html'), 'utf8');
+      await mkdir(dir, { recursive: true });
+      await writeFile(join(dir, 'index.html'), html.replace(/<title>.*?<\/title>/, () => '<title>' + escapeTitle(title) + ' — Dao · Futuro</title>'));
+    } else {
+      await readFile(join(dir, 'index.html'));
+    }
     continue;
   }
   await mkdir(dir, { recursive: true });

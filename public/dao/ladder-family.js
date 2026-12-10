@@ -2290,7 +2290,17 @@ const LADDERS = 'Ladders and returning paths';
 const CURVES = 'Curves and gravity';
 const CORDS = 'Counting, cords and spectral geometry';
 
+const diceStudies = [
+  ['glyph-die', 'Glyph die', 'Turn six engraved faces through your own Unicode text and its reversible base-six packet.'],
+  ['wordcel', 'Wordcel · SATOR square', 'The omnidimensional word square carries a page of text along any coordinate axis, forward or reversed, in any positive finite dimension.'],
+  ['dreidel', 'Dreidel', 'Spin the four Hebrew letter faces of the Hanukkah top and read the rule for the pot.'],
+].map(([id, title, details]) => ({
+  id, title, details, group: 'Inscribed dice', standalone: true, period: 1,
+  sharedPage: 'glyph-die', previewImage: '/dao/glyph-die/previews/' + id + '.png',
+}));
+
 export const studies = [
+  ...diceStudies,
   // 1 · Ladders and returning paths
   glyphLadder,
   make('jacobs-stairway-axes', 'Jacob’s Ladder · Stairway and return', LADDERS, 56, 10, 'jacobs_stairway_axes',

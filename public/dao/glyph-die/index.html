@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <title>Glyph die — Dao · Futuro</title>
+    <link rel="stylesheet" href="/dao/glyph-die/study.css" />
+  </head>
+  <body>
+    <header class="mast">
+      <a class="back" href="/dao/?index=1" aria-label="Back to Dao figures"
+        >← <span>Dao</span></a
+      >
+      <nav id="instruments" aria-label="Inscribed dice">
+        <a href="/dao/glyph-die/" data-view="glyph-die">Glyph die</a
+        ><a href="/dao/wordcel/" data-view="wordcel">Wordcel</a
+        ><a href="/dao/dreidel/" data-view="dreidel">Dreidel</a>
+      </nav>
+    </header>
+    <main>
+      <article class="workbench">
+        <section class="figure">
+          <header class="figure-heading">
+            <h1 id="title">Glyph die</h1>
+            <span id="figureNote" class="mono"></span>
+          </header>
+          <div id="glyphViewer">
+            <canvas
+              tabindex="0"
+              id="glyphCanvas"
+              aria-label="Turn the glyph die by dragging or with the arrow keys. Home restores the three-face view."
+            ></canvas>
+            <div class="figure-footer">
+              <span id="glyphReadout" aria-live="polite"></span
+              ><button id="glyphHome">Reset view</button>
+            </div>
+          </div>
+          <div id="squareViewer" hidden>
+            <div id="squareStage">
+              <div
+                id="wordGrid"
+                role="group"
+                aria-label="Dice in the selected coordinate plane"
+              ></div>
+            </div>
+            <div class="figure-footer">
+              <span id="cellReadout"></span
+              ><button id="turnCell">Turn this die</button>
+            </div>
+          </div>
+          <div id="topViewer" hidden>
+            <div class="top-stage">
+              <div class="top-mount">
+                <div id="top" role="img" aria-label="Four-sided dreidel"></div>
+              </div>
+            </div>
+            <div class="figure-footer">
+              <span id="spinReadout" role="status"></span
+              ><button id="spin">Spin dreidel ↻</button>
+            </div>
+          </div>
+        </section>
+        <aside id="reader" aria-label="Figure controls">
+          <div id="textTools">
+            <label class="section-label" for="source">Your text</label>
+            <textarea
+              id="source"
+              dir="auto"
+              spellcheck="false"
+              placeholder="Paste your text here"
+            ></textarea>
+            <div class="editor-tools">
+              <span>Compiled on this device</span
+              ><button id="example">Load example</button>
+            </div>
+            <div class="rule"></div>
+            <label class="section-label" for="glyphMode">Read the faces</label>
+            <select id="glyphMode">
+              <option value="text">Source glyphs</option>
+              <option value="packet">Compiled packet</option>
+            </select>
+            <p id="compileStatus" class="measure" role="status"></p>
+            <details id="packetDetails">
+              <summary>Inside the packet</summary>
+              <div id="byteCosts"></div>
+              <p id="ruleText"></p>
+              <p>
+                Four base-six digits carry one byte, most significant first.
+              </p>
+              <div class="mono" id="packetKey"></div>
+            </details>
+            <div class="rule"></div>
+            <div id="dieControls">
+              <div class="section-label">Turn to a face</div>
+              <div id="glyphFaces" class="face-strip"></div>
+              <div class="paging">
+                <button id="glyphPrev" aria-label="Previous six glyphs">
+                  ←</button
+                ><label
+                  >Page
+                  <input
+                    id="glyphPage"
+                    type="number"
+                    min="1"
+                    value="1" /></label
+                ><span id="glyphTotal"></span
+                ><button id="glyphNext" aria-label="Next six glyphs">→</button>
+              </div>
+              <p class="measure">
+                <span id="glyphViewLabel"></span> ·
+                <span id="glyphPageLabel"></span>
+              </p>
+              <span id="glyphKey" hidden></span>
+            </div>
+            <div id="squareControls" hidden>
+              <div class="section-label">Coordinate lens</div>
+              <div class="axis-controls">
+                <label
+                  >Dimensions<input
+                    id="rank"
+                    type="text"
+                    inputmode="numeric"
+                    value="2"
+                /></label>
+                <label
+                  >Across axis<input
+                    id="axisX"
+                    type="text"
+                    inputmode="numeric"
+                    value="1"
+                /></label>
+                <label id="downLabel"
+                  >Down axis<input
+                    id="axisY"
+                    type="text"
+                    inputmode="numeric"
+                    value="2"
+                /></label>
+              </div>
+              <div id="axisError" role="status"></div>
+              <div class="view-actions">
+                <button id="flipX" aria-pressed="false">Across →</button
+                ><button id="flipY" aria-pressed="false">Down ↓</button
+                ><button id="transpose">Transpose</button>
+              </div>
+              <label id="sliceLabel" hidden
+                >Hidden-axis sum mod 5
+                <select id="slice">
+                  <option>0</option>
+                  <option>1</option>
+                  <option>2</option>
+                  <option>3</option>
+                  <option>4</option>
+                </select></label
+              >
+              <div class="paging">
+                <button id="squarePrev" aria-label="Previous word square">
+                  ←</button
+                ><label
+                  >Page
+                  <input
+                    id="squarePage"
+                    type="number"
+                    min="1"
+                    value="1" /></label
+                ><span id="squareTotal"></span
+                ><button id="squareNext" aria-label="Next word square">
+                  →
+                </button>
+              </div>
+              <details id="lensDetails" open>
+                <summary>Read from the selected line</summary>
+                <select id="readAxis" aria-label="Line to decode">
+                  <option value="row">Across the selected row</option>
+                  <option value="column">Down the selected column</option>
+                </select>
+                <output dir="auto" id="lensText"></output>
+                <p class="measure" id="lensVerdict" role="status"></p>
+              </details>
+            </div>
+          </div>
+          <div id="topTools" hidden>
+            <label class="section-label" for="inscription">Inscription</label>
+            <select id="inscription">
+              <option value="shin">Diaspora · ש Shin</option>
+              <option value="pe">Israel · פ Pe</option>
+            </select>
+            <p class="measure">
+              Spin for a move, or turn to a letter to inspect its rule.
+            </p>
+            <div class="rule"></div>
+            <div id="hebrewFaces" class="hebrew-faces"></div>
+          </div>
+        </aside>
+      </article>
+      <footer>
+        <details id="notes">
+          <summary>Figure notes &amp; sources</summary>
+          <div id="dieNotes">
+            <p>
+              The frozen dictionary supplies six marks. This instrument assigns
+              them digits in the order ∆ ↻ ○ ∑ ∂ ⊥. Literal bytes, frozen
+              phrases, backward copies and Q4 folds compete for the shortest
+              packet. The reader decodes the winner and compares the result with
+              your text.
+            </p>
+            <a
+              href="https://github.com/jdc4444/geometry-of-nothing/tree/569d6fb6154a572cf92f4c7b9a91afaef41848a1/archive/dictionary/compression-study"
+              >Frozen codec &amp; study ↗</a
+            >
+            ·
+            <a
+              href="https://medaillesetantiques.bnf.fr/ws/catalogue/app/collection/record/3459"
+              >Tuscania inscribed die · BnF ↗</a
+            >
+          </div>
+          <div id="wordNotes" hidden>
+            <p>
+              The historical square reads SATOR / AREPO / TENET / OPERA / ROTAS
+              along rows and columns. Wordcel is a new construction for
+              arbitrary text. Each page holds 25 graphemes or packet digits.
+              Blank faces beyond the end of the page carry no character.
+            </p>
+            <p>
+              In any positive finite dimension, give each coordinate a value
+              from 0 to 4. Let s be their sum modulo 5. Face k, for k = 0…4,
+              holds the cell at row (s − k) mod 5 and column k. The sixth face
+              records s. Moving along any coordinate axis visits all five sums,
+              in either direction. The five dice on that line therefore recover
+              all 25 positions. The extra faces repeat information.
+            </p>
+            <p>
+              Choose the across and down axes by number. All hidden coordinates
+              affect the view through their sum alone. The lower-numbered
+              displayed axis selects the face to show. Select a die to cycle its
+              other letters and its address.
+            </p>
+            <a href="https://doi.org/10.1515/9783111326306-014"
+              >Pompeii inscription · CIL IV 8623 ↗</a
+            >
+          </div>
+          <div id="dreidelNotes" hidden>
+            <p>
+              Four Hebrew letters run around this Hanukkah top. Each letter also
+              gives the player a move. The Israeli inscription uses Pe, for
+              “here,” where the diaspora version uses Shin, for “there.” This
+              spinner uses four equally likely outcomes.
+            </p>
+            <a href="https://kolekcje.polin.pl/en/dreidel-hanukkah-spinning-top"
+              >Dreidel · POLIN Museum ↗</a
+            >
+            ·
+            <a
+              href="https://www.myjewishlearning.com/article/how-to-play-dreidel/"
+              >Regional inscriptions and rules ↗</a
+            >
+          </div>
+        </details>
+        <div class="nearby">
+          <a href="/dao/word-writes-itself/">The word that writes itself ↗</a
+          ><a href="/dao/glyph-to-network/">Glyph to network ↗</a>
+        </div>
+      </footer>
+    </main>
+    <script type="module" src="/dao/glyph-die/instrument.js"></script>
+  </body>
+</html>

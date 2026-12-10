@@ -1258,7 +1258,7 @@ function buildIndex() {
       link.dataset.search = searchText;
       name(link, s.title);
       const preview = document.createElement('img');
-      preview.src = '/dao/ladder-family/previews/' + s.id + '.png'; preview.alt = ''; preview.loading = 'lazy';
+      preview.src = s.previewImage || '/dao/ladder-family/previews/' + s.id + '.png'; preview.alt = ''; preview.loading = 'lazy';
       link.append(preview);
       link.onpointerenter = link.onfocus = () => updateLibraryReadout(s);
       entryMap.set(s.id, link);
