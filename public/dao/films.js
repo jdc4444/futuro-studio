@@ -638,20 +638,7 @@ const films=[
   "group": "First films",
   "source": "archive/early/Geometry of Nothing - Inversion.mp4",
   "profile": "early",
-  "details": "A point. A line is drawn out from it; a third point lifts and the line is a triangle; the triangle's sides divide and divide, six, twelve, twenty-four, up to the circle. The circle turns over into a full disc, an afterimage, and the disc shrinks back to the point. Redrawn from the film's own frames, measured every tenth of a second.",
-  "style": "inversion-film",
-  "seconds": 17.8,
-  "sourceAssets": [
-   "archive/early/Geometry of Nothing - Inversion.mp4"
-  ]
- },
- {
-  "id": "film-early-inversion-ring-sketch",
-  "title": "Inversion · first redrawing",
-  "group": "First films",
-  "source": "archive/early/Geometry of Nothing - Inversion.mp4",
-  "profile": "early",
-  "details": "The gallery's first redrawing of Inversion, kept as a draft: a point, a ring growing from it, and a compact filled disc. It leaves out the film's line, its triangle and the dividing sides.",
+  "details": "Point and outer ring invert into a compact filled disc.",
   "style": "inverse",
   "sourceAssets": [
    "archive/early/Geometry of Nothing - Inversion.mp4"
@@ -833,33 +820,114 @@ function earlyStudy(api,u,style){
     }else disc(api,size,smooth(.62,.78,u),false,tiled);
  }
 }
-// The film "Inversion", redrawn from its own frames: 17.8 s at 30 frames a second, measured every tenth of a second
-// (figure centre, widths, brightness at the centre). A point; a line drawn out from it; a third point lifted to a
-// triangle; the sides dividing and dividing up to the circle; the circle turning over into a full disc, the afterimage;
-// the disc shrinking back to the point. The earlier redrawing, which left the line, triangle and dividing sides out,
-// is kept as the draft `film-early-inversion-ring-sketch`.
-const INV={len:17.8,half:.88,
- shrinkT:[12.6,12.9,13.2,13.5,13.8,14.1,14.4,14.7,15.0,15.5,16.0],shrinkR:[1,.947,.807,.627,.453,.32,.213,.143,.093,.047,.04]};
-const inversionTrack=[
- [0,'Dao De Jing · 42','道','The Dao'],[.5,'Dao De Jing · 42','道生一','The Dao gives rise to one.'],
- [1.9,'Dao De Jing · 42','一生二','One gives rise to two.'],[3.5,'Dao De Jing · 42','二生三','Two gives rise to three.'],
- [5.4,'Dao De Jing · 42','三生萬物','Three gives rise to the myriad things.'],[11.2,'Dao De Jing · 42','道','The Dao']];
-function inversionFilm(api,t){
- if(t<1.9){softDot(api,origin);return}
- if(t<3.5){const reach=INV.half*smooth(1.9,2.7,t),a=[-reach,0,0],b=[reach,0,0];
-   if(api.flag('edges'))api.line(a,b);softDot(api,a);softDot(api,b);return}
- if(t<5.35){const v=smooth(3.5,4.5,t),tri=regular(3);
-   const pts=[blend(origin,tri[0],v),blend([INV.half,0,0],tri[1],v),blend([-INV.half,0,0],tri[2],v)];
-   stroke(api,pts);pts.forEach(p=>softDot(api,p));return}
- if(t<8.7){dyadic(api,clip((t-5.35)/3.3));return}
- if(t<12.65){
-   // the rim dims while a disc comes up inside it, dark at first and then full: the afterimage
-   const level=smooth(11,12,t),rim=Math.max(level,1-.72*smooth(10.7,11.2,t)),pts=regular(64);
-   if(level>.001&&api.flag('faces'))api.face(pts,level>=.999?null:material(level));
-   stroke(api,pts,true,rim>=.999?null:material(rim),1.5);return}
- const point=3/api.scale,r=point+(1-point)*(sample(INV.shrinkT,INV.shrinkR,Math.min(t,16))-.04)/.96;
- if(t>=16||r<=point*1.02){softDot(api,origin);return}
- const pts=regular(64,0,r);if(api.flag('faces'))api.face(pts,null);stroke(api,pts,true,null,1.5);
+// ── The first films, redrawn from their own frames ───────────────────────────
+// Each of these was measured from its archived film at ten frames a second: where the figure is, how wide and how
+// high, how bright at the centre, when the lettering changes. All of them are made of the same few beats in different
+// orders and at different speeds: a point; a line drawn out; a third point lifted to a triangle; the sides dividing,
+// six, twelve, twenty-four, up to the circle; the circle going out; a disc or a glow coming up; the disc shrinking back
+// to the point. A beat's times are in the film's own seconds. The earlier redrawings, which left the line, the
+// triangle and the dividing sides out, are kept as drafts (`…-first-redrawing`).
+const SHRINK={t:[0,.2,.4,.6,.8,1,1.2,1.4,1.6,1.8,2,2.2,2.5,2.8,3.1,3.4,3.7,4,4.4,4.7,5.2],
+  r:[1,.95,.9,.84,.767,.694,.621,.548,.475,.415,.355,.302,.243,.19,.15,.116,.095,.076,.06,.05,.043]};
+const SHRINK_FAST={t:[0,.2,.4,.6,.8,1,1.2,1.4,1.6,1.8,2,2.2,2.4,2.6,2.8,3,3.2],
+  r:[1,.93,.837,.725,.607,.495,.393,.309,.24,.185,.143,.117,.09,.073,.063,.05,.043]};
+const GLOW={t:[12.6,13.3,13.4,13.5,13.6,13.7,13.8,13.9,14,14.1,14.2],s:[1,.95,.84,.66,.5,.35,.233,.143,.077,.04,.02],
+  p:[.01,.23,.29,.37,.43,.5,.55,.58,.62,.73,.83]};
+const V='Dao De Jing · 42',myriadThings='Three gives rise to the myriad things.';
+const verse=(a,b,c,d,e,last=myriadThings)=>[[a,V,'道生一','The Dao gives rise to one.'],[b,V,'一生二','One gives rise to two.'],[c,V,'二生三','Two gives rise to three.'],[d,V,'三生萬物',last]].concat(e===undefined?[]:[[e,V,'道','The Dao']]);
+const YAW=[[3.4,6,7.8,9,10.4,12.9,14.7],[32.6,32.6,20,3,13,30,0]],PITCH=[[9,10.4,11.5,12.9,13.6],[0,20,20,9,0]];
+const figure={line:[1.9,2.7],tri:[3.4,4.5],divide:5.3,levels:8,dim:[10.2,11]};
+const EARLY={
+ zero:{len:15,...figure,glow:true,preview:13,
+   track:[[0,'','1','POINT'],[1.9,'','2','LINE'],[3.5,'','3','POLYGON'],[7.3,'','∞','CIRCLE'],[11.1,'','0','EMPTINESS'],[13.2,'','1','EMPTINESS COUNTS AS ONE']],
+   details:'A point, counted 1. A line is drawn out of it, 2. A third point lifts and the line is a triangle, 3; its sides divide and divide up to the circle, ∞. The circle goes out: 0, emptiness. A glow gathers out of the empty field into the point again: emptiness counts as one.'},
+ chapter:{len:15,...figure,glow:true,preview:13,track:[[0,V,'',''],...verse(.35,2,3.5,5.4),[11,V,'','']],
+   details:'The first film under the lines of Dao De Jing 42: a point, a line, a triangle whose sides divide up to the circle; the circle goes out, and a glow gathers out of the empty field into the point again.'},
+ dao:{len:19,...figure,preview:10,lattice:{rise:[11.7,12.7],fade:[16,16.9]},disc:{rise:[11.8,13.5],shrink:13.9,table:SHRINK_FAST,tone:'#ece4d0'},track:[[0,V,'道','The Dao'],...verse(.3,1.9,3.5,5.4,12.4)],
+   details:'A point, a line, a triangle whose sides divide up to the circle. The circle goes out and a warm disc comes up on a cross of two soft lines. As the disc shrinks back to the point the view draws away: the cross is one crossing of a lattice that grows finer and finer until it is gone.'},
+ tile:{len:19,...figure,preview:10,lattice:{rise:[11.7,12.7],fade:[16,16.9]},disc:{rise:[11.8,13.5],shrink:13.9,table:SHRINK_FAST},track:[[0,V,'道','The Dao'],...verse(.3,1.9,3.5,5.4,12.4)],
+   details:'A point, a line, a triangle whose sides divide up to the circle. The circle goes out and a bright disc comes up on a cross of two soft lines. As the disc shrinks back to the point the view draws away: the cross is one crossing of a lattice that grows finer and finer until it is gone.'},
+ inverse:{len:17.8,line:[1.9,2.7],tri:[3.5,4.5],divide:5.35,levels:6,step:.58,move:.42,dim:[10.7,11],preview:11,
+   disc:{rise:[11,12],shrink:12.6,table:{t:[0,.3,.6,.9,1.2,1.5,1.8,2.1,2.4,2.9,3.4],r:[1,.947,.807,.627,.453,.32,.213,.143,.093,.047,.043]}},track:[[0,V,'道','The Dao'],...verse(.5,1.9,3.5,5.4,11.2)],
+   details:'A point. A line is drawn out from it; a third point lifts and the line is a triangle; the triangle\'s sides divide and divide, six, twelve, twenty-four, up to the circle. The circle turns over into a full disc, an afterimage, and the disc shrinks back to the point.'},
+ slow:{len:32,line:[3.3,4.7],tri:[6,7.8],divide:9.1,levels:6,step:.87,move:.6,dim:[18,19.4],preview:10,disc:{rise:[19.2,21.8],shrink:23.8,table:SHRINK},track:[[0,V,'道','The Dao'],...verse(.5,3.4,6.2,9.1,19)],
+   details:'The whole turn at a slower beat, thirty-two seconds: a held point, a line, a triangle, the sides dividing up to the circle; the circle turns over into a full disc, which shrinks back to the point.'},
+ '3d':{len:32,line:[3.4,4.7],tri:[6,7.8],divide:9.1,levels:6,step:.87,move:.6,dim:[18,19.4],preview:10,rods:true,turn:0,half:.88,disc:{rise:[19.5,21.9],shrink:23.8,table:SHRINK,sphere:true},track:[[0,V,'道','The Dao'],...verse(.4,3.4,6.2,9.1,19.5)],
+   details:'The slow cut turned in depth. Line, triangle and dividing sides are lit rods on a plane that turns as they divide and comes square as the circle closes. The circle turns over into a grain-lit sphere, which shrinks back to the point.'},
+ first:{len:33,emptyUntil:1.5,line:[17.7,19],tri:[20.3,22],divide:23.4,levels:6,step:.87,move:.6,dim:[31.7,32.3],preview:24,rods:true,turn:14.3,half:.88,disc:{rise:[1.5,4],shrink:6.1,table:SHRINK,sphere:true},track:[[0,V,'道','The Dao'],...verse(14.7,17.7,20.5,23.4,32.3)],
+   details:'The Dao first. A grain-lit sphere comes up out of nothing and shrinks to a point; only then the line, the triangle and the dividing sides, lit rods on a turning plane, up to the circle, which goes out.'},
+ flat:{len:32,line:[13,14.4],tri:[15.7,17.4],divide:18.75,levels:6,step:.87,move:.6,dim:[27.9,29.2],preview:20,disc:{rise:[29.2,31.6],shrink:1.5,table:SHRINK},track:[[0,V,'道','The Dao'],...verse(10.4,13.1,15.8,18.9,29.1)],
+   details:'The disc first, flat and unshaded. It shrinks to a point; a line is drawn out; a triangle; the sides divide up to the circle; and the circle turns over into the disc it began with.'},
+ cont:{len:32,line:[13,14.4],tri:[15.7,17.4],divide:18.75,levels:6,step:.87,move:.6,dim:[27.9,29.2],preview:20,disc:{rise:[29.2,31.6],shrink:1.5,table:SHRINK},track:[...verse(0,13,15.8,18.7,28.3),[30.3,V,'道生一','The Dao gives rise to one.']],
+   details:'Flat Opening with the verse running on without a break: each line is extended into the next. The disc shrinks to a point; a line; a triangle; the sides divide up to the circle; the circle turns over into the disc.'},
+ myriad:{len:32,line:[16.6,17.9],tri:[19.2,20.9],divide:22.3,levels:6,step:.87,move:.6,dim:[31.3,32.8],preview:23,disc:{rise:[.7,3],shrink:5.05,table:SHRINK},track:[[0,V,'道','The Dao'],...verse(1,16.5,19.3,22.2,undefined,'Three gives rise to the ten thousand things.')],
+   details:'The ring it ended on goes out and a full disc comes up in its place; the disc shrinks to a point; a line; a triangle; the sides divide up to the circle: three gives rise to the ten thousand things.'},
+};
+const EARLY_OF={'film-early-inversion':'inverse','film-early-geometry-of-nothing':'zero','film-early-chapter-42':'chapter','film-early-the-dao':'dao','film-early-futuro':'tile',
+ 'film-early-slow-cut':'slow','film-early-futuro-3d':'3d','film-early-the-dao-first':'first','film-early-flat-opening':'flat',
+ 'film-early-continuous-verse':'cont','film-early-ten-thousand-things':'myriad'};
+const sphereDots=Array.from({length:900},(_,j)=>{const z=(j+.5)/900,q=Math.sqrt(1-z*z),a=j*2.399963,p=[q*Math.cos(a),q*Math.sin(a),z];
+  return [p,Math.max(0,-.5*p[0]+.55*p[1]+.67*p[2])]});
+// a disc at radius r: flat, or a sphere lit from the upper left and shown by its grain
+function earlyDisc(api,r,level,d){
+ const pts=regular(64,0,r),px=r*api.scale;
+ if(d.sphere){
+   if(api.flag('faces'))api.face(pts,material(.2*level));
+   if(px<7){api.dot(origin,Math.max(px,3),material(.35+.65*level));return}
+   const every=Math.max(1,Math.round(900/Math.min(900,px*px/22))),size=Math.max(.7,Math.min(1.25,px/110));   // fewer grains on a smaller sphere
+   for(let j=0;j<sphereDots.length;j+=every){const [p,lit]=sphereDots[j];if(lit>.03)api.dot([p[0]*r,p[1]*r,p[2]*r],size,material(level*Math.min(1,.1+1.05*lit)))}
+   return}
+ if(level>.001&&api.flag('faces'))api.face(pts,level>=.999?(d.tone||null):material(level));
+ stroke(api,pts,true,level>=.999?(d.tone||null):material(Math.max(level,.25)),1.5);
+}
+function earlyFilm(api,f,t){
+ const L=f.len,half=f.half||.88,wd=f.rods?3:1.4,dotR=f.rods?3.6:3,point=3/api.scale;
+ // the plane the figure is drawn on, where a film turns it in depth
+ let P=p=>p;
+ if(f.turn!==undefined){const tt=t-f.turn,yaw=sample(YAW[0],YAW[1],tt)*Math.PI/180,pitch=sample(PITCH[0],PITCH[1],tt)*Math.PI/180,
+     cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+   P=p=>[p[0]*cy,p[1]*cp+p[0]*sy*sp,p[1]*sp-p[0]*sy*cp];}
+ // the lattice two of the films end on: its spacing follows the disc, so shrinking the disc draws the view away
+ const d=f.disc;let tt=t,discR=1,discOn=false,level=1;
+ if(d){const s=d.shrink<d.rise[0]?d.shrink+L:d.shrink;tt=t<d.rise[0]?t+L:t;
+   if(tt<s+d.table.t.at(-1)){discOn=true;level=clip((tt-d.rise[0])/(d.rise[1]-d.rise[0]));if(tt>s)discR=sample(d.table.t,d.table.r,tt-s)}
+   else discR=.043;}
+ if(f.lattice&&api.flag('faces')){
+   const lv=.2*smooth(f.lattice.rise[0],f.lattice.rise[1],t)*(1-smooth(f.lattice.fade[0],f.lattice.fade[1],t));
+   if(lv>.004){const sp=3.25*discR,w=.113*discR,reach=2.4,ink=material(lv);
+     for(let k=-Math.floor(reach/sp);k<=Math.floor(reach/sp);k++){const x=k*sp;
+       api.face([[x-w,-reach,-.05],[x+w,-reach,-.05],[x+w,reach,-.05],[x-w,reach,-.05]],ink);
+       api.face([[-reach,x-w,-.05],[reach,x-w,-.05],[reach,x+w,-.05],[-reach,x+w,-.05]],ink);}}
+ }
+ if(discOn){const r=point+(1-point)*(discR-.043)/.957;
+   if(r<=point*1.05)softDot(api,origin,dotR);else earlyDisc(api,r,level,d);return}
+ if(f.glow&&t>=GLOW.t[0]){
+   const s=sample(GLOW.t,GLOW.s,t),p=sample(GLOW.t,GLOW.p,t);
+   if(t>=GLOW.t.at(-1)||s*api.scale*.45<3){softDot(api,origin);return}
+   if(api.flag('faces'))for(let i=0;i<12;i++){const k=2.3-.165*i;api.face(regular(40,0,s*k).map(q=>[q[0],q[1],-.01*(12-i)]),material(p*(.05+.022*i)))}
+   else softDot(api,origin);
+   return}
+ // the circle going out; in one film this runs across the end of the loop
+ const td=t<f.dim[0]-L/2?t+L:t;
+ if(td>=f.dim[0]&&td<f.dim[1]){const rim=1-.75*smooth(f.dim[0],f.dim[1],td);stroke(api,regular(96).map(P),true,material(rim),wd);return}
+ if(t>=f.divide){
+   if(td>=f.dim[1]){if(d&&d.shrink>d.rise[0]&&t>=d.shrink)softDot(api,origin,dotR);return}   // after the circle: nothing, until the disc has come and shrunk to the point
+   // each doubling takes `move` seconds of every `step`
+   const step=f.step||.62,move=f.move||.42,k=Math.floor((t-f.divide)/step),dividing=k<f.levels;
+   const u=smooth(0,move,t-f.divide-step*k),heavy=dividing?wd+.8:wd;      // the film's line is heavier until the last doubling is done
+   if(k>=Math.min(f.levels,6))stroke(api,regular(192).map(P),true,null,heavy);
+   else{const n=3*2**k,old=regular(n),fine=regular(2*n);
+     stroke(api,old.flatMap((p,i)=>[p,blend(blend(p,old[(i+1)%n],.5),fine[2*i+1],u)]).map(P),true,null,heavy);}
+   // the triangle's three corners keep their dots through the first doubling and lose them in the second
+   const dot=k===0?1:k===1?1-u:0;if(dot>.05)regular(3).map(P).forEach(p=>softDot(api,p,dotR*dot));
+   return}
+ if(t>=f.tri[0]){const v=smooth(f.tri[0],f.tri[1],t),tri=regular(3);
+   const pts=[blend(origin,tri[0],v),blend([half,0,0],tri[1],v),blend([-half,0,0],tri[2],v)].map(P);
+   stroke(api,pts,true,null,wd);pts.forEach(p=>softDot(api,p,dotR));return}
+ if(t>=f.line[0]){const reach=half*smooth(f.line[0],f.line[1],t),a=P([-reach,0,0]),b=P([reach,0,0]);
+   if(api.flag('edges'))api.line(a,b,null,wd);softDot(api,a,dotR);softDot(api,b,dotR);return}
+ if(t<(f.emptyUntil||0))return;
+ softDot(api,origin,dotR);
 }
 function captionAt(list,t,cyclic){
  let result=cyclic?list.at(-1):canon[0];
@@ -868,7 +936,7 @@ function captionAt(list,t,cyclic){
 }
 function filmCaption(study,t,sec){
  const track=tracks[study.cue];
- if(study.style==='inversion-film')return captionAt(inversionTrack,sec*INV.len/19.7,true).slice(2).join('\n');
+ if(study.film){const f=EARLY[study.film];return captionAt(f.track,sec*f.len/19.7,true).slice(2).filter(Boolean).join('\n')}
  let entry=captionAt(canon,sec,true);
  if(study.profile==='early'&&study.style==='zero'){return sec>14?'0':''}
  if(!track)return entry.slice(2).join('\n');
@@ -908,7 +976,7 @@ function filmFrame(api,s){
  const u=sec/19.7;
  if(api.flag('labels'))api.caption(filmCaption(s,total,sec));
  if(!api.flag('geometry'))return;
- if(s.style==='inversion-film'){inversionFilm(api,u*INV.len);return}
+ if(s.film){earlyFilm(api,EARLY[s.film],u*EARLY[s.film].len);return}
  if(s.profile==='early'){earlyStudy(api,u,s.style);return}
  if(s.style==='insert'){grow(api,u,s);return}
  if(s.cue==='mirror'&&Math.floor(clock/32)===7){mirrorField(api,u);return}
@@ -927,13 +995,17 @@ function filmFrame(api,s){
 }
 // Preview turns taken from each early film's own geometry and 32-turn timeline.
 const earlyPreviews = {
-  'inversion-film':11, zero:21, chapter:17, tile:27, dao:17, inverse:27, slow:27, '3d':27,
+  zero:21, chapter:17, tile:27, dao:17, inverse:27, slow:27, '3d':27,
   flat:19, cont:22, myriad:2, first:6
 };
-export const studies=films.map(s=>{
+// A film that has been redrawn from its frames keeps its address; its earlier, cut-down redrawing becomes a draft of its own.
+const redrawn=s=>{const key=EARLY_OF[s.id];return key?{...s,film:key,seconds:EARLY[key].len,details:EARLY[key].details+' Redrawn from the film\'s own frames, measured every tenth of a second.'}:s};
+const firstRedrawing=s=>({...s,id:s.id+'-first-redrawing',title:s.title+' · first redrawing',
+  details:'The gallery\'s first redrawing of '+s.title+', kept as a draft: '+s.details+' It leaves out the film\'s line, its triangle and the dividing sides.'});
+export const studies=[...films.map(redrawn),...films.filter(s=>EARLY_OF[s.id]).map(firstRedrawing)].map(s=>{
  const laps=s.laps||1;
  const sec=s.seconds||(s.style==='insert'?10:['retreat','sliding','creep','reveal','assembled','composite'].includes(s.style)?32:s.style==='slow'&&s.group==='Dao loop films'?40.3:s.style==='fluid'?34.77:19.7);
  return {...s,period:32*laps,turnMs:sec*1000/32,
-   previewTurn:s.profile==='early' ? earlyPreviews[s.style] : undefined,
+   previewTurn:s.film ? EARLY[s.film].preview : s.profile==='early' ? earlyPreviews[s.style] : undefined,
    draw:api=>filmFrame(api,s)};
 });

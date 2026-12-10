@@ -36,7 +36,11 @@ export const THREADS = [
     'film-early-geometry-of-nothing', 'film-early-chapter-42', 'film-early-the-dao', 'film-early-futuro', 'film-early-inversion',
     'film-early-slow-cut', 'film-early-futuro-3d', 'film-early-the-dao-first', 'film-early-flat-opening', 'film-early-continuous-verse',
     'film-early-ten-thousand-things',
-    'film-early-inversion-ring-sketch',                    // the gallery's first redrawing of Inversion, 9 December 2026
+    // the gallery's own first redrawings of these films, 9 December 2026: cut down to a point, a ring and a disc
+    'film-early-geometry-of-nothing-first-redrawing', 'film-early-chapter-42-first-redrawing', 'film-early-the-dao-first-redrawing',
+    'film-early-futuro-first-redrawing', 'film-early-inversion-first-redrawing', 'film-early-slow-cut-first-redrawing',
+    'film-early-futuro-3d-first-redrawing', 'film-early-the-dao-first-first-redrawing', 'film-early-flat-opening-first-redrawing',
+    'film-early-continuous-verse-first-redrawing', 'film-early-ten-thousand-things-first-redrawing',
   ]},
   {name: 'The loop', face: 'film-root-3d-faceted-study', steps: [
     'film-root-test-insert', 'film-sol-2d-dao-2d-local-rules', 'film-sol-3d-dao-3d-faceted-study', 'film-root-test-composite',
