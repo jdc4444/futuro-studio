@@ -1,3 +1,4 @@
+import { setInk, writeReading } from '/dao/glyphs/type.js';
 import { axes, rotate } from './solari-geometry.js';
 import {
   alphabet,
@@ -119,15 +120,13 @@ export function mountTesseract(onEndpoint) {
   }
   function updateLens() {
     const list = lensIndices();
-    $('lensWords').textContent = list
-      .map((i) => readings[i]?.value ?? '')
-      .join('');
+    writeReading($('lensWords'), list.map((i) => readings[i]?.value ?? ''));
     $('lensSize').textContent =
       list.length + ' ' + (list.length === 1 ? 'face' : 'faces');
     const unique = [
       ...new Set(list.map((i) => readings[i]?.index).filter((i) => i != null)),
     ].sort(ordered);
-    $('solariRecovered').textContent = unique.map(valueAt).join('');
+    writeReading($('solariRecovered'), unique.map(valueAt));
     const repeated = list.filter((i) => readings[i]?.echo).length;
     $('solariCheck').textContent = repeated
       ? repeated +
@@ -211,12 +210,13 @@ export function mountTesseract(onEndpoint) {
         b.setAttribute('aria-label', label + ' · ' + location);
         b.title = label + ' · ' + location;
         b.setAttribute('aria-pressed', String(selected === i));
+        setInk(b, value);
         b.dataset.slot = slotOf(f);
         b.dataset.source = address.index ?? '';
         b.dataset.echo = address.echo;
         b.classList.toggle(
           'long-mark',
-          visible.length > 3 && !/\p{Extended_Pictographic}/u.test(visible),
+          visible.startsWith('U+'),
         );
       }
       return { ...address, value, label };

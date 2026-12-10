@@ -37,10 +37,7 @@ body:is([data-figure='wordcel'], [data-figure='glyph-die']) textarea {
   color: #dce8ec;
   padding: 0;
   font:
-    400 38px/1 Georgia,
-    'Apple Symbols',
-    'Apple Color Emoji',
-    serif;
+    400 38px/1 var(--dao-ink);
   white-space: nowrap;
 }
 #solariSeats .face-ink {
@@ -111,7 +108,7 @@ body:is([data-figure='wordcel'], [data-figure='glyph-die']) textarea {
   display: block;
 }
 .lens-lines output {
-  font: 16px/1.4 var(--mono);
+  font: 16px/1.4 var(--dao-ink);
   color: #d6ded8;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -130,8 +127,7 @@ body:is([data-figure='wordcel'], [data-figure='glyph-die']) textarea {
   height: 32px;
   overflow: hidden;
   font:
-    20px/1 Georgia,
-    serif;
+    20px/1 var(--dao-ink);
   color: #acbcbc;
 }
 #solariRegister .face-ink[aria-pressed='true'] {

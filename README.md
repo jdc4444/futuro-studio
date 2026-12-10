@@ -27,3 +27,16 @@ python3 scripts/dao-clippings.py --chatgpt ~/Downloads/conversations.json --merg
 ```
 
 The owner service in `scripts/serve-dao-clippings.py` reads an atomically replaced private catalog and serves it behind Tailscale Serve. It checks the owner identity and device addresses supplied by the private proxy. A personal gallery link can set its HTTPS origin in the URL fragment as `#archive=…`. The browser remembers that choice for later visits from the Dao dock. A paired browser opens the private viewer directly. Disconnect private archive switches it back to the public catalog.
+
+## Dao glyph standard
+
+The [glyph standard](https://futuro.studio/dao/glyphs/) indexes exact grapheme clusters at pinned Geometry, Futuro and Alignment revisions. The die, Wordcel and dreidel share its inscription fonts. The page links the six packet marks to the frozen station records, distinguishes similar Unicode characters and identifies regional Han forms.
+
+To regenerate the public repertoire from local Git checkouts, run the two scripts below. The first reads the committed blobs at the revisions listed in the script. The second subsets pinned open fonts with their shaping tables and writes the catalogue, styles and attribution into `public/dao/glyphs`. Pages builds use those checked-in assets.
+
+```sh
+uv run --script scripts/glyph-repertoire.py /path/to/geometry-of-nothing /path/to/alignment-archive-browser --output /tmp/dao-repertoire.json
+uv run --script scripts/glyph-type.py /tmp/dao-repertoire.json /tmp/dao-font-cache
+```
+
+With HarfBuzz’s `hb-shape` installed, `uv run --script scripts/check-glyph-type.py` checks the released font subsets against every catalogue entry, including the decomposed outlines required for Thai shaping.

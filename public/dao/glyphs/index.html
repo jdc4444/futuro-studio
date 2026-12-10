@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>Glyph standard — Dao · Futuro</title>
+    <link rel="stylesheet" href="./type.css">
+    <link rel="stylesheet" href="./specimen.css">
+  </head>
+  <body>
+    <header class="mast"><a href="/dao/?index=1">← Dao</a><nav aria-label="Instruments"><a href="/dao/glyph-die/">Glyph die</a><a href="/dao/wordcel/">Wordcel</a><a href="/dao/dreidel/">Dreidel</a></nav></header>
+    <main>
+      <header class="intro"><div><p class="eyebrow">Futuro Studio / Typography</p><h1>Glyph standard</h1></div><p>The six marks of the die and the written forms found in Geometry, Futuro and Alignment. Select a form to inspect its typeface, code points and sources.</p></header>
+      <section aria-label="The six frozen marks" id="alphabet"></section>
+      <section class="catalog" aria-label="Glyph catalogue">
+        <div class="tools">
+          <label>Find a form<input id="query" type="search" placeholder="Glyph, Unicode name or U+ code" autocomplete="off"></label>
+          <label>Repository<select id="source"><option value="0">All repositories</option></select></label>
+          <label>Script<select id="script"><option value="">All scripts</option></select></label>
+          <label>Han letterforms<select id="hanRegion"></select></label>
+        </div>
+        <div class="spread">
+          <section class="index" aria-label="Matching forms">
+            <p class="count" id="result" role="status">Loading repertoire…</p>
+            <div id="grid"></div>
+            <div class="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
+          </section>
+          <aside id="detail" aria-label="Selected form" aria-live="polite">
+            <div id="enlarged" class="glyph-ink"></div>
+            <div class="information"><h2 id="names"></h2><p id="codes"></p>
+            <dl><dt>Typeface</dt><dd id="family"></dd><dt>Script</dt><dd id="writing"></dd><dt>Found in</dt><dd id="witness"></dd></dl>
+            <div id="compare" hidden><span>Compare forms</span><span id="compareForms"></span></div>
+            <a id="onDie" href="/dao/glyph-die/">Read on the die ↗</a></div>
+          </aside>
+        </div>
+      </section>
+      <details class="notes">
+        <summary>Typography, sources and coverage</summary>
+        <p>Futuro’s dotted Raleway sets the title. Solid Raleway carries reading text and Sul Mono sets the register. All six die marks use Noto Sans Math at one weight and size. The multilingual letterforms extend the Noto families used on the studio’s language board. Historical scripts, notation and emoji use subsets drawn from the recorded repertoire. A single rare Han ideograph, 𩔖, uses an extension drawn from Plangothic.</p>
+        <p>Each entry preserves one extended grapheme cluster as observed, including its case, accents, variation selectors and joiners. The code-point line records its exact sequence. A dotted circle supports a standalone combining mark in the specimen. Spaces, controls and private-use characters carry labels. The comparison links show canonical equivalents and selected lookalikes. Their individual entries retain the original characters. Han defaults to simplified Chinese and offers regional outlines where available.</p>
+        <p id="coverage"></p>
+        <p>The inventory includes tracked UTF-8 text, decoded JSON strings and HTML entities at the revisions below. Images, audiovisual content and binary documents fall outside this text census. The repository filter records occurrence. Dictionary rules come from the frozen Geometry edition.</p>
+        <p id="revisions"></p>
+        <p><a href="https://futuro.studio/">Futuro language board ↗</a> · <a href="https://github.com/jdc4444/geometry-of-nothing/tree/569d6fb6154a572cf92f4c7b9a91afaef41848a1/archive/dictionary/compression-study">Frozen die notation ↗</a> · <a href="https://github.com/google/fonts/tree/1179807583d55291a13604e30b6affd988d08bb4/ofl">Font sources ↗</a> · <a href="https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project/releases/tag/V2.9.5795">Han extension source ↗</a> · <a href="./fonts/licenses.txt">Font notices</a> · <a href="./repertoire.json">Repertoire data</a></p>
+      </details>
+    </main>
+    <script type="module" src="./specimen.js"></script>
+  </body>
+</html>

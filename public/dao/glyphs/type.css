@@ -1,0 +1,28 @@
+@import url('./faces.css');
+
+@font-face {
+  font-family: "Futuro Dots";
+  src: url("/fonts/book-dots.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futuro Reading";
+  src: url("/fonts/book-raleway.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futuro Register";
+  src: url("/fonts/book-sul-mono.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  --reading: "Futuro Reading", sans-serif;
+  --display: "Futuro Dots", var(--reading);
+  --mono: "Futuro Register", ui-monospace, monospace;
+}
+.glyph-ink {
+  font-family: var(--dao-ink);
+  font-synthesis: none;
+  text-transform: none;
+  letter-spacing: normal;
+}

@@ -1,8 +1,9 @@
 import { alphabet } from './die.js?v=face-take-1';
+import { mountRegion, readCode } from '/dao/glyphs/type.js';
 import { sator } from './wordcel.js';
-import { mountTesseract } from './tesseract.js?v=face-take-1';
-import { mountSquare } from './square.js';
-import { mountDreidel } from './dreidel.js';
+import { mountTesseract } from './tesseract.js?v=futuro-type-1';
+import { mountSquare } from './square.js?v=futuro-type-1';
+import { mountDreidel } from './dreidel.js?v=futuro-type-1';
 
 const $ = (id) => document.getElementById(id);
 let result;
@@ -98,12 +99,11 @@ function report(data) {
       solari.show(1, true);
   }
 }
-function compile() {
+function compile(text = $('source').value) {
   clearTimeout(timer);
   worker?.terminate();
   worker = null;
   $('compileStatus').textContent = 'Compiling…';
-  const text = $('source').value;
   const busy = (state) => {
     for (const id of [
       'squareViewer',
@@ -234,3 +234,16 @@ const route = () => {
 };
 window.addEventListener('popstate', () => changeView(route()));
 changeView(route());
+
+mountRegion($('hanRegion'), (language) => {
+  for (const id of ['source', 'solariSeats', 'solariRegister', 'lensWords', 'solariRecovered', 'wordGrid', 'lensText']) {
+    $(id).dataset.han = language;
+  }
+});
+const specimen = readCode(new URLSearchParams(location.search).get('glyph'));
+if (specimen !== null && view !== 'dreidel') {
+  $('source').value = specimen;
+  // Textareas display CRLF as LF. Compile the catalogue sequence verbatim.
+  custom = true;
+  compile(specimen);
+}

@@ -1,8 +1,3 @@
-@font-face {
-  font-family: Raleway;
-  src: url('/fonts/book-raleway.woff2') format('woff2');
-  font-display: swap;
-}
 :root {
   color-scheme: dark;
   --ink: #f4f5f1;
@@ -11,11 +6,7 @@
   --lift: #10110f;
   --paper: #e7dfc8;
   --gold: #dfb880;
-  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font:
-    15px/1.45 Raleway,
-    'Helvetica Neue',
-    sans-serif;
+  font: 15px/1.45 var(--reading);
   color: var(--ink);
   background: #000;
   font-variant-numeric: lining-nums tabular-nums;
@@ -133,6 +124,7 @@ main {
   gap: 14px;
 }
 h1 {
+  font-family: var(--display);
   font-weight: 400;
   letter-spacing: -0.055em;
   font-size: clamp(29px, 3.8vw, 61px);
@@ -208,6 +200,7 @@ summary {
   margin-bottom: 9px;
 }
 textarea {
+  font-family: var(--dao-ink);
   width: 100%;
   min-height: 94px;
   resize: vertical;
@@ -261,8 +254,7 @@ select {
 }
 .face-strip span {
   font:
-    23px/1.4 Georgia,
-    serif;
+    23px/1.4 var(--dao-ink);
 }
 .face-strip .control-mark span {
   font: 11px/32px var(--mono);
@@ -357,8 +349,7 @@ output {
   color: var(--paper);
   margin-top: 8px;
   font:
-    18px Georgia,
-    serif;
+    18px var(--dao-ink);
 }
 #squareStage,
 .top-stage {
@@ -411,9 +402,7 @@ output {
   color: #262a25;
   background: #ded7c2;
   font:
-    500 52cqi/1 Georgia,
-    'Apple Symbols',
-    serif;
+    400 52cqi/1 var(--dao-ink);
   transform: var(--face) translateZ(50cqi);
   box-shadow: inset 0 1px 2px #fff6;
 }
@@ -472,8 +461,7 @@ output {
   color: #30281f;
   text-shadow: 0 1px 0 #ebd7a8;
   font:
-    normal calc(var(--w)*0.54)/1 Georgia,
-    serif;
+    400 calc(var(--w)*0.54)/1 var(--dao-ink);
 }
 .top-side:nth-child(4n + 2) {
   background: linear-gradient(110deg, #ab9675, #887455);
@@ -523,8 +511,7 @@ output {
 }
 .hebrew-faces b {
   font:
-    29px/1.3 Georgia,
-    serif;
+    29px/1.3 var(--dao-ink);
   color: var(--paper);
 }
 .hebrew-faces span {
@@ -616,3 +603,14 @@ footer > a {
   justify-content: flex-end;
   text-align: right;
 }
+
+.region-control {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 6px 0 8px;
+  color: var(--muted);
+  font: 11px var(--mono);
+}
+.region-control select { width: auto; font: inherit; padding: 3px 5px; }
+#packetKey { font-family: var(--dao-ink); }

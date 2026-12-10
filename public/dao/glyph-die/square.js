@@ -1,3 +1,4 @@
+import { setInk, writeReading } from '/dao/glyphs/type.js';
 import { plane, recover, side } from './wordcel.js';
 
 const faces = [
@@ -135,6 +136,7 @@ export function mountSquare() {
         const value = ink[k],
           text = display(value);
         surface.textContent = text;
+        setInk(surface, value);
         surface.classList.toggle('control', value !== null && text !== value);
         surface.classList.toggle('blank', value === null);
       }
@@ -157,7 +159,7 @@ export function mountSquare() {
     const line =
       $('readAxis').value === 'column' ? rows.map((r) => r[col]) : rows[row];
     const decoded = recover(line);
-    $('lensText').textContent = decoded.join('');
+    writeReading($('lensText'), decoded);
     const matches =
       letters.length === decoded.length &&
       letters.every((glyph, i) => glyph === decoded[i]);

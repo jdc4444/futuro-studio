@@ -22,7 +22,9 @@ export function mountDreidel() {
     return elem;
   }
   for (let i = 0; i < 4; i++) {
-    letters.push(part('top-side', i * 90));
+    const side = part('top-side', i * 90);
+    side.lang = 'he';
+    letters.push(side);
     part('top-tip', i * 90);
     part('top-stem', i * 90);
     const b = document.createElement('button');
