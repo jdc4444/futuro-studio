@@ -3,7 +3,7 @@
 // point to a line to completion, and draws from waves-core.js, whose results
 // scripts/fields-and-waves/check.mjs reruns. See docs/dao-fields-and-waves.md.
 import * as W from './waves-core.js';
-import {treatmentControl, rgba, ink, drawShells} from './chip-ladder.js';
+import {treatmentControl, rgba, ink} from './chip-ladder.js';
 import {tideStudies} from './tide-machine.js';
 import {lightStudies} from './light-field.js';
 

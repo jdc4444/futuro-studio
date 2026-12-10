@@ -119,7 +119,7 @@ function drawFaradayRing(a) {
   const run = turn >= 7 ? Math.min(23.99, u - 7) : -1, st = run >= 0 ? RING.out[Math.floor(run * RING.per)] : [0, 0, 0];
   const texts = ['A point.', 'A line: a bar of "soft round bar-iron, the metal being seven-eighths of an inch in thickness". [REAL: paragraph 27]',
     '"A welded ring… six inches in external diameter." [REAL]',
-    'Side A: three helices, "each containing about twenty-four feet of copper wire one twentieth of an inch thick", kept apart by twine and calico, "about nine inches in length upon the ring". [REAL · about ninety turns each, reckoned from his lengths; fewer are drawn]',
+    'Side A: three helices, "each containing about twenty-four feet of copper wire one twentieth of an inch thick", kept apart by twine and calico, "about nine inches in length upon the ring". [REAL · some ninety to a hundred turns each, reckoned from his lengths; fewer are drawn]',
     'Side B: "about sixty feet of similar copper wire in two pieces", parted from A "at each extremity by about half an inch of the uncovered iron". [REAL]',
     'B’s ends joined by a copper wire "passing to a distance, and just over a magnetic needle (three feet from wire ring)". [REAL: his diary, as Bence Jones prints it]',
     '"A battery of ten pairs of plates four inches square", for side A. [REAL]'];
