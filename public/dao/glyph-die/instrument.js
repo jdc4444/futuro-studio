@@ -1,18 +1,16 @@
-import './die.js';
-import { explainByte } from './packet-reader.js';
+import { alphabet } from './die.js?v=face-take-1';
 import { sator } from './wordcel.js';
-import { mountTesseract } from './tesseract.js';
+import { mountTesseract } from './tesseract.js?v=face-take-1';
 import { mountSquare } from './square.js';
 import { mountDreidel } from './dreidel.js';
 
 const $ = (id) => document.getElementById(id);
-const alphabet = window.GLYPH_ALPHABET;
 let result;
-const die = window.mountGlyphDie((i) =>
-    result ? explainByte(result.packet, i) : '',
-  ),
-  square = mountSquare(),
-  solari = mountTesseract();
+let requestedTake =
+  location.pathname.replace(/\/$/, '').endsWith('/glyph-die') &&
+  new URLSearchParams(location.search).get('take') === '1';
+const square = mountSquare(),
+  solari = mountTesseract(endpoint);
 mountDreidel();
 const titles = {
   'glyph-die': 'Glyph die',
@@ -43,7 +41,11 @@ function syncSquare() {
   solari.setSource(result, $('glyphMode').value);
   if (!result) return;
   const { glyphs, packet } = result;
-  if ($('glyphMode').value === 'text')
+  if ($('glyphMode').value === 'bits')
+    square.setSource(packet.bytes.length * 8, (i) =>
+      String((packet.bytes[Math.floor(i / 8)] >> (7 - (i % 8))) & 1),
+    );
+  else if ($('glyphMode').value === 'text')
     square.setSource(glyphs.length, (i) => glyphs[i]);
   else
     square.setSource(
@@ -57,7 +59,6 @@ function syncSquare() {
 function report(data) {
   const { packet, glyphs, unit } = data;
   result = data;
-  die.setText(glyphs, packet.bytes);
   syncSquare();
   $('compileStatus').textContent =
     packet.mode +
@@ -87,6 +88,15 @@ function report(data) {
     ' header bytes and uses ' +
     packet.encoding +
     '.';
+  if (requestedTake) {
+    requestedTake = false;
+    if (
+      view === 'glyph-die' &&
+      !custom &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      solari.show(1, true);
+  }
 }
 function compile() {
   clearTimeout(timer);
@@ -96,8 +106,6 @@ function compile() {
   const text = $('source').value;
   const busy = (state) => {
     for (const id of [
-      'glyphViewer',
-      'dieControls',
       'squareViewer',
       'squareControls',
       'solariControls',
@@ -119,7 +127,6 @@ function compile() {
       if (error) {
         result = null;
         solari.setSource(null, $('glyphMode').value);
-        die.setText([], new Uint8Array());
         square.setSource(0, () => null);
         $('compileStatus').textContent = 'Could not compile. ' + error;
         $('byteCosts').textContent = $('ruleText').textContent = '';
@@ -133,34 +140,35 @@ function compile() {
   }, 70);
 }
 const example = () =>
-  view === 'wordcel' || view === 'square-draft' ? sator : alphabet.join('');
-function changeView(next) {
+  view === 'wordcel' || view === 'square-draft' || requestedTake
+    ? sator
+    : alphabet.join('');
+const shared = (name) => name === 'wordcel' || name === 'glyph-die';
+function endpoint(opening) {
+  const next = opening === 1 ? 'wordcel' : 'glyph-die';
+  if (!shared(view) || view === next) return;
+  history.pushState(null, '', '/dao/' + next + '/');
+  changeView(next, true);
+}
+function changeView(next, alreadyAtEndpoint = false) {
+  const previous = view;
   view = Object.hasOwn(titles, next) ? next : 'glyph-die';
+  const together = shared(view),
+    connected = together && shared(previous);
   document.body.dataset.figure = view;
-  if (view !== 'wordcel') solari.hide();
-  $('squareDraftLink').hidden = view !== 'wordcel';
-  const packetDescription =
-    view === 'wordcel'
-      ? 'Eight binary flaps carry one byte, most significant first.'
-      : 'Four base-six digits carry one byte, most significant first.';
-  $('packetFormat').textContent = packetDescription;
-  $('packetKey').hidden = view === 'wordcel';
-  $('glyphMode').options[1].textContent =
-    view === 'wordcel' ? 'Compiled packet · bits' : 'Compiled packet';
+  if (!together) solari.hide();
+  $('squareDraftLink').hidden = !together;
   document.title = titles[view] + ' — Dao · Futuro';
   $('title').textContent = titles[view];
-  for (const a of $('instruments').children) {
-    if (a.dataset.view === (view === 'square-draft' ? 'wordcel' : view))
-      a.setAttribute('aria-current', 'page');
-    else a.removeAttribute('aria-current');
+  for (const link of $('instruments').children) {
+    if (link.dataset.view === (view === 'square-draft' ? 'wordcel' : view))
+      link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   }
+  for (const id of ['solariViewer', 'solariControls', 'solariNotes'])
+    $(id).hidden = !together;
+  $('dieNotes').hidden = view !== 'glyph-die';
   for (const [id, owner] of Object.entries({
-    glyphViewer: 'glyph-die',
-    dieControls: 'glyph-die',
-    dieNotes: 'glyph-die',
-    solariViewer: 'wordcel',
-    solariControls: 'wordcel',
-    solariNotes: 'wordcel',
     squareViewer: 'square-draft',
     squareControls: 'square-draft',
     wordNotes: 'square-draft',
@@ -168,27 +176,24 @@ function changeView(next) {
     topTools: 'dreidel',
     dreidelNotes: 'dreidel',
   }))
-    $(id).hidden = owner !== view;
+    $(id).hidden = view !== owner;
   $('textTools').hidden = view === 'dreidel';
-  $('figureNote').textContent =
-    view === 'glyph-die'
-      ? 'Drag to turn · tap a face'
-      : view === 'dreidel'
-        ? '4 inscribed faces'
-        : view === 'wordcel'
-          ? '4D · drag to orbit'
-          : '';
+  if (view === 'dreidel') $('figureNote').textContent = '4 inscribed faces';
   if (
     view !== 'dreidel' &&
     !custom &&
+    !connected &&
     (!result || $('source').value !== example())
   ) {
     $('source').value = example();
     compile();
   }
-  if (view === 'glyph-die') die.show();
   if (view === 'square-draft') square.show();
-  if (view === 'wordcel') solari.show();
+  if (together)
+    solari.show(
+      alreadyAtEndpoint ? null : view === 'wordcel' ? 1 : 0,
+      connected,
+    );
 }
 $('example').onclick = () => {
   custom = false;
@@ -201,7 +206,14 @@ $('source').addEventListener('input', () => {
   custom = true;
   compile();
 });
-$('glyphMode').addEventListener('change', syncSquare);
+$('glyphMode').addEventListener('change', () => {
+  const bits = $('glyphMode').value === 'bits';
+  $('packetFormat').textContent = bits
+    ? 'Eight bits carry one byte, most significant first.'
+    : 'Four base-six digits carry one byte, most significant first.';
+  $('packetKey').hidden = bits;
+  syncSquare();
+});
 $('packetKey').textContent = alphabet
   .map((mark, i) => i + ' ' + mark)
   .join('   ');

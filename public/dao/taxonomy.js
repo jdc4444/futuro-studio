@@ -84,6 +84,7 @@ export const DRAFT_PARENTS = {
 // Explicit concept & synonym keywords so natural recall ("turing complete two tetrahedrons",
 // "conic gears", "lightning", "minsky", "pouring", "figure 8") finds the exact study immediately.
 const EXTRA_TAGS = {
+  'wordcel': 'sator solari station letters fourth dimension hypercube glyph die transparent square faces',
   'dual-tetrahedra': 'turing complete minsky two counter machine two tetrahedra two tetrahedrons pouring registers give take universal computation parity vs registers',
   'shapes-1-tetra': 'turing complete two pouring pyramids two tetrahedra two tetrahedrons minsky two counter give take inventory transfer registers',
   'two-registers': 'turing complete minsky two counter machine give take doubling program two registers universal computation',

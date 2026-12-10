@@ -2292,7 +2292,7 @@ const CORDS = 'Counting, cords and spectral geometry';
 
 const diceStudies = [
   ['glyph-die', 'Glyph die', 'Turn six engraved faces through your own Unicode text and its reversible base-six packet.'],
-  ['wordcel', 'Wordcel · split-flap tesseract', 'A transparent 4D hypercube carries SATOR letters or compiled bits on sixteen Solari train-station flaps. A Rubik-style quarter-turn moves one cubic cell.'],
+  ['wordcel', 'Wordcel · the opening die', 'A six-faced glyph die opens continuously into a transparent tesseract. Read all 24 inscribed squares, a cubic cell, or the letters along your sightline.'],
   ['dreidel', 'Dreidel', 'Spin the four Hebrew letter faces of the Hanukkah top and read the rule for the pot.'],
 ].map(([id, title, details]) => ({
   id, title, details, group: 'Inscribed dice', standalone: true, period: 1,

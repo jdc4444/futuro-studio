@@ -1,288 +1,519 @@
+import { axes, rotate } from './solari-geometry.js';
 import {
-  axes,
-  identity,
-  twist,
-  inCell,
-  onSlice,
-  rotate,
-  arrangePage,
-  recoverPage,
-} from './solari-geometry.js';
+  alphabet,
+  surfaces,
+  foldPoint,
+  foldWeights,
+  faceName,
+  onCell,
+  slotOf,
+  turnSurfaces,
+  retainFace,
+  sourceAddress,
+  inscription,
+} from './die.js?v=face-take-1';
+import { paintScene } from './solari-scene.js?v=face-take-1';
 import { explainByte } from './packet-reader.js';
-import { paintScene } from './solari-scene.js';
-import { makeFlap, inscription } from './station-flap.js';
 
-const $ = (id) => document.getElementById(id);
-const tau = Math.PI * 2;
-const home = () => ({ yaw: -0.55, pitch: 0.17, angle: 0, plane: [0, 3] });
-const frameBasis = () => [
-  [1, 0, 0, 0],
-  [0, 1, 0, 0],
-  [0, 0, 1, 0],
-];
-export function mountTesseract() {
-  const stage = $('solariStage'),
+const $ = (id) => document.getElementById(id),
+  pi = Math.PI;
+const home = () => ({
+  yaw: -0.56,
+  pitch: 0.3,
+  roll: 0,
+  angle: (7.5 * Math.PI) / 180,
+  plane: [0, 3],
+});
+const ease = (t) => t * t * (3 - 2 * t);
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cellFrom = (value) => ({
+  axis: Number(value[0]),
+  sign: value[1] === '1' ? 1 : -1,
+});
+const ordered = (a, b) => a - b;
+
+export function mountTesseract(onEndpoint) {
+  const viewer = $('solariViewer'),
+    stage = $('solariStage'),
     field = $('solariSeats'),
     register = $('solariRegister');
   let camera = home(),
-    slots = identity(),
-    frames = slots.map(frameBasis),
+    poses = surfaces,
     history = [],
-    motion = null,
-    animation = 0;
-  let data = null,
-    mode = 'text',
-    page = 0,
-    selected = 0,
-    slice = 'all',
+    cell = { axis: 3, sign: 1 },
+    opening = 0;
+  let pivot = null,
+    afterTwist = null,
+    travel = null,
+    destination = 1,
+    frame = 0,
+    twist = null,
+    orbit = null,
     drag = null,
     playTimer = null;
-  const inDocument = () => !$('solariViewer').hidden;
-  const total = () =>
-    mode === 'packet'
-      ? (data?.packet.bytes.length ?? 0) * 8
-      : (data?.glyphs.length ?? 0);
-  const pages = () => Math.max(1, Math.ceil(total() / 16));
-  const glyphAt = (i) =>
-    i >= total()
-      ? null
+  let data = null,
+    mode = 'text',
+    start = 0,
+    selected = 0,
+    lens = 'all',
+    depthOrder = [],
+    readings = [];
+  const marks = [],
+    bank = [];
+  const length = () =>
+    !data
+      ? 0
       : mode === 'text'
-        ? data.glyphs[i]
-        : String((data.packet.bytes[Math.floor(i / 8)] >> (7 - (i % 8))) & 1);
-  const address = (v) =>
-    axes
-      .split('')
-      .map((_, i) => (v >> i) & 1)
-      .join('');
-  const draw = () => {
-    if (inDocument())
-      paintScene($('solariCanvas'), mounted, {
-        slots,
-        frames,
-        motion,
-        slice,
-        camera,
-        selected,
-      });
-  };
-  const makeBank = (target, isRegister) =>
-    identity().map((i) => {
-      const flap = makeFlap();
-      flap.button.dataset.source = i;
-      flap.button.addEventListener('click', () => pick(i));
-      flap.button.addEventListener('keydown', (e) => {
-        if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-        e.preventDefault();
-        e.stopPropagation();
-        const next = (i + (e.key === 'ArrowRight' ? 1 : 15)) % 16;
-        pick(next);
-        (isRegister ? bank : mounted)[next].button.focus();
-      });
-      target.append(flap.button);
-      return flap;
-    });
-  const mounted = makeBank(field, false),
-    bank = makeBank(register, true);
+        ? data.glyphs.length
+        : data.packet.bytes.length * (mode === 'bits' ? 8 : 4);
+  function valueAt(i) {
+    if (i === null) return null;
+    if (mode === 'text') return data.glyphs[i];
+    if (mode === 'bits')
+      return String(
+        (data.packet.bytes[Math.floor(i / 8)] >> (7 - (i % 8))) & 1,
+      );
+    return alphabet[
+      Math.floor(data.packet.bytes[Math.floor(i / 4)] / 6 ** (3 - (i % 4))) % 6
+    ];
+  }
+  for (let i = 0; i < 24; i++)
+    for (const [target, list] of [
+      [field, marks],
+      [register, bank],
+    ]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'face-ink';
+      b.dataset.track = i;
+      b.onclick = () => pick(i);
+      target.append(b);
+      list.push(b);
+    }
   function pick(i) {
     selected = i;
-    if (!onSlice(slots[i], slice)) {
-      slice = slice[0] === 'w' ? 'w' + (slots[i] >> 3) : 'f' + (slots[i] >> 2);
-      $('solariLens').value = slice;
+    if (opening > 0 && opening < 1 && !onCell(poses[i], cell)) {
+      pivot = { at: opening, from: foldWeights(cell, pivot, opening) };
+      cell = retainFace(poses[i], cell);
     }
-    render();
+    if (opening === 0 && !onCell(poses[i], cell)) setDestination(1);
+    refresh();
   }
-  function render() {
-    if (!inDocument()) return;
-    page = Math.max(0, Math.min(page, pages() - 1));
-    const values = Array.from(
-      { length: Math.min(16, total() - page * 16) },
-      (_, i) => glyphAt(page * 16 + i),
-    );
-    const placed = arrangePage(values, slots);
-    for (let i = 0; i < 16; i++) {
-      const { value } = placed[slots[i]];
-      const hint =
-        (value === null ? 'Padding' : inscription(value)) +
-        ' · source ' +
-        i +
-        ' · slot ' +
-        address(slots[i]) +
-        ' (XYZW)';
-      for (const flap of [mounted[i], bank[i]]) {
-        flap.set(value);
-        flap.button.setAttribute('aria-label', hint);
-        flap.button.title = hint;
-        flap.button.setAttribute('aria-pressed', String(i === selected));
-      }
+  function focusFaces() {
+    if (lens === 'face') return new Set([selected]);
+    if (lens.startsWith('c')) {
+      const c = cellFrom(lens.slice(1));
+      return new Set(poses.flatMap((f, i) => (onCell(f, c) ? [i] : [])));
     }
-    const decoded = recoverPage(placed);
-    const exact =
-      decoded.length === values.length &&
-      values.every((v, i) => v === decoded[i]);
-    $('solariRecovered').textContent =
-      mode === 'text'
-        ? decoded.join('')
-        : decoded.join('').replace(/(.{8})(?=.)/g, '$1 ');
-    $('solariRecovered').dir = mode === 'text' ? 'auto' : 'ltr';
-    $('solariCheck').textContent = exact
-      ? 'Source order verified · ' +
-        values.length +
-        (mode === 'text' ? ' glyphs' : ' bits')
-      : 'Register mismatch';
-    $('solariPage').value = page + 1;
-    $('solariPage').max = pages();
-    $('solariPage').disabled = pages() === 1;
-    $('solariCount').textContent = '/ ' + pages().toLocaleString();
-    $('solariPrev').disabled = page === 0;
-    $('solariNext').disabled = page + 1 === pages();
-    $('solariPlay').disabled = pages() === 1;
-    $('solariUndo').disabled = !history.length || Boolean(motion);
-    $('solariCW').disabled = $('solariCCW').disabled = Boolean(motion);
-    const v = values[selected] ?? null,
-      absolute = page * 16 + selected;
-    const entry =
-      v === null
-        ? 'Padding'
-        : mode === 'text'
-          ? 'Glyph ' + (absolute + 1) + ' · ' + inscription(v)
-          : 'Byte ' +
-            (Math.floor(absolute / 8) + 1) +
-            ' · bit ' +
-            ((absolute % 8) + 1) +
-            ' = ' +
-            v;
+    return null;
+  }
+  function lensIndices() {
+    const live = poses
+      .map((f, i) => i)
+      .filter((i) => opening > 0 || onCell(poses[i], cell));
+    if (lens === 'depth') return depthOrder;
+    const scope = focusFaces();
+    return live
+      .filter((i) => !scope || scope.has(i))
+      .sort((a, b) => slotOf(poses[a]) - slotOf(poses[b]));
+  }
+  function updateLens() {
+    const list = lensIndices();
+    $('lensWords').textContent = list
+      .map((i) => readings[i]?.value ?? '')
+      .join('');
+    $('lensSize').textContent =
+      list.length + ' ' + (list.length === 1 ? 'face' : 'faces');
+    const unique = [
+      ...new Set(list.map((i) => readings[i]?.index).filter((i) => i != null)),
+    ].sort(ordered);
+    $('solariRecovered').textContent = unique.map(valueAt).join('');
+    const repeated = list.filter((i) => readings[i]?.echo).length;
+    $('solariCheck').textContent = repeated
+      ? repeated +
+        ' repeated ' +
+        (repeated === 1 ? 'inscription' : 'inscriptions')
+      : '';
+    const members = new Set(list);
+    bank.forEach((b, i) => {
+      b.dataset.inLens = members.has(i);
+      b.dataset.closed = opening === 0 && !onCell(poses[i], cell);
+    });
+  }
+  function draw(now = performance.now()) {
+    if (viewer.hidden) return;
+    const active = twist
+      ? turnSurfaces(
+          poses,
+          twist.move,
+          ((twist.move.dir * pi) / 2) *
+            ease(Math.min(1, (now - twist.start) / 540)),
+          false,
+        )
+      : poses;
+    depthOrder = paintScene($('solariCanvas'), marks, {
+      poses: active,
+      opening,
+      cell,
+      fold: foldWeights(cell, pivot, opening),
+      camera,
+      selected,
+      focus: focusFaces(),
+    });
+    updateLens();
+  }
+  function transportUI() {
+    $('unfold').value = String(Math.round(opening * 1000));
+    $('unfold').setAttribute(
+      'aria-valuetext',
+      Math.round(opening * 100) + ' percent open',
+    );
+    $('takePlay').textContent = travel
+      ? 'Pause'
+      : opening === 0
+        ? 'Open die'
+        : opening === 1
+          ? 'Close to die'
+          : destination === 1
+            ? 'Continue opening'
+            : 'Continue closing';
+    $('takeReverse').disabled = opening === 0 || opening === 1;
+    $('unfold').disabled = $('takePlay').disabled = Boolean(twist);
+    const twisting = Boolean(twist) || opening !== 1 || Boolean(travel);
+    $('solariCW').disabled = $('solariCCW').disabled = twisting;
+    $('solariUndo').disabled = twisting || history.length === 0;
+    $('solariAngle').disabled = $('solariRotation').disabled = opening === 0;
+    $('figureNote').textContent =
+      opening === 0
+        ? 'Die · 6 faces'
+        : opening === 1
+          ? 'Tesseract · 24 square faces'
+          : axes[cell.axis] + ' · ' + Math.round(opening * 100) + '%';
+  }
+  function refresh() {
+    if (viewer.hidden) return;
+    start = Math.max(0, Math.min(start, length() - 1));
+    readings = poses.map((f, i) => {
+      const address = sourceAddress(start, i, length()),
+        value = valueAt(address.index);
+      const location = faceName(f);
+      const label =
+        value === null
+          ? 'Empty source'
+          : inscription(value) +
+            ' · ' +
+            (address.echo ? 'repeat of ' : '') +
+            (mode === 'text' ? 'glyph ' : mode === 'bits' ? 'bit ' : 'digit ') +
+            (address.index + 1);
+      for (const b of [marks[i], bank[i]]) {
+        const visible = inscription(value);
+        if (b.textContent !== visible) b.textContent = visible;
+        b.setAttribute('aria-label', label + ' · ' + location);
+        b.title = label + ' · ' + location;
+        b.setAttribute('aria-pressed', String(selected === i));
+        b.dataset.slot = slotOf(f);
+        b.dataset.source = address.index ?? '';
+        b.dataset.echo = address.echo;
+        b.classList.toggle(
+          'long-mark',
+          visible.length > 3 && !/\p{Extended_Pictographic}/u.test(visible),
+        );
+      }
+      return { ...address, value, label };
+    });
+    const read = readings[selected];
     $('solariReadout').textContent =
-      entry +
-      ' · slot ' +
-      address(slots[selected]) +
-      ' (XYZW)' +
-      (mode === 'packet' && v !== null
-        ? ' · ' + explainByte(data.packet, Math.floor(absolute / 8))
+      read.label +
+      ' · ' +
+      faceName(poses[selected]) +
+      (mode !== 'text' && read.index !== null
+        ? ' · ' +
+          explainByte(
+            data.packet,
+            Math.floor(read.index / (mode === 'bits' ? 8 : 4)),
+          )
         : '');
+    $('solariPage').value = length() ? start + 1 : 1;
+    $('solariPage').max = Math.max(1, length());
+    $('solariCount').textContent = '/ ' + length().toLocaleString();
+    $('solariPrev').disabled = start === 0;
+    $('solariNext').disabled = start + stepSize() >= length();
+    $('solariPlay').disabled = length() <= stepSize();
     $('solariMoves').textContent =
       history.length + ' ' + (history.length === 1 ? 'turn' : 'turns');
+    transportUI();
     draw();
   }
-  function setPlaneChoices() {
-    const axis = Number($('solariCell').value[0]),
-      saved = $('solariTurnPlane').value;
+  function stopPages() {
+    clearInterval(playTimer);
+    playTimer = null;
+    $('solariPlay').textContent = 'Play text';
+    $('solariPlay').setAttribute('aria-pressed', 'false');
+  }
+  function cancelTravel() {
+    travel = null;
+    cancelAnimationFrame(frame);
+    frame = 0;
+  }
+  function chooseFold() {
+    const f = poses[selected],
+      preferred = lens.startsWith('c') ? cellFrom(lens.slice(1)) : cell;
+    cell = retainFace(f, preferred);
+  }
+  function position(t, notify = false) {
+    const prev = opening;
+    opening = Math.max(0, Math.min(1, t));
+    if (opening === 0 || opening === 1) pivot = null;
+    if (prev === 0 || prev === 1 || opening === 0 || opening === 1) refresh();
+    else {
+      transportUI();
+      draw();
+    }
+    if (notify && (opening === 0 || opening === 1)) onEndpoint(opening);
+  }
+  function tick(now) {
+    if (!travel) return;
+    const t = Math.min(1, (now - travel.time) / travel.duration),
+      end = travel.to;
+    position(travel.from + (end - travel.from) * ease(t));
+    if (t < 1) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    travel = null;
+    position(end, true);
+  }
+  function setDestination(to, instant = false) {
+    if (twist && !instant) {
+      afterTwist = to;
+      return;
+    }
+    if (twist) finishTwist();
+    stopPages();
+    cancelTravel();
+    destination = to;
+    if (opening === 1 && to < 1) chooseFold();
+    if (instant || opening === to) {
+      position(to, false);
+      return;
+    }
+    // Reduced-motion visits start at their requested endpoint. The transport
+    // is explicit playback; the range also gives direct frame-by-frame control.
+    travel = {
+      from: opening,
+      to,
+      time: performance.now(),
+      duration: Math.max(350, Math.abs(to - opening) * 6200),
+    };
+    transportUI();
+    frame = requestAnimationFrame(tick);
+  }
+  $('takePlay').onclick = () => {
+    if (travel) {
+      cancelTravel();
+      transportUI();
+      return;
+    }
+    setDestination(opening === 1 ? 0 : opening === 0 ? 1 : destination);
+  };
+  $('takeReverse').onclick = () => setDestination(destination === 1 ? 0 : 1);
+  $('unfold').oninput = (e) => {
+    if (twist) finishTwist();
+    stopPages();
+    cancelTravel();
+    const n = Number(e.target.value) / 1000;
+    if (opening === 1 && n < 1) chooseFold();
+    destination = n >= opening ? 1 : 0;
+    position(n, true);
+  };
+  function nowCell() {
+    const value = $('solariCell').value;
+    return cellFrom(value);
+  }
+  function planeOptions() {
+    const a = nowCell().axis,
+      old = $('solariTurnPlane').value;
     const pairs = ['01', '02', '03', '12', '13', '23'].filter(
-      (pair) => !pair.includes(String(axis)),
+      (p) => !p.includes(String(a)),
     );
     $('solariTurnPlane').replaceChildren(
       ...pairs.map((p) => new Option(axes[p[0]] + axes[p[1]], p)),
     );
-    if (pairs.includes(saved)) $('solariTurnPlane').value = saved;
+    if (pairs.includes(old)) $('solariTurnPlane').value = old;
   }
-  for (let a = 0; a < 4; a++)
-    for (let bit = 0; bit < 2; bit++)
-      $('solariCell').add(new Option(axes[a] + ' = ' + bit, '' + a + bit));
+  const cellOptions = document.createElement('optgroup');
+  cellOptions.label = 'Six faces of one cubic cell';
+  for (let a = 3; a >= 0; a--)
+    for (const s of [1, 0]) {
+      const key = '' + a + s,
+        label = axes[a] + (s ? ' +' : ' −');
+      $('solariCell').add(new Option(label, key));
+      cellOptions.append(new Option(label, 'c' + key));
+    }
+  $('solariLens').append(cellOptions);
   $('solariCell').value = '31';
-  setPlaneChoices();
-  $('solariCell').onchange = setPlaneChoices;
-  function finishMove() {
-    if (!motion) return;
-    const { before, move } = motion;
-    for (let i = 0; i < 16; i++)
-      if (inCell(before[i], move))
-        frames[i] = frames[i].map((basis) =>
-          rotate(basis, move.plane, (move.dir * tau) / 4).map(Math.round),
-        );
-    motion = null;
-    // Follow the selected flap when a turn carries it across the active slice.
-    pick(selected);
+  planeOptions();
+  $('solariCell').onchange = planeOptions;
+  function finishTwist() {
+    if (!twist) return;
+    cancelAnimationFrame(twist.frame);
+    poses = turnSurfaces(poses, twist.move);
+    twist = null;
+    refresh();
+    if (afterTwist !== null) {
+      const to = afterTwist;
+      afterTwist = null;
+      setDestination(to);
+    }
   }
   function turn(dir, undo = false) {
-    if (motion || (!history.length && undo)) return;
-    const cell = $('solariCell').value;
-    let move = {
-      axis: Number(cell[0]),
-      side: Number(cell[1]),
-      plane: Array.from($('solariTurnPlane').value, Number),
-      dir,
-    };
-    if (undo) {
-      const last = history.pop();
-      move = { ...last, dir: -last.dir };
-    } else history.push(move);
-    const before = slots;
-    slots = twist(slots, move);
-    motion = { before, move, angle: 0 };
-    render();
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      finishMove();
+    if (twist || opening !== 1 || travel || (undo && !history.length)) return;
+    const last = undo ? history.pop() : null;
+    const move = undo
+      ? { ...last, dir: -last.dir }
+      : {
+          ...nowCell(),
+          plane: Array.from($('solariTurnPlane').value, Number),
+          dir,
+        };
+    if (!undo) history.push(move);
+    twist = { start: performance.now(), move, frame: 0 };
+    refresh();
+    if (reduced()) {
+      finishTwist();
       return;
     }
-    const start = performance.now();
-    function step(now) {
-      const t = Math.min(1, (now - start) / 480);
-      motion.angle = ((move.dir * tau) / 4) * t * t * (3 - 2 * t);
-      draw();
-      if (t < 1) animation = requestAnimationFrame(step);
-      else finishMove();
+    function advance(now) {
+      if (now - twist.start >= 540) {
+        finishTwist();
+        return;
+      }
+      draw(now);
+      twist.frame = requestAnimationFrame(advance);
     }
-    animation = requestAnimationFrame(step);
+    twist.frame = requestAnimationFrame(advance);
   }
   $('solariCW').onclick = () => turn(1);
   $('solariCCW').onclick = () => turn(-1);
   $('solariUndo').onclick = () => turn(0, true);
   $('solariLens').onchange = (e) => {
-    slice = e.target.value;
-    if (!onSlice(slots[selected], slice))
-      selected = slots.findIndex((v) => onSlice(v, slice));
-    render();
+    lens = e.target.value;
+    if (
+      opening === 0 &&
+      lens.startsWith('c') &&
+      poses.filter((f) => onCell(f, cell) && onCell(f, cellFrom(lens.slice(1))))
+        .length !== 6
+    )
+      setDestination(1);
+    refresh();
   };
-  $('solariRotation').onchange = (e) => {
-    camera.plane = Array.from(e.target.value, Number);
-    draw();
-  };
+  $('solariRotation').onchange = (e) =>
+    aim({ ...camera, plane: Array.from(e.target.value, Number) });
   $('solariAngle').oninput = (e) => {
-    camera.angle = (Number(e.target.value) * tau) / 360;
+    stopOrbit();
+    camera.plane = Array.from($('solariRotation').value, Number);
+    camera.angle = (Number(e.target.value) * pi) / 180;
     $('solariDegrees').textContent = e.target.value + '°';
     draw();
   };
+  function stopOrbit() {
+    if (orbit) cancelAnimationFrame(orbit);
+    orbit = null;
+  }
+  function aim(target) {
+    stopOrbit();
+    const from = { ...camera },
+      t0 = performance.now(),
+      changePlane = from.plane.join() !== target.plane.join();
+    const arc = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+    function advance(now) {
+      const t = reduced() ? 1 : Math.min(1, (now - t0) / 600),
+        s = ease(t);
+      camera.yaw = from.yaw + arc(from.yaw, target.yaw) * s;
+      camera.pitch = from.pitch + (target.pitch - from.pitch) * s;
+      camera.roll = from.roll + arc(from.roll, target.roll) * s;
+      // Change rotation planes at their common zero angle.
+      camera.plane = changePlane && t < 0.5 ? from.plane : target.plane;
+      camera.angle = changePlane
+        ? t < 0.5
+          ? from.angle * (1 - ease(t * 2))
+          : target.angle * ease(2 * t - 1)
+        : from.angle + (target.angle - from.angle) * s;
+      const degrees = Math.round((camera.angle * 360) / pi) / 2;
+      $('solariAngle').value = degrees;
+      $('solariDegrees').textContent = degrees + '°';
+      draw();
+      orbit = t < 1 ? requestAnimationFrame(advance) : null;
+    }
+    orbit = requestAnimationFrame(advance);
+  }
   $('solariHome').onclick = () => {
-    camera = home();
     $('solariRotation').value = '03';
-    $('solariAngle').value = 0;
-    $('solariDegrees').textContent = '0°';
-    draw();
+    aim(home());
   };
+  function stepSize() {
+    return opening === 0 ? 6 : 24;
+  }
   $('solariPrev').onclick = () => {
-    page--;
-    render();
+    stopPages();
+    start = Math.max(0, start - stepSize());
+    refresh();
   };
   $('solariNext').onclick = () => {
-    page++;
-    render();
+    stopPages();
+    if (start + stepSize() < length()) start += stepSize();
+    refresh();
   };
   $('solariPage').onchange = (e) => {
-    page = Math.floor(Number(e.target.value) || 1) - 1;
-    render();
+    stopPages();
+    start = Math.floor(Number(e.target.value) || 1) - 1;
+    refresh();
   };
-  function stopPlay() {
-    clearInterval(playTimer);
-    playTimer = null;
-    $('solariPlay').textContent = 'Play pages';
-    $('solariPlay').setAttribute('aria-pressed', 'false');
-  }
   $('solariPlay').onclick = () => {
     if (playTimer) {
-      stopPlay();
+      stopPages();
       return;
     }
-    $('solariPlay').textContent = 'Pause';
+    $('solariPlay').textContent = 'Pause text';
     $('solariPlay').setAttribute('aria-pressed', 'true');
     playTimer = setInterval(() => {
-      page = (page + 1) % pages();
-      render();
-    }, 1400);
+      start = start + stepSize() < length() ? start + stepSize() : 0;
+      refresh();
+    }, 1550);
   };
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopPlay();
-  });
+  $('faceOn').onclick = () => {
+    // Determine this face's normal after the 4D projection and before the 3D orbit.
+    const f = poses[selected],
+      lensAngle = camera.angle * opening;
+    const spatial = (p) => {
+      const q = rotate(
+        foldPoint(p, opening, foldWeights(cell, pivot, opening)),
+        camera.plane,
+        lensAngle,
+      );
+      return q.slice(0, 3).map((n) => (3 * n) / (3 - q[3]));
+    };
+    const o = spatial(f.c),
+      u = spatial(f.c.map((n, i) => n + 0.2 * f.u[i])).map((n, i) => n - o[i]),
+      v = spatial(f.c.map((n, i) => n + 0.2 * f.v[i])).map((n, i) => n - o[i]);
+    const n = [
+        v[1] * u[2] - v[2] * u[1],
+        v[2] * u[0] - v[0] * u[2],
+        v[0] * u[1] - v[1] * u[0],
+      ],
+      norm = Math.hypot(...n);
+    if (norm > 1e-9) {
+      const yaw = -Math.atan2(n[0], n[2]),
+        pitch = Math.asin(n[1] / norm);
+      const right = u[0] * Math.cos(yaw) + u[2] * Math.sin(yaw);
+      const depth = -u[0] * Math.sin(yaw) + u[2] * Math.cos(yaw);
+      const up = u[1] * Math.cos(pitch) - depth * Math.sin(pitch);
+      aim({ ...camera, yaw, pitch, roll: Math.atan2(up, right) });
+    }
+  };
   stage.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
+    stopOrbit();
     drag = {
       id: e.pointerId,
       x: e.clientX,
@@ -293,7 +524,7 @@ export function mountTesseract() {
     };
   });
   stage.addEventListener('pointermove', (e) => {
-    if (!drag || drag.id !== e.pointerId) return;
+    if (!drag || e.pointerId !== drag.id) return;
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y;
     if (!drag.moved && Math.hypot(dx, dy) < 4) return;
@@ -305,14 +536,13 @@ export function mountTesseract() {
   });
   for (const event of [
     'pointerup',
-    'pointercancel',
     'lostpointercapture',
+    'pointercancel',
     'pointerleave',
   ])
     stage.addEventListener(event, (e) => {
-      if (event === 'pointerleave' && stage.hasPointerCapture(e.pointerId))
-        return;
-      drag = null;
+      if (event !== 'pointerleave' || !stage.hasPointerCapture(e.pointerId))
+        drag = null;
     });
   stage.addEventListener('keydown', (e) => {
     const delta = {
@@ -323,6 +553,7 @@ export function mountTesseract() {
     }[e.key];
     if (delta) {
       e.preventDefault();
+      stopOrbit();
       camera.yaw += delta[0];
       camera.pitch += delta[1];
       draw();
@@ -332,22 +563,38 @@ export function mountTesseract() {
       $('solariHome').click();
     }
   });
-  new ResizeObserver(draw).observe(stage);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopPages();
+      if (travel) {
+        cancelTravel();
+        transportUI();
+      }
+    }
+  });
+  new ResizeObserver(() => {
+    if (!viewer.hidden && readings.length) draw();
+  }).observe(stage);
   return {
-    show: render,
+    show(to, animate) {
+      if (to !== null) setDestination(to, !animate);
+      refresh();
+    },
     hide() {
-      stopPlay();
-      cancelAnimationFrame(animation);
-      finishMove();
+      afterTwist = null;
+      stopPages();
+      stopOrbit();
+      cancelTravel();
+      finishTwist();
     },
     setSource(next, reading) {
-      if (data !== next || mode !== reading) {
-        page = 0;
-        stopPlay();
+      if (next !== data || reading !== mode) {
+        stopPages();
+        start = 0;
       }
       data = next;
       mode = reading;
-      render();
+      refresh();
     },
   };
 }

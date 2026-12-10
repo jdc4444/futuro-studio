@@ -10,7 +10,7 @@
     <meta name="color-scheme" content="dark" />
     <title>Glyph die — Dao · Futuro</title>
     <link rel="stylesheet" href="/dao/glyph-die/study.css" />
-    <link rel="stylesheet" href="/dao/glyph-die/solari.css" />
+    <link rel="stylesheet" href="/dao/glyph-die/solari.css?v=face-take-1" />
   </head>
   <body>
     <header class="mast">
@@ -30,44 +30,46 @@
             <h1 id="title">Glyph die</h1>
             <span id="figureNote" class="mono"></span>
           </header>
-          <div id="glyphViewer">
-            <canvas
-              tabindex="0"
-              id="glyphCanvas"
-              aria-label="Turn the glyph die by dragging or with the arrow keys. Home restores the three-face view."
-            ></canvas>
-            <div class="figure-footer">
-              <span id="glyphReadout" aria-live="polite"></span
-              ><button id="glyphHome">Reset view</button>
-            </div>
-          </div>
-          <div id="solariViewer" hidden>
+          <div id="solariViewer">
             <div
               id="solariStage"
               tabindex="0"
               role="group"
-              aria-label="Tesseract. Drag or use arrow keys to orbit, or select a station."
+              aria-label="Inscribed glass. Drag or use arrow keys to orbit. Select a letter to follow its face."
             >
               <canvas id="solariCanvas" aria-hidden="true"></canvas>
               <div id="solariSeats"></div>
             </div>
-            <div class="figure-footer">
-              <span id="solariReadout" aria-live="polite"></span
-              ><button id="solariHome">Reset camera</button>
+            <div class="take">
+              <button type="button" id="takePlay">Open die</button
+              ><input
+                type="range"
+                min="0"
+                max="1000"
+                value="0"
+                id="unfold"
+                aria-label="Die to tesseract"
+              /><button type="button" id="takeReverse">Reverse</button>
             </div>
-            <div class="register-head">
-              <span>Source register</span><span id="solariCheck"></span>
+            <div class="figure-footer">
+              <span id="solariReadout" aria-live="polite"></span>
+              <div>
+                <button id="faceOn">Face on</button
+                ><button id="solariHome">Reset camera</button>
+              </div>
+            </div>
+            <div class="lens-lines">
+              <span>Lens order <small id="lensSize"></small></span
+              ><output id="lensWords" dir="auto"></output
+              ><span>Source order</span
+              ><output id="solariRecovered" dir="auto"></output>
             </div>
             <div
               id="solariRegister"
               role="group"
-              aria-label="Sixteen flaps in source order"
+              aria-label="Choose a face to follow"
             ></div>
-            <output
-              id="solariRecovered"
-              dir="auto"
-              aria-label="Recovered page"
-            ></output>
+            <small class="echo-note" id="solariCheck"></small>
           </div>
           <div id="squareViewer" hidden>
             <div id="squareStage">
@@ -111,7 +113,8 @@
             <label class="section-label" for="glyphMode">Read the faces</label>
             <select id="glyphMode">
               <option value="text">Source glyphs</option>
-              <option value="packet">Compiled packet</option>
+              <option value="packet">Compiled packet · base six</option>
+              <option value="bits">Compiled packet · binary</option>
             </select>
             <p id="compileStatus" class="measure" role="status"></p>
             <details id="packetDetails">
@@ -127,42 +130,14 @@
               <div class="mono" id="packetKey"></div>
             </details>
             <div class="rule"></div>
-            <div id="dieControls">
-              <div class="section-label">Turn to a face</div>
-              <div id="glyphFaces" class="face-strip"></div>
-              <div class="paging">
-                <button id="glyphPrev" aria-label="Previous six glyphs">
-                  ←</button
-                ><label
-                  >Page
-                  <input
-                    id="glyphPage"
-                    type="number"
-                    min="1"
-                    value="1" /></label
-                ><span id="glyphTotal"></span
-                ><button id="glyphNext" aria-label="Next six glyphs">→</button>
-              </div>
-              <p class="measure">
-                <span id="glyphViewLabel"></span> ·
-                <span id="glyphPageLabel"></span>
-              </p>
-              <span id="glyphKey" hidden></span>
-            </div>
-            <div id="solariControls" hidden>
-              <label class="section-label" for="solariLens">Projection</label>
+            <div id="solariControls">
+              <label class="section-label" for="solariLens"
+                >Read through a lens</label
+              >
               <select id="solariLens">
-                <option value="all">Tesseract · all 16 stations</option>
-                <optgroup label="Cube · 8 stations">
-                  <option value="w0">W = 0</option>
-                  <option value="w1">W = 1</option>
-                </optgroup>
-                <optgroup label="Square · 4 stations">
-                  <option value="f0">Z = 0, W = 0</option>
-                  <option value="f1">Z = 1, W = 0</option>
-                  <option value="f2">Z = 0, W = 1</option>
-                  <option value="f3">Z = 1, W = 1</option>
-                </optgroup>
+                <option value="all">All faces · address order</option>
+                <option value="depth">Sightline · nearest first</option>
+                <option value="face">The selected face</option>
               </select>
               <div class="solari-angle">
                 <select id="solariRotation" aria-label="4D rotation plane">
@@ -175,10 +150,10 @@
                   type="range"
                   min="-180"
                   max="180"
-                  step="1"
-                  value="0"
+                  step="0.5"
+                  value="7.5"
                   aria-label="Fourth-dimensional rotation angle"
-                /><output id="solariDegrees">0°</output>
+                /><output id="solariDegrees">7.5°</output>
               </div>
               <div class="rule"></div>
               <div class="section-label">Turn a cubic cell</div>
@@ -199,21 +174,18 @@
                 ><button id="solariUndo">Undo turn</button>
               </div>
               <div class="paging">
-                <button id="solariPrev" aria-label="Previous station page">
+                <button id="solariPrev" aria-label="Previous text window">
                   ←</button
                 ><label
-                  >Page
+                  >Start at
                   <input
                     id="solariPage"
                     type="number"
                     min="1"
                     value="1" /></label
                 ><span id="solariCount"></span
-                ><button id="solariNext" aria-label="Next station page">
-                  →</button
-                ><button id="solariPlay" aria-pressed="false">
-                  Play pages
-                </button>
+                ><button id="solariNext" aria-label="Next text window">→</button
+                ><button id="solariPlay" aria-pressed="false">Play text</button>
               </div>
             </div>
             <div id="squareControls" hidden>
@@ -318,29 +290,29 @@
               >Tuscania inscribed die · BnF ↗</a
             >
           </div>
-          <div id="solariNotes" hidden>
+          <div id="solariNotes">
             <p>
-              Two transparent cubes at W = 0 and W = 1 share eight connecting
-              edges. Drag to orbit the projection. The angle control rotates the
-              object through the fourth dimension. A quarter-turn moves the
-              eight stations in one cubic cell while their letters travel with
-              them.
+              The die carries six inscriptions. As it opens along the fourth
+              axis, a second set of six squares separates from the first. Each
+              of the die’s twelve edges sweeps out another square. A full
+              tesseract has 24 distinct square faces. Each square belongs to two
+              cubic cells.
             </p>
             <p>
-              Each flap sits on a face of its glass cube and turns with it. Each
-              station holds one grapheme or one bit from the frozen codec. A
-              compiled page holds two bytes, most significant bit first. The
-              register recovers the page in source order using each station’s
-              address. A dot on a dimmed flap marks unused space.
+              Select a letter to follow its surface. A cell turn carries its six
+              inscriptions together. Closing the shape keeps a cubic cell
+              containing the selected face. The lens line reads the chosen faces
+              in order. The source line reads the same faces’ distinct source
+              positions in the original order.
+            </p>
+            <p>
+              Short text repeats across the available faces. Select an
+              inscription to see its source position. A dot marks an empty
+              input, ␣ a space and ↵ a line break.
             </p>
             <a
-              href="https://github.com/jdc4444/geometry-of-nothing/blob/569d6fb6154a572cf92f4c7b9a91afaef41848a1/archive/dictionary/compression-study/board/board.js"
-              >Original Q4 projection and register ↗</a
-            >
-            ·
-            <a
-              href="https://www.solari.it/en/products-type/eng-display-a-palette/"
-              >Solari split-flap display ↗</a
+              href="https://github.com/jdc4444/geometry-of-nothing/tree/569d6fb6154a572cf92f4c7b9a91afaef41848a1/archive/dictionary/compression-study"
+              >Frozen codec and cube study ↗</a
             >
           </div>
           <div id="wordNotes" hidden>
@@ -398,6 +370,9 @@
         </div>
       </footer>
     </main>
-    <script type="module" src="/dao/glyph-die/instrument.js?v=solari-1"></script>
+    <script
+      type="module"
+      src="/dao/glyph-die/instrument.js?v=face-take-1"
+    ></script>
   </body>
 </html>
