@@ -13,6 +13,7 @@
 
 import { studies as angkorStudies } from './angkor-wat.js';
 import { studies as firstQuestionStudies } from './first-question.js';
+import { studies as endlessStairStudies } from './endless-stair.js';
 
 const tau = 2 * Math.PI;
 const O = [0, 0, 0];
@@ -1395,4 +1396,7 @@ export const studies = [
 
   // Pensieve fork, December 11: the first question ("whats your favorite color") as the colour cube down its grey line
   ...firstQuestionStudies,
+
+  // Pensieve fork and the endless-illusion session, December 11: the endless stair on the cube seen down its long diagonal
+  ...endlessStairStudies,
 ];

@@ -47,6 +47,7 @@ const cameras = {
   'relation-eigen-3d':[.55,.32], 'relation-sky-earth-wheel':[.48,.30],
   'ladder-higgs-gauge':[.50,.32], 'ladder-regge-bcc-gravity':[.54,.32],
   'first-question-favourite-colour':[0,0],
+  'endless-stair-hidden-carry':[0,0],
 };
 for(const id of ['eight-turns','nested-eight','third-turn','sphere-return','two-registers']) cameras[id]=[2*Math.PI-5.7,-.3];
 for(const id of ['carry-one-corner','one-clock-carry-spheres','flip-carry-edges']) cameras[id]=[24*Math.PI/180,-16*Math.PI/180];
