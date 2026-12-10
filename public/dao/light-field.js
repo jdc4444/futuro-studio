@@ -48,6 +48,11 @@ function drawLightOnALine(a) {
 }
 
 
+// How nearly right the cell is: a plain wave N cells long, sent along an edge with the step in time half the step in space,
+// goes round in more ticks than light would. From the rule: cos(turn per tick) = 1 - 2 (1/2)^2 sin^2(pi/N).
+export const slowBy = N => 1 - Math.acos(1 - .5 * Math.sin(Math.PI / N) ** 2) / (Math.PI / N);
+const slow = N => (slowBy(N) * 100).toFixed(1) + '%';
+
 // ── F2 · the cell in three dimensions ───────────────────────────────────────
 const CELL_N = 6, CELL_TICKS = 31;
 let CELL = null;
@@ -95,6 +100,7 @@ function drawCubeCell(a) {
       : 'Tick ' + run + (run < 4 ? ': a current runs along one edge. Magnetic marks appear on the four faces round it, turning about it.' : ': the current has stopped. The marks go on handing to their neighbours, outward. Out of every cube the magnetic marks add to ' + (C.worst === 0 ? 'exactly zero.' : 'zero to ' + C.worst.toExponential(0) + '.'));
   }
   a.caption(text + (turn >= 3 ? ' [SIMULATED: a box of six cells a side, wrapped round; twenty-seven are drawn]' : '')
+    + (turn >= 3 ? ' On a line there is a step at which nothing is lost; in three dimensions there is none. At this step a wave six cells long runs ' + slow(6) + ' slow along an edge, one twenty cells long ' + slow(20) + '. [CALCULATED from the rule itself]' : '')
     + '\n' + level() + ' · the cell of 1966: electric marks on the edges, magnetic marks on the faces');
 }
 
@@ -240,7 +246,7 @@ export function lightStudies(make) {
       'On a line, at the step where time and space are counted alike, the electric mark sits on the places and the magnetic mark between them, half a tick later; each changes by the difference of the other kind on its two sides. A pulse moves exactly one place per tick, unchanged; with the magnetic mark turned over it goes the other way [SIMULATED, exact in whole numbers].',
       drawLightOnALine),
     make('light-in-a-cube-cell', 'Light in a cell: marks on edges and faces', 35, 9, 'Yee, IEEE Trans. Antennas and Propagation 14(3), 1966, Fig. 1 · Maxwell, Phil. Trans. 155 (1865) sections 53-75 · opened by a reader agent',
-      'The cell of 1966 in three dimensions. An electric mark lives on each edge of a cube and a magnetic mark on each face, half a tick apart. A magnetic mark changes by the electric marks added round its face (Faraday’s law); an electric mark by the magnetic marks added round its edge, less any current along it (Maxwell’s); and the magnetic marks out of every cube add to exactly zero. A current runs along one edge for four ticks and the marks hand outward [SIMULATED: a box of six cells a side, wrapped round, the step in time half the step in space as in Yee’s own example; checked in the node check]. Maxwell’s paper of 1865 sets the same down as twenty equations in twenty quantities, (A) to (H).',
+      'The cell of 1966 in three dimensions. An electric mark lives on each edge of a cube and a magnetic mark on each face, half a tick apart. A magnetic mark changes by the electric marks added round its face (Faraday’s law); an electric mark by the magnetic marks added round its edge, less any current along it (Maxwell’s); and the magnetic marks out of every cube add to exactly zero. A current runs along one edge for four ticks and the marks hand outward [SIMULATED: a box of six cells a side, wrapped round, the step in time half the step in space as in Yee’s own example; checked in the node check]. Unlike the line, the cube is only nearly right: no step makes it exact, and at this one a wave six cells long runs 3.5% slow along an edge. Maxwell’s paper of 1865 sets the same down as twenty equations in twenty quantities, (A) to (H).',
       drawCubeCell),
     make('faraday-ring-1831', 'Faraday’s ring: a change makes a current', 31, 9, 'Faraday, Experimental Researches, Series I (1831) paragraphs 27-30 · his diary for 29 August 1831 as printed by Bence Jones · opened by a reader agent',
       'An iron ring six inches across with two coils of copper wire on it, built in his order: the bar, the welded ring, side A, side B, B’s wire over a magnetic needle three feet off, the battery of ten pairs of plates. Make the contact and the needle swings and settles; hold it and nothing happens; break it and the needle swings the other way [REAL: the apparatus, its sizes and what the needle did, in his words; SIMULATED: two circuits sharing one flux, with constants of ours].',

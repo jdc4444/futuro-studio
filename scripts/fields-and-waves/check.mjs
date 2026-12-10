@@ -95,6 +95,16 @@ console.log('all: ' + (failed ? 'FALSE' : 'True') + ' (' + (18 - failed) + ' of 
   say('L3', 'after the current stops the sum of squares stays bounded (' + peak + ' at most)', peak < 1e4 && Number.isFinite(peak));
 }
 {
+  // how nearly right the cube is: a plain wave four cells long along an edge. From the rule each mark obeys
+  // next + last = (2 - sin^2(pi/4)) now = 1.5 now, exactly; light itself would give next + last = 0 now.
+  const g = W.yee3(8), hist = []; let exact = true;
+  for (let k = 0; k < 8; k++) for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) g.E[1][g.id(i, j, k)] = [0, 1, 0, -1][i % 4];
+  for (let t = 0; t < 14; t++) { hist.push(g.E[1].slice()); g.step(null); }
+  for (let t = 1; t < 13; t++) for (let q = 0; q < 512; q++) if (hist[t + 1][q] + hist[t - 1][q] !== 1.5 * hist[t][q]) exact = false;
+  const L = await import('../../public/dao/light-field.js'), four = L.slowBy(4), six = L.slowBy(6), twenty = L.slowBy(20);
+  say('L4', 'in the cube a wave four cells long obeys next + last = 1.5 now exactly, so it runs ' + (four * 100).toFixed(1) + '% slow; six cells ' + (six * 100).toFixed(1) + '%, twenty ' + (twenty * 100).toFixed(1) + '% (on the line, V14, nothing is lost)', exact && Math.abs(Math.cos(2 * Math.PI / 8 * (1 - four)) - .75) < 1e-12 && six > .034 && six < .036);
+}
+{
   const M = await import('../../public/dao/tide-machine.js'), c = M.compare(), cm = v => (v * 100).toFixed(1) + ' cm';
   say('T1', 'the sum of ten waves is within ' + cm(c.sumVsPublished) + ' (root mean square) of the published prediction over 336 hours, on a tide of ' + c.range.toFixed(2) + ' m', c.sumVsPublished < .07);
   say('T2', 'the wire run over ten pulleys is within ' + cm(c.machineVsSum) + ' of that sum, and ' + cm(c.machineVsPublished) + ' of the published prediction (worst hour ' + cm(c.machineMax) + ')', c.machineVsSum < .05 && c.machineVsPublished < .08);
