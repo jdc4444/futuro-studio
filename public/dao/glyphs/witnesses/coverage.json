@@ -1,0 +1,89 @@
+{
+  "archive": {
+    "revision": "e0b98a54a8aa2c9944ed810114445047d4e0d718",
+    "tree_paths": 7211,
+    "text_files": 726,
+    "visual_paths": 6480,
+    "unique_assets": 6400,
+    "statuses": {
+      "container": 11,
+      "raster": 6386,
+      "vector": 2,
+      "unread": 1
+    },
+    "candidate_assets": 176
+  },
+  "pdf": {
+    "drive": {
+      "pages": 1649,
+      "uniquePlacedImages": 1639,
+      "pageMatches": {
+        "identical RGB pixels": 1599,
+        "similar raster candidate": 49,
+        "unmatched": 1
+      },
+      "sha256": "87ae7603ba9e9f8b0cfa65e089375233ac7f5395cf2d2d3a3a3bc00d1fd699dc"
+    },
+    "studio": {
+      "pages": 1648,
+      "uniquePlacedImages": 1639,
+      "pageMatches": {
+        "identical RGB pixels": 1598,
+        "similar raster candidate": 49,
+        "unmatched": 1
+      },
+      "sha256": "2a18d6a9f126986464ed8429fd3592aa28d2ebfcc034d9e4b7f927173a3cc96a"
+    }
+  },
+  "editionDelta": {
+    "extraDrivePage": 1615,
+    "duplicateOfDrivePage": 1481
+  },
+  "retrieval": {
+    "archiveReviewRows": 244,
+    "tags": {
+      "rock engraving": 128,
+      "other sign system": 110,
+      "Germanic rune": 5,
+      "Old Turkic": 7
+    },
+    "driveReviewPages": 130,
+    "archiveOcrAssets": 6387,
+    "archiveImageFrames": 7218,
+    "archiveOcrFrameErrors": 5,
+    "recoveredTinyImages": 5,
+    "drivePagesOcr": 1649,
+    "collateralPdfPages": 49,
+    "videoSamples": 107,
+    "archiveTextOcrSourceRows": 2043
+  },
+  "specimens": {
+    "total": 68,
+    "outlines": 54,
+    "minMaskIoU": 0.99044,
+    "bySource": {
+      "selenga": 37,
+      "orkhon": 4,
+      "picture-rock": 8,
+      "tian": 1,
+      "shang-jia": 1,
+      "dancer": 1,
+      "wedjat": 1,
+      "di": 1,
+      "ukhtasar": 1,
+      "photo-cef4d9eabd31": 1,
+      "photo-bfd97fc67655": 1,
+      "photo-4102ca7bf6ab": 1,
+      "photo-f45235a619e4": 1,
+      "photo-887ad4671bbc": 1,
+      "photo-ddcc6d67069f": 1,
+      "photo-ddc7a8097a77": 1,
+      "photo-8833d82988d9": 1,
+      "photo-65d2f6e9ad5e": 1,
+      "photo-c98bb580d89e": 1,
+      "photo-ac0192128f82": 1,
+      "photo-6fbd0479607d": 1,
+      "photo-dabaaab5b7d1": 1
+    }
+  }
+}

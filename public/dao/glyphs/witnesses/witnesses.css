@@ -1,0 +1,24 @@
+.bench { display:grid;grid-template-columns:minmax(0,1.55fr) minmax(230px,1fr);border-block:1px solid var(--line); }
+.viewer { min-width:0;position:relative; }
+.controls,.filters { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+.controls { padding:12px 0;flex-wrap:wrap; }
+.register,.credit,#modes,.links { font:12px/1.5 var(--mono);color:var(--dim); }
+#modes { display:flex;gap:2px; }
+#modes button { color:inherit;padding:6px 10px;border:1px solid transparent; }
+#modes button[aria-pressed=true] { color:var(--accent);border-color:var(--line); }
+#stage { height:clamp(210px,31vw,390px);display:grid;place-items:center;padding:clamp(12px,2vw,28px);background:radial-gradient(ellipse at center,#141d22,#080b0d 78%); }
+#stage svg,#tiles svg { display:block;height:100%;width:100%;color:#edf5f7; }
+#stage .overlay { color:#1389ac;opacity:.72; }
+.caption { padding:clamp(18px,3vw,50px);align-self:center;overflow-wrap:anywhere; }
+.caption h2 { font:400 clamp(26px,3.2vw,52px)/1.08 var(--reading);letter-spacing:-.03em; }
+.caption p { margin:.75em 0; }
+.caption .links { display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--accent); }
+.filters { align-items:end;padding:22px 0 12px; }
+.filters label { width:min(370px,65%); }
+#tiles { display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line); }
+#tiles button { display:grid;grid-template-rows:60px auto;gap:9px;padding:14px 7px 10px;align-items:center;justify-items:center;color:inherit;border-bottom:1px solid var(--line);border-right:1px solid var(--line); }
+#tiles svg { padding:3px 9px; }
+#tiles span { font:11px/1.3 var(--mono); }
+#tiles button[aria-pressed=true],#tiles button:hover { background:#17232a;color:var(--accent); }
+#tiles button[aria-pressed=true] { box-shadow:inset 0 -2px var(--accent); }
+@media(max-width:720px){.bench{grid-template-columns:1fr}.caption{padding:16px 0}.caption h2{font-size:27px}#stage{height:240px}#tiles{grid-template-columns:repeat(auto-fill,minmax(85px,1fr))}#tiles button{grid-template-rows:43px auto}.controls{padding:6px 0}.mast{gap:8px}}
