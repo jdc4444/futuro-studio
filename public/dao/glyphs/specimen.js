@@ -77,7 +77,12 @@ async function start() {
     b.setAttribute('aria-label', names(form).join(' + ') + ', U+' + codeString(form));
     mark(ink, form);
     b.append(ink);
-    b.onclick = () => select(form);
+    b.onclick = () => {
+      select(form);
+      if (b.closest('#grid') && matchMedia('(max-width:700px)').matches) {
+        $('detail').scrollIntoView({block:'nearest'});
+      }
+    };
     return b;
   }
   for (const [i, form] of alphabet.entries()) {
@@ -130,6 +135,10 @@ async function start() {
     language = lang;
     $('detail').dataset.han = $('grid').dataset.han = lang;
     detail();
+  });
+  window.addEventListener('hashchange', () => {
+    const linked = readCode(location.hash.slice(1));
+    if (records.has(linked)) select(linked);
   });
   $('query').oninput = filter;
   $('script').onchange = $('source').onchange = filter;
