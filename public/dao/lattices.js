@@ -281,8 +281,13 @@ function band(a,p,q,c,d,w){for(let i=0;i<12;i++)a.line(mix(p,q,i/12),mix(p,q,(i+
 const colorViews=[
   {id:'tilted-grayscale-pillar',title:'Grayscale Pillar',tilt:1,yaw:-.38,pitch:.24},
   {id:'top-down-color-wheel',title:'Six-Part Color Wheel',tilt:1,yaw:0,pitch:Math.PI/2},
-  {id:'untilt-rgb-cube',title:'Three-Axis Color Cube',tilt:0,yaw:-.55,pitch:.42}
+  {id:'untilt-rgb-cube',title:'Three-Axis Color Cube',tilt:0,yaw:-.55,pitch:.42},
+  // An alt of the Six-Part Color Wheel (same sightline, one tweak): the lit corner is an answer, and a hairline
+  // through the center finds its afterimage, the corner with all three bits turned over.
+  {id:'first-question-favourite-colour',title:'First question · What is your favourite color?',tilt:1,yaw:0,pitch:Math.PI/2,ask:true,
+   details:'An alt of the Six-Part Color Wheel: the color cube seen straight down its dark–white diagonal. Each turn lights the next three-bit corner as an answer; click a color to give your own. A hairline through the center finds its afterimage, the corner whose three bits are all turned over (7 − n). Black and white answer from the same point.'}
 ];
+const asking={at:null,turn:-1,pts:null};
 // Apply the archived view rotation before the user's optional free orbit.
 function rgbDraw(a,view){
   const u=(a.t%32)/8;
@@ -302,8 +307,21 @@ function rgbDraw(a,view){
   }
   WHEEL_RING.forEach((i,k)=>{const j=WHEEL_RING[(k+1)%6];band(a,pts[i],pts[j],NODES[i].hex,NODES[j].hex,2.7)});
   band(a,pts[0],pts[7],'#111111','#ffffff',3.7);
-  a.dot(O,3.7,'#808080');pts.forEach((p,i)=>a.dot(p,i===a.turn%8?7:5,NODES[i].hex));
-  caption(a,word(a.turn%8)+' · '+NODES[a.turn%8].name+' · '+(view?view.title:wheel>.9?'wheel':tilt>.8?'grayscale pillar':'RGB cube'));
+  const ask=Boolean(view&&view.ask);
+  if(ask){asking.pts=pts;if(asking.at!==null&&a.turn!==asking.turn)asking.at=null}
+  const lit=ask&&asking.at!==null?asking.at:a.turn%8;
+  a.dot(O,3.7,'#808080');pts.forEach((p,i)=>a.dot(p,i===lit?7:5,NODES[i].hex));
+  if(ask){a.line(pts[lit],pts[7-lit],faint,.8);a.ring(pts[7-lit],.075,NODES[7-lit].hex,1)}
+  caption(a,word(lit)+' · '+NODES[lit].name+' · '+(ask?'afterimage '+word(7-lit)+' · '+NODES[7-lit].name:view?view.title:wheel>.9?'wheel':tilt>.8?'grayscale pillar':'RGB cube'));
+}
+// The answer is given on the figure: the nearest corner. Black and white share the center, so a click there takes turns.
+function answerColor(ev){
+  if(!asking.pts)return false;
+  let best=-1,bd=Infinity;
+  asking.pts.forEach((p,i)=>{const q=ev.projectPoint(p),d=Math.hypot(q[0]-ev.x,q[1]-ev.y);if(d<bd-1e-6){bd=d;best=i}});
+  if(best<0||bd>34)return false;
+  if((best===0||best===7)&&asking.at===best)best=7-best;
+  asking.at=best;asking.turn=ev.turn;return true;
 }
 function morton(a){
   const n=a.turn%9,blend=n===8?Math.min(1,a.phase*2):0;
@@ -543,7 +561,7 @@ const study=(id,title,group,period,source,details,draw)=>({id,title,group,period
 const cs=(file,title,period,details,draw)=>study(file.replaceAll('_','-'),title,'Lattice studies',period,CS+file+'.html',details,draw);
 export const studies=[
  cs('rgb_hsl_pillar','RGB / grayscale pillar',32,'Three binary places name the eight corners of a color cube. Tilting the dark–white diagonal upright aligns the remaining six corners into two parity triangles and an equatorial color wheel.',rgbDraw),
- ...colorViews.map(view=>({...study(view.id,view.title,'Lattice studies',8,CS+'rgb_hsl_pillar.html','Each turn lights the next three-bit corner from this set sightline; drag to turn the cube freely.',a=>rgbDraw(a,view)),planar:true})),
+ ...colorViews.map(view=>({...study(view.id,view.title,'Lattice studies',8,CS+'rgb_hsl_pillar.html',view.details||'Each turn lights the next three-bit corner from this set sightline; drag to turn the cube freely.',a=>rgbDraw(a,view)),planar:true,...(view.ask?{onClick:answerColor,wordAt:turn=>{const n=asking.at!==null?asking.at:((turn%8)+8)%8;return word(n)+word(7-n)}}:{})})),
  {...cs('morton_vs_pyramids','Morton path / parity tetrahedra',9,'Connect the same eight three-bit words in counting order at left and by two-bit parity diagonals at right; on the ninth state, the finished cell shrinks into one corner of the next scale.',morton),planar:true,previewTurn:7},
  ...treeCompareViews.map(v=>({...study(v.id,v.title,'Lattice studies',40,CS+'binary_vs_tree.html','Set one {0,1}³ cube beside two stacked cubes with lower body center, pendant carry stem, and twenty-two paths, seen from the '+v.tag+' sightline.',a=>treeCompare(a,v)),planar:true,previewTurn:5})),
  {...cs('bcc_1_sampling','BCC sampling · Reciprocal spheres',16,'Adding one body center to an eight-corner cube changes reciprocal-space packing from simple cubic spheres (52.36%) to twelve-neighbor face-centered spheres (74.05%).',a=>sampling(a)),planar:true,previewTurn:2},

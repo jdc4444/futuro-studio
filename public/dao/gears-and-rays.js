@@ -12,7 +12,6 @@
 // and bounded within [-0.95, +0.95] so both 800x600 stage views and 144x144 grid thumbnails frame cleanly.
 
 import { studies as angkorStudies } from './angkor-wat.js';
-import { studies as firstQuestionStudies } from './first-question.js';
 import { studies as endlessStairStudies } from './endless-stair.js';
 
 const tau = 2 * Math.PI;
@@ -1394,8 +1393,6 @@ export const studies = [
   // Session fa39250e: Angkor Wat Mandala, 6-Layer Scan-Parity Grammar, Quarry-Baray Hydraulics & Dry-Stack Mechanics
   ...angkorStudies,
 
-  // Pensieve fork, December 11: the first question ("whats your favorite color") as the colour cube down its grey line
-  ...firstQuestionStudies,
 
   // Pensieve fork and the endless-illusion session, December 11: the endless stair on the cube seen down its long diagonal
   ...endlessStairStudies,
