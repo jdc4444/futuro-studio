@@ -378,7 +378,7 @@ function grpColor(grp, a) {
   return grp === 'shared' ? jade : grp === 'laugh' ? gold : cyan;
 }
 
-function drawBrainMRA(a, fixedMode = null) {
+function drawBrainMRA(a, fixedMode = null, lean = false) {
   const period = fixedMode ? 14 : 36;
   const rawTurn = ((a.turn % period) + period) % period;
   const turn = fixedMode === 'chills' ? rawTurn + 14 : rawTurn;
@@ -470,6 +470,14 @@ function drawBrainMRA(a, fixedMode = null) {
   }
 
   // 4. Stereotactic MNI Nuclei + PAG ~5 Hz Laugh Rings
+  // lean: name only the active region (nearest in time), three ends at the split.
+  let leanIds = null;
+  if (lean) {
+    const live = MNI_NODES.filter(n => n.grp === 'shared' || mode === 'split' || mode === n.grp);
+    leanIds = mode === 'split'
+      ? ['nac', 'pag', 'thal']
+      : [live.reduce((b, n) => (Math.abs(progress - n.t) < Math.abs(progress - b.t) ? n : b)).id];
+  }
   for (const n of MNI_NODES) {
     const activeBranch = n.grp === 'shared' || mode === 'split' || mode === n.grp;
     const lit = activeBranch && (mode === 'split' || progress >= n.t - 0.04);
@@ -481,7 +489,9 @@ function drawBrainMRA(a, fixedMode = null) {
       const pos = mniToStage([n.mni[0] * (sx === 1 ? 1 : -1), n.mni[1], n.mni[2]]);
       const r = n.id === 'nac' ? 5.2 : isSel ? 5.4 : lit ? 3.7 : 2.0;
       a.dot(pos, sx === 1 ? r : r * 0.72, lit || isSel ? col : gray(0.35), lit || n.id === 'nac');
-      if (sx === 1 && a.flag('labels') && (isSel || n.id === 'nac' || (lit && (mode === 'split' || Math.abs(progress - n.t) < 0.14)))) {
+      if (lean) {
+        if (sx === 1 && a.flag('labels') && (isSel || leanIds.includes(n.id))) a.label(add(pos, [0, 0.085, 0]), n.label);
+      } else if (sx === 1 && a.flag('labels') && (isSel || n.id === 'nac' || (lit && (mode === 'split' || Math.abs(progress - n.t) < 0.14)))) {
         a.label(add(pos, [0, 0.085, 0]), n.label);
       }
     }
@@ -500,6 +510,7 @@ function drawBrainMRA(a, fixedMode = null) {
   if (mraInteractive.selectedId && NODE_MAP[mraInteractive.selectedId]) {
     const sel = NODE_MAP[mraInteractive.selectedId];
     a.caption(sel.cite + ' · MNI [' + sel.mni.join(', ') + '] mm');
+    if (lean) a.caption('Regions: ' + MNI_NODES.filter(n => n.grp === 'shared' || mode === 'split' || mode === n.grp).map(n => n.label).join(' · '));
     return;
   }
 
@@ -514,6 +525,7 @@ function drawBrainMRA(a, fixedMode = null) {
   } else {
     a.caption('One gate, two paths · laugh empties back to ○, frisson opens a larger shell');
   }
+  if (lean) a.caption('Regions: ' + MNI_NODES.filter(n => n.grp === 'shared' || mode === 'split' || mode === n.grp).map(n => n.label).join(' · '));
 }
 
 function mraWordAt(turn) {
@@ -792,7 +804,7 @@ export const studies = [{
   wordAt: mraWordAt,
   onSoundTurn: mraSoundTurn,
   onClick: mraClick,
-  draw: a => drawBrainMRA(a, null),
+  draw: a => drawBrainMRA(a, null, true),
 }, {
   id: 'mra-neural-laugh',
   title: 'The laugh · Release to empty ○',
@@ -824,7 +836,7 @@ export const studies = [{
   wordAt: turn => mraWordAt(14 + (((turn % 14) + 14) % 14)),
   onSoundTurn: (turn, cv, sound) => mraSoundTurn(14 + (((turn % 14) + 14) % 14), cv, sound),
   onClick: mraClick,
-  draw: a => drawBrainMRA(a, 'chills'),
+  draw: a => drawBrainMRA(a, 'chills', true),
 }, {
   id: 'spatial-tensor-ux',
   title: 'Vessel and stack · Coupled ternary gates',

@@ -787,20 +787,24 @@ function coherentNewtonLeibniz(a) {
   caption(a, caps[mode]);
 }
 
-function coherentAllFour(a) {
+function coherentAllFour(a0) {
+  // Lean: strokes thicker than 2 drop to 1.3, and at most two words-on-figure per turn (only the layer being introduced).
+  const a = new Proxy(a0, { get: (t, k) => (k === 'line' ? (p, q, c, w) => t.line(p, q, c, w > 2 ? 1.3 : w) : (typeof t[k] === 'function' ? t[k].bind(t) : t[k])) });
   const n = frame(a, 64), u = n + a.phase;
   // Turns 0..31: All 4 layers together; 32..39: Ladders; 40..47: Leibniz; 48..55: Newton; 56..63: Einstein
   const mode = n < 32 ? 'all' : n < 40 ? 'ladders' : n < 48 ? 'leibniz' : n < 56 ? 'newton' : 'einstein';
+  // While all four are drawn, name only the layer reached so far in the same order the later turns use.
+  const named = mode === 'all' ? ['ladders', 'leibniz', 'newton', 'einstein'][Math.floor(n / 8)] : mode;
   const sc = 0.60, yBase = -0.35, yTop = yBase + 1.14 * sc;
 
   pinchedMetricFloor3D(a, origin, yBase, sc, mode === 'all' || mode === 'einstein');
-  splitLeibnizDome3D(a, yBase, sc, mode === 'all' || mode === 'leibniz', mode === 'all' || mode === 'leibniz');
-  splitNewtonKeplerBelt3D(a, yBase + 0.28 * sc, 1.12 * sc, 0, u * 0.22, mode === 'all' || mode === 'newton', false, false, mode === 'all' || mode === 'newton');
-  einsteinHelixAndCone3D(a, origin, yBase, yTop - 0.04, sc, u * 0.18 - Math.PI * 3.7, mode === 'all' || mode === 'einstein', mode === 'all' || mode === 'einstein');
-  laddersSpine3D(a, yBase, yTop, sc, u * 0.12, mode === 'all' || mode === 'ladders' || mode === 'einstein', true, mode === 'all' || mode === 'ladders');
+  splitLeibnizDome3D(a, yBase, sc, mode === 'all' || mode === 'leibniz', named === 'leibniz');
+  splitNewtonKeplerBelt3D(a, yBase + 0.28 * sc, 1.12 * sc, 0, u * 0.22, mode === 'all' || mode === 'newton', false, false, named === 'newton');
+  einsteinHelixAndCone3D(a, origin, yBase, yTop - 0.04, sc, u * 0.18 - Math.PI * 3.7, mode === 'all' || mode === 'einstein', named === 'einstein');
+  laddersSpine3D(a, yBase, yTop, sc, u * 0.12, mode === 'all' || mode === 'ladders' || mode === 'einstein', true, named === 'ladders');
 
   const caps = {
-    all: 'Seven-tier ziggurat & returning loop · Leibniz dome (0/1 ∆,∑ → ∂,∫) · Newton ring (1/r² taps → Fluxions) · Einstein rising ds² helix',
+    all: 'Seven-tier ziggurat & returning loop · Leibniz dome (0/1 ∆,∑ → ∂,∫) · Newton ring (1/r² taps → Fluxions) · Einstein rising ds² helix · apex Invariant 1',
     ladders: '1 · Ladders: seven-tier sullām, Diotima’s climb, Jacob’s two-way steps, four-way cross, and returning loop',
     leibniz: '2 · Leibniz (height z): discrete 0/1 terraces (∆, ∑) meet the smooth dome (∂, ∫) across the center seam',
     newton: '3 · Newton (flat plane + external time t): polygon chords and 1/r² taps meet smooth Fluxions (ẋ, ẏ)',
@@ -2178,7 +2182,7 @@ function drawUnbuiltSite(a, site, pBuild, pCarve, mode, tPack, withSeams, u, cut
   }
 }
 
-function unbuiltPyramid(a, uOffset = 0, period = 64, cutaway = false) {
+function unbuiltPyramid(a, uOffset = 0, period = 64, cutaway = false, lean = false) {
   const n = frame(a, period), u = Math.min(63.999, uOffset + n + a.phase);
   const st = unbuiltPyramidState(u);
 
@@ -2241,6 +2245,11 @@ function unbuiltPyramid(a, uOffset = 0, period = 64, cutaway = false) {
     box3D(a, [-1.04, UNBUILT_Y_FLOOR + side * 0.5, -0.36], [side * 0.5, side * 0.5, side * 0.5], null, coral, 0.85);
   }
 
+  // `lean` (pagoda study only): at most two labels on the figure, the pagoda first; the rest are spoken in the caption.
+  const leanWords = [];
+  const rawLabel = a.label.bind(a);
+  const leanLabels = [];
+  if (lean) a = new Proxy(a, { get: (t, k) => (k === 'label' ? (p, text) => { leanLabels.push([p, text]); } : (typeof t[k] === 'function' ? t[k].bind(t) : t[k])) });
   if (a.flag('labels')) {
     if (u < 0.36 && !st.inStub) {
       a.label([0, unbuiltTablelandY(0, 0) + 0.12, 0], 'Turn 0 · Untouched sloping Mokattam tableland');
@@ -2262,10 +2271,18 @@ function unbuiltPyramid(a, uOffset = 0, period = 64, cutaway = false) {
     }
   }
 
+  if (lean && leanLabels.length) {
+    // Pagoda label (the part under construction) leads, then the rest in order; show two, speak the others.
+    const ordered = [...leanLabels.filter(l => l[1].startsWith('King')), ...leanLabels.filter(l => !l[1].startsWith('King'))];
+    ordered.slice(0, 2).forEach(([p, text]) => rawLabel(p, text));
+    ordered.slice(2).forEach(([, text]) => leanWords.push(text));
+  }
+
   const builtSum = st.staging + st.mass1 + st.mass2 + st.mass3 + st.annexMass;
   const surpTxt = st.inStub
     ? `collar surplus ${(UNBUILT_SURPLUS.stub / 1e3).toFixed(1)}k m³ (38× less)`
     : `collar surplus ${(UNBUILT_SURPLUS.frustum / 1e6).toFixed(2)}M m³ (47%)`;
+  if (leanWords.length) caption(a, leanWords.join(' · '));
   caption(a, `Stone balance: ${st.bedrock.toFixed(2)} bedrock + ${builtSum.toFixed(2)} built + ${st.transit.toFixed(2)} in transit + ${st.remainder.toFixed(2)} reserve = ${st.total.toFixed(2)} Mt · ${surpTxt} · wedge ramps ${tPack.gradeDeg.toFixed(1)}° · face ${UNBUILT_PYR_DEG.toFixed(2)}°`);
 }
 
@@ -2335,7 +2352,7 @@ export const studies = [
     a => unbuiltPyramid(a, 0, 14, true), { day: 9 }),
   make('unbuilt-pyramid-pagoda', 'The unbuilt pyramid · Five-tier granite chamber cutaway', LADDERS, 22, 5, 'unbuilt_pyramid',
     'Cut the pyramid along its meridian as courses rise under open sky: Queen’s Chamber (+21.4 m), corbelled Grand Gallery (+21.4–43.0 m), and the red-granite King’s Chamber crowned by five relieving tiers of forty-three granite beams and a pitched limestone gable (+43.0–64.5 m)—the exact level where exterior ramps narrow from 9.0 m to 3.6 m before the outer collar unbuilds downward.',
-    a => unbuiltPyramid(a, 8, 22, true), { day: 9 }),
+    a => unbuiltPyramid(a, 8, 22, true, true), { day: 9 }),
   make('unbuilt-pyramid-plateau-loop', 'The unbuilt pyramid · Three-pyramid stone cascade', LADDERS, 18, 12, 'unbuilt_pyramid',
     'Follow conserved plateau limestone across turns 30–47: as Khufu’s 2.79 Mt outer collar unbuilds from apex to base, its cut blocks pass into Khafre (4.88 Mt final + 1.62 Mt collar), Menkaure (0.60 Mt), and a 1.00 Mt reserve yard while keeping total plateau stone at 14.00 Mt.',
     a => unbuiltPyramid(a, 30, 18), { day: 9 }),

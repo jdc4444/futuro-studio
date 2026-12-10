@@ -636,7 +636,7 @@ function scatterRing(center, pt, idx, total, ringR, pull, seed) {
   return add3(add3(center, mul3(d, pull)), mul3(add3(mul3(u, Math.cos(ang)), mul3(v, Math.sin(ang))), ringR));
 }
 
-function drawRosettaRelation36(a, style) {
+function drawRosettaRelation36(a, style, lean = false) {
   const period = 24, n = frame(a, period), t = n + a.phase;
   const byL = [[], [], [], []], byP = [[], [], [], []];
   ROSETTA_36_TERMS.forEach((w, i) => { byL[w.lobe].push(i); byP[w.prim].push(i); });
@@ -690,16 +690,24 @@ function drawRosettaRelation36(a, style) {
     }
   }
 
-  drawTetra(a, t0, col(a, blue), col(a, blue), 1.35);
-  drawTetra(a, t1, col(a, gold), style === 'nested' ? null : col(a, gold), 1.35);
+  const edgeW = lean ? 1.3 : 1.35;
+  drawTetra(a, t0, col(a, blue), col(a, blue), edgeW);
+  drawTetra(a, t1, col(a, gold), style === 'nested' ? null : col(a, gold), edgeW);
 
-  if (a.flag('labels')) {
+  const spotIdx = Math.floor(t * 1.5) % 36;
+  if (lean) {
+    // Lean: only the two parts of the word being paired this turn are named on the figure.
+    const sw = ROSETTA_36_TERMS[spotIdx];
+    if (a.flag('labels')) {
+      a.label(add3(t0[sw.lobe], [0, 0.08, 0]), ROSETTA_LOBES[sw.lobe]);
+      a.label(add3(t1[sw.prim], [0, -0.08, 0]), ROSETTA_PRIMS[sw.prim]);
+    }
+  } else if (a.flag('labels')) {
     t0.forEach((p, i) => { if (Math.hypot(...p) > 0.05) a.label(add3(p, [0, 0.08, 0]), ROSETTA_LOBES[i]); });
     t1.forEach((p, i) => { if (Math.hypot(...p) > 0.05) a.label(add3(p, [0, -0.08, 0]), ROSETTA_PRIMS[i]); });
   }
 
   // 36 Mouth -> Primitive word chords
-  const spotIdx = Math.floor(t * 1.5) % 36;
   ROSETTA_36_TERMS.forEach((w, i) => {
     const isCross = style === 'stella'
       ? ROSETTA_BEST_PERM[w.lobe] === w.prim
@@ -708,7 +716,7 @@ function drawRosettaRelation36(a, style) {
         : false;
     const isSpot = i === spotIdx;
     const cChord = isCross ? col(a, coral) : isSpot ? col(a, ivory) : w.cog ? col(a, gold) : gray(0.32);
-    a.line(vPos[i], pPos[i], cChord, isCross || isSpot ? 1.85 : 0.75);
+    a.line(vPos[i], pPos[i], cChord, isCross || isSpot ? (lean ? 1.3 : 1.85) : 0.75);
     a.dot(vPos[i], isSpot ? 4.0 : 2.1, col(a, blue), true);
     a.dot(pPos[i], isSpot ? 4.0 : 2.1, col(a, isCross ? coral : gold), true);
   });
@@ -718,6 +726,7 @@ function drawRosettaRelation36(a, style) {
     a.caption('Two interlocked tetrahedra in {0,1}³ · best of 24 alignments puts 35 of 36 words on cube edges; one (Tiferet) crosses zero');
   } else if (style === 'nested') {
     a.caption('Nested tetrahedra test · even the best of 24 alignments pairs only 14 of 36 radially while 22 cross faces');
+    if (lean) a.caption('Blue (inner): ' + ROSETTA_LOBES.join(', ') + ' · Gold (outer): ' + ROSETTA_PRIMS.join(', '));
   } else {
     const rpsDeg = ['0°', '+120°', '−120°'][Math.floor(n / 4) % 3];
     const z2Txt = n >= 12 ? 'inverted through zero (−p)' : 'mirrored';
@@ -928,9 +937,10 @@ function drawRelationSkyEarthWheel(a) {
     const t = REL_28_TERMS[i];
     const hi = i === spot || i === 20;
     a.dot(p, i === 20 ? 5.4 : hi ? 4.4 : 2.9, col(a, grpCol(t.grp)), true);
-    if (a.flag('labels') && (hi || t.yRole === 0)) a.label(add3(p, [0, 0.068, 0]), t.lbl);
+    if (a.flag('labels') && hi) a.label(add3(p, [0, 0.068, 0]), t.lbl);
   });
   a.caption('Seven-step scale wheel × Sky (+1) / Earth (−1) axis · Dao at zero · ' + REL_28_TERMS[spot].lbl);
+  a.caption('Terms on the wheel at height zero: ' + WHEEL_PTS.map((_, i) => REL_28_TERMS[i]).filter(t => t.yRole === 0).map(t => t.lbl).join(', '));
 }
 
 // ============================================================================
@@ -1353,7 +1363,7 @@ export const studies = [
   makeStudy('rosetta-nested-36', 'Rosetta thirty-six · Nested test (14 of 36)', GRP_FA, 24, 8,
     'Köhler (1929) Bouba–Kiki seam',
     'Nest one tetrahedron inside another in the same orientation to test naive one-to-one sound symbolism: even under the best of all twenty-four alignments, only fourteen of thirty-six words pair radially while twenty-two cross-wire.',
-    a => drawRosettaRelation36(a, 'nested')),
+    a => drawRosettaRelation36(a, 'nested', true)),
 
   makeStudy('relation-eigen-3d', 'Shared-feature matrix · Three principal axes', GRP_FA, 32, 3,
     'Jacobi (1846) · Torgerson (1952)',
