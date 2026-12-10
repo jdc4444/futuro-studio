@@ -96,13 +96,13 @@ function counterTrace() {
 }
 
 // ── colour ─────────────────────────────────────────────────────────────────
-function rgba(a, hex, alpha) {
+export function rgba(a, hex, alpha) {
   alpha = Math.round(clamp(alpha) * 1000) / 1000;
   if (!a.flag('color') || !hex) return 'rgba(127,127,127,' + alpha + ')';
   const n = parseInt(hex.slice(1), 16);
   return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + alpha + ')';
 }
-const ink = (a, alpha) => 'rgba(127,127,127,' + Math.round(clamp(alpha) * 1000) / 1000 + ')';
+export const ink = (a, alpha) => 'rgba(127,127,127,' + Math.round(clamp(alpha) * 1000) / 1000 + ')';
 
 // ── the carving clock ──────────────────────────────────────────────────────
 // u counts turns (with the fraction of the current one). Layer i owns turns
@@ -208,7 +208,7 @@ function drawRecord(a, rec, m, o) {
 const SHELL = .84, SHELL_AT = [0, .16, 0];
 function shellRadius(i, shells) { return shells <= 4 ? SHELL * 2 ** (i - (shells - 1)) : .1 + (SHELL - .1) * (i + 1) / shells; }
 function tipOf(k, shells) { return add(SHELL_AT, mul(axes[k % 3], shellRadius(Math.floor(k / 3), shells))); }
-function drawShells(a, places, o = {}) {
+export function drawShells(a, places, o = {}) {
   const P = places.length, S = Math.max(1, Math.ceil(P / 3)), w = o.weight ?? 1, small = S > 4, c0 = o.centre || SHELL_AT;
   const at = p => add(p, c0), dotR = small ? Math.max(1.1, Math.min(2.4, a.scale * .006)) : Math.max(3.8, Math.min(8, a.scale * .027));
   if (!small) for (let k = 0; k < 3; k++) a.line(at(mul(axes[k], -shellRadius(0, S) / Math.sqrt(3))), at(mul(axes[k], shellRadius(0, S) / Math.sqrt(3))), rgba(a, gold, .8 * w), 1);
