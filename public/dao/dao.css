@@ -974,3 +974,22 @@ body.browsing #carry-verse {
   visibility: hidden;
   pointer-events: none;
 }
+
+/* ── Treatment: how much of a figure is drawn, from every shape down to dots and lines ── */
+#treatment {
+  position: fixed;
+  z-index: 21;
+  left: 50%;
+  bottom: max(9%, calc(var(--dock-h) + 2px + env(safe-area-inset-bottom)));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(420px, 78vw);
+  font-size: 12px;
+  color: var(--mute);
+  white-space: nowrap;
+}
+#treatment[hidden] { display: none; }
+#treatment span { min-width: 9.5em; text-align: right; }
+#treatment input { flex: 1; min-width: 0; height: 22px; margin: 0; accent-color: var(--ink); cursor: ew-resize; touch-action: pan-y; }

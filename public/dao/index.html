@@ -52,6 +52,7 @@ if (location.protocol === 'file:') {
 <main aria-label="Dao">
   <canvas id="world" tabindex="0" aria-label="Live figure. Swipe for another figure, drag to turn, left and right arrows step turns, and space pauses."></canvas>
   <div id="caption"></div>
+  <label id="treatment" hidden><span id="treatment-name"></span><input id="treatment-range" type="range" min="0" max="4" step="0.05" value="4" aria-label="Treatment: from every drawn shape to dots and lines"></label>
   <section id="carry-verse" hidden aria-label="Dao De Jing, chapter 42"><small>Dao De Jing · 42</small><div lang="zh-Hant"></div><div class="verse-en"></div><button type="button" id="read-carry-verse">Hear in Mandarin</button></section>
   <div id="harmony-score" hidden aria-label="Dao De Jing 42, carry reading"><span data-note="Two places empty together as the third fills."><b lang="zh">沖</b>mingle</span><span data-note="The first place fills again."><b lang="zh">氣</b>breath</span><span data-note="Returning to empty turns on its neighbor."><b lang="zh">以</b>thereby</span><span data-note="The first place fills the last open spot below the carry."><b lang="zh">為</b>make</span><span data-note="Eight return to empty as the ninth counts as one."><b lang="zh">和</b>harmony</span><small id="harmony-note"></small></div>
 </main>

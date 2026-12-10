@@ -15,6 +15,7 @@ import {studies as neuralStudies} from './neural.js';
 import {studies as harpStudies} from './harp.js';
 import {studies as vortexStudies} from './vortex-lightning.js';
 import {studies as gearRayStudies} from './gears-and-rays.js';
+import {studies as chipStudies} from './chip-ladder.js';
 import {createDaoSound, DOREMI_KEYS, PRIMARY_INSTRUMENTS} from './sound.js';
 import {setActiveVoicedTrack} from './voiced.js';
 import {RULE_BITS, ORDER_MODES, DRAFT_PARENTS, classifyStudy, hammingDistance} from './taxonomy.js';
@@ -31,6 +32,7 @@ const moduleGroups = [
   ['harp', harpStudies],
   ['vortex-lightning', vortexStudies],
   ['gears-and-rays', gearRayStudies],
+  ['chip-ladder', chipStudies],
 ];
 const moduleOf = new Map();
 for (const [modName, list] of moduleGroups) {
@@ -47,6 +49,7 @@ const collections = [
   ['vortex', 'Vortex & Bolt', new Set(vortexStudies.map(s => s.id))],
   ['wheels', 'Wheels & Gears', new Set([...wheelStudies, ...gearRayStudies].map(s => s.id))],
   ['neural', 'Pulse & Strings', new Set([...neuralStudies, ...harpStudies].map(s => s.id))],
+  ['chips', 'Chip ladder', new Set(chipStudies.map(s => s.id))],
   ['films', 'Films', new Set(films.map(s => s.id))],
 ];
 
@@ -838,6 +841,8 @@ function select(id, mode = 'push', keepSheet = false) {
   const figureParam = mode === 'none' && (selected.id === 'hexagram-projection' || selected.id === 'iching-unified-perspective') ? params.get('figure') : null;
   const figureIndex = /^(?:[1-9]|[1-5][0-9]|6[0-4])$/.test(figureParam) ? Number(figureParam) - 1 : undefined;
   restoreView((reading === 'yijing' ? book.address(params) : undefined) ?? figureIndex ?? requested ?? fromAtlas ?? (shouldPlay ? undefined : selected.previewTurn));
+  if (selected.pending?.()) { const waitingFor = selected; selected.whenReady?.(() => { if (selected === waitingFor) draw(); }); }
+  syncTreatment();
   setPlaying(shouldPlay, false);
   updateHistory();
   if (fromCycle) readHexagram(fromCycle.number - 1);
@@ -978,6 +983,7 @@ function scheduleThumbnailPaint() {
       if (entry.hidden || entry.dataset.painted === '1') continue;
       const s = byId.get(entry.dataset.id);
       if (!s) continue;
+      if (s.pending?.()) { s.whenReady?.(scheduleThumbnailPaint); continue; }
       const n = s.previewTurn ?? (s.id === 'double-tetrahedron-whole-turn' ? 15 : s.id === 'nested-spheres-carry' ? 63 : Math.floor((s.period - 1) * .63));
       const view = intendedView(s);
       thumbnailStage.yaw = view.yaw; thumbnailStage.pitch = view.pitch;
@@ -1343,6 +1349,23 @@ $('index').addEventListener('keydown', e => {
   const target = visible[Math.max(0, Math.min(visible.length - 1, cur + delta))];
   target?.focus();
 });
+
+// One control for how much of a figure is drawn, shared by every figure that offers it.
+function syncTreatment() {
+  const box = $('treatment'), t = selected?.treatment;
+  if (!box) return;
+  box.hidden = !t;
+  if (!t) return;
+  const range = $('treatment-range');
+  range.max = String(t.levels.length - 1); range.value = String(t.get());
+  const level = t.levels[Math.round(t.get())];
+  $('treatment-name').textContent = level.name; range.setAttribute('aria-valuetext', level.name); box.title = level.note;
+}
+if ($('treatment-range')) {
+  $('treatment-range').oninput = e => { selected?.treatment?.set(Number(e.target.value)); syncTreatment(); draw(); };
+  const param = new URLSearchParams(location.search).get('treat');
+  if (param !== null && /^[0-4](\.\d+)?$/.test(param)) chipStudies[0].treatment.set(Number(param));
+}
 
 function layers() {
   for (const el of $('switches').children) el.setAttribute('aria-pressed', String(flags[el.dataset.flag]));

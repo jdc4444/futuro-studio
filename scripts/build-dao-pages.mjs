@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const gallery = fileURLToPath(new URL('../dist/client/dao/', import.meta.url));
-const modules = ['spheres', 'counters', 'films', 'lattices', 'changes', 'ladder-family', 'wheel', 'neural', 'harp', 'vortex-lightning', 'gears-and-rays'];
+const modules = ['spheres', 'counters', 'films', 'lattices', 'changes', 'ladder-family', 'wheel', 'neural', 'harp', 'vortex-lightning', 'gears-and-rays', 'chip-ladder'];
 const studies = (await Promise.all(modules.map(async name =>
   (await import(pathToFileURL(join(gallery, name + '.js')))).studies
 ))).flat();

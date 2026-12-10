@@ -1,7 +1,9 @@
 """Place and wire dao_counter4 from real SKY130 cells, by script.
 
-This is NOT the LibreLane/OpenROAD flow (it could not be run here; see the
-research note). It is a small placer and a maze router of our own:
+This is NOT the LibreLane/OpenROAD flow. It was written first, before that
+flow could be run here, and is kept as a second, independent wiring of the
+same netlist (the gallery shows the flow's layout, counter/librelane/). It is
+a small placer and a maze router of our own:
 
   placement  four standard-cell rows, one place of the counter per row,
              rows alternately flipped so they share power rails, as real
@@ -25,7 +27,7 @@ from pathlib import Path
 
 import klayout.db as db
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 import sky130  # noqa: E402
 
 cells_dir, verilog, out_gds, out_json = sys.argv[1:5]
@@ -437,7 +439,7 @@ checks = {
 lib.write(out_gds)
 report = {
     'design': 'dao_counter4',
-    'how': 'placed and wired by scripts/chip-ladder/counter/place_route.py (own placer and maze router; not the LibreLane flow)',
+    'how': 'placed and wired by scripts/chip-ladder/counter/by-script/place_route.py (own placer and maze router; not the LibreLane flow)',
     'rows': [[n for n, c in row] for row in rows],
     'instances': [{'name': n, 'cell': PREFIX + c, 'x_nm': x, 'row': y // ROW_H, 'flipped': (y // ROW_H) % 2 == 1}
                   for n, c, t, x, y, w in placed],

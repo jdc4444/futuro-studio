@@ -50,6 +50,9 @@ const cameras = {
 for(const id of ['eight-turns','nested-eight','third-turn','sphere-return','two-registers']) cameras[id]=[2*Math.PI-5.7,-.3];
 for(const id of ['carry-one-corner','one-clock-carry-spheres','flip-carry-edges']) cameras[id]=[24*Math.PI/180,-16*Math.PI/180];
 
+for (const id of ['chip-layers-on-rock','chip-one-transistor','chip-one-gate','chip-counter-carry','chip-cpu-tinyqv','chip-gpu-tinygpu']) cameras[id]=[.34,.42];
+cameras['chip-light-and-mask']=[0,0];
+
 const front = new Set([
   'hexagram-projection','return-waxing-waning','king-wen-six-dots','ase-qi',
   'three-becomes-one','one-crossing-one-flip','fastest-circle','hoop-vs-ball','lightning-vs-carry',

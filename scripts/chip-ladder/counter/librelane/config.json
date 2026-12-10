@@ -1,0 +1,22 @@
+{
+  "DESIGN_NAME": "dao_counter4",
+  "VERILOG_FILES": ["dir::dao_counter4.v"],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 20,
+  "FP_SIZING": "absolute",
+  "DIE_AREA": [0, 0, 32, 22],
+  "BOTTOM_MARGIN_MULT": 2,
+  "TOP_MARGIN_MULT": 2,
+  "LEFT_MARGIN_MULT": 6,
+  "RIGHT_MARGIN_MULT": 6,
+  "PL_TARGET_DENSITY_PCT": 70,
+  "RUN_CTS": false,
+  "DESIGN_REPAIR_BUFFER_INPUT_PORTS": false,
+  "DESIGN_REPAIR_BUFFER_OUTPUT_PORTS": false,
+  "RT_MAX_LAYER": "met3",
+  "PDN_MULTILAYER": false,
+  "PDN_VPITCH": 25,
+  "PDN_VOFFSET": 5,
+  "PDN_VWIDTH": 1.6,
+  "PDN_VSPACING": 1.7
+}
