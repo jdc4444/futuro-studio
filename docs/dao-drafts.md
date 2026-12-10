@@ -8,7 +8,7 @@ Jos, 10 December 2026, in order: "can you make sure the "main draft" of the init
 
 - The first Dao animation is "Geometry of Nothing". Its cuts are two threads, listed step by step in the order made in `THREADS` in `public/dao/taxonomy.js`:
   - **First films**, eleven cuts, and after them the gallery's eleven first redrawings of those cuts. Its face is cut 5, **Inversion** (`film-early-inversion`).
-  - **The loop**, twenty cuts: seventeen loop films and the three cell studies made for them, and after them the gallery's first redrawings of twelve of those cuts. Its face is cut 18, **Faceted Loop · Solid** (`film-root-3d-faceted-study`).
+  - **The loop**, twenty cuts: seventeen loop films and the three cell studies made for them, and after them the gallery's first redrawings of fourteen of those cuts. Its face is cut 18, **Faceted Loop · Solid** (`film-root-3d-faceted-study`).
 - A thread's face is the cut that stands for it in the gallery. Every other step is a draft behind its face, in the order made. Every cut keeps its own address.
 - `/dao/` with no figure named opens on the face of the first thread, Inversion. Faceted Loop · Solid is the next figure. That the entry is the first thread's face, and not the second's, is my reading of "each step in order"; it is one line, `ENTRY` in `taxonomy.js`.
 - The numbers 5 and 18 are from the two numbered pictures of the twenty cuts made before the three later cuts (Assembled Loop planar and solid, Cellular Grain); the numbering is the order made.
@@ -94,9 +94,9 @@ Known differences from the films [the redrawing is ours]:
 
 The eleven earlier redrawings are kept as drafts, `<film>-first-redrawing`, the last eleven steps of the first thread.
 
-### The loop films: compared with their films, and twelve redrawn
+### The loop films: compared with their films, and fourteen redrawn
 
-Jos: "Yes, the loop films". Each of the twenty was drawn as it stood beside its film's frames at twelve moments, then twelve were redrawn. The comparison after the redrawing is in `docs/dao-loop-films/films-and-redrawings-1.png` to `-4.png` (film above, redrawing below; five films to a picture, in the order made).
+Jos: "Yes, the loop films". Each of the twenty was drawn as it stood beside its film's frames at twelve moments, then fourteen were redrawn. The comparison after the redrawing is in `docs/dao-loop-films/films-and-redrawings-1.png` to `-4.png` (film above, redrawing below; five films to a picture, in the order made).
 
 What the comparison showed:
 
@@ -111,14 +111,16 @@ What was redrawn:
 - **The beats of the nine whole turns**, measured from their frames at five frames a second: when the disc comes up, how long it holds, when it shrinks, the point, the line, the triangle, where the passage is set in, and when the verse changes. The films were assembled so (`archive/dao-root/assemble.py`): the turn up to the triangle, the ten-second passage, then the circle.
 - **The sides alone** (Triangular Cell Insert; Loop with Cellular Insert): six doublings, each quicker than the last, in the proportions of the film's script.
 
-The twelve earlier redrawings are kept as drafts, `<film>-first-redrawing`, the last twelve steps of the second thread.
+- **The planar cells**, in six films (Jos: "Yes, the cells"): Local Rules in the Plane, Planar Local Rules, Planar Slower Fill, Assembled Loop · Planar, Planar Fluid Inversion, Cellular Grain. The film's cells come from a rule with seeded chance in it (`archive/dao-sol-2d/render2d.py`): a tiling of the triangle into 1,024 small triangles, three seeds, and a lit cell waking its neighbours. That rule was run again with the same seed (`scripts/dao-films/export-cells.py`, numpy 2.4.2) and its 110 steps of births were written out as data, `public/dao/film-cells-data.js`, 40 kB [SIMULATED: the film's own rule rerun · the births are then carried as data, not recomputed in the browser]. The drawing is the script's own: the tiling warped out to the growing polygon, lit cells and their traces, the cells that were due and did not light drawn a little outward, the three polygons that measure the field and come to agree, and the dark triangles the film paints over the cells so that only their outlines are left inside. Cellular Grain uses the same births with its own, plainer drawing (`archive/dao-root/cellpass.py`). Set beside the films at twelve moments the patterns agree to the eye; I did not check them cell for cell against the films' pixels.
+
+The fourteen earlier redrawings are kept as drafts, `<film>-first-redrawing`, the last fourteen steps of the second thread.
 
 Not done:
 
-- **The planar cells** are still the earlier redrawing, now at the right moment in the turn: Local Rules in the Plane, Planar Local Rules, Planar Slower Fill, Assembled Loop · Planar, Planar Fluid Inversion, Cellular Grain. The film's cells come from a rule with chance in it (`archive/dao-sol-2d/render2d.py`); to match it the film's own sequence of births would have to be carried over as data.
 - The second solid study's three cut circles are kept from the earlier redrawing; they were not found in its frames at twelve moments and are drawn faint.
 - The 3D Slower Fill and Planar Slower Fill films carry their Chinese line above the figure and their English below; the gallery shows both beneath.
-- Only the face was looked at in the gallery itself; the other eleven were compared with their films in the offline pictures.
+- In the gallery itself only the face, Cellular Grain and Assembled Loop · Planar were looked at; the rest were compared with their films in the offline pictures.
+- Cellular Grain's opening disc is still drawn with a sparse grain of dots; the film's is a fine speckle.
 
 ## How a draft is kept
 

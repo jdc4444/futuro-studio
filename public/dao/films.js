@@ -1,3 +1,4 @@
+import {active as CELL_ACTIVE,expected as CELL_EXPECTED,sig as CELL_SIG,CELL_STEPS,CELL_COUNT} from './film-cells-data.js';
 // Live reconstructions of the film archive. Captions retain their individual sources.
 // A turn and its fractional phase are the only time inputs. The archived frame buffers
 // and film assets are never requested. All geometry is submitted to the shared camera.
@@ -952,6 +953,86 @@ function solidFilm(api,t,cuts){
  }
 }
 for(let i=0;i<3;i++){const nx=solidMeshes[i+1];nx.parentsOf=new Map(solidMeshes[i].parents.map(([a,b],k)=>[a<b?a+','+b:b+','+a,k]))}
+// ── The planar cells, from the film's own script and its own births ──────────
+// archive/dao-sol-2d/render2d.py tiles the triangle with 1,024 small triangles and lets a lit cell wake its
+// neighbours, by a rule with seeded chance in it. The births themselves are carried over as data
+// (film-cells-data.js, written by running that rule); everything else here is the script's own geometry and
+// numbers: the tiling warped out to the growing polygon, the lit cells and their traces, the cells that were due and
+// did not light, drawn a little outside their place, and the three polygons that measure the field and come to agree.
+const sidesAt=lev=>{const k=Math.min(6,Math.floor(lev)),n=3*2**k,old=regular(n),fine=regular(2*n);let u=Math.min(6,lev)-k;u=u*u*(3-2*u);
+  return k>=6?regular(192):old.flatMap((p,i)=>[p,blend(blend(p,old[(i+1)%n],.5),fine[2*i+1],u)])};
+function cellRadius(x,y,lev){                                 // how far out the polygon of that many sides reaches, in the direction of (x,y)
+ const k=Math.min(6,Math.floor(lev)),n=3*2**k;let f=Math.min(6,lev)-k;f=f*f*(3-2*f);
+ const step=TAU/n,ang=((Math.atan2(y,x)+Math.PI/2)%TAU+TAU)%TAU,rho=ang-Math.floor(ang/step)*step,odd=150*(Math.cos(step/2)*(1-f)+f);
+ const a=rho<step/2?0:step/2,b=a+step/2,ra=rho<step/2?150:odd,rb=rho<step/2?odd:150;
+ return ra*rb*Math.sin(b-a)/Math.max(rb*Math.sin(b-rho)+ra*Math.sin(rho-a),1e-6);
+}
+let cellData;
+function cellField(){
+ if(cellData)return cellData;
+ const N=32,verts=[0,1,2].map(k=>[150*Math.cos(-Math.PI/2+TAU*k/3),150*Math.sin(-Math.PI/2+TAU*k/3)]),id=new Map(),V=[],faces=[];
+ for(let i=0;i<=N;i++)for(let j=0;j<=N-i;j++){id.set(i+','+j,V.length);V.push([0,1].map(k=>((N-i-j)*verts[0][k]+i*verts[1][k]+j*verts[2][k])/N))}
+ for(let i=0;i<N;i++)for(let j=0;j<N-i;j++){const a=id.get(i+','+j),b=id.get((i+1)+','+j),c=id.get(i+','+(j+1));faces.push([a,b,c]);if(i+j<N-1)faces.push([b,id.get((i+1)+','+(j+1)),c])}
+ const bytes=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0)),A=bytes(CELL_ACTIVE),E=bytes(CELL_EXPECTED),sig=Float32Array.from(bytes(CELL_SIG),v=>v/255);
+ const bitOf=(B,q)=>B[q>>3]>>(q&7)&1,active=[],expected=[],memory=[];let mem=new Float32Array(CELL_COUNT);
+ for(let s=0;s<CELL_STEPS;s++){const a=new Uint8Array(CELL_COUNT),e=new Uint8Array(CELL_COUNT);
+   for(let i=0;i<CELL_COUNT;i++){a[i]=bitOf(A,s*CELL_COUNT+i);e[i]=bitOf(E,s*CELL_COUNT+i)}
+   mem=mem.map((m,i)=>Math.min(1,m*.79+a[i]*.6));active.push(a);expected.push(e);memory.push(mem)}
+ return cellData={V,faces,sig,active,expected,memory,triR:V.map(p=>cellRadius(p[0],p[1],0))};
+}
+const cellShow=(p,z=0)=>[p[0]/150,-p[1]/150,z],cellTone=v=>material(clip(v/246));
+// the ten-second passage, as the script draws it
+function cellsFilm(api,t){
+ if(t<=0){stroke(api,regular(3),true,null,1.6);return}
+ if(t>=9.63){stroke(api,regular(96),true,null,1.5);return}
+ const F=cellField(),lev=6*smooth(1,8.25,t),ramp=(a,b,c,d)=>smooth(a,b,t)*(1-smooth(c,d,t)),end=1-smooth(8.78,9.63,t),amt=ramp(.46,1.73,6.48,8.98)*end;
+ const age=Math.max(0,(t-.45)*11.4),a=Math.floor(Math.min(108,age));let fr=Math.min(1,age-a);fr=fr*fr*(3-2*fr);
+ const taper=smooth(3.7,6.4,t),due=amt*(1-smooth(3.05,6.7,t));
+ const tile=F.V.map((p,i)=>{const k=cellRadius(p[0],p[1],lev)/Math.max(F.triR[i],1e-6);return [p[0]*k,p[1]*k]});
+ const loop=(pts,ink,width,z)=>{for(let k=0;k<pts.length;k++)api.line(cellShow(pts[k],z),cellShow(pts[(k+1)%pts.length],z),ink,width)};
+ for(let i=0;i<CELL_COUNT;i++){
+   const live=(1-fr)*F.active[a][i]+fr*F.active[a+1][i],trace=(1-fr)*F.memory[a][i]+fr*F.memory[a+1][i],waits=(1-fr)*F.expected[a][i]+fr*F.expected[a+1][i];
+   if(!(trace>.055||waits>.12||live>.08))continue;
+   const pts=F.faces[i].map(k=>tile[k]),c=[(pts[0][0]+pts[1][0]+pts[2][0])/3,(pts[0][1]+pts[1][1]+pts[2][1])/3],v=(16*trace+164*live)*amt;
+   if(v>2){const q=pts.map(p=>[c[0]+(p[0]-c[0])*(.8+.16*live),c[1]+(p[1]-c[1])*(.8+.16*live)]);
+     if(api.flag('faces'))api.face(q.map(p=>cellShow(p,-.02)),cellTone(v*(.75+.25*F.sig[i])));
+     if(live>.08&&api.flag('edges'))loop(q,cellTone((v+36)*.66),.8,-.01);}
+   if(waits>.12&&due*waits*52>3&&api.flag('edges')){            // due and not lit: its outline, set a little outward of its place
+     const out=7*(1-taper)+.5,g=pts.map(p=>[c[0]+(p[0]-c[0])*.65+c[0]/150*out,c[1]+(p[1]-c[1])*.65+c[1]/150*out]);
+     loop(g,cellTone(due*waits*(52+22*F.sig[i])),.75,-.01);}
+ }
+ // three polygons that measure the same field from a little off, and come to agree; then lines across the inside
+ const core=ramp(2.05,4.95,6.75,9.13)*end;
+ if(core>0&&api.flag('edges')){const agree=smooth(4.15,8.72,t);
+   for(let layer=0;layer<3;layer++){const delay=layer*.24,seen=core*smooth(2.12+delay,3.36+delay,t),n=[5,7,9][layer],rot=TAU*layer/3,pix=[14,-15,4][layer]*Math.PI/180*(1-agree);
+     const far=150*.86*(.6+.28*smooth(2.8+delay,5.3+delay,t)+.12*agree),pinch=(.14-.067*layer)*(1-agree),off=[Math.cos(rot)*21*(1-agree),Math.sin(rot)*21*(1-agree)];
+     const m=Array.from({length:n},(_,k)=>{const an=-Math.PI/2+rot+TAU*k/n,x=far*Math.cos(an),y=far*Math.sin(an),vx=Math.cos(pix)*x-Math.sin(pix)*y,vy=Math.sin(pix)*x+Math.cos(pix)*y,f=1/(1+pinch*vy/150);return [vx*f+off[0],vy*f+off[1]]});
+     loop(m,cellTone(seen*(41+25*layer)*(1-.41*agree)),1,.01);
+     const step=[2,2,4][layer];
+     for(let k=0;k<n;k++){api.line(cellShow(m[k],.01),cellShow(m[(k+step)%n],.01),cellTone(seen*(43+22*(k%3))*(1-.36*agree)),.8);
+       // the film paints these triangles over the cells' fills, dark and solid, so that inside them only the cells' outlines are left
+       const dark=seen*(12+5*layer)*(1-.3*agree);
+       if(k%2===0&&dark>1&&api.flag('faces')){const h=Math.round(Math.min(255,dark)).toString(16).padStart(2,'0');api.face([m[k],m[(k+step)%n],m[(k+2*step)%n]].map(p=>cellShow(p,-.015+.0001*(layer*10+k))),'#'+h+h+h)}}}
+   const alpha=core*smooth(3.92,5.25,t)*(1-smooth(7.24,9.2,t)),outer=Array.from({length:12},(_,k)=>{const an=-Math.PI/2+TAU*k/12,x=150*Math.cos(an),y=150*Math.sin(an),r=cellRadius(x,y,lev)/150;return [x*r,y*r]});
+   for(let k=0;k<12;k++){const q=outer[k],to=outer[(k+[4,5,3][k%3])%12],u=smooth(4.1+.06*k,5.15+.068*k,t);
+     if(u>0)api.line(cellShow(q,.01),cellShow([q[0]+(to[0]-q[0])*u,q[1]+(to[1]-q[1])*u],.01),cellTone(alpha*(k%3?50:97)),.95);}
+ }
+ stroke(api,sidesAt(lev).map(p=>[p[0],p[1],.02]),true,null,1.6);
+}
+// the same cells as Cellular Grain shows them, without the measuring polygons: `time` is on the 32-second turn
+const GRAIN_STAGE=[16.43,18.25,19.64,20.86,21.93,22.56,23.1];
+function cellsGrain(api,time){
+ const k=Math.max(0,GRAIN_STAGE.findLastIndex((at,i)=>i<6&&time>=at)),lev=Math.min(6,k+smooth(GRAIN_STAGE[k],GRAIN_STAGE[k+1],time));
+ const F=cellField(),extent=.93*smooth(16.43,17.48,time)*(1-smooth(21.55,23.35,time)),age=Math.max(0,Math.min(94,(time-16.43)*15.6)),a=Math.floor(age);let fr=age-a;fr=fr*fr*(3-2*fr);
+ if(extent>.004&&api.flag('faces')){
+   const tile=F.V.map((p,i)=>{const s=cellRadius(p[0],p[1],lev)/Math.max(F.triR[i],1e-6);return [p[0]*s,p[1]*s]});
+   for(let i=0;i<CELL_COUNT;i++){const live=(1-fr)*F.active[a][i]+fr*F.active[a+1][i],trace=(1-fr)*F.memory[a][i]+fr*F.memory[a+1][i],v=(64*trace+199*live)*(.79+.21*F.sig[i])*extent;
+     if(v<=1)continue;
+     const pts=F.faces[i].map(q=>tile[q]),c=[(pts[0][0]+pts[1][0]+pts[2][0])/3,(pts[0][1]+pts[1][1]+pts[2][1])/3],sh=.83+.11*live;
+     api.face(pts.map(p=>cellShow([c[0]+(p[0]-c[0])*sh,c[1]+(p[1]-c[1])*sh],-.02)),cellTone(v));}
+ }
+ stroke(api,sidesAt(lev).map(p=>[p[0],p[1],.02]),true,null,1.5);
+}
 // ── The loop films that are a whole turn with a ten-second passage set into it ──
 // The films were assembled so (archive/dao-root/assemble.py): the turn up to the triangle, then the passage, then the
 // circle. Each film's beats below are measured from its frames at five frames a second.
@@ -966,6 +1047,7 @@ const LOOP={
  'film-sol-3d-dao-3d-faceted-study':{...passageOnly,passage:'solid',track:[[0,'','','']]},
  'film-sol-3d-dao-3d-faceted-study-v2':{...passageOnly,passage:'solid',cuts:true,track:[[0,'','','']]},
  'film-root-test-insert':{...passageOnly,passage:'sides'},
+ 'film-sol-2d-dao-2d-local-rules':{...passageOnly,passage:'cells',track:[[0,'','','']]},
  'film-root-test-composite':{...turn37,passage:'sides'},
  'film-root-2d-local-rules':{...turn37,passage:'cells'},
  'film-root-3d-faceted-study':{...turn37,passage:'solid'},
@@ -978,7 +1060,7 @@ const LOOP={
 };
 function passage(api,f,q){
  if(f.passage==='solid'){solidFilm(api,q,f.cuts);return}
- if(f.passage==='cells'){dyadic(api,q/10);if(q<9.1)localGrowth(api,q/9.1);return}        // the cells themselves are still the earlier redrawing
+ if(f.passage==='cells'){cellsFilm(api,q);return}
  // the sides alone, doubling six times; each doubling is quicker than the last, in the proportions of the film's own script
  const k=SIDES.findIndex((at,i)=>q<SIDES[i+1]);
  if(k<0||k>=6){stroke(api,regular(192),true,null,1.5);return}
@@ -1124,7 +1206,7 @@ function filmFrame(api,s){
    stroke(api,pts);pts.forEach(p=>softDot(api,p));return}
  if(['edge','polar','fourth','minkowski'].includes(s.profile)){
    if(sec<18.3){polygon(api,sec,s.profile);return}
- }else if(time<23.1){grow(api,smooth(16.43,23.1,time),s);return}
+ }else if(time<23.1){if(s.profile==='grain'&&!s.sketch)cellsGrain(api,time);else grow(api,smooth(16.43,23.1,time),s);return}
  if(api.flag('edges'))api.ring(origin,1,null,1.5);
  else regular(64).forEach(p=>softDot(api,p,.9));
 }
@@ -1134,12 +1216,14 @@ const earlyPreviews = {
   flat:19, cont:22, myriad:2, first:6
 };
 // A film that has been redrawn from its frames keeps its address; its earlier, cut-down redrawing becomes a draft of its own.
+const GRAIN_CELLS=new Set(['film-root-cellular-grain']);
 const redrawn=s=>{const key=EARLY_OF[s.id],loop=LOOP[s.id];
-  if(loop)return {...s,seconds:loop.len,details:s.details+(loop.only?'':' The turn\'s beats are the film\'s own, measured from its frames.')+(loop.passage==='solid'?' The solid is drawn from the film\'s own script: its turning, its light, and the wave of lit faces.':'')};
+  if(loop)return {...s,seconds:loop.len,details:s.details+(loop.only?'':' The turn\'s beats are the film\'s own, measured from its frames.')+(loop.passage==='solid'?' The solid is drawn from the film\'s own script: its turning, its light, and the wave of lit faces.':loop.passage==='cells'?' The cells are the film\'s own: its tiling, its rule, and its very sequence of births, carried over as data.':'')};
+  if(GRAIN_CELLS.has(s.id))return {...s,details:s.details+' The cells are the film\'s own: its tiling, its rule, and its very sequence of births, carried over as data.'};
   return key?{...s,film:key,seconds:EARLY[key].len,details:EARLY[key].details+' Redrawn from the film\'s own frames, measured every tenth of a second.'}:s};
 const firstRedrawing=s=>({...s,id:s.id+'-first-redrawing',title:s.title+' · first redrawing',sketch:true,
-  details:'The gallery\'s first redrawing of '+s.title+', kept as a draft: '+s.details+(LOOP[s.id]?' Its beats were not the film\'s, and where it has a solid it is a see-through wire figure.':' It leaves out the film\'s line, its triangle and the dividing sides.')});
-export const studies=[...films.map(redrawn),...films.filter(s=>EARLY_OF[s.id]||LOOP[s.id]).map(firstRedrawing)].map(s=>{
+  details:'The gallery\'s first redrawing of '+s.title+', kept as a draft: '+s.details+(GRAIN_CELLS.has(s.id)?' Its cells are dots and small triangles, not the film\'s.':LOOP[s.id]?' Its beats were not the film\'s; where it has a solid it is a see-through wire figure, and where it has cells they are dots and small triangles.':' It leaves out the film\'s line, its triangle and the dividing sides.')});
+export const studies=[...films.map(redrawn),...films.filter(s=>EARLY_OF[s.id]||LOOP[s.id]||GRAIN_CELLS.has(s.id)).map(firstRedrawing)].map(s=>{
  const laps=s.laps||1;
  const sec=s.seconds||(s.style==='insert'?10:['retreat','sliding','creep','reveal','assembled','composite'].includes(s.style)?32:s.style==='slow'&&s.group==='Dao loop films'?40.3:s.style==='fluid'?34.77:19.7);
  return {...s,period:32*laps,turnMs:sec*1000/32,
