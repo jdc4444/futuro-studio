@@ -4,13 +4,29 @@ Jos, 10 December 2026: "fix the ones that still break the rule. make sure you ke
 
 ## What /dao opens on
 
-Jos, 10 December 2026: "can you make sure the "main draft" of the initial dao animation is the entrypoint for site? its family of variations can be tucked behind it as drafts".
+Jos, 10 December 2026, in order: "can you make sure the "main draft" of the initial dao animation is the entrypoint for site? its family of variations can be tucked behind it as drafts"; "it had dividing lines from triangle to circle"; "and it did the afterimage before the shrink i think"; "i posted it on x.com"; "i like the third row in your screenshot but it was one before any of those"; "the answer is always "each step in order""; "i like 5 and 18 as the faces for their threads".
 
-- The first Dao animation is "Geometry of Nothing". Thirty-one cuts of it are in the gallery: eleven first films, seventeen loop films, three cell studies.
-- Its main draft is taken to be the cut the archive names Final, shown as **The Whole Turn** (`film-root-final`). That choice is mine, from the file's name and from the table already calling it the milestone; Jos did not name the cut. It is one line to change: `ENTRY` in `public/dao/taxonomy.js`.
-- `/dao/` with no figure named now opens on it. Before, it opened on the first cut ever made (`film-early-geometry-of-nothing`), a point and rim with no caption.
-- The other thirty cuts are drafts of it. Four of them used to stand as figures of their own, three with a few drafts each: Geometry of Nothing (the first cut), Chapter 42, Flat Opening, 3D Fluid Inversion. They are now drafts too. Every cut keeps its own address.
-- The library's Canon view now shows 233 figures and its Plates view 119.
+- The first Dao animation is "Geometry of Nothing". Its cuts are two threads, listed step by step in the order made in `THREADS` in `public/dao/taxonomy.js`:
+  - **First films**, eleven cuts. Its face is cut 5, **Inversion** (`film-early-inversion`).
+  - **The loop**, twenty cuts: seventeen loop films and the three cell studies made for them. Its face is cut 18, **Faceted Loop · Solid** (`film-root-3d-faceted-study`).
+- A thread's face is the cut that stands for it in the gallery. Every other step is a draft behind its face, in the order made. Every cut keeps its own address.
+- `/dao/` with no figure named opens on the face of the first thread, Inversion. Faceted Loop · Solid is the next figure. That the entry is the first thread's face, and not the second's, is my reading of "each step in order"; it is one line, `ENTRY` in `taxonomy.js`.
+- The numbers 5 and 18 are from the two numbered pictures of the twenty cuts made before the three later cuts (Assembled Loop planar and solid, Cellular Grain); the numbering is the order made.
+- I did not find the post on X: the handle is in neither repository and the app's browser is not signed in there.
+
+### Inversion was redrawn from its film
+
+The gallery does not play the archived films; it redraws them. Its redrawing of Inversion had been cut down to a point, a growing ring and a small disc: no line, no triangle, no dividing sides. That is the thing Jos described as missing.
+
+- It is now redrawn from the film's own frames (`archive/early/Geometry of Nothing - Inversion.mp4` in the research repository, 17.8 s, read only): a point; a line drawn out; a third point lifted to a triangle; the sides dividing up to the circle; the circle turning over into a full disc, the afterimage; the disc shrinking back to the point. Times, sizes and the shrink curve were measured from frames taken every tenth of a second [REAL: the film · CALCULATED: measurements of its frames · the redrawing is ours].
+- Known differences from the film: the six doublings of the sides are given equal time (3.3 s in all), which I fitted to two measured widths rather than to every frame; the film's lettering and its "Dao De Jing 42" folio are not drawn; the disc's rise is the gallery's flat tone.
+- The earlier redrawing is kept as a draft of its own, `film-early-inversion-ring-sketch`, the last step of the first thread.
+
+### Not redrawn
+
+- **Faceted Loop · Solid** in the gallery is a see-through wire figure with dots at its corners. The film is an opaque solid with lit, grained faces. The dividing lines are there; the finish is thinner than the film's.
+- The other ten first films are still the cut-down redrawings (point, ring, disc). Compared with their films, they too are missing the line, the triangle and the dividing sides.
+- The cell passage of the planar loop films is drawn as dots and small triangles; the films show a mesh of triangular cells warped into the growing polygon.
 
 ## How a draft is kept
 

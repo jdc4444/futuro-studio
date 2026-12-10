@@ -26,26 +26,34 @@ export const ORDER_MODES = [
   { key: 'rules',      label: 'Postulates' },
 ];
 
-// The first Dao animation is "Geometry of Nothing". Every cut of it is one family: the eleven first films, the
-// seventeen loop films and the three cell studies made for it. Its main draft is the cut the archive names Final
-// ("The Whole Turn"). That is the figure /dao opens on, and every other cut is tucked behind it as a draft.
-export const ENTRY = 'film-root-final';
-const FIRST_ANIMATION_CUTS = [                              // in the order they were made
-  'film-early-geometry-of-nothing', 'film-early-chapter-42', 'film-early-the-dao', 'film-early-futuro', 'film-early-inversion',
-  'film-early-slow-cut', 'film-early-futuro-3d', 'film-early-the-dao-first', 'film-early-flat-opening', 'film-early-continuous-verse',
-  'film-early-ten-thousand-things', 'film-root-test-insert', 'film-sol-2d-dao-2d-local-rules', 'film-sol-3d-dao-3d-faceted-study',
-  'film-root-test-composite', 'film-root-2d-local-rules', 'film-sol-3d-dao-3d-faceted-study-v2', 'film-root-3d-faceted-study',
-  'film-root-3d-slower-fill', 'film-root-2d-slower-fill', 'film-root-3d', 'film-root-2d', 'film-root-2d-fluid-inversion',
-  'film-root-3d-fluid-inversion', 'film-root-final-2d', 'film-root-final-sliding-verse', 'film-root-zero-to-one', 'film-root-short-cut',
-  'film-root-verse-handoff', 'film-root-cellular-grain',
+// The first Dao animation is "Geometry of Nothing". Its cuts are two threads, each listed here step by step in the
+// order it was made: the eleven first films, and the twenty cuts of the loop (seventeen loop films and the three
+// cell studies made for them). Each thread has one face, the cut that stands for it in the gallery; every other step
+// is tucked behind its face as a draft, in order. /dao opens on the face of the first thread.
+// Jos, 10 December 2026: "i like 5 and 18 as the faces for their threads"; "the answer is always "each step in order"".
+export const THREADS = [
+  {name: 'First films', face: 'film-early-inversion', steps: [
+    'film-early-geometry-of-nothing', 'film-early-chapter-42', 'film-early-the-dao', 'film-early-futuro', 'film-early-inversion',
+    'film-early-slow-cut', 'film-early-futuro-3d', 'film-early-the-dao-first', 'film-early-flat-opening', 'film-early-continuous-verse',
+    'film-early-ten-thousand-things',
+    'film-early-inversion-ring-sketch',                    // the gallery's first redrawing of Inversion, 9 December 2026
+  ]},
+  {name: 'The loop', face: 'film-root-3d-faceted-study', steps: [
+    'film-root-test-insert', 'film-sol-2d-dao-2d-local-rules', 'film-sol-3d-dao-3d-faceted-study', 'film-root-test-composite',
+    'film-root-2d-local-rules', 'film-sol-3d-dao-3d-faceted-study-v2', 'film-root-3d-faceted-study', 'film-root-3d-slower-fill',
+    'film-root-2d-slower-fill', 'film-root-3d', 'film-root-2d', 'film-root-2d-fluid-inversion', 'film-root-3d-fluid-inversion',
+    'film-root-final-2d', 'film-root-final', 'film-root-final-sliding-verse', 'film-root-zero-to-one', 'film-root-short-cut',
+    'film-root-verse-handoff', 'film-root-cellular-grain',
+  ]},
 ];
+export const ENTRY = THREADS[0].face;
 
 // Other iterative film cuts and workprint composites, mapped to their canonical milestone.
 // - 1-layer commentary tests for The Returning Line
 // - 3/7/8-layer commentary build-ups for Indra's Net and the Living Mirror
 // - alternate polygon-interpolation cuts alongside To All Things (and Original Fill, preferred draft)
 export const DRAFT_PARENTS = {
-  ...Object.fromEntries(FIRST_ANIMATION_CUTS.map(id => [id, ENTRY])),
+  ...Object.fromEntries(THREADS.flatMap(t => t.steps.filter(id => id !== t.face).map(id => [id, t.face]))),
 
   'film-text-studies-wang-bi-cellular-grain-comparison': 'film-text-studies-the-returning-line',
   'film-text-studies-zhuangzi-cellular-grain-comparison': 'film-text-studies-the-returning-line',

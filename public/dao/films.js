@@ -638,7 +638,20 @@ const films=[
   "group": "First films",
   "source": "archive/early/Geometry of Nothing - Inversion.mp4",
   "profile": "early",
-  "details": "Point and outer ring invert into a compact filled disc.",
+  "details": "A point. A line is drawn out from it; a third point lifts and the line is a triangle; the triangle's sides divide and divide, six, twelve, twenty-four, up to the circle. The circle turns over into a full disc, an afterimage, and the disc shrinks back to the point. Redrawn from the film's own frames, measured every tenth of a second.",
+  "style": "inversion-film",
+  "seconds": 17.8,
+  "sourceAssets": [
+   "archive/early/Geometry of Nothing - Inversion.mp4"
+  ]
+ },
+ {
+  "id": "film-early-inversion-ring-sketch",
+  "title": "Inversion · first redrawing",
+  "group": "First films",
+  "source": "archive/early/Geometry of Nothing - Inversion.mp4",
+  "profile": "early",
+  "details": "The gallery's first redrawing of Inversion, kept as a draft: a point, a ring growing from it, and a compact filled disc. It leaves out the film's line, its triangle and the dividing sides.",
   "style": "inverse",
   "sourceAssets": [
    "archive/early/Geometry of Nothing - Inversion.mp4"
@@ -820,6 +833,34 @@ function earlyStudy(api,u,style){
     }else disc(api,size,smooth(.62,.78,u),false,tiled);
  }
 }
+// The film "Inversion", redrawn from its own frames: 17.8 s at 30 frames a second, measured every tenth of a second
+// (figure centre, widths, brightness at the centre). A point; a line drawn out from it; a third point lifted to a
+// triangle; the sides dividing and dividing up to the circle; the circle turning over into a full disc, the afterimage;
+// the disc shrinking back to the point. The earlier redrawing, which left the line, triangle and dividing sides out,
+// is kept as the draft `film-early-inversion-ring-sketch`.
+const INV={len:17.8,half:.88,
+ shrinkT:[12.6,12.9,13.2,13.5,13.8,14.1,14.4,14.7,15.0,15.5,16.0],shrinkR:[1,.947,.807,.627,.453,.32,.213,.143,.093,.047,.04]};
+const inversionTrack=[
+ [0,'Dao De Jing · 42','道','The Dao'],[.5,'Dao De Jing · 42','道生一','The Dao gives rise to one.'],
+ [1.9,'Dao De Jing · 42','一生二','One gives rise to two.'],[3.5,'Dao De Jing · 42','二生三','Two gives rise to three.'],
+ [5.4,'Dao De Jing · 42','三生萬物','Three gives rise to the myriad things.'],[11.2,'Dao De Jing · 42','道','The Dao']];
+function inversionFilm(api,t){
+ if(t<1.9){softDot(api,origin);return}
+ if(t<3.5){const reach=INV.half*smooth(1.9,2.7,t),a=[-reach,0,0],b=[reach,0,0];
+   if(api.flag('edges'))api.line(a,b);softDot(api,a);softDot(api,b);return}
+ if(t<5.35){const v=smooth(3.5,4.5,t),tri=regular(3);
+   const pts=[blend(origin,tri[0],v),blend([INV.half,0,0],tri[1],v),blend([-INV.half,0,0],tri[2],v)];
+   stroke(api,pts);pts.forEach(p=>softDot(api,p));return}
+ if(t<8.7){dyadic(api,clip((t-5.35)/3.3));return}
+ if(t<12.65){
+   // the rim dims while a disc comes up inside it, dark at first and then full: the afterimage
+   const level=smooth(11,12,t),rim=Math.max(level,1-.72*smooth(10.7,11.2,t)),pts=regular(64);
+   if(level>.001&&api.flag('faces'))api.face(pts,level>=.999?null:material(level));
+   stroke(api,pts,true,rim>=.999?null:material(rim),1.5);return}
+ const point=3/api.scale,r=point+(1-point)*(sample(INV.shrinkT,INV.shrinkR,Math.min(t,16))-.04)/.96;
+ if(t>=16||r<=point*1.02){softDot(api,origin);return}
+ const pts=regular(64,0,r);if(api.flag('faces'))api.face(pts,null);stroke(api,pts,true,null,1.5);
+}
 function captionAt(list,t,cyclic){
  let result=cyclic?list.at(-1):canon[0];
  for(const entry of list){if(entry[0]>t)break;result=entry}
@@ -827,6 +868,7 @@ function captionAt(list,t,cyclic){
 }
 function filmCaption(study,t,sec){
  const track=tracks[study.cue];
+ if(study.style==='inversion-film')return captionAt(inversionTrack,sec*INV.len/19.7,true).slice(2).join('\n');
  let entry=captionAt(canon,sec,true);
  if(study.profile==='early'&&study.style==='zero'){return sec>14?'0':''}
  if(!track)return entry.slice(2).join('\n');
@@ -866,6 +908,7 @@ function filmFrame(api,s){
  const u=sec/19.7;
  if(api.flag('labels'))api.caption(filmCaption(s,total,sec));
  if(!api.flag('geometry'))return;
+ if(s.style==='inversion-film'){inversionFilm(api,u*INV.len);return}
  if(s.profile==='early'){earlyStudy(api,u,s.style);return}
  if(s.style==='insert'){grow(api,u,s);return}
  if(s.cue==='mirror'&&Math.floor(clock/32)===7){mirrorField(api,u);return}
@@ -884,12 +927,12 @@ function filmFrame(api,s){
 }
 // Preview turns taken from each early film's own geometry and 32-turn timeline.
 const earlyPreviews = {
-  zero:21, chapter:17, tile:27, dao:17, inverse:27, slow:27, '3d':27,
+  'inversion-film':11, zero:21, chapter:17, tile:27, dao:17, inverse:27, slow:27, '3d':27,
   flat:19, cont:22, myriad:2, first:6
 };
 export const studies=films.map(s=>{
  const laps=s.laps||1;
- const sec=s.style==='insert'?10:['retreat','sliding','creep','reveal','assembled','composite'].includes(s.style)?32:s.style==='slow'&&s.group==='Dao loop films'?40.3:s.style==='fluid'?34.77:19.7;
+ const sec=s.seconds||(s.style==='insert'?10:['retreat','sliding','creep','reveal','assembled','composite'].includes(s.style)?32:s.style==='slow'&&s.group==='Dao loop films'?40.3:s.style==='fluid'?34.77:19.7);
  return {...s,period:32*laps,turnMs:sec*1000/32,
    previewTurn:s.profile==='early' ? earlyPreviews[s.style] : undefined,
    draw:api=>filmFrame(api,s)};
