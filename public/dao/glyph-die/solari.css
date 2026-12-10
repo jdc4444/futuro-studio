@@ -1,0 +1,235 @@
+/* Dao smoked-quartz plates and a split-flap register, on the black stage. */
+body[data-figure='wordcel'] {
+  --gold: #b7d3df;
+  --line: rgba(175, 197, 210, 0.18);
+  --lift: rgba(140, 169, 180, 0.062);
+}
+body[data-figure='wordcel'] textarea {
+  color: #ddedf1;
+}
+#solariStage {
+  position: relative;
+  isolation: isolate;
+  touch-action: none;
+  cursor: grab;
+  height: clamp(330px, 54vh, 660px);
+  margin: 6px 0 8px;
+}
+#solariStage:active {
+  cursor: grabbing;
+}
+#solariCanvas,
+#solariSeats {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#solariSeats {
+  pointer-events: none;
+}
+.station-flap {
+  --flap-size: 32px;
+  --flap-ink: #eef3ed;
+  --upper: #253038;
+  --lower: #151e22;
+  appearance: none;
+  position: relative;
+  display: block;
+  width: var(--flap-size);
+  height: calc(var(--flap-size)*1.19);
+  border: 1px solid rgba(187, 211, 219, 0.35);
+  padding: 0;
+  overflow: visible;
+  border-radius: 3px;
+  background: #071013;
+  perspective: 120px;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.9),
+    0 2px 3px #0007;
+  color: var(--flap-ink);
+  font-family:
+    ui-monospace, SFMono-Regular, Consolas, 'Apple Color Emoji', monospace;
+  font-weight: 600;
+  font-size: calc(var(--flap-size)*0.81);
+  line-height: 1;
+}
+#solariSeats .station-flap {
+  position: absolute;
+  width: 32px;
+  height: 38px;
+  transform-origin: 0 0;
+  pointer-events: auto;
+}
+.station-flap[aria-pressed='true'] {
+  --flap-ink: #ffde9b;
+  --upper: #40372b;
+  --lower: #2b261f;
+  border-color: #d6b77d;
+}
+.station-flap:hover {
+  border-color: #d5e5e8;
+}
+.station-flap.empty {
+  --flap-ink: #7c8787;
+}
+.station-flap .leaf {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  pointer-events: none;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.station-flap .upper,
+.station-flap .outgoing {
+  top: 0;
+  background: linear-gradient(155deg, var(--upper), #162024);
+  border-radius: 2px 2px 0 0;
+  border-bottom: 1px solid #070b0d;
+  transform-origin: center bottom;
+}
+.station-flap .lower,
+.station-flap .incoming {
+  bottom: 0;
+  background: linear-gradient(150deg, var(--lower), #111719);
+  border-radius: 0 0 2px 2px;
+  transform-origin: center top;
+}
+.station-flap .leaf span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 200%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  text-shadow: 0 1px #0007;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+.station-flap .upper span,
+.station-flap .outgoing span {
+  top: 0;
+}
+.station-flap .lower span,
+.station-flap .incoming span {
+  bottom: 0;
+}
+.station-flap .outgoing,
+.station-flap .incoming {
+  visibility: hidden;
+  z-index: 2;
+}
+.station-flap::after {
+  position: absolute;
+  content: '';
+  top: calc(50% - 1px);
+  left: -1px;
+  right: -1px;
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    #a9b2ad 0 5%,
+    #080c0dbb 5% 95%,
+    #a9b2ad 95%
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+.register-head,
+.turn-history,
+.solari-angle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.register-head {
+  margin: 17px 0 9px;
+  color: var(--muted);
+  font: 11px/1.5 var(--mono);
+}
+#solariRegister {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  max-width: 740px;
+  gap: 3px;
+}
+#solariRegister .station-flap {
+  --flap-size: clamp(21px, 2.9vw, 39px);
+  width: 100%;
+  height: calc(var(--flap-size)*1.2);
+  font-size: calc(var(--flap-size)*0.84);
+}
+#solariRecovered {
+  font: 13px/1.5 var(--mono);
+  color: var(--muted);
+  margin-top: 9px;
+}
+.solari-angle {
+  margin-top: 10px;
+}
+.solari-angle select {
+  width: 65px;
+  font-size: 12px;
+}
+.solari-angle input {
+  min-width: 0;
+  flex: 1;
+  accent-color: #aac6d2;
+}
+.solari-angle output {
+  font: 11px var(--mono);
+  margin: 0;
+  min-width: 34px;
+  text-align: right;
+}
+.cell-controls {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr auto auto;
+  gap: 5px;
+}
+.cell-controls > * {
+  min-width: 0;
+  font: 12px var(--mono);
+  padding: 7px 4px;
+}
+.turn-history {
+  font: 11px var(--mono);
+  margin-top: 7px;
+  color: var(--muted);
+}
+.turn-history button {
+  font: inherit;
+  padding: 3px 6px;
+}
+#solariPlay {
+  margin-left: auto;
+}
+.paging #solariPage {
+  width: 4.7em;
+}
+@media (max-width: 760px) {
+  #solariStage {
+    height: clamp(275px, 40svh, 405px);
+  }
+  #solariRegister {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 3px;
+    max-width: 405px;
+  }
+  #solariRegister .station-flap {
+    height: 28px;
+    font-size: 19px;
+  }
+  .register-head {
+    margin-top: 8px;
+  }
+  .register-head,
+  #solariReadout {
+    font-size: 10px;
+  }
+}

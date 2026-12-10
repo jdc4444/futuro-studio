@@ -1,6 +1,7 @@
 import './die.js';
 import { explainByte } from './packet-reader.js';
 import { sator } from './wordcel.js';
+import { mountTesseract } from './tesseract.js';
 import { mountSquare } from './square.js';
 import { mountDreidel } from './dreidel.js';
 
@@ -10,11 +11,13 @@ let result;
 const die = window.mountGlyphDie((i) =>
     result ? explainByte(result.packet, i) : '',
   ),
-  square = mountSquare();
+  square = mountSquare(),
+  solari = mountTesseract();
 mountDreidel();
 const titles = {
   'glyph-die': 'Glyph die',
-  wordcel: 'Wordcel square',
+  wordcel: 'Wordcel',
+  'square-draft': 'Wordcel square · draft',
   dreidel: 'Dreidel',
 };
 const descriptions = {
@@ -37,6 +40,7 @@ let view,
   worker,
   timer;
 function syncSquare() {
+  solari.setSource(result, $('glyphMode').value);
   if (!result) return;
   const { glyphs, packet } = result;
   if ($('glyphMode').value === 'text')
@@ -96,6 +100,8 @@ function compile() {
       'dieControls',
       'squareViewer',
       'squareControls',
+      'solariControls',
+      'solariViewer',
       'packetDetails',
     ])
       $(id).inert = state;
@@ -112,6 +118,7 @@ function compile() {
       worker = null;
       if (error) {
         result = null;
+        solari.setSource(null, $('glyphMode').value);
         die.setText([], new Uint8Array());
         square.setSource(0, () => null);
         $('compileStatus').textContent = 'Could not compile. ' + error;
@@ -125,22 +132,38 @@ function compile() {
     current.postMessage(text);
   }, 70);
 }
-const example = () => (view === 'wordcel' ? sator : alphabet.join(''));
+const example = () =>
+  view === 'wordcel' || view === 'square-draft' ? sator : alphabet.join('');
 function changeView(next) {
   view = Object.hasOwn(titles, next) ? next : 'glyph-die';
+  document.body.dataset.figure = view;
+  if (view !== 'wordcel') solari.hide();
+  $('squareDraftLink').hidden = view !== 'wordcel';
+  const packetDescription =
+    view === 'wordcel'
+      ? 'Eight binary flaps carry one byte, most significant first.'
+      : 'Four base-six digits carry one byte, most significant first.';
+  $('packetFormat').textContent = packetDescription;
+  $('packetKey').hidden = view === 'wordcel';
+  $('glyphMode').options[1].textContent =
+    view === 'wordcel' ? 'Compiled packet · bits' : 'Compiled packet';
   document.title = titles[view] + ' — Dao · Futuro';
   $('title').textContent = titles[view];
   for (const a of $('instruments').children) {
-    if (a.dataset.view === view) a.setAttribute('aria-current', 'page');
+    if (a.dataset.view === (view === 'square-draft' ? 'wordcel' : view))
+      a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   for (const [id, owner] of Object.entries({
     glyphViewer: 'glyph-die',
     dieControls: 'glyph-die',
     dieNotes: 'glyph-die',
-    squareViewer: 'wordcel',
-    squareControls: 'wordcel',
-    wordNotes: 'wordcel',
+    solariViewer: 'wordcel',
+    solariControls: 'wordcel',
+    solariNotes: 'wordcel',
+    squareViewer: 'square-draft',
+    squareControls: 'square-draft',
+    wordNotes: 'square-draft',
     topViewer: 'dreidel',
     topTools: 'dreidel',
     dreidelNotes: 'dreidel',
@@ -152,7 +175,9 @@ function changeView(next) {
       ? 'Drag to turn · tap a face'
       : view === 'dreidel'
         ? '4 inscribed faces'
-        : '';
+        : view === 'wordcel'
+          ? '4D · drag to orbit'
+          : '';
   if (
     view !== 'dreidel' &&
     !custom &&
@@ -162,7 +187,8 @@ function changeView(next) {
     compile();
   }
   if (view === 'glyph-die') die.show();
-  if (view === 'wordcel') square.show();
+  if (view === 'square-draft') square.show();
+  if (view === 'wordcel') solari.show();
 }
 $('example').onclick = () => {
   custom = false;
@@ -179,7 +205,7 @@ $('glyphMode').addEventListener('change', syncSquare);
 $('packetKey').textContent = alphabet
   .map((mark, i) => i + ' ' + mark)
   .join('   ');
-$('instruments').addEventListener('click', (e) => {
+document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-view]');
   if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
     return;
@@ -187,6 +213,12 @@ $('instruments').addEventListener('click', (e) => {
   if (view !== a.dataset.view) history.pushState(null, '', a.href);
   changeView(a.dataset.view);
 });
-const route = () => location.pathname.split('/').filter(Boolean).at(-1);
+const route = () => {
+  const name = location.pathname.split('/').filter(Boolean).at(-1);
+  return name === 'wordcel' &&
+    new URLSearchParams(location.search).get('draft') === 'square'
+    ? 'square-draft'
+    : name;
+};
 window.addEventListener('popstate', () => changeView(route()));
 changeView(route());
