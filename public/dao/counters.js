@@ -1078,8 +1078,20 @@ function projectedHull(a,shared){
 }
 scene('outer-cube-inner-octahedron','Outer cube, inner octahedron',21,'Thread · cube_core_slice.py','Two parity tetrahedra in a cube enclose an octahedral core; successive mirror reflections refine its equatorial cut toward a circle.',a=>projectedHull(a,false),'Form studies');
 scene('shared-event','Shared event · Tetrahedron to circle',21,'Thread · shared_event_slice.py','Open four tetrahedral corners into the octahedral core and watch its convex equatorial cut grow past thirty-two sides toward the circle.',a=>projectedHull(a,true),'Form studies');
-scene('one-crossing-one-flip','One crossing, one flip',8,'Thread · One crossing, one flip.gif','A point crosses between two mirrors: each crossing flips the active end (○ ⇄ ●), so one round trip returns to empty. The line between mirrors is a drawing choice.',a=>{
- const side=a.turn%2,ends=[[-.76,0,0],[.76,0,0]];a.line(...ends);
+const flipAsk={at:null,turn:-1,ends:null};
+function oneFlip(a,ask){
+ const ends=[[-.76,0,0],[.76,0,0]];
+ if(ask){flipAsk.ends=ends;if(flipAsk.at!==null&&a.turn!==flipAsk.turn)flipAsk.at=null}
+ const side=ask&&flipAsk.at!==null?flipAsk.at:a.turn%2;a.line(...ends);
  ends.forEach((p,i)=>a.dot(p,6,null,i===side));a.dot(lerp(ends[side],ends[1-side],a.phase),3);
- caption(a,side?'●':'○');
-});
+ caption(a,ask?(side?'right · yes · ●':'left · no · ○'):side?'●':'○');
+}
+scene('one-crossing-one-flip','One crossing, one flip',8,'Thread · One crossing, one flip.gif','A point crosses between two mirrors: each crossing flips the active end (○ ⇄ ●), so one round trip returns to empty. The line between mirrors is a drawing choice.',a=>oneFlip(a));
+scene('first-question-left-or-right','First question · Left or right?',8,'Thread · One crossing, one flip.gif','Left or right? The filled end is the answer, left · no · ○ or right · yes · ●; click the nearer end to answer, and the figure goes back to stepping on the next turn.',a=>oneFlip(a,true));
+studies[studies.length-1].onClick=ev=>{
+ if(!flipAsk.ends)return false;
+ let best=-1,bd=Infinity;
+ flipAsk.ends.forEach((p,i)=>{const q=ev.projectPoint(p),d=Math.hypot(q[0]-ev.x,q[1]-ev.y);if(d<bd){bd=d;best=i}});
+ if(best<0)return false;
+ flipAsk.at=best;flipAsk.turn=ev.turn;return true;
+};

@@ -31,11 +31,11 @@ function sphere(a,ctr,r,color=gray){
   a.ring(ctr,r,rgb(a,color),.8);
   polygon(a,ctr,r,40,0,color,1);
 }
-function cross(a,ctr,r,count=3,tips=true){
+function cross(a,ctr,r,count=3,tips=true,lit=-1){
   for(let i=0;i<count*2;i+=2){
     const p=add(ctr,mul(axes[i],r)),q=add(ctr,mul(axes[i+1],r));
     lines(a,[p,q],false,gold);
-    if(tips){a.dot(p,2.6,rgb(a,gold));a.dot(q,2.6,rgb(a,gold))}
+    if(tips){a.dot(p,i===lit?5:2.6,rgb(a,gold));a.dot(q,i+1===lit?5:2.6,rgb(a,gold))}
   }
 }
 function body(a,indices,scale=1,ctr=origin,distances=[2],opts={}){
@@ -184,8 +184,24 @@ function axesInside(a){
   body(a,seq(k),.57,origin,[1,2],{active:k-1});
   caption(a,k+' of 8 corners · '+Math.ceil(Math.log2(k))+' open axes');
 }
-function crossShells(a){
-  const n=frame(a,3),r=.51;
+// An alt of Two radii of the cross: each turn lights the next of the six directions as an answer.
+const WAYS=['right · +x','left · −x','up · +y','down · −y','toward you · +z','away · −z'];
+const faced={at:null,turn:-1};
+function answerWay(ev){
+  let best=-1,bd=Infinity;
+  axes.forEach((p,i)=>{const q=ev.projectPoint(mul(p,.51)),d=Math.hypot(q[0]-ev.x,q[1]-ev.y);if(d<bd){bd=d;best=i}});
+  if(best<0||bd>34)return false;
+  faced.at=best;faced.turn=ev.turn;return true;
+}
+function crossShells(a,ask=false){
+  const r=.51;
+  if(ask){
+    if(faced.at!==null&&a.turn!==faced.turn)faced.at=null;
+    const w=faced.at!==null?faced.at:frame(a,6);
+    cross(a,origin,r,3,true,w);a.dot(origin,3);sphere(a,origin,r,gold);
+    caption(a,WAYS[w]);return;
+  }
+  const n=frame(a,3);
   cross(a,origin,r);a.dot(origin,3);sphere(a,origin,r,gold);
   if(n){sphere(a,origin,r*Math.sqrt(3),blue);body(a,n===1?even:seq(8),r,origin,n===1?[2]:[1,2]);lines(a,[origin,mul(cube[0],r)],false,blue)}
   caption(a,['Six axis tips on the inner sphere','Four tetrahedral corners on the outer sphere','Eight corners on the same outer sphere'][n]);
@@ -287,8 +303,23 @@ function mesh(a,data,r,inflate=0){
   if(a.flag('edges'))for(const [i,j] of data.edges)a.line(v[i],v[j],rgb(a,gray),.65);
   v.forEach((p,i)=>a.dot(p,i<6?2.8:1.15,rgb(a,i<6?gold:gray)));
 }
-function formation(a,clean){
-  const n=frame(a,11),r=.80;
+// An alt of Sphere formation · front plane: the first seven shapes, one per turn, as an answer.
+const SHAPES=['Point','Line','Triangle','Square','Tetrahedron','Two tetrahedra','Sphere · 32 triangles'];
+const SHAPE_CORNERS=[1,2,3,4,4,8,18];
+const shapeAnchors=r=>[origin,[r,0,0],[0,r,0],[0,-r,0],mul(cube[0],r/Math.sqrt(3)),mul(cube[7],r/Math.sqrt(3)),mul(unit([1,1,0]),r)];
+const shaped={at:null,turn:-1};
+function answerShape(ev){
+  let best=-1,bd=Infinity;
+  shapeAnchors(.80).forEach((p,i)=>{const q=ev.projectPoint(p),d=Math.hypot(q[0]-ev.x,q[1]-ev.y);if(d<bd){bd=d;best=i}});
+  if(best<0||bd>34)return false;
+  shaped.at=best;shaped.turn=ev.turn;return true;
+}
+function formation(a,clean,ask=false){
+  let n=frame(a,11);const r=.80;
+  if(ask){
+    if(shaped.at!==null&&a.turn!==shaped.turn)shaped.at=null;
+    n=shaped.at!==null?shaped.at:frame(a,7);
+  }
   if(n===0)a.dot(origin,5);
   if(n===1)cross(a,origin,r,1);
   if(n===2||n===3){
@@ -306,6 +337,7 @@ function formation(a,clean){
     else {mesh(a,geodesics[n===9?3:2],scale);if(n===10)mesh(a,geodesics[2],2*scale)}
     mesh(a,geodesics[n===9?2:3],last*scale);
   }
+  if(ask){caption(a,SHAPES[n]+' · '+SHAPE_CORNERS[n]+(SHAPE_CORNERS[n]===1?' corner':' corners'));return}
   caption(a,['Point','Line','Three points on a circle','Equatorial cross and square','Four noncoplanar points','Two tetrahedra','32 spherical triangles','128 spherical triangles','512 spherical triangles','Radius doubles','Radius doubles again'][n]);
 }
 function decision(a){
@@ -521,6 +553,7 @@ export const studies=[
   study('nested_spheres_carry','Nested spheres · whole Dao loop',65,scaleRead,nested),
   study('cross_meets_pyramids','Cross meets pyramids',9,'Each count opens the next axis of a three-way cross while parity splits the cube corners into two tetrahedra. On the ninth state, all eight empty and carry to the center.',axesInside),
   study('cross_spheres','Two radii of the cross',3,'Six tips of three perpendicular axes stand on an inner sphere of radius 1. Their eight signed sums stand on an outer sphere of radius √3.',crossShells),
+  {...study('first_question_which_way','First question · Which way are you facing?',6,'An alt of Two radii of the cross. Each turn lights the next of the six directions as an answer: right, left, up, down, toward you, away. The other end of the same axis is the opposite way. Click an axis tip to give your own.',a=>crossShells(a,true)),source:'archive/three-axes-and-spheres/cross_spheres.html',onClick:answerWay},
   study('six_vs_eight','Six directions, eight corners',3,'Six face centers of a cube form an octahedron; its eight corners split into two parity tetrahedra around that shared core.',sixEight),
   study('smush_stella','Shared octahedron',32,'Begin at the six-cornered octahedron. Raising eight apices from its face centers to the cube corners forms the two interlocked parity tetrahedra. Stellation height is an added rule.',stellate),
   study('simplex_in_cube','The simplex in the cube',8,'Walk the eight corners of the cube in binary order. Even corners, odd corners, and their union grow side by side; each completed parity class closes a regular tetrahedron.',simplex),
@@ -533,6 +566,7 @@ export const studies=[
   study('hilbert_space_vs_3d','Basis hop and unit vector',60,'Discrete hops among three axis tips beside a continuous unit vector on a quantum state sphere. Every fifteenth turn, squared components weight a deterministic bit-reversed draw onto one signed axis.',hilbert),
   study('sphere_formation_3d','Sphere formation · equator',11,'From a point, draw a line, an equatorial triangle, a four-point cross, two parity tetrahedra, and three octahedral subdivisions of 32, 128, and 512 triangles, then double the shell radius twice. Midpoint normalization is the added embedding rule.',a=>formation(a,false)),
   study('sphere_formation_3d_clean','Sphere formation · front plane',11,'Open point, line, triangle, and square in the front plane before depth enters, then subdivide the octahedron along great circles into 32, 128, and 512 spherical triangles.',a=>formation(a,true)),
+  {...study('first_question_favourite_shape','First question · What is your favourite shape?',7,'An alt of Sphere formation · front plane. Each turn shows the next shape as an answer, with its count of corners: point, line, triangle, square, tetrahedron, two tetrahedra, sphere. Click near a shape\'s corner to give your own.',a=>formation(a,true,true)),source:'archive/three-axes-and-spheres/sphere_formation_3d_clean.html',onClick:answerShape},
   study('step6_to_7_decision','Flat midpoint or spherical midpoint',32,'Hold the six axis tips fixed while 128 flat triangles of a subdivided octahedron breathe outward onto the unit sphere. The radial push marks the seam between flat facets and curvature.',decision),
   {...study('outward_pathhome_3d','Integer shells and the return home',64,'Integer triples satisfying x² + y² + z² = 0, 1, 3, 9, 41, 81, and 225 form nested shells, each walked by a nearest-neighbor tour before folding back to zero. The returning swirl is a drawing choice.',pathHome),sourceUrl:'/dao/nearest-neighbor-pathseeker/'},
   study('lightning_vs_carry','Lightning and carry',32,'Set the eight-step binary carry walk from 000 to 1000 beside the ten-station lightning path across three pillars.',lightning),

@@ -150,8 +150,9 @@ function seasonAt(turn) {
   return seasons[((turn % seasons.length) + seasons.length) % seasons.length];
 }
 
-function waxingWaning(a) {
-  const figure = seasonAt(a.turn);
+function waxingWaning(a, ask = null) {
+  const turn = ask ? askedAt(ask, a) : a.turn;
+  const figure = seasonAt(turn);
   const spacing = .245, dotX = .27;
   const row = slot => (2.5 - slot) * spacing;
   const arc = u => [dotX + .53 * Math.sin(Math.PI*u), row(0) * Math.cos(Math.PI*u), 0];
@@ -167,7 +168,7 @@ function waxingWaning(a) {
   }
   for (let id = 0; id < 6; id++) {
     // Identity stays with the dot; its slot moves up once per turn.
-    const slot = (id - a.turn % 6 + 6) % 6;
+    const slot = (id - turn % 6 + 6) % 6;
     const returning = slot === 0;
     const [x,y] = returning ? arc(u) : [dotX, row(slot) + spacing*u];
     let on = figure.word[slot] === '1';
@@ -184,6 +185,7 @@ function waxingWaning(a) {
     a.dot([x,y,.01], Math.max(4,Math.min(9,a.scale*.031)), color, on);
   }
   a.label([0,.94,0], figure.number+' · '+figure.name+' · '+figure.gloss);
+  if (ask) a.caption(ask.words(turn));
 }
 
 function receivedFigure(turn) {
@@ -659,8 +661,8 @@ function xiantianSquarePos(syVal) {
   return [x, y, z];
 }
 
-function drawXiantianCircleSquare(a) {
-  const syVal = ((a.turn % 64) + 64) % 64;
+function drawXiantianCircleSquare(a, ask = null) {
+  const syVal = ask ? askedVal(ask, a) : ((a.turn % 64) + 64) % 64;
   const oppVal = 63 ^ syVal;
   const cur = shaoYongByVal[syVal];
   const opp = shaoYongByVal[oppVal];
@@ -716,8 +718,9 @@ function drawXiantianCircleSquare(a) {
 
   const loTri = NATIVE_TRIGRAMS[(syVal >> 3) & 7];
   const upTri = NATIVE_TRIGRAMS[syVal & 7];
-  a.label([0, 1.05, 0], cur.fig.number + ' · ' + cur.fig.name + ' · ' + cur.fig.gloss + '   (' + syVal.toString(2).padStart(6, '0') + ')');
-  a.caption(
+  if (!(ask && ask.plain)) a.label([0, 1.05, 0], cur.fig.number + ' · ' + cur.fig.name + ' · ' + cur.fig.gloss + '   (' + syVal.toString(2).padStart(6, '0') + ')');
+  if (ask) a.caption(ask.words(syVal));
+  else a.caption(
     'Lower ' + loTri.sym + ' ' + loTri.zh + ' × Upper ' + upTri.sym + ' ' + upTri.zh + ' · ' +
     'Opposite through zero: ' + opp.fig.number + ' ' + opp.fig.name + ' (' + oppVal.toString(2).padStart(6, '0') + ')'
   );
@@ -752,6 +755,55 @@ function sonifyHexagramSequenceTurn(figure, prevFigure, turn, sound) {
   }
 }
 
+
+// First questions: alts of the circle (how old, which note) and of the twelve turns (which month).
+// The lit figure is the answer; a click gives your own; when the turn advances it goes back to stepping.
+function askedState(period, words, pick, sounded) {
+  const ask = {period, at: null, turn: -1, words};
+  ask.n = turn => (ask.at !== null && turn === ask.turn) ? ask.at : ((turn % period) + period) % period;
+  ask.click = (ev, sound) => {
+    const best = pick(ev);
+    if (best < 0) return false;
+    ask.at = best; ask.turn = ev.turn;
+    if (sounded && sound && sound.playHarp) sound.playHarp({degree: best + 1, octave: 0, pluckPos: 0.29, velocity: 0.75, pan: 0});
+    return true;
+  };
+  return ask;
+}
+function askedAt(ask, a) {
+  if (ask.at !== null && a.turn !== ask.turn) ask.at = null;
+  return ask.n(a.turn);
+}
+// The circle counts a figure's lines from the bottom as the highest place; the trigram table counts the bottom
+// line as the lowest. REV3 turns one into the other, so the figure lit is the trigram named.
+const REV3 = [0, 4, 2, 6, 1, 5, 3, 7];
+const askedVal = (ask, a) => { const n = askedAt(ask, a); return ask.note ? REV3[n] * 9 : n; };
+function nearest(ev, pts) {
+  let best = -1, bd = Infinity;
+  pts.forEach(([p, i]) => { const q = ev.projectPoint(p), d = Math.hypot(q[0] - ev.x, q[1] - ev.y); if (d < bd) { bd = d; best = i; } });
+  return bd > 34 ? -1 : best;
+}
+const bits6 = n => n.toString(2).padStart(6, '0');
+const ageAsk = askedState(64, v => v + ' · ' + bits6(v),
+  ev => nearest(ev, shaoYongByVal.map((s, v) => [xiantianCirclePos(v), v])));
+ageAsk.plain = true;
+const SOLFEGE = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Ti', 'Do'];
+const noteAsk = askedState(8, v => {
+  const t = NATIVE_TRIGRAMS[REV3[(v >> 3) & 7]];
+  return SOLFEGE[t.degree - 1] + (t.degree === 8 ? ' (the octave)' : '') + ' · ' + t.en + ' ' + t.sym + ' · ' + (v >> 3 & 7).toString(2).padStart(3, '0');
+}, ev => nearest(ev, [].concat(
+  [0,1,2,3,4,5,6,7].map(d => [xiantianCirclePos(REV3[d] * 9), d]),
+  [0,1,2,3,4,5,6,7].map(d => [xiantianSquarePos(REV3[d] * 9), d]))), true);
+noteAsk.note = true;
+const ORDINALS = ['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth','Eleventh','Twelfth'];
+const monthAsk = askedState(seasons.length, turn => ORDINALS[((turn % 12) + 12) % 12] + ' of twelve · ' + seasonAt(turn).word + '\nClick around the figure like a clock to give your own.',
+  ev => {
+    const c = ev.projectPoint([.27, 0, 0]), dx = ev.x - c[0], dy = ev.y - c[1];
+    if (Math.hypot(dx, dy) < 8) return -1;
+    const ang = (Math.atan2(dx, -dy) + 2 * Math.PI) % (2 * Math.PI);
+    return Math.floor(ang / (Math.PI / 6)) % 12;
+  });
+
 const shared={group:'I Ching and Hermetic Qabalah',objectOrbit:true,source:'The Chinese Cosmos · Aleister Crowley',sourceUrl:crowley};
 export const studies=[
   voiced,
@@ -778,6 +830,21 @@ export const studies=[
     },
     source:'Shao Yong · Xiantian Fangyuan Tu (11th c.) · Leibniz (1703)',sourceUrl:'https://ctext.org/book-of-changes/shuo-gua',
     details:'Shao Yong’s eleventh-century circle-and-square diagram, sent to Leibniz in 1701. With the bottom line as the first split (2⁵) and the top line as the last (2⁰), the inner 8×8 square counts from 000000 (坤) to 111111 (乾) while its diagonal holds the eight doubled trigrams; the outer ring parts into rising yang (復 → 乾) and returning yin (姤 → 坤). Seen straight on, the diagram is flat; turned in depth, Hamming weight lifts the sixty-four figures into the seven layers of a six-cube whose thirty-two complement chords all cross at zero.'},
+  // An alt of Shao Yong's circle: the lit figure, counted 0 to 63, is the answer.
+  {id:'first-question-how-old',title:'First question · How old are you?',group:'I Ching',period:64,
+    startPaused:true,previewTurn:19,turnMs:1400,animateStep:true,
+    wordAt:turn=>bits6(ageAsk.n(turn)),
+    draw:a=>drawXiantianCircleSquare(a,ageAsk),onClick:ageAsk.click,
+    source:'Shao Yong · Xiantian Fangyuan Tu (11th c.) · Leibniz (1703)',sourceUrl:'https://ctext.org/book-of-changes/shuo-gua',
+    details:'An alt of Shao Yong’s circle and square. Each turn lights the next of the sixty-four figures as an answer, counted from 0 to 63, and the caption gives the number with its six bits. Click a figure on the circle to give your own.'},
+  // An alt of the same circle: its eight doubled trigrams are the eight scale degrees.
+  {id:'first-question-favourite-note',title:'First question · What is your favourite note?',group:'I Ching',period:8,
+    startPaused:true,previewTurn:4,turnMs:1400,animateStep:true,
+    figureAt:turn=>shaoYongByVal[REV3[noteAsk.n(turn)]*9].fig,
+    wordAt:turn=>bits6(REV3[noteAsk.n(turn)]*9),
+    draw:a=>drawXiantianCircleSquare(a,noteAsk),onClick:noteAsk.click,
+    source:'Shao Yong · Xiantian Fangyuan Tu (11th c.) · Leibniz (1703)',sourceUrl:'https://ctext.org/book-of-changes/shuo-gua',
+    details:'An alt of Shao Yong’s circle and square. The eight doubled trigrams are the eight scale degrees, Do to the octave. Each turn lights the next as an answer and the caption names it with its three bits. Click one of the eight to give your own and hear it.'},
   {...shared,id:'decrease-increase-crowley',title:'41 ⇄ 42 · Decrease and Increase',period:8,turnMs:1050,draw:reversal,
     details:'Turn the six lines of Decrease upside down and they become Increase, each point keeping its mark as it travels. Two stations light on the helical tree whenever the figure stands upright. Crowley’s table supplies the trigram stations; the helical tree is our spatial frame.'},
   {...shared,id:'i-ching-64',title:'The sixty-four figures · Atlas',period:64,turnMs:2600,reader:true,draw:atlas,
@@ -792,6 +859,12 @@ export const studies=[
     },
     source:'Stanford Encyclopedia of Philosophy · The Yijing',sourceUrl:'https://plato.stanford.edu/archives/fall2020/entries/chinese-change/',
     details:'Twelve tidal figures trace full lines rising from below and yielding back from below. Five points step upward one place per turn while the topmost point arcs down to the bottom and flips its state—a six-place twisted ring counter modeling the classical twelve-month cycle within the sixty-four.'},
+  // An alt of the twelve waxing and waning turns: the lit figure is the answer.
+  {id:'first-question-which-month',title:'First question · Which month?',group:'I Ching',
+    period:seasons.length,previewTurn:3,turnMs:1850,animateStep:true,draw:a=>waxingWaning(a,monthAsk),
+    figureAt:turn=>seasonAt(monthAsk.n(turn)),onClick:monthAsk.click,
+    source:'Stanford Encyclopedia of Philosophy · The Yijing',sourceUrl:'https://plato.stanford.edu/archives/fall2020/entries/chinese-change/',
+    details:'An alt of the twelve waxing and waning turns. Each turn lights the next figure as an answer, first of twelve to twelfth, and the caption gives its six lines as bits. The traditional match of the twelve figures to calendar months is not asserted here. Click around the figure like a clock to give your own.'},
   {id:'king-wen-pairs',title:'Thirty-two pairs · One bit per pair',group:'I Ching',period:64,
     planar:true,startPaused:true,previewTurn:40,turnMs:1550,animateStep:true,figureAt:pairAt,draw:pairedSequence,
     onSoundTurn:(turn,_cv,sound)=>sonifyHexagramSequenceTurn(pairAt(turn),pairAt((turn+63)%64),turn,sound),

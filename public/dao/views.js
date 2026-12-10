@@ -1,7 +1,7 @@
 // Opening angles in gallery coordinates, adapted from the source projection.
 const cameras = {
   'iching-unified-perspective':[0,0],
-  'xiantian-circle-square':[0,0],
+  'xiantian-circle-square':[0,0], 'first-question-how-old':[0,0], 'first-question-favourite-note':[0,0],
   'hexagram-projection':[0,0],
   'decrease-increase-crowley':[.58,.28], 'i-ching-64':[.58,.28],
   'king-wen-nested-spheres':[.58,.33], 'nested-spheres-carry':[.58,.33], 'cross-meets-pyramids':[.56,.34], 'cross-spheres':[.58,.32],
@@ -47,20 +47,21 @@ const cameras = {
   'relation-eigen-3d':[.55,.32], 'relation-sky-earth-wheel':[.48,.30],
   'ladder-higgs-gauge':[.50,.32], 'ladder-regge-bcc-gravity':[.54,.32],
   'first-question-favourite-number':[0,0], 'endless-stair-hidden-carry':[0,Math.PI/2],
+  'first-question-which-way':[.58,.32], 'first-question-favourite-shape':[0,0],
 };
 for(const id of ['eight-turns','nested-eight','third-turn','sphere-return','two-registers']) cameras[id]=[2*Math.PI-5.7,-.3];
 for(const id of ['carry-one-corner','one-clock-carry-spheres','flip-carry-edges']) cameras[id]=[24*Math.PI/180,-16*Math.PI/180];
 
 const front = new Set([
-  'hexagram-projection','return-waxing-waning','king-wen-six-dots','ase-qi',
-  'three-becomes-one','one-crossing-one-flip','fastest-circle','hoop-vs-ball','lightning-vs-carry',
+  'hexagram-projection','return-waxing-waning','first-question-which-month','king-wen-six-dots','ase-qi',
+  'three-becomes-one','one-crossing-one-flip','first-question-left-or-right','fastest-circle','hoop-vs-ball','lightning-vs-carry',
   'handoff-only','one-two-three-link','bottlenecks','shapes-2-bottleneck','shapes-3-relay','calm-shapes',
   'bcc-2-meshing','bcc-2-clear','mc33-decider','dual-contouring','bypass-1-silicon','bypass-2-adaptive',
   'tree-lightning-flash','tree-vs-numogram','angelic-script-guide','compact-assembler','dots-compile',
   'ichthys-wheel',
 ]);
 const openings = {
-  'iching-unified-perspective':40,'xiantian-circle-square':32,
+  'iching-unified-perspective':40,'xiantian-circle-square':32,'first-question-how-old':19,'first-question-favourite-note':4,
   'king-wen-pairs-3d':40,'king-wen-pairs':40,'third-turn':63,'carry-center':8,'king-wen-nested-spheres':40,'nested-spheres-carry':8,'simplex-in-cube':6,'pure-math-3d-time':1,
   'fastest-circle':2,'step6-to-7-decision':16,'smush-stella':10,'hoop-vs-ball':4,'morton-vs-pyramids':3,'stellation-height':6,
   'regge-paper-dome':10,'wampum-binary-belt':12,'inca-khipu-tree':2,'inca-yupana-khipu':8,

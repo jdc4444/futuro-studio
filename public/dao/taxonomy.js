@@ -129,6 +129,12 @@ const EXTRA_TAGS = {
   'first-question-favourite-colour': 'favorite favourite color colour wheel rgb cube hexagon hue afterimage complement grey gray first question start where you are',
   'endless-stair-hidden-carry': 'endless staircase penrose stairs necker cube schroder impossible figure illusion hexagon isometric hidden carry line of sight',
   'first-question-favourite-number': 'favorite favourite number count zero one two three four five six seven eight carry first question start where you are',
+  'first-question-which-way': 'which way facing direction right left up down toward away axis cross first question start where you are',
+  'first-question-favourite-shape': 'favorite favourite shape point line triangle square tetrahedron sphere first question start where you are',
+  'first-question-left-or-right': 'left right yes no one bit flip first question start where you are',
+  'first-question-how-old': 'how old age years count zero to sixty-three first question start where you are',
+  'first-question-favourite-note': 'favorite favourite note sound do re mi fa sol la ti solfege scale degree first question start where you are',
+  'first-question-which-month': 'which month twelve waxing waning year birthday first question start where you are',
 };
 
 // Explicit 6-bit generative rule masks [C, S, I, N, F, U] (bits 0..5) pinned where
