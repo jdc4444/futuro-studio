@@ -16,6 +16,7 @@ import {studies as harpStudies} from './harp.js';
 import {studies as vortexStudies} from './vortex-lightning.js';
 import {studies as gearRayStudies} from './gears-and-rays.js';
 import {studies as chipStudies} from './chip-ladder.js';
+import {studies as fieldStudies} from './fields-and-waves.js';
 import {createDaoSound, DOREMI_KEYS, PRIMARY_INSTRUMENTS} from './sound.js';
 import {setActiveVoicedTrack} from './voiced.js';
 import {RULE_BITS, ORDER_MODES, DRAFT_PARENTS, classifyStudy, hammingDistance} from './taxonomy.js';
@@ -33,6 +34,7 @@ const moduleGroups = [
   ['vortex-lightning', vortexStudies],
   ['gears-and-rays', gearRayStudies],
   ['chip-ladder', chipStudies],
+  ['fields-and-waves', fieldStudies],
 ];
 const moduleOf = new Map();
 for (const [modName, list] of moduleGroups) {
@@ -50,6 +52,7 @@ const collections = [
   ['wheels', 'Wheels & Gears', new Set([...wheelStudies, ...gearRayStudies].map(s => s.id))],
   ['neural', 'Pulse & Strings', new Set([...neuralStudies, ...harpStudies].map(s => s.id))],
   ['chips', 'Chip ladder', new Set(chipStudies.map(s => s.id))],
+  ['fields', 'Fields & Waves', new Set(fieldStudies.map(s => s.id))],
   ['films', 'Films', new Set(films.map(s => s.id))],
 ];
 
