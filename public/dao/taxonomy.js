@@ -26,44 +26,26 @@ export const ORDER_MODES = [
   { key: 'rules',      label: 'Postulates' },
 ];
 
-// Early iterative film cuts and workprint composites (indices 3..46 in creationOrder)
-// mapped to their canonical milestone.
-// - #3..#8, #28..#29: early render/timing cuts of #1 (Geometry of Nothing)
-// - #10..#11: verse/cluster cuts of #9 (Flat Opening)
-// - #12..#22, #25, #27, #30..#31: cellular/faceted insert tests & composites for #26 (Final)
-// - #23: 2D workprint for #24 (3D Fluid Inversion)
-// - #32..#34: 1-layer commentary tests for #35 (The Returning Line)
-// - #36..#40: 3/7/8-layer commentary build-ups for #41 (Indra's Net and the Living Mirror)
-// - #43..#46: alternate polygon-interpolation cuts alongside #42 (To All Things) & #47 (Original Fill, preferred draft)
+// The first Dao animation is "Geometry of Nothing". Every cut of it is one family: the eleven first films, the
+// seventeen loop films and the three cell studies made for it. Its main draft is the cut the archive names Final
+// ("The Whole Turn"). That is the figure /dao opens on, and every other cut is tucked behind it as a draft.
+export const ENTRY = 'film-root-final';
+const FIRST_ANIMATION_CUTS = [                              // in the order they were made
+  'film-early-geometry-of-nothing', 'film-early-chapter-42', 'film-early-the-dao', 'film-early-futuro', 'film-early-inversion',
+  'film-early-slow-cut', 'film-early-futuro-3d', 'film-early-the-dao-first', 'film-early-flat-opening', 'film-early-continuous-verse',
+  'film-early-ten-thousand-things', 'film-root-test-insert', 'film-sol-2d-dao-2d-local-rules', 'film-sol-3d-dao-3d-faceted-study',
+  'film-root-test-composite', 'film-root-2d-local-rules', 'film-sol-3d-dao-3d-faceted-study-v2', 'film-root-3d-faceted-study',
+  'film-root-3d-slower-fill', 'film-root-2d-slower-fill', 'film-root-3d', 'film-root-2d', 'film-root-2d-fluid-inversion',
+  'film-root-3d-fluid-inversion', 'film-root-final-2d', 'film-root-final-sliding-verse', 'film-root-zero-to-one', 'film-root-short-cut',
+  'film-root-verse-handoff', 'film-root-cellular-grain',
+];
+
+// Other iterative film cuts and workprint composites, mapped to their canonical milestone.
+// - 1-layer commentary tests for The Returning Line
+// - 3/7/8-layer commentary build-ups for Indra's Net and the Living Mirror
+// - alternate polygon-interpolation cuts alongside To All Things (and Original Fill, preferred draft)
 export const DRAFT_PARENTS = {
-  'film-early-the-dao': 'film-early-geometry-of-nothing',
-  'film-early-futuro': 'film-early-geometry-of-nothing',
-  'film-early-inversion': 'film-early-geometry-of-nothing',
-  'film-early-slow-cut': 'film-early-geometry-of-nothing',
-  'film-early-futuro-3d': 'film-early-geometry-of-nothing',
-  'film-early-the-dao-first': 'film-early-geometry-of-nothing',
-  'film-root-zero-to-one': 'film-early-geometry-of-nothing',
-  'film-root-short-cut': 'film-early-geometry-of-nothing',
-
-  'film-early-continuous-verse': 'film-early-flat-opening',
-  'film-early-ten-thousand-things': 'film-early-flat-opening',
-
-  'film-root-test-insert': 'film-root-final',
-  'film-sol-2d-dao-2d-local-rules': 'film-root-final',
-  'film-sol-3d-dao-3d-faceted-study': 'film-root-final',
-  'film-root-test-composite': 'film-root-final',
-  'film-root-2d-local-rules': 'film-root-final',
-  'film-sol-3d-dao-3d-faceted-study-v2': 'film-root-final',
-  'film-root-3d-faceted-study': 'film-root-final',
-  'film-root-3d-slower-fill': 'film-root-final',
-  'film-root-2d-slower-fill': 'film-root-final',
-  'film-root-3d': 'film-root-final',
-  'film-root-2d': 'film-root-final',
-  'film-root-2d-fluid-inversion': 'film-root-3d-fluid-inversion',
-  'film-root-final-2d': 'film-root-final',
-  'film-root-final-sliding-verse': 'film-root-final',
-  'film-root-verse-handoff': 'film-root-final',
-  'film-root-cellular-grain': 'film-root-final',
+  ...Object.fromEntries(FIRST_ANIMATION_CUTS.map(id => [id, ENTRY])),
 
   'film-text-studies-wang-bi-cellular-grain-comparison': 'film-text-studies-the-returning-line',
   'film-text-studies-zhuangzi-cellular-grain-comparison': 'film-text-studies-the-returning-line',

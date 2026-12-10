@@ -2,6 +2,16 @@
 
 Jos, 10 December 2026: "fix the ones that still break the rule. make sure you keep track of all drafts". Earlier he had said of the gallery that "a few different agents have done their pass on futuro.studio/dao and stuff keeps getting simplified compared to how it looked". This note is the ledger. My reading of "keep track of all drafts" is: no rework may lose how a figure looked before it; that reading is mine, not his words.
 
+## What /dao opens on
+
+Jos, 10 December 2026: "can you make sure the "main draft" of the initial dao animation is the entrypoint for site? its family of variations can be tucked behind it as drafts".
+
+- The first Dao animation is "Geometry of Nothing". Thirty-one cuts of it are in the gallery: eleven first films, seventeen loop films, three cell studies.
+- Its main draft is taken to be the cut the archive names Final, shown as **The Whole Turn** (`film-root-final`). That choice is mine, from the file's name and from the table already calling it the milestone; Jos did not name the cut. It is one line to change: `ENTRY` in `public/dao/taxonomy.js`.
+- `/dao/` with no figure named now opens on it. Before, it opened on the first cut ever made (`film-early-geometry-of-nothing`), a point and rim with no caption.
+- The other thirty cuts are drafts of it. Four of them used to stand as figures of their own, three with a few drafts each: Geometry of Nothing (the first cut), Chapter 42, Flat Opening, 3D Fluid Inversion. They are now drafts too. Every cut keeps its own address.
+- The library's Canon view now shows 233 figures and its Plates view 119.
+
 ## How a draft is kept
 
 The gallery already has drafts: a figure can be the working plate of another (`DRAFT_PARENTS` in `public/dao/taxonomy.js`), the library has a drafts scope, and a figure's sheet lists its drafts. Earlier versions of the chip-ladder and the fields-and-waves figures now use that.

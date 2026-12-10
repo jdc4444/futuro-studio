@@ -20,7 +20,7 @@ import {studies as fieldStudies} from './fields-and-waves.js';
 import {studies as versionStudies, parents as versionParents} from './versions/index.js';
 import {createDaoSound, DOREMI_KEYS, PRIMARY_INSTRUMENTS} from './sound.js';
 import {setActiveVoicedTrack} from './voiced.js';
-import {RULE_BITS, ORDER_MODES, DRAFT_PARENTS, classifyStudy, hammingDistance} from './taxonomy.js';
+import {RULE_BITS, ORDER_MODES, DRAFT_PARENTS, ENTRY, classifyStudy, hammingDistance} from './taxonomy.js';
 
 // earlier versions of the chip-ladder and fields-and-waves figures, each a draft of the figure it became (scripts/dao-drafts)
 Object.assign(DRAFT_PARENTS, versionParents);
@@ -243,6 +243,8 @@ const creationOrder = [
 ];
 const order = [...new Set([...creationOrder.map(id => byId.get(id)).filter(Boolean), ...catalog])];
 const creationIndex = new Map(order.map((s, idx) => [s.id, idx]));
+// What /dao opens on when no figure is named: the main draft of the first Dao animation (taxonomy.js).
+const home = byId.get(ENTRY) || order[0];
 
 const draftsByParent = new Map();
 for (const [draftId, parentId] of Object.entries(DRAFT_PARENTS)) {
@@ -861,7 +863,7 @@ function select(id, mode = 'push', keepSheet = false) {
     loadBook().then(() => { if (location.href === target) select(id, 'none'); }).catch(() => { if (location.href === target) $('caption').textContent = 'Could not load the book. Reload to retry.'; });
     return;
   }
-  selected = reading === 'yijing' ? book.study : reading === 'harmony' ? harmonySpheres : reading === 'ase-qi' ? voicedSpheres : (byId.get(id) || order[0]);
+  selected = reading === 'yijing' ? book.study : reading === 'harmony' ? harmonySpheres : reading === 'ase-qi' ? voicedSpheres : (byId.get(id) || home);
   phase = 0; lastTime = 0;
   syncVoiceChoices();
   const shouldPlay = autoplay && !selected.reader && !selected.startPaused;
@@ -956,7 +958,7 @@ $('change-reader').addEventListener('click', e => {
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function swipeSequence() {
   const sorted = sortedStudies();
-  const base = byId.get(selected?.id) || order[0];
+  const base = byId.get(selected?.id) || home;
   const curInfo = studyInfo(base);
   let seq = sorted.filter(s => {
     const info = studyInfo(s);
@@ -973,7 +975,7 @@ function swipeSequence() {
 
 function neighbor(delta, withSlide = false) {
   const seq = swipeSequence();
-  const base = byId.get(selected?.id) || order[0];
+  const base = byId.get(selected?.id) || home;
   let cur = seq.indexOf(base);
   if (cur < 0) {
     const parent = studyInfo(base)?.draftOf;
