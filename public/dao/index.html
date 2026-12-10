@@ -52,6 +52,8 @@ if (location.protocol === 'file:') {
 <main aria-label="Dao">
   <canvas id="world" tabindex="0" aria-label="Live figure. Swipe for another figure, drag to turn, left and right arrows step turns, and space pauses."></canvas>
   <div id="caption"></div>
+  <button id="crease-handle" type="button" hidden aria-label="Turn the crease between light and dark" title="Drag to turn the crease"></button>
+  <label id="light-dial" hidden><span>Light</span><input id="light-range" type="range" min="0" max="1" step="0.01" value="0.3" aria-label="How light: from the dark reading to the light one"></label>
   <label id="treatment" hidden><span id="treatment-name"></span><input id="treatment-range" type="range" min="0" max="4" step="0.05" value="4" aria-label="Treatment: from every drawn shape to dots and lines"></label>
   <section id="carry-verse" hidden aria-label="Dao De Jing, chapter 42"><small>Dao De Jing · 42</small><div lang="zh-Hant"></div><div class="verse-en"></div><button type="button" id="read-carry-verse">Hear in Mandarin</button></section>
   <div id="harmony-score" hidden aria-label="Dao De Jing 42, carry reading"><span data-note="Two places empty together as the third fills."><b lang="zh">沖</b>mingle</span><span data-note="The first place fills again."><b lang="zh">氣</b>breath</span><span data-note="Returning to empty turns on its neighbor."><b lang="zh">以</b>thereby</span><span data-note="The first place fills the last open spot below the carry."><b lang="zh">為</b>make</span><span data-note="Eight return to empty as the ninth counts as one."><b lang="zh">和</b>harmony</span><small id="harmony-note"></small></div>
@@ -64,6 +66,7 @@ if (location.protocol === 'file:') {
     <span id="library-count" hidden></span>
     <button id="search-clear" type="button" aria-label="Clear search" title="Clear search" hidden>×</button>
   </div>
+  <button id="light-toggle" class="rule-trigger light-trigger" type="button" aria-label="Light and dark: dark" title="Light and dark"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path id="light-glyph" d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
   <button id="sheet-toggle" class="rule-trigger" type="button" aria-label="Figure, postulates, and layers" title="Figure, postulates, and layers" aria-expanded="false" aria-controls="study-sheet">
     <span id="active-rule-badge"></span>
     <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-bits"/></svg>

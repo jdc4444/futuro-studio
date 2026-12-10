@@ -11,10 +11,50 @@ export class Stage{
     for(let i=0;i<1150;i++){seed=(1664525*seed+1013904223)>>>0;c.fillStyle=i%2?'#0003':'#fff4';c.fillRect(seed%96,Math.floor(seed/96)%96,1,1)}
     this.grain=this.ctx.createPattern(tile,'repeat');this.palette();
   }
-  palette(){const css=getComputedStyle(document.documentElement);this.ink=css.getPropertyValue('--ink').trim()||'#f4f5f1';this.paper=css.getPropertyValue('--stage').trim()||'#000000';this.mute=css.getPropertyValue('--mute').trim()||'#8e8f8a';this.inkRGB=document.documentElement.classList.contains('dark')?'244,245,241':'23,24,22'}
+  palette(){const css=getComputedStyle(document.documentElement);this.ink=css.getPropertyValue('--ink').trim()||'#f4f5f1';this.paper=css.getPropertyValue('--stage').trim()||'#000000';this.mute=css.getPropertyValue('--mute').trim()||'#8e8f8a';this.inkRGB=document.documentElement.classList.contains('dark')?'244,245,241':'23,24,22';this.base={ink:this.ink,paper:this.paper,mute:this.mute,inkRGB:this.inkRGB};this.lightness=0;this.shifted=new Map()}
+  // Light and dark. On the counter, light and dark exchanged is empty and full
+  // exchanged: the same count run backwards. `lightness` 0 is the dark reading,
+  // 1 the light one; between them every colour slides to its opposite lightness.
+  tone(l){
+    this.lightness=l;if(!l){Object.assign(this,this.base);return}
+    const mix=(a,b)=>a.map((v,i)=>Math.round(v+(b[i]-v)*l)),ink=mix([244,245,241],[23,24,22]),paper=mix([0,0,0],[244,245,241]),mute=mix([142,143,138],[104,105,100]);
+    this.ink='rgb('+ink+')';this.paper='rgb('+paper+')';this.mute='rgb('+mute+')';this.inkRGB=ink.join(',');
+  }
+  shift(c){
+    const l=this.lightness;if(!l)return c;
+    const key=c+'|'+Math.round(l*64);let out=this.shifted.get(key);if(out)return out;
+    let m=c.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/),r,g,b,al=1;
+    if(m){r=+m[1];g=+m[2];b=+m[3];al=m[4]===undefined?1:+m[4]}
+    else if(/^#[0-9a-f]{6}$/i.test(c)){const n=parseInt(c.slice(1),16);r=n>>16;g=n>>8&255;b=n&255}
+    else if(/^#[0-9a-f]{3}$/i.test(c)){r=parseInt(c[1]+c[1],16);g=parseInt(c[2]+c[2],16);b=parseInt(c[3]+c[3],16)}
+    else return c;
+    // keep the hue, turn the lightness over
+    const hi=Math.max(r,g,b),lo=Math.min(r,g,b),mid=(hi+lo)/2,want=mid+(255-2*mid)*l;
+    const f=mid>0&&mid<255?(want<=mid?want/mid:(255-want)/(255-mid)):0;
+    const ch=v=>Math.round(Math.max(0,Math.min(255,mid===0||mid===255?want:(want<=mid?v*f:255-(255-v)*f))));
+    out='rgba('+ch(r)+','+ch(g)+','+ch(b)+','+al+')';if(this.shifted.size>4000)this.shifted.clear();this.shifted.set(key,out);return out;
+  }
   resize(){const box=this.canvas.getBoundingClientRect();this.width=Math.max(1,box.width);this.height=Math.max(1,box.height);this.dpr=Math.min(globalThis.devicePixelRatio||1,2);this.canvas.width=Math.round(this.width*this.dpr);this.canvas.height=Math.round(this.height*this.dpr)}
   draw(study,clock,phase,flags){
-    const w=this.width,h=this.height,ctx=this.ctx;if(!w||!h)return;
+    const w=this.width,h=this.height,ctx=this.ctx,L=this.light;if(!w||!h)return;
+    ctx.setTransform(this.dpr,0,0,this.dpr,0,0);ctx.clearRect(0,0,w,h);
+    if(L&&L.mode==='crease'){
+      // both readings at once, on either side of one line across the page
+      const dx=Math.cos(L.angle),dy=-Math.sin(L.angle),R=w+h,cx=w/2,cy=h/2;
+      for(const side of [0,1]){
+        const s=side?1:-1;ctx.save();ctx.beginPath();
+        ctx.moveTo(cx-dx*R,cy-dy*R);ctx.lineTo(cx+dx*R,cy+dy*R);ctx.lineTo(cx+dx*R+s*dy*2*R,cy+dy*R-s*dx*2*R);ctx.lineTo(cx-dx*R+s*dy*2*R,cy-dy*R-s*dx*2*R);ctx.closePath();ctx.clip();
+        this.tone(side);if(side){ctx.fillStyle=this.paper;ctx.fillRect(0,0,w,h)}
+        this.paint(study,clock,phase,flags);ctx.restore();
+      }
+      this.tone(0);return;
+    }
+    const l=L&&L.mode==='dial'?L.value:0;this.tone(l);
+    if(l){ctx.fillStyle=this.paper;ctx.fillRect(0,0,w,h)}
+    this.paint(study,clock,phase,flags);this.tone(0);
+  }
+  paint(study,clock,phase,flags){
+    const w=this.width,h=this.height,ctx=this.ctx;
     const turn=clock.sample(study.period),flag=k=>Boolean(flags[k]);
     const marks=[],captions=[],labels=[];
     const scale=Math.min(w*.345,h*.33)*(flag('camera')?this.zoom:1);
@@ -36,7 +76,7 @@ export class Stage{
       if(typeof c!=='string'||c.includes('var('))return this.ink;
       const gray=c.match(/^rgba\(127,127,127,([.\d]+)\)$/);
       if(gray)return 'rgba('+this.inkRGB+','+gray[1]+')';
-      return flag('color')?c:this.ink;
+      return flag('color')?this.shift(c):this.ink;
     };
     this.lastProject=project;
     function push(kind,pts,col,size,fill,offset=0){marks.push({kind,pts,col,size,fill,z:pts.reduce((a,p)=>a+p[2],0)/pts.length+offset})}
@@ -48,7 +88,6 @@ export class Stage{
       label:(p,text)=>{if(flag('labels')&&text)labels.push([project(p),text])},
       caption:s=>{if(flag('labels')&&s)captions.push(String(s))}
     };
-    ctx.setTransform(this.dpr,0,0,this.dpr,0,0);ctx.clearRect(0,0,w,h);
     if(flag('geometry'))study.draw(api);
     else{
       const bits=study.bitsAt ? study.bitsAt(turn) : study.figureAt ? [...study.figureAt(turn).word].map(Number) : [...clock.bits].reverse(),gap=Math.min(25,(w-36)/bits.length);
@@ -62,7 +101,7 @@ export class Stage{
         ctx.arc(x,y,m.size,0,Math.PI*2);
         if(!m.fill)ctx.fillStyle=this.paper;
         else if(flag('geometry')&&flag('shading')&&m.size>=3){
-          const g=ctx.createRadialGradient(x-m.size*.33,y-m.size*.36,0,x,y,m.size);g.addColorStop(0,'#e3e3dc');g.addColorStop(.65,m.col);g.addColorStop(1,m.col);ctx.fillStyle=g;
+          const g=ctx.createRadialGradient(x-m.size*.33,y-m.size*.36,0,x,y,m.size);g.addColorStop(0,this.shift('#e3e3dc'));g.addColorStop(.65,m.col);g.addColorStop(1,m.col);ctx.fillStyle=g;
         }
         ctx.fill();ctx.lineWidth=.9;ctx.strokeStyle=m.fill&&m.col!==this.ink?this.mute:m.col;ctx.stroke();
         if(flag('geometry')&&flag('grain')&&m.fill&&m.size>2){ctx.fillStyle=this.grain;ctx.fill()}

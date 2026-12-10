@@ -1370,6 +1370,54 @@ if ($('treatment-range')) {
   if (param !== null && /^[0-4](\.\d+)?$/.test(param)) chipStudies[0].treatment.set(Number(param));
 }
 
+// Light and dark, both at once. Three states: the dark reading alone; a dial
+// between the two readings; a crease across the page with one on each side,
+// its angle in the viewer's hand (drag the handle; on a phone, tilt).
+const lightModes = ['dark', 'crease', 'dial'];
+function syncLight(save = true) {
+  const L = stage.light, mode = L.mode;
+  document.documentElement.classList.toggle('superposed', mode !== 'dark');
+  const btn = $('light-toggle'), handle = $('crease-handle'), dial = $('light-dial');
+  if (btn) { name(btn, 'Light and dark: ' + (mode === 'dark' ? 'dark only' : mode === 'crease' ? 'both, across a crease' : 'a dial between')); btn.setAttribute('aria-pressed', String(mode !== 'dark')); }
+  if (dial) { dial.hidden = mode !== 'dial'; $('light-range').value = String(L.value); }
+  if (handle) {
+    handle.hidden = mode !== 'crease';
+    const w = stage.width || innerWidth, h = stage.height || innerHeight, r = Math.min(w, h) * .42;
+    handle.style.left = (w / 2 + r * Math.cos(L.angle)) + 'px'; handle.style.top = (h / 2 - r * Math.sin(L.angle)) + 'px';
+  }
+  if (save) try { localStorage.setItem('dao-light', JSON.stringify(L)); } catch {}
+}
+function tiltCrease(e) { if (stage.light.mode !== 'crease' || e.gamma == null) return; stage.light.angle = stage.light.tiltBase + e.gamma * Math.PI / 180; syncLight(false); draw(); }
+{
+  stage.light = {mode: 'dark', value: .3, angle: .9, tiltBase: .9};
+  try { const saved = JSON.parse(localStorage.getItem('dao-light') || 'null'); if (saved && lightModes.includes(saved.mode)) Object.assign(stage.light, saved); } catch {}
+  const q = new URLSearchParams(location.search), lm = q.get('light');
+  if (lightModes.includes(lm)) stage.light.mode = lm;
+  if (/^-?\d+(\.\d+)?$/.test(q.get('angle') || '')) stage.light.angle = Number(q.get('angle')) * Math.PI / 180;
+  if (/^[01](\.\d+)?$/.test(q.get('value') || '')) stage.light.value = Math.min(1, Number(q.get('value')));
+  if ($('light-toggle')) $('light-toggle').onclick = () => {
+    stage.light.mode = lightModes[(lightModes.indexOf(stage.light.mode) + 1) % lightModes.length];
+    if (stage.light.mode === 'crease') {
+      stage.light.tiltBase = stage.light.angle;
+      const D = globalThis.DeviceOrientationEvent;
+      if (D && matchMedia('(pointer: coarse)').matches) {
+        const listen = () => addEventListener('deviceorientation', tiltCrease);
+        if (typeof D.requestPermission === 'function') D.requestPermission().then(r => { if (r === 'granted') listen(); }).catch(() => {}); else listen();
+      }
+    }
+    syncLight(); draw();
+  };
+  if ($('light-range')) $('light-range').oninput = e => { stage.light.value = Number(e.target.value); syncLight(); draw(); };
+  const handle = $('crease-handle');
+  if (handle) {
+    const turn = e => { stage.light.angle = Math.atan2(stage.height / 2 - e.clientY, e.clientX - stage.width / 2); stage.light.tiltBase = stage.light.angle; syncLight(); draw(); };
+    handle.onpointerdown = e => { handle.setPointerCapture(e.pointerId); handle.onpointermove = turn; e.preventDefault(); };
+    handle.onpointerup = handle.onpointercancel = () => { handle.onpointermove = null; };
+    handle.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { stage.light.angle += e.key === 'ArrowLeft' ? .05 : -.05; syncLight(); draw(); e.preventDefault(); e.stopPropagation(); } };
+  }
+  addEventListener('resize', () => syncLight(false));
+}
+
 function layers() {
   for (const el of $('switches').children) el.setAttribute('aria-pressed', String(flags[el.dataset.flag]));
   $('bits-only').setAttribute('aria-pressed', String(!flags.geometry));
@@ -1811,7 +1859,7 @@ surface.addEventListener('wheel', e => {
 }, {passive: false});
 
 new ResizeObserver(() => { stage.resize(); if (selected) draw(); }).observe(surface);
-stage.resize(); select(activeId(), 'none');
+stage.resize(); syncLight(false); select(activeId(), 'none');
 
 const initParams = new URLSearchParams(location.search);
 if (initParams.get('q') && searchInput) {
