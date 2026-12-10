@@ -14,6 +14,63 @@ Jos, 10 December 2026, in order: "can you make sure the "main draft" of the init
 - The numbers 5 and 18 are from the two numbered pictures of the twenty cuts made before the three later cuts (Assembled Loop planar and solid, Cellular Grain); the numbering is the order made.
 - I did not find the post on X: the handle is in neither repository and the app's browser is not signed in there.
 
+### What the liked drafts have that the others lack
+
+Jos: "revisit the threads identify what i liked about the drafts i liked". What follows is my reading of his choices, set against what each cut measurably has; none of it is his wording except the quotations.
+
+What he has said he likes: cut 5 and cut 18 as the faces; of the main draft, "it had dividing lines from triangle to circle" and "it did the afterimage before the shrink"; "i like the third row in your screenshot" (the assembled loop in depth), "but it was one before any of those"; and always "each step in order".
+
+**First films.** What each cut has, from its measured frames:
+
+| Cut | Begins on | Line, triangle | Sides divide to the circle | After the circle | Shrinks to the point | Extra | Seconds |
+|---|---|---|---|---|---|---|---|
+| 1 Geometry of Nothing | point | yes | yes | goes out; empty; a glow | no, the glow gathers | numerals 1 2 3 ∞ 0 1 | 15 |
+| 2 Chapter 42 | point | yes | yes | goes out; empty; a glow | no | | 15 |
+| 3 The Dao | point | yes | yes | goes out; a gap; a disc comes up | yes | tiled field, view drawn away | 19 |
+| 4 Futuro | point | yes | yes | goes out; a gap; a disc comes up | yes | tiled field | 19 |
+| **5 Inversion** | point | yes | yes | **turns over into a full disc at the same rim** | yes | none | 17.8 |
+| 6 Slow Cut | point | yes | yes | turns over into a disc | yes | none | 32 |
+| 7 Futuro 3D | point | yes | yes | turns over into a sphere | yes | plane turns; grain | 32 |
+| 8 The Dao First | nothing, then a sphere | yes | yes | goes out | at the start | plane turns; grain | 33 |
+| 9 Flat Opening | disc | yes | yes | turns over into the disc | at the start | none | 32 |
+| 10 Continuous Verse | disc | yes | yes | turns over into the disc | at the start | verse runs on | 32 |
+| 11 Ten Thousand Things | ring going out | yes | yes | (ends on the ring) | near the start | | 32 |
+
+Cut 5 is the only one that has all of these at once: it begins on the point; the circle turns over into the disc with no gap, at the same rim (the afterimage); the disc then shrinks to the point it began on; nothing is added (no numerals, no field, no grain, no turning); and it is the quickest cut that has them. Cut 6 is the same figure at nearly twice the length. Cuts 9 to 11 have the same beats but begin on the disc instead of unfolding from the point.
+
+**The loop.** From the frames of each cut (the numbering runs on from the first films):
+
+| Cut | Whole turn or a passage | Opening | Between triangle and circle | Verse | Seconds |
+|---|---|---|---|---|---|
+| 12 Triangular Cell Insert | passage | | sides double | beneath | 10 |
+| 13 Local Rules in the Plane | passage | | planar cells | none | 10 |
+| 14 Faceted Solid | passage | | a solid whose faces divide | none | 10 |
+| 15 Loop with Cellular Insert | whole | disc fills at the rim, then shrinks | sides double | beneath | 37 |
+| 16 Planar Local Rules | whole | fills, then shrinks | planar cells | beneath | 37 |
+| 17 Faceted Solid with Sections | passage | | solid, with three cut circles | none | 10 |
+| **18 Faceted Loop · Solid** | whole | **fills at the rim, holds, then shrinks** | **a fourth corner lifts; the faces divide onto a sphere** | beneath, both lines together | 37 |
+| 19 3D Slower Fill | whole | slower fill | solid | Chinese above, English below | 40.3 |
+| 20 Planar Slower Fill | whole | slower fill | planar cells | above and below | 40.3 |
+| 21 Assembled Loop · Solid | whole | fills, holds, shrinks | solid | above and below | 40.3 |
+| 22 Assembled Loop · Planar | whole | fills, holds, shrinks | planar cells | above and below | 40.3 |
+| 23, 24 Fluid Inversion | whole | fills while already shrinking | cells / solid | above and below | 34.8 |
+| 25 to 28 The Whole Turn and its cuts | whole | brightens while already shrinking | sides double | beneath | 32 |
+| 29 Short Cut | whole | shrinks while still filling | sides double | beneath | 19.7 |
+| 30 Verse Handoff | whole | turns over at the rim, then shrinks | sides double | beneath | 19.7 |
+| 31 Cellular Grain | whole | turns over at the rim, then shrinks | planar cells; grain | beneath | 19.7 |
+
+Cut 18 is the first cut that is a whole turn with the solid passage. It keeps the fill at the rim before the shrink; its dividing lines are the edges of faces that halve and halve, which can be counted; and its verse is two lines together under the figure. The cut in "the third row" (21) has the same passage, a slower opening and the verse split above and below.
+
+**What the two have in common, and most of the others lack:**
+
+1. **The afterimage before the shrink.** The figure turns over into its full disc at the rim it already has, holds, and only then shrinks. In 5 it comes after the circle; in 18 it opens the turn. The cuts that fill while shrinking (23 to 29) and the cuts where the circle goes out first (1 to 4) do not have it.
+2. **Dividing lines that can be counted.** Sides that halve (5), faces that halve (18). Not the planar cells, which flicker by a rule with chance in it.
+3. **The whole turn, in order.** Point, line, triangle, circle are all there; neither is a passage on its own.
+4. **Nothing added.** No numerals, no tiled field, no cut circles; the verse as two lines beneath.
+5. **The first cut that has it all.** In each thread he chose the earliest cut in which these are together, not the later, longer or more finished one.
+
+Where they differ: 5 unfolds from the point and stays in the plane; 18 begins on the disc and goes into depth.
+
 ### The eleven first films were redrawn from their films
 
 The gallery does not play the archived films; it redraws them. Its redrawings of the first films had been cut down to a point, a growing ring and a disc: no line, no triangle, no dividing sides. That is the thing Jos described as missing ("it had dividing lines from triangle to circle"; "it did the afterimage before the shrink"). He asked for Inversion, the face, first, and then for the other ten ("Yes, redraw them").
@@ -27,7 +84,7 @@ How it was done:
 
 Known differences from the films [the redrawing is ours]:
 
-- The lattice in The Dao and Futuro is plain bars; the film's bars glow and its cells have rounded corners.
+- The tiled field in The Dao and Futuro: Jos, 10 December 2026: "fix the grid corner illusion ones their scale makes no sense". The first redrawing of the field was two hard bars as wide as an eighth of the screen, because the gallery shows less of the frame than the film does. It is now dark tiles with rounded corners, a gap 7 parts in 100 of the spacing, a light where four corners meet, crossing to crossing 3.34 times the disc's radius, and the frame 4.8 radii wide as in the film; these two films are therefore drawn smaller than the others. `docs/dao-first-films/tiled-field-film-and-redrawing.png` shows film above and redrawing below at twelve moments. Where the tiles are too fine for corners to show, only the gaps are drawn. The light at the crossings is a flat disc, not the film's soft glow. Taking "scale" to mean this is my reading.
 - The sphere's grain is some hundreds of separate dots; the film's is a fine, dense speckle.
 - The glow is a dozen flat rings, which show as bands; the film's is smooth.
 - The turning of the plane in Futuro 3D and The Dao First is fitted to seven measured widths and five heights, not to every frame; the film's lines there are shaded rods, drawn here as heavier lines.

@@ -843,10 +843,10 @@ const EARLY={
    details:'A point, counted 1. A line is drawn out of it, 2. A third point lifts and the line is a triangle, 3; its sides divide and divide up to the circle, ∞. The circle goes out: 0, emptiness. A glow gathers out of the empty field into the point again: emptiness counts as one.'},
  chapter:{len:15,...figure,glow:true,preview:13,track:[[0,V,'',''],...verse(.35,2,3.5,5.4),[11,V,'','']],
    details:'The first film under the lines of Dao De Jing 42: a point, a line, a triangle whose sides divide up to the circle; the circle goes out, and a glow gathers out of the empty field into the point again.'},
- dao:{len:19,...figure,preview:10,lattice:{rise:[11.7,12.7],fade:[16,16.9]},disc:{rise:[11.8,13.5],shrink:13.9,table:SHRINK_FAST,tone:'#ece4d0'},track:[[0,V,'道','The Dao'],...verse(.3,1.9,3.5,5.4,12.4)],
-   details:'A point, a line, a triangle whose sides divide up to the circle. The circle goes out and a warm disc comes up on a cross of two soft lines. As the disc shrinks back to the point the view draws away: the cross is one crossing of a lattice that grows finer and finer until it is gone.'},
- tile:{len:19,...figure,preview:10,lattice:{rise:[11.7,12.7],fade:[16,16.9]},disc:{rise:[11.8,13.5],shrink:13.9,table:SHRINK_FAST},track:[[0,V,'道','The Dao'],...verse(.3,1.9,3.5,5.4,12.4)],
-   details:'A point, a line, a triangle whose sides divide up to the circle. The circle goes out and a bright disc comes up on a cross of two soft lines. As the disc shrinks back to the point the view draws away: the cross is one crossing of a lattice that grows finer and finer until it is gone.'},
+ dao:{len:19,...figure,frame:.6,preview:10,lattice:{rise:[11.7,12.7],fade:[16,16.9]},disc:{rise:[11.8,13.5],shrink:13.9,table:SHRINK_FAST,tone:'#ece4d0'},track:[[0,V,'道','The Dao'],...verse(.3,1.9,3.5,5.4,12.4)],
+   details:'A point, a line, a triangle whose sides divide up to the circle. The circle goes out and a warm disc comes up where four dark tiles meet, on the soft light at their corners. As the disc shrinks back to the point the view draws away: more and more tiles come into the frame, a light at every crossing, finer and finer until they are gone. It is drawn at the film\'s own framing, the frame 4.8 radii wide, because the tiles are measured against it.'},
+ tile:{len:19,...figure,frame:.6,preview:10,lattice:{rise:[11.7,12.7],fade:[16,16.9]},disc:{rise:[11.8,13.5],shrink:13.9,table:SHRINK_FAST},track:[[0,V,'道','The Dao'],...verse(.3,1.9,3.5,5.4,12.4)],
+   details:'A point, a line, a triangle whose sides divide up to the circle. The circle goes out and a bright disc comes up where four dark tiles meet, on the soft light at their corners. As the disc shrinks back to the point the view draws away: more and more tiles come into the frame, a light at every crossing, finer and finer until they are gone. It is drawn at the film\'s own framing, the frame 4.8 radii wide, because the tiles are measured against it.'},
  inverse:{len:17.8,line:[1.9,2.7],tri:[3.5,4.5],divide:5.35,levels:6,step:.58,move:.42,dim:[10.7,11],preview:11,
    disc:{rise:[11,12],shrink:12.6,table:{t:[0,.3,.6,.9,1.2,1.5,1.8,2.1,2.4,2.9,3.4],r:[1,.947,.807,.627,.453,.32,.213,.143,.093,.047,.043]}},track:[[0,V,'道','The Dao'],...verse(.5,1.9,3.5,5.4,11.2)],
    details:'A point. A line is drawn out from it; a third point lifts and the line is a triangle; the triangle\'s sides divide and divide, six, twelve, twenty-four, up to the circle. The circle turns over into a full disc, an afterimage, and the disc shrinks back to the point.'},
@@ -881,9 +881,9 @@ function earlyDisc(api,r,level,d){
  stroke(api,pts,true,level>=.999?(d.tone||null):material(Math.max(level,.25)),1.5);
 }
 function earlyFilm(api,f,t){
- const L=f.len,half=f.half||.88,wd=f.rods?3:1.4,dotR=f.rods?3.6:3,point=3/api.scale;
+ const L=f.len,half=f.half||.88,wd=f.rods?3:1.4,dotR=f.rods?3.6:3,point=3/api.scale,Z=f.frame||1;
  // the plane the figure is drawn on, where a film turns it in depth
- let P=p=>p;
+ let P=Z===1?p=>p:p=>[p[0]*Z,p[1]*Z,(p[2]||0)*Z];
  if(f.turn!==undefined){const tt=t-f.turn,yaw=sample(YAW[0],YAW[1],tt)*Math.PI/180,pitch=sample(PITCH[0],PITCH[1],tt)*Math.PI/180,
      cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
    P=p=>[p[0]*cy,p[1]*cp+p[0]*sy*sp,p[1]*sp-p[0]*sy*cp];}
@@ -892,15 +892,27 @@ function earlyFilm(api,f,t){
  if(d){const s=d.shrink<d.rise[0]?d.shrink+L:d.shrink;tt=t<d.rise[0]?t+L:t;
    if(tt<s+d.table.t.at(-1)){discOn=true;level=clip((tt-d.rise[0])/(d.rise[1]-d.rise[0]));if(tt>s)discR=sample(d.table.t,d.table.r,tt-s)}
    else discR=.043;}
+ // The field two of the films end on: dark tiles with rounded corners, a narrow gap between them, and a soft light
+ // where four corners meet. The disc sits on one such crossing. Measured in the film, crossing to crossing is 3.34
+ // times the disc's radius at every moment, the gap is 7 parts in 100 of that, and the frame is 4.8 radii wide: so
+ // as the disc shrinks the view draws away and more and more crossings come into the frame, each one a point.
  if(f.lattice&&api.flag('faces')){
-   const lv=.2*smooth(f.lattice.rise[0],f.lattice.rise[1],t)*(1-smooth(f.lattice.fade[0],f.lattice.fade[1],t));
-   if(lv>.004){const sp=3.25*discR,w=.113*discR,reach=2.4,ink=material(lv);
-     for(let k=-Math.floor(reach/sp);k<=Math.floor(reach/sp);k++){const x=k*sp;
-       api.face([[x-w,-reach,-.05],[x+w,-reach,-.05],[x+w,reach,-.05],[x-w,reach,-.05]],ink);
-       api.face([[-reach,x-w,-.05],[reach,x-w,-.05],[reach,x+w,-.05],[-reach,x+w,-.05]],ink);}}
+   const lv=smooth(f.lattice.rise[0],f.lattice.rise[1],t)*(1-smooth(f.lattice.fade[0],f.lattice.fade[1],t));
+   if(lv>.004){const sp=3.34*discR*Z,gap=.07*sp,h=sp/2-gap/2,rho=.34*h,reach=3.4,K=Math.ceil(reach/sp),edge=K*sp;   // far enough out for a tall or a wide window
+     if(gap*api.scale>5){
+       api.face([[-edge,-edge,-.06],[edge,-edge,-.06],[edge,edge,-.06],[-edge,edge,-.06]],material(.17*lv));        // the light between the tiles
+       for(let i=-K;i<=K;i++)for(let j=-K;j<=K;j++)api.face(regular(10,0,.3*sp).map(q=>[q[0]+i*sp,q[1]+j*sp,-.055]),material(.16*lv));   // more of it where four corners meet
+       const corner=[[1,1,0],[-1,1,90],[-1,-1,180],[1,-1,270]];
+       for(let i=-K;i<K;i++)for(let j=-K;j<K;j++){const cx=(i+.5)*sp,cy=(j+.5)*sp,pts=[];
+         for(const [sx,sy,a0] of corner)for(let q=0;q<=4;q++){const a=(a0+22.5*q)*Math.PI/180;pts.push([cx+sx*(h-rho)+rho*Math.cos(a),cy+sy*(h-rho)+rho*Math.sin(a),-.05])}
+         api.face(pts,'paper');}
+     }else if(api.flag('edges')){                             // too fine for corners to show: the gaps alone, as lines of the same width
+       const ink=material(.15*lv),wide=Math.max(.6,gap*api.scale);
+       for(let k=-K;k<=K;k++){api.line([k*sp,-edge,-.05],[k*sp,edge,-.05],ink,wide);api.line([-edge,k*sp,-.05],[edge,k*sp,-.05],ink,wide)}
+     }}
  }
- if(discOn){const r=point+(1-point)*(discR-.043)/.957;
-   if(r<=point*1.05)softDot(api,origin,dotR);else earlyDisc(api,r,level,d);return}
+ if(discOn){const r=point/Z+(1-point/Z)*(discR-.043)/.957;
+   if(r<=point/Z*1.05)softDot(api,origin,dotR);else earlyDisc(api,r*Z,level,d);return}
  if(f.glow&&t>=GLOW.t[0]){
    const s=sample(GLOW.t,GLOW.s,t),p=sample(GLOW.t,GLOW.p,t);
    if(t>=GLOW.t.at(-1)||s*api.scale*.45<3){softDot(api,origin);return}
