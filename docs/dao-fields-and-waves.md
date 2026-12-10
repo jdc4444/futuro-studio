@@ -196,3 +196,26 @@ Fixed since the list above:
 - **Stepping by hand** plays the turn through and does not wrap; **captions are written on** (see the chip ladder note).
 
 Still against the rule: on the light figures (the cube's lattice, the ring's battery and needle in part, the vortices' idle wheels) and the angle and cat's cradle, some parts still arrive whole and the treatment control still switches at thresholds; a string in the cat's cradle jumps to a finger rather than being carried there; a step back by hand; labels on the stage.
+
+### Third pass on the rule, the same day
+
+Jos: "Yes, finish them". Done:
+
+- **The light figures were rewritten** so that nothing switches at a threshold and every part is drawn in. The treatment now acts by four continuous amounts: marks draw in to points, a centre line parts into two edges, a surface opens between them, the last marks swell. A current is drawn as a heavier line, never a brighter one.
+  - On a line: the ring of places is drawn round one place after another, and the pulses are set on it in a turn of their own (43 turns).
+  - In a cell: the first edge and its mark; three more edges round a face and the face's mark, one after another; the rest of the cube while those marks are taken off; then the cells round it.
+  - Faraday's ring: the bar is drawn out from its middle and then bent round into the ring, the same length of iron throughout; the coils come turn after turn; the wire, the needle, the battery plates and their wires one after another; the contact swings shut and open.
+  - The filings: the needle draws its line from the first filing; the magnet and the paper are drawn round; the filings are sieved on one after another; each dot becomes its little line; the lines of force are joined one line after another.
+  - The vortices: each is drawn round, row by row, with its idle wheels swelling in.
+- **The string**: drawn out bead after bead; a bead held aside and let back; a shape set on it; it travels and comes home; a second shape set; they pass (62 turns). Nothing jumps between these any more. The octaves are drawn out and their shapes swell before they run (35 turns).
+- **The cat's cradle**: the loop is sixty points, and from one stage to the next every point travels, so the string is carried to the finger. Fingers and their names swell in as the string reaches them.
+- **The tide figures** have a finish again: pulley discs and water as surfaces that thin away below "surfaces", and pulleys that draw in below "lines", leaving each shaft a dot on its crank.
+- **A step back by hand** plays the turn backwards; **labels** swell in and out.
+
+Still against the rule, plainly:
+
+- The angle figure, the six square waves and the fidelity dial begin whole: they do not unfold from a point.
+- The light and dark dial is by its nature a slide of tone.
+- On the string, the first shape is held still while the second is set, and the held bead is let back down by hand rather than released: both are marked on the figure.
+- The predicter's two early models are told in the caption, not drawn.
+- Choosing another figure in the gallery replaces the figure.

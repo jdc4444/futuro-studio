@@ -176,3 +176,13 @@ Jos: "Yes, the plate" and, of the list of what still broke the rule, "how do we 
 - **Lettering.** The caption is written on: what differs from the line already there is taken off from its end a few letters at a time, then the new letters are put on.
 
 Still against the rule: a step back by hand; the few labels drawn on the stage itself; choosing another chip on the plate, which replaces the figure.
+
+### Third pass on the rule, the same day
+
+Jos: "Yes, finish them".
+
+- **A step back by hand** is now the turn played backwards.
+- **Labels on the stage** swell in with the thing they name and draw in again with it (the stage's `label` takes a third value, 0 to 1). Used by the chip ladder's cube and counter labels.
+- **Choosing another chip on the plate** un-carves the one shown, box by box, back to its first point (links come off first), then carves the next. In the first turn the die's edge is drawn round; before it there is only the point.
+
+Still against the rule on the chip ladder: the plate's text panel changes at once when the chip changes; on the CPU and GPU stage figures the places come a column at a time; a change lands on a net's boxes in listing order rather than outward from the driver.

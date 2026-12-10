@@ -85,7 +85,7 @@ export class Stage{
       line:(p,q,c=null,width=1)=>{if(flag('edges'))push('line',[project(p),project(q)],color(c),width,false)},
       ring:(p,r,c=null,width=1)=>{if(flag('edges'))push('ring',[project(p)],color(c),Math.abs(r)*scale,width)},
       face:(ps,c=null)=>{if(flag('faces')&&ps.length>=3)push('face',ps.map(project),color(c),0,true,-.0001)},
-      label:(p,text)=>{if(flag('labels')&&text)labels.push([project(p),text])},
+      label:(p,text,g=1)=>{if(flag('labels')&&text&&g>.02)labels.push([project(p),text,Math.min(1,g)])},
       caption:s=>{if(flag('labels')&&s)captions.push(String(s))}
     };
     if(flag('geometry'))study.draw(api);
@@ -114,7 +114,8 @@ export class Stage{
     if(labels.length){
       ctx.save();ctx.globalAlpha=1;ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.font=Math.max(10,Math.min(16,scale*.066))+'px Raleway, sans-serif';ctx.fillStyle=this.ink;
-      for(const [[x,y],text] of labels)ctx.fillText(text,x,y);
+      const size=Math.max(10,Math.min(16,scale*.066));
+      for(const [[x,y],text,g] of labels){if(g<1)ctx.font=size*g+'px Raleway, sans-serif';ctx.fillText(text,x,y);if(g<1)ctx.font=size+'px Raleway, sans-serif'}
       ctx.restore();
     }
     const caption=captions.join('\n');if(this.typed)this.write(caption);else{this.wanted=null;if(this.captionNode.textContent!==caption)this.captionNode.textContent=caption}

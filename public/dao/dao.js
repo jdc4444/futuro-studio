@@ -1433,6 +1433,7 @@ for (const [key, label] of Object.entries(controls)) {
 }
 $('bits-only').onclick = () => { flags.geometry = !flags.geometry; layers(); };
 
+let reverseToken = 0;
 function step(delta) {
   if (!selected || (selected.period ?? 0) <= 1) return;
   if (delta === 1 && selected.stopOnLast && clock.sample(selected.period) === selected.period - 1) {
@@ -1447,6 +1448,15 @@ function step(delta) {
     stopAtTurn = clock.value + 1n;
     return;
   }
+  if (delta === -1 && selected.animateStep && flags.geometry && flags.interpolate && !reducedMotion.matches) {
+    // a step back is the turn played backwards: nothing jumps
+    if (playing) setPlaying(false, false);
+    if (phase <= 0) { if (clock.value <= BigInt(selected.firstTurn ?? 0)) return; clock.set(clock.value - 1n); phase = .9999; transport(); }
+    const from = phase, start = performance.now(), length = (selected.turnMs || 640) * from, token = ++reverseToken;
+    const back = now => { if (token !== reverseToken || playing) return; phase = Math.max(0, from * (1 - (now - start) / length)); draw(); if (phase > 0) requestAnimationFrame(back); };
+    requestAnimationFrame(back); return;
+  }
+  reverseToken++;
   setPlaying(false); carryVerse.forget();
   const previous = clock.value;
   if (delta >= 0) clock.advance(delta);

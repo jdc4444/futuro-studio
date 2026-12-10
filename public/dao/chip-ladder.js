@@ -347,7 +347,7 @@ function drawCellShells(a, g, rec, n, values, grow) {
     gdot(a, p, c === n ? 6.5 : 3.6, rgba(a, rows[c][0] ? blue : gray, 1), Boolean(rows[c][0]), grow);
     if (rows[c][1] && grow > .004) a.ring(p, 9 / a.scale * grow, rgba(a, gold, 1), c === n ? 2.2 : 1.3);
   });
-  if (grow >= 1) for (let i = 0; i < k; i++) a.label(up(mul(axes[i], r * 1.32)), g.inputs[i]);
+  for (let i = 0; i < k; i++) a.label(up(mul(axes[i], r * 1.32)), g.inputs[i], grow);
 }
 // After the carving, one turn brings the supply on, then the inputs run through every row.
 function cellStudy(a, g, o) {
@@ -400,7 +400,7 @@ function drawCounter(a) {
     for (let k = 0; k < 5; k++) { const on = values && values[rec.vdd] ? values[carries[k]] : 0; gline(a, chain[k], chain[k + 1], on ? rgba(a, gold, 1) : ink(a, .3), on ? 2 : .8, out); }
     for (let k = 0; k < 4; k++) gdot(a, pos(k), dotR, rgba(a, [gray, blue][k / 3 | 0], 1), Boolean(q(k)), out);
     gdot(a, chain[5], dotR * .7, rgba(a, gold, 1), Boolean(values && values[P.carry]), out);
-    if (a.flag('labels') && t <= 0) for (let k = 0; k < 4; k++) a.label(add(pos(k), [0, -.1, 0]), '2' + '⁰¹²³'[k]);
+    for (let k = 0; k < 4; k++) a.label(add(pos(k), [0, -.1, 0]), '2' + '⁰¹²³'[k], shells);
   }
   const word = [3, 2, 1, 0].map(q).join('');
   a.caption((running

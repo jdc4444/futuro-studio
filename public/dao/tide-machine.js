@@ -156,6 +156,7 @@ function band(a, now, x0, x1, yMid, half, o = {}) {
 // models are told, not drawn) · 5 the wire is drawn back off · 6-14 shafts two to ten, each pulley drawn round ·
 // 15 the gearing, and the cranks swing to their starting angles · 16 the wire is threaded, with its ink-bottle · 17 on, it runs
 function drawPredictor(a) {
+  const tt = T(), LEN = clamp(tt), FACE = clamp(tt - 2);
   const turn = a.turn, ph = a.flag('interpolate') ? a.phase : 0, u = turn + ph;
   const running = turn >= 17, now = running ? Math.min(PORT.hours, (u - 17) * 6) : 0;
   const count = turn <= 5 ? 1 : turn <= 14 ? turn - 4 : 10, adding = turn < 2 ? 0 : turn === 2 || (turn >= 6 && turn <= 14) ? ph : 1;
@@ -172,8 +173,9 @@ function drawPredictor(a) {
       const g2 = i === 0 && turn < 2 ? 0 : g;
       gdot(a, sh, 2.4, rgba(a, tone, 1), true, g2 * 4);                                                       // the shaft, then its crank, then the pulley drawn round
       gl2(a, sh, c, rgba(a, tone, 1), 1.6, g2 * 4 - 1);
-      ring(a, c, R, rgba(a, tone, .9), 1, 22, g2 * 2 - 1);
-      if (a.flag('labels') && g2 >= 1 && count > 1) a.label([sh[0], sh[1] + (p.upper ? 1 : -1) * (R + .1), 0], SET[i].sym);
+      ring(a, c, R, rgba(a, tone, .9), 1, 22, clamp(g2 * 2 - 1) * LEN);                                   // below "lines" the pulleys draw in, leaving each shaft a dot on its crank
+      if (FACE > .01 && g2 >= 1) { const disc = []; for (let j = 0; j < 14; j++) disc.push([c[0] + R * FACE * Math.cos(2 * Math.PI * j / 14), c[1] + R * FACE * Math.sin(2 * Math.PI * j / 14), -.01]); a.face(disc, rgba(a, tone, .2)); }
+      if (count > 1 || turn > 5) a.label([sh[0], sh[1] + (p.upper ? 1 : -1) * (R + .1), 0], SET[i].sym, i === 0 ? clamp(u - 6) : g2 * 2 - 1);
     });
     // the main driving shaft with an endless screw to each shaft, and the handle (placing is ours)
     if (geared > 0) { const y = OY + (MACHINE.rise / 2 + 9) * K, xa = S(-4, 0)[0], xb = S(46, 0)[0]; gl2(a, [xa, y], [xb, y], ink(a, .6), 1.4, geared * 2);
@@ -184,7 +186,7 @@ function drawPredictor(a) {
       const pts = w.pts, n = pts.length - 1, upto = n * wire; let free = pts[n];
       for (let i = 0; i < upto; i++) { const f = Math.min(1, upto - i), p = pts[n - i], q = pts[n - i - 1], e = [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; a.line(S(p[0], p[1]), S(e[0], e[1]), ink(a, .92), 1.2); free = e; }
       const wx = S(free[0], 0)[0], wy = S(0, free[1])[1], c = [[wx - .035, wy - .05], [wx + .035, wy - .05], [wx + .035, wy], [wx - .035, wy]];
-      a.face(c.map(p => [p[0], p[1], 0]), rgba(a, paper, .85)); for (let i = 0; i < 4; i++) a.line([c[i][0], c[i][1], 0], [c[(i + 1) & 3][0], c[(i + 1) & 3][1], 0], ink(a, .9), 1);   // the weight: an ink-bottle
+      if (FACE > .01) a.face(c.map(p => [wx + (p[0] - wx) * FACE, p[1], 0]), rgba(a, paper, .85)); for (let i = 0; i < 4; i++) a.line([c[i][0], c[i][1], 0], [c[(i + 1) & 3][0], c[(i + 1) & 3][1], 0], ink(a, .9), 1);   // the weight: an ink-bottle
       if (turn >= 16) {
         const yMid = S(0, -MACHINE.rise / 2 - 16)[1], x0 = S(-2.4, 0)[0] + .1, b = band(a, now, x0, 1.36, yMid, 12 * K, {grow: turn === 16 ? ph * 2 - 1 : 1});
         if (wire >= 1) { a.line([wx, wy - .02, 0], [x0, b.Y(w.tide), 0], rgba(a, gold, 1), 1.2); a.dot([x0, b.Y(w.tide), 0], 2.6, rgba(a, gold, 1), true); }
@@ -211,6 +213,7 @@ function CMP() { if (!CMPTEXT) { const c = compare(); CMPTEXT = 'over fourteen d
 // proposal · 5 it is taken down, last part first · 6-12 Palmer's registrer in the order of his description · 13 who was
 // first · 14 on, it runs. Each part is drawn in during its own turn.
 function drawGauge(a) {
+  const tt = T(), FACE = clamp(tt - 2);
   const turn = a.turn, ph = a.flag('interpolate') ? a.phase : 0, u = turn + ph, running = turn >= 14, now = running ? Math.min(PORT.hours, (u - 14) * 12) : 0;
   const tide = hgt => { const i = Math.min(PORT.hours - 1, Math.floor(hgt)), f = hgt - i; return (PUBLISHED[i] + (PUBLISHED[Math.min(PORT.hours - 1, i + 1)] - PUBLISHED[i]) * f) / 1000; };
   const g = k => turn > k ? 1 : turn === k ? ph : 0, down = j => turn < 5 ? 1 : turn === 5 ? clamp(3 - 3 * ph - (2 - j)) : 0;      // Moray's parts come down in turn 5: index, then float, then tube
@@ -234,10 +237,12 @@ function drawGauge(a) {
   for (let d = 1; d < 30 * g(1); d++) { const p = [-1.2 + 2.4 * d / 29, 1.12 + .14 * d / 29, 0]; a.dot(p, 2, rgba(a, paper, 1), d % 2 === 0); a.line([-1.2 + 2.4 * (d - 1) / 29, 1.12 + .14 * (d - 1) / 29, 0], p, ink(a, .4), .7); }
   // the river: there from Moray on
   gl2(a, [-1.38, wl], [-1.08, wl], rgba(a, water, 1), 1.6, g(2));
+  if (FACE > .01 && turn > 2) a.face([[-1.38, wl - (wl + .6) * FACE, 0], [-1.08, wl - (wl + .6) * FACE, 0], [-1.08, wl, 0], [-1.38, wl, 0]], rgba(a, water, .3));   // the water as a surface, let down from its line
   // the tube (Moray's pump, then Palmer's well): two walls and a floor, and the water inside it
   const tube = turn < 6 ? Math.min(g(2), down(0)) : g(11);
   gl2(a, [-1.08, -.6], [-1.08, .65], ink(a, .85), 1.1, tube * 3); gl2(a, [-1.08, -.6], [-.84, -.6], ink(a, .85), 1.1, tube * 3 - 1); gl2(a, [-.84, -.6], [-.84, .65], ink(a, .85), 1.1, tube * 3 - 2);
   gdot(a, [-1.08, -.52], 2, rgba(a, gold, 1), false, tube * 3 - 2); gl2(a, [-1.08, wl], [-.84, wl], rgba(a, water, 1), 1.4, tube * 3 - 2);
+  if (FACE > .01 && tube >= 1) a.face([[-1.08, wl - (wl + .6) * FACE, 0], [-.84, wl - (wl + .6) * FACE, 0], [-.84, wl, 0], [-1.08, wl, 0]], rgba(a, water, .4));
   // the float on its chain, over the pulley or barrel, to the counterweight
   const fl = turn < 6 ? Math.min(g(3), down(1)) : g(10), fy = wl + .03, ang = (wl - level0) / .07, drop = wl - level0;
   if (fl > 0) { const c = [[-1.03, fy - .035], [-.89, fy - .035], [-.89, fy + .035], [-1.03, fy + .035]]; for (let i = 0; i < 4; i++) gl2(a, c[i], c[(i + 1) & 3], ink(a, .85), 1.1, fl * 5 - i * .5);
