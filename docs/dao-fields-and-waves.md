@@ -219,3 +219,26 @@ Still against the rule, plainly:
 - On the string, the first shape is held still while the second is set, and the held bead is let back down by hand rather than released: both are marked on the figure.
 - The predicter's two early models are told in the caption, not drawn.
 - Choosing another figure in the gallery replaces the figure.
+
+### Fourth pass on the rule, the same day
+
+Jos: "fix the ones that still break the rule. make sure you keep track of all drafts". Every version replaced here is kept as a draft in the gallery; the ledger is `docs/dao-drafts.md`.
+
+- **Six places are sixty-four waves** (68 turns): a point, one tick; a line, the first place drawn out tick after tick; the other five; the row of their product and the six lines of the hexagram. Then each turn one more wave: the ticks that differ are turned over one after another, each travelling from one level to the other. A chosen place is drawn heavier and its hexagram line closes; nothing dims.
+- **The fidelity dial** (70 turns): one number; a row of sixty-four; the row wrapped into eight rows of eight; how much of each wave, worked out one after another; the picture taken off; then built back one wave a turn, every number growing or shrinking to its new size. A wave taken into the sum fills its ring; nothing dims.
+- **It depends on your angle** (70 turns): a point, a line, a square, a cube, each edge drawn; one place laid in the plane, its circle drawn round; then the angle turns. A click reads twice: the amounts travel from one reading to the other over a moment [that passage is a drawing].
+- **The string** (94 turns): a bead is held aside and let go, and for thirty-two ticks the string runs by its own rule [SIMULATED; checked in the node check as D1: at tick 16 the same shape upside down and end for end, at tick 32 exactly as let go]. It is caught at tick 32, when it is for an instant at rest, and let down by hand. The shape that travels is set while it goes, and the second shape is set while the first goes on: no shape is held still.
+- **The predicter** (83 turns): the wooden model of August 1872 is drawn and turned (the cord drawn back, seven more cranks, the cord threaded under and over the eight), then the model of two motions (the cord back, six pulleys taken off last first, the wire over two, turned), then the machine of ten shafts as before. Which waves the wooden model's pulleys stood for, and every size, are not given: they are drawn as the first eight of this port. Of the two-motion model only two cranks and one wire are drawn.
+- **Light and dark**: there is no longer a slide of tone. There is one crease, with the dark reading on one side and the light on the other. The button brings it on from the edge to the middle and takes it off again; the handle turns it; the slider moves it across the page, from all dark through both to all light.
+- **Leaving a figure** folds it back to its point before the next is taken up.
+
+Checks after this pass: `node scripts/fields-and-waves/check.mjs` every line True (V1-V18, L1-L4, D1, T1, T2); `node scripts/chip-ladder/check.mjs` 23 ok; `npm run build` passes, 352 pages (275 figures and 77 kept drafts).
+
+Still against the rule, plainly:
+
+- The figures made before this work (254 of them) do not unfold from a point, so leaving one of them still replaces it.
+- From one figure's first point to the next figure's, the point itself jumps.
+- The crease handle, the slider and the gallery's panels show and hide at once. They are controls, not figures.
+- The kept drafts break it by their nature: they are the figures as they were.
+
+Not checked after this pass: the sound on the octaves, tilt on a phone, the GPU figure, and the full run of each figure to its last turn (each was watched for its first ten to twenty turns).

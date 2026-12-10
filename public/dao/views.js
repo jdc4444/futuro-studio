@@ -85,9 +85,9 @@ const originalNotes = {
 };
 export function intendedView(s) {
   const flat = Boolean(s.profile || s.planar || front.has(s.id));
-  const [yaw,pitch] = cameras[s.id] || (flat ? [0,s.readingPitch || 0] : [.55,.27]);
+  const [yaw,pitch] = cameras[s.id] || cameras[s.versionOf] || (flat   /* a kept earlier version is seen as the figure it became */ ? [0,s.readingPitch || 0] : [.55,.27]);
   return {yaw,pitch,turn:openings[s.id] || 0, note:originalNotes[s.id] || s.details,
-    framing: s.objectOrbit ? 'Helical axis · drag to turn' : s.planar ? 'Fixed in the plane' : cameras[s.id] ? 'Set sightline · drag to turn' : flat ? 'In the plane' : 'Oblique elevation · drag to turn',
+    framing: s.objectOrbit ? 'Helical axis · drag to turn' : s.planar ? 'Fixed in the plane' : cameras[s.id] || cameras[s.versionOf] ? 'Set sightline · drag to turn' : flat ? 'In the plane' : 'Oblique elevation · drag to turn',
     flags: {geometry:true,edges:true,faces:true,color:true,camera:true,interpolate:true,
       shading:s.profile==='solid' || s.style==='3d' || s.id==='bcc-1-sampling',
       grain:Boolean(s.grain || s.profile==='grain' || ['tile','3d','dao','first'].includes(s.style)),

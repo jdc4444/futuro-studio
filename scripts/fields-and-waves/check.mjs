@@ -105,6 +105,11 @@ console.log('all: ' + (failed ? 'FALSE' : 'True') + ' (' + (18 - failed) + ' of 
   say('L4', 'in the cube a wave four cells long obeys next + last = 1.5 now exactly, so it runs ' + (four * 100).toFixed(1) + '% slow; six cells ' + (six * 100).toFixed(1) + '%, twenty ' + (twenty * 100).toFixed(1) + '% (on the line, V14, nothing is lost)', exact && Math.abs(Math.cos(2 * Math.PI / 8 * (1 - four)) - .75) < 1e-12 && six > .034 && six < .036);
 }
 {
+  // the figure's own plucked string: a bead held aside and let go from rest
+  const F = await import('../../public/dao/fields-and-waves.js'), R = F.RELEASE;
+  say('D1', 'a bead held aside and let go: after 16 ticks the string is the same shape upside down and end for end, after 32 it is exactly as it was let go', R[16].every((v, i) => v === -R[0][16 - i]) && R[32].every((v, i) => v === R[0][i]));
+}
+{
   const M = await import('../../public/dao/tide-machine.js'), c = M.compare(), cm = v => (v * 100).toFixed(1) + ' cm';
   say('T1', 'the sum of ten waves is within ' + cm(c.sumVsPublished) + ' (root mean square) of the published prediction over 336 hours, on a tide of ' + c.range.toFixed(2) + ' m', c.sumVsPublished < .07);
   say('T2', 'the wire run over ten pulleys is within ' + cm(c.machineVsSum) + ' of that sum, and ' + cm(c.machineVsPublished) + ' of the published prediction (worst hour ' + cm(c.machineMax) + ')', c.machineVsSum < .05 && c.machineVsPublished < .08);

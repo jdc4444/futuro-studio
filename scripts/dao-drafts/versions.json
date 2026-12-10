@@ -1,0 +1,6 @@
+[
+  {"label": "first-build", "name": "first build", "commit": "726b37d", "plate": "a5c78e1", "what": "As first built, before the rule against fades and cuts: parts appear and cross-fade, acts cut, figures loop."},
+  {"label": "rule-pass-1", "name": "rule, first pass", "commit": "87cda5e", "plate": "3295bfc", "what": "First pass on \"no fades or cuts ever! one step at a time always\": alpha ramps and cross-fades removed, one point of light on the plate."},
+  {"label": "rule-pass-2", "name": "rule, second pass", "commit": "3ee8c20", "plate": "3295bfc", "what": "Second pass: nets change box by box, hand steps play through and do not wrap, captions written on, tide figures redrawn part by part."},
+  {"label": "rule-pass-3", "name": "rule, third pass", "commit": "527ed6b", "plate": "527ed6b", "what": "Third pass: reverse hand steps, labels that swell, light figures rewritten, string and cradle carried, tide surfaces, plate un-carves before changing chip."}
+]

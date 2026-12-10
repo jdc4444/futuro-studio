@@ -14,7 +14,7 @@ export class Stage{
   palette(){const css=getComputedStyle(document.documentElement);this.ink=css.getPropertyValue('--ink').trim()||'#f4f5f1';this.paper=css.getPropertyValue('--stage').trim()||'#000000';this.mute=css.getPropertyValue('--mute').trim()||'#8e8f8a';this.inkRGB=document.documentElement.classList.contains('dark')?'244,245,241':'23,24,22';this.base={ink:this.ink,paper:this.paper,mute:this.mute,inkRGB:this.inkRGB};this.lightness=0;this.shifted=new Map()}
   // Light and dark. On the counter, light and dark exchanged is empty and full
   // exchanged: the same count run backwards. `lightness` 0 is the dark reading,
-  // 1 the light one; between them every colour slides to its opposite lightness.
+  // 1 the light one. Only those two are ever drawn.
   tone(l){
     this.lightness=l;if(!l){Object.assign(this,this.base);return}
     const mix=(a,b)=>a.map((v,i)=>Math.round(v+(b[i]-v)*l)),ink=mix([244,245,241],[23,24,22]),paper=mix([0,0,0],[244,245,241]),mute=mix([142,143,138],[104,105,100]);
@@ -38,9 +38,12 @@ export class Stage{
   draw(study,clock,phase,flags){
     const w=this.width,h=this.height,ctx=this.ctx,L=this.light;if(!w||!h)return;
     ctx.setTransform(this.dpr,0,0,this.dpr,0,0);ctx.clearRect(0,0,w,h);
-    if(L&&L.mode==='crease'){
-      // both readings at once, on either side of one line across the page
-      const dx=Math.cos(L.angle),dy=-Math.sin(L.angle),R=w+h,cx=w/2,cy=h/2;
+    // Light and dark are two readings on either side of one line across the page, the crease. `at` says how far the
+    // crease has travelled: 0 it has not come on (all dark), .5 it lies through the middle, 1 it has gone right across
+    // (all light). Going from one reading to the other is the crease travelling; no tone ever slides.
+    const at=L?Math.max(0,Math.min(1,L.at||0)):0;
+    if(at>0&&at<1){
+      const dx=Math.cos(L.angle),dy=-Math.sin(L.angle),R=w+h,D=Math.abs(w*dy)+Math.abs(h*dx),cx=w/2-dy*(at-.5)*D,cy=h/2+dx*(at-.5)*D;
       for(const side of [0,1]){
         const s=side?1:-1;ctx.save();ctx.beginPath();
         ctx.moveTo(cx-dx*R,cy-dy*R);ctx.lineTo(cx+dx*R,cy+dy*R);ctx.lineTo(cx+dx*R+s*dy*2*R,cy+dy*R-s*dx*2*R);ctx.lineTo(cx-dx*R+s*dy*2*R,cy-dy*R-s*dx*2*R);ctx.closePath();ctx.clip();
@@ -49,8 +52,8 @@ export class Stage{
       }
       this.tone(0);return;
     }
-    const l=L&&L.mode==='dial'?L.value:0;this.tone(l);
-    if(l){ctx.fillStyle=this.paper;ctx.fillRect(0,0,w,h)}
+    this.tone(at>=1?1:0);
+    if(at>=1){ctx.fillStyle=this.paper;ctx.fillRect(0,0,w,h)}
     this.paint(study,clock,phase,flags);this.tone(0);
   }
   paint(study,clock,phase,flags){

@@ -17,9 +17,13 @@ import {studies as vortexStudies} from './vortex-lightning.js';
 import {studies as gearRayStudies} from './gears-and-rays.js';
 import {studies as chipStudies} from './chip-ladder.js';
 import {studies as fieldStudies} from './fields-and-waves.js';
+import {studies as versionStudies, parents as versionParents} from './versions/index.js';
 import {createDaoSound, DOREMI_KEYS, PRIMARY_INSTRUMENTS} from './sound.js';
 import {setActiveVoicedTrack} from './voiced.js';
 import {RULE_BITS, ORDER_MODES, DRAFT_PARENTS, classifyStudy, hammingDistance} from './taxonomy.js';
+
+// earlier versions of the chip-ladder and fields-and-waves figures, each a draft of the figure it became (scripts/dao-drafts)
+Object.assign(DRAFT_PARENTS, versionParents);
 
 const moduleGroups = [
   ['spheres', spheres],
@@ -35,6 +39,7 @@ const moduleGroups = [
   ['gears-and-rays', gearRayStudies],
   ['chip-ladder', chipStudies],
   ['fields-and-waves', fieldStudies],
+  ['versions', versionStudies],
 ];
 const moduleOf = new Map();
 for (const [modName, list] of moduleGroups) {
@@ -51,8 +56,8 @@ const collections = [
   ['vortex', 'Vortex & Bolt', new Set(vortexStudies.map(s => s.id))],
   ['wheels', 'Wheels & Gears', new Set([...wheelStudies, ...gearRayStudies].map(s => s.id))],
   ['neural', 'Pulse & Strings', new Set([...neuralStudies, ...harpStudies].map(s => s.id))],
-  ['chips', 'Chip ladder', new Set(chipStudies.map(s => s.id))],
-  ['fields', 'Fields & Waves', new Set(fieldStudies.map(s => s.id))],
+  ['chips', 'Chip ladder', new Set([...chipStudies, ...versionStudies.filter(s => s.versionOf.startsWith('chip-'))].map(s => s.id))],
+  ['fields', 'Fields & Waves', new Set([...fieldStudies, ...versionStudies.filter(s => !s.versionOf.startsWith('chip-'))].map(s => s.id))],
   ['films', 'Films', new Set(films.map(s => s.id))],
 ];
 
@@ -813,7 +818,27 @@ function updateHistory() {
   syncSearchPlaceholder();
 }
 
+// Run the shown figure's clock to a turn at speed, forward or back, every turn between played through. A figure that
+// unfolds from a point is left by folding it back to that point, and reached by unfolding it: no figure is swapped whole.
+let unfoldToken = 0, selectDirect = false;
+function unfold(to, done) {
+  const token = ++unfoldToken, from = Number(clock.value) + phase, ms = Math.min(1500, 240 + 70 * Math.abs(to - from)), start = performance.now();
+  if (playing) setPlaying(false, false);
+  const go = now => {
+    if (token !== unfoldToken) return;
+    const k = Math.min(1, (now - start) / ms), u = k >= 1 ? to : from + (to - from) * k;
+    clock.set(BigInt(Math.floor(u))); phase = u - Math.floor(u); transport(); draw();
+    if (k < 1) requestAnimationFrame(go); else done?.();
+  };
+  requestAnimationFrame(go);
+}
 function select(id, mode = 'push', keepSheet = false) {
+  const arriving = Boolean(selected) && selected.id !== id;
+  if (arriving && !selectDirect && selected.noWrap && byId.has(id) && !byId.get(id).standalone && flags.geometry && !reducedMotion.matches && (clock.value > 0n || phase > 0)) {
+    unfold(0, () => { selectDirect = true; try { select(id, mode, keepSheet); } finally { selectDirect = false; } });
+    return;
+  }
+  unfoldToken++;
   if (byId.get(id)?.standalone) {
     const path = '/dao/' + id + '/';
     if (mode === 'none') location.replace(path); else location.assign(path);
@@ -845,9 +870,10 @@ function select(id, mode = 'push', keepSheet = false) {
   const figureParam = mode === 'none' && (selected.id === 'hexagram-projection' || selected.id === 'iching-unified-perspective') ? params.get('figure') : null;
   const figureIndex = /^(?:[1-9]|[1-5][0-9]|6[0-4])$/.test(figureParam) ? Number(figureParam) - 1 : undefined;
   restoreView((reading === 'yijing' ? book.address(params) : undefined) ?? figureIndex ?? requested ?? fromAtlas ?? (shouldPlay ? undefined : selected.previewTurn));
-  if (selected.pending?.()) { const waitingFor = selected; selected.whenReady?.(() => { if (selected === waitingFor) draw(); }); }
+  if (selected.pending?.()) { const waitingFor = selected; selected.whenReady?.(() => { if (selected === waitingFor) { syncTreatment(); draw(); } }); }
   syncTreatment();
   setPlaying(shouldPlay, false);
+  if (arriving && selected.noWrap && !shouldPlay && requested === undefined && flags.geometry && !reducedMotion.matches && clock.value > 0n) { const to = Number(clock.value); clock.set(0n); phase = 0; unfold(to); }
   updateHistory();
   if (fromCycle) readHexagram(fromCycle.number - 1);
   if (fromPair) readHexagram(pairTurn >= 2 && pairTurn < 6 ? 41 : 40);
@@ -1372,43 +1398,53 @@ if ($('treatment-range')) {
 }
 
 // Light and dark, both at once. Three states: the dark reading alone; a dial
-// between the two readings; a crease across the page with one on each side,
-// its angle in the viewer's hand (drag the handle; on a phone, tilt).
+// a crease across the page with one reading on each side: its angle in the viewer's
+// hand (drag the handle; on a phone, tilt), and where it lies (the slider), from all
+// dark, through both, to all light.
 const lightModes = ['dark', 'crease', 'dial'];
 function syncLight(save = true) {
   const L = stage.light, mode = L.mode;
-  document.documentElement.classList.toggle('superposed', mode !== 'dark');
+  document.documentElement.classList.toggle('superposed', L.at > 0);
   const btn = $('light-toggle'), handle = $('crease-handle'), dial = $('light-dial');
-  if (btn) { name(btn, 'Light and dark: ' + (mode === 'dark' ? 'dark only' : mode === 'crease' ? 'both, across a crease' : 'a dial between')); btn.setAttribute('aria-pressed', String(mode !== 'dark')); }
-  if (dial) { dial.hidden = mode !== 'dial'; $('light-range').value = String(L.value); }
+  if (btn) { name(btn, 'Light and dark: ' + (mode === 'dark' ? 'dark only' : mode === 'crease' ? 'both, across a crease you can turn' : 'both, across a crease you can move')); btn.setAttribute('aria-pressed', String(mode !== 'dark')); }
+  if (dial) { dial.hidden = mode !== 'dial'; $('light-range').value = String(L.at); }
   if (handle) {
     handle.hidden = mode !== 'crease';
-    const w = stage.width || innerWidth, h = stage.height || innerHeight, r = Math.min(w, h) * .42;
-    handle.style.left = (w / 2 + r * Math.cos(L.angle)) + 'px'; handle.style.top = (h / 2 - r * Math.sin(L.angle)) + 'px';
+    const w = stage.width || innerWidth, h = stage.height || innerHeight, r = Math.min(w, h) * .42, dx = Math.cos(L.angle), dy = -Math.sin(L.angle), D = Math.abs(w * dy) + Math.abs(h * dx);
+    handle.style.left = (w / 2 - dy * (L.at - .5) * D + r * dx) + 'px'; handle.style.top = (h / 2 + dx * (L.at - .5) * D + r * dy) + 'px';
   }
   if (save) try { localStorage.setItem('dao-light', JSON.stringify(L)); } catch {}
 }
+// The crease travels to where it is wanted; one reading is never swapped for the other.
+let creaseToken = 0;
+function moveCrease(target) {
+  const L = stage.light, from = L.at, token = ++creaseToken, ms = 1400 * Math.abs(target - from) + 1, start = performance.now();
+  if (reducedMotion.matches || from === target) { L.at = target; syncLight(); draw(); return; }
+  const go = now => { if (token !== creaseToken) return; const k = Math.min(1, (now - start) / ms); L.at = from + (target - from) * k * k * (3 - 2 * k); syncLight(k >= 1); draw(); if (k < 1) requestAnimationFrame(go); };
+  requestAnimationFrame(go);
+}
 function tiltCrease(e) { if (stage.light.mode !== 'crease' || e.gamma == null) return; stage.light.angle = stage.light.tiltBase + e.gamma * Math.PI / 180; syncLight(false); draw(); }
 {
-  stage.light = {mode: 'dark', value: .3, angle: .9, tiltBase: .9};
-  try { const saved = JSON.parse(localStorage.getItem('dao-light') || 'null'); if (saved && lightModes.includes(saved.mode)) Object.assign(stage.light, saved); } catch {}
+  stage.light = {mode: 'dark', at: 0, angle: .9, tiltBase: .9};
+  try { const saved = JSON.parse(localStorage.getItem('dao-light') || 'null'); if (saved && lightModes.includes(saved.mode)) { const at = typeof saved.at === 'number' ? saved.at : saved.mode === 'dial' ? saved.value ?? .3 : .5; Object.assign(stage.light, {mode: saved.mode, angle: saved.angle ?? .9, tiltBase: saved.tiltBase ?? .9, at: saved.mode === 'dark' ? 0 : saved.mode === 'crease' ? .5 : Math.max(0, Math.min(1, at))}); } } catch {}
   const q = new URLSearchParams(location.search), lm = q.get('light');
-  if (lightModes.includes(lm)) stage.light.mode = lm;
+  if (lightModes.includes(lm)) { stage.light.mode = lm; stage.light.at = lm === 'dark' ? 0 : lm === 'crease' ? .5 : stage.light.at || .3; }
   if (/^-?\d+(\.\d+)?$/.test(q.get('angle') || '')) stage.light.angle = Number(q.get('angle')) * Math.PI / 180;
-  if (/^[01](\.\d+)?$/.test(q.get('value') || '')) stage.light.value = Math.min(1, Number(q.get('value')));
+  if (stage.light.mode === 'dial' && /^[01](\.\d+)?$/.test(q.get('value') || '')) stage.light.at = Math.min(1, Number(q.get('value')));
   if ($('light-toggle')) $('light-toggle').onclick = () => {
-    stage.light.mode = lightModes[(lightModes.indexOf(stage.light.mode) + 1) % lightModes.length];
-    if (stage.light.mode === 'crease') {
+    const mode = stage.light.mode = lightModes[(lightModes.indexOf(stage.light.mode) + 1) % lightModes.length];
+    if (mode === 'crease') {
       stage.light.tiltBase = stage.light.angle;
       const D = globalThis.DeviceOrientationEvent;
       if (D && matchMedia('(pointer: coarse)').matches) {
         const listen = () => addEventListener('deviceorientation', tiltCrease);
         if (typeof D.requestPermission === 'function') D.requestPermission().then(r => { if (r === 'granted') listen(); }).catch(() => {}); else listen();
       }
-    }
-    syncLight(); draw();
+      moveCrease(.5);                                   // the crease comes on from the edge to the middle
+    } else if (mode === 'dark') moveCrease(0);          // and goes off the way it came
+    else { syncLight(); draw(); }                       // where it lies is now in the viewer's hand
   };
-  if ($('light-range')) $('light-range').oninput = e => { stage.light.value = Number(e.target.value); syncLight(); draw(); };
+  if ($('light-range')) $('light-range').oninput = e => { creaseToken++; stage.light.at = Number(e.target.value); syncLight(); draw(); };
   const handle = $('crease-handle');
   if (handle) {
     const turn = e => { stage.light.angle = Math.atan2(stage.height / 2 - e.clientY, e.clientX - stage.width / 2); stage.light.tiltBase = stage.light.angle; syncLight(); draw(); };

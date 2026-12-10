@@ -186,3 +186,15 @@ Jos: "Yes, finish them".
 - **Choosing another chip on the plate** un-carves the one shown, box by box, back to its first point (links come off first), then carves the next. In the first turn the die's edge is drawn round; before it there is only the point.
 
 Still against the rule on the chip ladder: the plate's text panel changes at once when the chip changes; on the CPU and GPU stage figures the places come a column at a time; a change lands on a net's boxes in listing order rather than outward from the driver.
+
+### Fourth pass on the rule, the same day
+
+Jos: "fix the ones that still break the rule. make sure you keep track of all drafts".
+
+- **Drafts.** Every earlier version of each chip-ladder figure, and of the plate, is now kept as a draft in the gallery and listed in `docs/dao-drafts.md`. The script that keeps them is `scripts/dao-drafts/snapshot.mjs`.
+- **The plate's text** is written on: what is there is taken off from its end a few letters at a time, then the new put on.
+- **The CPU and GPU figures**: the places come one after another across the die, each swelling as its gates are outlined, its filling swelling as it is wired.
+- **A change on a net** now lands outward from what drives the net: the transistors whose channel ends on it, or the pin for a net that comes in from outside. A box's turn goes by its straight distance from the nearest driver, not by the length of wire between [CALCULATED from the layout; the straight distance is an approximation]. The two power nets have no one driver and keep the layout's order.
+- **Leaving a figure**: a figure that unfolds from a point is folded back to its point, at speed, every turn played through, before another figure is taken up; the next one is unfolded to where it is shown.
+
+Still against the rule on the chip ladder: the plate's row of layer buttons is rebuilt at once when the chip changes, and its "Reading the layout" line shows and hides; from one figure's first point to the next figure's the point itself jumps.

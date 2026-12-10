@@ -1,0 +1,488 @@
+{
+ "plates": [
+  [
+   "first-build",
+   "a5c78e1",
+   "chip_ladder_sky130.first-build.html"
+  ],
+  [
+   "rule-pass-1",
+   "3295bfc",
+   null
+  ],
+  [
+   "rule-pass-2",
+   "3295bfc",
+   "chip_ladder_sky130.rule-pass-2.html"
+  ],
+  [
+   "rule-pass-3",
+   "527ed6b",
+   "chip_ladder_sky130.rule-pass-3.html"
+  ]
+ ],
+ "figures": [
+  [
+   "chip-light-and-mask",
+   "first-build",
+   "726b37d",
+   "chip-ladder.js 4f3f02bee124, chip-sim.js a6577dca94d6"
+  ],
+  [
+   "chip-layers-on-rock",
+   "first-build",
+   "726b37d",
+   "chip-ladder.js 4f3f02bee124, chip-sim.js a6577dca94d6"
+  ],
+  [
+   "chip-one-transistor",
+   "first-build",
+   "726b37d",
+   "chip-ladder.js 4f3f02bee124, chip-sim.js a6577dca94d6"
+  ],
+  [
+   "chip-one-gate",
+   "first-build",
+   "726b37d",
+   "chip-ladder.js 4f3f02bee124, chip-sim.js a6577dca94d6"
+  ],
+  [
+   "chip-counter-carry",
+   "first-build",
+   "726b37d",
+   "chip-ladder.js 4f3f02bee124, chip-sim.js a6577dca94d6"
+  ],
+  [
+   "chip-cpu-tinyqv",
+   "first-build",
+   "726b37d",
+   "chip-ladder.js 4f3f02bee124, chip-sim.js a6577dca94d6"
+  ],
+  [
+   "chip-gpu-tinygpu",
+   "first-build",
+   "726b37d",
+   "chip-ladder.js 4f3f02bee124, chip-sim.js a6577dca94d6"
+  ],
+  [
+   "fold-strip-is-the-counter",
+   "first-build",
+   "726b37d",
+   "fields-and-waves.js a8c7cce9da65"
+  ],
+  [
+   "places-are-waves",
+   "first-build",
+   "726b37d",
+   "fields-and-waves.js a8c7cce9da65"
+  ],
+  [
+   "fidelity-dial",
+   "first-build",
+   "726b37d",
+   "fields-and-waves.js a8c7cce9da65"
+  ],
+  [
+   "depends-on-your-angle",
+   "first-build",
+   "726b37d",
+   "fields-and-waves.js a8c7cce9da65"
+  ],
+  [
+   "string-shape-travels",
+   "first-build",
+   "726b37d",
+   "fields-and-waves.js a8c7cce9da65"
+  ],
+  [
+   "string-octaves",
+   "first-build",
+   "726b37d",
+   "fields-and-waves.js a8c7cce9da65"
+  ],
+  [
+   "cats-cradle-loop",
+   "first-build",
+   "726b37d",
+   "fields-and-waves.js a8c7cce9da65"
+  ],
+  [
+   "light-on-a-line",
+   "first-build",
+   "726b37d",
+   "light-field.js d0d419b65b9e"
+  ],
+  [
+   "light-in-a-cube-cell",
+   "first-build",
+   "726b37d",
+   "light-field.js d0d419b65b9e"
+  ],
+  [
+   "faraday-ring-1831",
+   "first-build",
+   "726b37d",
+   "light-field.js d0d419b65b9e"
+  ],
+  [
+   "faraday-filings-lines",
+   "first-build",
+   "726b37d",
+   "light-field.js d0d419b65b9e"
+  ],
+  [
+   "maxwell-vortices-1861",
+   "first-build",
+   "726b37d",
+   "light-field.js d0d419b65b9e"
+  ],
+  [
+   "chip-light-and-mask",
+   "rule-pass-1",
+   "87cda5e",
+   "chip-ladder.js 0cd9b3b25290, chip-sim.js c89c7656e194"
+  ],
+  [
+   "chip-layers-on-rock",
+   "rule-pass-1",
+   "87cda5e",
+   "chip-ladder.js 0cd9b3b25290, chip-sim.js c89c7656e194"
+  ],
+  [
+   "chip-one-transistor",
+   "rule-pass-1",
+   "87cda5e",
+   "chip-ladder.js 0cd9b3b25290, chip-sim.js c89c7656e194"
+  ],
+  [
+   "chip-one-gate",
+   "rule-pass-1",
+   "87cda5e",
+   "chip-ladder.js 0cd9b3b25290, chip-sim.js c89c7656e194"
+  ],
+  [
+   "chip-counter-carry",
+   "rule-pass-1",
+   "87cda5e",
+   "chip-ladder.js 0cd9b3b25290, chip-sim.js c89c7656e194"
+  ],
+  [
+   "chip-cpu-tinyqv",
+   "rule-pass-1",
+   "87cda5e",
+   "chip-ladder.js 0cd9b3b25290, chip-sim.js c89c7656e194"
+  ],
+  [
+   "chip-gpu-tinygpu",
+   "rule-pass-1",
+   "87cda5e",
+   "chip-ladder.js 0cd9b3b25290, chip-sim.js c89c7656e194"
+  ],
+  [
+   "fold-strip-is-the-counter",
+   "rule-pass-1",
+   "87cda5e",
+   "fields-and-waves.js 1178d1f124f3"
+  ],
+  [
+   "places-are-waves",
+   "rule-pass-1",
+   "87cda5e",
+   "fields-and-waves.js 1178d1f124f3"
+  ],
+  [
+   "fidelity-dial",
+   "rule-pass-1",
+   "87cda5e",
+   "fields-and-waves.js 1178d1f124f3"
+  ],
+  [
+   "depends-on-your-angle",
+   "rule-pass-1",
+   "87cda5e",
+   "fields-and-waves.js 1178d1f124f3"
+  ],
+  [
+   "string-shape-travels",
+   "rule-pass-1",
+   "87cda5e",
+   "fields-and-waves.js 1178d1f124f3"
+  ],
+  [
+   "string-octaves",
+   "rule-pass-1",
+   "87cda5e",
+   "fields-and-waves.js 1178d1f124f3"
+  ],
+  [
+   "cats-cradle-loop",
+   "rule-pass-1",
+   "87cda5e",
+   "fields-and-waves.js 1178d1f124f3"
+  ],
+  [
+   "light-on-a-line",
+   "rule-pass-1",
+   "87cda5e",
+   "light-field.js f2ea334ba804"
+  ],
+  [
+   "light-in-a-cube-cell",
+   "rule-pass-1",
+   "87cda5e",
+   "light-field.js f2ea334ba804"
+  ],
+  [
+   "faraday-ring-1831",
+   "rule-pass-1",
+   "87cda5e",
+   "light-field.js f2ea334ba804"
+  ],
+  [
+   "faraday-filings-lines",
+   "rule-pass-1",
+   "87cda5e",
+   "light-field.js f2ea334ba804"
+  ],
+  [
+   "maxwell-vortices-1861",
+   "rule-pass-1",
+   "87cda5e",
+   "light-field.js f2ea334ba804"
+  ],
+  [
+   "tide-gauge-palmer",
+   "rule-pass-1",
+   "87cda5e",
+   "tide-machine.js 5246a2d00c83"
+  ],
+  [
+   "tide-predicter-thomson",
+   "rule-pass-1",
+   "87cda5e",
+   "tide-machine.js 5246a2d00c83"
+  ],
+  [
+   "chip-light-and-mask",
+   "rule-pass-2",
+   "3ee8c20",
+   "chip-ladder.js fe1f446d07bf, chip-sim.js 62d1fd72d362"
+  ],
+  [
+   "chip-layers-on-rock",
+   "rule-pass-2",
+   "3ee8c20",
+   "chip-ladder.js fe1f446d07bf, chip-sim.js 62d1fd72d362"
+  ],
+  [
+   "chip-one-transistor",
+   "rule-pass-2",
+   "3ee8c20",
+   "chip-ladder.js fe1f446d07bf, chip-sim.js 62d1fd72d362"
+  ],
+  [
+   "chip-one-gate",
+   "rule-pass-2",
+   "3ee8c20",
+   "chip-ladder.js fe1f446d07bf, chip-sim.js 62d1fd72d362"
+  ],
+  [
+   "chip-counter-carry",
+   "rule-pass-2",
+   "3ee8c20",
+   "chip-ladder.js fe1f446d07bf, chip-sim.js 62d1fd72d362"
+  ],
+  [
+   "chip-cpu-tinyqv",
+   "rule-pass-2",
+   "3ee8c20",
+   "chip-ladder.js fe1f446d07bf, chip-sim.js 62d1fd72d362"
+  ],
+  [
+   "chip-gpu-tinygpu",
+   "rule-pass-2",
+   "3ee8c20",
+   "chip-ladder.js fe1f446d07bf, chip-sim.js 62d1fd72d362"
+  ],
+  [
+   "fold-strip-is-the-counter",
+   "rule-pass-2",
+   "3ee8c20",
+   "fields-and-waves.js 5bbee1b441e0"
+  ],
+  [
+   "places-are-waves",
+   "rule-pass-2",
+   "3ee8c20",
+   "fields-and-waves.js 5bbee1b441e0"
+  ],
+  [
+   "fidelity-dial",
+   "rule-pass-2",
+   "3ee8c20",
+   "fields-and-waves.js 5bbee1b441e0"
+  ],
+  [
+   "depends-on-your-angle",
+   "rule-pass-2",
+   "3ee8c20",
+   "fields-and-waves.js 5bbee1b441e0"
+  ],
+  [
+   "string-shape-travels",
+   "rule-pass-2",
+   "3ee8c20",
+   "fields-and-waves.js 5bbee1b441e0"
+  ],
+  [
+   "string-octaves",
+   "rule-pass-2",
+   "3ee8c20",
+   "fields-and-waves.js 5bbee1b441e0"
+  ],
+  [
+   "cats-cradle-loop",
+   "rule-pass-2",
+   "3ee8c20",
+   "fields-and-waves.js 5bbee1b441e0"
+  ],
+  [
+   "light-on-a-line",
+   "rule-pass-2",
+   "3ee8c20",
+   "light-field.js 999561ac700c"
+  ],
+  [
+   "light-in-a-cube-cell",
+   "rule-pass-2",
+   "3ee8c20",
+   "light-field.js 999561ac700c"
+  ],
+  [
+   "faraday-ring-1831",
+   "rule-pass-2",
+   "3ee8c20",
+   "light-field.js 999561ac700c"
+  ],
+  [
+   "faraday-filings-lines",
+   "rule-pass-2",
+   "3ee8c20",
+   "light-field.js 999561ac700c"
+  ],
+  [
+   "maxwell-vortices-1861",
+   "rule-pass-2",
+   "3ee8c20",
+   "light-field.js 999561ac700c"
+  ],
+  [
+   "tide-gauge-palmer",
+   "rule-pass-2",
+   "3ee8c20",
+   "tide-machine.js fc6032e46190"
+  ],
+  [
+   "tide-predicter-thomson",
+   "rule-pass-2",
+   "3ee8c20",
+   "tide-machine.js fc6032e46190"
+  ],
+  [
+   "chip-light-and-mask",
+   "rule-pass-3",
+   "527ed6b",
+   "chip-ladder.js ea654ec1d664, chip-sim.js 62d1fd72d362"
+  ],
+  [
+   "chip-layers-on-rock",
+   "rule-pass-3",
+   "527ed6b",
+   "chip-ladder.js ea654ec1d664, chip-sim.js 62d1fd72d362"
+  ],
+  [
+   "chip-one-transistor",
+   "rule-pass-3",
+   "527ed6b",
+   "chip-ladder.js ea654ec1d664, chip-sim.js 62d1fd72d362"
+  ],
+  [
+   "chip-one-gate",
+   "rule-pass-3",
+   "527ed6b",
+   "chip-ladder.js ea654ec1d664, chip-sim.js 62d1fd72d362"
+  ],
+  [
+   "chip-counter-carry",
+   "rule-pass-3",
+   "527ed6b",
+   "chip-ladder.js ea654ec1d664, chip-sim.js 62d1fd72d362"
+  ],
+  [
+   "chip-cpu-tinyqv",
+   "rule-pass-3",
+   "527ed6b",
+   "chip-ladder.js ea654ec1d664, chip-sim.js 62d1fd72d362"
+  ],
+  [
+   "chip-gpu-tinygpu",
+   "rule-pass-3",
+   "527ed6b",
+   "chip-ladder.js ea654ec1d664, chip-sim.js 62d1fd72d362"
+  ],
+  [
+   "fold-strip-is-the-counter",
+   "rule-pass-3",
+   "527ed6b",
+   "fields-and-waves.js 8650418e616c"
+  ],
+  [
+   "places-are-waves",
+   "rule-pass-3",
+   "527ed6b",
+   "fields-and-waves.js 8650418e616c"
+  ],
+  [
+   "fidelity-dial",
+   "rule-pass-3",
+   "527ed6b",
+   "fields-and-waves.js 8650418e616c"
+  ],
+  [
+   "depends-on-your-angle",
+   "rule-pass-3",
+   "527ed6b",
+   "fields-and-waves.js 8650418e616c"
+  ],
+  [
+   "string-shape-travels",
+   "rule-pass-3",
+   "527ed6b",
+   "fields-and-waves.js 8650418e616c"
+  ],
+  [
+   "string-octaves",
+   "rule-pass-3",
+   "527ed6b",
+   "fields-and-waves.js 8650418e616c"
+  ],
+  [
+   "cats-cradle-loop",
+   "rule-pass-3",
+   "527ed6b",
+   "fields-and-waves.js 8650418e616c"
+  ],
+  [
+   "tide-gauge-palmer",
+   "rule-pass-3",
+   "527ed6b",
+   "tide-machine.js d228219f4111"
+  ],
+  [
+   "tide-predicter-thomson",
+   "rule-pass-3",
+   "527ed6b",
+   "tide-machine.js d228219f4111"
+  ]
+ ]
+}

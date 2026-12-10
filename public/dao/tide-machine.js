@@ -155,27 +155,34 @@ function band(a, now, x0, x1, yMid, half, o = {}) {
 // Thomson's predicter, in his order of parts. 0 a point · 1 the wire · 2-4 one crank and its pulley, running (the two
 // models are told, not drawn) · 5 the wire is drawn back off · 6-14 shafts two to ten, each pulley drawn round ·
 // 15 the gearing, and the cranks swing to their starting angles · 16 the wire is threaded, with its ink-bottle · 17 on, it runs
+const FIXED = [], fixedOf = n => FIXED[n] || (FIXED[n] = (p => p[p.length - 1])(weightAt(0, n).pts));
 function drawPredictor(a) {
   const tt = T(), LEN = clamp(tt), FACE = clamp(tt - 2);
   const turn = a.turn, ph = a.flag('interpolate') ? a.phase : 0, u = turn + ph;
-  const running = turn >= 17, now = running ? Math.min(PORT.hours, (u - 17) * 6) : 0;
-  const count = turn <= 5 ? 1 : turn <= 14 ? turn - 4 : 10, adding = turn < 2 ? 0 : turn === 2 || (turn >= 6 && turn <= 14) ? ph : 1;
-  const hours = running ? now : turn < 2 ? 0 : turn < 5 ? (u - 2) * 6 : turn < 15 ? 18 : turn === 15 ? 18 * (1 - smooth(ph)) : 0;
-  const wire = turn < 1 ? 0 : turn === 1 ? ph : turn < 5 ? 1 : turn === 5 ? 1 - ph : turn < 16 ? 0 : turn === 16 ? ph : 1, geared = turn < 15 ? 0 : turn === 15 ? ph : 1;
+  // 0 the point · 1 the wire and its weight · 2 one crank and its pulley, turning · 3-6 the wooden model of August 1872:
+  // the cord drawn back, seven more cranks, the cord threaded, and it is turned · 7-9 the model of two motions: the cord
+  // back and six pulleys taken off, the wire threaded, turned · 10 down to one shaft · 11-19 shafts 2 to 10 · 20 the
+  // gearing · 21 the wire, the ink-bottle, the paper · 22 on, it runs. C is how many shafts stand, as a real number: the
+  // last is being drawn in or taken off.
+  const RUN = 22, running = turn >= RUN, now = running ? Math.min(PORT.hours, (u - RUN) * 6) : 0;
+  const C = turn < 2 ? 0 : turn === 2 ? ph : turn < 4 ? 1 : turn === 4 ? 1 + 7 * ph : turn < 7 ? 8 : turn === 7 ? 8 - 6 * clamp(ph * 1.5 - .5) : turn < 10 ? 2 : turn === 10 ? 2 - clamp(ph * 2 - 1) : turn < 11 ? 1 : Math.min(10, 1 + u - 11);
+  const count = Math.max(1, Math.ceil(C - 1e-9)), last = C - (count - 1);
+  const hours = running ? now : turn < 2 ? 0 : turn === 2 ? ph * 6 : turn < 6 ? 6 : turn === 6 ? 6 + ph * 6 : turn < 9 ? 12 : turn === 9 ? 12 + ph * 6 : turn < 20 ? 18 : turn === 20 ? 18 * (1 - smooth(ph)) : 0;
+  const wire = turn < 1 ? 0 : turn === 1 ? ph : turn < 3 ? 1 : turn === 3 ? 1 - ph : turn < 5 ? 0 : turn === 5 ? ph : turn < 7 ? 1 : turn === 7 ? 1 - clamp(ph * 3) : turn === 8 ? ph : turn < 10 ? 1 : turn === 10 ? 1 - clamp(ph * 2) : turn < 21 ? 0 : turn === 21 ? ph : 1;
+  const geared = turn < 20 ? 0 : turn === 20 ? ph : 1, named = clamp(u - 11);
   let text;
   {
-    const w = weightAt(hours, count), R = MACHINE.R * K, fixed = w.pts[w.pts.length - 1];
-    // the point the wire is made fast to: there from the first turn to the last. It moves along as the shafts are added.
-    const f1 = [MACHINE.R, -MACHINE.rise / 2 - 14], f10 = [9 * 2 * MACHINE.R + MACHINE.R, MACHINE.rise / 2 + 14], k = smooth(clamp((u - 6) / 9)), fp = turn < 6 ? f1 : turn >= 15 ? f10 : [f1[0] + (f10[0] - f1[0]) * k, f1[1] + (f10[1] - f1[1]) * k];
+    const w = weightAt(hours, count), R = MACHINE.R * K;
+    // the point the wire is made fast to: there from the first turn to the last. It is beyond the last pulley, so it moves as shafts are added or taken off.
+    const fa = fixedOf(Math.max(1, count - 1)), fb = fixedOf(count), kf = smooth(clamp(last)), fp = [fa[0] + (fb[0] - fa[0]) * kf, fa[1] + (fb[1] - fa[1]) * kf];
     a.dot(S(fp[0], fp[1]), 4, rgba(a, gold, 1), true);
     if (turn >= 1) w.P.forEach((p, i) => {
-      const c = S(p.x, p.y), sh = S(p.sx, p.sy), tone = [paper, gold, blue, gray][i % 4], g = i === count - 1 ? adding : 1;
-      const g2 = i === 0 && turn < 2 ? 0 : g;
+      const c = S(p.x, p.y), sh = S(p.sx, p.sy), tone = [paper, gold, blue, gray][i % 4], g2 = i === count - 1 ? clamp(last) : 1;
       gdot(a, sh, 2.4, rgba(a, tone, 1), true, g2 * 4);                                                       // the shaft, then its crank, then the pulley drawn round
       gl2(a, sh, c, rgba(a, tone, 1), 1.6, g2 * 4 - 1);
       ring(a, c, R, rgba(a, tone, .9), 1, 22, clamp(g2 * 2 - 1) * LEN);                                   // below "lines" the pulleys draw in, leaving each shaft a dot on its crank
-      if (FACE > .01 && g2 >= 1) { const disc = []; for (let j = 0; j < 14; j++) disc.push([c[0] + R * FACE * Math.cos(2 * Math.PI * j / 14), c[1] + R * FACE * Math.sin(2 * Math.PI * j / 14), -.01]); a.face(disc, rgba(a, tone, .2)); }
-      if (count > 1 || turn > 5) a.label([sh[0], sh[1] + (p.upper ? 1 : -1) * (R + .1), 0], SET[i].sym, i === 0 ? clamp(u - 6) : g2 * 2 - 1);
+      const open = FACE * clamp(g2 * 2 - 1); if (open > .01) { const disc = []; for (let j = 0; j < 14; j++) disc.push([c[0] + R * open * Math.cos(2 * Math.PI * j / 14), c[1] + R * open * Math.sin(2 * Math.PI * j / 14), -.01]); a.face(disc, rgba(a, tone, .2)); }
+      a.label([sh[0], sh[1] + (p.upper ? 1 : -1) * (R + .1), 0], SET[i].sym, Math.min(named, i === 0 ? 1 : g2 * 2 - 1));        // the constituents' symbols come with the machine of ten shafts
     });
     // the main driving shaft with an endless screw to each shaft, and the handle (placing is ours)
     if (geared > 0) { const y = OY + (MACHINE.rise / 2 + 9) * K, xa = S(-4, 0)[0], xb = S(46, 0)[0]; gl2(a, [xa, y], [xb, y], ink(a, .6), 1.4, geared * 2);
@@ -185,23 +192,28 @@ function drawPredictor(a) {
     if (wire > 0) {
       const pts = w.pts, n = pts.length - 1, upto = n * wire; let free = pts[n];
       for (let i = 0; i < upto; i++) { const f = Math.min(1, upto - i), p = pts[n - i], q = pts[n - i - 1], e = [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; a.line(S(p[0], p[1]), S(e[0], e[1]), ink(a, .92), 1.2); free = e; }
-      const wx = S(free[0], 0)[0], wy = S(0, free[1])[1], c = [[wx - .035, wy - .05], [wx + .035, wy - .05], [wx + .035, wy], [wx - .035, wy]];
+      const hang = clamp(wire * 8), wx = S(free[0], 0)[0], wy = S(0, free[1])[1], c = [[wx - .035 * hang, wy - .05 * hang], [wx + .035 * hang, wy - .05 * hang], [wx + .035 * hang, wy], [wx - .035 * hang, wy]];   // the weight is drawn in with the last of the wire
       if (FACE > .01) a.face(c.map(p => [wx + (p[0] - wx) * FACE, p[1], 0]), rgba(a, paper, .85)); for (let i = 0; i < 4; i++) a.line([c[i][0], c[i][1], 0], [c[(i + 1) & 3][0], c[(i + 1) & 3][1], 0], ink(a, .9), 1);   // the weight: an ink-bottle
-      if (turn >= 16) {
-        const yMid = S(0, -MACHINE.rise / 2 - 16)[1], x0 = S(-2.4, 0)[0] + .1, b = band(a, now, x0, 1.36, yMid, 12 * K, {grow: turn === 16 ? ph * 2 - 1 : 1});
+      if (turn >= 21) {
+        const yMid = S(0, -MACHINE.rise / 2 - 16)[1], x0 = S(-2.4, 0)[0] + .1, b = band(a, now, x0, 1.36, yMid, 12 * K, {grow: turn === 21 ? ph * 2 - 1 : 1});
         if (wire >= 1) { a.line([wx, wy - .02, 0], [x0, b.Y(w.tide), 0], rgba(a, gold, 1), 1.2); a.dot([x0, b.Y(w.tide), 0], 2.6, rgba(a, gold, 1), true); }
       }
     }
     const names = {1: 'A line: the wire, with a weight to keep it tight. It hangs over where the first pulley will be.',
       2: 'One crank and its pulley. As the shaft turns, the weight rises and falls by twice the pulley’s rise: one simple wave. [REAL principle: Thomson and Tait, section 62 · SIMULATED]',
-      3: 'August 1872: a wooden model was ordered to help in the designing, "eight pulleys on cranks, and a cord… fixed at one end". [REAL: p. 16 · told, not drawn]',
-      4: 'Winter of 1872-73: a model combining two motions "on the rigorous plan", made by Légé under Roberts. [REAL: p. 20 · told, not drawn]',
-      5: 'The machine of ten shafts (shown 1873; in London 1876), in Thomson’s own order of parts. The wire comes last, so it is drawn back off.',
-      15: 'The shafts are "geared together so that their periods are… proportional to the periods of the tidal constituents": a main driving shaft with an endless screw to each, turned by a handle. Each crank is then clamped at its starting angle. [REAL: pp. 17-19, 22, 35; the tooth numbers are not given]',
-      16: '"A fine wire… pass alternately over and under the pulleys in order" to a fixed point. "The hanging weight consists of an ink-bottle with a glass tubular pen", marking "a long band of paper moved horizontally". [REAL: p. 18]'};
+      3: 'August 1872: a wooden model was ordered "to help in the designing". Its cord is drawn back off before the pulleys are added. [REAL: p. 16]',
+      4: 'The wooden model "has eight pulleys on cranks": seven more, one after another. [REAL: p. 16, Fig. 8 · which waves they stood for and every size are not given; drawn as the first eight of this port]',
+      5: '"…and a cord… fixed at one end, and carries a weight": threaded under and over the eight. [REAL: p. 16]',
+      6: 'Turned, the weight rises and falls by the eight together. [SIMULATED: the cord as geometry]',
+      7: 'A model of two motions, "made in the winter of 1872-73… by Mr. Lege, under the superintendence of Mr. Roberts". The cord is drawn back and six pulleys are taken off, the last first. [REAL: p. 20; Roberts dates it February to about May 1873, p. 34]',
+      8: 'Its wire, over two pulleys. [two cranks and one wire are all that is drawn of it; the paper says no more of its parts here]',
+      9: 'Turned, the weight rises and falls by the two together. [SIMULATED: the wire as geometry]',
+      10: 'The machine of ten shafts (shown 1873; in London 1876), in Thomson’s own order of parts. The wire comes last, so it is drawn back off, and the second pulley with it.',
+      20: 'The shafts are "geared together so that their periods are… proportional to the periods of the tidal constituents": a main driving shaft with an endless screw to each, turned by a handle. Each crank is then clamped at its starting angle. [REAL: pp. 17-19, 22, 35; the tooth numbers are not given]',
+      21: '"A fine wire… pass alternately over and under the pulleys in order" to a fixed point. "The hanging weight consists of an ink-bottle with a glass tubular pen", marking "a long band of paper moved horizontally". [REAL: p. 18]'};
     text = running
       ? (now >= PORT.hours ? 'Fourteen days run off.' : 'Running: ' + new Date(PORT.start + now * 3600000).toISOString().slice(5, 13).replace('T', ' ') + 'h GMT.') + ' The pen’s line beside the dots of the port’s published prediction: ' + CMP() + ' [SIMULATED wire · REAL constants and prediction, NOAA]'
-      : names[turn] || 'Shaft ' + count + ', counting from where the weight will hang: a crank carrying a pulley set out by the size of the ' + SHAFTS[count - 1][0] + ' (' + SHAFTS[count - 1][1] + '). [REAL list: p. 18; that they were fitted in this order is not stated]';
+      : names[turn] || (turn < 11 ? '' : 'Shaft ' + (turn - 9) + ', counting from where the weight will hang: a crank carrying a pulley set out by the size of the ' + SHAFTS[turn - 10][0] + ' (' + SHAFTS[turn - 10][1] + '). [REAL list: p. 18; that they were fitted in this order is not stated]');
   }
   if (turn === 0) text = 'A point: where a wire will be made fast. August 1872: "Mr. Tower suggested, ‘Why not use Wheatstone’s plan of the chain passing round a number of pulleys…?’ … The plan was completed on the spot; with a fine steel hair-spring, or wire, instead of the chain". [REAL: Thomson 1881, pp. 15-16]';
   a.caption(text + '\n' + level() + ' · Thomson’s tide predicter of 1873, set for ' + PORT.name + ' · every dimension is ours; none is given for this machine');
@@ -276,8 +288,8 @@ export function tideStudies(make) {
     make('tide-gauge-palmer', 'The tide gauge: a float, a clock, and a line', 42, 31, 'Palmer, Phil. Trans. 121 (1831) pp. 209-213 · Moray, Phil. Trans. 1 no. 17 pp. 298-301 · National Maritime Museum object NAV0996 · Bede and the London Bridge table as read by the review’s reader',
       'The gauge that measures, in the order the record gives. A rule in words (Bede, about 725); a table for London Bridge (thirteenth century); Moray’s proposal of 1666, a float in a tube turning an index, which keeps no record; then the gauge that writes its own, Palmer’s of 1831, part by part in the order of his description: paper and cylinder, clock, six-toothed cam, rack and steel point, float and chain, well, shafts [REAL parts, quoted; SCHEMATIC arrangement and sizes]. Who was first is not settled: a museum record gives it to James Mitchell at Sheerness, 1830. It then runs for fourteen days on San Francisco’s published tide, which is not Palmer’s Thames [REAL data, NOAA].',
       drawGauge),
-    make('tide-predicter-thomson', 'The tide predicter: one wire adds ten waves', 78, 60, 'Thomson, Min. Proc. ICE 65 (1881) pp. 15-25 · Thomson and Tait (1879) section 62 · NOAA station 9414290',
-      'The machine that predicts. One wire, made fast at one end and weighted at the other, passes under and over ten pulleys on cranks; each crank is one simple wave of the tide, and the weight’s travel is twice their sum. It is built here in the order the sources give: the wire (1872), the eight-pulley wooden model, the two-motion model of the winter of 1872-73, and the machine of ten shafts in his own order of parts: the shafts with their cranks and pulleys, the gearing, then the wire with its ink-bottle weight and the band of paper [REAL, from Thomson’s paper of 1881]. Then it runs: set with NOAA’s published constants for San Francisco, its wire is run as geometry for fourteen days and the pen’s line is set beside the port’s published prediction [SIMULATED · REAL data]. Every dimension is ours; the paper gives none for this machine.',
+    make('tide-predicter-thomson', 'The tide predicter: one wire adds ten waves', 83, 65, 'Thomson, Min. Proc. ICE 65 (1881) pp. 15-25 · Thomson and Tait (1879) section 62 · NOAA station 9414290',
+      'The machine that predicts. One wire, made fast at one end and weighted at the other, passes under and over ten pulleys on cranks; each crank is one simple wave of the tide, and the weight’s travel is twice their sum. It is built here in the order the sources give: the wire (1872), the eight-pulley wooden model and the two-motion model of the winter of 1872-73, each drawn and turned, and the machine of ten shafts in his own order of parts: the shafts with their cranks and pulleys, the gearing, then the wire with its ink-bottle weight and the band of paper [REAL, from Thomson’s paper of 1881]. Then it runs: set with NOAA’s published constants for San Francisco, its wire is run as geometry for fourteen days and the pen’s line is set beside the port’s published prediction [SIMULATED · REAL data]. Every dimension is ours; the paper gives none for this machine.',
       drawPredictor),
   ];
 }

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" /><meta name="theme-color" content="#000000" />
+<title>[rule, third pass] Chip ladder · SKY130, every box (counter, CPU, GPU)</title>
+<link rel="icon" href="data:," />
+<style>
+  @font-face { font-family: Raleway; src: url('/fonts/book-raleway.woff2') format('woff2'); font-display: swap; }
+  :root { --bg:#000; --panel:rgba(10,11,12,.82); --line:rgba(244,245,241,.14); --fg:#f4f5f1; --mute:#9a9b96; --gold:#d89a43; --blue:#518bdc; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--fg);
+    font: 13px/1.45 Raleway, "Helvetica Neue", Arial, sans-serif; font-variant-numeric: lining-nums tabular-nums; -webkit-font-smoothing: antialiased; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  canvas:active { cursor:grabbing; }
+  :focus-visible { outline:2px solid var(--fg); outline-offset:2px; }
+  .bar { position:fixed; left:10px; right:10px; top:max(10px, env(safe-area-inset-top)); display:flex; flex-wrap:wrap; gap:6px; z-index:5; pointer-events:none; }
+  .row { pointer-events:auto; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:5px 8px; background:var(--panel); border:1px solid var(--line); border-radius:11px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+  .pill { appearance:none; font:inherit; font-size:12px; color:var(--fg); background:rgba(244,245,241,.05); border:1px solid var(--line); border-radius:7px; padding:4px 9px; cursor:pointer; text-decoration:none; white-space:nowrap; }
+  .pill:hover { background:rgba(244,245,241,.12); }
+  .pill[aria-pressed="true"], .pill.on { border-color:var(--fg); background:rgba(244,245,241,.16); }
+  .brand { font-weight:500; padding:0 4px; }
+  label.ctl { display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--mute); }
+  label.ctl output, label.ctl span { color:var(--fg); min-width:8.5em; }
+  input[type=range] { width:150px; accent-color:var(--fg); height:20px; margin:0; }
+  .hud { position:fixed; left:10px; bottom:max(10px, env(safe-area-inset-bottom)); width:min(430px, calc(100vw - 20px)); z-index:5; padding:10px 12px; background:var(--panel); border:1px solid var(--line); border-radius:12px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); font-size:12px; }
+  .hud h1 { font-size:14px; font-weight:500; margin:0 0 2px; letter-spacing:-.01em; }
+  .hud p { margin:3px 0; color:var(--mute); }
+  .hud p b { color:var(--fg); font-weight:500; }
+  .hud .mark { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:10.5px; color:var(--fg); border:1px solid var(--line); border-radius:5px; padding:0 5px; white-space:nowrap; }
+  .layers { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+  .layers button { appearance:none; font:inherit; font-size:11px; color:var(--fg); background:none; border:1px solid var(--line); border-radius:6px; padding:2px 6px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
+  .layers button[aria-pressed="false"] { color:var(--mute); opacity:.55; }
+  .layers i { width:8px; height:8px; border-radius:2px; display:inline-block; }
+  #status[hidden] { display:none; }
+  #status { position:fixed; inset:0; display:grid; place-items:center; z-index:4; pointer-events:none; color:var(--mute); }
+  @media (max-width: 720px) { input[type=range] { width:110px; } .hud { font-size:11.5px; } .hud .more { display:none; } }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="status">Reading the layout…</div>
+
+<div class="bar">
+  <div class="row">
+    <span class="brand">Chip ladder · SKY130</span>
+    <button class="pill" data-chip="counter">Counter</button>
+    <button class="pill" data-chip="cpu">CPU · TinyQV</button>
+    <button class="pill" data-chip="gpu">GPU · Tiniest GPU V2</button>
+  </div>
+  <div class="row">
+    <label class="ctl" title="From every drawn box in its layer down to places on nested shells"><span id="treatName">Full stack</span><input id="treat" type="range" min="0" max="4" step="0.05" value="4" aria-label="Treatment: from every drawn shape to dots and lines"></label>
+  </div>
+  <div class="row">
+    <button class="pill" id="play" aria-pressed="false" title="Play (space)">Play</button>
+    <label class="ctl" title="The carving: one point of light, box after box; four turns a mask, in factory order, none skipped"><output id="turnName">turn 0</output><input id="turn" type="range" min="0" max="64" step="0.01" value="0" aria-label="Turn"></label>
+  </div>
+  <div class="row">
+    <button class="pill" data-fly="die" title="The whole die (1)">Die</button>
+    <button class="pill" data-fly="block" title="The block around one flip-flop (2)">Block</button>
+    <button class="pill" data-fly="cell" title="One flip-flop (3)">One cell</button>
+    <button class="pill" id="links" aria-pressed="false" title="Which cells share a wire, from the netlist shipped with the layout (N)">Links</button>
+    <a class="pill" id="back" href="/dao/chip-counter-carry/">← Dao figure</a>
+    <a class="pill" href="https://github.com/jdc4444/futuro-studio/blob/main/docs/dao-chip-ladder.md" target="_blank" rel="noopener">Note and sources ↗</a>
+  </div>
+</div>
+
+<div class="hud">
+  <h1 id="title">—</h1>
+  <p id="counts"></p>
+  <p id="step"></p>
+  <p id="hover" class="more"></p>
+  <p class="more"><span class="mark">REAL LAYOUT</span> every box, one to one · <span class="mark" id="mark2">SIMULATED</span> <span id="mark2text"></span></p>
+  <p class="more">SKY130 is a 130 nm process printed with deep-ultraviolet light. No open kit exists for an EUV factory.</p>
+  <div class="layers" id="layers"></div>
+</div>
+
+<script type="module">
+import {Counter} from '../kernel.js';
+import {traceCounter, stateAt, stateOf, TREATMENTS} from '../versions/rule-pass-3/chip-sim.js';
+import {PROCESS} from '../versions/rule-pass-3/chip-ladder.js';
+import {DATA} from '../chip-ladder-data.js';
+
+// Nothing on this plate fades and nothing arrives whole. One point of light
+// goes to each mask in factory order, outlines its boxes in turn, fills them
+// in turn, and the layer is cut to its height. The treatment sinks the stack
+// flat, thins boxes to lines and draws lines in to points; it never blends.
+const $ = id => document.getElementById(id), params = new URLSearchParams(location.search);
+const canvas = $('gl'), gl = canvas.getContext('webgl2', {antialias: true, alpha: false});
+if (!gl) { $('status').textContent = 'This plate needs WebGL2.'; throw new Error('no webgl2'); }
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const hex = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+const TILE = 9600;                       // 48 um, in 5 nm units
+const WIRE = new Set(['poly', 'li1', 'met1', 'met2', 'met3', 'met4']), ROUTED = new Set(['mcon', 'met1', 'via', 'met2', 'via2', 'met3', 'via3', 'met4']);
+const white = [.96, .96, .94], gold = hex('#d89a43'), blue = hex('#518bdc'), gray = hex('#82919d');
+
+function program(vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, '#version 300 es\nprecision highp float;\n' + src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+  return {p, u};
+}
+// The box as it stands under the treatment: thinned toward its centre line, a line drawn in toward its middle.
+const SHRINK = `
+uniform float uThin, uLen, uWire;
+vec2 sized(vec4 r) { bool wide = r.z >= r.w; float along = uWire > 0.5 ? uLen : uThin; return wide ? r.zw * vec2(along, uThin) : r.zw * vec2(uThin, along); }`;
+// A filled box: a unit cube stretched to the box and the layer's heights. Only boxes the light has already filled are drawn.
+const boxProg = program(`
+layout(location=0) in vec3 aCorner; layout(location=1) in vec3 aNormal; layout(location=2) in vec4 aRect; layout(location=3) in float aLit; layout(location=4) in float aOrder;
+uniform mat4 uMVP; uniform vec2 uZ; uniform float uFill, uRise, uZs, uLayerZ;` + SHRINK + `
+out vec3 vN; out float vLit;
+void main() {
+  if (aOrder >= uFill) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  vec2 xy = aRect.xy + 0.5 * aRect.zw + (aCorner.xy - 0.5) * sized(aRect);
+  vN = aNormal; vLit = aLit;
+  gl_Position = uMVP * vec4(xy, mix(uZ.x, uZ.y, aCorner.z) * uRise * uZs + uLayerZ, 1.0);
+}`, `
+in vec3 vN; in float vLit; uniform vec3 uTone; uniform float uBright; out vec4 o;
+void main() { float shade = 0.62 + 0.38 * abs(vN.z) + 0.10 * vN.y - 0.06 * abs(vN.x); o = vec4(uTone * shade * uBright * vLit, 1.0); }`);
+// The same boxes as lines: an outline (kind 0), a centre line (1), or a point (2), for those whose order lies in [uLo, uHi).
+const rectProg = program(`
+layout(location=2) in vec4 aRect; layout(location=3) in float aLit; layout(location=4) in float aOrder;
+uniform mat4 uMVP; uniform float uLo, uHi, uZ, uSize; uniform int uKind;` + SHRINK + `
+out float vLit;
+void main() {
+  if (aOrder < uLo || aOrder >= uHi) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  vec2 c = aRect.xy + 0.5 * aRect.zw, sz = sized(aRect), xy = c;
+  if (uKind == 0) { int k = (gl_VertexID / 2 + gl_VertexID % 2) % 4; vec2 cr = k == 0 ? vec2(0.0, 0.0) : k == 1 ? vec2(1.0, 0.0) : k == 2 ? vec2(1.0, 1.0) : vec2(0.0, 1.0); xy = c + (cr - 0.5) * sz; }
+  else if (uKind == 1) { float t = float(gl_VertexID) - 0.5; xy = c + (aRect.z >= aRect.w ? vec2(t * sz.x, 0.0) : vec2(0.0, t * sz.y)); }
+  vLit = aLit; gl_Position = uMVP * vec4(xy, uZ, 1.0); gl_PointSize = uSize;
+}`, `
+in float vLit; uniform vec3 uTone; out vec4 o; void main() { o = vec4(uTone * vLit, 1.0); }`);
+// Lines and points given in world units (the light, the shells, the links).
+const lineProg = program(`
+layout(location=0) in vec3 aPos; layout(location=1) in vec4 aColor; layout(location=2) in float aSize;
+uniform mat4 uMVP; uniform float uPx; out vec4 vC;
+void main() { vC = aColor; gl_Position = uMVP * vec4(aPos, 1.0); gl_PointSize = aSize * uPx; }`, `
+in vec4 vC; uniform float uPoint; out vec4 o;
+void main() {
+  if (uPoint > 0.5) { float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; if (vC.a < 0.5 && d < 0.34) { o = vec4(0.0, 0.0, 0.0, 1.0); return; } }
+  o = vec4(vC.rgb, 1.0);
+}`);
+
+const cubeVerts = (() => {
+  const f = [
+    [[0,0,1],[1,0,1],[1,1,1],[0,0,1],[1,1,1],[0,1,1],[0,0,1]], [[0,0,0],[1,0,0],[1,0,1],[0,0,0],[1,0,1],[0,0,1],[0,-1,0]],
+    [[1,0,0],[1,1,0],[1,1,1],[1,0,0],[1,1,1],[1,0,1],[1,0,0]], [[1,1,0],[0,1,0],[0,1,1],[1,1,0],[0,1,1],[1,1,1],[0,1,0]],
+    [[0,1,0],[0,0,0],[0,0,1],[0,1,0],[0,0,1],[0,1,1],[-1,0,0]], [[0,1,0],[1,1,0],[1,0,0],[0,1,0],[1,0,0],[0,0,0],[0,0,-1]],
+  ], out = [];
+  for (const face of f) for (let i = 0; i < 6; i++) out.push(...face[i], ...face[6]);
+  return new Float32Array(out);
+})();
+const cubeBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, cubeBuf); gl.bufferData(gl.ARRAY_BUFFER, cubeVerts, gl.STATIC_DRAW);
+
+// ── a chip, as boxes per layer; each box knows its turn in the order of carving ──
+let chip = null;
+function makeLayerBuffers(perLayer, die) {
+  const nx = Math.ceil(die[0] / TILE), ny = Math.ceil(die[1] / TILE), nt = nx * ny + 1, layers = [];
+  for (const L of PROCESS) {
+    const src = perLayer[L.key]; if (!src || !src.n) continue;
+    const n = src.n, rect = src.rect, counts = new Uint32Array(nt + 1), tileOf = new Uint32Array(n);
+    for (let i = 0; i < n; i++) {
+      const w = rect[i * 4 + 2], h = rect[i * 4 + 3];
+      const t = (w > TILE || h > TILE) ? nt - 1 : Math.min(ny - 1, Math.max(0, Math.floor((rect[i * 4 + 1] + h / 2) / TILE))) * nx + Math.min(nx - 1, Math.max(0, Math.floor((rect[i * 4] + w / 2) / TILE)));
+      tileOf[i] = t; counts[t + 1]++;
+    }
+    for (let t = 0; t < nt; t++) counts[t + 1] += counts[t];
+    const sorted = new Float32Array(n * 4), order = new Float32Array(n), cursor = counts.slice(0, nt), from = new Uint32Array(n);
+    for (let i = 0; i < n; i++) {
+      const k = cursor[tileOf[i]]++; sorted.set(rect.subarray(i * 4, i * 4 + 4), k * 4); from[k] = i;
+      // in a record the boxes come as listed; on a whole chip, across the die from the left, each column from the bottom
+      order[k] = src.listed ? i / n : clamp((rect[i * 4] + 460 * rect[i * 4 + 1] / die[1]) / (die[0] + 460)) * .9999;
+    }
+    const mk = withCube => {
+      const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+      if (withCube) { gl.bindBuffer(gl.ARRAY_BUFFER, cubeBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); }
+      gl.enableVertexAttribArray(2); gl.vertexAttribDivisor(2, 1); gl.enableVertexAttribArray(4); gl.vertexAttribDivisor(4, 1);
+      return vao;
+    };
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, sorted, gl.STATIC_DRAW);
+    const obuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, obuf); gl.bufferData(gl.ARRAY_BUFFER, order, gl.STATIC_DRAW);
+    let litBuf = null, lit = null, nets = null;
+    if (src.lit) { nets = new Int32Array(n); for (let k = 0; k < n; k++) nets[k] = src.lit[from[k]]; lit = new Float32Array(n).fill(1); litBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, litBuf); gl.bufferData(gl.ARRAY_BUFFER, lit, gl.DYNAMIC_DRAW); }
+    layers.push({L, n, vaoBox: mk(true), vaoLine: mk(false), buf, obuf, counts, nx, ny, nt, tone: hex(L.tone), on: true, show: 1, litBuf, lit, nets, index: PROCESS.indexOf(L),
+      first: [rect[0], rect[1]], last: [rect[(n - 1) * 4] + rect[(n - 1) * 4 + 2], rect[(n - 1) * 4 + 1] + rect[(n - 1) * 4 + 3]], rect: src.listed ? rect : null});
+    gl.bindVertexArray(null);
+  }
+  return layers;
+}
+function fromRecord(rec, title) {
+  const perLayer = {};
+  for (const L of PROCESS) {
+    const a = rec.L[L.key]; if (!a) continue;
+    const n = a.length / 5, rect = new Float32Array(n * 4), lit = new Int32Array(n);
+    for (let i = 0; i < n; i++) { rect.set([a[i * 5], a[i * 5 + 1], a[i * 5 + 2], a[i * 5 + 3]], i * 4); lit[i] = a[i * 5 + 4]; }
+    perLayer[L.key] = {n, rect, lit, listed: true};
+  }
+  const foot = new Float32Array(rec.insts.length * 4); rec.insts.forEach((it, i) => foot.set([it[2], it[3], it[4], it[5]], i * 4));
+  return {key: 'counter', title, die: rec.box, rec, layers: makeLayerBuffers(perLayer, rec.box), foot, boxes: rec.shapes};
+}
+async function loadChip(key) {
+  const base = '../chip-ladder/' + key, man = await (await fetch(base + '.json')).json();
+  let bytes = new Uint8Array(await (await fetch(base + '.bin.gz')).arrayBuffer());
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const view = (name, T) => { const b = man.buffers[name]; return new T(bytes.buffer, b.at, b.n); };
+  const cr = view('cellRects', Int16Array), px = view('px', Int32Array), py = view('py', Int32Array), pc = view('pc', Uint16Array), po = view('po', Uint8Array);
+  const rx = view('rx', Int32Array), ry = view('ry', Int32Array), rw = view('rw', Uint16Array), rh = view('rh', Uint16Array), edges = view('edges', Uint32Array);
+  const perLayer = {};
+  for (const L of PROCESS) {
+    let n = man.route[L.key] ? man.route[L.key][1] : 0;
+    for (const c of man.cells) if (c.r[L.key]) n += c.r[L.key][1] * c.count;
+    if (!n) continue;
+    const rect = new Float32Array(n * 4); let k = 0;
+    for (let i = 0; i < px.length; i++) {                      // every placed cell, turned the way it is placed
+      const r = man.cells[pc[i]].r[L.key]; if (!r) continue;
+      const X = px[i], Y = py[i], o = po[i], mx = o === 2 || o === 6, my = o === 2 || o === 4;
+      for (let j = r[0] * 4, e = j + r[1] * 4; j < e; j += 4) { const w = cr[j + 2], h = cr[j + 3]; rect[k++] = mx ? X - cr[j] - w : X + cr[j]; rect[k++] = my ? Y - cr[j + 1] - h : Y + cr[j + 1]; rect[k++] = w; rect[k++] = h; }
+    }
+    if (man.route[L.key]) for (let j = man.route[L.key][0], e = j + man.route[L.key][1]; j < e; j++) { rect[k++] = rx[j]; rect[k++] = ry[j]; rect[k++] = rw[j]; rect[k++] = rh[j]; }
+    perLayer[L.key] = {n, rect};
+  }
+  const foot = new Float32Array(px.length * 4), centre = new Float32Array(px.length * 2), places = [];
+  for (let i = 0; i < px.length; i++) {
+    const c = man.cells[pc[i]], o = po[i], x = o === 0 || o === 4 ? px[i] : px[i] - c.w, y = o === 0 || o === 6 ? py[i] : py[i] - c.h;
+    foot.set([x, y, c.w, c.h], i * 4); centre[i * 2] = x + c.w / 2; centre[i * 2 + 1] = y + c.h / 2; if (c.k === 'place') places.push(i);
+  }
+  return {key, title: man.title, die: man.die, man, layers: makeLayerBuffers(perLayer, man.die), foot, centre, edges, places, boxes: man.counts.boxes, embed: DATA[key], pc};
+}
+
+function Batch() {
+  const vao = gl.createVertexArray(), buf = gl.createBuffer(); let n = 0, data = [];
+  gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 32, 28);
+  gl.bindVertexArray(null);
+  return {
+    clear() { data = []; }, get count() { return n; },
+    add(p, c, filled = 1, size = 1) { data.push(p[0], p[1], p[2], c[0], c[1], c[2], filled, size); },
+    line(p, q, c, g = 1) { if (g <= .004) return; const e = g >= 1 ? q : p.map((v, i) => v + (q[i] - v) * g); this.add(p, c); this.add(e, c); },   // a line is drawn out, never faded in
+    upload(usage = gl.DYNAMIC_DRAW) { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), usage); n = data.length / 8; },
+    draw(mode, count = n) { if (count > 0) { gl.bindVertexArray(vao); gl.drawArrays(mode, 0, Math.min(n, count)); } },
+  };
+}
+const lines = Batch(), points = Batch(), linkBatch = Batch();
+
+// ── camera ─────────────────────────────────────────────────────────────────
+const cam = {target: [0, 0, 0], dist: 1, yaw: -.35, pitch: .95, goal: null};
+function mat4mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; }
+function viewProj() {
+  const w = canvas.width, h = canvas.height, f = 1 / Math.tan(.5 * .6), near = cam.dist * .02, far = cam.dist * 60 + 4e5;
+  const proj = new Float32Array([f / (w / h), 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]);
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+  const eye = [cam.target[0] + cam.dist * cp * sy, cam.target[1] - cam.dist * cp * cy, cam.target[2] + cam.dist * sp];
+  const fwd = [cam.target[0] - eye[0], cam.target[1] - eye[1], cam.target[2] - eye[2]].map(v => v / cam.dist);
+  let right = [fwd[1], -fwd[0], 0]; const rl = Math.hypot(...right) || 1; right = right.map(v => v / rl);
+  const up = [right[1] * fwd[2] - right[2] * fwd[1], right[2] * fwd[0] - right[0] * fwd[2], right[0] * fwd[1] - right[1] * fwd[0]];
+  const view = new Float32Array([right[0], up[0], -fwd[0], 0, right[1], up[1], -fwd[1], 0, right[2], up[2], -fwd[2], 0,
+    -(right[0] * eye[0] + right[1] * eye[1] + right[2] * eye[2]), -(up[0] * eye[0] + up[1] * eye[1] + up[2] * eye[2]), fwd[0] * eye[0] + fwd[1] * eye[1] + fwd[2] * eye[2], 1]);
+  return {m: mat4mul(proj, view), eye, fwd, right, up, f};
+}
+function ground(vp, sx, sy) {
+  const w = canvas.clientWidth, h = canvas.clientHeight, x = (2 * sx / w - 1) * (w / h) / vp.f, y = (1 - 2 * sy / h) / vp.f;
+  const d = [vp.fwd[0] + vp.right[0] * x + vp.up[0] * y, vp.fwd[1] + vp.right[1] * x + vp.up[1] * y, vp.fwd[2] + vp.right[2] * x + vp.up[2] * y];
+  if (d[2] > -1e-4) return null; const t = -vp.eye[2] / d[2]; return [vp.eye[0] + d[0] * t, vp.eye[1] + d[1] * t];
+}
+function frame() { const [W, H] = chip.die, aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight); return Math.max(W / aspect, H) * 2.1; }
+function fly(to) { cam.goal = {...to, from: {target: [...cam.target], dist: cam.dist}, t: 0}; }     // the view travels; it never jumps
+function flyTo(where) {
+  if (!chip) return; const [W, H] = chip.die;
+  if (where === 'die') return fly({target: [W / 2, H / 2, 0], dist: frame()});
+  let c, size;
+  if (chip.embed) { const e = chip.embed, f = e.window.insts[e.window.focus]; c = [e.windowAt[0] + f[2] + f[4] / 2, e.windowAt[1] + f[3] + f[5] / 2]; size = where === 'block' ? 9000 : 2600; }
+  else { const f = chip.rec.insts.find(i => i[0] === 'place0_ff'); c = [f[2] + f[4] / 2, f[3] + f[5] / 2]; size = where === 'block' ? 3600 : 2100; }
+  fly({target: [c[0], c[1], 0], dist: size});
+}
+
+// ── state ──────────────────────────────────────────────────────────────────
+let treat = clamp(Number(params.get('treat') ?? 4) || 0, 0, 4), turn = 0, leaving = null, playing = false, showLinks = false, linkGrow = 0, last = 0, trace = null;
+const kernel = new Counter(), BUILD = 64;
+const maxTurn = () => chip && chip.key === 'counter' ? BUILD + 17 : BUILD;      // the counter: one turn for the supply, sixteen ticks
+const layerState = (u, i) => { const l = u - 4 * i; return l <= 0 ? null : {come: clamp(l), outline: clamp(l - 1), fill: clamp(l - 2), rise: clamp(l - 3), active: l < 4}; };
+const smooth = v => v * v * (3 - 2 * v);
+
+// where the one point of light is
+function lightAt(u, zs) {
+  const [W, H] = chip.die; let light = null, lastEnd = [0, 0, 0];
+  for (const layer of chip.layers) {
+    const st = layerState(u, layer.index); if (!st) break;
+    const z1 = layer.L.z[1] / 5 * zs, end = [layer.last[0], layer.last[1], z1 * st.rise];
+    if (st.active) {
+      if (st.outline <= 0) light = lastEnd.map((v, i) => v + ([layer.first[0], layer.first[1], 0][i] - v) * smooth(st.come));
+      else if (st.fill >= 1) light = end;
+      else {
+        const p = st.outline < 1 ? st.outline : st.fill;
+        if (layer.rect) { const n = layer.n, b = Math.min(n - 1, Math.floor(p * n)), f = p * n - b, r = layer.rect, x = r[b * 4], y = r[b * 4 + 1], w = r[b * 4 + 2], h = r[b * 4 + 3];
+          light = st.outline < 1 ? (f < .25 ? [x + w * f * 4, y, 0] : f < .5 ? [x + w, y + h * (f - .25) * 4, 0] : f < .75 ? [x + w - w * (f - .5) * 4, y + h, 0] : [x, y + h - h * (f - .75) * 4, 0]) : [x + w, y + h * f, 0];
+        } else { const col = p * (W + 460), x = Math.min(W, Math.floor(col / 460) * 460), y = (col / 460 % 1) * H; light = [x, y, 0]; }   // across the die, a column at a time
+      }
+    }
+    lastEnd = [layer.last[0], layer.last[1], z1];
+  }
+  return light || lastEnd;                                   // carved: the light rests where it finished
+}
+function shells(places, count, centre, R, g) {
+  // the gallery's own plain form, drawn round rather than faded in: three places to a shell, on x, y and z
+  if (g <= .004) return;
+  const P = places.length, S = Math.max(1, Math.ceil(P / 3)), small = S > 4, ax = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  const rad = i => small ? R * (.1 + .9 * (i + 1) / S) : R * 2 ** (i - (S - 1)), tones = [gray, blue, gold], at = (v, r) => [centre[0] + v[0] * r, centre[1] + v[1] * r, centre[2] + v[2] * r];
+  if (!small) for (const v of ax) lines.line(at(v, -rad(0) / Math.sqrt(3)), at(v, rad(0) / Math.sqrt(3)), gold, g);
+  for (let i = 0; i < S; i++) {
+    const r = rad(i), tone = tones[i % 3], seg = small ? 48 : 96, upto = seg * g;
+    for (let j = 0; j < upto; j++) {
+      const f = Math.min(1, upto - j), a0 = 2 * Math.PI * j / seg, a1 = 2 * Math.PI * (j + f) / seg;
+      lines.line(at([Math.cos(a0), Math.sin(a0), 0], r), at([Math.cos(a1), Math.sin(a1), 0], r), tone);
+      if (!small) lines.line(at([Math.cos(a0), 0, Math.sin(a0)], r), at([Math.cos(a1), 0, Math.sin(a1)], r), tone);
+    }
+    if (!small && count !== null) {
+      const unit = Math.floor(count / 8 ** i), n = unit ? 1 + (unit - 1) % 8 : 0, pts = [];
+      for (let c = 0; c < n; c++) {
+        const p = at([c & 1 ? 1 : -1, c & 2 ? 1 : -1, c & 4 ? 1 : -1], r / Math.sqrt(3)); pts.push(p);
+        for (let d = 0; d < c; d++) { let x = c ^ d, b = 0; while (x) { b++; x &= x - 1; } if (b === 2) lines.line(pts[d], p, tone, g); }
+        points.add(p, tone, 1, (c === n - 1 ? 11 : 7) * g);
+      }
+    }
+  }
+  if (small) for (let k = 0; k < P; k++) points.add(at(ax[k % 3], rad(Math.floor(k / 3))), tones[Math.floor(k / 3) % 3], 0, 5 * g);
+}
+
+function draw(now) {
+  requestAnimationFrame(draw);
+  const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  if (!chip) return;
+  if (leaving) {                                            // un-carving, box by box, back to the one point; then the other chip is taken up
+    turn = Math.max(0, turn - dt * Math.max(8, maxTurn() / 4)); $('turn').value = String(turn);
+    if (turn <= 0 && linkGrow <= 0) { const next = leaving; leaving = null; choose(next, true); }
+  } else if (playing) {
+    const before = Math.floor(turn); turn += dt / .9;
+    if (turn >= maxTurn()) { turn = maxTurn(); setPlaying(false); }            // it stops at the end; it does not loop
+    if (Math.floor(turn) !== before && turn > BUILD + 1) kernel.next();
+    $('turn').value = String(turn);
+  }
+  if (cam.goal) {
+    const g = cam.goal; g.t = Math.min(1, g.t + dt / 1.1); const e = smooth(g.t);
+    cam.target = g.from.target.map((v, i) => v + (g.target[i] - v) * e); cam.dist = Math.exp(Math.log(g.from.dist) + (Math.log(g.dist) - Math.log(g.from.dist)) * e);
+    if (g.t >= 1) cam.goal = null;
+  }
+  linkGrow = clamp(linkGrow + (showLinks ? 1 : -1) * dt / 2.5);               // links are drawn one after another, and taken away the same way
+  for (const layer of chip.layers) layer.show = clamp(layer.show + (layer.on ? 1 : -1) * dt / 1.2);
+  const vp = viewProj(), [W, H] = chip.die;
+  const zs = clamp(treat - 3), thin = clamp(treat - 2), own = clamp(treat - 1), routed = clamp(treat), out = clamp(2 - treat), toShell = clamp(1 - treat);
+  const act = turn - BUILD, running = chip.key === 'counter' && act >= 0, u = running ? 1e9 : Math.min(turn, BUILD);
+
+  const corners = [[0, 0], [canvas.clientWidth, 0], [0, canvas.clientHeight], [canvas.clientWidth, canvas.clientHeight]].map(c => ground(vp, c[0], c[1]));
+  let all = corners.some(c => !c), tx0 = 0, tx1 = 1e9, ty0 = 0, ty1 = 1e9;
+  if (!all) { tx0 = Math.floor(Math.min(...corners.map(c => c[0])) / TILE) - 1; tx1 = Math.floor(Math.max(...corners.map(c => c[0])) / TILE) + 1; ty0 = Math.floor(Math.min(...corners.map(c => c[1])) / TILE) - 1; ty1 = Math.floor(Math.max(...corners.map(c => c[1])) / TILE) + 1; }
+  const pxPerUnit = h / (2 * Math.tan(.3) * cam.dist), near = pxPerUnit > .05;
+
+  // the counter's nets: unpowered while it is carved, then the supply comes on wave by wave, then the kernel ticks
+  let values = null, tick = 0, state = null;
+  if (chip.key === 'counter') {
+    const rec = chip.rec;
+    if (running) { tick = Math.floor(act - 1) & 15; state = act < 1 ? stateOf(trace.power, act) : stateAt(trace, tick, act - Math.floor(act)); values = state.v; }
+    const powered = values && values[rec.nets.indexOf('VPWR')];
+    for (const layer of chip.layers) {
+      for (let k = 0; k < layer.n; k++) {
+        const net = layer.nets[k]; let v = .5;
+        if (net >= 0) { const role = rec.roles[net]; v = role === 'v' ? .4 : role === 'g' ? .25 : powered && values[net] ? 1 : .5; }
+        else if (net <= -2) { const f = -2 - net, g = rec.fets[f * 8 + 1]; v = powered && (rec.fets[f * 8] ? !values[g] : !!values[g]) ? 1 : .55; }
+        layer.lit[k] = v;
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, layer.litBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, layer.lit);
+    }
+  }
+
+  const tiles = (layer, fn) => {
+    if (all || (tx0 <= 0 && ty0 <= 0 && tx1 >= layer.nx - 1 && ty1 >= layer.ny - 1)) return fn(0, layer.n);
+    for (let ty = Math.max(0, ty0); ty <= Math.min(layer.ny - 1, ty1); ty++) { const a = ty * layer.nx + Math.max(0, tx0), b = ty * layer.nx + Math.min(layer.nx - 1, tx1); if (b >= a) fn(layer.counts[a], layer.counts[b + 1] - layer.counts[a]); }
+    fn(layer.counts[layer.nt - 1], layer.counts[layer.nt] - layer.counts[layer.nt - 1]);          // wires longer than a tile
+  };
+  const bind = (layer, first) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, layer.buf); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 16, first * 16);
+    gl.bindBuffer(gl.ARRAY_BUFFER, layer.obuf); gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 4, first * 4);
+    if (layer.litBuf) { gl.enableVertexAttribArray(3); gl.vertexAttribDivisor(3, 1); gl.bindBuffer(gl.ARRAY_BUFFER, layer.litBuf); gl.vertexAttribPointer(3, 1, gl.FLOAT, false, 4, first * 4); } else { gl.disableVertexAttribArray(3); gl.vertexAttrib1f(3, 1); }
+  };
+  gl.disable(gl.BLEND);
+  if (zs > 0) gl.enable(gl.DEPTH_TEST); else gl.disable(gl.DEPTH_TEST);       // flat, the masks are painted in factory order, lowest first
+  for (const layer of chip.layers) {
+    const L = layer.L, st = layerState(u, layer.index); if (!st || layer.show <= 0) continue;
+    const wire = WIRE.has(L.key), cut = L.kind === 'cut', len = wire || cut ? (ROUTED.has(L.key) ? routed : own) : 1;
+    if (len <= 0 || (thin <= 0 && !wire && !cut)) continue;
+    const fillP = (L.kind === 'outline' ? 0 : st.fill) * layer.show, outP = st.outline * layer.show, zFlat = layer.index * (zs > 0 ? .2 : 0), zTop = L.z[1] / 5 * st.rise * zs + zFlat;
+    const bright = L.kind === 'area' ? .35 : 1, shrink = prog => { gl.uniform1f(prog.u.uThin, wire || cut ? thin : thin); gl.uniform1f(prog.u.uLen, len); gl.uniform1f(prog.u.uWire, wire ? 1 : 0); };
+    if (thin > 0 && fillP > 0) {
+      gl.useProgram(boxProg.p); gl.uniformMatrix4fv(boxProg.u.uMVP, false, vp.m); shrink(boxProg);
+      gl.uniform2f(boxProg.u.uZ, L.z[0] / 5, L.z[1] / 5); gl.uniform1f(boxProg.u.uFill, fillP); gl.uniform1f(boxProg.u.uRise, st.rise); gl.uniform1f(boxProg.u.uZs, zs); gl.uniform1f(boxProg.u.uLayerZ, zFlat);
+      gl.uniform3fv(boxProg.u.uTone, layer.tone); gl.uniform1f(boxProg.u.uBright, bright);
+      gl.bindVertexArray(layer.vaoBox); const verts = near && zs > 0 ? 36 : 6;
+      tiles(layer, (first, count) => { if (count > 0) { bind(layer, first); gl.drawArraysInstanced(gl.TRIANGLES, 0, verts, count); } });
+    }
+    gl.useProgram(rectProg.p); gl.uniformMatrix4fv(rectProg.u.uMVP, false, vp.m); shrink(rectProg); gl.uniform3fv(rectProg.u.uTone, layer.tone); gl.uniform1f(rectProg.u.uZ, zTop + .5); gl.uniform1f(rectProg.u.uSize, 1);
+    gl.bindVertexArray(layer.vaoLine);
+    const pass = (kind, lo, hi, mode, verts, size = 1) => { if (hi <= lo) return; gl.uniform1i(rectProg.u.uKind, kind); gl.uniform1f(rectProg.u.uLo, lo); gl.uniform1f(rectProg.u.uHi, hi); gl.uniform1f(rectProg.u.uSize, size);
+      tiles(layer, (first, count) => { if (count > 0) { bind(layer, first); gl.drawArraysInstanced(mode, 0, verts, count); } }); };
+    if (thin > 0) pass(0, fillP, outP, gl.LINES, 8);                           // outlined, not yet filled
+    if (thin < 1 && wire) pass(1, 0, outP, gl.LINES, 2);                        // thinned to its centre line
+    if (thin < 1 && cut) pass(2, 0, outP, gl.POINTS, 1, 2.5 * Math.min(1, len * 3) * dpr);
+  }
+
+  // lines and points: the die's edge, the light, the links, the places, the shells
+  lines.clear(); points.clear();
+  const here = clamp(turn);                                 // in the first turn the die's edge is drawn round; before it there is only the point
+  [[[0, 0], [W, 0]], [[W, 0], [W, H]], [[W, H], [0, H]], [[0, H], [0, 0]]].forEach(([a, b], i) => lines.line([a[0], a[1], 0], [b[0], b[1], 0], [.35, .35, .34], Math.min(routed, clamp(here * 4 - i))));
+  const light = lightAt(u, zs); points.add([light[0], light[1], light[2] + 6], white, 1, 9);
+  const R = Math.min(W, H) * .42, centre = [W / 2, H / 2, R * .25];
+  if (chip.key === 'counter') {
+    const rec = chip.rec, P = rec.ports, q = k => values ? values[P['q[' + k + ']']] : 0, count = running ? q(0) | q(1) << 1 | q(2) << 2 | q(3) << 3 : Math.floor(turn);
+    shells([0, 0, 0, 0], count, centre, R, toShell * here);
+    if (out * here > .004) {                                  // the places swell out of their flip-flops, then travel to their axes
+      const rad = i => R * 2 ** (i - 1), tip = k => [centre[0] + (k % 3 === 0 ? rad(k / 3 | 0) : 0), centre[1] + (k % 3 === 1 ? rad(k / 3 | 0) : 0), centre[2] + (k % 3 === 2 ? rad(k / 3 | 0) : 0)];
+      const home = k => { const f = rec.insts.find(i => i[0] === 'place' + k + '_ff'); return [f[2] + f[4] / 2, f[3] + f[5] / 2, 400]; }, pos = k => tip(k).map((v, i) => v + (home(k)[i] - v) * routed);
+      const carries = [P.one, rec.nets.indexOf('place0_ha.COUT'), rec.nets.indexOf('place1_ha.COUT'), rec.nets.indexOf('place2_ha.COUT'), P.carry];
+      const chain = [centre.map((v, i) => v + ([rec.portAt.one[0], rec.portAt.one[1], 400][i] - v) * routed), pos(0), pos(1), pos(2), pos(3), tip(4).map((v, i) => v + ([rec.portAt.carry[0], rec.portAt.carry[1], 400][i] - v) * routed)];
+      for (let k = 0; k < 5; k++) lines.line(chain[k], chain[k + 1], values && values[carries[k]] ? gold : [.4, .4, .39], out * here);
+      for (let k = 0; k < 4; k++) points.add(pos(k), [gray, blue][k / 3 | 0], q(k) ? 1 : 0, 16 * out * here);
+    }
+  } else {
+    shells(new Array(chip.places.length).fill(-1), null, centre, R, toShell * here);
+    if (out * here > .004 && toShell < 1) for (const i of chip.places) points.add([chip.centre[i * 2], chip.centre[i * 2 + 1], 0], blue, 0, 6 * out * here * (1 - toShell));
+  }
+  lines.upload(); points.upload();
+  gl.useProgram(lineProg.p); gl.uniformMatrix4fv(lineProg.u.uMVP, false, vp.m); gl.uniform1f(lineProg.u.uPx, dpr); gl.disable(gl.DEPTH_TEST);
+  gl.uniform1f(lineProg.u.uPoint, 0); linkBatch.draw(gl.LINES, 2 * Math.floor(linkGrow * linkBatch.count / 2));
+  lines.draw(gl.LINES); gl.uniform1f(lineProg.u.uPoint, 1); points.draw(gl.POINTS);
+  hud(running, act, tick, values, state);
+}
+
+let hudKey = '';
+function hud(running, act, tick, values, state) {
+  const t = Math.floor(Math.min(turn, BUILD - .001)), L = PROCESS[Math.floor(t / 4)], names = ['point: the light comes', 'lines: each box outlined in turn', 'surface: each box filled in turn', 'volume: cut to its height'];
+  let step, word;
+  if (running && act < 1) { step = '<b>The supply comes on.</b> The reset is held, then let go; the four places settle to 0000, wave ' + state.wave + ' of ' + state.waves + '.'; word = 'power on'; }
+  else if (running) {
+    const P = chip.rec.ports, q = [3, 2, 1, 0].map(k => values[P['q[' + k + ']']]).join('');
+    step = '<b>Counting.</b> layout ' + q + ' · kernel.js ' + (Number(kernel.value) % 16).toString(2).padStart(4, '0') + ' · wave ' + state.wave + ' of ' + state.waves + (q === '1111' && values[P.carry] ? ' · carry out: one whole turn counts as one' : '');
+    word = 'tick ' + tick;
+  } else { step = turn >= BUILD ? '<b>Carved.</b> Sixteen masks, sixty-four turns.' : '<b>Carving.</b> step ' + (t + 1) + ' of 64 · ' + L.name + ' · ' + names[t % 4] + ' · ' + L.verb + ' <span class="mark">SCHEMATIC</span>'; word = 'turn ' + Math.floor(turn); }
+  const key = step + word + Math.round(treat); if (key === hudKey) return; hudKey = key;
+  $('step').innerHTML = step; $('turnName').textContent = word; $('treatName').textContent = TREATMENTS[Math.round(treat)].name;
+}
+
+// ── choosing a chip ────────────────────────────────────────────────────────
+const cache = new Map();
+async function choose(key, arrived = false) {
+  if (chip && !arrived) { if (key !== chip.key) { leaving = key; setPlaying(false); showLinks = false; $('links').setAttribute('aria-pressed', 'false'); } return; }
+  $('status').hidden = false; $('status').textContent = 'Reading the layout…';
+  try { if (!cache.has(key)) cache.set(key, key === 'counter' ? fromRecord(DATA.counter, 'Four places · dao_counter4') : await loadChip(key)); }
+  catch (e) { console.error(e); $('status').textContent = 'Could not read the layout. Reload to retry.'; return; }
+  chip = cache.get(key); $('status').hidden = true;
+  for (const b of document.querySelectorAll('[data-chip]')) b.classList.toggle('on', b.dataset.chip === key);
+  turn = 0; setPlaying(false); $('turn').max = String(maxTurn()); $('turn').value = '0'; kernel.set(0n);
+  if (key === 'counter') trace = trace || traceCounter(DATA.counter, 16);
+  linkBatch.clear(); linkGrow = 0; const tone = [.55, .55, .53];
+  if (chip.edges) for (let i = 0; i < chip.edges.length; i += 2) { const a = chip.edges[i], b = chip.edges[i + 1]; linkBatch.line([chip.centre[a * 2], chip.centre[a * 2 + 1], 0], [chip.centre[b * 2], chip.centre[b * 2 + 1], 0], tone); }
+  else { const rec = chip.rec, by = new Map(); for (const [net, k, pin] of rec.conn) { if (!by.has(net)) by.set(net, []); by.get(net).push([k, pin]); }
+    for (const pins of by.values()) { const d = pins.find(p => /^(SUM|COUT|Q)$/.test(p[1])); if (!d) continue; for (const s of pins) if (s !== d) { const A = rec.insts[d[0]], B = rec.insts[s[0]]; linkBatch.line([A[2] + A[4] / 2, A[3] + A[5] / 2, 0], [B[2] + B[4] / 2, B[3] + B[5] / 2, 0], tone); } } }
+  linkBatch.upload(gl.STATIC_DRAW);
+  $('title').textContent = chip.title;
+  if (key === 'counter') {
+    const f = DATA.counter.flow;
+    $('counts').innerHTML = '<b>8</b> cells of the kit (4 half adders, 4 flip-flops) + ' + (f.instances - 8) + ' tap and fill cells · <b>168</b> transistors · <b>' + chip.boxes.toLocaleString('en') + '</b> boxes · die ' + f.die_um.join(' × ') + ' µm';
+    $('mark2').textContent = 'OPEN FLOW'; $('mark2text').textContent = 'placed and wired by ' + f.tool + ', its DRC and LVS clean · counting is a switch-level run on the transistors found in this layout';
+  } else {
+    const c = chip.man.counts;
+    $('counts').innerHTML = '<b>' + c.instances.toLocaleString('en') + '</b> cells · <b>' + c.transistors.toLocaleString('en') + '</b> transistors · <b>' + c.boxes.toLocaleString('en') + '</b> boxes · <b>' + chip.places.length.toLocaleString('en') + '</b> places (flip-flops) · <b>' + c.links.toLocaleString('en') + '</b> links · die ' + (chip.die[0] / 200).toFixed(1) + ' × ' + (chip.die[1] / 200).toFixed(1) + ' µm';
+    $('mark2').textContent = 'NOT DONE'; $('mark2text').textContent = 'no program is run on this chip here; ' + chip.man.source;
+  }
+  const box = $('layers'); box.replaceChildren();
+  for (const layer of chip.layers) {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(layer.on)); b.title = layer.L.verb + ' · ' + layer.n.toLocaleString('en') + ' boxes';
+    b.innerHTML = '<i style="background:' + layer.L.tone + '"></i>' + layer.L.name; b.onclick = () => { layer.on = !layer.on; b.setAttribute('aria-pressed', String(layer.on)); };   // a layer is taken away box by box, and put back the same way
+    box.append(b);
+  }
+  if (!cam.dist || cam.dist === 1) { cam.target = [chip.die[0] / 2, chip.die[1] / 2, 0]; cam.dist = frame(); } else fly({target: [chip.die[0] / 2, chip.die[1] / 2, 0], dist: frame()});
+  const url = new URL(location.href); url.searchParams.set('chip', key); history.replaceState(null, '', url);
+  if (arrived) setPlaying(true);
+}
+
+// ── controls ───────────────────────────────────────────────────────────────
+for (const b of document.querySelectorAll('[data-chip]')) b.onclick = () => choose(b.dataset.chip);
+for (const b of document.querySelectorAll('[data-fly]')) b.onclick = () => flyTo(b.dataset.fly);
+$('treat').value = String(treat); $('treat').oninput = e => { treat = Number(e.target.value); try { localStorage.setItem('dao-treatment', String(treat)); } catch {} };
+const setKernel = () => kernel.set(BigInt(Math.max(0, Math.floor(turn - BUILD - 1))));
+$('turn').oninput = e => { turn = Number(e.target.value); setKernel(); };
+function setPlaying(v) { playing = v; $('play').setAttribute('aria-pressed', String(v)); $('play').textContent = v ? 'Pause' : 'Play'; }
+$('play').onclick = () => { if (!playing && turn >= maxTurn() - .01) return; setPlaying(!playing); };
+$('links').onclick = () => { showLinks = !showLinks; $('links').setAttribute('aria-pressed', String(showLinks)); };
+const from = params.get('from'); if (from && /^[a-z0-9-]+$/.test(from)) $('back').href = '/dao/' + from + '/';
+addEventListener('keydown', e => {
+  if (e.target instanceof HTMLInputElement) return;
+  if (e.key === ' ') { e.preventDefault(); $('play').click(); }
+  else if (e.key === '1') flyTo('die'); else if (e.key === '2') flyTo('block'); else if (e.key === '3') flyTo('cell');
+  else if (e.key === 'n' || e.key === 'N') $('links').click();
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { turn = clamp(Math.floor(turn) + (e.key === 'ArrowRight' ? 1 : -1), 0, maxTurn()); $('turn').value = String(turn); setKernel(); }
+});
+const ptrs = new Map(); let pinch = 0;
+canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY, e.button, e.shiftKey]); cam.goal = null; });
+canvas.addEventListener('pointerup', e => { ptrs.delete(e.pointerId); pinch = 0; });
+canvas.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); pinch = 0; });
+canvas.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId);
+  if (!p) { hover(e); return; }
+  const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY;
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) cam.dist = clamp(cam.dist * pinch / d, 60, 1e6); pinch = d; pan(dx / 2, dy / 2); return; }
+  if (p[2] === 2 || p[3]) pan(dx, dy); else { cam.yaw -= dx * .006; cam.pitch = clamp(cam.pitch + dy * .006, .08, 1.5); }
+});
+function pan(dx, dy) {
+  const s = 2 * Math.tan(.3) * cam.dist / canvas.clientHeight, c = Math.cos(cam.yaw), si = Math.sin(cam.yaw), sp = Math.sin(Math.max(.2, cam.pitch));
+  cam.target[0] += (-c * dx - si * dy / sp) * s; cam.target[1] += (-si * dx + c * dy / sp) * s;
+}
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('wheel', e => {
+  e.preventDefault(); const vp = viewProj(), g = ground(vp, e.clientX, e.clientY), k = Math.exp(e.deltaY * .0016), d = clamp(cam.dist * k, 60, 1e6), r = d / cam.dist;
+  if (g) { cam.target[0] = g[0] + (cam.target[0] - g[0]) * r; cam.target[1] = g[1] + (cam.target[1] - g[1]) * r; } cam.dist = d; cam.goal = null;
+}, {passive: false});
+canvas.addEventListener('dblclick', e => { const g = ground(viewProj(), e.clientX, e.clientY); if (g) fly({target: [g[0], g[1], 0], dist: cam.dist * .35}); });
+function hover(e) {
+  if (!chip) return; const g = ground(viewProj(), e.clientX, e.clientY); let text = '';
+  if (g) for (let i = 0, n = chip.foot.length / 4; i < n; i++) {
+    const x = chip.foot[i * 4], y = chip.foot[i * 4 + 1];
+    if (g[0] >= x && g[1] >= y && g[0] < x + chip.foot[i * 4 + 2] && g[1] < y + chip.foot[i * 4 + 3]) {
+      if (chip.man) { const c = chip.man.cells[chip.pc[i]]; text = 'Under the pointer: <b>' + c.lib + '__' + c.n + '</b> · ' + c.t + ' transistors · ' + c.boxes + ' boxes · one of ' + c.count.toLocaleString('en'); }
+      else text = 'Under the pointer: <b>' + chip.rec.insts[i][0] + '</b> · sky130_fd_sc_hd__' + chip.rec.insts[i][1];
+      break;
+    }
+  }
+  $('hover').innerHTML = text;
+}
+
+choose(['counter', 'cpu', 'gpu'].includes(params.get('chip')) ? params.get('chip') : 'counter').then(() => { const t0 = params.get('turn'); if (t0 !== null && /^\d+(\.\d+)?$/.test(t0)) { turn = clamp(Number(t0), 0, maxTurn()); $('turn').value = String(turn); setKernel(); } else setPlaying(true); });
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

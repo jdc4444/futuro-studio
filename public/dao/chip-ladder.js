@@ -140,10 +140,19 @@ function drawRecord(a, rec, m, o) {
   const t = o.treat, layers = o.layers || layersOf(rec), u = o.u ?? 1e9, values = o.values, clip = o.clip;
   const zs = clamp(t - 3), thin = clamp(t - 2), own = clamp(t - 1), routed = clamp(t), px = m.k * a.scale;
   if (rec.vdd === undefined) rec.vdd = rec.nets.indexOf('VPWR');
-  if (!rec.rank) {                                          // each box's turn within its own net, in the order the layout lists them
-    const size = new Uint32Array(rec.nets.length), seen = new Uint32Array(rec.nets.length); rec.rank = {};
-    for (const l of PROCESS) { const r = rec.L[l.key]; if (r) for (let i = 4; i < r.length; i += 5) if (r[i] >= 0) size[r[i]]++; }
-    for (const l of PROCESS) { const r = rec.L[l.key]; if (!r) continue; const k = rec.rank[l.key] = new Float32Array(r.length / 5); for (let i = 0; i < k.length; i++) { const net = r[i * 5 + 4]; k[i] = net >= 0 ? seen[net]++ / size[net] : 0; } }
+  if (!rec.rank) {
+    // Each box's turn within its own net: outward from what drives the net. The drivers are the transistors whose
+    // channel ends on the net, or the pin for a net that comes in from outside; a box's turn goes by its straight
+    // distance from the nearest of them (not by the length of wire between), ties in the order the layout lists them.
+    // The two power nets have no one driver: they keep the layout's order.
+    const n = rec.nets.length, from = Array.from({length: n}, () => []), boxes = Array.from({length: n}, () => []); rec.rank = {};
+    for (let f = 0; f < rec.fets.length; f += 8) { const x = rec.fets[f + 4] + rec.fets[f + 6] / 2, y = rec.fets[f + 5] + rec.fets[f + 7] / 2; for (const t of [rec.fets[f + 2], rec.fets[f + 3]]) if (t >= 0 && !'vg'.includes(rec.roles[t])) from[t].push(x, y); }
+    if (rec.portAt) for (const [name, at] of Object.entries(rec.portAt)) { const i = rec.nets.indexOf(name); if (i >= 0 && !from[i].length) from[i].push(at[0], at[1]); }
+    for (const l of PROCESS) { const r = rec.L[l.key]; if (!r) continue; rec.rank[l.key] = new Float32Array(r.length / 5);
+      for (let i = 0; i < r.length / 5; i++) { const net = r[i * 5 + 4]; if (net < 0) continue; const x = r[i * 5] + r[i * 5 + 2] / 2, y = r[i * 5 + 1] + r[i * 5 + 3] / 2, src = from[net]; let d = boxes[net].length * 1e-3;
+        if (src.length) { d = Infinity; for (let s = 0; s < src.length; s += 2) d = Math.min(d, Math.hypot(x - src[s], y - src[s + 1])); d += boxes[net].length * 1e-6; }
+        boxes[net].push([d, l.key, i]); } }
+    for (const list of boxes) { list.sort((p, q) => p[0] - q[0]); list.forEach(([, key, i], k) => { rec.rank[key][i] = k / list.length; }); }
   }
   let landing = null; if (o.next && values) { landing = new Map(); for (let i = 0; i < o.next.length; i += 2) landing.set(o.next[i], o.next[i + 1]); }
   const part = o.part || 0;
@@ -437,14 +446,20 @@ function drawChip(a, key) {
     const r = Math.max(.7, Math.min(1.7, a.scale * .004)) * lay, tones = [null, blue, gold, gray, '#4cc7b8', '#c79a55'];
     const wpx = 1840 * px;                                       // a flip-flop's width on the screen
     // every flip-flop of the die: a dot once its gates are outlined, filled once it is wired; an outline once that is bigger than the dot
-    for (let i = 0; i < chip.places.length; i += 2) {
-      const x = chip.places[i] * 200, y = chip.places[i + 1] * 200;
-      if (!seen(x, y) || order(x, y) >= polyAt) continue;
-      a.dot(m.p(x, y), r, rgba(a, blue, 1), order(x, y) < wiredAt);
+    // one after another across the die, never a column at once: each swells as its gates are outlined, and its filling swells as it is wired
+    if (!chip.placeTurn) for (const [list, name] of [[chip.places, 'placeTurn'], [chip.carries, 'carryTurn']]) {
+      const idx = Array.from({length: list.length / 2}, (_, i) => i).sort((p, q) => list[p * 2] - list[q * 2] || list[p * 2 + 1] - list[q * 2 + 1]), turnOf = chip[name] = new Float32Array(idx.length);
+      idx.forEach((i, k) => { turnOf[i] = k; });
     }
-    if (t > 1) for (let i = 0; i < chip.carries.length; i += 2) {
-      const x = chip.carries[i] * 200, y = chip.carries[i + 1] * 200;
-      if (seen(x, y) && order(x, y) < polyAt) a.dot(m.p(x, y), r * clamp(t - 1), rgba(a, gold, 1), order(x, y) < wiredAt);
+    for (const [list, turnOf, tone, size] of [[chip.places, chip.placeTurn, blue, 1], [chip.carries, chip.carryTurn, gold, clamp(t - 1)]]) {
+      if (size <= .004) continue;
+      const count = turnOf.length;
+      for (let i = 0; i < count; i++) {
+        const g = clamp(polyAt * count - turnOf[i]); if (g <= .004) continue;
+        const x = list[i * 2] * 200, y = list[i * 2 + 1] * 200; if (!seen(x, y)) continue;
+        const p = m.p(x, y), full = clamp(wiredAt * count - turnOf[i]);
+        a.dot(p, r * size * g, rgba(a, tone, 1), false); if (full > .004) a.dot([p[0], p[1], p[2] + .0005], r * size * full, rgba(a, tone, 1), true);
+      }
     }
     // the cells round the chosen flip-flop, once they are big enough to see
     const near = chip.near;

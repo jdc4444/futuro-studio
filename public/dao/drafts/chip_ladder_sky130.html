@@ -87,6 +87,27 @@ import {DATA} from '../chip-ladder-data.js';
 // in turn, and the layer is cut to its height. The treatment sinks the stack
 // flat, thins boxes to lines and draws lines in to points; it never blends.
 const $ = id => document.getElementById(id), params = new URLSearchParams(location.search);
+// Lettering written on: what is there is taken off from its end a few letters at a time, then the new is put on.
+// Nothing is swapped whole. Tags in the text are kept whole and closed.
+const writers = new Map(), esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function write(el, html) {
+  const shownLength = h => h.replace(/<[^>]+>/g, '').replace(/&\w+;/g, '_').length;
+  const cut = (h, n) => { let out = ''; const open = []; for (const t of h.split(/(<[^>]+>|&\w+;)/).filter(Boolean)) {
+    if (t[0] === '<') { if (n <= 0 && t[1] !== '/') break; out += t; if (t[1] === '/') open.pop(); else open.push(t.match(/^<(\w+)/)[1]); }
+    else if (t[0] === '&' && t.endsWith(';')) { if (n <= 0) break; out += t; n--; }
+    else { if (n <= 0) break; out += t.slice(0, n); n -= t.length; } }
+    while (open.length) out += '</' + open.pop() + '>'; return out; };
+  let w = writers.get(el); if (!w) writers.set(el, w = {shown: el.innerHTML, n: shownLength(el.innerHTML), raf: 0});
+  w.want = html; if (w.raf || (w.shown === html && w.n >= shownLength(html))) return;
+  const tick = () => {
+    const full = shownLength(w.want);
+    if (w.shown !== w.want) { w.n -= Math.max(2, Math.ceil(shownLength(w.shown) / 8)); if (w.n <= 0) { w.n = 0; w.shown = w.want; } }
+    else w.n = Math.min(full, w.n + Math.max(2, Math.ceil(full / 12)));
+    el.innerHTML = cut(w.shown, w.n);
+    w.raf = w.shown === w.want && w.n >= full ? 0 : requestAnimationFrame(tick);
+  };
+  w.raf = requestAnimationFrame(tick);
+}
 const canvas = $('gl'), gl = canvas.getContext('webgl2', {antialias: true, alpha: false});
 if (!gl) { $('status').textContent = 'This plate needs WebGL2.'; throw new Error('no webgl2'); }
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -455,7 +476,7 @@ function hud(running, act, tick, values, state) {
     word = 'tick ' + tick;
   } else { step = turn >= BUILD ? '<b>Carved.</b> Sixteen masks, sixty-four turns.' : '<b>Carving.</b> step ' + (t + 1) + ' of 64 · ' + L.name + ' · ' + names[t % 4] + ' · ' + L.verb + ' <span class="mark">SCHEMATIC</span>'; word = 'turn ' + Math.floor(turn); }
   const key = step + word + Math.round(treat); if (key === hudKey) return; hudKey = key;
-  $('step').innerHTML = step; $('turnName').textContent = word; $('treatName').textContent = TREATMENTS[Math.round(treat)].name;
+  write($('step'), step); $('turnName').textContent = word; write($('treatName'), esc(TREATMENTS[Math.round(treat)].name));
 }
 
 // ── choosing a chip ────────────────────────────────────────────────────────
@@ -474,15 +495,15 @@ async function choose(key, arrived = false) {
   else { const rec = chip.rec, by = new Map(); for (const [net, k, pin] of rec.conn) { if (!by.has(net)) by.set(net, []); by.get(net).push([k, pin]); }
     for (const pins of by.values()) { const d = pins.find(p => /^(SUM|COUT|Q)$/.test(p[1])); if (!d) continue; for (const s of pins) if (s !== d) { const A = rec.insts[d[0]], B = rec.insts[s[0]]; linkBatch.line([A[2] + A[4] / 2, A[3] + A[5] / 2, 0], [B[2] + B[4] / 2, B[3] + B[5] / 2, 0], tone); } } }
   linkBatch.upload(gl.STATIC_DRAW);
-  $('title').textContent = chip.title;
+  write($('title'), esc(chip.title));
   if (key === 'counter') {
     const f = DATA.counter.flow;
-    $('counts').innerHTML = '<b>8</b> cells of the kit (4 half adders, 4 flip-flops) + ' + (f.instances - 8) + ' tap and fill cells · <b>168</b> transistors · <b>' + chip.boxes.toLocaleString('en') + '</b> boxes · die ' + f.die_um.join(' × ') + ' µm';
-    $('mark2').textContent = 'OPEN FLOW'; $('mark2text').textContent = 'placed and wired by ' + f.tool + ', its DRC and LVS clean · counting is a switch-level run on the transistors found in this layout';
+    write($('counts'), '<b>8</b> cells of the kit (4 half adders, 4 flip-flops) + ' + (f.instances - 8) + ' tap and fill cells · <b>168</b> transistors · <b>' + chip.boxes.toLocaleString('en') + '</b> boxes · die ' + f.die_um.join(' × ') + ' µm');
+    write($('mark2'), 'OPEN FLOW'); write($('mark2text'), esc('placed and wired by ' + f.tool + ', its DRC and LVS clean · counting is a switch-level run on the transistors found in this layout'));
   } else {
     const c = chip.man.counts;
-    $('counts').innerHTML = '<b>' + c.instances.toLocaleString('en') + '</b> cells · <b>' + c.transistors.toLocaleString('en') + '</b> transistors · <b>' + c.boxes.toLocaleString('en') + '</b> boxes · <b>' + chip.places.length.toLocaleString('en') + '</b> places (flip-flops) · <b>' + c.links.toLocaleString('en') + '</b> links · die ' + (chip.die[0] / 200).toFixed(1) + ' × ' + (chip.die[1] / 200).toFixed(1) + ' µm';
-    $('mark2').textContent = 'NOT DONE'; $('mark2text').textContent = 'no program is run on this chip here; ' + chip.man.source;
+    write($('counts'), '<b>' + c.instances.toLocaleString('en') + '</b> cells · <b>' + c.transistors.toLocaleString('en') + '</b> transistors · <b>' + c.boxes.toLocaleString('en') + '</b> boxes · <b>' + chip.places.length.toLocaleString('en') + '</b> places (flip-flops) · <b>' + c.links.toLocaleString('en') + '</b> links · die ' + (chip.die[0] / 200).toFixed(1) + ' × ' + (chip.die[1] / 200).toFixed(1) + ' µm');
+    write($('mark2'), 'NOT DONE'); write($('mark2text'), esc('no program is run on this chip here; ' + chip.man.source));
   }
   const box = $('layers'); box.replaceChildren();
   for (const layer of chip.layers) {

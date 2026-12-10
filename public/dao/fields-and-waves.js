@@ -107,41 +107,52 @@ function drawFoldedStrip(a) {
 
 // ── B · the places as waves ─────────────────────────────────────────────────
 const NP = 6, NT = 64;
-function waveRow(a, values, y, h, x0, wd, tone, mx, cursor, weight = 1) {
-  const n = values.length, dx = wd / n;
-  for (let t = 0; t < n; t++) {
-    const v = values[t], xa = x0 + t * dx, xb = xa + dx, hot = t === cursor;
-    if (mx.faces > .004 && v < 0) a.face([[xa, y + h * (1 - mx.faces), 0], [xb, y + h * (1 - mx.faces), 0], [xb, y + h, 0], [xa, y + h, 0]], rgba(a, hot ? gold : tone, (hot ? 1 : .62) * weight));
-    {
-      const yy = v < 0 ? y + h : y; a.line([xa, yy, 0], [xb, yy, 0], rgba(a, tone, .95 * weight), 1.2);
-      if (t + 1 < n && values[t + 1] !== v) a.line([xb, y, 0], [xb, y + h, 0], rgba(a, tone, .95 * weight), 1.2);
-    }
-    if (mx.dots > .004) a.dot([xa + dx / 2, y + h / 2, 0], (hot ? 3.4 : Math.max(1.3, Math.min(2.6, a.scale * .008))) * mx.dots, rgba(a, hot ? gold : tone, weight), v < 0);
+// One row of ticks. A tick's level runs from 1 to -1 and may be anywhere between while it is being turned over;
+// `upto` draws the row out from its first tick, tick after tick; `heavy` (0 to 1) thickens a chosen row.
+function waveRow(a, vals, y, h, x0, wd, tone, mx, upto = NT, heavy = 0) {
+  const n = vals.length, dx = wd / n, Y = v => y + h * (1 - v) / 2, c = rgba(a, tone, 1), lw = 1.2 + 1.5 * heavy;
+  for (let t = 0; t < upto; t++) {
+    const f = Math.min(1, upto - t), v = vals[t], xa = x0 + t * dx, xb = xa + dx * f, yy = Y(v), down = (1 - v) / 2;
+    if (mx.faces > .004 && down > .004) a.face([[xa, yy - h * down * mx.faces, 0], [xb, yy - h * down * mx.faces, 0], [xb, yy, 0], [xa, yy, 0]], rgba(a, tone, .62));
+    a.line([xa, yy, 0], [xb, yy, 0], c, lw);
+    if (f >= 1 && t + 1 < n && Math.abs(vals[t + 1] - v) > 1e-6) a.line([xb, yy, 0], [xb, Y(vals[t + 1]), 0], c, lw);
+    if (mx.dots > .004) { const r = Math.max(1.3, Math.min(2.6, a.scale * .008)) * mx.dots * f, p = [xa + dx / 2, y + h / 2, 0]; a.dot(p, r, c, false); if (down > .004) a.dot(p, r * down, c, true); }
   }
 }
-function hexagram(a, s, at, size) {
-  // six lines, low place at the bottom; a chosen place is a whole line
+// six lines, low place at the bottom; a chosen place is a whole line. `on[k]` (0 to 1) closes the gap and draws the gold
+// line out from its middle; `grow[k]` draws the line itself out.
+function hexagram(a, on, at, size, grow) {
   for (let k = 0; k < NP; k++) {
-    const y = at[1] + (k - 2.5) * size * .34, on = s >> k & 1, w = size;
-    if (on) a.line([at[0] - w / 2, y, 0], [at[0] + w / 2, y, 0], rgba(a, gold, 1), 3);
-    else { a.line([at[0] - w / 2, y, 0], [at[0] - w * .1, y, 0], ink(a, .8), 3); a.line([at[0] + w * .1, y, 0], [at[0] + w / 2, y, 0], ink(a, .8), 3); }
+    const g = clamp(grow[k]); if (g <= .004) continue;
+    const y = at[1] + (k - 2.5) * size * .34, w = size, gap = w * .1 * (1 - on[k]);
+    gline(a, [at[0] - gap, y, 0], [at[0] - w / 2, y, 0], ink(a, .8), 3, g); gline(a, [at[0] + gap, y, 0], [at[0] + w / 2, y, 0], ink(a, .8), 3, g);
+    if (on[k] > .004) a.line([at[0] - w / 2 * on[k], y, .001], [at[0] + w / 2 * on[k], y, .001], rgba(a, gold, 1), 3);
   }
 }
+const PLACE_ROWS = Array.from({length: NP}, (_, k) => Array.from({length: NT}, (_, t) => W.place(k, t)));
+const WAVE_ROWS = [], waveOf = s => WAVE_ROWS[s] || (WAVE_ROWS[s] = Array.from({length: NT}, (_, t) => W.wave(s, t)));
+// 0 a point: one tick · 1 a line: the first place drawn out, tick after tick · 2 the other five, one after another
+// · 3 the row of their product, and the six lines that name a choice · 4-66 one more wave each turn: the ticks that
+// differ are turned over one after another · 67 at rest on the last
 function drawPlacesAsWaves(a) {
-  const mx = mixOf(), s = a.turn, x0 = -1.38, wd = 2.3, tones = [gray, blue, gold, gray, blue, gold];
-  // turn 0 is a point, turn 1 a line; then each choice of places is one wave
-  for (let k = 0; k < NP; k++) {
-    const y = .98 - k * .2, chosen = s >> k & 1;
-    waveRow(a, Array.from({length: NT}, (_, t) => W.place(k, t)), y, .13, x0, wd, tones[k], mx, -1, chosen || s === 0 ? 1 : .32);
-    if (a.flag('labels')) a.label([x0 - .12, y + .06, 0], '2' + sup(k));
+  const mx = mixOf(), turn = a.turn, ph = a.flag('interpolate') ? a.phase : 0, x0 = -1.38, wd = 2.3, tones = [gray, blue, gold, gray, blue, gold];
+  const from = clamp(turn - 4, 0, 63), to = turn >= 4 && turn <= 66 ? turn - 3 : from, k = to !== from ? ph : 0, on = [];
+  a.dot([x0, .98, 0], 2.4 * (turn === 0 ? 1 : turn === 1 ? 1 - ph : 0) + .01, rgba(a, gray, 1), true);
+  for (let p = 0; p < NP; p++) {
+    const y = .98 - p * .2, upto = turn < 1 ? 0 : turn === 1 ? (p === 0 ? ph * NT : 0) : turn === 2 ? (p === 0 ? NT : clamp(ph * 5 - (p - 1)) * NT) : NT;
+    on[p] = (from >> p & 1) + ((to >> p & 1) - (from >> p & 1)) * ease(k);
+    if (upto > 0) waveRow(a, PLACE_ROWS[p], y, .13, x0, wd, tones[p], mx, upto, on[p]);
+    a.label([x0 - .12, y + .06, 0], '2' + sup(p), clamp(upto / 8));
   }
-  const prod = Array.from({length: NT}, (_, t) => W.wave(s, t));
-  waveRow(a, prod, -.62, .3, x0, wd, gold, mx, -1, 1);
-  hexagram(a, s, [1.18, -.47, 0], .3);
-  let agree = 0; if (s) for (let t = 0; t < NT; t++) agree += prod[t] === W.wave(s - 1, t) ? 1 : 0;
-  const names = []; for (let k = 0; k < NP; k++) if (s >> k & 1) names.push('2' + sup(k));
-  a.caption((s === 0 ? 'Six places over one whole turn: six square waves, each twice as slow as the last. Choose no place: the flat wave.'
-    : 'Wave ' + s + ' of 63: the places ' + names.join(' × ') + ' multiplied. It agrees with wave ' + (s - 1) + ' on ' + agree + ' of 64 ticks: exactly half.') + ' [COUNTED]'
+  const A = waveOf(from), B = waveOf(to), prod = A.map((v, t) => v + (B[t] - v) * clamp(k * NT - t));
+  const drawn = turn < 3 ? 0 : turn === 3 ? clamp(ph * 2) * NT : NT;
+  if (drawn > 0) waveRow(a, prod, -.62, .3, x0, wd, gold, mx, drawn, 0);
+  hexagram(a, on, [1.18, -.47, 0], .3, Array.from({length: NP}, (_, p) => turn < 3 ? 0 : turn === 3 ? ph * 12 - 6 - p : 1));
+  let agree = 0; if (to) for (let t = 0; t < NT; t++) agree += waveOf(to)[t] === waveOf(to - 1)[t] ? 1 : 0;
+  const names = []; for (let p = 0; p < NP; p++) if (to >> p & 1) names.push('2' + sup(p));
+  a.caption((turn === 0 ? 'A point: one tick.' : turn === 1 ? 'A line: one place over a whole turn of sixty-four ticks. It is a square wave, down one tick and up the next.'
+    : turn === 2 ? 'Five more places, each twice as slow as the last: six square waves.' : turn === 3 ? 'Choose no place: the flat wave. A choice of places is six lines, whole or broken: a hexagram.'
+    : 'Wave ' + to + ' of 63: the places ' + names.join(' × ') + ' multiplied. It agrees with wave ' + (to - 1) + ' on ' + agree + ' of 64 ticks: exactly half.') + (turn >= 3 ? ' [COUNTED]' : '')
     + '\n' + level() + ' · sixty-four waves from six places, each named by a choice of places, a hexagram');
 }
 
@@ -156,58 +167,87 @@ const PICTURE = (() => {
 })();
 const PIC_C = W.amounts(PICTURE);
 const PIC_ORDER = [...PIC_C.keys()].sort((p, q) => Math.abs(PIC_C[q]) - Math.abs(PIC_C[p]) || p - q);
-function board(a, values, at, size, mx, peak, tone, flags = null) {
-  const cell = size / 8;
-  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-    const v = values[y * 8 + x], p = [at[0] + (x - 3.5) * cell, at[1] + (y - 3.5) * cell, 0], m = clamp(Math.abs(v) / peak), on = !flags || flags[y * 8 + x];
-    if (mx.faces > .004 && m > .01) { const h = cell * .48 * mx.faces; a.face([[p[0] - h, p[1] - h, 0], [p[0] + h, p[1] - h, 0], [p[0] + h, p[1] + h, 0], [p[0] - h, p[1] + h, 0]], rgba(a, v < 0 ? blue : tone, m * (on ? 1 : .25))); }
-    if (mx.faces < 1) a.dot(p, Math.max(.6, m * cell * a.scale * .46) * (1 - mx.faces), rgba(a, v < 0 ? blue : tone, on ? 1 : .3), on && v >= 0);
+const PIC_RANK = (() => { const r = new Array(64); PIC_ORDER.forEach((k, i) => { r[k] = i; }); return r; })();
+const REBUILT = [], rebuilt = k => REBUILT[k] || (REBUILT[k] = W.rebuild(PIC_C, PIC_ORDER.slice(0, k)));
+// Sixty-four numbers as dots (or squares, at a fuller finish). `grow(i)` swells a number in; `kept(i)`, where given,
+// swells a filled dot inside the ring of a wave that has been taken into the sum.
+function numbers(a, values, P, cell, mx, peak, tone, grow, kept = null) {
+  for (let i = 0; i < 64; i++) {
+    const g = clamp(grow(i)); if (g <= .004) continue;
+    const v = values[i], p = P(i), m = clamp(Math.abs(v) / peak), k = kept ? clamp(kept(i)) : 1, col = rgba(a, v < 0 ? blue : tone, 1);
+    if (mx.faces > .004 && m > .01) { const h = cell * .48 * mx.faces * g * (kept ? .5 + .5 * k : 1); a.face([[p[0] - h, p[1] - h, 0], [p[0] + h, p[1] - h, 0], [p[0] + h, p[1] + h, 0], [p[0] - h, p[1] + h, 0]], rgba(a, v < 0 ? blue : tone, m)); }
+    if (mx.faces < 1) { const r = Math.max(.9, m * cell * a.scale * .46) * (1 - mx.faces) * g; a.dot(p, r, col, kept ? false : v >= 0); if (kept && k > .004) a.dot([p[0], p[1], .001], r * k, col, true); }
   }
 }
+// 0 a point: one number · 1 a line: the sixty-four numbers in a row · 2 the row is wrapped into eight rows of eight:
+// the picture · 3 how much of each of the sixty-four waves is in it, worked out one after another · 4 the picture is
+// taken off · 5-68 it is built back, one wave more each turn, the largest first · 69 at rest: exact
 function drawFidelity(a) {
-  const mx = mixOf(), kept = a.turn, keep = PIC_ORDER.slice(0, kept), now = W.rebuild(PIC_C, keep);
-  const total = W.squares(PICTURE), have = keep.reduce((s, k) => s + PIC_C[k] * PIC_C[k], 0) / 64, flags = new Array(64).fill(false);
-  for (const k of keep) flags[k] = true;
-  board(a, now, [-.72, .42, 0], 1.25, mx, 9, paper);
-  board(a, PIC_C, [.82, .42, 0], 1.0, mx, Math.abs(PIC_C[PIC_ORDER[1]]) * 1.1, gold, flags);
+  const mx = mixOf(), turn = a.turn, ph = a.flag('interpolate') ? a.phase : 0, at = [-.72, .42], size = 1.25, cell = size / 8;
+  const rowAt = i => [-1.3 + 2.6 * i / 63, .42, 0], boardAt = i => [at[0] + (i % 8 - 3.5) * cell, at[1] + ((i >> 3) - 3.5) * cell, 0];
+  const from = clamp(turn - 5, 0, 64), to = turn >= 5 && turn <= 68 ? turn - 4 : from, k = to !== from ? ease(ph) : 0;
+  const wrap = turn < 2 ? 0 : turn === 2 ? ph : 1, P = i => { const e = ease(clamp(wrap * 1.6 - i / 63 * .6)), p = rowAt(i), q = boardAt(i); return [p[0] + (q[0] - p[0]) * e, p[1] + (q[1] - p[1]) * e, 0]; };
+  const A = rebuilt(from), B = rebuilt(to), now = turn < 4 ? PICTURE : turn === 4 ? PICTURE.map(v => v * (1 - ease(ph))) : A.map((v, i) => v + (B[i] - v) * k);
+  numbers(a, now, P, cell, mx, 9, paper, i => turn < 1 ? (i === 0 ? 1 : 0) : turn === 1 ? (i === 0 ? 1 : ph * 64 - i + 1) : 1);
+  const amounts = turn < 3 ? 0 : turn === 3 ? ph : 1, size2 = 1.0, cell2 = size2 / 8;
+  if (amounts > 0) numbers(a, PIC_C, i => [.82 + (i % 8 - 3.5) * cell2, .42 + ((i >> 3) - 3.5) * cell2, 0], cell2, mx, Math.abs(PIC_C[PIC_ORDER[1]]) * 1.1, gold, i => amounts * 64 - i,
+    i => PIC_RANK[i] < from ? 1 : PIC_RANK[i] === from && to !== from ? ph * 2 : 0);
   // what does not depend on how the row is read: the sum of squares
-  const x0 = -1.3, wd = 2.6, y = -.52;
-  a.line([x0, y, 0], [x0 + wd, y, 0], ink(a, .35), 1); a.line([x0, y, 0], [x0 + wd * have / total, y, 0], rgba(a, gold, 1), 4);
-  if (a.flag('labels')) { a.label([-.72, 1.16, 0], 'the picture, from ' + kept + ' of 64 waves'); a.label([.82, 1.04, 0], 'how much of each wave'); }
-  let err = 0; for (let i = 0; i < 64; i++) err = Math.max(err, Math.abs(now[i] - PICTURE[i]));
-  a.caption((kept === 64 ? 'All 64 waves: the picture exactly, nothing rounded.' : kept + ' of 64 waves, the largest first. Furthest any number is from the picture: ' + err.toFixed(2) + '.')
-    + ' Sum of squares so far ' + have.toFixed(1) + ' of ' + total + ', the same read by ticks or by waves. [COUNTED]'
+  const total = W.squares(PICTURE), part = n => PIC_ORDER.slice(0, n).reduce((s, c) => s + PIC_C[c] * PIC_C[c], 0) / 64, have = part(from) + (part(to) - part(from)) * k;
+  const x0 = -1.3, wd = 2.6, y = -.52, base = turn < 4 ? 0 : turn === 4 ? ph : 1;
+  gline(a, [x0, y, 0], [x0 + wd, y, 0], ink(a, .35), 1, base); if (have > 0) a.line([x0, y, 0], [x0 + wd * have / total, y, 0], rgba(a, gold, 1), 4);
+  a.label([-.72, 1.16, 0], 'the picture', wrap * 2 - 1); a.label([.82, 1.04, 0], 'how much of each wave', amounts * 2 - 1);
+  let err = 0; for (let i = 0; i < 64; i++) err = Math.max(err, Math.abs(B[i] - PICTURE[i]));
+  a.caption((turn === 0 ? 'A point: one number.' : turn === 1 ? 'A line: a row of sixty-four numbers.' : turn === 2 ? 'The row wrapped into eight rows of eight: a picture.'
+    : turn === 3 ? 'The same picture written as a sum of the sixty-four waves: how much of each, worked out one after another.' : turn === 4 ? 'The picture is taken off, to be built back from its waves, the largest first.'
+    : (to === 64 ? 'All 64 waves: the picture exactly, nothing rounded.' : to + ' of 64 waves, the largest first. Furthest any number is from the picture: ' + err.toFixed(2) + '.')
+      + ' Sum of squares so far ' + part(to).toFixed(1) + ' of ' + total + ', the same read by ticks or by waves.') + (turn >= 3 ? ' [COUNTED]' : '')
     + '\n' + level() + ' · any row of 64 numbers is one exact sum of the waves; each term added sharpens it');
 }
 
 // ── C · it depends on your angle ────────────────────────────────────────────
-let twice = false;
+let twice = false, twiceAt = -1e9;                            // read once or twice; going from one to the other takes a moment
+const clockNow = () => globalThis.performance ? performance.now() : 0, TWICE_MS = 700;
+const CUBE_EDGES = [[0, 1], [0, 2], [1, 3], [2, 3], [0, 4], [1, 5], [2, 6], [3, 7], [4, 5], [4, 6], [5, 7], [6, 7]];
+// 0 a point: one dot on one corner · 1 a line: one place · 2 a square: two places · 3 a cube: three · 4 one place laid
+// in the plane: its circle, its crease, the dot and where the mirror sends it · 5-68 the angle turns half way round
 function drawAngle(a) {
-  const mx = mixOf(), phi = (a.turn + a.phase) * Math.PI / 64 + a.orbitYaw * .5, n = 3;
-  let amp = W.readAtAngle(n, phi);
-  if (twice) { const again = new Array(8).fill(0); for (let k = 0; k < 8; k++) { const r = W.readAtAngle(n, phi, k); for (let c = 0; c < 8; c++) again[c] += amp[k] * r[c]; } amp = again; }
+  const mx = mixOf(), turn = a.turn, ph = a.flag('interpolate') ? a.phase : 0, u = turn + ph, n = 3;
+  const phi = Math.max(0, Math.min(64, u - 5)) * Math.PI / 64 + a.orbitYaw * .5 * clamp(u - 4);
+  const once = W.readAtAngle(n, phi), again = new Array(8).fill(0);
+  for (let c0 = 0; c0 < 8; c0++) { const r = W.readAtAngle(n, phi, c0); for (let c = 0; c < 8; c++) again[c] += once[c0] * r[c]; }
+  const since = clamp((clockNow() - twiceAt) / TWICE_MS), mixT = ease(twice ? since : 1 - since), amp = once.map((v, i) => v + (again[i] - v) * mixT);
   // the cube of three places, seen from a fixed corner; the viewer's hand turns the reading, not the cube
   const cy = Math.cos(.62), sy = Math.sin(.62), cp = Math.cos(.42), sp = Math.sin(.42), at = [.45, .3], r = .5;
   const P = c => { const x = (c & 1 ? 1 : -1) * r, y = (c & 2 ? 1 : -1) * r, z = (c & 4 ? 1 : -1) * r, x1 = x * cy + z * sy, z1 = -x * sy + z * cy; return [at[0] + x1, at[1] + y * cp - z1 * sp, y * sp + z1 * cp]; };
-  for (let c = 0; c < 8; c++) for (let k = 0; k < 3; k++) if (!(c >> k & 1)) a.line(P(c), P(c | 1 << k), ink(a, .32), .8);
+  const edgeG = j => j === 0 ? (turn < 1 ? 0 : turn === 1 ? ph : 1) : j < 4 ? (turn < 2 ? 0 : turn === 2 ? ph * 3 - (j - 1) : 1) : turn < 3 ? 0 : turn === 3 ? ph * 8 - (j - 4) : 1;
+  const cornerG = new Array(8).fill(0); cornerG[0] = 1;
+  CUBE_EDGES.forEach(([p, q], j) => { const g = clamp(edgeG(j)); gline(a, P(p), P(q), ink(a, .32), .8, g); cornerG[q] = Math.max(cornerG[q], clamp(g * 2 - 1)); });
   for (let c = 0; c < 8; c++) {
-    const v = amp[c], rad = 2 + 30 * Math.abs(v) * Math.min(1.4, a.scale / 200);
+    const v = amp[c], g = cornerG[c], rad = (2 + 30 * Math.abs(v) * Math.min(1.4, a.scale / 200)) * g;
+    if (g <= .004) continue;
+    a.dot(P(c), 2 * g, ink(a, .5), false);
     if (Math.abs(v) > .004) a.dot(P(c), rad, rgba(a, v > 0 ? paper : blue, 1), v > 0);
-    else a.dot(P(c), 2, ink(a, .5), false);
-    a.label(add2(P(c), [0, -.13 - rad / a.scale, 0]), [c & 1, c >> 1 & 1, c >> 2 & 1].join(''), mx.marks);
+    a.label(add2(P(c), [0, -.13 - rad / a.scale, 0]), [c & 1, c >> 1 & 1, c >> 2 & 1].join(''), g * mx.marks);
   }
   // one place, in the plane: the crease, the dot, and where the mirror sends it
-  const o = [-.92, .3, 0], R = .46, m = W.mirror(phi), e = [m[0][0], m[1][0]];
-  for (let i = 0; i < 48; i++) { const u0 = 2 * Math.PI * i / 48, u1 = 2 * Math.PI * (i + 1) / 48; a.line([o[0] + R * Math.cos(u0), o[1] + R * Math.sin(u0), 0], [o[0] + R * Math.cos(u1), o[1] + R * Math.sin(u1), 0], ink(a, .25), .7); }
-  a.line([o[0] - R * 1.15, o[1], 0], [o[0] + R * 1.15, o[1], 0], ink(a, .3), .7); a.line([o[0], o[1] - R * 1.15, 0], [o[0], o[1] + R * 1.15, 0], ink(a, .3), .7);
-  a.line([o[0] - R * 1.25 * Math.cos(phi), o[1] - R * 1.25 * Math.sin(phi), 0], [o[0] + R * 1.25 * Math.cos(phi), o[1] + R * 1.25 * Math.sin(phi), 0], rgba(a, gold, 1), 1.6);
-  a.dot([o[0] + R, o[1], 0], 5, rgba(a, paper, 1), true);
-  a.line([o[0] + R, o[1], 0], [o[0] + R * e[0], o[1] + R * e[1], 0], ink(a, .4), .8);
-  a.dot([o[0] + R * e[0], o[1] + R * e[1], 0], 5, rgba(a, gold, 1), true);
-  if (a.flag('labels')) { a.label([o[0], o[1] - R * 1.45, 0], 'one place: the crease at ' + deg(phi) + '°'); a.label([at[0], at[1] - 1.02, 0], 'three places: a mirror in each'); }
+  const plane = turn < 4 ? 0 : turn === 4 ? ph : 1, o = [-.92, .3, 0], R = .46, m = W.mirror(phi), e = [m[0][0], m[1][0]];
+  if (plane > 0) {
+    const round = 48 * clamp(plane * 4);
+    for (let i = 0; i < round; i++) { const f = Math.min(1, round - i), u0 = 2 * Math.PI * i / 48, u1 = 2 * Math.PI * (i + f) / 48; a.line([o[0] + R * Math.cos(u0), o[1] + R * Math.sin(u0), 0], [o[0] + R * Math.cos(u1), o[1] + R * Math.sin(u1), 0], ink(a, .25), .7); }
+    gline(a, [o[0] - R * 1.15, o[1], 0], [o[0] + R * 1.15, o[1], 0], ink(a, .3), .7, plane * 4 - 1); gline(a, [o[0], o[1] - R * 1.15, 0], [o[0], o[1] + R * 1.15, 0], ink(a, .3), .7, plane * 4 - 1.5);
+    gline(a, [o[0] - R * 1.25 * Math.cos(phi), o[1] - R * 1.25 * Math.sin(phi), 0], [o[0] + R * 1.25 * Math.cos(phi), o[1] + R * 1.25 * Math.sin(phi), 0], rgba(a, gold, 1), 1.6, plane * 4 - 2);
+    const dotG = clamp(plane * 4 - 3);
+    if (dotG > .004) { a.dot([o[0] + R, o[1], 0], 5 * dotG, rgba(a, paper, 1), true);
+      gline(a, [o[0] + R, o[1], 0], [o[0] + R * e[0], o[1] + R * e[1], 0], ink(a, .4), .8, dotG);
+      a.dot([o[0] + R * e[0], o[1] + R * e[1], 0], 5 * dotG, rgba(a, gold, 1), true); }
+    a.label([o[0], o[1] - R * 1.45, 0], 'one place: the crease at ' + deg(phi) + '°', dotG); a.label([at[0], at[1] - 1.02, 0], 'three places: a mirror in each', dotG);
+  }
   const sq = amp.reduce((s, v) => s + v * v, 0), flat = amp.every(v => Math.abs(Math.abs(v) - Math.SQRT1_2 ** 3) < .012), one = amp.filter(v => Math.abs(v) > .99).length === 1;
-  a.caption((twice ? 'Read through the mirrors twice: one dot on one corner again.' : one ? 'At this angle: one dot on one corner.' : flat ? 'At 22.5°: the same dot is the same amount on every corner.' : 'One dot on one corner, read through a mirror in each place at ' + deg(phi) + '°.')
-    + ' Sum of squares ' + sq.toFixed(3) + ' at every angle. Drag to turn the angle; click to read twice. [CALCULATED]'
+  a.caption((turn === 0 ? 'A point: one dot on one corner.' : turn === 1 ? 'A line: one place, its two ends.' : turn === 2 ? 'A square: two places.' : turn === 3 ? 'A cube: three places, eight corners. The dot is on one of them.'
+    : turn === 4 ? 'One place laid in the plane: a crease through the middle, and a mirror on it that sends the dot across.'
+    : (mixT > .5 ? 'Read through the mirrors twice: one dot on one corner again.' : one ? 'At this angle: one dot on one corner.' : flat ? 'At 22.5°: the same dot is the same amount on every corner.' : 'The crease turns: the one dot is read as some amount on every corner.')
+      + ' Sum of squares ' + (mixT > .004 && mixT < .996 ? 'kept at each end' : sq.toFixed(3)) + ' at every angle. Drag to turn the angle; click to read twice. [CALCULATED · going between once and twice is a drawing]')
     + '\n' + level() + ' · one corner and every corner at once are one thing read at two angles');
 }
 const add2 = (p, q) => p.map((v, i) => v + q[i]);
@@ -215,37 +255,45 @@ const deg = phi => { const d = ((phi * 180 / Math.PI) % 180 + 180) % 180; return
 
 // ── D · the string ──────────────────────────────────────────────────────────
 const SL = 16, SX = -1.28, SW = 2.56;
+// `upto` (0 to 1) draws the string out from its first held end, bead after bead; `ring` puts a finger on a bead: a ring
+// that swells round it and draws in again when it lets go.
 function drawString(a, u, y, amp, mx, opts = {}) {
-  // `upto` (0 to 1) draws the string out from its first held end, bead after bead
   const n = u.length - 1, P = i => [SX + SW * i / n, y + u[i] * amp, 0], upto = (opts.upto ?? 1) * n, r0 = 3 - 1.6 * clamp((mx.t - 1) / 2);
   for (let i = 0; i < upto; i++) {
     const pull = Math.abs(u[i + 1] - u[i]) * amp / (SW / n), f = Math.min(1, upto - i);       // how far the gap is stretched from straight: drawn heavier, never brighter
-    gline(a, P(i), P(i + 1), pull > .02 ? rgba(a, gold, 1) : ink(a, .85), 1 + 2.2 * clamp(pull) * mx.marks + .8 * mx.faces, f);
+    gline(a, P(i), P(i + 1), ink(a, .85), 1 + 2.2 * clamp(pull) * mx.marks + .8 * mx.faces, f);
   }
+  if (opts.ring) for (const [i, h] of opts.ring) if (h > .004) a.dot(P(i), 7.5 * clamp(h), rgba(a, gold, 1), false);
   for (let i = 0; i <= n; i++) {
-    const held = opts.held ? opts.held.includes(i) : i === 0 || i === n, f = i === 0 ? 1 : clamp(upto - i + 1);
-    if (f > .004) a.dot(P(i), (held ? 4.2 : r0) * f, held ? rgba(a, gold, 1) : rgba(a, opts.tone || paper, 1), held || Math.abs(u[i]) > 1e-9);
+    const end = i === 0 || i === n, f = i === 0 ? 1 : clamp(upto - i + 1);
+    if (f > .004) a.dot(P(i), (end ? 4.2 : r0) * f, end ? rgba(a, gold, 1) : rgba(a, opts.tone || paper, 1), true);
   }
 }
-const lerpRow = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t);
-const TRAVEL = W.stringRun(W.PLUCK, W.along(W.PLUCK), 34), sumRow = (p, q) => p.map((v, i) => v + q[i]);
-const PASS = W.stringRun(sumRow(W.PLUCK, W.OTHER), sumRow(W.along(W.PLUCK), W.along(W.OTHER, -1)), 34);
-const REST = W.stringRest(SL, {0: 0, 5: 7, 16: 2}), FLAT = new Array(SL + 1).fill(0);
-// 0 a point · 1 the string drawn out, bead after bead · 2 one bead is held aside · 3 it is let back · 4 a shape is set on it
-// · 5-36 the shape travels, returns upside down, and is home after 32 ticks · 37 a second shape is set · 38-61 they pass
+const lerpRow = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t), sumRow = (p, q) => p.map((v, i) => v + q[i]), FLAT = new Array(SL + 1).fill(0);
+// a bead held aside and let go: from rest, so the first tick is the average of the neighbours
+const HELD = W.stringRest(SL, {0: 0, 5: 55, 16: 0}), HK = 7 / 55;
+export const RELEASE = W.stringRun(HELD, HELD.map((v, i) => i === 0 || i === SL ? 0 : (HELD[i - 1] + HELD[i + 1]) / 2), 32);
+const TRAVEL = W.stringRun(W.PLUCK, W.along(W.PLUCK), 60), GOING = W.stringRun(W.OTHER, W.along(W.OTHER, -1), 28);
+// 0 a point · 1 the string drawn out, bead after bead · 2 one bead is held aside · 3-34 it is let go: thirty-two ticks,
+// and it is home · 35 caught there, at rest, and let down · 36 a shape is set on it, going right as it is set · 37-67 it
+// travels, comes back upside down, and is home at tick 32 · 68 a second shape is set, going left, while the first goes
+// on · 69-92 they pass through each other · 93 at rest
 function drawTravellingShape(a) {
-  const mx = mixOf(), turn = a.turn, ph = a.flag('interpolate') ? a.phase : 0; let row = FLAT, upto = 1, held = null, text;
+  const mx = mixOf(), turn = a.turn, ph = a.flag('interpolate') ? a.phase : 0; let row = FLAT, upto = 1, ring = null, text, sim = false;
   if (turn === 0) { upto = 0; text = 'A point: one held end.'; }
   else if (turn === 1) { upto = ph; text = 'A line: a string between two held ends, seventeen beads.'; }
-  else if (turn === 2) { row = REST.map(v => v * ease(ph)); held = [0, 5, 16]; text = 'Hold one bead aside. At rest every free bead sits at the average of its neighbours: straight between the held points.'; }
-  else if (turn === 3) { row = REST.map(v => v * (1 - ease(ph))); held = [0, 5, 16]; text = 'The bead is let back down. [SCHEMATIC: let go, it would swing]'; }
-  else if (turn === 4) { row = W.PLUCK.map(v => v * ease(ph)); text = 'A shape is set on the string, already moving to the right.'; }
-  else if (turn < 37) { const t = turn - 5; row = lerpRow(TRAVEL[t], TRAVEL[t + 1], ph);
+  else if (turn === 2) { row = HELD.map(v => v * HK * ease(clamp(ph * 1.3 - .3))); ring = [[5, ph * 4]]; text = 'Hold one bead aside. At rest every free bead sits at the average of its neighbours: straight between the held points.'; }
+  else if (turn < 35) { const t = turn - 3; row = lerpRow(RELEASE[t], RELEASE[t + 1], ph).map(v => v * HK); ring = [[5, t === 0 ? 1 - ph * 3 : 0]]; sim = true;
+    text = t < 6 ? 'Tick ' + t + ': let go. The corner parts into two corners going opposite ways, with a straight piece between them.' : t < 16 ? 'Tick ' + t + ': each corner comes back from a held end on the other side of the string.'
+      : t === 16 ? 'Tick 16: the whole shape upside down and end for end.' : 'Tick ' + t + ': returning. At tick 32 the string is itself again.'; }
+  else if (turn === 35) { row = HELD.map(v => v * HK * (1 - ease(clamp((ph - .25) / .6)))); ring = [[5, ph < .25 ? ph * 4 : ph > .85 ? (1 - ph) / .15 : 1]]; text = 'Tick 32: home, and for an instant at rest. It is caught there and let down by hand.'; }
+  else if (turn === 36) { row = lerpRow(TRAVEL[0], TRAVEL[1], ph).map(v => v * ease(ph)); text = 'A shape is set on the string, already going to the right. [setting it is a drawing: it swells as it goes]'; }
+  else if (turn < 68) { const t = turn - 36; row = lerpRow(TRAVEL[t], TRAVEL[t + 1], ph); sim = true;
     text = t < 16 ? 'Tick ' + t + ': the shape goes one place per tick, unchanged.' : t === 16 ? 'Tick 16: back from the held end, upside down.' : 'Tick ' + t + ': returning. At tick 32 the string is itself again, after twice its length.'; }
-  else if (turn === 37) { row = sumRow(W.PLUCK, W.OTHER.map(v => v * ease(ph))); text = 'Home. A second shape is set on it, moving the other way. [the first is held still while it is set]'; }
-  else { const t = turn - 38; row = lerpRow(PASS[t], PASS[t + 1], ph); text = 'Tick ' + t + ': two shapes going opposite ways pass through each other; neither disturbs the other.'; }
-  drawString(a, row, .2, .085, mx, {upto, held: held || [0, 16]});
-  a.caption(text + (turn >= 5 ? ' [SIMULATED: one added rule, each bead pulled toward the average of its neighbours]' : '')
+  else if (turn === 68) { row = sumRow(lerpRow(TRAVEL[32], TRAVEL[33], ph), lerpRow(GOING[0], GOING[1], ph).map(v => v * ease(ph))); text = 'Tick 32: home, and going on. A second shape is set on the string, going the other way. [setting it is a drawing: it swells as it goes]'; }
+  else { const t = Math.min(turn, 93) - 36; row = sumRow(lerpRow(TRAVEL[t], TRAVEL[t + 1], ph), lerpRow(GOING[t - 32], GOING[t - 31], ph)); sim = true; text = 'Tick ' + (t - 32) + ': two shapes going opposite ways pass through each other; neither disturbs the other.'; }
+  drawString(a, row, .2, .085, mx, {upto, ring});
+  a.caption(text + (sim ? ' [SIMULATED: one added rule, each bead pulled toward the average of its neighbours]' : '')
     + '\n' + level() + ' · the vibration of the string, counted on places');
 }
 const OCT = [1, 2, 4, 8].map(k => { const [s0, s1] = W.simpleShape(k, SL); return {k, run: W.stringRun(s0, s1, 34)}; });
@@ -317,17 +365,17 @@ export const studies = [
   make('fold-strip-is-the-counter', 'The folded strip is the counter', 31, 18, SRC + ' · V16, V17, V18',
     'A strip of paper is a line. Fold it in half, the right end over onto the left, four times; unfold. The creases, read by the fold that made each, are 1 2 1 3 1 2 1 4 1 2 1 3 1 2 1: the carries of the counter. Which way up the paper faces after each fold, over each of the sixteen smallest pieces, is one place of that piece’s number. No rule is added [COUNTED; checked against kernel.js]. Open every crease to a right angle and the same strip is the dragon curve: it depends on the angle.',
     drawFoldedStrip, {wordAt: turn => turn >= 11 && turn < 27 ? (turn - 11).toString(2).padStart(4, '0') : '0000'}),
-  make('places-are-waves', 'Six places are sixty-four waves', 64, 21, SRC + ' · V1, V2, V3, V5',
+  make('places-are-waves', 'Six places are sixty-four waves', 68, 25, SRC + ' · V1, V2, V3, V5',
     'Each place of the counter, read as up or down over a whole turn, is a square wave, and its period doubles with each place. Multiply places together in every way and six places give sixty-four waves; each is named by a choice of places, which is a hexagram, and any two agree on exactly half the ticks [COUNTED]. The scrubber steps through the sixty-four choices.',
-    drawPlacesAsWaves, {wordAt: turn => turn.toString(2).padStart(6, '0')}),
-  make('fidelity-dial', 'The fidelity dial: a picture as a sum of waves', 65, 12, SRC + ' · V4, V8',
+    drawPlacesAsWaves, {wordAt: turn => clamp(turn - 3, 0, 63).toString(2).padStart(6, '0')}),
+  make('fidelity-dial', 'The fidelity dial: a picture as a sum of waves', 70, 17, SRC + ' · V4, V8',
     'A picture is a row of numbers; here sixty-four of them, eight by eight. Written as a sum of the sixty-four waves, the few largest terms already give a rough picture, each term added sharpens it, and with all sixty-four it is exact, nothing rounded. The sum of squares is the same read by ticks or by waves [COUNTED]. The scrubber is the dial: how many waves are kept.',
-    drawFidelity, {wordAt: turn => turn.toString(2).padStart(7, '0')}),
-  make('depends-on-your-angle', 'It depends on your angle', 64, 8, SRC + ' · V6, V7',
+    drawFidelity, {wordAt: turn => clamp(turn - 4, 0, 64).toString(2).padStart(7, '0')}),
+  make('depends-on-your-angle', 'It depends on your angle', 70, 13, SRC + ' · V6, V7',
     'For one place the table of waves, scaled, is a mirror whose crease is the line at 22.5 degrees. For three places it is a mirror in each. One dot on one corner of the cube, read through them, is the same amount on every corner; read through again it is one dot. Drag to turn the angle by hand; click to read twice [CALCULATED].',
-    drawAngle, {objectOrbit: true, onClick() { twice = !twice; return true; }, wordAt: turn => turn.toString(2).padStart(6, '0')}),
-  make('string-shape-travels', 'The string: a shape travels and comes home', 62, 11, SRC + ' · V9, V10, V11, V13',
-    'One rule is added to the counter: each bead is pulled toward the average of its two neighbours. At rest the string is straight between held points. In motion a shape goes one place per tick, comes back from a held end upside down, and the string is itself again after twice its length. Two shapes going opposite ways pass through each other [SIMULATED, exact in whole numbers].',
+    drawAngle, {objectOrbit: true, onClick() { twice = !twice; twiceAt = clockNow(); return true; }, activeMotion: () => clockNow() - twiceAt < TWICE_MS + 60, wordAt: turn => clamp(turn - 5, 0, 63).toString(2).padStart(6, '0')}),
+  make('string-shape-travels', 'The string: a shape travels and comes home', 94, 12, SRC + ' · V9, V10, V11, V13',
+    'One rule is added to the counter: each bead is pulled toward the average of its two neighbours. At rest the string is straight between held points. A bead held aside and let go: the corner parts into two going opposite ways, each comes back from a held end on the other side, and after thirty-two ticks the string is exactly as it was let go. A shape set going one way goes one place per tick, comes back from a held end upside down, and the string is itself again after twice its length. Two shapes going opposite ways pass through each other [SIMULATED, exact in whole numbers].',
     drawTravellingShape),
   make('string-octaves', 'The string: octaves by count', 35, 8, SRC + ' · V12',
     'Four strings, with one, two, four and eight half-waves. They come round after 32, 16, 8 and 4 ticks. With the sound on, each sounds as it comes home [SIMULATED: sines, compared to nine places].',
