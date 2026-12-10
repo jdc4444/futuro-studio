@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const cards = $('cards'), status = $('status'), search = $('search'), kind = $('kind');
+const cards = $('cards'), statusEl = $('status'), search = $('search'), kind = $('kind'), sentinel = $('sentinel');
 const batch = 24;
 let library = [], matches = [], shown = 0;
 
@@ -22,9 +22,11 @@ function sourceUrl(raw) {
   } catch {}
 }
 function addCards() {
+  if (shown >= matches.length) return;
   const fragment = document.createDocumentFragment();
   for (const block of matches.slice(shown, shown + batch)) {
     const item = $('clipping').content.cloneNode(true);
+    item.querySelector('article').dataset.kind = block.kind;
     const {body, language, thread} = block;
     item.querySelector('.language').textContent = block.kind === 'Text' ? 'Plain text' :
       block.kind === 'Code' ? language : block.kind;
@@ -43,19 +45,32 @@ function addCards() {
       } catch {
         const range = document.createRange(); range.selectNodeContents(copy.closest('article').querySelector('code'));
         const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range);
-        status.textContent = 'Block selected. Use Copy to copy it.';
+        statusEl.textContent = 'Block selected. Use Copy to copy it.';
       }
     };
     fragment.append(item);
   }
-  cards.append(fragment); shown = Math.min(shown + batch, matches.length);
-  $('more').hidden = shown >= matches.length;
+  cards.append(fragment);
+  shown = Math.min(shown + batch, matches.length);
+  requestAnimationFrame(checkPagination);
 }
+function checkPagination() {
+  if (shown >= matches.length || !sentinel) return;
+  if (sentinel.getBoundingClientRect().top <= innerHeight + 600) addCards();
+}
+if (sentinel && 'IntersectionObserver' in window) {
+  new IntersectionObserver(entries => {
+    if (entries.some(e => e.isIntersecting)) addCards();
+  }, { rootMargin: '600px' }).observe(sentinel);
+}
+addEventListener('scroll', checkPagination, { passive: true });
+addEventListener('resize', checkPagination, { passive: true });
+
 function filter() {
   const q = search.value.trim().toLowerCase();
   matches = library.filter(b => (!kind.value || kind.value === b.kind) && (!q || b.search.includes(q)));
   cards.replaceChildren(); shown = 0; addCards();
-  status.textContent = matches.length ? matches.length.toLocaleString() + (matches.length === 1 ? ' clipping' : ' clippings') : 'No matching clippings.';
+  statusEl.textContent = matches.length ? matches.length.toLocaleString() + (matches.length === 1 ? ' clipping' : ' clippings') : 'No matching clippings.';
 }
 function show(blocks) {
   $('forget').hidden = !imported.length;
@@ -95,7 +110,7 @@ let base = [], imported = [];
 $('import-button').onclick = () => fileInput.click();
 $('forget').onclick = async () => {
   try { await loadSaved([]); imported = []; show(base); }
-  catch { status.textContent = 'Could not clear the saved import.'; }
+  catch { statusEl.textContent = 'Could not clear the saved import.'; }
 };
 $('disconnect').onclick = () => {
   location.href = 'https://futuro.studio/dao/clippings/#disconnect';
@@ -106,11 +121,11 @@ fileInput.onchange = async () => {
     imported = merge(imported, validLibrary(JSON.parse(await file.text())));
     show(merge(imported, base));
     await loadSaved(imported);
-  } catch (e) { status.textContent = e.message; }
+  } catch (e) { statusEl.textContent = e.message; }
   fileInput.value = '';
 };
 document.querySelector('form').onsubmit = e => e.preventDefault();
-search.oninput = kind.onchange = filter; $('more').onclick = addCards;
+search.oninput = kind.onchange = filter;
 
 async function start() {
   const privateView = location.hostname.endsWith('.ts.net');
@@ -140,11 +155,11 @@ async function start() {
     if (!response.ok) throw Error();
     base = validLibrary(await response.json()); show(merge(imported, base));
   } catch {
-    show(imported); status.textContent = 'Could not load the gallery. Reload to try again.';
+    show(imported); statusEl.textContent = 'Could not load clippings. Reload to try again.';
   }
 }
 
 window.addEventListener('hashchange', () => {
   if (location.hash === '#disconnect' || new URLSearchParams(location.hash.slice(1)).has('archive')) location.reload();
 });
-start();
+void start();

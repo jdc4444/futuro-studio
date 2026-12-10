@@ -1,5 +1,7 @@
 // Opening angles in gallery coordinates, adapted from the source projection.
 const cameras = {
+  'iching-unified-perspective':[0,0],
+  'xiantian-circle-square':[0,0],
   'hexagram-projection':[0,0],
   'decrease-increase-crowley':[.58,.28], 'i-ching-64':[.58,.28],
   'king-wen-nested-spheres':[.58,.33], 'nested-spheres-carry':[.58,.33], 'cross-meets-pyramids':[.56,.34], 'cross-spheres':[.58,.32],
@@ -57,6 +59,7 @@ const front = new Set([
   'ichthys-wheel',
 ]);
 const openings = {
+  'iching-unified-perspective':40,'xiantian-circle-square':32,
   'king-wen-pairs-3d':40,'king-wen-pairs':40,'third-turn':63,'carry-center':8,'king-wen-nested-spheres':40,'nested-spheres-carry':8,'simplex-in-cube':6,'pure-math-3d-time':1,
   'fastest-circle':2,'step6-to-7-decision':16,'smush-stella':10,'hoop-vs-ball':4,'morton-vs-pyramids':3,'stellation-height':6,
   'regge-paper-dome':10,'wampum-binary-belt':12,'inca-khipu-tree':2,'inca-yupana-khipu':8,
@@ -66,18 +69,18 @@ const openings = {
   'fluid-lightning-waterspout':20,'plasma-smoked-quartz-turnover':10,'plasma-spiral-galaxy-turnover':9,'plasma-smoked-quartz-spout':22,'plasma-dual-tetra-spout':14,'plasma-double-cone-spout':14,'spatial-tensor-ux':6,'ladder-regge-bcc-gravity':14,
 };
 const originalNotes = {
-  'tilted-grayscale-pillar':'First view in the Carbon color study. The black and white cube corners form the vertical axis.',
-  'top-down-color-wheel':'Second view of the same eight colors. Looking along the black–white axis puts the other six colors around a wheel.',
-  'untilt-rgb-cube':'Third view of the Carbon study. Releasing the tilt returns the same eight colors to their Cartesian RGB corners.',
-  'rosetta-double-blind':'The first Rosetta study compared constructions made independently from the same written rules.',
-  'rosetta-minimal-16':'The follow-up shortened the original Rosetta specification to sixteen entries and tested a dimensional lift.',
-  'rosetta-minimal-10':'The companion ten-entry specification tested how much of the shell handoff could survive the shorter description.',
+  'tilted-grayscale-pillar':'Stand the cube on its dark corner, with white directly above. Six remaining corners fall into two triangles of light and shade between the poles.',
+  'top-down-color-wheel':'Sight down the dark–white axis. Depth collapses, and the six remaining corners stand at equal steps around a wheel.',
+  'untilt-rgb-cube':'Release the tilt. Pillar and wheel resolve into the same eight corners of a three-axis cube.',
+  'rosetta-double-blind':'Two hands build from one written rule without seeing each other. What matches belongs to the rule; what differs marks a drawing choice.',
+  'rosetta-minimal-16':'Sixteen lines of rule carry the count across a shell seam into a larger solid without naming its coordinates.',
+  'rosetta-minimal-10':'Ten lines of rule test how little must be said before one whole turn hands off to the next scale.',
 };
 export function intendedView(s) {
   const flat = Boolean(s.profile || s.planar || front.has(s.id));
   const [yaw,pitch] = cameras[s.id] || (flat ? [0,s.readingPitch || 0] : [.55,.27]);
   return {yaw,pitch,turn:openings[s.id] || 0, note:originalNotes[s.id] || s.details,
-    framing: s.objectOrbit ? 'Original helical Tree · drag to orbit' : s.planar ? 'Camera preset built into the original projection' : cameras[s.id] ? 'Archive camera adapted to the gallery' : flat ? 'Front view' : 'Reconstructed three-quarter view',
+    framing: s.objectOrbit ? 'Helical axis · drag to turn' : s.planar ? 'Fixed in the plane' : cameras[s.id] ? 'Set sightline · drag to turn' : flat ? 'In the plane' : 'Oblique elevation · drag to turn',
     flags: {geometry:true,edges:true,faces:true,color:true,camera:true,interpolate:true,
       shading:s.profile==='solid' || s.style==='3d' || s.id==='bcc-1-sampling',
       grain:Boolean(s.grain || s.profile==='grain' || ['tile','3d','dao','first'].includes(s.style)),

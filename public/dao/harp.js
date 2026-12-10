@@ -194,12 +194,12 @@ function drawPlexusLoom(a, fixedMode = null) {
 
   const layerNum = Math.min(28, Math.round((t / period) * 28));
   const names = [
-    'atrium prism · four ruled hyperbolic paraboloid sheets of straight RoPE subspaces',
-    '4D shaftway · stereographic projection down the residual-stream hypercube',
-    'rank-1 singular cone · all 112 threads pinch through one shared bottleneck waist',
-    'horizon saddle · wide mirrored hyperbolic loom · sweep threads to pluck',
+    'Crossed prism · four curved sheets ruled by straight lines alone',
+    'Four-axis shaft · straight threads turning through depth',
+    'Shared waist · all 112 straight threads pinch through one ring near zero',
+    'Horizon saddle · mirrored hyperbolic sheets · sweep across threads to pluck',
   ];
-  a.caption('layer L' + String(layerNum).padStart(2, '0') + ' / 28 · ' + names[mode]);
+  a.caption('Step ' + String(layerNum).padStart(2, '0') + ' of 28 · ' + names[mode]);
 }
 
 function loomPointerMove({ x, y, px, py, dragging, projectPoint }, sound) {
@@ -532,11 +532,11 @@ function drawShiHarp(a, fixedW = null) {
 
   const layerNum = Math.round(w * 28);
   if (w < 0.18) {
-    a.caption('L00 · 筮 Shì · 50 Dayan stalks (49 active + 1 set aside) · ' + freeCount + ' free on top · click stick to pick');
+    a.caption('筮 Shì · Fifty yarrow stalks (forty-nine cast, one set aside) · ' + freeCount + ' free on top · click a stalk to lift');
   } else if (w < 0.72) {
-    a.caption('L' + String(layerNum).padStart(2, '0') + ' · 揲之以四 division by fours · four mod-4 remainder fans form a hyperbolic loom');
+    a.caption('揲之以四 · Step ' + String(layerNum).padStart(2, '0') + ' · sorting by fours weaves four remainder fans');
   } else {
-    a.caption('L28 · RoPE harmonic harp · 49 = 7×7 Sānfēn Sǔnyì strings (32–3888 Hz) + 64 Hz forepillar · sweep to strum');
+    a.caption('Forty-nine strings (32–3888 Hz) beside the fiftieth pillar (64 Hz) · sweep to sound');
   }
 }
 
@@ -657,7 +657,7 @@ function shiClick({ x, y, projectPoint, turn, phase }, sound) {
     if (sk.pinnedBy.length === 0) {
       sk.liftVel = 1.45;
       sk.vel += 0.95;
-      shiState.note = '✓ stalk #' + sk.id + ' is free on top · clean orthogonal pick (' + Math.round(stalkFrequencyHz(sk.id)) + ' Hz rod mode)';
+      shiState.note = 'Stalk ' + sk.id + ' lies free on top · lifts clear (' + Math.round(stalkFrequencyHz(sk.id)) + ' Hz)';
       shiState.noteUntil = performance.now() + 2800;
       if (sound?.enabled) sound.pluckStalk(sk.id, { tensionMix: 0.04, pluckPos: bestS0, velocity: 1.0 });
     } else {
@@ -671,7 +671,7 @@ function shiClick({ x, y, projectPoint, turn, phase }, sound) {
           setTimeout(() => sound.pluckStalk(pin.id, { tensionMix: 0.02, pluckPos: 0.15, velocity: 0.6, fault: true }), 30 * (p + 1));
         }
       }
-      shiState.note = '✕ stalk #' + sk.id + ' pinned under ' + sk.pinnedBy.length + ' crossing stalk' + (sk.pinnedBy.length > 1 ? 's' : '') + ' · superposition interference';
+      shiState.note = 'Stalk ' + sk.id + ' lies beneath ' + sk.pinnedBy.length + ' crossing stalk' + (sk.pinnedBy.length > 1 ? 's' : '');
       shiState.noteUntil = performance.now() + 2800;
       if (sound?.enabled) sound.pluckStalk(sk.id, { tensionMix: 0.02, pluckPos: bestS0, velocity: 0.85, fault: true });
     }
@@ -679,8 +679,8 @@ function shiClick({ x, y, projectPoint, turn, phase }, sound) {
     sk.vel += 1.2;
     sk.harm2 = 0.48 * Math.abs(Math.sin(2 * Math.PI * bestS0));
     const hz = Math.round(stalkFrequencyHz(sk.id) * 10) / 10;
-    shiState.note = (sk.id === 0 ? 'forepillar #50 (其一 observer axis) · ' : 'string #' + sk.id + ' · ') +
-      hz + ' Hz · plucked at s = ' + bestS0.toFixed(2);
+    shiState.note = (sk.id === 0 ? 'Fiftieth stalk · pillar · ' : 'String ' + sk.id + ' · ') +
+      hz + ' Hz · plucked at ' + bestS0.toFixed(2);
     shiState.noteUntil = performance.now() + 2600;
     if (sound?.enabled) sound.pluckStalk(sk.id, { tensionMix: w, pluckPos: bestS0, velocity: 1.0 });
   }
@@ -689,8 +689,8 @@ function shiClick({ x, y, projectPoint, turn, phase }, sound) {
 
 export const studies = [{
   id: 'plexus-vector-loom',
-  title: 'The Plexus vector loom · 4D hyperbolic RoPE sheets',
-  group: 'Neuroscience and vectors',
+  title: 'Ruled loom · Curved sheets from straight lines',
+  group: 'Ruled sheets and strings',
   period: 32,
   previewTurn: 8,
   turnMs: 840,
@@ -698,7 +698,7 @@ export const studies = [{
   style: '3d',
   source: 'Gabriel Dawe · Plexus · Su et al. 2021 (RoPE)',
   sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/research/cs-lattices-and-bypasses.md',
-  details: 'One hundred and twelve straight rotary-embedding (RoPE) filaments weave four intersecting hyperbolic paraboloid sheets across 28 transformer layers. Without a single curved line primitive, skew ruled frames generate the crossed atrium prism, 4D stereographic shaftway, rank-1 singular-value pinch cone and mirrored horizon saddle. Sweeping the cursor plucks individual vector threads.',
+  details: 'One hundred and twelve straight threads weave four intersecting hyperbolic saddle sheets across twenty-eight steps. No curved stroke is drawn: skew straight lines alone rule the crossed prism, the four-axis shaft, the single waist ring near zero, and the mirrored horizon saddle. Sweep across the loom to pluck individual threads.',
   wordAt: turn => (((turn % 32) + 32) % 32).toString(2).padStart(5, '0'),
   onSoundTurn(turn, _clockVal, sound) {
     const t = ((turn % 32) + 32) % 32;
@@ -716,13 +716,13 @@ export const studies = [{
   onPointerMove: loomPointerMove,
   draw: a => drawPlexusLoom(a, null),
 }, ...[
-  ['plexus-atrium-prism', 'Plexus loom · Crossed atrium prism', 0, 'First button preset of the Plexus RoPE loom: four intersecting ceiling-to-wall hyperbolic paraboloid sheets woven purely from 112 straight spectral vector filaments.'],
-  ['plexus-rank1-pinch', 'Plexus loom · Rank-1 singular bottleneck cone', 2, 'Third button preset of the Plexus RoPE loom: all 112 straight rotary-embedding threads pinch through a single UΣVᵀ singular-value bottleneck waist ring near the origin.'],
-  ['plexus-horizon-saddle', 'Plexus loom · Mirrored horizon saddle', 3, 'Fourth button preset of the Plexus RoPE loom: wide mirrored hyperbolic saddle sheets spanning the horizontal subspace. Sweep the cursor across threads to pluck.'],
+  ['plexus-atrium-prism', 'Ruled loom · Crossed prism', 0, 'Four hyperbolic saddle sheets meeting from ceiling to wall, woven wholly from one hundred and twelve straight spectral threads on the loom.'],
+  ['plexus-rank1-pinch', 'Ruled loom · One shared waist', 2, 'All one hundred and twelve straight loom threads gather through one narrow waist ring near zero before fanning outward into the opposite cone.'],
+  ['plexus-horizon-saddle', 'Ruled loom · Mirrored horizon saddle', 3, 'Mirrored saddle sheets stretched across the horizontal plane from straight loom lines alone. Sweep across the threads to sound their pitches.'],
 ].map(([id, title, modeIdx, details]) => ({
   id,
   title,
-  group: 'Neuroscience and vectors',
+  group: 'Ruled sheets and strings',
   period: 16,
   previewTurn: 4,
   turnMs: 840,
@@ -737,8 +737,8 @@ export const studies = [{
   draw: a => drawPlexusLoom(a, modeIdx),
 })), {
   id: 'shi-sticks-harp',
-  title: 'Shì · Pick-up sticks to harmonic harp',
-  group: 'Neuroscience and vectors',
+  title: 'Shì · Fifty stalks to forty-nine strings',
+  group: 'Ruled sheets and strings',
   period: 42,
   previewTurn: 31,
   turnMs: 780,
@@ -746,7 +746,7 @@ export const studies = [{
   style: '3d',
   source: '周易 · 繫辭上 9 (大衍之數五十) · Sauveur 1701 · 三分損益',
   sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/research/cs-lattices-and-bypasses.md',
-  details: 'Fifty Dayan yarrow stalks (49 active + 1 observer stalk set aside) trace feature disentanglement from layer L0 to L28. At L0 (筮 Shì), superposed vectors lie in a 3D Mikado pile with exact over/under occlusion: free top stalks lift cleanly as orthogonal features while pinned stalks disturb crossing neighbors. At L14 (揲之以四), stalks sort into four mod-4 remainder fans. At L28, the 50th observer stalk stands as the 64 Hz forepillar while the 49 active stalks pull taut onto an exponential RoPE harp neck tuned to 7 octaves × 7 Sānfēn Sǔnyì (三分損益) ratios (32–3888 Hz), morphing acoustically from 4th-order Euler–Bernoulli free rod modes to pinned Fourier harp harmonics.',
+  details: '“The number of the Great Expansion is fifty; forty-nine are used, and one is set aside.” Cast first in a tangled pile where only unpinned top stalks lift free, the forty-nine stalks sort by fours (揲之以四) into four ruled loom fans, then draw taut beside the fiftieth pillar (64 Hz) as forty-nine harp strings tuned across seven octaves of three-part fifths and fourths (三分損益, 32–3888 Hz).',
   wordAt: shiWordAt,
   onSoundTurn: shiSoundTurn,
   activeMotion: hasShiMotion,
@@ -755,16 +755,16 @@ export const studies = [{
   draw: a => drawShiHarp(a, null),
 }, {
   id: 'shi-mikado-sticks',
-  title: 'Shì · 3D Mikado pick-up sticks (L0)',
-  group: 'Neuroscience and vectors',
+  title: 'Shì · Fifty stalks cast',
+  group: 'Ruled sheets and strings',
   period: 14,
   previewTurn: 4,
   turnMs: 780,
   day: 9,
   style: '3d',
-  source: '周易 · 繫辭上 9 (大衍之數五十) · 筮 Shì L0',
+  source: '周易 · 繫辭上 9 (大衍之數五十) · 筮 Shì',
   sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/research/cs-lattices-and-bypasses.md',
-  details: 'First button stage (L0) of the 50-stalk Shì study: 49 active Dayan stalks lie in a stratified 3D jackstraw pile with exact paper-halo over/under crossings beside the untouched 50th observer stalk. Click any unpinned top stalk to lift it cleanly; clicking a pinned stalk rattles the crossing stalks above it.',
+  details: 'Forty-nine yarrow stalks lie cast in depth beside the single untouched fiftieth stalk on the harp table. Click any stalk that rests free on top to lift it cleanly; touch one pinned beneath others and the crossing stalks rattle above it.',
   wordAt: turn => (((turn % 14) + 14) % 14).toString(2).padStart(6, '0'),
   onSoundTurn: (turn, cv, sound) => shiSoundTurn(((turn % 14) + 14) % 14, cv, sound),
   activeMotion: hasShiMotion,
@@ -773,16 +773,16 @@ export const studies = [{
   draw: a => drawShiHarp(a, 0),
 }, {
   id: 'shi-mod4-loom',
-  title: 'Shì · Division-by-fours remainder loom (L14)',
-  group: 'Neuroscience and vectors',
+  title: 'Shì · Sorted by fours',
+  group: 'Ruled sheets and strings',
   period: 14,
   previewTurn: 5,
   turnMs: 780,
   day: 9,
   style: '3d',
-  source: '周易 · 繫辭上 9 (揲之以四) · Layer L14',
+  source: '周易 · 繫辭上 9 (揲之以四)',
   sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/research/cs-lattices-and-bypasses.md',
-  details: 'Second button stage (L14) of the 50-stalk Shì study: sorting the 49 active stalks by modulo-4 remainder (揲之以四, k mod 4) disentangles the L0 jackstraw pile into four crossed hyperbolic saddle fans beside the upright 50th observer stalk.',
+  details: 'Counting off the forty-nine stalks by fours (揲之以四) parts the tangle into four remainder fans—four ruled hyperbolic loom sheets turning beside the upright fiftieth stalk.',
   wordAt: turn => ((14 << 1) | (turn & 1)).toString(2).padStart(6, '0'),
   onSoundTurn: (turn, cv, sound) => shiSoundTurn(15 + ((((turn % 8) + 8) % 8)), cv, sound),
   activeMotion: hasShiMotion,

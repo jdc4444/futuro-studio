@@ -11,7 +11,7 @@ export class Stage{
     for(let i=0;i<1150;i++){seed=(1664525*seed+1013904223)>>>0;c.fillStyle=i%2?'#0003':'#fff4';c.fillRect(seed%96,Math.floor(seed/96)%96,1,1)}
     this.grain=this.ctx.createPattern(tile,'repeat');this.palette();
   }
-  palette(){const css=getComputedStyle(document.documentElement);this.ink=css.getPropertyValue('--ink').trim();this.paper=css.getPropertyValue('--stage').trim();this.mute=css.getPropertyValue('--mute').trim();this.inkRGB=document.documentElement.classList.contains('dark')?'244,245,241':'23,24,22'}
+  palette(){const css=getComputedStyle(document.documentElement);this.ink=css.getPropertyValue('--ink').trim()||'#f4f5f1';this.paper=css.getPropertyValue('--stage').trim()||'#000000';this.mute=css.getPropertyValue('--mute').trim()||'#8e8f8a';this.inkRGB=document.documentElement.classList.contains('dark')?'244,245,241':'23,24,22'}
   resize(){const box=this.canvas.getBoundingClientRect();this.width=Math.max(1,box.width);this.height=Math.max(1,box.height);this.dpr=Math.min(globalThis.devicePixelRatio||1,2);this.canvas.width=Math.round(this.width*this.dpr);this.canvas.height=Math.round(this.height*this.dpr)}
   draw(study,clock,phase,flags){
     const w=this.width,h=this.height,ctx=this.ctx;if(!w||!h)return;

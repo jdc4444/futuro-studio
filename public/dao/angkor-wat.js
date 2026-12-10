@@ -388,23 +388,23 @@ function drawAngkorMandalaBuild(a) {
 
   // Labels & live construction phase caption
   if (a.flag('labels')) {
-    if (pGold > 0.4 && (cut || t < 17)) a.label([bx, yPlain - 0.06, 0], 'Trouvé 23 m shaft · 2 beaten gold leaves (0,0,0)');
-    if (pBuried > 0.35) a.label([-0.54, yPlain + 0.09, 0], 'GPR buried Phase-1 W towers (Sonnemann 2015)');
-    if (pQuincx > 0.75) a.label([bx, y3 + 0.525, 0], 'Central Pañcaratha Prasat · +65.0 m (+62 m above causeway)');
-    if (pAngChan > 0.35) a.label([cx + 0.28, y1 + 0.095, -0.32], '1546–1564 CE Ang Chan I NE bas-reliefs (K. 275/276)');
+    if (pGold > 0.4 && (cut || t < 17)) a.label([bx, yPlain - 0.06, 0], '23 m central shaft · two gold leaves at (0,0,0)');
+    if (pBuried > 0.35) a.label([-0.54, yPlain + 0.09, 0], 'Buried early western towers (Sonnemann 2015)');
+    if (pQuincx > 0.75) a.label([bx, y3 + 0.525, 0], 'Central pañcaratha spire · +65.0 m');
+    if (pAngChan > 0.35) a.label([cx + 0.28, y1 + 0.095, -0.32], '1546–1564 CE northeast reliefs (K. 275/276)');
   }
 
   const phaseTxt = t < 5
-    ? 'Phase 1 · Moat excavation (1.83M m³ cut) & Trouvé’s (1934) central laterite deposit with 2 beaten gold leaves'
+    ? 'Phase 1 · Cut the outer moat (1.83M m³) and lay two beaten gold leaves on the central laterite slab (Trouvé 1934)'
     : t < 17
-      ? 'Phase 2 · 1:2:4 compacted Angkor-sand + laterite plinths (+3.5 → +10 → +23 m) & Phase-1 buried W towers'
+      ? 'Phase 2 · Raise the 1:2:4 compacted sand and laterite terraces (+3.5 → +10 → +23 m) beside the early western towers'
       : t < 31
-        ? 'Phase 3 · Zero-skip single-riser proud stairs (50° W / 70° cliff) & springline-to-ridge ogival corbel galleries'
+        ? 'Phase 3 · Lay proud single-riser stairs (50° west, 70° flanks) and close the ogival corbel galleries from springline to ridge'
         : t < 45.5
-          ? 'Phase 4 · Bamboo scaffolds ↑ ahead of rough boss blocks across the 9-tower 20-cornered pañcaratha quincunx (+65 m)'
+          ? 'Phase 4 · Raise lashed bamboo scaffolds ahead of rough blocks across the nine-tower pañcaratha quincunx (+65 m)'
           : t < 57.5
-            ? 'Phase 5 · Top-down in-situ carving (kbach mouldings, ~1,800 devatās, 1,200 m² reliefs) & bamboo scaffold strike ↓'
-            : 'Phase 6 · 1546–1564 CE coda: King Ang Chan I completes the 2 unfinished NE bas-relief panels (Cœdès 1962) · click for cutaway';
+            ? 'Phase 5 · Carve in place from summit downward and strike the bamboo scaffolds course by course'
+            : 'Phase 6 · 1546–1564 CE: King Ang Chan I completes the two northeast gallery reliefs (Cœdès 1962) · click for axial cut';
   a.caption('Angkor Wat · ' + phaseTxt);
 }
 
@@ -469,26 +469,26 @@ function drawAngkorFunctionLayers(a) {
   if (a.flag('labels')) {
     const badge = [
       '',
-      'L1 · D₄/Z₂ AABB 1:2:4 plinths (Draft 1 kernel)',
-      'L2 · +f₂ proud 1-riser-at-a-time stairs & scalloped limons',
-      'L3 · +f₃ 7-band undercut kbach lotus mouldings',
-      'L4 · +f₄ ogival barrel-corbel vaults & flaming-Naga frontons',
-      'L5 · +f₅ 20-corner pañcaratha spires (□⊕+₁⊕+₂) → circular lotus domes',
-      'L6 · +f₆ fluted lotus ribs, corner aclotères & (0,y,0) gold axis',
+      'L1 · 1:2:4 fourfold terrace plinths',
+      'L2 · +f₂ proud single-riser stairs and scalloped cheeks',
+      'L3 · +f₃ seven-band undercut kbach lotus mouldings',
+      'L4 · +f₄ ogival corbel vaults and Naga pediments',
+      'L5 · +f₅ twenty-corner pañcaratha spires to circular lotus domes',
+      'L6 · +f₆ fluted lotus ribs, corner finials, and central gold axis',
     ][lv];
     a.label([0, 0.62, 0], badge);
   }
 
   const desc = [
     '',
-    'L1 (f₁) · D₄ / Z₂ mandala quotient: 1:2:4 AABB terrace & tower bounding boxes (73,044 tris in WebGL2 draft)',
-    'L2 (f₂∘f₁) · Proud staircases project outside plinths, laying individual stone treads + scalloped limon stringers 1 step at a time',
-    'L3 (f₃∘…∘f₁) · Extrudes Nafilyan’s 7-band kbach lotus profile (padma → kani → deep antarita shadow throat → cornice)',
-    'L4 (f₄∘…∘f₁) · Parabolic-ogival dry-stack corbel gallery roofs, outer half-vault verandas & 3-tier Naga frontons',
-    'L5 (f₅∘…∘f₁) · 8-storey 20-cornered pañcaratha cross-plan tapering via R(u)=R₀(1−0.68u^1.44) into circular lotus domes',
-    'L6 (f₆∘…∘f₁) · Full composable scan-parity stack (329,028 tris from <34 KB VBO + dFdx/dFdy relief) · click to pin/step layer',
+    'L1 (f₁) · Fourfold mandala quotient: 1:2:4 stepped terrace and tower plinths',
+    'L2 (f₂∘f₁) · Proud staircases project clear of the plinths, one stone riser and scalloped cheek at a time',
+    'L3 (f₃∘…∘f₁) · Seven-band kbach lotus moulding: base padma, kani, deep shadow throat, and cornice',
+    'L4 (f₄∘…∘f₁) · Dry-laid ogival corbel gallery roofs, outer half-vault verandas, and tiered Naga pediments',
+    'L5 (f₅∘…∘f₁) · Eight-storey twenty-cornered pañcaratha plan tapering by R(u) = R₀(1 − 0.68u^1.44) into circular lotus domes',
+    'L6 (f₆∘…∘f₁) · Fluted lotus ribs, corner finials, and the vertical gold axis · click to pin or step layers',
   ][lv];
-  a.caption('Angkor Wat composable grammar · ' + desc);
+  a.caption('Angkor Wat · ' + desc);
 }
 
 // ============================================================================
@@ -602,15 +602,15 @@ function drawAngkorQuarriesAndBarays(a) {
     a.label([kx + 0.06, ky + 0.22, kz], 'Phnom Kulen quarries (+34 km NE · 5–10M blocks)');
     a.label([ebx + 0.14, eby + 0.09, ebz], 'East Baray (7.5×1.8 km)');
     a.label([wbx - 0.12, wby + 0.16, wbz - 0.08], 'West Baray (7.8×2.1 km · 50M m³)');
-    a.label([0.64, yAt(0.64, 0.28) - 0.03, 0.30], 'As/Sr laterite pits → trapeangs');
+    a.label([0.64, yAt(0.64, 0.28) - 0.03, 0.30], 'Laterite borrow pits → trapeang ponds');
     a.label([ax + 0.02, ay + 0.31, az - 0.02], 'Angkor Wat · 190 m moat (1:1)');
-    a.label([ax + 0.10, yAt(ax, az + 0.38) - 0.06, az + 0.38], '8 LiDAR coiled sand spirals');
-    a.label([-0.64, yAt(-0.64, 0.78) - 0.04, 0.78], 'SW Tonlé Sap disposal canal');
+    a.label([ax + 0.10, yAt(ax, az + 0.38) - 0.06, az + 0.38], 'Eight rectilinear sand spirals');
+    a.label([-0.64, yAt(-0.64, 0.78) - 0.04, 0.78], 'SW Tonlé Sap overflow canal');
   }
 
   a.caption(drySeason
-    ? 'Dry-season hydraulic regime (Kummu 2009) · West Baray (50M m³) recharges the shallow aquifer, holding moat head steady to preserve Angkor-sand matric suction'
-    : 'Wet-monsoon & quarry-haul regime (Uchida & Shimoda 2013; Fletcher et al. 2015) · 34 km Kulen canal barges → NE moat inlet → SW Tonlé Sap surge relief [log periphery >1 km]');
+    ? 'Dry-season balance (Kummu 2009) · West Baray (50M m³) recharges the shallow aquifer, holding the moat head steady so the compacted sand core keeps its suction'
+    : 'Wet-monsoon haul (Uchida & Shimoda 2013; Fletcher et al. 2015) · 34 km Phnom Kulen canal barges → northeast moat inlet → southwest Tonlé Sap overflow (outer plain log-scaled beyond 1 km)');
 }
 
 // ============================================================================
@@ -729,16 +729,16 @@ function drawAngkorMechanics(a) {
   ], col(a, jade), 1.25, false);
 
   if (a.flag('labels')) {
-    a.label([gx - 0.12, 0.44, 0], reg === 4 ? 'Radial arch H = 31.5 kN/m (SF 0.18×)' : reg === 3 ? '1947 S. Gallery settlement (SF 0.82×)' : 'Half-vault buttress (SF > 2.8× vs 1.17×)');
-    a.label([rx + 0.16, 0.44, 0], reg === 2 ? '10-min submerged slaking · 1,066 kN/m (SF 0.57×)' : 'Unsat. Angkor sand z₀=11.7 m (SF > 10×) · 0.20 MPa');
+    a.label([gx - 0.12, 0.44, 0], reg === 4 ? 'Radial arch · H = 31.5 kN/m (SF 0.18×)' : reg === 3 ? '1947 south gallery settlement (SF 0.82×)' : 'Half-vault veranda buttress (SF > 2.8×)');
+    a.label([rx + 0.16, 0.44, 0], reg === 2 ? 'Submerged slaking · 1,066 kN/m (SF 0.57×)' : 'Unsaturated sand · z₀ = 11.7 m (SF > 10×)');
   }
 
   const cap = [
     '',
-    'Regime 1 · Intact equilibrium: constant-head moat keeps Angkor sand unsaturated (z₀ = 11.67 m, P = 4.3 kN/m, SF > 10×); outer half-vault veranda buttresses the 4.93 kN/m corbel pinch (SF > 2.8×); hollow 42 m spire bears at 0.20 MPa',
-    'Regime 2 · Undrained monsoon saturation (Iwasaki 2026 / 1943 Baphuon blowout): submerged Angkor sand loses matric suction in ~10 min, spiking wall thrust 247× to 1,065.8 kN/m > 603.3 kN/m friction (SF = 0.57×)',
-    'Regime 3 · 1947 Southern Gallery collapse: outer column settlement unloads the half-vault flying buttress, dropping slender 0.45 m pier stability from SF = 1.17× to 0.82× as the thrust line exits the pier toe',
-    'Regime 4 · Counterfactual true radial voussoir arch: wedge voussoirs exert 31.5 kN/m lateral thrust (6.4× higher than horizontal Khmer corbels), instantly overturning unbuttressed gallery piers (SF = 0.18×) · click to cycle',
+    'Regime 1 · Standing balance: steady moat head keeps the sand core unsaturated (z₀ = 11.7 m, P = 4.3 kN/m, SF > 10×); the outer half-vault veranda braces the 4.9 kN/m corbel thrust (SF > 2.8×); the hollow 42 m spire bears at 0.20 MPa',
+    'Regime 2 · Undrained saturation (Iwasaki 2026; 1943 Baphuon failure): submerged sand loses capillary suction within ten minutes, driving wall thrust to 1,066 kN/m against 603 kN/m friction (SF = 0.57×)',
+    'Regime 3 · 1947 south gallery settlement: outer column drop unloads the half-vault buttress, letting the thrust line exit the toe of the 0.45 m pier (SF 1.17× → 0.82×)',
+    'Regime 4 · Counterfactual radial voussoir arch: wedge stones exert 31.5 kN/m lateral thrust—six times the horizontal Khmer corbel—overturning unbuttressed piers (SF = 0.18×) · click to step',
   ][reg];
   a.caption(cap);
 }
@@ -747,7 +747,7 @@ function drawAngkorMechanics(a) {
 // CATALOG EXPORT (4 NATIVE 3D STAGE STUDIES WITH DEEP-LINKS TO ALL DRAFTS & THREAD)
 // ============================================================================
 
-export const GRP_ANGKOR = 'Angkor Wat · Mandala, hydraulics and dry-stack mechanics';
+export const GRP_ANGKOR = 'Angkor Wat · Axis, water, and dry-laid stone';
 const SRC_ANGKOR = 'https://github.com/jdc4444/geometry-of-nothing/blob/main/research/angkor-wat-mandala-hydraulics-and-mechanics.md';
 
 function draftHref(file, query, id) {
@@ -779,52 +779,52 @@ function makeAngkor(id, title, period, previewTurn, source, draftFile, draftQuer
 export const studies = [
   makeAngkor(
     'angkor-wat-mandala-build',
-    'Angkor Wat · Zero-skip mandala build, 23 m gold axis and bamboo scaffolds',
+    'Angkor Wat · Gold axis, stepped plinths, and bamboo scaffolds',
     64,
     46,
     'Nafilyan (1969) · Glaize (1944) · Trouvé, BEFEO 35:483 (1935) · Dumarçay (2003) · Cœdès, JA 250:235 (1962)',
     'angkor_wat_complete.html',
     'view=2',
-    'WebGL2 Draft · angkor_wat_complete.html (v1 / v2 / v3)',
-    'Builds Angkor Wat monotonically across 64 turns with zero skipped steps: outer 1,500 × 1,300 m moat cut (1.83M m³ silty sand) and Trouvé’s (1934) central (0,0,0) laterite foundation deposit with two beaten gold leaves (turns 0–5); near-1:2:4 compacted Angkor-sand and As/Sr laterite plinths (+3.5 → +10.0 → +23.0 m) plus Sonnemann’s (2015) GPR buried Phase-1 western cross-towers (turns 5–17); single-riser-at-a-time proud staircases (50° West vs. 70° N/S/E cliff stairs) and springline-to-ridge ogival corbelled galleries (turns 17–31); bottom-up lashed bamboo scaffolding climbing ahead of the nine-tower 20-cornered pañcaratha quincunx to +65.0 m above plain (+62.0 m above the +3 m causeway, turns 31–45); top-down in-situ carving and bamboo scaffold strike (turns 45–57); and King Ang Chan I’s 1546–1564 CE completion of the two NE bas-relief panels (K. 275 / K. 276, turns 58–63). Click stage to toggle E–W axial cutaway; open the linked WebGL2 draft header to switch across Draft 1 (angkor_wat_v1_mandala_kernel.html), Draft 2 (angkor_wat_v2_composable_layers.html), Draft 3 (angkor_wat_complete.html), and the verbatim working thread.',
+    'Plate · Angkor Wat complete construction',
+    'Raise Angkor Wat step by step across sixty-four turns with no skipped courses: cut the 1,500 × 1,300 m outer moat (1.83M m³) and lay two beaten gold leaves on Trouvé’s (1934) central laterite slab at (0,0,0) (turns 0–5); compact the 1:2:4 sand-and-laterite terraces (+3.5 → +10.0 → +23.0 m) beside Sonnemann’s (2015) early western cross-towers (turns 5–17); lay proud single-riser stairs (50° west, 70° flanks) and close the ogival corbel galleries from springline to ridge (turns 17–31); raise lashed bamboo scaffolds ahead of the nine twenty-cornered pañcaratha towers to +65.0 m above the plain (turns 31–45); carve in place from summit downward as the scaffolds strike (turns 45–57); and finish the two northeast gallery reliefs under King Ang Chan I in 1546–1564 CE (K. 275 / K. 276, turns 58–63). Click to toggle the east–west axial cut.',
     drawAngkorMandalaBuild,
     { onClick() { buildState.cutaway = !buildState.cutaway; return true; } }
   ),
   makeAngkor(
     'angkor-wat-function-layers',
-    'Angkor Wat · Six-layer composable scan-parity stack (f₆ ∘ … ∘ f₁)',
+    'Angkor Wat · Six composed rules (f₆ ∘ … ∘ f₁)',
     36,
     32,
     'Nafilyan, Mémoires archéologiques IV (1969) · Dumarçay (1988, 2003) · Victor (2011)',
     'angkor_wat_complete.html',
     'view=3&layer=6',
-    'WebGL2 Draft · angkor_wat_complete.html (L1–L6 Stack)',
-    'Steps live through the six composable geometric operators M(t) = (f₆ ∘ f₅ ∘ f₄ ∘ f₃ ∘ f₂ ∘ f₁)(t) bridging Draft 1’s single-cube quotient (angkor_wat_v1_mandala_kernel.html) through Draft 2 (angkor_wat_v2_composable_layers.html) to Draft 3’s 329,028-triangle engine (angkor_wat_complete.html): L1 D₄/Z₂ 1:2:4 AABB plinth quotient; L2 proud single-riser staircases with scalloped limon stringer cheeks; L3 Nafilyan’s 7-band undercut kbach lotus base/cornice mouldings; L4 parabolic-ogival barrel-corbel vaults and telescoping flaming-Naga frontons; L5 8-storey 20-cornered pañcaratha redented spires (□ ⊕ +₁ ⊕ +₂) tapering via R(u) = R₀(1 − 0.68 u^1.44) into circular lotus-bud domes; and L6 fluted lotus roof ribs, corner aclotères, and the central (0,y,0) gold axis. Click stage to pin or step individual layers.',
+    'Plate · Angkor Wat six-layer composition',
+    'Compose six geometric rules M(t) = (f₆ ∘ f₅ ∘ f₄ ∘ f₃ ∘ f₂ ∘ f₁)(t) from a single fourfold plinth quotient to the full sanctuary: L1 steps the 1:2:4 fourfold terrace plinths; L2 projects proud single-riser staircases with scalloped stringer cheeks; L3 cuts Nafilyan’s seven-band kbach lotus base and cornice mouldings; L4 closes the ogival dry-laid corbel vaults and tiered Naga pediments; L5 tapers the eight-storey twenty-cornered pañcaratha spires (□ ⊕ +₁ ⊕ +₂) by R(u) = R₀(1 − 0.68 u^1.44) into circular lotus-bud domes; and L6 adds the fluted lotus ribs, corner finials, and vertical gold axis along (0, y, 0). Click to pin or step through the six layers.',
     drawAngkorFunctionLayers,
     { onClick() { layerState.pinned = (layerState.pinned + 1) % 7; return true; } }
   ),
   makeAngkor(
     'angkor-wat-quarries-and-barays',
-    'Angkor Wat · Phnom Kulen quarries, 34 km canal and twin Baray hydraulic engine',
+    'Angkor Wat · Phnom Kulen canal and twin Barays',
     48,
     18,
     'Uchida & Shimoda, J. Archaeol. Sci. 40:1158 (2013) · Kummu (2009) · Evans & Fletcher, Antiquity 89:1402 (2015)',
     'angkor_wat_complete.html',
     'view=0',
-    'WebGL2 Draft · angkor_wat_complete.html (View 0 · Quarries & Barays)',
-    'North-up regional hydraulic coupling across Angkor’s 0.1% NE → SW floodplain slope (1:1 temple-and-moat core inside a log-compressed regional collar > 1 km): 5–10 million feldspathic arenite blocks (~0.85–1.35 Mt) travel on bamboo barges from SE Phnom Kulen’s stepped quarry benches (O Thmor Dap) down the 34–35 km excavated canal past the East Baray (7.5 × 1.8 km) and canalized Siem Reap River into Angkor Wat’s NE moat feeder inlet, while eastern As/Sr laterite borrow pits flood into trapeang ponds. Alternates between Wet-Monsoon surge relief out the SW Tonlé Sap disposal canal (beside the 8 southern coiled LiDAR sand spirals) and Dry-Season aquifer recharge from the 50M m³ West Baray (7.8 × 2.1 km) stabilizing foundation groundwater head.',
+    'Plate · Phnom Kulen canal and twin Barays',
+    'Couple quarry haul and water balance across Angkor’s 0.1% northeast-to-southwest floodplain slope (1:1 temple and moat at center, log-scaled plain beyond 1 km): five to ten million sandstone blocks float on bamboo barges from the stepped benches of southeast Phnom Kulen down a 34 km excavated canal past the East Baray (7.5 × 1.8 km) and Siem Reap River into the northeast moat inlet, while eastern laterite pits fill as trapeang ponds. Wet-monsoon overflow drains southwest toward Tonlé Sap past the eight rectilinear sand spirals; dry-season seepage from the 50M m³ West Baray (7.8 × 2.1 km) holds the moat groundwater head steady.',
     drawAngkorQuarriesAndBarays
   ),
   makeAngkor(
     'angkor-wat-corbel-and-sand-mechanics',
-    'Angkor Wat · Ogival corbel half-vault buttress and Angkor-sand suction mechanics',
+    'Angkor Wat · Corbel half-vault buttress and sand suction',
     48,
     8,
     'Iwasaki (2023, 2026) · Svamivastu & Maleesee (2025) · Chandran, Prasad & Menon (2006) · Heyman (1995)',
     'angkor_wat_complete.html',
     'view=4&mode=1&cut=1',
-    'WebGL2 Draft · angkor_wat_complete.html (5 Limit-State Regimes)',
-    'Paired 3D limit-state structural cutaway of the 2.45 m outer gallery vault (left) and 13 m Bakan laterite-confined sand core + hollow 42 m central prasat (right) across four verified regimes: (1) Constant-head unsaturated Angkor sand (SPT N = 100–200, Rankine tension-crack depth z₀ = 11.67 m, P_unsat = 4.25 kN/m, SF > 10×; hollow spire bearing 0.201–0.269 MPa, SF 5.5–11×) paired with the outer half-corbel veranda roof acting as a continuous stone flying buttress (lifting pier stability from SF = 1.17× to > 2.8×); (2) Undrained monsoon saturation destroying matric suction in ~10 minutes (P_sat = 1,065.8 kN/m > 603.3 kN/m, SF = 0.57× retaining-wall blowout, 1943 Baphuon analogue); (3) 1947 Southern Gallery collapse when outer column settlement unloads the half-vault buttress (SF → 0.82×); and (4) Counterfactual radial voussoir arch exerting 31.5 kN/m lateral thrust (SF = 0.18×). Click stage to cycle regimes.',
+    'Plate · Corbel buttress and sand core regimes',
+    'Place the 2.45 m outer gallery vault (left) beside the 13 m laterite-walled Bakan sand core and hollow 42 m central spire (right) across four limit states: (1) steady moat head keeps the compacted sand core unsaturated (tension-crack depth z₀ = 11.67 m, thrust 4.25 kN/m, safety factor > 10×; hollow spire bearing 0.20–0.27 MPa) while the outer half-corbel veranda roof acts as a continuous stone buttress (pier safety factor > 2.8× vs. 1.17× unbraced); (2) undrained saturation dissolves capillary suction within ten minutes, driving wall thrust to 1,065.8 kN/m against 603.3 kN/m friction (safety factor 0.57×, as in the 1943 Baphuon failure); (3) outer column settlement unloads the half-vault buttress as in the 1947 south gallery collapse (safety factor 0.82×); and (4) a counterfactual radial voussoir arch exerts 31.5 kN/m lateral thrust, overturning unbuttressed piers at once (safety factor 0.18×). Click to step regimes.',
     drawAngkorMechanics,
     { onClick() { mechState.pinned = (mechState.pinned + 1) % 5; return true; } }
   ),

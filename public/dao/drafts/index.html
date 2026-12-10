@@ -1,42 +1,68 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Interactive Vortex, Null-Lightning &amp; Fluid-Plasma Drafts — Dao · Futuro</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <title>Working Plates — Dao · Futuro</title>
   <style>
-    :root { color-scheme: dark; --bg: #070a12; --fg: #e6edf7; --card: #101726; --border: rgba(148,163,184,0.22); --accent: #38bdf8; --muted: #94a3b8; }
-    body { background: var(--bg); color: var(--fg); font: 15px/1.55 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 28px 20px 48px; }
-    main { max-width: 820px; margin: 0 auto; }
-    nav { font-size: 13px; margin-bottom: 18px; color: var(--muted); }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    h1 { font-size: 1.45rem; font-weight: 600; margin: 0 0 8px; }
-    p.lead { color: var(--muted); margin: 0 0 22px; font-size: 0.95rem; }
-    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-    li { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 15px; }
-    a.draft-title { font-weight: 500; font-size: 0.98rem; display: inline-block; margin-bottom: 4px; }
-    .draft-meta { font-size: 12.5px; color: var(--muted); }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg); }
+    @font-face { font-family: Raleway; src: url('/fonts/book-raleway.woff2') format('woff2'); font-display: swap; }
+    :root {
+      color-scheme: dark;
+      --bg: #000000;
+      --fg: #f4f5f1;
+      --border: rgba(244,245,241,0.14);
+      --muted: #9a9b96;
+    }
+    * { box-sizing: border-box; }
+    :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font: 14px/1.55 Raleway, "Helvetica Neue", Arial, sans-serif;
+      font-variant-numeric: lining-nums tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      padding: max(24px, env(safe-area-inset-top)) clamp(18px, 4vw, 48px) max(48px, calc(24px + env(safe-area-inset-bottom)));
+    }
+    main { max-width: 860px; margin: 0 auto; }
+    nav { font-size: 13px; margin-bottom: 20px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 12px; }
+    a { color: var(--fg); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    nav a { color: var(--muted); }
+    nav a:hover { color: var(--fg); }
+    h1 { font-size: clamp(1.45rem, 3.4vw, 2.05rem); font-weight: 500; letter-spacing: -0.03em; margin: 0 0 8px; line-height: 1.15; }
+    p.lead { color: var(--muted); margin: 0 0 24px; font-size: 14px; max-width: 58ch; }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; border-bottom: 1px solid var(--border); }
+    li { border-top: 1px solid var(--border); padding: 14px 0; }
+    a.draft-title { font-weight: 500; font-size: 15px; display: inline-block; margin-bottom: 3px; }
+    .draft-meta { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+    .draft-meta a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+    .draft-meta a:hover { color: var(--fg); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: var(--fg); }
   </style>
 </head>
 <body>
   <main>
-    <nav><a href="/dao/?index=1">← Dao studies</a> &nbsp;·&nbsp; <a href="/dao/ladder-family/">Study collections</a></nav>
-    <h1>Interactive Vortex, Null-Lightning &amp; Smoked-Quartz Plasma Drafts</h1>
-    <p class="lead">Standalone WebGL1 HDR and 3D Canvas working drafts archived alongside their native orthographic Stage implementations in <code>/dao/</code>.</p>
+    <nav><a href="/dao/?index=1">← Figures</a> · <a href="/dao/ladder-family/">Three axes &amp; ladders</a> · <a href="/dao/clippings/">Clippings</a></nav>
+    <h1>Working plates</h1>
+    <p class="lead">Standalone working plates preserved alongside their orthographic figures in <code>/dao/</code>.</p>
     <ul>
-      <li><a class="draft-title" href="./fable_eight_shapes.html">Fable of the Eight Shapes · 4 Interactive 3D Models</a><div class="draft-meta"><code>fable_eight_shapes.html</code> &nbsp;·&nbsp; Native Dao study: <a href="/dao/fable-air-core-hyperboloid/">/dao/fable-air-core-hyperboloid/</a></div></li>
-<li><a class="draft-title" href="./null_point_lightning.html">Null-Point Lightning · Back & Forth, {0,1}³ Carry Strike & Scale Surge</a><div class="draft-meta"><code>null_point_lightning.html</code> &nbsp;·&nbsp; Native Dao study: <a href="/dao/null-lightning-back-forth/">/dao/null-lightning-back-forth/</a></div></li>
-<li><a class="draft-title" href="./null_point_lightning_hd.html">3D Dielectric Breakdown · Forked DBM, Corona Bush & Spine-Fan Magneto-Pinch</a><div class="draft-meta"><code>null_point_lightning_hd.html</code> &nbsp;·&nbsp; Native Dao study: <a href="/dao/dbm-forked-lightning/">/dao/dbm-forked-lightning/</a></div></li>
-<li><a class="draft-title" href="./water_tornado_bottles.html">Two-Bottle Water Tornado · Rankine Air-Core Counter-Current</a><div class="draft-meta"><code>water_tornado_bottles.html</code> &nbsp;·&nbsp; Native Dao study: <a href="/dao/bottle-swirling-vortex/">/dao/bottle-swirling-vortex/</a></div></li>
-<li><a class="draft-title" href="./fluid_lightning_tornado.html">Smoked-Quartz WebGL1 HDR Fluid-Lightning Tornado (Original Lo-Fi Draft)</a><div class="draft-meta"><code>fluid_lightning_tornado.html</code> &nbsp;·&nbsp; Native Dao study: <a href="/dao/plasma-smoked-quartz-turnover/">/dao/plasma-smoked-quartz-turnover/</a></div></li>
-<li><a class="draft-title" href="./fluid_lightning_lines.html">Pure-Line Newtonian Fluid Lightning · Elastic Wall Ricochets & Two-Way Spout</a><div class="draft-meta"><code>fluid_lightning_lines.html</code> &nbsp;·&nbsp; Native Dao study: <a href="/dao/fluid-lightning-turnover/">/dao/fluid-lightning-turnover/</a></div></li>
-<li><a class="draft-title" href="./figure_eight_null_lightning.html">3D Bernoulli Figure-Eight Lemniscate · Zero-Pause Fill & Empty</a><div class="draft-meta"><code>figure_eight_null_lightning.html</code> &nbsp;·&nbsp; Native Dao study: <a href="/dao/eight-fill-and-empty/">/dao/eight-fill-and-empty/</a></div></li>
-<li><a class="draft-title" href="./zen_figure_eight_lightning.html">Zen Figure-Eight Series · Pure Bolt, C^∞ Branched, Tesla Tendrils & Standing Flow</a><div class="draft-meta"><code>zen_figure_eight_lightning.html</code> &nbsp;·&nbsp; Native Dao study: <a href="/dao/zen-eight-pure-bolt/">/dao/zen-eight-pure-bolt/</a></div></li>
-<li><a class="draft-title" href="./evoked_figure_eight_pathhome.html">Containerless Z³ Integer Figure-Eight Shells & Return Home</a><div class="draft-meta"><code>evoked_figure_eight_pathhome.html</code> &nbsp;·&nbsp; Native Dao study: <a href="/dao/evoked-eight-pathhome/">/dao/evoked-eight-pathhome/</a></div></li>
-<li><a class="draft-title" href="./null_point_anthology.html">14-Study Null-Point Anthology & Earned 2ᵏ Binary-Carry Cube Emergence</a><div class="draft-meta"><code>null_point_anthology.html</code> &nbsp;·&nbsp; Native Dao study: <a href="/dao/evoked-earned-carry-cubes/">/dao/evoked-earned-carry-cubes/</a></div></li>
-<li><a class="draft-title" href="./webgl_crt_plasma_vortex.html">Finished Smoked-Quartz WebGL1 HDR Plasma · Live 180° Bottle/Galaxy Turnovers & Tetra/Cone Spouts</a><div class="draft-meta"><code>webgl_crt_plasma_vortex.html</code> &nbsp;·&nbsp; Native Dao study: <a href="/dao/plasma-smoked-quartz-turnover/">/dao/plasma-smoked-quartz-turnover/</a></div></li>
+      <li><a class="draft-title" href="./fable_eight_shapes.html">Fable of the eight shapes · Four 3D vessels</a><div class="draft-meta"><code>fable_eight_shapes.html</code> · Figure: <a href="/dao/fable-air-core-hyperboloid/">/dao/fable-air-core-hyperboloid/</a></div></li>
+      <li><a class="draft-title" href="./null_point_lightning.html">Lightning through zero · Return stroke, {0,1}³ carry, and scale surge</a><div class="draft-meta"><code>null_point_lightning.html</code> · Figure: <a href="/dao/null-lightning-back-forth/">/dao/null-lightning-back-forth/</a></div></li>
+      <li><a class="draft-title" href="./null_point_lightning_hd.html">Dielectric breakdown · Forked tree, corona bush, and magnetic pinch</a><div class="draft-meta"><code>null_point_lightning_hd.html</code> · Figure: <a href="/dao/dbm-forked-lightning/">/dao/dbm-forked-lightning/</a></div></li>
+      <li><a class="draft-title" href="./water_tornado_bottles.html">Two-bottle vortex · Air-core funnel and counter-rising air</a><div class="draft-meta"><code>water_tornado_bottles.html</code> · Figure: <a href="/dao/bottle-swirling-vortex/">/dao/bottle-swirling-vortex/</a></div></li>
+      <li><a class="draft-title" href="./fluid_lightning_tornado.html">Fluid-lightning vortex · Early smoked-quartz plate</a><div class="draft-meta"><code>fluid_lightning_tornado.html</code> · Figure: <a href="/dao/plasma-smoked-quartz-turnover/">/dao/plasma-smoked-quartz-turnover/</a></div></li>
+      <li><a class="draft-title" href="./fluid_lightning_lines.html">Pure-line fluid lightning · Wall rebounds and two-way spout</a><div class="draft-meta"><code>fluid_lightning_lines.html</code> · Figure: <a href="/dao/fluid-lightning-turnover/">/dao/fluid-lightning-turnover/</a></div></li>
+      <li><a class="draft-title" href="./figure_eight_null_lightning.html">Figure eight · Fill and empty through the crossing</a><div class="draft-meta"><code>figure_eight_null_lightning.html</code> · Figure: <a href="/dao/eight-fill-and-empty/">/dao/eight-fill-and-empty/</a></div></li>
+      <li><a class="draft-title" href="./zen_figure_eight_lightning.html">Figure-eight bolts · Single thread, branched arc, tendrils, and standing flow</a><div class="draft-meta"><code>zen_figure_eight_lightning.html</code> · Figure: <a href="/dao/zen-eight-pure-bolt/">/dao/zen-eight-pure-bolt/</a></div></li>
+      <li><a class="draft-title" href="./evoked_figure_eight_pathhome.html">Unbounded integer shells · Z³ figure eight and return home</a><div class="draft-meta"><code>evoked_figure_eight_pathhome.html</code> · Figure: <a href="/dao/evoked-eight-pathhome/">/dao/evoked-eight-pathhome/</a></div></li>
+      <li><a class="draft-title" href="./null_point_anthology.html">Fourteen-figure anthology · Earned 2ᵏ binary-carry cubes</a><div class="draft-meta"><code>null_point_anthology.html</code> · Figure: <a href="/dao/evoked-earned-carry-cubes/">/dao/evoked-earned-carry-cubes/</a></div></li>
+      <li><a class="draft-title" href="./webgl_crt_plasma_vortex.html">Smoked-quartz vessel · Half-turn inversion, galaxy arms, and spouts</a><div class="draft-meta"><code>webgl_crt_plasma_vortex.html</code> · Figure: <a href="/dao/plasma-smoked-quartz-turnover/">/dao/plasma-smoked-quartz-turnover/</a></div></li>
+      <li><a class="draft-title" href="./angkor_wat_v1_mandala_kernel.html">Angkor Wat I · Fourfold plinth quotient</a><div class="draft-meta"><code>angkor_wat_v1_mandala_kernel.html</code> · Figure: <a href="/dao/angkor-wat-function-layers/">/dao/angkor-wat-function-layers/</a></div></li>
+      <li><a class="draft-title" href="./angkor_wat_v2_composable_layers.html">Angkor Wat II · Six composed geometric layers</a><div class="draft-meta"><code>angkor_wat_v2_composable_layers.html</code> · Figure: <a href="/dao/angkor-wat-function-layers/">/dao/angkor-wat-function-layers/</a></div></li>
+      <li><a class="draft-title" href="./angkor_wat_complete.html">Angkor Wat III · Complete sanctuary, canal, Barays, and corbel regimes</a><div class="draft-meta"><code>angkor_wat_complete.html</code> · Figure: <a href="/dao/angkor-wat-mandala-build/">/dao/angkor-wat-mandala-build/</a></div></li>
     </ul>
   </main>
 </body>

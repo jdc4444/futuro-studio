@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#000000"><title>Dao — Futuro Studio</title><link rel="stylesheet" href="./dao.css"></head>
+<html lang="en" class="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><title>Dao — Studio Futuro</title><link rel="stylesheet" href="./dao.css"></head>
 <body>
 <script>
 // Local files cannot load the gallery's ES modules. Resolve only Dao study IDs.
@@ -15,45 +15,175 @@ if (location.protocol === 'file:') {
   document.addEventListener('DOMContentLoaded', () => {
     const link = document.createElement('a');
     link.href = player.href;
-    link.textContent = 'Open the Dao player';
+    link.textContent = 'Open Dao';
     document.body.replaceChildren(link);
   });
   location.replace(player.href);
 }
 </script>
-<svg width="0" height="0" class="symbols" aria-hidden="true"><symbol id="i-index" viewBox="0 0 20 20"><g fill="currentColor" stroke="none"><circle cx="6" cy="6" r="1.8"/><circle cx="14" cy="6" r="1.8"/><circle cx="6" cy="14" r="1.8"/><circle cx="14" cy="14" r="1.8"/></g></symbol><symbol id="i-layers" viewBox="0 0 20 20"><path d="m3 7 7-4 7 4-7 4z M3 11l7 4 7-4 M3 15l7 4 7-4"/></symbol><symbol id="i-prev" viewBox="0 0 20 20"><path d="m12 5-5 5 5 5"/></symbol><symbol id="i-next" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5"/></symbol><symbol id="i-play" viewBox="0 0 20 20"><path d="m7 4 9 6-9 6z" fill="currentColor" stroke="none"/></symbol><symbol id="i-pause" viewBox="0 0 20 20"><path d="M7 4v12m6-12v12" stroke-width="2.8"/></symbol><symbol id="i-reset" viewBox="0 0 20 20"><path d="M4 8a6.4 6.4 0 1 1 0 5 M4 3v5h5"/></symbol><symbol id="i-step" viewBox="0 0 20 20"><path d="m5 4 8 6-8 6z M16 4v12"/></symbol><symbol id="i-back" viewBox="0 0 20 20"><path d="m15 4-8 6 8 6z M4 4v12"/></symbol><symbol id="i-eight" viewBox="0 0 20 20"><path d="m2 5 6 5-6 5m7-10 6 5-6 5m8-10v10"/></symbol><symbol id="i-geometry" viewBox="0 0 20 20"><path d="m10 2 7 4v8l-7 4-7-4V6z M3 6l7 4 7-4m-7 4v8"/></symbol><symbol id="i-edges" viewBox="0 0 20 20"><path d="m3 15 7-11 7 11-14 0z"/></symbol><symbol id="i-faces" viewBox="0 0 20 20"><path d="m3 15 7-11 7 11z" fill="currentColor" stroke="none"/></symbol><symbol id="i-color" viewBox="0 0 20 20"><circle cx="8" cy="8" r="4"/><circle cx="12" cy="8" r="4"/><circle cx="10" cy="12" r="4"/></symbol><symbol id="i-shading" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6"/><path d="M10 4a6 6 0 0 1 0 12z" fill="currentColor"/></symbol><symbol id="i-grain" viewBox="0 0 20 20"><path d="M3 7h1m4-4h1m5 2h1m-8 6h1m6-1h1m-4 5h1m-8-1h1m11 2h1" stroke-width="2"/></symbol><symbol id="i-trails" viewBox="0 0 20 20"><circle cx="15" cy="6" r="2.6"/><circle cx="10" cy="9" r="1.7"/><circle cx="5" cy="13" r="1"/></symbol><symbol id="i-labels" viewBox="0 0 20 20"><path d="M3 6h14M6 10h8M8 14h4"/></symbol><symbol id="i-camera" viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="8" ry="3.6" transform="rotate(-32 10 10)"/><circle cx="10" cy="10" r="3"/></symbol><symbol id="i-interpolate" viewBox="0 0 20 20"><path d="M2 15c4 0 4-10 8-10s4 10 8 10"/></symbol><symbol id="i-bits" viewBox="0 0 20 20"><circle cx="6" cy="10" r="3"/><circle cx="15" cy="10" r="3" fill="currentColor"/></symbol><symbol id="i-history" viewBox="0 0 20 20"><path d="M3 9a7 7 0 1 1 1.6 5M3 4v5h5m2-4v5l3 2"/></symbol><symbol id="i-restore" viewBox="0 0 20 20"><path d="M3 8V4h4m6 0h4v4m0 4v4h-4m-6 0H3v-4"/><circle cx="10" cy="10" r="2"/></symbol><symbol id="i-sound" viewBox="0 0 20 20"><path d="M9 5 5.5 8H3v4h2.5L9 15z"/><path d="M12.5 7.5a3.8 3.8 0 0 1 0 5m2.5-7.3a7 7 0 0 1 0 9.6"/></symbol><symbol id="i-mute" viewBox="0 0 20 20"><path d="M9 5 5.5 8H3v4h2.5L9 15zM13 8l4 4m0-4-4 4"/></symbol></svg>
-<main aria-label="Dao animation player"><canvas id="world" tabindex="0" aria-label="Live study. Drag to orbit. Use left and right arrows to orbit, and space to pause."></canvas><div id="caption"></div><section id="carry-verse" hidden aria-label="Dao De Jing, chapter 42"><small>Dao De Jing · 42</small><div lang="zh-Hant"></div><div class="verse-en"></div><button type="button" id="read-carry-verse">Hear in Mandarin</button></section><div id="harmony-score" hidden aria-label="Dao De Jing 42, our reading"><span data-note="Two places empty together as one fills."><b lang="zh">沖</b>mingle</span><span data-note="Follow the lowest dot as it fills again."><b lang="zh">氣</b>breath</span><span data-note="Its return to empty turns on its neighbor."><b lang="zh">以</b>thereby</span><span data-note="The lowest dot fills the last open place below the carry."><b lang="zh">為</b>make</span><span data-note="Eight return to empty as the ninth becomes one."><b lang="zh">和</b>harmony</span><small id="harmony-note"></small></div></main>
-<aside id="change-reader" hidden aria-label="I Ching reader">
-<select id="hex-choice" aria-label="Hexagram in received order"></select>
-<a id="hex-text" target="_blank" rel="noopener noreferrer">Read text ↗</a>
-<a id="shell-reading" href="/dao/nested-spheres-carry/?reading=ase-qi" hidden>Àṣẹ / Qì</a>
-<a id="book-reading" href="/dao/nested-spheres-carry/?reading=yijing" hidden>周易 · I Ching</a>
-<a id="harmony-reading" href="/dao/nested-spheres-carry/?reading=harmony" hidden>沖氣以為和</a>
-<a id="hex-shells" data-study="king-wen-nested-spheres" href="#king-wen-nested-spheres" hidden>Nested hexagrams</a>
-<a id="hex-sequence" data-study="king-wen-six-dots" href="#king-wen-six-dots" hidden>64 turns</a>
-<a id="hex-projection" data-study="hexagram-projection" href="#hexagram-projection" hidden>Projected lines</a>
-<button id="reading-angle" type="button" hidden>Reading angle</button>
-<a id="hex-pairs-3d" data-study="king-wen-pairs-3d" href="#king-wen-pairs-3d" hidden>3D grid</a>
-<a id="hex-pairs" data-study="king-wen-pairs" href="#king-wen-pairs" hidden>32 pairs</a>
-<a id="hex-cycle" data-study="return-waxing-waning" href="#return-waxing-waning" hidden>Twelve-turn cycle</a>
-<a id="hex-atlas" data-study="i-ching-64" href="#i-ching-64">Atlas</a>
-<a data-study="tree-3d" href="#tree-3d">Original 3D Tree</a>
-</aside>
-<div id="voiced-controls" hidden>
-<select id="voiced-passage" aria-label="Passage"><option value="">Passages</option><option value="35">Decrease</option><option value="49">Increase</option><option value="255">Èjì Ogbè</option><option value="256">Harmony</option></select>
-<select id="voiced-voice" aria-label="Narration voice" title="Narration voice"></select>
-<input type="range" min="0" max="256" step="1" value="0" id="voiced-turn" aria-label="Counter turn">
-<button type="button" id="voiced-sound" aria-label="Mute narration" aria-pressed="false" title="Mute narration">♪</button>
+<svg width="0" height="0" class="symbols" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5.2"/><path d="m12.8 12.8 4 4"/></symbol>
+  <symbol id="i-index" viewBox="0 0 20 20"><g fill="currentColor" stroke="none"><circle cx="6" cy="6" r="1.8"/><circle cx="14" cy="6" r="1.8"/><circle cx="6" cy="14" r="1.8"/><circle cx="14" cy="14" r="1.8"/></g></symbol>
+  <symbol id="i-layers" viewBox="0 0 20 20"><path d="m3 7 7-4 7 4-7 4z M3 11l7 4 7-4 M3 15l7 4 7-4"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 20 20"><path d="m12 5-5 5 5 5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 20 20"><path d="m7 4 9 6-9 6z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 20 20"><path d="M7 4v12m6-12v12" stroke-width="2.6"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 20 20"><path d="M4 8a6.4 6.4 0 1 1 0 5 M4 3v5h5"/></symbol>
+  <symbol id="i-step" viewBox="0 0 20 20"><path d="m5 4 8 6-8 6z M16 4v12"/></symbol>
+  <symbol id="i-back" viewBox="0 0 20 20"><path d="m15 4-8 6 8 6z M4 4v12"/></symbol>
+  <symbol id="i-eight" viewBox="0 0 20 20"><path d="m2 5 6 5-6 5m7-10 6 5-6 5m8-10v10"/></symbol>
+  <symbol id="i-geometry" viewBox="0 0 20 20"><path d="m10 2 7 4v8l-7 4-7-4V6z M3 6l7 4 7-4m-7 4v8"/></symbol>
+  <symbol id="i-edges" viewBox="0 0 20 20"><path d="m3 15 7-11 7 11-14 0z"/></symbol>
+  <symbol id="i-faces" viewBox="0 0 20 20"><path d="m3 15 7-11 7 11z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-color" viewBox="0 0 20 20"><circle cx="8" cy="8" r="4"/><circle cx="12" cy="8" r="4"/><circle cx="10" cy="12" r="4"/></symbol>
+  <symbol id="i-shading" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6"/><path d="M10 4a6 6 0 0 1 0 12z" fill="currentColor"/></symbol>
+  <symbol id="i-grain" viewBox="0 0 20 20"><path d="M3 7h1m4-4h1m5 2h1m-8 6h1m6-1h1m-4 5h1m-8-1h1m11 2h1" stroke-width="2"/></symbol>
+  <symbol id="i-trails" viewBox="0 0 20 20"><circle cx="15" cy="6" r="2.6"/><circle cx="10" cy="9" r="1.7"/><circle cx="5" cy="13" r="1"/></symbol>
+  <symbol id="i-labels" viewBox="0 0 20 20"><path d="M3 6h14M6 10h8M8 14h4"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="8" ry="3.6" transform="rotate(-32 10 10)"/><circle cx="10" cy="10" r="3"/></symbol>
+  <symbol id="i-interpolate" viewBox="0 0 20 20"><path d="M2 15c4 0 4-10 8-10s4 10 8 10"/></symbol>
+  <symbol id="i-bits" viewBox="0 0 20 20"><circle cx="6" cy="10" r="3"/><circle cx="15" cy="10" r="3" fill="currentColor"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 20 20"><path d="M3 8V4h4m6 0h4v4m0 4v4h-4m-6 0H3v-4"/><circle cx="10" cy="10" r="2"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 20 20"><path d="M9 5 5.5 8H3v4h2.5L9 15z"/><path d="M12.5 7.5a3.8 3.8 0 0 1 0 5m2.5-7.3a7 7 0 0 1 0 9.6"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 20 20"><path d="M9 5 5.5 8H3v4h2.5L9 15zM13 8l4 4m0-4-4 4"/></symbol>
+</svg>
+
+<main aria-label="Dao">
+  <canvas id="world" tabindex="0" aria-label="Live figure. Swipe for another figure, drag to turn, left and right arrows step turns, and space pauses."></canvas>
+  <div id="caption"></div>
+  <section id="carry-verse" hidden aria-label="Dao De Jing, chapter 42"><small>Dao De Jing · 42</small><div lang="zh-Hant"></div><div class="verse-en"></div><button type="button" id="read-carry-verse">Hear in Mandarin</button></section>
+  <div id="harmony-score" hidden aria-label="Dao De Jing 42, carry reading"><span data-note="Two places empty together as the third fills."><b lang="zh">沖</b>mingle</span><span data-note="The first place fills again."><b lang="zh">氣</b>breath</span><span data-note="Returning to empty turns on its neighbor."><b lang="zh">以</b>thereby</span><span data-note="The first place fills the last open spot below the carry."><b lang="zh">為</b>make</span><span data-note="Eight return to empty as the ninth counts as one."><b lang="zh">和</b>harmony</span><small id="harmony-note"></small></div>
+</main>
+
+<header class="topbar" aria-label="Search and postulates">
+  <div class="search-bar">
+    <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-search"/></svg>
+    <input id="dao-search" type="search" aria-label="Search figures, postulates, or sources" placeholder="Search figures or postulates…" autocomplete="off" spellcheck="false">
+    <span id="library-count" hidden></span>
+    <button id="search-clear" type="button" aria-label="Clear search" title="Clear search" hidden>×</button>
+  </div>
+  <button id="sheet-toggle" class="rule-trigger" type="button" aria-label="Figure, postulates, and layers" title="Figure, postulates, and layers" aria-expanded="false" aria-controls="study-sheet">
+    <span id="active-rule-badge"></span>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-bits"/></svg>
+  </button>
+</header>
+
+<div class="context-rail">
+  <aside id="change-reader" hidden aria-label="Changes">
+    <select id="hex-choice" aria-label="Figure in received order"></select>
+    <button id="unified-angle" type="button" hidden>Two cubes</button>
+    <button id="reading-angle" type="button" hidden>Sightline</button>
+    <a id="hex-text" target="_blank" rel="noopener noreferrer">Text ↗</a>
+    <a id="shell-reading" href="/dao/nested-spheres-carry/?reading=ase-qi" hidden>Àṣẹ / Qì</a>
+    <a id="book-reading" href="/dao/nested-spheres-carry/?reading=yijing" hidden>周易 · Changes</a>
+    <a id="harmony-reading" href="/dao/nested-spheres-carry/?reading=harmony" hidden>沖氣以為和</a>
+    <a id="hex-unified" data-study="iching-unified-perspective" href="#iching-unified-perspective" hidden>Cubes &amp; lines</a>
+    <a id="hex-xiantian" data-study="xiantian-circle-square" href="#xiantian-circle-square" hidden>Circle &amp; square</a>
+    <a id="hex-shells" data-study="king-wen-nested-spheres" href="#king-wen-nested-spheres" hidden>Nested shells</a>
+    <a id="hex-sequence" data-study="king-wen-six-dots" href="#king-wen-six-dots" hidden>Sixty-four turns</a>
+    <a id="hex-projection" data-study="hexagram-projection" href="#hexagram-projection" hidden>Sightline</a>
+    <a id="hex-pairs-3d" data-study="king-wen-pairs-3d" href="#king-wen-pairs-3d" hidden>Paired solids</a>
+    <a id="hex-pairs" data-study="king-wen-pairs" href="#king-wen-pairs" hidden>Thirty-two pairs</a>
+    <a id="hex-cycle" data-study="return-waxing-waning" href="#return-waxing-waning" hidden>Twelve turns</a>
+    <a id="hex-atlas" data-study="i-ching-64" href="#i-ching-64">Atlas</a>
+    <a data-study="tree-3d" href="#tree-3d">Helical tree</a>
+  </aside>
+  <div id="voiced-controls" hidden>
+    <select id="voiced-passage" aria-label="Passage"><option value="">Passages</option><option value="35">Decrease</option><option value="49">Increase</option><option value="255">Èjì Ogbè</option><option value="256">Harmony</option></select>
+    <select id="voiced-voice" aria-label="Narration voice" title="Narration voice"></select>
+    <input type="range" min="0" max="256" step="1" value="0" id="voiced-turn" aria-label="Counter turn">
+    <button type="button" id="voiced-sound" aria-label="Mute narration" aria-pressed="false" title="Mute narration">♪</button>
+  </div>
 </div>
+
 <section id="book" hidden aria-label="Book of Changes">
-<div id="book-tools"><select id="book-chapter" aria-label="Hexagram or commentary"></select><select id="book-passage" aria-label="Passage within chapter"></select><button type="button" id="book-speech" lang="zh-Hant" aria-label="Read aloud in Mandarin" title="Read aloud in Mandarin" aria-pressed="false">朗讀</button><button id="book-flip" hidden type="button" aria-label="Change this line">⇄</button></div>
-<div id="book-copy"><div id="book-prose"><div id="book-zh" lang="zh-Hant" aria-label="Chinese passage"></div><p id="book-en"></p></div><small id="book-voice-status" role="status" hidden></small><div id="book-note"></div><div class="book-links"><a id="book-lookup" aria-label="Dictionary entry for selected Chinese text" target="_blank" rel="noopener"></a> · <a id="book-source" target="_blank" rel="noopener">Text · James Legge ↗</a></div></div>
+  <div id="book-tools"><select id="book-chapter" aria-label="Figure or wing"></select><select id="book-passage" aria-label="Line or note"></select><button type="button" id="book-view" aria-label="Switch figure">Spheres</button><button type="button" id="book-speech" lang="zh-Hant" aria-label="Read aloud in Mandarin" title="Read aloud in Mandarin" aria-pressed="false">朗讀</button><button id="book-flip" hidden type="button" aria-label="Flip this line">⇄</button></div>
+  <div id="book-copy"><div id="book-prose"><div id="book-zh" lang="zh-Hant" aria-label="Chinese text"></div><p id="book-en"></p></div><small id="book-voice-status" role="status" hidden></small><div id="book-note"></div><div class="book-links"><a id="book-lookup" aria-label="Character entry for selected Chinese text" target="_blank" rel="noopener"></a> · <a id="book-source" target="_blank" rel="noopener">James Legge ↗</a></div></div>
 </section>
-<nav class="dock" aria-label="Viewer"><button id="index-toggle" type="button" aria-label="Studies" title="Studies" aria-expanded="false" aria-controls="library"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-index"/></svg></button><button id="previous-study" type="button" aria-label="Previous study" title="Previous study" ><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-prev"/></svg></button><button id="play" type="button" aria-label="Play" title="Play" ><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-play"/></svg></button><span id="cycle-transport" hidden><button id="cycle-step" type="button" aria-label="Next hexagram" title="Next hexagram"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-step"/></svg></button></span><button id="next-study" type="button" aria-label="Next study" title="Next study" ><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-next"/></svg></button><button id="layers-toggle" type="button" aria-label="Visual layers and turns" title="Visual layers and turns" aria-expanded="false" aria-controls="layers"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-layers"/></svg></button><button id="history-toggle" type="button" aria-label="Study history" title="Study history" aria-expanded="false" aria-controls="history"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-history"/></svg></button><button id="sound-toggle" type="button" aria-label="Enable mathematical sound" title="Enable mathematical sound" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-mute"/></svg></button><a class="clip-icon" href="/dao/clippings/" aria-label="Clippings" title="Clippings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9-3 3 3 3m8-6 3 3-3 3m-3-9-2 12"/></svg></a></nav>
-<section id="library" class="panel" aria-label="Study index" hidden><nav class="index-collections" aria-label="Study collections"><a href="/dao/ladder-family/">Jacob’s Ladder and the three-axis studies</a></nav><div id="index" class="grid"></div></section>
-<section id="layers" class="panel" aria-label="Visual layers and turns" hidden><button id="pair-choice" type="button" hidden></button><div id="line-choices" hidden><span>Change line</span></div><div class="tools"><button id="previous-turn" type="button" aria-label="Previous turn" title="Previous turn" ><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-back"/></svg></button><button id="step" type="button" aria-label="One turn" title="One turn" ><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-step"/></svg></button><button id="next-shell" type="button" aria-label="Advance eight turns" title="Advance eight turns" ><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-eight"/></svg></button><button id="reset" type="button" aria-label="Reset counter" title="Reset counter" ><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-reset"/></svg></button><button id="bits-only" type="button" aria-label="Bits only" title="Bits only" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-bits"/></svg></button><button id="restore-view" type="button" aria-label="Restore intended view" title="Restore intended view" ><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-restore"/></svg></button></div></section>
-<div id="switches" class="tools" role="group" aria-label="Drawing layers"></div>
-<section class="panel" id="history" hidden aria-labelledby="history-title">
-<h2 tabindex="-1" id="history-title"></h2><p id="history-meta"></p><p id="history-note"></p><p id="history-view"></p><p id="history-source"></p></section>
-<output id="register" aria-live="off" title="Binary counter"><span id="binary-dots" aria-hidden="true"></span><span id="binary-word"></span></output>
+
+<nav class="dock" aria-label="Transport">
+  <button id="index-toggle" class="dock-btn" type="button" aria-label="Figures" title="Figures" aria-expanded="false" aria-controls="library"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-index"/></svg></button>
+  <button id="previous-turn" class="dock-btn" type="button" aria-label="Previous turn" title="Previous turn"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-prev"/></svg></button>
+  <button id="play" class="dock-btn" type="button" aria-label="Play" title="Play"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-play"/></svg></button>
+  <button id="step" class="dock-btn" type="button" aria-label="Next turn" title="Next turn"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-next"/></svg></button>
+</nav>
+
+<section id="library" class="panel" role="dialog" aria-modal="true" aria-label="Figures" hidden>
+  <header class="library-header">
+    <div class="org-row">
+      <div id="scope-tabs" class="pill-strip" role="group" aria-label="Scope"></div>
+      <span class="strip-sep" aria-hidden="true">·</span>
+      <div id="order-tabs" class="pill-strip" role="group" aria-label="Order"></div>
+    </div>
+    <div class="org-row">
+      <div id="rule-filters" class="pill-strip" role="group" aria-label="Postulates"></div>
+      <button id="reset-filters" class="filter-reset" type="button" hidden>Clear</button>
+    </div>
+    <div id="library-tabs" class="filter-tabs" role="tablist" aria-label="Books"></div>
+    <div id="library-readout" class="library-readout" aria-live="polite"></div>
+  </header>
+  <div id="index" class="grid"></div>
+  <nav class="index-collections" aria-label="Notebooks">
+    <a href="/dao/ladder-family/">Three axes &amp; ladders</a>
+    <a href="/dao/drafts/">Working plates</a>
+    <a href="/dao/clippings/">Clippings</a>
+  </nav>
+</section>
+
+<section id="study-sheet" class="panel sheet" role="dialog" hidden aria-labelledby="history-title">
+  <div class="sheet-head">
+    <h2 tabindex="-1" id="history-title"></h2>
+    <output id="register" aria-live="off" title="Place register">
+      <span id="binary-dots" aria-hidden="true"></span>
+      <span id="binary-word"></span>
+    </output>
+  </div>
+  <p id="history-meta"></p>
+  <div id="draft-lineage" class="draft-lineage" hidden></div>
+
+  <div class="rule-block">
+    <div class="rule-head">
+      <span>Postulates · <code id="study-bitword"></code></span>
+      <button id="browse-same-rules" type="button">Same rule →</button>
+    </div>
+    <div id="study-bit-buttons" class="rule-chips" role="group" aria-label="Flip a postulate to step to the nearest figure"></div>
+  </div>
+
+  <p id="history-note"></p>
+  <p id="history-view"></p>
+  <p id="history-source"></p>
+
+  <button id="pair-choice" class="pair-btn" type="button" hidden></button>
+  <div id="line-choices" hidden><span>Flip line</span></div>
+
+  <div class="rule-block doremi-block" id="doremi-block">
+    <div class="rule-head">
+      <span>Scale · <code id="doremi-key-label">C · 256 Hz</code></span>
+      <div id="doremi-keys" class="doremi-pills" role="group" aria-label="Movable tonic"></div>
+    </div>
+    <div id="doremi-instruments" class="rule-chips" role="group" aria-label="Instruments"></div>
+  </div>
+
+  <div class="tools">
+    <button id="sound-toggle" type="button" aria-label="Sound the counter" title="Sound the counter" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-mute"/></svg></button>
+    <button id="restore-view" type="button" aria-label="First sightline" title="First sightline"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-restore"/></svg></button>
+    <button id="reset" type="button" aria-label="Return to zero" title="Return to zero"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-reset"/></svg></button>
+    <button id="next-shell" type="button" aria-label="Step eight turns" title="Step eight turns"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-eight"/></svg></button>
+    <button id="bits-only" type="button" aria-label="Places only" title="Places only" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-bits"/></svg></button>
+  </div>
+  <div id="switches" class="tools switches-row" role="group" aria-label="Layers"></div>
+
+  <div class="history-nav">
+    <button id="previous-study" type="button">← Previous</button>
+    <div class="sheet-links">
+      <a href="/dao/clippings/">Clippings ↗</a>
+      <a href="/dao/ladder-family/">Ladders ↗</a>
+      <a href="/dao/drafts/">Plates ↗</a>
+    </div>
+    <button id="next-study" type="button">Next →</button>
+  </div>
+</section>
+
+<span id="cycle-transport" hidden><button id="cycle-step" type="button" hidden></button></span>
 <script defer src="/motion/three.min.js"></script><script type="module" src="./dao.js"></script></body></html>

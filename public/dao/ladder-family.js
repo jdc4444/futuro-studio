@@ -1,3 +1,5 @@
+import {glyphLadder} from './glyph-ladder.js';
+
 // Native 3D Stage studies for Jacob’s Ladder, calculus & Regge domes,
 // Connes’s spectral triple, Ankh/Rosary carry loops, Wampum belts, and Inca Khipu & Yupana.
 const tau = 2 * Math.PI, origin = [0, 0, 0];
@@ -273,10 +275,10 @@ function jacobsStairway(a) {
     lines(a, [[-arm, y0, 0], [arm, y0, 0]], false, blue, 2.2);
     lines(a, [[0, y0, -arm], [0, y0, arm]], false, jade, 2.2);
     if (a.flag('labels')) {
-      a.label([-arm - 0.10, y0, 0], 'WEST');
-      a.label([arm + 0.10, y0, 0], 'EAST');
-      a.label([0, y0, -arm - 0.09], 'NORTH');
-      a.label([0, y0, arm + 0.09], 'SOUTH');
+      a.label([-arm - 0.10, y0, 0], 'West');
+      a.label([arm + 0.10, y0, 0], 'East');
+      a.label([0, y0, -arm - 0.09], 'North');
+      a.label([0, y0, arm + 0.09], 'South');
     }
   } else {
     // 1D Beersheba -> Haran road before the 4-way cross opens
@@ -318,11 +320,11 @@ function jacobsStairway(a) {
 
   const stageCaps = [
     '',
-    'Stage 1 · Origin Stone at Ha-Maqom (0, 0, 0) along a 1D road',
-    'Stage 2 · 7-tier stepped Mesopotamian ziggurat (sullām) with ascending & descending messengers',
-    'Stage 3 · West ↔ East and North ↔ South ground axes burst open at 90°',
-    'Stage 4 · Overarching Dome of Heaven and outward Dust of the Earth across all 4 quadrants',
-    'Genesis 28:10–17 · 7-tier sullām ziggurat, W/E/N/S cross, earthly dust & returning shuv loop to (0,0,0)',
+    '1 · Foundation stone set at zero along a single road',
+    '2 · Seven-tier stepped sullām with messengers rising and descending',
+    '3 · West–East and North–South axes open at right angles',
+    '4 · Overarching dome above and dust spreading across four quarters',
+    'Genesis 28:10–17 · Seven-tier sullām, four-way cross, dust of the earth, and returning shuv loop to zero',
   ];
   caption(a, stageCaps[stage]);
 }
@@ -364,12 +366,12 @@ function diotimaLadder(a) {
   a.dot(head, 4.2, rgb(a, gold));
 
   const titles = [
-    'Step 1 · one particular body',
-    'Step 2 · two bodies share one form',
-    'Step 3 · invariance across all bodies',
-    'Step 4 · practices and institutions',
-    'Step 5 · invariant sciences (mathēmata)',
-    'Step 6 · single form (mono-eidēs), invariant under viewpoint',
+    '1 · One body',
+    '2 · Two bodies sharing one form',
+    '3 · What holds across all bodies',
+    '4 · Practices and laws',
+    '5 · The invariant sciences (mathēmata)',
+    '6 · One form, unchanged from every sightline',
   ];
   caption(a, 'Symposium 211a–e · ' + titles[stage]);
 }
@@ -468,7 +470,7 @@ function ankhCarryLoop(a) {
     const ang = frac * (Math.PI / 2);
     const bead = Math.floor((u * 3) % 55);
     draw3DRosary(a, [0, -0.04, 0], ang, 1.05, bead);
-    caption(a, 'Decade carry loop turned ' + Math.round(frac * 90) + '° upright in 3D');
+    caption(a, 'Decade carry loop turned ' + Math.round(frac * 90) + '° upright');
   } else if (n < 40) {
     const bead = Math.floor((u * 3) % 55);
     draw3DRosary(a, [-0.42, -0.02, 0], Math.PI / 2, 0.92, bead);
@@ -477,7 +479,7 @@ function ankhCarryLoop(a) {
       lines(a, [[-0.42, 0.49, 0], [0.42, 0.49, 0]], false, quiet, 0.9);
       lines(a, [[-0.42, -0.02, 0], [0.42, -0.02, 0]], false, quiet, 0.9);
     }
-    caption(a, 'Upright 55-bead carry loop beside the Egyptian Ankh (Gardiner S34 cord knot)');
+    caption(a, 'Fifty-five-bead carry loop beside the tied cord of the Ankh');
   } else {
     const s = 0.5 - 0.5 * Math.cos(((u - 40) / 20) * tau);
     lines(a, [[-0.38, -0.05, 0], [0.38, -0.05, 0]], false, blue, 2.6);
@@ -494,7 +496,7 @@ function ankhCarryLoop(a) {
       lines(a, branch, false, gold, 2.6);
     }
     a.dot([0, -0.05, 0], 5.2, rgb(a, ivory));
-    caption(a, 'A 3D cross whose upper ray opens into a returning S¹ loop forms ☥');
+    caption(a, 'Open the upper ray of a cross into a returning loop and it forms ☥');
   }
 }
 
@@ -513,8 +515,8 @@ function connectedDotsCircle(a) {
     }
   }
   caption(a, count === 1
-    ? 'Origin point before the first step'
-    : count + ' vertices per great circle · orthogonal returning loops span the sphere');
+    ? 'One point at zero before the first step'
+    : count + ' corners per great circle · three perpendicular loops span the sphere');
 }
 
 function arrow3D(a, p1, p2, col, width = 1.8, headLen = 0.055) {
@@ -777,10 +779,10 @@ function coherentNewtonLeibniz(a) {
   laddersSpine3D(a, yBase, yTop, sc, u * 0.12, mode === 'all' || mode === 'ladders', true, mode === 'all' || mode === 'ladders');
 
   const caps = {
-    all: '7-tier ziggurat & shuv return loop (0 ↔ 1) · Leibniz dome (0/1 ∆,∑ → ∂,∫) · Newton ring (1/r² taps → Fluxions)',
-    ladders: '1 · Ladders: 7-tier square ziggurat, Diotima climb, Jacob two-way steps, W/E/N/S cross & returning shuv loop',
-    leibniz: '2 · Leibniz (split dome): Left half built from discrete 0/1 binary steps (∆, ∑) · Right half smooth symbolic calculus (dy/dx, ∂, ∫)',
-    newton: '3 · Newton (split flat ring): Left half Principia straight coasts + 1/r² inward taps & equal-area triangles · Right half smooth Fluxions (ẋ, ẏ)',
+    all: 'Seven-tier ziggurat & returning loop (0 ↔ 1) · Leibniz dome (0/1 ∆,∑ → ∂,∫) · Newton ring (1/r² taps → Fluxions)',
+    ladders: '1 · Ladders: seven-tier ziggurat, Diotima’s climb, Jacob’s two-way steps, four-way cross, and returning loop',
+    leibniz: '2 · Leibniz: discrete 0/1 steps (∆, ∑) at left meet the smooth dome (∂, ∫) across the center seam',
+    newton: '3 · Newton: straight coasts and 1/r² taps at left meet smooth Fluxions (ẋ, ẏ) at right',
   };
   caption(a, caps[mode]);
 }
@@ -798,11 +800,11 @@ function coherentAllFour(a) {
   laddersSpine3D(a, yBase, yTop, sc, u * 0.12, mode === 'all' || mode === 'ladders' || mode === 'einstein', true, mode === 'all' || mode === 'ladders');
 
   const caps = {
-    all: '7-tier ziggurat & shuv loop · Leibniz dome (0/1 ∆,∑ → ∂,∫) · Newton ring (1/r² taps → Fluxions) · Einstein rising ds² helix',
-    ladders: '1 · Ladders: 7-tier square sullām ziggurat, Diotima climb, Jacob two-way steps, W/E/N/S cross & returning shuv loop',
-    leibniz: '2 · Leibniz (spatial height z): Left 0/1 binary step-ziggurat (∆, ∑) melts across the center seam into smooth calculus (∂, ∫)',
-    newton: '3 · Newton (flat slice + external Time t): Left Principia polygon + 1/r² inward taps · Right smooth Fluxions (ẋ, ẏ)',
-    einstein: '4 · Einstein (seam: vertical axis shifts to ct): pinched metric floor, precessing floor rosette & force-free rising ds² helix with light cone',
+    all: 'Seven-tier ziggurat & returning loop · Leibniz dome (0/1 ∆,∑ → ∂,∫) · Newton ring (1/r² taps → Fluxions) · Einstein rising ds² helix',
+    ladders: '1 · Ladders: seven-tier sullām, Diotima’s climb, Jacob’s two-way steps, four-way cross, and returning loop',
+    leibniz: '2 · Leibniz (height z): discrete 0/1 terraces (∆, ∑) meet the smooth dome (∂, ∫) across the center seam',
+    newton: '3 · Newton (flat plane + external time t): polygon chords and 1/r² taps meet smooth Fluxions (ẋ, ẏ)',
+    einstein: '4 · Einstein (seam: vertical axis shifts to ct): curved floor, precessing rosette, and free rising ds² helix',
   };
   caption(a, caps[mode]);
 }
@@ -998,7 +1000,7 @@ function unifiedDomeSymbols(a) {
   steppedDomeCore(a, tiers, m, false);
   // Base shadow polygon (Top View projection) + Side staircase shadow
   polygon3D(a, [0, -0.56, 0], 0.66, m, 0, blue, 1, 1.4);
-  caption(a, m + '-gon ziggurat dome · orbit overhead for polygon→circle, side-on for staircase→arch');
+  caption(a, m + '-gon stepped dome · turn overhead for polygon to circle, in profile for stair to arch');
 }
 
 function calculusSlider(a) {
@@ -1090,7 +1092,7 @@ function monument3D(a, withInnerZiggurat) {
     euclid: '2 · Euclid (c. 300 BCE): circle bounded strictly between inscribed and circumscribed polygons',
     ladders: '3 · Stepped sullām & Diotima’s ladder: ' + (withInnerZiggurat ? '7 square ziggurat terraces ' : 'axial spine ') + 'between (0,0,0) and Invariant 1',
     kepler: '4 · Kepler (1609): spine sits at one ellipse focus · summed (∑) perihelion and aphelion wedges sweep equal area',
-    leibniz: '5 · Leibniz (1684–1703): Left 0/1 binary step-dome (∆, ∑) melts across the center seam into smooth ∂, ∫',
+    leibniz: '5 · Leibniz (1684–1703): binary step-dome (∆, ∑) meets the smooth limit (∂, ∫) along the central seam',
     newton: '6 · Newton (1665–1687): Left Principia polygon + 1/r² taps toward focus · Right smooth Fluxions (ẋ, ẏ)',
     einstein: '7 · Einstein (1905–1915, vertical axis = ct): pinched metric grid, floor rosette & rising ds² geodesic with light cone',
   };
@@ -1430,7 +1432,7 @@ function wampumBinaryBelt(a) {
         tubeBead3D(a, pos, [0, 1, 0], b === activeBead ? 0.032 : 0.023, 0.028, col, bit ? violet : gray, 6);
       }
     }
-    caption(a, 'Haudenosaunee Condolence Strings · 1D binary shell beads (White whelk 0 · Purple quahog 1)');
+    caption(a, 'Haudenosaunee Condolence Strings · white whelk (0) and purple quahog (1) shell beads');
     return;
   }
 
@@ -1470,8 +1472,8 @@ function wampumBinaryBelt(a) {
   }
 
   caption(a, hiawatha
-    ? 'Hiawatha Belt (Ayenwatha) · 5-Nation Confederacy graph woven in 3D binary shell beads (ROM)'
-    : 'Two Row Wampum (Kaswentha, 1613) · two parallel purple worldlines across three white bands');
+    ? 'Hiawatha Belt (Ayenwatha) · five nations joined on one woven binary field of white and purple shell'
+    : 'Two Row Wampum (Kaswentha, 1613) · two parallel purple paths held apart by three bands of white');
 }
 
 function draw3DKnot(a, pos, digit, placeIdx, col) {
@@ -1552,7 +1554,7 @@ function incaKhipuTree(a) {
   draw3DKnot(a, [0, 0.68, 0.08], Math.floor((sum % 100) / 10), 1, jade);
   draw3DKnot(a, [-0.24, 0.65, 0.06], sum % 10, 0, jade);
 
-  caption(a, 'Inca Khipu · P₁=' + p1 + ' (ring = empty-gap 0) · Top Summation Cord ∑ = ' + sum);
+  caption(a, 'Inca Khipu · P₁ = ' + p1 + ' (ring marks an empty zero place) · top cord sums ∑ = ' + sum);
 }
 
 function incaYupanaKhipu(a) {
@@ -1613,7 +1615,7 @@ function incaYupanaKhipu(a) {
     }
   }
 
-  caption(a, 'Guaman Poma (1615) · stepped Yupana tray (RAM: ' + val + ') tied into Khipu cord (ROM)');
+  caption(a, 'Guaman Poma (1615) · live carries on the stepped Yupana stone tray (' + val + ') tied into Khipu knots');
 }
 
 // ============================================================================
@@ -1851,7 +1853,7 @@ function drawUnbuiltEarthworks(a, st, u, cutaway) {
 }
 
 // Khufu's Interior Passages & 5-Tier Aswan Red-Granite King's Chamber Pagoda (+43.0..65.0 m), rising course-by-course with yBuiltM!
-function drawUnbuiltInteriorPagoda(a, st) {
+function drawUnbuiltInteriorPagoda(a, st, u = 0, cutaway = false) {
   const [kx, kz] = UNBUILT_KHUFU.pos, y0 = UNBUILT_Y_BASE;
   const toW = (xm, ym, zm) => [kx + xm / UNBUILT_SCALE_M, y0 + ym / UNBUILT_SCALE_M, kz + zm / UNBUILT_SCALE_M];
   const boxM = (xC, yBot, zC, wx, hy, wz, fCol, eCol) => {
@@ -1889,11 +1891,21 @@ function drawUnbuiltInteriorPagoda(a, st) {
     boxM(2.5, 43.0, 1.0, 3.6, Math.min(3.8, hKC), 3.4, coral, coral); // Antechamber
     boxM(xKC, 43.0, zKC, wEW, hKC, wNS, coral, ivory);                // Red-granite King's Chamber
     if (yBuiltM > 43.8) boxM(xKC - 3.2, 43.2, zKC, 2.4, 1.3, 1.3, ivory, ivory); // Sarcophagus
+    const beamCounts = [9, 9, 9, 8, 8];
     for (let tIdx = 0; tIdx < 5; tIdx++) {
       const ty = 49.2 + tIdx * 2.4;
       if (yBuiltM < ty) break;
       const bp = clampUnit((yBuiltM - ty) / 1.4);
-      boxM(xKC, ty, zKC, (wEW + 2.6 - tIdx * 0.18) * bp, 1.15, wNS + 2.4 - tIdx * 0.12, coral, ivory);
+      const eaveEW = (wEW + 2.6 - tIdx * 0.18), eaveNS = wNS + 2.4 - tIdx * 0.12;
+      boxM(xKC, ty, zKC, eaveEW * bp, 1.15, eaveNS, coral, ivory);
+      // Draw the exact 9, 9, 9, 8, 8 = 43 individual North-South Aswan granite ceiling monoliths!
+      const nB = beamCounts[tIdx];
+      for (let jb = 1; jb < nB; jb++) {
+        const bx = xKC - eaveEW * 0.5 + (jb / nB) * eaveEW;
+        if (Math.abs(bx - xKC) <= eaveEW * 0.5 * bp) {
+          lines(a, [toW(bx, ty + 1.16, zKC - eaveNS * 0.5), toW(bx, ty + 1.16, zKC + eaveNS * 0.5)], false, ivory, 0.75);
+        }
+      }
     }
     if (yBuiltM > 60.1) {
       const gP = clampUnit((yBuiltM - 60.1) / 4.2), yRidge = lerpNum(60.2, 65.4, gP);
@@ -1901,11 +1913,65 @@ function drawUnbuiltInteriorPagoda(a, st) {
       const nw = toW(xL, 60.2, zN), ne = toW(xR, 60.2, zN), sw = toW(xL, 60.2, zS), se = toW(xR, 60.2, zS), rW = toW(xL, yRidge, zKC), rE = toW(xR, yRidge, zKC);
       quad(a, nw, ne, rE, rW, gold, ivory, 1.3);
       quad(a, se, sw, rW, rE, gold, ivory, 1.3);
+      // 11 East-West paired limestone gable rafters (22 blocks) + load-diversion arch thrust vectors above the Grand Gallery!
+      for (let pr = 1; pr < 11; pr++) {
+        const rx = lerpNum(xL, xR, pr / 11);
+        lines(a, [toW(rx, 60.2, zN), toW(rx, yRidge, zKC), toW(rx, 60.2, zS)], false, ivory, 0.7);
+      }
+      if (cutaway && yBuiltM > 72.0) {
+        const pTop = toW(xKC, Math.min(yBuiltM, 86.0), zKC), pAp = toW(xKC, 65.6, zKC);
+        const pNOut = toW(xKC, 57.5, zN + 6.5), pSOut = toW(xKC, 57.5, zS - 6.5);
+        lines(a, [pTop, pAp], false, gold, 1.4);
+        lines(a, [pAp, pNOut], false, jade, 1.55);
+        lines(a, [pAp, pSOut], false, jade, 1.55);
+        const f = (u * 0.8) % 1;
+        a.dot(mix(pAp, pNOut, f), 2.5, rgb(a, jade), true);
+        a.dot(mix(pAp, pSOut, f), 2.5, rgb(a, jade), true);
+      }
     }
     if (yBuiltM > 45.0) {
       const ySh = Math.min(79.5, yBuiltM), dy = ySh - 45.0;
       lines(a, [toW(xKC, 45.0, zKC + wNS * 0.5), toW(xKC, ySh, zKC + wNS * 0.5 + dy / Math.tan((32.5 * Math.PI) / 180))], false, cyan, 1.15);
       lines(a, [toW(xKC, 45.0, zKC - wNS * 0.5), toW(xKC, ySh, zKC - wNS * 0.5 - dy)], false, cyan, 1.15);
+    }
+  }
+}
+
+// Khafre's Ground-Level Bedrock-Trench Belzoni Gable (0 m, 16 rafters, SF 7.3x) & Menkaure's -15.5 m Red-Granite Barrel-Vault Gable (18 blocks, SF 51.6x)!
+function drawUnbuiltKhafreMenkaureVaults(a, st, cutaway = false) {
+  if (st.inStub) return;
+  const showInside = cutaway || !a.flag('faces');
+  // 1. Khafre: Belzoni's Chamber sunk into living bedrock trench (zero superstructure beam settlement!) + 8 pairs (16 blocks) of 53° limestone gable rafters
+  if (st.pBuild2 > 0.005 && (showInside || st.pBuild2 < 0.22)) {
+    const [hx, hz] = UNBUILT_KHAFRE.pos, yH = unbuiltTablelandY(hx, hz);
+    const toH = (xm, ym, zm) => [hx + xm / UNBUILT_SCALE_M, yH + ym / UNBUILT_SCALE_M, hz + zm / UNBUILT_SCALE_M];
+    box3D(a, toH(0, -1.6, 0), [7.1 / UNBUILT_SCALE_M, 2.2 / UNBUILT_SCALE_M, 2.6 / UNBUILT_SCALE_M], gray, cyan, 0.9);
+    const gP = clampUnit(st.pBuild2 / 0.10), yR = lerpNum(0.5, 4.6, gP);
+    const nw = toH(-7.2, 0.4, 3.2), ne = toH(7.2, 0.4, 3.2), sw = toH(-7.2, 0.4, -3.2), se = toH(7.2, 0.4, -3.2);
+    const rW = toH(-7.2, yR, 0), rE = toH(7.2, yR, 0);
+    quad(a, nw, ne, rE, rW, ivory, gold, 1.15);
+    quad(a, se, sw, rW, rE, ivory, gold, 1.15);
+    for (let pr = 1; pr < 8; pr++) {
+      const rx = lerpNum(-7.2, 7.2, pr / 8);
+      lines(a, [toH(rx, 0.4, 3.2), toH(rx, yR, 0), toH(rx, 0.4, -3.2)], false, gold, 0.65);
+    }
+    lines(a, [toH(4.5, 11.5 * Math.min(1, st.pBuild2 * 8), 96.0), toH(4.5, -1.5, 22.0), toH(0, -1.5, 2.6)], false, cyan, 1.2);
+  }
+  // 2. Menkaure: Subterranean -15.5 m Red-Granite Burial Chamber + 9 pairs (18 blocks) of cantilevered red-granite gable rafters hollowed into a barrel vault!
+  if (st.pBuild3 > 0.005 || st.pCarve2 > 0.85) {
+    const [mx, mz] = UNBUILT_MENKAURE.pos, yM = unbuiltTablelandY(mx, mz);
+    const toM = (xm, ym, zm) => [mx + xm / UNBUILT_SCALE_M, yM + ym / UNBUILT_SCALE_M, mz + zm / UNBUILT_SCALE_M];
+    if (showInside || st.pBuild3 < 0.25) {
+      box3D(a, toM(-1.0, -14.2, 0), [4.2 / UNBUILT_SCALE_M, 2.0 / UNBUILT_SCALE_M, 2.2 / UNBUILT_SCALE_M], coral, ivory, 0.95);
+      const nw = toM(-5.2, -12.2, 2.4), ne = toM(3.2, -12.2, 2.4), sw = toM(-5.2, -12.2, -2.4), se = toM(3.2, -12.2, -2.4);
+      const rW = toM(-5.2, -9.4, 0), rE = toM(3.2, -9.4, 0);
+      quad(a, nw, ne, rE, rW, coral, ivory, 1.15);
+      quad(a, se, sw, rW, rE, coral, ivory, 1.15);
+      for (let pr = 1; pr < 9; pr++) {
+        const rx = lerpNum(-5.2, 3.2, pr / 9);
+        lines(a, [toM(rx, -12.2, 2.4), toM(rx, -9.4, 0), toM(rx, -12.2, -2.4)], false, ivory, 0.65);
+      }
+      lines(a, [toM(0, 4.0 * Math.min(1, st.pBuild3 * 6), 44.0), toM(0, -13.5, 4.0)], false, cyan, 1.2);
     }
   }
 }
@@ -1962,7 +2028,9 @@ function drawUnbuiltSite(a, site, pBuild, pCarve, mode, tPack, withSeams, u, cut
   if (pBuild <= 1e-4) return;
   const [cx, cz] = site.pos;
   const isKhufu = site === UNBUILT_KHUFU;
-  const isCut = isKhufu && cutaway;
+  const isKhafre = site === UNBUILT_KHAFRE;
+  const isMenkaure = site === UNBUILT_MENKAURE;
+  const isCut = cutaway;
   const yOrigin = isKhufu ? UNBUILT_Y_BASE : unbuiltTablelandY(cx, cz);
   const H = site.h / UNBUILT_SCALE_M, B = site.b / UNBUILT_SCALE_M, N = site.courses;
   const uBuilt = clampUnit(pBuild);
@@ -2053,12 +2121,14 @@ function drawUnbuiltSite(a, site, pBuild, pCarve, mode, tPack, withSeams, u, cut
     }
   }
 
-  // Smooth, un-stepped, razor-sharp 51.85° inner pyramid emerging above the lowering scaffolding collar!
+  // Smooth, un-stepped, razor-sharp inner pyramid emerging above the lowering scaffolding collar (with Aswan red-granite lower courses on Menkaure & Khafre!)
   if (uBuilt > uCut + 1e-4) {
-    const bands = 5;
-    const pCol = pCarve < 0.08 ? gold : ivory;
+    const bands = 6;
     for (let b = 0; b < bands; b++) {
       const v0 = lerpNum(uCut, uBuilt, b / bands), v1 = lerpNum(uCut, uBuilt, (b + 1) / bands);
+      const vMid = 0.5 * (v0 + v1);
+      const isGraniteBand = pCarve >= 0.08 && ((isMenkaure && vMid < 0.245) || (isKhafre && vMid < 0.035));
+      const pCol = pCarve < 0.08 ? gold : (isGraniteBand ? coral : ivory);
       const y0 = yOrigin + v0 * H, y1 = yOrigin + v1 * H;
       const hw0 = 0.5 * B * (1 - v0), hw1 = 0.5 * B * (1 - v1);
       const xR0 = isCut ? 0 : hw0, xR1 = isCut ? 0 : hw1;
@@ -2118,10 +2188,11 @@ function unbuiltPyramid(a, uOffset = 0, period = 64, cutaway = false) {
   // 2. Sites + Khufu Interior Passages & 5-Tier Aswan Red-Granite King's Chamber Pagoda (+43..65 m)
   const tPack = UNBUILT_TONGUES[st.sch];
   drawUnbuiltSite(a, UNBUILT_KHUFU, st.pBuild1, st.pCarve1, st.sch, tPack, false, u, cutaway);
-  drawUnbuiltInteriorPagoda(a, st);
+  drawUnbuiltInteriorPagoda(a, st, u, cutaway);
   if (!st.inStub) {
-    drawUnbuiltSite(a, UNBUILT_KHAFRE, st.pBuild2, st.pCarve2, 'frustum', UNBUILT_TONGUES.khafre, true, u, false);
-    drawUnbuiltSite(a, UNBUILT_MENKAURE, st.pBuild3, st.pCarve3, 'frustum', UNBUILT_TONGUES.menkaure, false, u, false);
+    drawUnbuiltSite(a, UNBUILT_KHAFRE, st.pBuild2, st.pCarve2, 'frustum', UNBUILT_TONGUES.khafre, true, u, cutaway);
+    drawUnbuiltSite(a, UNBUILT_MENKAURE, st.pBuild3, st.pCarve3, 'frustum', UNBUILT_TONGUES.menkaure, false, u, cutaway);
+    drawUnbuiltKhafreMenkaureVaults(a, st, cutaway);
   }
 
   // 3. Unbuilt scaffolding offcut haul streams from active carving collar
@@ -2172,30 +2243,30 @@ function unbuiltPyramid(a, uOffset = 0, period = 64, cutaway = false) {
 
   if (a.flag('labels')) {
     if (u < 0.36 && !st.inStub) {
-      a.label([0, unbuiltTablelandY(0, 0) + 0.12, 0], 'Turn 0 BEFORE · Untouched sloping Mokattam tableland');
+      a.label([0, unbuiltTablelandY(0, 0) + 0.12, 0], 'Turn 0 · Untouched sloping Mokattam tableland');
     } else {
       a.label([UNBUILT_KHUFU.pos[0], UNBUILT_Y_FLOOR - 0.07, UNBUILT_KHUFU.pos[1] + 0.50],
-        `Khufu ${st.mass1.toFixed(2)} Mt (${st.inStub ? '42 m stub >120 m' : '80 m stepped scaffolding'})`);
+        `Khufu ${st.mass1.toFixed(2)} Mt (${st.inStub ? '42 m collar above 120 m' : '80 m stepped collar'})`);
     }
     if ((st.quarryExcavated - st.staging) > 0.15) {
       a.label([UNBUILT_QUARRY_POS[0], UNBUILT_Y_FLOOR - 0.16, UNBUILT_QUARRY_POS[1] + 0.14],
-        `Quarry −${(st.quarryExcavated - st.staging).toFixed(2)} Mt (0 earth fill)`);
+        `Quarry −${(st.quarryExcavated - st.staging).toFixed(2)} Mt · zero imported fill`);
     }
     if (st.pBuild1 * UNBUILT_KHUFU.h > 43.0 && (cutaway || !a.flag('faces'))) {
       a.label([UNBUILT_KHUFU.pos[0] + 0.10, UNBUILT_Y_BASE + 56 / UNBUILT_SCALE_M, UNBUILT_KHUFU.pos[1] - 0.05],
-        `King’s Chamber 5-Tier Pagoda (+43–64 m · 9m→3.6m switch)`);
+        `King’s Chamber five-tier pagoda (+43–64 m · 9 m → 3.6 m ramps)`);
     }
     if (!st.inStub && st.pBuild2 > 0.02) {
-      a.label([UNBUILT_KHAFRE.pos[0], UNBUILT_Y_FLOOR - 0.06, UNBUILT_KHAFRE.pos[1] + 0.44], `Khafre ${st.mass2.toFixed(2)} Mt [video loop]`);
+      a.label([UNBUILT_KHAFRE.pos[0], UNBUILT_Y_FLOOR - 0.06, UNBUILT_KHAFRE.pos[1] + 0.44], `Khafre ${st.mass2.toFixed(2)} Mt`);
       if (st.pBuild3 > 0.02) a.label([UNBUILT_MENKAURE.pos[0], UNBUILT_Y_FLOOR - 0.05, UNBUILT_MENKAURE.pos[1] + 0.24], `Menkaure ${st.mass3.toFixed(2)} Mt`);
     }
   }
 
   const builtSum = st.staging + st.mass1 + st.mass2 + st.mass3 + st.annexMass;
   const surpTxt = st.inStub
-    ? `stub surplus ${(UNBUILT_SURPLUS.stub / 1e3).toFixed(1)}k m³ (38× cheaper)`
-    : `scaffolding surplus ${(UNBUILT_SURPLUS.frustum / 1e6).toFixed(2)}M m³ (47%)`;
-  caption(a, `Stone: ${st.bedrock.toFixed(2)} bedrock + ${builtSum.toFixed(2)} plinth/built + ${st.transit.toFixed(2)} transit + ${st.remainder.toFixed(2)} rem = ${st.total.toFixed(2)} Mt · ${surpTxt} · 3D wedge tongues ${tPack.gradeDeg.toFixed(1)}° [video], 9m/3.6m · slope ${UNBUILT_PYR_DEG.toFixed(2)}°`);
+    ? `collar surplus ${(UNBUILT_SURPLUS.stub / 1e3).toFixed(1)}k m³ (38× less)`
+    : `collar surplus ${(UNBUILT_SURPLUS.frustum / 1e6).toFixed(2)}M m³ (47%)`;
+  caption(a, `Stone balance: ${st.bedrock.toFixed(2)} bedrock + ${builtSum.toFixed(2)} built + ${st.transit.toFixed(2)} in transit + ${st.remainder.toFixed(2)} reserve = ${st.total.toFixed(2)} Mt · ${surpTxt} · wedge ramps ${tPack.gradeDeg.toFixed(1)}° · face ${UNBUILT_PYR_DEG.toFixed(2)}°`);
 }
 
 // ============================================================================
@@ -2221,107 +2292,108 @@ const CORDS = 'Counting, cords and spectral geometry';
 
 export const studies = [
   // 1 · Ladders and returning paths
+  glyphLadder,
   make('jacobs-stairway-axes', 'Jacob’s Ladder · Stairway and return', LADDERS, 56, 10, 'jacobs_stairway_axes',
-    'Genesis 28:10–17 modeled in 3D: a seven-tier stepped Mesopotamian sullām ramp anchored on the foundation stone, bidirectional vertical traffic, four cardinal directions, outward dispersion and the returning shuv arc.',
+    'Set a foundation stone at zero along a single road, raise a seven-tier stepped sullām with messengers climbing and descending, open the four cardinal axes at right angles beneath an overarching dome, and close the returning shuv loop back to the stone (Genesis 28:10–17).',
     jacobsStairway),
   make('diotima-invariance-ladder', 'Diotima’s ladder', LADDERS, 36, 28, 'diotima_invariance_ladder',
-    'Plato’s Symposium 211a–e one-way ascent (epanabathmois) through six 3D architectural tiers: one body, two bodies, all bodies, institutions, invariant sciences and a single rotational invariant sphere.',
+    'Six rising steps from Symposium 211a–e: one body, two bodies sharing a form, what holds across all bodies, laws and practices, the invariant sciences, and one sphere unchanged from every sightline.',
     diotimaLadder),
-  make('nearest-neighbor-pathseeker', 'The original nearest-neighbor pathseeker', LADDERS, 64, 42, 'outward_pathhome_3d',
-    'Whole-number triples x² + y² + z² ∈ {0, 1, 3, 9, 41, 81, 225} visited by a greedy nearest-neighbor tour on each spherical shell before folding back to the origin.',
+  make('nearest-neighbor-pathseeker', 'Integer shells · Nearest-neighbor tour', LADDERS, 64, 42, 'outward_pathhome_3d',
+    'Whole-number lattice points satisfying x² + y² + z² ∈ {0, 1, 3, 9, 41, 81, 225} form seven concentric shells, each walked by a nearest-neighbor tour before folding back to zero.',
     pathseekerOriginal),
   make('ankh-and-carry-loop', 'Ankh and the carry loop', LADDERS, 60, 34, 'ankh_and_carry_loop',
-    'Turning the 55-bead decade carry loop 90° upright aligns its returning S¹ loop, three-way hub and linear cross-stem with the Egyptian Ankh (Gardiner S34 tied cord knot) and Coptic crux ansata.',
+    'Turn a fifty-five-bead decade carry loop upright and its returning ring, three-way knot, and pendant stem align with the tied-cord form of the Egyptian Ankh (Gardiner S34).',
     ankhCarryLoop, { day: 9 }),
-  make('coherent-ladders-newton-leibniz', 'The ladders, Leibniz and Newton', LADDERS, 48, 8, 'coherent_ladders_newton_leibniz',
-    'Three layers share one vertical spine: Diotima’s one-way climb and Jacob’s two-way sullām between (0,0,0) and Invariant 1; Leibniz’s dome split between Left 0/1 binary steps (∆, ∑) and Right smooth calculus (∂, ∫); and Newton’s ring split between Left Principia 1/r² force-tap polygons and Right smooth Fluxions (ẋ, ẏ). Advance past turn 24 to spotlight each layer.',
+  make('coherent-ladders-newton-leibniz', 'The ladders, Leibniz, and Newton', LADDERS, 48, 8, 'coherent_ladders_newton_leibniz',
+    'Three constructions share one vertical spine: Diotima’s climb and Jacob’s two-way sullām between zero and one; Leibniz’s dome split between discrete 0/1 steps (∆, ∑) and smooth calculus (∂, ∫); and Newton’s orbit split between polygonal 1/r² impulses and smooth Fluxions. Past turn 24, each layer lights in turn.',
     coherentNewtonLeibniz),
-  make('coherent-all-four', 'The ladders, Leibniz, Newton and Einstein', LADDERS, 64, 10, 'coherent_all_four',
-    'Adds Einstein’s pinched Cartesian metric floor, precessing floor rosette and force-free rising ds² helical worldline (crowned by a ds² = 0 light cone) to the Ladders spine, split Leibniz dome and split Newton ring. Honest seam: combining 4D spacetime with 3D spatial domes multiplexes the vertical axis across abstraction height (0 ↔ 1), dome height z, extrinsic metric dip and coordinate time ct. Advance past turn 32 (+8) to spotlight each layer.',
+  make('coherent-all-four', 'The ladders, Leibniz, Newton, and Einstein', LADDERS, 64, 10, 'coherent_all_four',
+    'Join Einstein’s curved metric floor, precessing rosette, and rising ds² helical worldline to the ladder spine, Leibniz’s split dome, and Newton’s split ring. Seam: placing four-dimensional spacetime on a three-dimensional spine shares the vertical axis across ladder height, dome height z, metric dip, and time ct. Past turn 32, each layer lights in turn.',
     coherentAllFour),
-  make('connected-dots-circle', 'Connecting the dots · The returning loop', LADDERS, 36, 22, 'connected_dots_circle',
-    'Discrete vertices refine from a single origin point through polygons on three orthogonal great circles to span the 3D sphere.',
+  make('connected-dots-circle', 'Connecting the points · Three great circles', LADDERS, 36, 22, 'connected_dots_circle',
+    'From one point at zero, regular polygons double their corners along three perpendicular great circles until returning loops span the sphere.',
     connectedDotsCircle),
-  make('unified-master-framework', 'The nine-part framework', LADDERS, 54, 27, 'unified_master_framework',
-    'Nine discrete, variational, geometric and quantum regimes orbit the central {0,1}³ interlocking parity-tetrahedra core.',
+  make('unified-master-framework', 'Nine figures around the parity core', LADDERS, 54, 27, 'unified_master_framework',
+    'Nine constructions—binary carry, integer shells, stepped ziggurat, invariant crown, terraced dome, equal-area polygon, hinged Regge cone, taut Dirac chain, and quantum state sphere—orbit the central {0,1}³ parity tetrahedra.',
     unifiedMasterFramework),
-  make('unbuilt-pyramid', 'The unbuilt pyramid · Moving earth, stepped scaffolding and carve', LADDERS, 64, 25, 'unbuilt_pyramid',
-    'Choi’s (2021) top-down pyramid reconstruction as measured in Dubray & Choi (Preprints.org 202609.1287 v2, Sept 20, 2026, not peer-reviewed) alongside DamiLee’s (Jan 29, 2026) visual earthwork and plateau-loop reading. Turns 0–6 shave and square a contoured limestone hill outcrop into a 3-step foundation plinth; Turns 6–20 excavate the central-field horseshoe quarry pit south of Khufu (0 m³ imported earth fill) while raising Choi’s 80 m-top stepped masonry scaffolding (8.59 Mt vs. spoken "8 Mt"; recessed L-corner pockets, turning posts, solid 3D triangular wedge tongues 9 m wide below 43 m and 3.6 m above, 4 exterior sight lines); Turns 20–34 unbuild the scaffolding collar top-down as the smooth 51.85° pyramid (5.80 Mt, 1.21M m³ = 47% ≈ 2.79 Mt surplus) emerges cleanly above it; Turns 48–63 spotlight the preprint’s 38×-cheaper 42 m (80-cubit) stub collar above 120 m (31,759 m³ surplus). Honest seam: 7.0° tongue grade and the 14.00 Mt Khufu→Khafre→Menkaure plateau loop (1.00 Mt reusable grid) come from the video only; Khafre’s vertical bonding-stone seam positions are supplied; switch History and guides off for the unadorned source layer.',
+  make('unbuilt-pyramid', 'The unbuilt pyramid · Collar, carve, and stone balance', LADDERS, 64, 25, 'unbuilt_pyramid',
+    'Choi’s top-down masonry-collar construction (Choi 2021; Dubray & Choi 2026 preprint) paired with DamiLee’s plateau stone-cascade model. Level a perimeter socket around a living-rock knoll, quarry south of Khufu with zero imported earth fill, raise a notched stepped masonry collar with wedge ramps (9 m wide below +43 m, 3.6 m above), and unbuild the collar top-down as the smooth 51.85° pyramid emerges; turns 48–63 show the 38×-smaller 42 m collar above 120 m. Seam: the 7° ramp grade and three-pyramid 14.00 Mt stone cascade come from the video model; Khafre’s bonding seams are supplied.',
     a => unbuiltPyramid(a, 0, 64), { day: 9 }),
-  make('unbuilt-pyramid-earthworks', 'The unbuilt pyramid · Untouched tableland, rock core and quarry', LADDERS, 14, 0, 'unbuilt_pyramid',
-    'Before-and-earthworks stage (Turns 0–13): Turn 0 shows Giza’s untouched sloping Mokattam limestone tableland (zero pre-piled mounds); Turns 1–6 cut a dead-level 230.3 m perimeter socket around the natural 7.5 m living-bedrock core knoll and drive the 26.2° Descending Passage to the −30 m Subterranean Chamber before sinking the central-field horseshoe quarry pit south of Khufu.',
+  make('unbuilt-pyramid-earthworks', 'The unbuilt pyramid · Tableland, rock core, and quarry', LADDERS, 14, 0, 'unbuilt_pyramid',
+    'Begin at turn 0 on Giza’s untouched sloping limestone tableland: cut a level 230.3 m perimeter socket around a 7.5 m living-bedrock core, drive the 26.2° descending shaft to the −30 m chamber, and open the horseshoe quarry south of Khufu.',
     a => unbuiltPyramid(a, 0, 14, true), { day: 9 }),
-  make('unbuilt-pyramid-pagoda', 'The unbuilt pyramid · King’s Chamber 5-tier pagoda cutaway', LADDERS, 22, 5, 'unbuilt_pyramid',
-    'Meridian half-section cutaway (Turns 8–29): reveals the open-sky course-by-course assembly of the Queen’s Chamber (+21.4 m), corbelled Grand Gallery (+21.4–43.0 m), and the Aswan red-granite King’s Chamber crowned by its five stacked 50–80 t granite-beam relieving chambers (Davison’s, Wellington’s, Nelson’s, Lady Arbuthnot’s, Campbell’s) and pitched limestone chevron gable roof (+43.0–64.5 m)—the exact horizon where Choi’s tongues narrow from 9.0 m (17 cubits) to 3.6 m (7 cubits)—followed by top-down scaffolding carving around the sealed interior pagoda.',
+  make('unbuilt-pyramid-pagoda', 'The unbuilt pyramid · Five-tier granite chamber cutaway', LADDERS, 22, 5, 'unbuilt_pyramid',
+    'Cut the pyramid along its meridian as courses rise under open sky: Queen’s Chamber (+21.4 m), corbelled Grand Gallery (+21.4–43.0 m), and the red-granite King’s Chamber crowned by five relieving tiers of forty-three granite beams and a pitched limestone gable (+43.0–64.5 m)—the exact level where exterior ramps narrow from 9.0 m to 3.6 m before the outer collar unbuilds downward.',
     a => unbuiltPyramid(a, 8, 22, true), { day: 9 }),
   make('unbuilt-pyramid-plateau-loop', 'The unbuilt pyramid · Three-pyramid stone cascade', LADDERS, 18, 12, 'unbuilt_pyramid',
-    'Plateau-wide stone conservation stage (Turns 30–47, DamiLee 2026 video model): as Khufu’s 2.79 Mt notched scaffolding unbuilds top-down, offcut blocks feed Khafre (4.88 Mt final + 1.62 Mt offcuts), Menkaure (0.60 Mt) and a 1.00 Mt reusable stone grid while conserving 14.00 Mt total plateau limestone.',
+    'Follow conserved plateau limestone across turns 30–47: as Khufu’s 2.79 Mt outer collar unbuilds from apex to base, its cut blocks pass into Khafre (4.88 Mt final + 1.62 Mt collar), Menkaure (0.60 Mt), and a 1.00 Mt reserve yard while keeping total plateau stone at 14.00 Mt.',
     a => unbuiltPyramid(a, 30, 18), { day: 9 }),
-  make('unbuilt-pyramid-stub', 'The unbuilt pyramid · Preprint 42 m apex stub', LADDERS, 16, 10, 'unbuilt_pyramid',
-    'Dubray & Choi (2026, §4a) optimized apex stub stage (Turns 48–63): normal smooth courses rise directly to 120 m (width 41.9 m = 80 royal cubits), and only the top 26.6 m uses a stepped masonry collar—shrinking temporary surplus stone 38× from 1.21M m³ (47%) to ~31.2k m³ (1.2%).',
+  make('unbuilt-pyramid-stub', 'The unbuilt pyramid · Upper 42 m collar above 120 m', LADDERS, 16, 10, 'unbuilt_pyramid',
+    'Build smooth courses directly to 120 m (width 41.9 m = 80 royal cubits) and use a stepped masonry collar only for the top 26.6 m (Dubray & Choi 2026, §4a), cutting temporary collar stone thirty-eight-fold from 1.21M m³ to 31.2k m³.',
     a => unbuiltPyramid(a, 48, 16), { day: 9 }),
 
   // 2 · Curves and gravity
   make('six-eras-of-curve', 'Six eras of the curve', CURVES, 48, 35, 'six_eras_of_curve',
-    'Six 3D constructions in sequence: the Rhind 8/9 octagonal slab, Archimedes’s polygonal cylinders, Kepler’s swept-area ellipse, Newton’s polygonal impulses, Leibniz’s differential triad and Einstein’s curved spacetime funnel.',
+    'Six constructions of curvature in turn: the Rhind 8/9 octagon on a 9×9 grid, Archimedes and Liu Hui’s bounding polygons, Kepler’s equal-area ellipse, Newton’s polygonal impulses, Leibniz’s differential triad, and Einstein’s curved metric well.',
     sixErasCurve),
   make('simple-delta-sigma-partial', 'From staircase to hill', CURVES, 32, 14, 'simple_delta_sigma_partial',
-    'Concentric 3D stone terraces refine step height ∆y and stacked layer sum ∑ continuously into a smooth hemispherical hill.',
+    'Concentric stone terraces halve their step height ∆y as stacked layers ∑ approach a smooth hemispherical dome.',
     simpleDeltaSigma),
-  make('delta-sigma-partial', 'Step, sum and slice', CURVES, 36, 20, 'delta_sigma_partial',
-    'Two orthogonal 3D cutting planes (∂y/∂x and ∂y/∂z) sweep across a curved dome above discrete Riemann columns to span the local tangent plane.',
+  make('delta-sigma-partial', 'Step, sum, and slice', CURVES, 36, 20, 'delta_sigma_partial',
+    'Two perpendicular cutting planes (∂y/∂x and ∂y/∂z) sweep across a dome above stacked columns to span the tangent plane at their meeting point.',
     deltaSigmaPartial),
-  make('sigma-sum-shape', 'The geometry of a sum', CURVES, 24, 15, 'sigma_sum_shape',
-    'Cylindrical 3D polygonal slabs accumulate tier by tier inside the spherical envelope, showing ∑ as stacked spatial volume.',
+  make('sigma-sum-shape', 'The shape of a sum', CURVES, 24, 15, 'sigma_sum_shape',
+    'Polygonal slabs stack tier by tier inside a hemispherical shell, showing ∑ as accumulated solid volume.',
     sigmaSumShape),
   make('unified-dome-three-symbols', 'The stepped dome', CURVES, 36, 18, 'unified_dome_three_symbols',
-    'One 3D terraced ziggurat dome unifies top-view polygons (converging to a circle) and side-view steps (converging to an arch).',
+    'One terraced ziggurat dome holds two limits at once: seen from above, polygons approach a circle; seen from the side, steps approach an arch.',
     unifiedDomeSymbols),
-  make('calculus-slider', 'From arithmetic to calculus', CURVES, 32, 18, 'calculus_slider',
-    'Continuous 3D refinement from a four-sided stepped pyramid to a smooth hemisphere.',
+  make('calculus-slider', 'From steps to hemisphere', CURVES, 32, 18, 'calculus_slider',
+    'Refine a four-sided stepped pyramid continuously in sides and tiers until flat blocks pass into a smooth hemisphere.',
     calculusSlider),
   make('newton-vs-einstein-gravity', 'Newton and Einstein', CURVES, 48, 24, 'newton_vs_einstein_gravity',
-    'Side-by-side 3D comparison: Newton’s closed ellipse on a rigid flat 90° grid pulled by external 1/r² force arrows in separate time t (left), versus Einstein’s pinched spatial metric, vertical Sun worldline (ct↑) and force-free precessing helical geodesic with light cone (right).',
+    'Set Newton’s closed ellipse on a flat grid pulled by inward 1/r² impulses at left beside Einstein’s curved spatial grid, upright solar worldline (ct↑), and force-free precessing helical path at right.',
     newtonVsEinstein),
-  make('unified-all-eras-3d', 'Seven eras in one monument', CURVES, 64, 10, 'unified_all_eras_3d',
-    'Layers the Rhind 9×9 octagon plinth, Euclid’s polygon trap, the Ladders spine, Kepler’s off-center focal ellipse with equal-area ∑ wedges, Leibniz’s 0/1-to-smooth split dome, Newton’s Principia-to-Fluxions belt and Einstein’s rising ct↑ helical geodesic (explicitly multiplexing spatial height z and relativistic time ct on the shared vertical spine; turns 29–63 spotlight each era).',
+  make('unified-all-eras-3d', 'Seven eras on one spine', CURVES, 64, 10, 'unified_all_eras_3d',
+    'Gather the Rhind 9×9 octagon, Euclid’s bounding hexagons, the ladder spine, Kepler’s focal wedges, Leibniz’s split dome, Newton’s split orbit, and Einstein’s rising ct↑ helix onto one axis (turns 29–63 light each era in turn; spatial height z and time ct share the vertical spine).',
     a => monument3D(a, false)),
   make('unified-all-eras-ziggurat-3d', 'Seven eras with the ziggurat', CURVES, 64, 12, 'unified_all_eras_ziggurat_3d',
-    'Inscribes the seven-tier square Mesopotamian stepped ziggurat and front stairway ramp directly inside Leibniz’s split 0/1-to-smooth dome across all seven eras (turns 29–63 spotlight each era in sequence).',
+    'Inscribe the seven-tier square ziggurat and its front stair directly inside Leibniz’s split 0/1-to-smooth dome across all seven eras (turns 29–63 light each era in turn).',
     a => monument3D(a, true)),
   make('regge-paper-dome', 'Regge’s paper dome', CURVES, 40, 26, 'regge_paper_dome',
-    'Tullio Regge’s (1961) coordinate-free curvature: closing missing deficit angles ε_h at the hinges folds flat Euclidean triangles upward into a curved 3D simplicial dome.',
+    'Curvature without coordinates (Regge 1961): snip a wedge at each hinge and draw the edges together so flat Euclidean triangles fold upward into a curved dome.',
     reggePaperDome),
 
   // 3 · Counting, cords and spectral geometry
-  make('four-dials-machine', 'Four dials', CORDS, 32, 20, 'four_dials_machine',
-    'Four structural dials M = (H_d, Δ, Q, S) displayed in 3D: discrete state space, refinement scale, conserved symmetry ring and minimal-action geodesic.',
+  make('four-dials-machine', 'Four dials · State, scale, invariant, path', CORDS, 32, 20, 'four_dials_machine',
+    'Four parts of one rule M = (H_d, Δ, Q, S): the {0,1}³ dual-tetrahedron state space, refinement scale Δ, conserved invariant ring Q, and shortest action path S.',
     fourDialsMachine),
-  make('tuple-precedents-rosetta', 'Precedents for the four-part framework', CORDS, 40, 25, 'tuple_precedents_rosetta',
-    'Four 3D mathematical precedents side by side: Regge’s hinged simplices, Wilson’s cubic lattice gauge plaquette, Marsden–West discrete symplectic mechanics and Connes’s spectral triple.',
+  make('tuple-precedents-rosetta', 'Four precedents in discrete geometry', CORDS, 40, 25, 'tuple_precedents_rosetta',
+    'Four discrete constructions side by side: Regge’s hinged triangles, Wilson’s cubic gauge plaquette, Marsden and West’s area-preserving polygon orbit, and Connes’s spectral triple on {0,1}³.',
     tuplePrecedents),
   make('connes-five-letters', 'Connes’s five letters', CORDS, 40, 24, 'connes_five_letters',
-    'Alain Connes’s real even spectral triple (A, H, D, J, γ) realized on {0,1}³: corner algebra A, state amplitudes H, parity-flipping edge hops D, antipodal inversion J and Even/Odd tetrahedra γ.',
+    'Alain Connes’s spectral triple (A, H, D, J, γ) drawn on one cube: corner addresses A, complex quantum amplitudes H, one-bit Dirac edge hops D flipping between blue and gold tetrahedra, antipodal inversion J through zero, and even/odd parity grading γ.',
     connesFiveLetters),
-  make('what-is-d-chain', 'The chain and the Dirac operator', CORDS, 36, 22, 'what_is_d_chain',
-    'Kantorovich–Connes spectral distance in 3D: pulling two vertices apart locks the shortest arc razor-taut (|[D, f]| = 1) while the longer arc drapes in a 3D slack catenary.',
+  make('what-is-d-chain', 'Taut chain and slack arc · Dirac distance', CORDS, 36, 22, 'what_is_d_chain',
+    'Pull two points of a closed 28-link chain apart: distance d(p, q) is measured by the short arc pulled taut at unit slope (|[D, f]| = 1), while the remaining links drape slack below.',
     whatIsDChain),
-  make('origin-of-spectral-math', 'The origins of spectral geometry', CORDS, 40, 32, 'origin_of_spectral_math',
-    'Five 3D milestones from Pythagoras’s box diagonal and Dirac’s spinor square root to Weyl–Kac resonant modes, Gelfand–Naimark duality and the Chamseddine–Connes spectral action.',
+  make('origin-of-spectral-math', 'Five steps to spectral geometry', CORDS, 40, 32, 'origin_of_spectral_math',
+    'From Pythagoras’s box diagonal and Dirac’s first-order square root D to Weyl and Kac’s resonant modes, Gelfand–Naimark algebra-to-space recovery, and Chamseddine and Connes’s union of smooth sphere and discrete parity core.',
     originSpectralMath),
-  make('rosary-spectral-carry', 'Rosary and spectral carry', CORDS, 55, 22, 'rosary_spectral_carry',
-    'A 55-bead 3D Rosary ring with three-way hub and pendant cross steps through five ten-bead decade carries while counter-propagating Hilbert wave packets refocus at the hub.',
+  make('rosary-spectral-carry', 'Rosary and counter-running wave', CORDS, 55, 22, 'rosary_spectral_carry',
+    'Fifty-five beads in a draped loop with three-way hub and pendant cross step through five ten-bead carries while two counter-running quantum wave packets part and refocus at the hub.',
     rosarySpectralCarry),
-  make('five-counting-machines', 'Five counting machines', CORDS, 50, 16, 'five_counting_machines',
-    'Five 3D hardware architectures driven by one count: prayer-bead carry loop, dual-deck Suanpan abacus, Pascaline sautoir carry gears, binary ripple-carry cubes and coupled Bloch-sphere qubits.',
+  make('five-counting-machines', 'Five counting instruments', CORDS, 50, 16, 'five_counting_machines',
+    'One count carried through five instruments: a prayer-bead loop, a two-deck Suanpan abacus (one five-bead above four unit beads), Pascal’s toothed carry wheels, four ripple-carry binary cubes, and three coupled quantum Bloch spheres.',
     fiveCountingMachines),
-  make('wampum-binary-belt', 'Wampum · Binary shell-bead belt', CORDS, 48, 36, 'wampum_and_khipu',
-    'Haudenosaunee cylindrical White whelk (0) and Purple quahog (1) shell beads in 3D: from 1D Condolence Strings to the woven Two Row Kaswentha parallel worldlines and Hiawatha five-Nation Confederacy graph (non-volatile 2D ROM).',
+  make('wampum-binary-belt', 'Wampum · White and purple shell', CORDS, 48, 36, 'wampum_and_khipu',
+    'Cylindrical white whelk (0) and purple quahog (1) shell beads move from hanging Haudenosaunee Condolence Strings into the two parallel paths of the Two Row Kaswentha (1613) and the five-nation Hiawatha Confederacy belt.',
     wampumBinaryBelt, { day: 9 }),
-  make('inca-khipu-tree', 'Inca Khipu · Knotted tree and summation cord', CORDS, 48, 28, 'wampum_and_khipu',
-    'A semicircular 3D Inca Khipu with base-10 positional knot tiers (Single, Figure-8 and wrapped Long knots, with empty-cord rings marking zero), recursive subsidiary branches and an arching Top Summation Cord physically storing ∑ Pᵢ.',
+  make('inca-khipu-tree', 'Inca Khipu · Knots, empty zero, and sum cord', CORDS, 48, 28, 'wampum_and_khipu',
+    'Five pendant cords hang from an arched primary cord in base-ten tiers—single knots, figure-eight ones, wrapped long knots, and an unknotted ring marking empty zero—while an upper summation cord ties their live total ∑ Pᵢ.',
     incaKhipuTree, { day: 9 }),
-  make('inca-yupana-khipu', 'Inca Yupana and Khipu · Carry tray to knotted cord', CORDS, 40, 22, 'wampum_and_khipu',
-    'Felipe Guaman Poma de Ayala’s (1615) two-part Andean computing architecture in 3D: volatile seed carries on the stepped [5, 3, 2, 1] stone Yupana tray (RAM) tied permanently into positional Khipu knots (ROM).',
+  make('inca-yupana-khipu', 'Inca Yupana and Khipu · Stone tray to knotted cord', CORDS, 40, 22, 'wampum_and_khipu',
+    'Guaman Poma’s (1615) paired Andean reckoning tools: seeds step and carry across the carved [5, 3, 2, 1] terraces of the Yupana stone tray at left, while each settled decimal row is tied into permanent Khipu knots at right.',
     incaYupanaKhipu, { day: 9 }),
 ];

@@ -138,11 +138,11 @@ function drawRPSGears(a, mode) {
 
   const mA = RPS_MOVES[bestA], mB = RPS_MOVES[bestB];
   const outcome = delta === 0
-    ? mA.name + ' = ' + mB.name + ' · Tie (0°)'
+    ? mA.name + ' meets ' + mB.name + ' · Equal (0°)'
     : delta === 1
-      ? mA.name + ' ' + mA.verb + ' ' + mB.name + ' · Gear A wins (+120°)'
-      : mB.name + ' ' + mB.verb + ' ' + mA.name + ' · Gear B wins (−120°)';
-  a.caption((mode === 'bevel' ? 'Bevel tip-to-tip · Top ↻ CW drives Bottom ↺ CCW' : 'Spur side-by-side · Left ↻ CW meshes tooth-into-gap with Right ↺ CCW') + ' · ' + outcome);
+      ? mA.name + ' ' + mA.verb + ' ' + mB.name + ' (+120°)'
+      : mB.name + ' ' + mB.verb + ' ' + mA.name + ' (−120°)';
+  a.caption((mode === 'bevel' ? 'Tip to tip through zero · upper ↻ drives lower ↺' : 'Side by side · left ↻ meshes tooth into gap with right ↺') + ' · ' + outcome);
 }
 
 // ============================================================================
@@ -287,7 +287,7 @@ function drawFreeWillSpin101(a) {
   });
   a.dot(O, 4.0, gray(0.6), false);
   const perm = [0, 1, 2].map(i => (i === zeroAxis ? '0' : '1')).join('-');
-  a.caption('Act 1 · SPIN axiom · squared spin-1 along any orthogonal triad yields {' + perm + '} · antipodes +v ≡ −v share one ray in RP²');
+  a.caption('Postulate 1 · SPIN · any three perpendicular axes yield {' + perm + '} · opposite tips +v and −v share one line through zero');
 }
 
 const peresUser = { customAssign: null, conflict: null, note: '' };
@@ -332,7 +332,7 @@ function drawFreeWillPeres33(a) {
   if (peresUser.customAssign) {
     a.caption(peresUser.note);
   } else {
-    a.caption('Peres 33-ray cube · Branch ' + (bIdx + 1) + '/' + PERES_BRANCHES.length + ' (' + branch.choices.join(', ') + ') → ' + branch.conflict.type + ' contradiction · 0 valid 1-0-1 tables');
+    a.caption('Thirty-three lines · Branch ' + (bIdx + 1) + ' of ' + PERES_BRANCHES.length + ' (' + branch.choices.join(', ') + ') → ' + branch.conflict.type + ' clash · no pre-written 1-0-1 table holds');
   }
 }
 
@@ -355,8 +355,8 @@ function peresClick({ x, y, projectPoint }) {
   peresUser.customAssign = res.a;
   peresUser.conflict = res.conflict;
   peresUser.note = res.ok
-    ? 'Laplace’s Demon: set ' + PERES_RAYS[bestId].lbl + ' = ' + base[bestId] + ' (' + res.forced + ' forced) · click another ray (click outside to resume auto-proof)'
-    : '⚡ Contradiction (' + res.conflict.type + ') after setting ' + PERES_RAYS[bestId].lbl + ' = ' + base[bestId] + ' · no pre-assigned table survives';
+    ? 'Set ' + PERES_RAYS[bestId].lbl + ' = ' + base[bestId] + ' (' + res.forced + ' forced) · click another ray, or click outside to resume'
+    : 'Clash (' + res.conflict.type + ') after setting ' + PERES_RAYS[bestId].lbl + ' = ' + base[bestId] + ' · no pre-written table survives';
   return true;
 }
 
@@ -403,7 +403,7 @@ function drawFreeWillTwinLightcones(a) {
     a.dot(add3(bobC, uB), 4.2, col(a, gold), true);
   }
 
-  a.caption('Act 3 · TWIN + MIN + SPIN · spacelike-separated cones cannot share Alice’s frame, and 0 33-ray tables exist → response is not a function of the past');
+  a.caption('Postulates TWIN + MIN + SPIN · parted cones cannot share a frame, and no 33-ray table exists → the answer is not written beforehand');
 }
 
 // ============================================================================
@@ -604,14 +604,14 @@ function drawRosettaTipToTip(a) {
   }
 
   const stageText = [
-    '000 · empty origin (silence / neutral schwa /ə/)',
-    '001 · root regular tetrahedron · 4 objective IPA mouth tips',
-    '010 · 4 tip-to-tip primitive tetrahedra (3 outward corners per mouth tip)',
-    '011 · first wave of tip-to-tip Rosetta word tetrahedra',
-    '100 · all 36 Rosetta words placed on 21 tip-to-tip regular tetrahedra',
-    '101 · 5 verified genetic cognate spines span across the tetrahedral branches',
+    '000 · empty origin (rest / neutral breath)',
+    '001 · first tetrahedron · four places of the mouth',
+    '010 · four tip-to-tip tetrahedra · three outward corners each',
+    '011 · first wave of word tetrahedra',
+    '100 · thirty-six words across twenty-one tip-to-tip tetrahedra',
+    '101 · five attested cognate chords spanning the branches',
   ][turn];
-  a.caption('Rosetta tip-to-tip constellation · ' + stageText);
+  a.caption('Tip-to-tip Rosetta tree · ' + stageText);
 }
 
 // 3b–3d. Stella (35/36), Lightcone (tip-to-tip), and Nested (14/36) 36-Word Relation Embeddings
@@ -715,13 +715,13 @@ function drawRosettaRelation36(a, style) {
   a.dot(O, 3.8, col(a, coral), false);
 
   if (style === 'stella') {
-    a.caption('Stella Octangula in {0,1}³ · solved 4! minimum-crossing orientation: 35/36 words lie on cube edges, only 1 (Tiferet) crosses 0');
+    a.caption('Two interlocked tetrahedra in {0,1}³ · best of 24 alignments puts 35 of 36 words on cube edges; one (Tiferet) crosses zero');
   } else if (style === 'nested') {
-    a.caption('Nested tetrahedra stress test · even best 4! alignment gives only 14/36 direct pairs and 22/36 cross-wired chords (falsifies 1-to-1 isomorphism)');
+    a.caption('Nested tetrahedra test · even the best of 24 alignments pairs only 14 of 36 radially while 22 cross faces');
   } else {
     const rpsDeg = ['0°', '+120°', '−120°'][Math.floor(n / 4) % 3];
-    const z2Txt = n >= 12 ? 'Z₂ point-inverted (−p)' : 'Z₂ mirrored';
-    a.caption('Tip-to-tip Rosetta lightcone · Open throat & Voice meet at (0,0,0) · ' + z2Txt + ' · Z₃ twist ' + rpsDeg);
+    const z2Txt = n >= 12 ? 'inverted through zero (−p)' : 'mirrored';
+    a.caption('Tip-to-tip vocal cone · Open throat and Voice meet at zero · ' + z2Txt + ' · turn ' + rpsDeg);
   }
 }
 
@@ -854,10 +854,10 @@ export function top3JacobiEigen(A) {
 }
 
 const EIGEN_PRESETS = [
-  { name: 'All channels', chs: ['scale', 'alpha', 'mouth', 'struct', 'genetic'] },
-  { name: 'Music only (7 steps)', chs: ['scale'] },
-  { name: 'Mouth / IPA only', chs: ['mouth'] },
-  { name: 'Objective cognates & alphabet', chs: ['genetic', 'alpha'] },
+  { name: 'All five channels', chs: ['scale', 'alpha', 'mouth', 'struct', 'genetic'] },
+  { name: 'Scale steps alone', chs: ['scale'] },
+  { name: 'Mouth positions alone', chs: ['mouth'] },
+  { name: 'Cognates and letters', chs: ['genetic', 'alpha'] },
 ].map(cfg => {
   const S = buildRelationGram(cfg.chs);
   const eig = top3JacobiEigen(S);
@@ -904,7 +904,7 @@ function drawRelationEigen3D(a) {
     a.dot(p, i === focus ? 5.2 : 3.1, col(a, grpCol(t.grp)), true);
     if (a.flag('labels') && (i === focus || i % 4 === n % 4)) a.label(add3(p, [0, 0.068, 0]), t.lbl);
   });
-  a.caption('3D Jacobi eigenvectors of double-centered S = M·W·Mᵀ · ' + cur.name + ' (top 3 PCs = ' + cur.pct + '% variance)');
+  a.caption('Three principal axes of S = M·W·Mᵀ · ' + cur.name + ' (' + cur.pct + '% of variance)');
 }
 
 function drawRelationSkyEarthWheel(a) {
@@ -930,7 +930,7 @@ function drawRelationSkyEarthWheel(a) {
     a.dot(p, i === 20 ? 5.4 : hi ? 4.4 : 2.9, col(a, grpCol(t.grp)), true);
     if (a.flag('labels') && (hi || t.yRole === 0)) a.label(add3(p, [0, 0.068, 0]), t.lbl);
   });
-  a.caption('7-step musical equator wheel × Sky (+1) / Earth (−1) axis · Dao at (0,0,0) · spotlight: ' + REL_28_TERMS[spot].lbl);
+  a.caption('Seven-step scale wheel × Sky (+1) / Earth (−1) axis · Dao at zero · ' + REL_28_TERMS[spot].lbl);
 }
 
 // ============================================================================
@@ -961,7 +961,7 @@ function drawLadderBCCIsotropy(a) {
     a.dot(ctrL, 3.0 + 2.4 * bisect, col(a, gold), true);
   }
   pL.forEach(p => a.dot(p, 2.8, col(a, blue), true));
-  if (a.flag('labels')) a.label([-0.54, 0.50, 0], 'Real BCC (½,½,½) bisection');
+  if (a.flag('labels')) a.label([-0.54, 0.50, 0], 'BCC (½,½,½) bisection');
 
   // Right: Reciprocal FCC 12-neighbor Nyquist spheres (74.05%) vs anisotropic SC cube
   const fcc = [
@@ -978,9 +978,9 @@ function drawLadderBCCIsotropy(a) {
     if (a.flag('trails')) a.ring(p, 0.21 * Math.SQRT2 * 0.5 * bisect, col(a, jade) || gray(0.22), 0.65);
   });
   a.dot(ctrR, 4.0, col(a, gold), true);
-  if (a.flag('labels')) a.label([0.54, 0.50, 0], 'Reciprocal FCC (74.05%)');
+  if (a.flag('labels')) a.label([0.54, 0.50, 0], 'Twelve FCC neighbors (74.05%)');
 
-  a.caption('Rung +2 · Kuhn–Maubach body-diagonal bisection inserts BCC (½,½,½), lifting reciprocal Nyquist packing from 52.36% (SC) to 74.05% (FCC)');
+  a.caption('Postulate +2 · bisecting the [1,1,1] diagonal adds the body center (½,½,½) and lifts reciprocal sphere packing from 52.36% to 74.05%');
 }
 
 // Rung +3: Stinespring 3-Qubit Reversible Unitary Dilation |a,b,0> -> |a,0,b> & BCC Dirac Spinor Walk
@@ -1040,9 +1040,9 @@ function drawLadderUnitaryDirac(a) {
       }
     }
   }
-  if (a.flag('labels')) a.label([0.48, 0.52, 0], 'BCC Dirac spinor cone');
+  if (a.flag('labels')) a.label([0.48, 0.52, 0], 'Dirac spinor light cone');
 
-  a.caption('Rung +3 · Stinespring ancilla SWAP dilates irreversible 1→0 reset into unitary U†U = I while complex amplitudes form a Dirac light cone');
+  a.caption('Postulate +3 · an ancilla bit turns 1 → 0 reset into a reversible swap (U†U = I) while complex phases sharpen a Dirac cone');
 }
 
 // Rung +4: Fermionic Spin & 2n^2 = 2, 8, 18, 32 Shells vs Naive 2^n = 2, 4, 8, 16
@@ -1090,7 +1090,7 @@ function drawLadderPauliShells(a) {
   }
   if (a.flag('labels')) a.label([0.54, 0.54, 0], 'Binary 2ⁿ = ' + (2 ** maxN) + (maxN >= 3 ? ' ≠ ' + (2 * maxN * maxN) : ''));
 
-  a.caption('Rung +4 · SO(3) spherical harmonics (n² orbitals) × SU(2) Pauli spin-½ give 2n² = 2, 8, 18, 32—breaking naive 2ⁿ = 16 doubling at n = 3');
+  a.caption('Postulate +4 · spherical harmonics (n²) with two spin states yield 2n² = 2, 8, 18, 32—parting from binary 2ⁿ = 16 at n = 3');
 }
 
 // Rung +5: 3D Gauge Plaquette Links & Mexican-Hat Higgs Symmetry Breaking V(Phi) = mu^2 |Phi|^2 + lambda |Phi|^4
@@ -1139,8 +1139,8 @@ function drawLadderHiggsGauge(a) {
   if (vMin > 0.05 && a.flag('trails')) a.line(ballPos, gc, col(a, gold), 1.1);
 
   a.caption(vMin < 0.04
-    ? 'Rung +5 · unbroken gauge symmetry (μ² > 0, vacuum v = 0 at center) · massless cubic Wilson plaquette links'
-    : 'Rung +5 · Higgs symmetry breaking (μ² < 0) · Mexican-hat vacuum settles onto circle |Φ| = v = ' + vMin.toFixed(2) + ', giving gauge links mass g·v');
+    ? 'Postulate +5 · unbroken symmetry (μ² > 0, minimum at zero) · gauge links carry no mass'
+    : 'Postulate +5 · broken symmetry (μ² < 0) · minimum settles onto the circle |Φ| = ' + vMin.toFixed(2) + ', stiffening links with mass');
 }
 
 // Rung +6: 3D [7,4] Hamming Parity-Check Cube Repair & Compartment Mitosis
@@ -1185,7 +1185,7 @@ function drawLadderHammingMitosis(a) {
   if (syndrome > 0 && sub >= 1.2) {
     a.line(hPts[syndrome], hPts[0], col(a, gold), 2.0);
   }
-  if (a.flag('labels')) a.label([-0.50, 0.52, 0], syndrome > 0 ? 'Syndrome ' + syndrome.toString(2).padStart(3, '0') + ' → bit #' + syndrome : 'H·c = 000 (repaired)');
+  if (a.flag('labels')) a.label([-0.50, 0.52, 0], syndrome > 0 ? 'Syndrome ' + syndrome.toString(2).padStart(3, '0') + ' → place ' + syndrome : 'H·c = 000 · clean');
 
   // Right (+0.48): 3D Metabolic Membrane Fission (1 compartment pinching through waist into 2 daughter cells!)
   const split = ease((t / period));
@@ -1197,9 +1197,9 @@ function drawLadderHammingMitosis(a) {
     ring3D(a, cellC, cellR, 'xz', col(a, cyan) || gray(0.35), 0.85, 28);
     a.dot(cellC, 3.6, col(a, gold), true); // replicated invariant template core inside each daughter cell!
   }
-  if (a.flag('labels')) a.label([0.48, 0.52, 0], split > 0.65 ? '2 daughter cells' : 'Membrane fission');
+  if (a.flag('labels')) a.label([0.48, 0.52, 0], split > 0.65 ? 'Two daughter shells' : 'Dividing shell');
 
-  a.caption('Rung +6 · [7,4] Hamming parity cube locates thermal bit-flip #' + (errBit + 1) + ' via 3-bit syndrome while bounded compartment divides');
+  a.caption('Postulate +6 · a [7,4] parity cube names single-bit flip ' + (errBit + 1) + ' by its three-bit corner while a bounded shell divides');
 }
 
 // Rung +7: Exact 3D BCC Sommerville Tetrahedra (90 deg x 4 = 360, 60 deg x 6 = 360) & Regge Deficit-Angle Gravity
@@ -1279,16 +1279,16 @@ function drawLadderReggeBCC(a) {
 
   const deficitDeg = (mass * 14.8).toFixed(1);
   a.caption(mass < 0.05
-    ? 'Rung +7 · flat BCC Sommerville tiling · axial 90°×4 = 360° & diagonal 60°×6 = 360° (deficit ε_h = 0°, vs. +7.36° regular-tetra gap)'
-    : 'Rung +7 · Regge action ∑ l_h ε_h · radial bond contraction opens hinge deficit ε_h = +' + deficitDeg + '°, bending the passing null ray');
+    ? 'Postulate +7 · flat BCC Sommerville tiling · four 90° axial and six 60° diagonal hinges close 360° (unlike regular tetrahedra)'
+    : 'Postulate +7 · shortening radial bonds opens hinge deficit +' + deficitDeg + '°, bending a passing ray');
 }
 
 // ============================================================================
 // CATALOG EXPORT (17 INDIVIDUAL 3D STUDIES)
 // ============================================================================
 
-const GRP_FA = 'Gears, rays and Rosetta constellations';
-const GRP_LADDER = 'Generative formal ladder';
+const GRP_FA = 'Gears, rays, and Rosetta';
+const GRP_LADDER = 'The formal ladder';
 const SRC_SEFER = 'https://github.com/jdc4444/geometry-of-nothing/blob/main/research/sefer-raziel-and-charakteres.md';
 const SRC_LADDER = 'https://github.com/jdc4444/geometry-of-nothing/blob/main/research/generative-formal-ladder.md';
 const SRC_MATH = 'https://github.com/jdc4444/geometry-of-nothing/blob/main/sources/mathematics-computation-and-science.md';
@@ -1313,85 +1313,80 @@ function makeStudy(id, title, group, period, previewTurn, source, details, draw,
 }
 
 export const studies = [
-  // Session fa39250e: RPS Tetrahedral Gears (2 individual drafts)
-  makeStudy('rps-bevel-gears', 'Rock–Paper–Scissors · Coaxial tip-to-tip bevel gears', GRP_FA, 24, 5,
-    'Sansukumi Z₃ · Vitruvius X.9 · rps_tetra.html (Bevel mode)',
-    'Two regular tetrahedra touch apex-to-apex at (0,0,0): the upper blue gear spins continuously clockwise (+ω) while driving the lower amber gear counterclockwise (−ω) through a central bevel pinion ring, cycling cleanly through 0° Tie, +120° win and −120° loss chords.',
+  makeStudy('rps-bevel-gears', 'Three-tooth bevel gears · Tip to tip', GRP_FA, 24, 5,
+    'Sansukumi Z₃ · Vitruvius X.9',
+    'Two regular tetrahedra meet tip to tip at zero. As the upper solid turns clockwise, a bevel ring at the shared apex drives the lower solid counterclockwise, stepping through equal (0°), +120°, and −120° chords. Click to advance the phase by one third of a turn.',
     a => drawRPSGears(a, 'bevel'),
     { onClick() { rpsState.phaseShift = (rpsState.phaseShift + 1) % 3; return true; } }),
-  makeStudy('rps-spur-gears', 'Rock–Paper–Scissors · Interlocking side-by-side spur gears', GRP_FA, 24, 10,
-    'Sansukumi Z₃ · Pascaline Carry Gear · rps_tetra.html (Spur mode)',
-    'Horizontal three-tooth tetrahedral spur gears spin in opposite senses (Left ↻ CW, Right ↺ CCW) at center offset 0.86 R so each corner tooth physically meshes into the opposing 120° gap across (0,0,0). Click to shift tooth engagement by +120°.',
+  makeStudy('rps-spur-gears', 'Three-tooth spur gears · Tooth and gap', GRP_FA, 24, 10,
+    'Sansukumi Z₃ · Pascaline Carry Gear',
+    'Set two regular tetrahedra side by side at offset 0.86 R and turn them in opposite senses (clockwise and counterclockwise): each three-fold corner tooth meshes cleanly into the opposing 120° spur gap across zero. Click to shift engagement by one third of a turn.',
     a => drawRPSGears(a, 'spur'),
     { onClick() { rpsState.phaseShift = (rpsState.phaseShift + 1) % 3; return true; } }),
 
-  // Session fa39250e: Conway & Kochen Free Will Theorem (3 individual acts)
-  makeStudy('free-will-spin-101', 'Free Will Theorem · Act 1: SPIN 1-0-1 projective rays', GRP_FA, 18, 8,
-    'Conway & Kochen, Found. Phys. 36:1441 (2006); Notices AMS 56:226 (2009) · Act 1',
-    'Squared spin-1 measured along any three mutually orthogonal axes yields one 0 and two 1s ({1, 0, 1}). Because S_v² = S_{−v}², opposite endpoints +v and −v belong to the same projective ray in RP² passing straight through (0,0,0).',
+  makeStudy('free-will-spin-101', 'Thirty-three rays · I. The 1–0–1 triad', GRP_FA, 18, 8,
+    'Conway & Kochen, Found. Phys. 36:1441 (2006); Notices AMS 56:226 (2009)',
+    'Measure squared quantum spin-1 along any three perpendicular lines and two come back 1 while one comes back 0. Because +v and −v give the same square, antipodal tips belong to one projective ray through zero in RP².',
     drawFreeWillSpin101),
-  makeStudy('free-will-peres-33', 'Free Will Theorem · Act 2: Peres–Conway 33-ray cube', GRP_FA, 24, 10,
+  makeStudy('free-will-peres-33', 'Thirty-three rays · II. No pre-written table', GRP_FA, 24, 10,
     'Peres, J. Phys. A 24:L175 (1991) · Conway & Kochen, Notices AMS 56:226 (2009)',
-    'One reference cube and three 45°-rotated dual cubes define 33 projective rays (66 antipodal surface points), 72 orthogonal pairs and 16 triads. Auto-steps through all six symmetry-reduced branches of the Kochen–Specker proof showing every pre-assigned 1-0-1 table collides in a 0⊥0 or 1-1-1 contradiction. Click any ray dot to test assignments interactively.',
+    'One cube and three 45°-turned dual cubes fix thirty-three projective rays through zero, seventy-two right angles, and sixteen triads (Peres / Kochen–Specker). Stepping through all six branches shows that every attempt to color those quantum rays 1–0–1 in advance hits a 0⊥0 or 1–1–1 contradiction. Click any ray tip to test an assignment by hand.',
     drawFreeWillPeres33,
     { onClick: peresClick }),
-  makeStudy('free-will-twin-lightcones', 'Free Will Theorem · Act 3: Entangled twin lightcones', GRP_FA, 24, 14,
-    'Minkowski (1908) · Conway & Kochen, Notices AMS 56:226 (2009) · Act 3',
-    'An entangled spin-0 singlet splits from (0,0,0) into spacelike-separated 3D Minkowski double lightcones: Alice chooses an orthogonal triad while Bob chooses a single ray w. Because TWIN requires matching answers when w ∈ (x,y,z), MIN forbids superluminal frame leakage and Act 2 proves zero 33-ray lookup tables exist, the particle’s response cannot be a function of past information.',
+  makeStudy('free-will-twin-lightcones', 'Thirty-three rays · III. Parted lightcones', GRP_FA, 24, 14,
+    'Minkowski (1908) · Conway & Kochen, Notices AMS 56:226 (2009)',
+    'From zero, a paired quantum state parts into two distant twin lightcones: Alice picks a perpendicular triad while Bob picks one ray w. When w matches one of Alice’s three lines, their answers agree; distance forbids Bob from knowing Alice’s frame, and Act II forbids a pre-written table—so the outcome is not determined by anything prior.',
     drawFreeWillTwinLightcones),
 
-  // Session fa39250e: Rosetta 36-Word 3D Constellations (4 individual drafts)
-  makeStudy('rosetta-tip-to-tip', 'Rosetta 36-word constellation · Tip-to-tip budding tetrahedra', GRP_FA, 12, 10,
-    'Jakobson, Fant & Halle (1952) · Baxter & Sagart (2014) · rosetta_tip_to_tip.html',
-    'Six binary turns (000 → 101) bud 21 regular tetrahedra tip-to-tip out of the empty origin: four objective IPA mouth tips (001) each sprout three non-zero primitive corners (010), which bud the 36 Rosetta words (011–100) spanned by five verified genetic cognate spines (101).',
+  makeStudy('rosetta-tip-to-tip', 'Rosetta thirty-six · Tip-to-tip budding', GRP_FA, 12, 10,
+    'Jakobson, Fant & Halle (1952) · Baxter & Sagart (2014)',
+    'Six binary steps (000 → 101) bud twenty-one regular tetrahedra tip to tip from an empty origin: four places in the mouth (001) each open three corners (010) to hold thirty-six words (011–100), crossed by five attested cognate chords (101).',
     drawRosettaTipToTip),
-  makeStudy('rosetta-stella-36', 'Rosetta 36-word relation · Stella Octangula (35/36 adjacent)', GRP_FA, 24, 6,
-    'Jakobson (1960) · Lotz (1962) · Baxter & Sagart (2014) · rosetta_honest_futuro.html',
-    'Places the four IPA vocal-tract lobes on even cube corners T₀ and solves all 4! = 24 permutations of the four physical primitives on odd antipodal corners T₁ inside {0,1}³: 35 of the 36 Rosetta words connect along adjacent cube edges, leaving a single antipodal crossing (Tiferet) through 0. Honest seam: IPA place and genetic cognates are objective; the four physical primitives are an interpretive semantic grouping.',
+  makeStudy('rosetta-stella-36', 'Rosetta thirty-six · Interlocked tetrahedra (35 of 36)', GRP_FA, 24, 6,
+    'Jakobson (1960) · Lotz (1962) · Baxter & Sagart (2014)',
+    'Place four positions of the mouth on the even corners of a cube and test all twenty-four placements of four actions on the odd antipodal corners of the Stella Octangula inside {0,1}³. At minimum crossing, thirty-five of thirty-six words join along cube edges while one (Tiferet) crosses zero. Seam: mouth position and cognate links are measured; the four action classes are an interpretive grouping.',
     a => drawRosettaRelation36(a, 'stella')),
-  makeStudy('rosetta-lightcone-36', 'Rosetta 36-word relation · Tip-to-tip vocal lightcone', GRP_FA, 24, 14,
-    'Pāṇini · Sefer Yetzirah 2:3 · Jakobson (1960) · rosetta_honest_futuro.html',
-    'Two apex-to-apex regular tetrahedra meet at (0,0,0): three oral closures (Lips, Tongue-tip, Velar) taper down to Open Throat at 0 while Voice flares into Stone, Cover and Cut below, stepping through Z₃ 120° counter-twists and Z₂ (−p) point inversion.',
+  makeStudy('rosetta-lightcone-36', 'Rosetta thirty-six · Vocal double cone', GRP_FA, 24, 14,
+    'Pāṇini · Sefer Yetzirah 2:3 · Jakobson (1960)',
+    'Two tetrahedra meet tip to tip at zero to form a double lightcone: three closures of the mouth (Lips, Tongue-tip, Velar) narrow to Open Throat at the origin, while Voice opens below into Stone, Cover, and Cut across third-turn twists and inversion through zero.',
     a => drawRosettaRelation36(a, 'lightcone')),
-  makeStudy('rosetta-nested-36', 'Rosetta 36-word relation · Nested tetrahedra falsification (14/36)', GRP_FA, 24, 8,
-    'Köhler (1929) Bouba–Kiki seam · rosetta_honest_futuro.html (Nested)',
-    'Concentric co-aligned inner Voice and outer Primitive tetrahedra test naive 1-to-1 sound symbolism: even under the best of all 24 permutations, only 14/36 words pair radially while 22/36 cross-wire across faces.',
+  makeStudy('rosetta-nested-36', 'Rosetta thirty-six · Nested test (14 of 36)', GRP_FA, 24, 8,
+    'Köhler (1929) Bouba–Kiki seam',
+    'Nest one tetrahedron inside another in the same orientation to test naive one-to-one sound symbolism: even under the best of all twenty-four alignments, only fourteen of thirty-six words pair radially while twenty-two cross-wire.',
     a => drawRosettaRelation36(a, 'nested')),
 
-  // Session fa39250e: Relation Matrix S = M*W*M^T (2 individual 3D layouts)
-  makeStudy('relation-eigen-3d', 'Relation Gram matrix · Live 3D Jacobi eigenvectors', GRP_FA, 32, 3,
-    'Jacobi, Crelle’s J. 30:51–94 (1846) · Torgerson (1952) MDS · relation_matrix_3d.html',
-    'Computes the exact real Jacobi eigendecomposition of the double-centered feature Gram matrix S = M·W·Mᵀ across 28 musical, alphabetic, articulatory and etymological terms, morphing cleanly across All Channels, Music Only, Mouth/IPA Only and Objective Cognates.',
+  makeStudy('relation-eigen-3d', 'Shared-feature matrix · Three principal axes', GRP_FA, 32, 3,
+    'Jacobi (1846) · Torgerson (1952)',
+    'Take twenty-eight musical, alphabetic, spoken, and etymological terms and draw their top three principal axes directly from the shared-feature matrix S = M·W·Mᵀ, stepping from all five channels to scale steps alone, mouth positions alone, and cognates with letters.',
     drawRelationEigen3D),
-  makeStudy('relation-sky-earth-wheel', 'Relation Gram matrix · Seven-step Sky–Earth wheel', GRP_FA, 28, 20,
-    'Guido of Arezzo (c. 1030) · Bharata Muni Ch. 28 · relation_matrix_3d.html',
-    'Arranges the seven diatonic / solfège / svara degrees around the horizontal equator ring crossed by the vertical Sky (+1) to Earth (−1) structural axis, anchoring Dao at the shared (0,0,0) omphalos.',
+  makeStudy('relation-sky-earth-wheel', 'Shared-feature matrix · Seven-step Sky–Earth wheel', GRP_FA, 28, 20,
+    'Guido of Arezzo (c. 1030) · Bharata Muni Ch. 28',
+    'Lay the seven degrees of the scale around an equatorial wheel and cross it with a vertical axis from Earth (−1) to Sky (+1), holding Dao at zero where ring and axis meet.',
     drawRelationSkyEarthWheel),
 
-  // Session 691103b0: Eight-Rung Generative Formal Ladder (+2 through +7 in 3D)
-  makeStudy('ladder-bcc-isotropy', 'Formal ladder +2 · BCC bisection and FCC 74.05% isotropy', GRP_LADDER, 24, 12,
-    'Kuhn (1960) · Petersen & Middleton (1962) · Hales (2005) · Rung +2',
-    'Longest-edge bisection of the [0,1]³ carry cube along its [1,1,1] body diagonal inserts the (½,½,½) BCC center (left), dualizing in reciprocal frequency space to 12-neighbor FCC Nyquist spheres at 74.05% packing density (right) and restoring O(k⁴) wave isotropy.',
+  makeStudy('ladder-bcc-isotropy', 'Postulate +2 · Body center and twelve neighbors', GRP_LADDER, 24, 12,
+    'Kuhn (1960) · Petersen & Middleton (1962) · Hales (2005)',
+    'One rule added on the ladder: bisect the carry cube’s [1,1,1] diagonal to place a ninth point at the BCC body center (½, ½, ½). Without it, simple cubic waves favor the axes and reciprocal spheres pack only 52.36%; with it, reciprocal space gains twelve equal FCC neighbors at 74.05% density.',
     drawLadderBCCIsotropy, { planar: true }),
-  makeStudy('ladder-unitary-dirac', 'Formal ladder +3 · Stinespring unitary cube and Dirac walk', GRP_LADDER, 24, 15,
-    'Sz.-Nagy (1953) · Stinespring (1955) · Białynicki-Birula, Phys. Rev. D 49:6920 (1994)',
-    'Replacing classical probabilities with complex SU(2) amplitudes requires reversible evolution (U†U = I): an ancilla qubit dilates Way’s irreversible 1→0 reset into a unitary SWAP |a,b,0⟩ ↔ |a,0,b⟩ (left) while BCC spinor hops form a ballistic Dirac light cone via destructive interior interference (right).',
+  makeStudy('ladder-unitary-dirac', 'Postulate +3 · Reversible swap and spinor cone', GRP_LADDER, 24, 15,
+    'Sz.-Nagy (1953) · Stinespring (1955) · Białynicki-Birula (1994)',
+    'One rule added on the ladder: complex quantum amplitudes under reversible unitary steps (U†U = I). Without an extra ancilla place, clearing 1 → 0 erases history; swapping into |a, 0, b⟩ preserves reversibility while alternating BCC spinor phases sharpen a Dirac light cone.',
     drawLadderUnitaryDirac, { planar: true }),
-  makeStudy('ladder-pauli-shells', 'Formal ladder +4 · Pauli 2n² spin shells vs. 2ⁿ binary doubling', GRP_LADDER, 32, 20,
-    'Pauli (1925) · Fock, Z. Phys. 98:145–154 (1935) · Rung +4',
-    'Side-by-side 3D test of atomic shell capacities: 3D rotational angular momentum ∑(2ℓ+1) = n² times two SU(2) spin-½ states yields 2n² = 2, 8, 18, 32 (left), breaking away from naive 1D binary doubling 2ⁿ = 2, 4, 8, 16 (right) at n = 3 (18 ≠ 16).',
+  makeStudy('ladder-pauli-shells', 'Postulate +4 · Spin shells 2n² vs. binary 2ⁿ', GRP_LADDER, 32, 20,
+    'Pauli (1925) · Fock (1935)',
+    'One rule added on the ladder: three-dimensional rotational harmonics paired with two-valued quantum spin. Naive binary doubling predicts shell sizes 2ⁿ = 2, 4, 8, 16; spherical harmonics ∑(2ℓ + 1) = n² times two spin states force the periodic shells 2n² = 2, 8, 18, 32, parting at the third shell (18 ≠ 16).',
     drawLadderPauliShells, { planar: true }),
-  makeStudy('ladder-higgs-gauge', 'Formal ladder +5 · Gauge plaquette links and Higgs sombrero', GRP_LADDER, 32, 20,
-    'Yang & Mills (1954) · Higgs (1964) · Wilson, Phys. Rev. D 10:2445 (1974) · Rung +5',
-    'Local phase covariance promotes cubic lattice edges to non-Abelian Wilson plaquette holonomies (top); driving μ² < 0 deforms the scalar potential V(Φ) = μ²|Φ|² + λ|Φ|⁴ into a 3D Mexican-hat sombrero whose vacuum circle |Φ| = v > 0 stiffens gauge links with mass g·v.',
+  makeStudy('ladder-higgs-gauge', 'Postulate +5 · Local phase links and broken symmetry', GRP_LADDER, 32, 20,
+    'Yang & Mills (1954) · Higgs (1964) · Wilson (1974)',
+    'One rule added on the ladder: local phase freedom along every cube edge, closed around square plaquettes. While μ² > 0, the bowl rests symmetric at zero and links stay massless; when μ² turns negative, the center rises and the ground state settles onto a ring |Φ| = v > 0, stiffening edge links with mass.',
     drawLadderHiggsGauge),
-  makeStudy('ladder-hamming-mitosis', 'Formal ladder +6 · [7,4] Hamming syndrome cube and fission', GRP_LADDER, 28, 8,
-    'Hamming (1950) · Landauer (1961) · von Neumann (1966) · Eigen (1971) · Rung +6',
-    'Under thermal bit-flip noise, three parity checks map single-bit errors onto non-zero corners 001–111 of the 3D [7,4] Hamming syndrome cube and flip the corrupted coordinate back to H·c = 000 (left) while a bounded metabolic shell pinches into two template-carrying daughter cells (right).',
+  makeStudy('ladder-hamming-mitosis', 'Postulate +6 · Parity repair and cell division', GRP_LADDER, 28, 8,
+    'Hamming (1950) · Landauer (1961) · von Neumann (1966) · Eigen (1971)',
+    'One rule added on the ladder: thermal noise, answered by parity checks inside a bounded shell. Without error repair, random flips erase a word faster than copy-and-carry can preserve it; three parity checks map any single flip onto corners 001–111 of a [7,4] Hamming cube and restore H·c = 000 as the shell divides.',
     drawLadderHammingMitosis, { planar: true }),
-  makeStudy('ladder-regge-bcc-gravity', 'Formal ladder +7 · BCC Sommerville tiling and Regge curvature', GRP_LADDER, 32, 16,
-    'Sommerville, Proc. Edinb. Math. Soc. 41:49 (1923) · Regge, Nuovo Cim. 19:558 (1961)',
-    'Regular tetrahedra fail to tile flat 3D space (five around an edge leave a +7.36° gap), whereas BCC (½,½,½) Sommerville tetrahedra close flat space identically with 90°×4 = 360° axial and 60°×6 = 360° diagonal hinges (ε_h = 0°). Contracting radial edge lengths near a central mass opens positive Regge hinge deficits ε_h > 0 and bends passing null rays.',
+  makeStudy('ladder-regge-bcc-gravity', 'Postulate +7 · Space-filling tetrahedra and hinge curvature', GRP_LADDER, 32, 16,
+    'Sommerville (1923) · Regge (1961)',
+    'One rule added on the ladder: variable edge lengths on a space-filling BCC tetrahedral mesh. Regular tetrahedra leave a 7.36° gap when five meet around an edge, whereas BCC Sommerville tetrahedra close flat space cleanly (4 × 90° = 360° and 6 × 60° = 360°). Shortening radial bonds around a central mass opens positive Regge hinge deficits and bends a passing ray.',
     drawLadderReggeBCC),
 
   // Session fa39250e: Angkor Wat Mandala, 6-Layer Scan-Parity Grammar, Quarry-Baray Hydraulics & Dry-Stack Mechanics

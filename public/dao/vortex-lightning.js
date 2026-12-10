@@ -125,8 +125,8 @@ function drawFableHyperboloid(a) {
   }
 
   a.caption(waist <= 0.02
-    ? 'x² + z² − y² = 0 · pinched double cone · 0D singular apex chokes counter-current at (0,0,0)'
-    : 'x² + z² − y² = ' + waist.toFixed(2) + '² · 32 straight skew lines weave an open air-core throat (air ↑ inside, water ↓ outside)');
+    ? 'x² + z² − y² = 0 · pinched double cone · a point throat chokes counter-currents at zero'
+    : 'x² + z² − y² = ' + waist.toFixed(2) + '² · thirty-two straight lines rule an open throat (air ↑ within, water ↓ around)');
 }
 
 export function hopfFiberPoint(eta, phi0, psi) {
@@ -158,7 +158,7 @@ function drawFableHopf(a) {
     }
   });
 
-  a.caption('Robinson / Penrose Hopf congruence (S¹ ↪ S³ → S²) · ' + shells + ' nested Villarceau torus shell' + (shells > 1 ? 's' : '') + ' · linking number = 1');
+  a.caption('Hopf fibers (S¹ ↪ S³ → S²) · ' + shells + ' nested Villarceau torus shell' + (shells > 1 ? 's' : '') + ' · each ring links every other once');
 }
 
 const FABLE_TET_TIPS = [
@@ -209,7 +209,7 @@ function drawFableLeapStella(a) {
     a.dot(pt, i === maxN ? 4.4 : 1.7, col(a, lvl % 2 === 0 ? cyan : gold), true);
   }
   a.dot(O, 4.2, col(a, coral), false);
-  a.caption('x(n) = ∑ dₖ(−2)ᵏ e_dₖ inside Stella Octangula · turn ' + maxN + ' / 255 · alternating +1, −2, +4, −8 homothety');
+  a.caption('x(n) = ∑ dₖ(−2)ᵏ e_dₖ inside two interlocked tetrahedra · turn ' + maxN + ' of 255 · scales +1, −2, +4, −8 across zero');
 }
 
 function drawFableRP2vsRP3(a) {
@@ -238,7 +238,7 @@ function drawFableRP2vsRP3(a) {
   a.dot(cL, 3.6, col(a, gold), true);
   if (a.flag('labels')) {
     a.label([-0.56, 0.54, 0], '2D RP² (det = −1)');
-    a.label([-0.56, -0.54, 0], sign > 0 ? 'right-2D' : 'MIRROR-FLIPPED');
+    a.label([-0.56, -0.54, 0], sign > 0 ? 'right-handed' : 'mirror-reversed');
   }
 
   // Right: 3D RP^3 = SO(3) Ball (orientable: both transverse axes flip = 180 deg roll, det = +1!)
@@ -258,10 +258,10 @@ function drawFableRP2vsRP3(a) {
   a.dot(cR, 3.6, col(a, cyan), true);
   if (a.flag('labels')) {
     a.label([0.56, 0.54, 0], '3D RP³ ≅ SO(3) (det = +1)');
-    a.label([0.56, -0.54, 0], sign > 0 ? 'right-3D (0° / 720°)' : 'right-3D (180° roll)');
+    a.label([0.56, -0.54, 0], sign > 0 ? 'upright (0° / 720°)' : 'half-turn roll (180°)');
   }
 
-  a.caption('Antipodal passes = ' + passes.toFixed(2) + ' · 2D RP² mirror-flips handedness (det = −1), whereas 3D RP³ rolls 180° (det = +1) and resets at 720°');
+  a.caption('Pass ' + passes.toFixed(2) + ' · crossing the rim in 2D RP² mirrors handedness (det = −1); in 3D RP³ it rolls 180° (det = +1) and returns at 720°');
 }
 
 // ============================================================================
@@ -357,7 +357,7 @@ function drawNullBackForth(a) {
   }
   const cur = NULL_LEGS_0[idx];
   renderStrikePair(a, cur.inB, cur.outB, u, cur.pol > 0 ? gold : cyan, cur.pol > 0 ? cyan : gold);
-  a.caption('Strike ' + (idx + 1) + ' / 12 · deterministic fractal bolt threads dead-center through (0,0,0) (' + (cur.pol > 0 ? '−cone → 0 → +cone' : '+cone → 0 → −cone') + ')');
+  a.caption('Strike ' + (idx + 1) + ' of 12 · a repeatable jagged bolt threads straight through zero (' + (cur.pol > 0 ? '−cone → 0 → +cone' : '+cone → 0 → −cone') + ')');
 }
 
 const CUBE_C = 0.48;
@@ -406,10 +406,10 @@ function drawNullCarryStrike(a) {
   const b0 = st.n.toString(2).padStart(3, '0'), b1 = st.nxt.toString(2).padStart(3, '0');
   const dH = st.carryDepth + 1;
   a.caption(st.isNull
-    ? '⚡ antipodal carry ' + b0 + ' → (0,0,0) → ' + b1 + ' (ν₂ = ' + st.carryDepth + ', Δ_H = 3) · body-diagonal bolt pierces 0'
+    ? 'Antipodal carry ' + b0 + ' → 0 → ' + b1 + ' (depth ' + st.carryDepth + ', three places flip) · body-diagonal bolt pierces zero'
     : st.carryDepth === 1
-      ? 'face-diagonal carry ' + b0 + ' → ' + b1 + ' (ν₂ = 1, Δ_H = ' + dH + ') · 2-bit carry crosses face center'
-      : 'cube-edge tick ' + b0 + ' → ' + b1 + ' (ν₂ = 0, Δ_H = 1) · 1-bit stepped leader toward 011 / 111 carry');
+      ? 'Face-diagonal carry ' + b0 + ' → ' + b1 + ' (depth 1, ' + dH + ' places flip) · two-place carry crosses the face'
+      : 'Edge tick ' + b0 + ' → ' + b1 + ' (depth 0, one place flips) · stepping toward the carry');
 }
 
 // Exact signed dyadic scale-parity homothety s_k = r_0 * (-2)^m: +1x, -2x, +4x, -8x, +4x, -2x!
@@ -436,7 +436,7 @@ function drawNullScaleSurge(a) {
   }
   const leg = NULL_SCALE_LEGS[idx];
   renderStrikePair(a, leg.inB, leg.outB, u, leg.pol > 0 ? gold : cyan, leg.pol > 0 ? cyan : gold);
-  a.caption('Exact (−2)^' + leg.m + ' = ' + (leg.mult > 0 ? '+' : '−') + Math.abs(leg.mult) + '× dyadic homothety across (0,0,0) · r = ' + (leg.sCur > 0 ? '+' : '−') + Math.abs(leg.sCur).toFixed(2));
+  a.caption('Signed scale (−2)^' + leg.m + ' = ' + (leg.mult > 0 ? '+' : '−') + Math.abs(leg.mult) + '× across zero · radius ' + (leg.sCur > 0 ? '+' : '−') + Math.abs(leg.sCur).toFixed(2));
 }
 
 // ============================================================================
@@ -536,9 +536,9 @@ export function growDBMTree(seed, pol, targetAz, eta, bTwist, maxNodes) {
 }
 
 const DBM_BANKS = [
-  { id: 'forked', eta: 2.6, bTwist: 0.0, maxIn: 52, maxOut: 96, title: 'Forked DBM (η = 2.6)' },
-  { id: 'corona', eta: 1.1, bTwist: 0.0, maxIn: 76, maxOut: 140, title: 'Corona Bush (η = 1.1)' },
-  { id: 'pinch',  eta: 2.2, bTwist: 1.45, maxIn: 62, maxOut: 112, title: 'Magneto-Pinch (J × B)' },
+  { id: 'forked', eta: 2.6, bTwist: 0.0, maxIn: 52, maxOut: 96, title: 'Forked leader (η = 2.6)' },
+  { id: 'corona', eta: 1.1, bTwist: 0.0, maxIn: 76, maxOut: 140, title: 'Corona bush (η = 1.1)' },
+  { id: 'pinch',  eta: 2.2, bTwist: 1.45, maxIn: 62, maxOut: 112, title: 'Magnetic null pinch (J × B)' },
 ].map((cfg, bIdx) => ({
   ...cfg,
   strikes: Array.from({ length: 4 }, (_, k) => {
@@ -606,8 +606,8 @@ function drawDBMPreset(a, bankIdx) {
   renderTree(strike.outTree, outProgress, strike.pol > 0 ? cyan : gold);
   a.dot(O, returnFlash ? 5.8 : 3.4, col(a, returnFlash ? ivory : coral), true);
 
-  const phaseTxt = u < 0.22 ? 'collector convergence → (0,0,0)' : u < 0.62 ? 'stepped leader & space-charge branches' : u < 0.86 ? '⚡ 30,400 K Kirchhoff return stroke' : 'Rayleigh–Plateau plasma decay';
-  a.caption(bank.title + ' · ' + phaseTxt + (bankIdx === 2 ? ' · spine-fan null B = (−x, 2y, −z)' : ' · waist a = 0'));
+  const phaseTxt = u < 0.22 ? 'charge gathers toward zero' : u < 0.62 ? 'stepped leader branches outward' : u < 0.86 ? 'return stroke lights the trunk' : 'channel fades';
+  a.caption(bank.title + ' · ' + phaseTxt + (bankIdx === 2 ? ' · field B = (−x, 2y, −z)' : ' · throat at zero'));
 }
 
 // ============================================================================
@@ -768,15 +768,15 @@ function drawBottleVortex(a, mode) {
   }
 
   if (isGlug) {
-    a.caption('Zero swirl (Lz = 0, waist a → 0) · air and water collide head-on at (0,0,0), stalling into Rayleigh–Taylor glug burps (' + Math.round(topFrac * 100) + '% stuck above)');
+    a.caption('No spin (waist a → 0) · rising air and falling water meet head-on at zero and stall (' + Math.round(topFrac * 100) + '% held above)');
   } else if (mode === 'coupled') {
     a.caption(flipping
-      ? '180° hourglass turnover · swapping full and empty chambers to restart the coupled cycle'
-      : 'Coupled vortex + null lightning · open Rankine air-core throat lets counter-current air ↑ and dielectric bolt ⚡ share (0,0,0)');
+      ? 'Half-turn inversion · exchanging full and empty vessels to begin again'
+      : 'Vortex and bolt · an open air core lets rising air ↑, falling water ↓, and lightning share zero');
   } else {
     a.caption(flipping
-      ? '180° hourglass turnover · conserved volume V_top + V_bot = 100% flips across (0,0,0)'
-      : 'Two-bottle Rankine tornado · V_top ' + Math.round(topFrac * 100) + '% + V_bot ' + Math.round(botFrac * 100) + '% = 100% · hollow air core vents ↑ while Savart bell drains ↓');
+      ? 'Half-turn inversion · conserved volume exchanges upper and lower vessels across zero'
+      : 'Two-vessel vortex · upper ' + Math.round(topFrac * 100) + '% + lower ' + Math.round(botFrac * 100) + '% = 100% · open core vents ↑ while bell drains ↓');
   }
 }
 
@@ -845,11 +845,11 @@ function drawFluidLightningBottles(a, twoWay) {
 
   a.caption(twoWay
     ? (drainingDown
-      ? 'Two-way fluid-lightning vortex · Act I: draining Rankine whirlpool & elastic wall-bouncing Savart filaments ↓'
-      : 'Two-way fluid-lightning vortex · Act II: upward waterspout tornado rebounds through (0,0,0) into umbrella fountain ↑')
+      ? 'Two-way vortex · I. Swirling filaments rebound off the glass walls and drain through zero ↓'
+      : 'Two-way vortex · II. A tight central spout climbs back through zero into an upper fountain ↑')
     : (flipping
-      ? 'Pure-line fluid-lightning · 180° physical bottle turnover resets gravitational head'
-      : 'Pure-line fluid-lightning · 14 Newtonian filaments ricochet elastically off curved glass walls through (0,0,0)'));
+      ? 'Half-turn of the vessel · gravity turns through 180° to renew the fall'
+      : 'Fourteen filaments rebound off the curved walls and thread through zero'));
 }
 
 function lerpNum(a, b, t) { return a + (b - a) * t; }
@@ -982,7 +982,7 @@ function drawEightFillEmpty(a) {
     }
   }
   a.dot(O, 4.0, col(a, coral), true);
-  a.caption('Relaxation wave packet (∂ρ/∂t ≠ 0) · +lobe ' + posPct + '% / −lobe ' + (100 - posPct) + '% · coherent pulse empties one lobe of ∞ into the other across 0');
+  a.caption('Travelling pulse · upper lobe ' + posPct + '% / lower lobe ' + (100 - posPct) + '% · one lobe of ∞ empties into the other across zero');
 }
 
 // 5b. Pure Zen Bolt (Mode 1 of zen_figure_eight_lightning.html)
@@ -997,7 +997,7 @@ function drawZenPureBolt(a) {
   poly(a, pts, col(a, Math.sin(sHead) >= 0 ? cyan : gold), 2.1);
   a.dot(pts.at(-1), 4.4, col(a, ivory), true);
   a.dot(O, Math.abs(Math.sin(sHead)) < 0.22 ? 5.2 : 3.2, col(a, coral), Math.abs(Math.sin(sHead)) < 0.22);
-  a.caption('1 · Pure Zen Bolt · lattice-locked 1/36 rad corners ricochet around ∞ and thread (0,0,0) at s = kπ with zero aliasing');
+  a.caption('Single bolt on ∞ · fixed 1/36-radian stations rebound off the curved wall and thread zero at every half-turn');
 }
 
 // 5c. Zen Branched C^infinity Lightning (Mode 2 of zen_figure_eight_lightning.html)
@@ -1067,7 +1067,7 @@ function drawZenBranchedEight(a) {
     }
   }
   a.dot(O, 4.0, col(a, coral), true);
-  a.caption('2 · Zen Branched ∞ · C^∞ fixed-knot dendritic branches grow root-to-tip and skate tangentially along the curved ∞ wall');
+  a.caption('Branched ∞ · forks grow from root to tip and skate tangentially where they meet the curved boundary');
 }
 
 // 5d. Tesla Coil Plasma-Globe Tendrils (Mode 3 of zen_figure_eight_lightning.html)
@@ -1097,7 +1097,7 @@ function drawZenTeslaEight(a) {
     }
   }
   a.dot(O, 5.2, col(a, ivory), true);
-  a.caption('3 · Tesla Coil ∞ · ten counter-rotating plasma tendrils stay anchored at (0,0,0) with glass-skating delta corona feet');
+  a.caption('Star on ∞ · ten counter-turning tendrils stay rooted at zero, five in each lobe');
 }
 
 // 5e. 26-Stream Standing Flow (Mode 4 of zen_figure_eight_lightning.html)
@@ -1125,7 +1125,7 @@ function drawZenStandingFlow(a) {
     a.dot(pts.at(-1), 1.9, col(a, i % 2 === 0 ? cyan : gold), true);
   }
   a.dot(O, 4.2, col(a, coral), true);
-  a.caption('4 · Standing Flow (∂ρ/∂t = 0, L_y = 0) · 26 chiral streams hold +lobe 50% / −lobe 50% in steady counter-rotating equilibrium');
+  a.caption('Standing balance (L_y = 0) · twenty-six counter-turning streams hold both lobes of ∞ half full across zero');
 }
 
 // 5f. Evoked Containerless Integer-Shell Pathhome (evoked_figure_eight_pathhome.html Mode 1)
@@ -1195,8 +1195,8 @@ function drawEvokedEightPathhome(a) {
   }
   a.dot(O, inReturn ? 4.2 + 2.5 * ph : 3.2, col(a, coral), true);
   a.caption(inReturn
-    ? 'Dyadic register overflow · all six Z³ figure-8 shells (907 integer points) swirl home into (0,0,0)'
-    : 'Containerless Z³ lemniscate (x²+z²+2y²)² ≈ 2·' + EVOKED_INT_SHELLS[activeIdx].A + '²(2y²−x²−z²) · dyadic shell A = ' + EVOKED_INT_SHELLS[activeIdx].A + ' (' + EVOKED_INT_SHELLS[activeIdx].pts.length + ' integer points)');
+    ? 'Carry overflow · all six figure-eight integer shells (907 points) fold back into zero'
+    : 'Unwalled Z³ lemniscate (x²+z²+2y²)² ≈ 2·' + EVOKED_INT_SHELLS[activeIdx].A + '²(2y²−x²−z²) · scale A = ' + EVOKED_INT_SHELLS[activeIdx].A + ' (' + EVOKED_INT_SHELLS[activeIdx].pts.length + ' integer points)');
 }
 
 // ============================================================================
@@ -1233,7 +1233,7 @@ function drawEarnedCarryCubes(a) {
   const period = 64, n = frame(a, period), t = n + a.phase;
   if (n < 2) {
     a.dot(O, 5.2, col(a, coral), true);
-    a.caption('Generation 0 · {(0,0,0)} (1 point) · waiting for first 3-bit register count');
+    a.caption('Scale 0 · {(0,0,0)} · one point waiting for the first three-place count');
     return;
   }
 
@@ -1249,7 +1249,7 @@ function drawEarnedCarryCubes(a) {
       a.dot(p, 1.35, col(a, i >= 256 ? cyan : gold), true);
     }
     a.dot(O, 4.4 + 2.6 * ease(u), col(a, coral), true);
-    a.caption('9-bit overflow 111111111₂ + 1 · all 512 containerless Z³ corners collapse back into (0,0,0)');
+    a.caption('Nine-place carry 111111111₂ + 1 · all 512 unwalled corners return to zero');
     return;
   }
 
@@ -1309,8 +1309,8 @@ function drawEarnedCarryCubes(a) {
   const bits = gen * 3;
   const binStr = curIdx.toString(2).padStart(bits, '0');
   const overflowNote = pullProgress < 0.98
-    ? (gen === 2 ? '⚡ 111₂ + 1 = 1000₂ overflow earns ×2 scale step → {±1,±3}³ (64 pts)' : '⚡ 111111₂ + 1 = 1000000₂ overflow earns ×2 scale step → {±1..±7}³ (512 pts)')
-    : 'Containerless {±1..' + targetMax + '}³ · state ' + binStr + ' (' + activeCount + ' / ' + pts.length + ') · scale locked until ' + '1'.repeat(bits) + '₂ + 1';
+    ? (gen === 2 ? 'Carry 111₂ + 1 = 1000₂ earns the next scale → {±1,±3}³ (64 points)' : 'Carry 111111₂ + 1 = 1000000₂ earns the next scale → {±1..±7}³ (512 points)')
+    : 'Unwalled {±1..' + targetMax + '}³ · word ' + binStr + ' (' + activeCount + ' of ' + pts.length + ') · scale holds until ' + '1'.repeat(bits) + '₂ + 1';
   a.caption(overflowNote);
 }
 
@@ -1763,21 +1763,21 @@ function drawSmokedQuartzPlasma(a, modeKey) {
 
   a.dot(O, f0.flipping ? 4.4 : 3.8, col(a, PLASMA_HOT), true);
   const dispTop = f0.flipping && f0.flipProg > 0.5 ? (100 - f0.topPct) : f0.topPct;
-  const bal = 'Top ' + dispTop + '% · Bottom ' + (100 - dispTop) + '% (∑ = 100%)';
+  const bal = 'Upper ' + dispTop + '% · Lower ' + (100 - dispTop) + '%';
   if (modeKey === 'bottle-180') {
     a.caption(f0.flipping
-      ? 'Live rotating-gravity 180° turnover (φ = ' + Math.round((flipAngle * 180) / Math.PI) + '°) · plasma sloshes up belly wall & pours across (0,0,0) with zero pause'
-      : 'Smoked-quartz fluid plasma · ' + bal + ' · unbroken Alfvén-Rankine streamers thread (0,0,0)');
+      ? 'Half-turn under live gravity (' + Math.round((flipAngle * 180) / Math.PI) + '°) · streamers climb the wall and pour across zero'
+      : 'Turned quartz vessel · ' + bal + ' · forty-two unbroken streamers thread zero');
   } else if (modeKey === 'galaxy-180') {
     a.caption(f0.flipping
-      ? 'Spiral-galaxy 180° turnover (φ = ' + Math.round((flipAngle * 180) / Math.PI) + '°) · differential Keplerian arms slosh continuously across (0,0,0)'
-      : 'Smoked-quartz spiral galaxy · ' + bal + ' · differential Ω(r) shear winds multi-arm plasma spirals into (0,0,0)');
+      ? 'Half-turn of the wide lens (' + Math.round((flipAngle * 180) / Math.PI) + '°) · spiral arms pour across zero without pause'
+      : 'Spiral shear in an oblate lens · ' + bal + ' · differential turn rate Ω(r) winds arms into zero');
   } else if (modeKey === 'tetra-spout') {
-    a.caption('Point-reflected dual tetrahedra (T₊ = −T₋) · ' + bal + ' · 120° flat simplex plasma ricochets');
+    a.caption('Dual tetrahedra tip to tip (T₊ = −T₋) · ' + bal + ' · sharp 120° rebounds off flat faces');
   } else if (modeKey === 'cone-spout') {
-    a.caption('45° circular double lightcone · ' + bal + ' · smooth S¹ conserved-L_y helical plasma spout');
+    a.caption('45° double cone · ' + bal + ' · round walls restore smooth helical flow through zero');
   } else {
-    a.caption('Smoked-quartz two-way plasma spout · ' + bal + (f0.drainingDown ? ' · Act I: vortex drain ↓' : ' · Act II: umbrella waterspout ↑'));
+    a.caption('Two-way quartz vessel · ' + bal + (f0.drainingDown ? ' · I. Swirling drain ↓' : ' · II. Central spout ↑'));
   }
 }
 
@@ -1785,7 +1785,7 @@ function drawSmokedQuartzPlasma(a, modeKey) {
 // CATALOG EXPORT (27 INDIVIDUAL 3D STUDIES WITH VERIFIED CITATIONS & DRAFT LINKS)
 // ============================================================================
 
-const GROUP = 'Vortices, bottles and null lightning';
+const GROUP = 'Vortex, vessel, and lightning';
 const SRC_URL = 'https://github.com/jdc4444/geometry-of-nothing/blob/main/sources/mathematics-computation-and-science.md';
 
 function draftHref(file, query, id) {
@@ -1815,147 +1815,147 @@ function make(id, title, period, previewTurn, source, draftFile, draftQuery, dra
 }
 
 export const studies = [
-  make('fable-air-core-hyperboloid', 'Air-core hyperboloid · Straight lines weave an open throat', 32, 6,
+  make('fable-air-core-hyperboloid', 'Open throat · Straight lines rule a waist', 32, 6,
     'Wren, Phil. Trans. 4:961 (1669) · Monge (1795) · Rankine (1858)',
-    'fable_eight_shapes.html', 'mode=0', 'Draft · fable_eight_shapes.html (Mode 1)',
-    'Two chiral families of 16 straight skew lines sweep the ruled one-sheet hyperboloid x² + z² − y² = a². While waist a > 0, rising inner air (+Y) and descending outer water (−Y) pass simultaneously without collision; at turn 24 (a = 0) the surface pinches into a singular double cone and chokes flow at (0,0,0).',
+    'fable_eight_shapes.html', 'mode=0', 'Plate · Air-core hyperboloid',
+    'Two counter-slanted families of sixteen straight lines rule the one-sheet hyperboloid x² + z² − y² = a². So long as the waist a stays open, rising air within and falling water around pass each other without clash; when a narrows to zero on turn 24, the throat pinches to a double cone and chokes the passage.',
     drawFableHyperboloid),
-  make('fable-robinson-hopf', 'Robinson–Penrose Hopf congruence · Linked Villarceau tori', 30, 22,
+  make('fable-robinson-hopf', 'Linked rings · Nested Hopf tori', 30, 22,
     'Villarceau (1848) · Hopf, Math. Ann. 104:637 (1931) · Penrose, J. Math. Phys. 8:345 (1967)',
-    'fable_eight_shapes.html', 'mode=1', 'Draft · fable_eight_shapes.html (Mode 2)',
-    'Complex-shifting a null light cone (zᵃ → zᵃ + i bᵃ) opens its singular apex into Ivor Robinson and Roger Penrose’s twisting ray congruence: stereographic Hopf fibers S¹ ↪ S³ → S² forming nested tori of linked Villarceau circles (linking number = 1) around the central axis fiber.',
+    'fable_eight_shapes.html', 'mode=1', 'Plate · Hopf tori',
+    'Shift a light cone by an imaginary step and its sharp apex opens into Robinson and Penrose’s twisting congruence: Hopf circles S¹ ↪ S³ → S² weaving nested torus shells in which every Villarceau ring links every other exactly once.',
     drawFableHopf),
-  make('fable-leap-stella', 'Leap (−2)ᵏ trajectory inside the Stella Octangula', 64, 48,
+  make('fable-leap-stella', 'Signed leap (−2)ᵏ · Inside two interlocked tetrahedra', 64, 48,
     'Kepler (1619) · Grünwald, Giorn. Mat. 23:203 (1885) · Hutchinson (1981)',
-    'fable_eight_shapes.html', 'mode=2', 'Draft · fable_eight_shapes.html (Mode 3)',
-    'Overlays the 256-step geometric homothety x(n) = ∑ dₖ(−2)ᵏ e_dₖ (Hausdorff dimension log 4 / log 2 = 2 via open-set condition on (−2/3, 4/3)³) directly inside the centered Stella Octangula parity cage, contrasting geometric (−2)ᵏ sign-inversion across (0,0,0) with carry-subtracting base −4.',
+    'fable_eight_shapes.html', 'mode=2', 'Plate · Leap in Stella Octangula',
+    'Set the 256-step signed walk x(n) = ∑ dₖ(−2)ᵏ e_dₖ directly inside the Stella Octangula parity cage: each carry leaps across zero to the opposite side at twice the scale (+1, −2, +4, −8), filling a self-similar set of dimension 2.',
     drawFableLeapStella),
-  make('fable-rp2-vs-rp3', 'Antipodal seam · 2D RP² mirror flip vs. 3D RP³ 180° roll', 32, 16,
+  make('fable-rp2-vs-rp3', 'Across the rim · Disk mirror vs. sphere half-turn', 32, 16,
     'Newman (1942) · Dirac belt trick · SO(3) ≅ RP³',
-    'fable_eight_shapes.html', 'mode=3', 'Draft · fable_eight_shapes.html (Mode 4)',
-    'Side-by-side 3D test of orientation across an antipodal boundary identification: on a 2D projective disk RP², one pass flips one transverse axis (det = −1, mirror-reversing right to left); on a 3D projective ball RP³ ≅ SO(3), one pass flips both transverse axes (det = +1, a proper 180° roll) and two passes (720°) restore the frame.',
+    'fable_eight_shapes.html', 'mode=3', 'Plate · Disk RP² vs. ball RP³',
+    'Identify antipodal boundary points in two dimensions and in three: crossing the rim of a 2D projective disk RP² flips one transverse axis and mirror-reverses handedness (det = −1), whereas crossing a 3D projective ball RP³ ≅ SO(3) flips two transverse axes—a proper 180° roll (det = +1) that returns upright after two crossings (720°).',
     drawFableRP2vsRP3, { planar: true }),
 
-  make('null-lightning-back-forth', 'Null-point lightning · Twelve deterministic strikes across 0', 24, 9,
+  make('null-lightning-back-forth', 'Bolt through zero · Twelve strikes across the apex', 24, 9,
     'Lichtenberg (1778) · Niemeyer, Pietronero & Wiesmann, Phys. Rev. Lett. 52:1033 (1984)',
-    'null_point_lightning.html', 'mode=0', 'Draft · null_point_lightning.html (1 · Back & Forth)',
-    'Twelve bipolar fractal lightning bolts with Lichtenberg twigs converge into the singular pinch (0,0,0) and erupt out the opposite cone. Because every vertex is a pure deterministic function of its stroke index, scrubbing forward or backward recalls the exact same jagged 3D trajectory.',
+    'null_point_lightning.html', 'mode=0', 'Plate · Twelve strikes through zero',
+    'Twelve branched lightning strokes gather from one cone into zero and break out the opposite cone. Every bend is fixed by its turn number alone, so stepping backward or forward retraces the exact same path.',
     drawNullBackForth),
-  make('null-lightning-carry-strike', 'Null-point lightning · Binary {0,1}³ carry discharge', 16, 7,
+  make('null-lightning-carry-strike', 'Bolt through zero · Cube carry depth', 16, 7,
     'Kummer, Crelle 44:93 (1852) · Hamming, Bell Syst. Tech. J. 29:147 (1950)',
-    'null_point_lightning.html', 'mode=1', 'Draft · null_point_lightning.html (2 · Carry Strike)',
-    'Classifies every tick of the centered {0,1}³ counter by Kummer’s 2-adic carry depth ν₂(n + 1): ν₂ = 0 steps along a 1-bit cube edge (Δ_H = 1), ν₂ = 1 arcs across a 2-bit face diagonal (Δ_H = 2), and the antipodal carries 011 → 100 (ν₂ = 2) and 111 → 000 (ν₂ = 3, Δ_H = 3) fire dead-center through (0,0,0).',
+    'null_point_lightning.html', 'mode=1', 'Plate · Cube carry strike',
+    'Walk the eight corners of {0,1}³ and read each step by its 2-adic carry depth: depth 0 creeps along one cube edge, depth 1 arcs across a face diagonal, and the antipodal carries 011 → 100 (depth 2) and 111 → 000 (depth 3) strike straight through zero.',
     drawNullCarryStrike,
     { wordAt: turn => (Math.floor((((turn % 16) + 16) % 16) / 2) % 8).toString(2).padStart(3, '0') }),
-  make('null-lightning-scale-surge', 'Null-point lightning · Signed (−2)ᵏ dyadic scale surge', 18, 10,
+  make('null-lightning-scale-surge', 'Bolt through zero · Signed (−2)ᵏ scale leaps', 18, 10,
     'Grünwald (1885) · Niemeyer, Pietronero & Wiesmann, Phys. Rev. Lett. 52:1033 (1984)',
-    'null_point_lightning.html', 'mode=2', 'Draft · null_point_lightning.html (3 · Scale Surge)',
-    'Dielectric surges collapse inward to (0,0,0) and re-emerge at exact signed dyadic powers r_m = r₀(−2)ᵐ (+1×, −2×, +4×, −8× and back inward), coupling spatial parity inversion (+ ↔ −) across the null origin with discrete base-2 scale doubling.',
+    'null_point_lightning.html', 'mode=2', 'Plate · Signed (−2)ᵏ surge',
+    'Each discharge gathers inward to zero and emerges on the opposite side at the next dyadic power r_m = r₀(−2)ᵐ (+1×, −2×, +4×, −8× and back), binding parity inversion across zero to doubling of scale.',
     drawNullScaleSurge),
 
-  make('dbm-forked-lightning', '3D dielectric breakdown · Forked leader and return stroke (η = 2.6)', 24, 16,
+  make('dbm-forked-lightning', 'Dielectric tree · Forked leader and return stroke (η = 2.6)', 24, 16,
     'Niemeyer, Pietronero & Wiesmann, Phys. Rev. Lett. 52:1033–1036 (1984)',
-    'null_point_lightning_hd.html', 'preset=0', 'Draft · null_point_lightning_hd.html (Forked DBM)',
-    'Three-dimensional Coulomb-screened Dielectric Breakdown Model (growth probability pᵢ ∝ |Eᵢ|^η / ∑|Eⱼ|^η with η = 2.6): an inbound collector tree drains space charge into (0,0,0), an outbound forked leader races across the opposite cone, and leaf-to-root Kirchhoff current conservation lights the return-stroke trunk.',
+    'null_point_lightning_hd.html', 'preset=0', 'Plate · Forked breakdown',
+    'Under field-weighted growth pᵢ ∝ |Eᵢ|^η with η = 2.6, sharp tips outrun their neighbors: an inbound collector drains charge into zero, a narrow forked leader crosses the opposite cone, and conserved current from leaves to root lights the main trunk.',
     a => drawDBMPreset(a, 0)),
-  make('dbm-corona-bush', '3D dielectric breakdown · Corona streamer bush (η = 1.1)', 24, 15,
+  make('dbm-corona-bush', 'Dielectric tree · Corona bush (η = 1.1)', 24, 15,
     'Niemeyer, Pietronero & Wiesmann, Phys. Rev. Lett. 52:1033–1036 (1984)',
-    'null_point_lightning_hd.html', 'preset=1', 'Draft · null_point_lightning_hd.html (Corona Bush)',
-    'Lowering the dielectric exponent to η = 1.1 weakens electrostatic tip competition, replacing single-channel lightning selection with a broad 3D space-charge corona streamer bush around the (0,0,0) waist.',
+    'null_point_lightning_hd.html', 'preset=1', 'Plate · Corona bush',
+    'Lower the growth exponent to η = 1.1 and tip competition softens: instead of choosing one trunk, the field opens a wide branching corona bush around zero.',
     a => drawDBMPreset(a, 1)),
-  make('dbm-magneto-pinch', '3D dielectric breakdown · Spine-fan magnetic null pinch (J × B)', 24, 16,
+  make('dbm-magneto-pinch', 'Dielectric tree · Magnetic spine-fan twist (J × B)', 24, 16,
     'Priest & Titov, Phil. Trans. R. Soc. A 354:2951–2992 (1996)',
-    'null_point_lightning_hd.html', 'preset=2', 'Draft · null_point_lightning_hd.html (Magneto-Pinch)',
-    'Embeds the 3D dielectric breakdown leader inside a divergence-free spine-fan magnetic null B = (−x, 2y, −z) (∇·B = 0, separatrices r²|y| = const meeting at 0): torsional Lorentz J × B forces twist continuous cathode-to-anode plasma currents helically around the spine.',
+    'null_point_lightning_hd.html', 'preset=2', 'Plate · Magnetic null pinch',
+    'Place the growing leader inside a divergence-free magnetic null B = (−x, 2y, −z) whose spine and equatorial fan meet at zero: Lorentz forces J × B twist the current helically around the axis as it crosses.',
     a => drawDBMPreset(a, 2)),
 
-  make('bottle-swirling-vortex', 'Two-bottle water tornado · Rankine air-core counter-current', 36, 12,
+  make('bottle-swirling-vortex', 'Two vessels · Air-core vortex and turnover', 36, 12,
     'Savart, Ann. Chim. Phys. 54:56 (1833) · Rankine, Applied Mechanics p. 417 (1858)',
-    'water_tornado_bottles.html', 'mode=0', 'Draft · water_tornado_bottles.html (Mode 1)',
-    'Conserved angular momentum spins the upper chamber into a combined Rankine whirlpool whose centrifugal pressure drop opens a hollow air-core chimney through (0,0,0): air vents continuously upward inside while a Savart liquid bell drains smoothly downward (V_top + V_bot = 100%).',
+    'water_tornado_bottles.html', 'mode=0', 'Plate · Two-bottle vortex',
+    'Spin the upper vessel and angular momentum carves an open air chimney down the axis inside zero: air rises cleanly within while a bell of water falls around it, conserving total volume before the vessel turns 180° to begin again.',
     a => drawBottleVortex(a, 'swirl')),
-  make('bottle-null-vortex-lightning', 'Two-bottle tornado + triaxial null-point lightning', 36, 15,
+  make('bottle-null-vortex-lightning', 'Two vessels · Vortex and axial bolt', 36, 15,
     'Rankine (1858) · Niemeyer, Pietronero & Wiesmann (1984)',
-    'water_tornado_bottles.html', 'mode=1', 'Draft · water_tornado_bottles.html (Mode 2)',
-    'Couples the hydrodynamic Rankine whirlpool and its open air-core throat directly with the triaxial dielectric null-point lightning bolt, threading rising air, falling water and return-stroke plasma simultaneously through (0,0,0).',
+    'water_tornado_bottles.html', 'mode=1', 'Plate · Vortex and bolt',
+    'Thread the branched lightning stroke through the open air chimney of a spinning two-vessel vortex so rising air, falling water, and axial discharge share the throat at zero.',
     a => drawBottleVortex(a, 'coupled')),
-  make('bottle-choked-glug', 'Two-bottle control · Zero-swirl choked glugging', 36, 14,
+  make('bottle-choked-glug', 'Two vessels · Without spin, the throat stalls', 36, 14,
     'Rayleigh (1883) · G. I. Taylor, Proc. R. Soc. A 201:192 (1950)',
-    'water_tornado_bottles.html', 'mode=2', 'Draft · water_tornado_bottles.html (Mode 3)',
-    'Control draft with zero angular momentum (Lz = 0): without a centrifugal air core, waist radius a collapses to 0, water and rising air collide head-on at the neck, and drainage stalls into intermittent Rayleigh–Taylor burping air slugs.',
+    'water_tornado_bottles.html', 'mode=2', 'Plate · Unswirled throat',
+    'Remove the spin (L_z = 0) and the inner air core vanishes: rising air and falling water meet head-on in the narrow neck, choking the flow into hesitant glug bubbles that leave two thirds of the upper vessel stranded.',
     a => drawBottleVortex(a, 'glug')),
-  make('fluid-lightning-turnover', 'Pure-line fluid lightning · Elastic bottle-wall ricochet and live flip', 32, 11,
+  make('fluid-lightning-turnover', 'Filaments in glass · Wall ricochet and turnover', 32, 11,
     'Savart (1833) · Alfvén, Nature 150:405 (1942) · Bridson et al. (2007)',
-    'fluid_lightning_lines.html', 'mode=0', 'Draft · fluid_lightning_lines.html (Mode 1)',
-    'Fourteen Newtonian conserved fluid-lightning filaments spiral down the upper glass bulb, ricocheting elastically off the curved wall envelope into (0,0,0) and continuing to slosh live inside the rotating frame throughout the 180° bottle turnover.',
+    'fluid_lightning_lines.html', 'mode=0', 'Plate · Wall ricochet and turnover',
+    'Fourteen elastic filaments spiral down the upper bulb, ricocheting off its curved walls through zero and continuing to slosh inside the turning frame throughout the 180° turnover.',
     a => drawFluidLightningBottles(a, false)),
-  make('fluid-lightning-waterspout', 'Pure-line fluid lightning · Two-way rebounding waterspout', 32, 22,
+  make('fluid-lightning-waterspout', 'Filaments in glass · Drain and returning waterspout', 32, 22,
     'Savart (1833) · Rankine (1858) · Alfvén, Nature 150:405 (1942)',
-    'fluid_lightning_lines.html', 'mode=1', 'Draft · fluid_lightning_lines.html (Mode 2)',
-    'Continuous two-way MHD fluid-lightning cycle without flipping the bottles: Act I drains downward as a swirling Savart curtain; Act II sucks a tight upward waterspout tornado back through (0,0,0) that erupts into an umbrella fountain.',
+    'fluid_lightning_lines.html', 'mode=1', 'Plate · Two-way waterspout',
+    'Hold the two vessels upright in a two-beat cycle: first the upper pool drains in a wide swirling curtain; then a tight central waterspout climbs back up through zero and opens like a canopy.',
     a => drawFluidLightningBottles(a, true)),
 
-  make('plasma-smoked-quartz-turnover', 'Smoked-quartz fluid plasma · Live rotating-gravity 180° turnover', 36, 10,
+  make('plasma-smoked-quartz-turnover', 'The turned vessel · Live gravity across zero', 36, 10,
     'Alfvén, Nature 150:405–406 (1942) · Rankine (1858) · Savart (1833)',
-    'webgl_crt_plasma_vortex.html', 'mode=0', 'WebGL HDR Draft · webgl_crt_plasma_vortex.html (1 · 180° Turnover)',
-    'Debris-free completion of the smoked-quartz fluid-plasma simulation (originally drafted in fluid_lightning_tornado.html): 42 unbroken Lagrangian Newtonian plasma streamers swirl from a deep-sapphire pool into a white-hot (0,0,0) pinch and slosh continuously under rotating-frame gravity g(φ) = (0, −g sin φ, −g cos φ) throughout the 180° turnover.',
+    'webgl_crt_plasma_vortex.html', 'mode=0', 'Plate · Turned quartz vessel',
+    'Forty-two unbroken plasma streamers spiral from the upper chamber through the narrow quartz throat at zero into the lower pool; when the upper chamber empties, the vessel turns 180° under live rotating gravity and the pool climbs the wall to pour back through zero without a seam.',
     a => drawSmokedQuartzPlasma(a, 'bottle-180'), { day: 10 }),
-  make('plasma-spiral-galaxy-turnover', 'Smoked-quartz spiral galaxy · Differential shear and live 180° turnover', 36, 9,
+  make('plasma-spiral-galaxy-turnover', 'The turned lens · Differential spiral shear', 36, 9,
     'Lin & Shu, Astrophys. J. 140:646–655 (1964) · Alfvén, Nature 150:405 (1942)',
-    'webgl_crt_plasma_vortex.html', 'mode=1', 'WebGL HDR Draft · webgl_crt_plasma_vortex.html (2 · Galaxy 180°)',
-    'Inside a wide oblate smoked-quartz lens, differential Keplerian angular velocity Ω(r) winds glowing plasma filaments into multi-arm logarithmic spirals feeding (0,0,0), then holds a centrifugal core open while sloshing uninterrupted through a live 180° gravitational turnover.',
+    'webgl_crt_plasma_vortex.html', 'mode=1', 'Plate · Spiral shear turnover',
+    'Widen the vessel into an oblate lens where inner radii turn faster than outer ones: differential shear winds the plasma into multi-arm spirals feeding zero, holding an open eye inside the throat even as the lens turns 180°.',
     a => drawSmokedQuartzPlasma(a, 'galaxy-180'), { day: 10 }),
-  make('plasma-smoked-quartz-spout', 'Smoked-quartz fluid plasma · Two-way vortex drain and fountain spout', 36, 22,
+  make('plasma-smoked-quartz-spout', 'Quartz hourglass · Drain and returning spout', 36, 22,
     'Savart (1833) · Rankine (1858) · Alfvén, Nature 150:405 (1942)',
-    'webgl_crt_plasma_vortex.html', 'mode=2', 'WebGL HDR Draft · webgl_crt_plasma_vortex.html (3 · Bottle Spout)',
-    'Runs the unbroken Newtonian fluid-plasma engine in a curved smoked-quartz hourglass without flipping: downward Rankine vortex drainage alternates seamlessly with a tight counter-wound central plasma waterspout erupting upward through (0,0,0).',
+    'webgl_crt_plasma_vortex.html', 'mode=2', 'Plate · Two-way quartz spout',
+    'Hold the curved quartz vessel still while forty-two plasma streamers alternate between a wide downward vortex drain and a tight counter-wound waterspout climbing back up through zero.',
     a => drawSmokedQuartzPlasma(a, 'bottle-spout'), { day: 10 }),
-  make('plasma-dual-tetra-spout', 'Dual-tetrahedron fluid plasma · 120° flat simplex ricochet spout', 36, 14,
+  make('plasma-dual-tetra-spout', 'Dual tetrahedra · Flat-wall rebounds through zero', 36, 14,
     'Kepler, Harmonices Mundi (1619) · Savart (1833) · Alfvén (1942)',
-    'webgl_crt_plasma_vortex.html', 'mode=3', 'WebGL HDR Draft · webgl_crt_plasma_vortex.html (4 · Tetra Spout)',
-    'Replaces the smooth S¹ hourglass with point-reflected regular tetrahedra (T₊ = −T₋ meeting apex-to-apex at 0): angular momentum cannot orbit smoothly, forcing every plasma streamer into crisp specular ricochets off three flat simplex walls at 120° dihedral angles before threading (0,0,0).',
+    'webgl_crt_plasma_vortex.html', 'mode=3', 'Plate · Dual-tetrahedron spout',
+    'Replace the round glass bulb with two point-reflected regular tetrahedra (T₊ = −T₋) meeting tip to tip at zero: without smooth circular walls, swirling plasma ricochets sharply off three flat faces at 120° angles before threading the apex.',
     a => drawSmokedQuartzPlasma(a, 'tetra-spout'), { day: 10 }),
-  make('plasma-double-cone-spout', '45° double-cone fluid plasma · Smooth S¹ helical lightcone spout', 36, 14,
+  make('plasma-double-cone-spout', 'Double cone · Smooth helices restored', 36, 14,
     'Minkowski (1908) · Rankine (1858) · Alfvén, Nature 150:405 (1942)',
-    'webgl_crt_plasma_vortex.html', 'mode=4', 'WebGL HDR Draft · webgl_crt_plasma_vortex.html (5 · Cone Spout)',
-    'Control companion to the dual-tetrahedron spout: restoring continuous S¹ rotational symmetry on the 45° double cone (x² + z² = c²y²) converts discrete 3-wall polygon ricochets back into conserved-L_y conical helices funneling smoothly across the null apex (0,0,0).',
+    'webgl_crt_plasma_vortex.html', 'mode=4', 'Plate · Double-cone spout',
+    'Restore circular symmetry around the axis on a 45° double cone (x² + z² = c²y²) beside the dual-tetrahedron vessel: flat-face ricochets give way at once to smooth conserved-momentum helices funneling through zero.',
     a => drawSmokedQuartzPlasma(a, 'cone-spout'), { day: 10 }),
 
-  make('eight-fill-and-empty', 'Figure-eight lemniscate · Relaxation wave-packet fill and empty', 32, 10,
+  make('eight-fill-and-empty', 'Revolved lemniscate · One lobe empties into the other', 32, 10,
     'Jacob Bernoulli, Acta Eruditorum (Sept. 1694): 336–339',
-    'figure_eight_null_lightning.html', 'mode=0', 'Draft · figure_eight_null_lightning.html',
-    'Revolving Jacob Bernoulli’s 1694 lemniscate ((x²+z²+2y²)² = 2A²(2y²−x²−z²)) closes the two bottles into a single topological ∞ loop. Unlike steady Standing Flow, all 24 streams travel as a coherent relaxation wave packet (∂ρ/∂t ≠ 0), visibly emptying +lobe (100% → 0%) through (0,0,0) into −lobe and back with zero turnover pause.',
+    'figure_eight_null_lightning.html', 'mode=0', 'Plate · Figure-eight pulse',
+    'Revolve Jacob Bernoulli’s 1694 figure-eight ((x²+z²+2y²)² = 2A²(2y²−x²−z²)) to join two chambers into one continuous ∞ loop. Twenty-four streams travel together as a single pulse, emptying one lobe completely through zero into the opposite lobe and back without turning the vessel.',
     drawEightFillEmpty),
-  make('zen-eight-pure-bolt', 'Zen figure-eight · Lattice-locked zero-aliasing single bolt', 32, 11,
+  make('zen-eight-pure-bolt', 'Figure-eight · One bolt on fixed stations', 32, 11,
     'Jacob Bernoulli, Acta Eruditorum (Sept. 1694): 336–339',
-    'zen_figure_eight_lightning.html', 'mode=0', 'Draft · zen_figure_eight_lightning.html (1 · Pure Zen Bolt)',
-    'Single-trajectory soliton limit on the 3D Bernoulli lemniscate: one filament samples fixed 1/36-radian lattice stations so fractal kinks never slide or alias, ricocheting twelve times off the curved ∞ wall and piercing (0,0,0) at every s = kπ.',
+    'zen_figure_eight_lightning.html', 'mode=0', 'Plate · Single bolt on ∞',
+    'Reduce the revolved lemniscate to a single travelling stroke pinned to fixed 1/36-radian stations so its bends never slip: twelve wall ricochets carry it around ∞, piercing zero at every half-turn.',
     drawZenPureBolt),
-  make('zen-eight-branched', 'Zen figure-eight · C^∞ root-to-tip dendritic branches', 24, 15,
+  make('zen-eight-branched', 'Figure-eight · Travelling branches and wall feet', 24, 15,
     'Jacob Bernoulli (1694) · Niemeyer, Pietronero & Wiesmann (1984)',
-    'zen_figure_eight_lightning.html', 'mode=1', 'Draft · zen_figure_eight_lightning.html (2 · Zen Branched ∞)',
-    'Travelling dendritic tree topology on ∞: progressive root-to-tip fractal branches anchored on stationary s_m = m(π/6) lemniscate knots (crossing 0 at every 6th knot) sprout secondary forks and tangential corona feet wherever leaders meet the curved boundary.',
+    'zen_figure_eight_lightning.html', 'mode=1', 'Plate · Branched ∞',
+    'Anchor a travelling tree to twelve fixed knots around the lemniscate (crossing zero at every sixth knot): forks bud from root to tip and skate tangentially wherever they touch the unseen curved shell.',
     drawZenBranchedEight),
-  make('zen-eight-tesla-coil', 'Zen figure-eight · Counter-rotating Tesla plasma tendrils', 24, 10,
+  make('zen-eight-tesla-coil', 'Figure-eight · Ten tendrils rooted at zero', 24, 10,
     'Jacob Bernoulli (1694) · Tesla, U.S. Patents 454,622 (1891) & 514,170 (1894)',
-    'zen_figure_eight_lightning.html', 'mode=2', 'Draft · zen_figure_eight_lightning.html (3 · Tesla Coil ∞)',
-    'Origin-rooted star topology on ∞: ten high-frequency plasma-globe tendrils stay permanently anchored at the central null electrode (0,0,0)—five precessing clockwise in +lobe and five counterclockwise in −lobe—terminating in bifurcating delta-corona feet.',
+    'zen_figure_eight_lightning.html', 'mode=2', 'Plate · Star tendrils on ∞',
+    'Root ten live plasma tendrils permanently at zero—five turning clockwise in the upper lobe and five counterclockwise in the lower lobe—each splitting into twin feet against the curved boundary of ∞.',
     drawZenTeslaEight),
-  make('zen-eight-standing-flow', 'Zen figure-eight · 26-stream chiral standing equilibrium', 26, 12,
+  make('zen-eight-standing-flow', 'Figure-eight · Twenty-six streams in standing balance', 26, 12,
     'Jacob Bernoulli, Acta Eruditorum (Sept. 1694): 336–339',
-    'zen_figure_eight_lightning.html', 'mode=3', 'Draft · zen_figure_eight_lightning.html (4 · Standing Flow)',
-    'Time-invariant steady equilibrium (∂ρ/∂t = 0, V₊ = 50% / V₋ = 50%, net angular momentum L_y = 0): 13 clockwise and 13 counterclockwise chiral streams populate both lobes of ∞ simultaneously in continuous counter-precession across (0,0,0).',
+    'zen_figure_eight_lightning.html', 'mode=3', 'Plate · Standing balance on ∞',
+    'Thirteen clockwise and thirteen counterclockwise streams fill both lobes of the revolved lemniscate at once, holding fifty-fifty balance and zero net spin while every filament keeps crossing zero.',
     drawZenStandingFlow),
-  make('evoked-eight-pathhome', 'Containerless figure-eight · Dyadic Z³ integer shells and return home', 64, 44,
+  make('evoked-eight-pathhome', 'Unwalled figure-eight · Integer shells and return', 64, 44,
     'Jacob Bernoulli (1694) · Kummer (1852) · Linnik (1957)',
-    'evoked_figure_eight_pathhome.html', 'mode=0', 'Draft · evoked_figure_eight_pathhome.html',
-    'Draws zero container lines: exact integer triples (x, y, z) ∈ Z³ satisfying the true quartic (x²+z²+2y²)² ≈ 2A²(2y²−x²−z²) across earned dyadic radii A ∈ {0, 1, 2, 4, 8, 16} (1 → 2 → 18 → 42 → 138 → 706 points) are traced by nearest-neighbor figure-eight tours before swirling home into (0,0,0).',
+    'evoked_figure_eight_pathhome.html', 'mode=0', 'Plate · Integer shells on ∞',
+    'Draw no vessel wall: integer lattice points (x, y, z) ∈ Z³ satisfying the lemniscate quartic across dyadic scales A = 0, 1, 2, 4, 8, and 16 (1 → 2 → 18 → 42 → 138 → 706 points) evoke the figure-eight shells by nearest-neighbor walks before folding back to zero on carry.',
     drawEvokedEightPathhome,
     { wordAt: turn => { const n = ((turn % 64) + 64) % 64; return n >= 54 ? '00000' : (1 << Math.min(4, Math.max(0, Math.floor(n / 9) - 1))).toString(2).padStart(5, '0'); } }),
-  make('evoked-earned-carry-cubes', 'Containerless Z³ cubes · Earned 2ᵏ binary-carry scale steps', 64, 28,
+  make('evoked-earned-carry-cubes', 'Unwalled cubes · Scale earned only on carry', 64, 28,
     'Morton (1966) · Kummer, Crelle 44:93 (1852) · Hensel (1897)',
-    'null_point_anthology.html', 'grp=3', 'Draft · null_point_anthology.html (IV · Earned 2ᵏ Carry)',
-    'Resolves arbitrary scale jumps by locking camera scale strictly to binary register overflow: counting from {(0,0,0)} across {±1}³ (000₂..111₂, 8 points) holds scale fixed until 111₂ + 1 = 1000₂ earns the pullback to 6-bit Morton {±1,±3}³ (64 points), and 111111₂ + 1 = 1000000₂ earns 9-bit {±1..±7}³ (512 points) before 111111111₂ + 1 folds home to 0.',
+    'null_point_anthology.html', 'grp=3', 'Plate · Earned 2ᵏ cubes',
+    'Forbid arbitrary camera zoom—let scale step outward only when a binary register overflows. Starting from {(0,0,0)}, eight points fill {±1}³ at fixed scale until 111₂ + 1 = 1000₂ earns the 2ᵏ pullback to sixty-four points in {±1,±3}³, and 111111₂ + 1 earns 512 points in {±1..±7}³ before 111111111₂ + 1 folds all shells home to zero.',
     drawEarnedCarryCubes,
     { day: 10, wordAt: earnedCarryWordAt }),
 ];

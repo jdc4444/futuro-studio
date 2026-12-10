@@ -195,7 +195,7 @@ const films=[
   "group": "Polygon films",
   "source": "archive/dao-polygons/Geometry of Nothing - Dao 42 - To All Things.mp4",
   "profile": "polar",
-  "details": "Split the upper corner, then release an edge midpoint; each integer sidedness appears.",
+  "details": "Split the upper apex, then release an edge midpoint in turn: triangle opens through every integer polygon to the circle.",
   "style": "handoff",
   "grain": true,
   "sourceAssets": [
@@ -209,7 +209,7 @@ const films=[
   "group": "Polygon films",
   "source": "archive/dao-polygons/radial/Dao 42 - Radial Polygons.mp4",
   "profile": "minkowski",
-  "details": "Successive edge families expand together under a Minkowski interpolation.",
+  "details": "Successive edge families swell together from triangle to circle under Minkowski addition.",
   "style": "handoff",
   "grain": true,
   "sourceAssets": [
@@ -223,7 +223,7 @@ const films=[
   "group": "Polygon films",
   "source": "archive/dao-polygons/radial/fifth-corner/Dao 42 - One Edge at a Time.mp4",
   "profile": "edge",
-  "details": "Insert one midpoint and minimize total vertex displacement. Coupled facets remain visible at small side counts.",
+  "details": "Enter one new corner from an edge midpoint while moving the others as little as possible, one side added per step.",
   "style": "handoff",
   "grain": true,
   "sourceAssets": [
@@ -237,7 +237,7 @@ const films=[
   "group": "Polygon films",
   "source": "archive/dao-polygons/radial/fourth-corner/Dao 42 - The Fourth Corner.mp4",
   "profile": "fourth",
-  "details": "Edge-centered triangle-to-square interpolation retains the original edge as a quiet diagonal.",
+  "details": "Pull a fourth corner from one side of the triangle while keeping the old edge inside as a quiet diagonal.",
   "style": "handoff",
   "grain": true,
   "sourceAssets": [
@@ -251,7 +251,7 @@ const films=[
   "group": "Polygon films",
   "source": "archive/dao-polygons/radial/open-circle/Dao 42 - Open Circle.mp4",
   "profile": "edge",
-  "details": "An inward-closing annulus fills the first disc; the later polygon transitions follow One Edge at a Time.",
+  "details": "An open annulus closes inward to fill the first disc, then retracts to a point and adds one edge at a time.",
   "style": "iris",
   "grain": false,
   "sourceAssets": [
@@ -265,7 +265,7 @@ const films=[
   "group": "Polygon films",
   "source": "archive/dao-polygons/radial/original-fill/Dao 42 - Original Fill.mp4",
   "profile": "edge",
-  "details": "Preferred draft. The disc brightens evenly at full size, retracts to one point, and reaches the circle by adding one side at a time.",
+  "details": "The full circle brightens in place, retracts to one point, draws a line and a triangle, and reaches the circle again one side at a time.",
   "style": "handoff",
   "grain": false,
   "sourceAssets": [
@@ -275,11 +275,11 @@ const films=[
  },
  {
   "id": "film-root-2d-fluid-inversion",
-  "title": "2D Fluid Inversion",
+  "title": "Planar Fluid Inversion",
   "group": "Dao loop films",
   "source": "archive/dao-root/Geometry of Nothing - 2D Fluid Inversion.mp4",
   "profile": "local",
-  "details": "Local triangular births with the shortened, fluid pullback.",
+  "details": "A swift fluid pullback to the origin gives way to local triangular cells waking their neighbors toward the circle.",
   "style": "fluid",
   "sourceAssets": [
    "archive/dao-root/Geometry of Nothing - 2D Fluid Inversion.mp4"
@@ -287,11 +287,11 @@ const films=[
  },
  {
   "id": "film-root-2d-local-rules",
-  "title": "2D Local Rules",
+  "title": "Planar Local Rules",
   "group": "Dao loop films",
   "source": "archive/dao-root/Geometry of Nothing - 2D Local Rules.mp4",
   "profile": "local",
-  "details": "The 2D excitable-lattice insert appears between triangle and circle.",
+  "details": "Between triangle and circle, an excitable triangular lattice spreads by neighbor rule alone.",
   "style": "composite",
   "sourceAssets": [
    "archive/dao-root/Geometry of Nothing - 2D Local Rules.mp4"
@@ -299,11 +299,11 @@ const films=[
  },
  {
   "id": "film-root-2d-slower-fill",
-  "title": "2D Slower Fill",
+  "title": "Planar Slower Fill",
   "group": "Dao loop films",
   "source": "archive/dao-root/Geometry of Nothing - 2D Slower Fill.mp4",
   "profile": "local",
-  "details": "Longer fill and handoff carry into the live 2D cells.",
+  "details": "A held opening fill and handoff carry into the excitable planar cell lattice.",
   "style": "slow",
   "sourceAssets": [
    "archive/dao-root/Geometry of Nothing - 2D Slower Fill.mp4"
@@ -311,11 +311,11 @@ const films=[
  },
  {
   "id": "film-root-2d",
-  "title": "2D",
+  "title": "Assembled Loop · Planar",
   "group": "Dao loop films",
   "source": "archive/dao-root/Geometry of Nothing - 2D.mp4",
   "profile": "local",
-  "details": "Triangle to circle with the planar cell insert in the assembled verse.",
+  "details": "Point, line, and triangle carry through the excitable planar cell field into the returning circle.",
   "style": "assembled",
   "sourceAssets": [
    "archive/dao-root/Geometry of Nothing - 2D.mp4"
@@ -323,11 +323,11 @@ const films=[
  },
  {
   "id": "film-root-3d-faceted-study",
-  "title": "3D Faceted Study",
+  "title": "Faceted Loop · Solid",
   "group": "Dao loop films",
   "source": "archive/dao-root/Geometry of Nothing - 3D Faceted Study.mp4",
   "profile": "solid",
-  "details": "A rear vertex lifts out of the triangle. Faces subdivide onto the sphere.",
+  "details": "A fourth corner lifts behind the triangle to close a tetrahedron whose faces subdivide onto the sphere.",
   "style": "composite",
   "sourceAssets": [
    "archive/dao-root/Geometry of Nothing - 3D Faceted Study.mp4"
@@ -339,7 +339,7 @@ const films=[
   "group": "Dao loop films",
   "source": "archive/dao-root/Geometry of Nothing - 3D Fluid Inversion.mp4",
   "profile": "solid",
-  "details": "The short fluid pullback precedes the tetrahedral faceting insert.",
+  "details": "A swift fluid pullback to the origin unfolds through line and triangle into a subdividing tetrahedral sphere.",
   "style": "fluid",
   "sourceAssets": [
    "archive/dao-root/Geometry of Nothing - 3D Fluid Inversion.mp4"
@@ -351,7 +351,7 @@ const films=[
   "group": "Dao loop films",
   "source": "archive/dao-root/Geometry of Nothing - 3D Slower Fill.mp4",
   "profile": "solid",
-  "details": "The longer opening feeds a tetrahedral surface and curved shell.",
+  "details": "A slow opening fill and retreat feed a tetrahedron subdividing into a curved shell.",
   "style": "slow",
   "sourceAssets": [
    "archive/dao-root/Geometry of Nothing - 3D Slower Fill.mp4"
@@ -359,11 +359,11 @@ const films=[
  },
  {
   "id": "film-root-3d",
-  "title": "3D",
+  "title": "Assembled Loop · Solid",
   "group": "Dao loop films",
   "source": "archive/dao-root/Geometry of Nothing - 3D.mp4",
   "profile": "solid",
-  "details": "The 3D insert of the assembled verse, with an orbit around the reconstructed solid.",
+  "details": "The full verse loop turns into depth as a tetrahedron subdivides onto the sphere.",
   "style": "assembled",
   "sourceAssets": [
    "archive/dao-root/Geometry of Nothing - 3D.mp4"
@@ -375,7 +375,7 @@ const films=[
   "group": "Dao loop films",
   "source": "archive/dao-root/Geometry of Nothing - Cellular Grain.mp4",
   "profile": "grain",
-  "details": "The disc retains its diameter throughout inversion. A material-pinned grain and a neighboring-cell lattice continue into the polygonal limit.",
+  "details": "The disc holds its rim through inversion while a pinned grain and neighbor-cell lattice carry the triangle to its circular limit.",
   "style": "handoff",
   "sourceAssets": [
    "archive/dao-root/Geometry of Nothing - Cellular Grain.mp4"
@@ -383,11 +383,11 @@ const films=[
  },
  {
   "id": "film-root-final-2d",
-  "title": "Final 2D",
+  "title": "The Whole Turn · Planar",
   "group": "Dao loop films",
   "source": "archive/dao-root/Geometry of Nothing - Final 2D.mp4",
   "profile": "dyadic",
-  "details": "The original simultaneous dim-to-light fill and power-law radius change. The English and Chinese cue pair shares one band.",
+  "details": "Dim circle brightens as its radius retreats to a single point, then unfolds line, triangle, and doubling polygons beneath paired Chinese and English lines.",
   "style": "retreat",
   "sourceAssets": [
    "archive/dao-root/Geometry of Nothing - Final 2D.mp4"
@@ -395,11 +395,11 @@ const films=[
  },
  {
   "id": "film-root-final-sliding-verse",
-  "title": "Final Sliding Verse",
+  "title": "The Whole Turn · Sliding Verse",
   "group": "Dao loop films",
   "source": "archive/dao-root/Geometry of Nothing - Final Sliding Verse.mp4",
   "profile": "dyadic",
-  "details": "Power-law pullback. Cue changes follow the sliding-verse cut; the shared caption view uses a single pair of lines.",
+  "details": "Power-law pullback from circle to point, timed to the sliding-verse handoff across the dyadic polygons.",
   "style": "sliding",
   "sourceAssets": [
    "archive/dao-root/Geometry of Nothing - Final Sliding Verse.mp4"
@@ -407,11 +407,11 @@ const films=[
  },
  {
   "id": "film-root-final",
-  "title": "Final",
+  "title": "The Whole Turn",
   "group": "Dao loop films",
   "source": "archive/dao-root/Geometry of Nothing - Final.mp4",
   "profile": "dyadic",
-  "details": "Power-law retreat with the opening phrase revealed from the single word.",
+  "details": "From the single character 道, a full disc retreats by power law to one point, draws a line and a triangle, and doubles its sides back to the circle.",
   "style": "reveal",
   "sourceAssets": [
    "archive/dao-root/Geometry of Nothing - Final.mp4"
@@ -423,7 +423,7 @@ const films=[
   "group": "Dao loop films",
   "source": "archive/dao-root/Geometry of Nothing - Short Cut.mp4",
   "profile": "dyadic",
-  "details": "The original retime compresses 32 seconds to 19.7, including the slight retreat during the initial fill.",
+  "details": "The thirty-two-second loop condensed to nineteen point seven seconds, beginning its inward retreat while the disc still fills.",
   "style": "short",
   "sourceAssets": [
    "archive/dao-root/Geometry of Nothing - Short Cut.mp4"
@@ -435,7 +435,7 @@ const films=[
   "group": "Dao loop films",
   "source": "archive/dao-root/Geometry of Nothing - Verse Handoff.mp4",
   "profile": "dyadic",
-  "details": "Fixed-size inversion followed by the pullback during the verse handoff.",
+  "details": "Inversion at fixed rim before the circle pulls back to one point on the verse handoff.",
   "style": "handoff",
   "sourceAssets": [
    "archive/dao-root/Geometry of Nothing - Verse Handoff.mp4"
@@ -447,7 +447,7 @@ const films=[
   "group": "Dao loop films",
   "source": "archive/dao-root/Geometry of Nothing - Zero to One.mp4",
   "profile": "dyadic",
-  "details": "The radius creeps inward before the faster retreat.",
+  "details": "The rim creeps inward from zero before gathering speed into the single point of one.",
   "style": "creep",
   "sourceAssets": [
    "archive/dao-root/Geometry of Nothing - Zero to One.mp4"
@@ -455,11 +455,11 @@ const films=[
  },
  {
   "id": "film-root-test-composite",
-  "title": "test-composite",
+  "title": "Loop with Cellular Insert",
   "group": "Dao loop films",
   "source": "archive/dao-root/test-composite.mp4",
   "profile": "local",
-  "details": "Working composite assembled from the whole loop and its inserted cell passage.",
+  "details": "Early plate joining the retreating circle loop to the excitable triangular cell passage.",
   "style": "composite",
   "sourceAssets": [
    "archive/dao-root/test-composite.mp4"
@@ -467,11 +467,11 @@ const films=[
  },
  {
   "id": "film-root-test-insert",
-  "title": "test-insert",
+  "title": "Triangular Cell Insert",
   "group": "Dao loop films",
   "source": "archive/dao-root/test-insert.mp4",
   "profile": "local",
-  "details": "The triangular cell passage shown on its own.",
+  "details": "The excitable triangular cell passage isolated on its own ten-second clock.",
   "style": "insert",
   "sourceAssets": [
    "archive/dao-root/test-insert.mp4"
@@ -479,11 +479,11 @@ const films=[
  },
  {
   "id": "film-sol-2d-dao-2d-local-rules",
-  "title": "DAO 2D - Local Rules",
+  "title": "Local Rules in the Plane",
   "group": "Cell studies",
   "source": "archive/dao-sol-2d/DAO 2D - Local Rules.mp4",
   "profile": "local",
-  "details": "Ten-second triangular cell lattice insert. Three seed cells excite their neighbors.",
+  "details": "Three seed cells wake their neighbors across a triangular lattice until the front meets the bounding circle.",
   "style": "insert",
   "cuts": false,
   "sourceAssets": [
@@ -492,11 +492,11 @@ const films=[
  },
  {
   "id": "film-sol-3d-dao-3d-faceted-study-v2",
-  "title": "Dao - 3D Faceted Study v2",
+  "title": "Faceted Solid with Sections",
   "group": "Cell studies",
   "source": "archive/dao-sol-3d/Dao - 3D Faceted Study v2.mp4",
   "profile": "solid",
-  "details": "Ten-second faceted tetrahedral insert: dyadic face subdivisions, spherical embedding, and oblique cross-sections.",
+  "details": "A tetrahedron subdivides dyadically onto the sphere while three oblique planes cut circular sections across it.",
   "style": "insert",
   "cuts": true,
   "sourceAssets": [
@@ -505,11 +505,11 @@ const films=[
  },
  {
   "id": "film-sol-3d-dao-3d-faceted-study",
-  "title": "Dao - 3D Faceted Study",
+  "title": "Faceted Solid",
   "group": "Cell studies",
   "source": "archive/dao-sol-3d/Dao - 3D Faceted Study.mp4",
   "profile": "solid",
-  "details": "Ten-second faceted tetrahedral insert: dyadic face subdivisions, spherical embedding.",
+  "details": "A tetrahedron unfolds from the plane and subdivides dyadically onto the sphere.",
   "style": "insert",
   "cuts": false,
   "sourceAssets": [
@@ -518,42 +518,42 @@ const films=[
  },
  {
   "id": "film-text-studies-liu-hui-across-the-seam",
-  "title": "Liu Hui - Across the seam",
+  "title": "Liu Hui · Across the Seam",
   "group": "Text films",
   "source": "archive/dao-text-studies/Liu Hui - Across the seam.mp4",
   "profile": "grain",
-  "details": "The original attributed cues are indexed on the same live geometry, using 1 source lap.",
+  "details": "Liu Hui’s circular-field gloss paced to the cellular polygon limit: cut and cut again until nothing is lost and the polygon coincides with the circle.",
+  "style": "handoff",
   "cue": "Liu Hui",
   "laps": 1,
-  "style": "handoff",
   "sourceAssets": [
    "archive/dao-text-studies/Liu Hui - Across the seam.mp4"
   ]
  },
  {
   "id": "film-text-studies-wang-bi-cellular-grain-comparison",
-  "title": "Wang Bi - Cellular Grain comparison",
+  "title": "Wang Bi · Speech and One",
   "group": "Text films",
   "source": "archive/dao-text-studies/Wang Bi - Cellular Grain comparison.mp4",
   "profile": "grain",
-  "details": "The original attributed cues are indexed on the same live geometry, using 1 source lap.",
+  "details": "Wang Bi’s gloss on Chapter 42 over cellular grain: from nonbeing comes one; speech and one make two; from one and two, three arises.",
+  "style": "handoff",
   "cue": "Wang Bi",
   "laps": 1,
-  "style": "handoff",
   "sourceAssets": [
    "archive/dao-text-studies/Wang Bi - Cellular Grain comparison.mp4"
   ]
  },
  {
   "id": "film-text-studies-zhuangzi-cellular-grain-comparison",
-  "title": "Zhuangzi - Cellular Grain comparison",
+  "title": "Zhuangzi · One and the Saying",
   "group": "Text films",
   "source": "archive/dao-text-studies/Zhuangzi - Cellular Grain comparison.mp4",
   "profile": "grain",
-  "details": "The original attributed cues are indexed on the same live geometry, using 1 source lap.",
+  "details": "Zhuangzi’s second chapter over cellular grain: once called one, the one and its saying make two, and two with one make three.",
+  "style": "handoff",
   "cue": "Zhuangzi",
   "laps": 1,
-  "style": "handoff",
   "sourceAssets": [
    "archive/dao-text-studies/Zhuangzi - Cellular Grain comparison.mp4"
   ]
@@ -564,7 +564,7 @@ const films=[
   "group": "Text films",
   "source": "archive/dao-text-studies/returning-line/Geometry of Nothing - The Returning Line.mp4",
   "profile": "grain",
-  "details": "The original attributed cues are indexed on the same live geometry, using 3 source laps.",
+  "details": "Three laps of the cellular loop read through Pythagorean points and lines, Cusa’s polygon limit, Euclid’s definitions, Liu Hui’s cuts, and circle inversion exchanging zero with infinity.",
   "cue": "returning",
   "laps": 3,
   "style": "handoff",
@@ -578,7 +578,7 @@ const films=[
   "group": "First films",
   "source": "archive/early/Geometry of Nothing - Chapter 42.mp4",
   "profile": "early",
-  "details": "Luminous point, circular contour, then a near-empty field.",
+  "details": "A single bright point swells to a circular rim, then diminishes into an almost empty field.",
   "style": "chapter",
   "sourceAssets": [
    "archive/early/Geometry of Nothing - Chapter 42.mp4"
@@ -590,7 +590,7 @@ const films=[
   "group": "First films",
   "source": "archive/early/Geometry of Nothing - Continuous Verse.mp4",
   "profile": "early",
-  "details": "Small filled disc, segment and ring beneath paired verse lines.",
+  "details": "Filled disc, two-point line, dyadic polygons, and ring beneath continuous bilingual lines.",
   "style": "cont",
   "sourceAssets": [
    "archive/early/Geometry of Nothing - Continuous Verse.mp4"
@@ -602,7 +602,7 @@ const films=[
   "group": "First films",
   "source": "archive/early/Geometry of Nothing - Flat Opening.mp4",
   "profile": "early",
-  "details": "Flat white disc into a short segment and an unshaded ring.",
+  "details": "An unshaded white disc pulls into a two-point segment and opens back into a clean ring.",
   "style": "flat",
   "sourceAssets": [
    "archive/early/Geometry of Nothing - Flat Opening.mp4"
@@ -614,7 +614,7 @@ const films=[
   "group": "First films",
   "source": "archive/early/Geometry of Nothing - Futuro 3D.mp4",
   "profile": "early",
-  "details": "A point and a ring open into a shaded grain sphere.",
+  "details": "Point and ring gather depth as a grain-lit sphere.",
   "style": "3d",
   "sourceAssets": [
    "archive/early/Geometry of Nothing - Futuro 3D.mp4"
@@ -626,7 +626,7 @@ const films=[
   "group": "First films",
   "source": "archive/early/Geometry of Nothing - Futuro.mp4",
   "profile": "early",
-  "details": "A point and ring become a bright disc against a crosshatched, rounded tile field.",
+  "details": "Point and ring resolve into a bright disc over a crosshatched field.",
   "style": "tile",
   "sourceAssets": [
    "archive/early/Geometry of Nothing - Futuro.mp4"
@@ -638,7 +638,7 @@ const films=[
   "group": "First films",
   "source": "archive/early/Geometry of Nothing - Inversion.mp4",
   "profile": "early",
-  "details": "Point and ring resolve to a small filled disc.",
+  "details": "Point and outer ring invert into a compact filled disc.",
   "style": "inverse",
   "sourceAssets": [
    "archive/early/Geometry of Nothing - Inversion.mp4"
@@ -650,7 +650,7 @@ const films=[
   "group": "First films",
   "source": "archive/early/Geometry of Nothing - Slow Cut.mp4",
   "profile": "early",
-  "details": "Extended point and ring beats, followed by the larger disc.",
+  "details": "Held point and ring beats settling into a half-radius disc.",
   "style": "slow",
   "sourceAssets": [
    "archive/early/Geometry of Nothing - Slow Cut.mp4"
@@ -662,7 +662,7 @@ const films=[
   "group": "First films",
   "source": "archive/early/Geometry of Nothing - Ten Thousand Things.mp4",
   "profile": "early",
-  "details": "A full disc, a small cluster of points, and a ring.",
+  "details": "Full disc, parted pair, dyadic polygons, and closing ring.",
   "style": "myriad",
   "sourceAssets": [
    "archive/early/Geometry of Nothing - Ten Thousand Things.mp4",
@@ -675,7 +675,7 @@ const films=[
   "group": "First films",
   "source": "archive/early/Geometry of Nothing - The Dao First.mp4",
   "profile": "early",
-  "details": "Shaded grain sphere, then point cluster and ring.",
+  "details": "Grain-lit sphere retracting to two points, dyadic polygons, and a ring.",
   "style": "first",
   "sourceAssets": [
    "archive/early/Geometry of Nothing - The Dao First.mp4"
@@ -687,7 +687,7 @@ const films=[
   "group": "First films",
   "source": "archive/early/Geometry of Nothing - The Dao.mp4",
   "profile": "early",
-  "details": "Point and ring against the tile field, ending with an off-white disc.",
+  "details": "Point and ring over a crosshatched field, closing on a warm disc.",
   "style": "dao",
   "sourceAssets": [
    "archive/early/Geometry of Nothing - The Dao.mp4"
@@ -699,7 +699,7 @@ const films=[
   "group": "First films",
   "source": "archive/early/Geometry of Nothing.mp4",
   "profile": "early",
-  "details": "The point and rim diminish into an almost empty field, with a final zero.",
+  "details": "Point and rim diminish into an almost empty field, leaving zero.",
   "style": "zero",
   "sourceAssets": [
    "archive/early/Geometry of Nothing.mp4"
@@ -711,7 +711,7 @@ const films=[
   "group": "Text films",
   "source": "archive/geometry-of-nothing-sourcebook/Geometry of Nothing - Infinite Angles and No Angle.mp4",
   "profile": "grain",
-  "details": "The original attributed cues are indexed on the same live geometry, using 3 source laps.",
+  "details": "Three laps of the cellular loop read through Sextus Empiricus, Cusa’s circle of infinite angles and no angle, Maria’s axiom in Greek, the Emerald Tablet, and Gauḍapāda’s measureless fourth.",
   "cue": "anglefinal",
   "laps": 3,
   "style": "handoff",
@@ -725,7 +725,7 @@ const films=[
   "group": "Text films",
   "source": "archive/geometry-of-nothing-sourcebook/Geometry of Nothing - Infinite Angles.mp4",
   "profile": "grain",
-  "details": "The original attributed cues are indexed on the same live geometry, using 3 source laps.",
+  "details": "Early three-lap cut pairing Sextus Empiricus, Cusa’s circle without angle, Maria’s axiom in Patai’s rendering, and the Māṇḍūkya fourth.",
   "cue": "angles",
   "laps": 3,
   "style": "handoff",
@@ -735,11 +735,11 @@ const films=[
  },
  {
   "id": "film-geometry-of-nothing-sourcebook-indras-net-and-the-living-mirror",
-  "title": "Indras Net and the Living Mirror",
+  "title": "Indra’s Net and the Living Mirror",
   "group": "Text films",
   "source": "archive/geometry-of-nothing-sourcebook/living-mirror/Geometry of Nothing - Indras Net and the Living Mirror.mp4",
   "profile": "grain",
-  "details": "The original attributed cues are indexed on the same live geometry, using 9 source laps. The eighth lap opens the shared grain into Fazang and Leibniz’s nested network.",
+  "details": "Nine laps of the cellular loop gather witnesses from Chapter 42 to Heraclitus; on the eighth lap, the grain opens into Fazang’s jewels of Indra’s net and Leibniz’s living mirror, each node holding a nested copy of the whole.",
   "cue": "mirror",
   "laps": 9,
   "style": "handoff",
@@ -753,7 +753,7 @@ const films=[
   "group": "Text films",
   "source": "archive/geometry-of-nothing-sourcebook/passage-cycle/Geometry of Nothing - Dao 42 and the Returning Passages.mp4",
   "profile": "grain",
-  "details": "The original attributed cues are indexed on the same live geometry, using 7 source laps.",
+  "details": "Seven laps of the cellular loop set Chapter 42 alongside Zhuangzi, Maria’s one-two-one, Sextus Empiricus, Liu Hui, Cusa, the Emerald Tablet, and the Māṇḍūkya Upaniṣad.",
   "cue": "passages",
   "laps": 7,
   "style": "handoff",
@@ -763,11 +763,11 @@ const films=[
  },
  {
   "id": "film-geometry-of-nothing-sourcebook-passages-in-turn-chaptered",
-  "title": "Passages in Turn (chaptered)",
+  "title": "Passages in Turn · Nine Witnesses",
   "group": "Text films",
   "source": "archive/geometry-of-nothing-sourcebook/passage-cycle/Geometry of Nothing - Passages in Turn (chaptered).mp4",
   "profile": "grain",
-  "details": "The original attributed cues are indexed on the same live geometry, using 8 source laps.",
+  "details": "Eight laps add von Neumann’s empty set, Theano, Hegel, Fazang, and Heraclitus’s shared beginning and end on the circle’s rim.",
   "cue": "chaptered",
   "laps": 8,
   "style": "handoff",
@@ -781,7 +781,7 @@ const films=[
   "group": "Text films",
   "source": "archive/geometry-of-nothing-sourcebook/passage-cycle/Geometry of Nothing - Passages in Turn.mp4",
   "profile": "grain",
-  "details": "The original attributed cues are indexed on the same live geometry, using 8 source laps.",
+  "details": "Eight continuous laps from Chapter 42 through von Neumann’s empty set and Heraclitus’s circle where beginning and end coincide.",
   "cue": "coda",
   "laps": 8,
   "style": "handoff",

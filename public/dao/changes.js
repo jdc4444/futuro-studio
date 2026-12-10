@@ -398,39 +398,423 @@ function pairedSequence(a,mode){
     a.caption(canonNotes[a.turn]);return;
   }
   if(!spatial)a.label([0,1.03,0],title);
-  const action=carry?'Carry → pair '+Math.ceil(next.number/2):rotate?'Half-turn':'Complement all six lines';
+  const action=carry?'Carry → pair '+Math.ceil(next.number/2):rotate?'Half-turn':'Flip all six lines';
   a.caption((spatial?title+'\n':'')+'Pair '+pair+' / 32   '+phase+'\n'+current.number+' → '+next.number+' · '+action);
+}
+
+// ---------------------------------------------------------------------------
+// Ground-up verified native 2D/3D I Ching geometry (Shuogua 2, 3, 10 & Shao Yong Xiantian).
+// Zero coordinate morphing: every 3D point is rigid in R^3; pure Stage orthographic
+// perspective projects the SAME 3D shape to:
+//   - Front view (yaw=0, pitch=0):      Exact 2D six-line I Ching hexagram + center ●/○ dots
+//   - Overhead view (yaw=0, pitch=π/2): Exact 6-pointed Stella Octangula star (Shuogua 10 T+ / T-)
+//   - 3D view (yaw=0.56, pitch=0.34):   Two isometric {±1}³ binary cubes + 6 equilateral parity layers,
+//                                       where one rigid 180° SO(3) X-axis rotation (X,Y,Z)->(X,-Y,-Z)
+//                                       maps Stroke(k,b) === Stroke(7-k,b) AND LowerCube === ReversedUpperCube.
+// ---------------------------------------------------------------------------
+export const NATIVE_TRIGRAMS = [
+  // Indexed by 3-bit bottom-LSB value (b1*1 + b2*2 + b3*4)
+  { val: 0, zh: '坤', sym: '☷', en: 'Earth',    family: 'T− · Mother',           signs: [-1, -1, -1], degree: 1 },
+  { val: 1, zh: '震', sym: '☳', en: 'Thunder',  family: 'T+ · Eldest son',       signs: [ 1, -1, -1], degree: 2 },
+  { val: 2, zh: '坎', sym: '☵', en: 'Water',    family: 'T+ · Middle son',       signs: [-1,  1, -1], degree: 3 },
+  { val: 3, zh: '兌', sym: '☱', en: 'Lake',     family: 'T− · Youngest daughter',signs: [ 1,  1, -1], degree: 4 },
+  { val: 4, zh: '艮', sym: '☶', en: 'Mountain', family: 'T+ · Youngest son',     signs: [-1, -1,  1], degree: 5 },
+  { val: 5, zh: '離', sym: '☲', en: 'Fire',     family: 'T− · Middle daughter',  signs: [ 1, -1,  1], degree: 6 },
+  { val: 6, zh: '巽', sym: '☴', en: 'Wind',     family: 'T− · Eldest daughter',  signs: [-1,  1,  1], degree: 7 },
+  { val: 7, zh: '乾', sym: '☰', en: 'Heaven',   family: 'T+ · Father',           signs: [ 1,  1,  1], degree: 8 },
+];
+
+const UNIFIED_W = 0.54;
+const UNIFIED_GAP = 0.112;
+const UNIFIED_STEP = 0.225;
+const UNIFIED_SEP = 0.024;
+const UNIFIED_YC = UNIFIED_STEP + UNIFIED_SEP + UNIFIED_STEP * 0.5; // 0.3615: exact centroid of rows 1..3 & 4..6
+const UNIFIED_SC = UNIFIED_STEP / Math.SQRT2;                      // cube corners lie strictly on row planes y_1..y_6!
+const INV_SQRT3 = 1 / Math.sqrt(3);
+const INV_SQRT6 = 1 / Math.sqrt(6);
+
+function unifiedRowY(line) {
+  // line in 1..6 (bottom to top), strictly odd-symmetric: unifiedRowY(7 - k) === -unifiedRowY(k)
+  return (line - 3.5) * UNIFIED_STEP + (line <= 3 ? -UNIFIED_SEP : UNIFIED_SEP);
+}
+
+function rotX3D([x, y, z], alpha) {
+  if (!alpha) return [x, y, z];
+  const ca = Math.cos(alpha), sa = Math.sin(alpha);
+  return [x, y * ca - z * sa, y * sa + z * ca];
+}
+
+function unifiedCubeCorner(half, [c1, c2, c3], alpha = 0) {
+  // Isometric embedding of {±1}³: 180° X-axis rotation maps Lower(c1,c2,c3) === Upper(c3,c2,c1) identically!
+  const x = (c1 - 2 * c2 + c3) * INV_SQRT6 * UNIFIED_SC;
+  const y = half * UNIFIED_YC + (c3 - c1) * Math.SQRT1_2 * UNIFIED_SC;
+  const z = half * (c1 + c2 + c3) * INV_SQRT3 * UNIFIED_SC;
+  return rotX3D([x, y, z], alpha);
+}
+
+const CUBE_SIGNS = Array.from({ length: 8 }, (_, v) => [
+  (v & 1) ? 1 : -1,
+  (v & 2) ? 1 : -1,
+  (v & 4) ? 1 : -1,
+]);
+
+export function drawUnifiedHexagram(a, {
+  bitsValue = 63,
+  nextBitsValue = bitsValue,
+  morphU = 0,
+  rotateAngle = 0,
+  focusMask = 0,
+  deltaMask = 0,
+  trackedLine = 0,
+  showLabels = false,
+} = {}) {
+  // 1. Two rigid isometric {±1}³ binary trigram cubes & Shuogua 10 dual parity tetrahedra
+  const offFront = Math.min(1, Math.hypot(Math.sin(a.orbitYaw), Math.sin(a.orbitPitch)) / 0.16);
+  const loVal = bitsValue & 7;
+  const hiVal = (bitsValue >> 3) & 7;
+
+  if (a.flag('trails') && offFront > 0.02) {
+    const cubeInk = 'rgba(127,127,127,' + (0.20 * offFront).toFixed(3) + ')';
+    const tetraPosInk = 'rgba(228,170,113,' + (0.24 * offFront).toFixed(3) + ')';
+    const tetraNegInk = 'rgba(131,186,217,' + (0.24 * offFront).toFixed(3) + ')';
+    for (const [halfIdx, half] of [[-1, loVal], [1, hiVal]].entries()) {
+      const sgn = halfIdx === 0 ? -1 : 1;
+      const pts = CUBE_SIGNS.map(s => unifiedCubeCorner(sgn, s, rotateAngle));
+      for (let i = 0; i < 8; i++) {
+        for (let j = 0; j < i; j++) {
+          const hd = ((i ^ j) & 1) + (((i ^ j) >> 1) & 1) + (((i ^ j) >> 2) & 1);
+          if (hd === 1) a.line(pts[i], pts[j], cubeInk, 0.75);
+          else if (hd === 2) {
+            const pClass = (CUBE_SIGNS[i][0] * CUBE_SIGNS[i][1] * CUBE_SIGNS[i][2]) > 0;
+            a.line(pts[i], pts[j], pClass ? tetraPosInk : tetraNegInk, 0.9);
+          }
+        }
+      }
+      // Active 3D trigram corner dot inside its binary cube + Shuogua 3 antipodal axis ray through cube center
+      const center = rotX3D([0, sgn * UNIFIED_YC, 0], rotateAngle);
+      const activeCorner = pts[half];
+      const halfColor = halfIdx === 0 ? lowerInk : upperInk;
+      a.line(center, activeCorner, halfColor, 1.5 * offFront);
+      a.dot(activeCorner, Math.max(2.6, a.scale * 0.019) * offFront, halfColor, true);
+    }
+    // Outer vertical Stella-prism rails at the 6 star vertices (strictly at X in {-W, 0, +W}; never cross [-GAP, +GAP]!)
+    const railInk = 'rgba(127,127,127,' + (0.16 * offFront).toFixed(3) + ')';
+    for (const s of [1, -1]) {
+      const yA = unifiedRowY(s > 0 ? 1 : 4), yB = unifiedRowY(s > 0 ? 3 : 6);
+      const zBase = s * UNIFIED_W * INV_SQRT3, zApex = -2 * s * UNIFIED_W * INV_SQRT3;
+      for (const [rx, rz] of [[-UNIFIED_W, zBase], [UNIFIED_W, zBase], [0, zApex]]) {
+        a.line(rotX3D([rx, yA, rz], rotateAngle), rotX3D([rx, yB, rz], rotateAngle), railInk, 0.75);
+      }
+    }
+  }
+
+  // 2. Six rigid equilateral parity triangles (Lower 1..3 = T+ Male; Upper 4..6 = T- Female)
+  for (let line = 1; line <= 6; line++) {
+    const mask = 1 << (line - 1);
+    const b0 = (bitsValue & mask) ? 1 : 0;
+    const b1 = (nextBitsValue & mask) ? 1 : 0;
+    const gap0 = b0 ? 0 : UNIFIED_GAP;
+    const gap1 = rotateAngle ? gap0 : (b1 ? 0 : UNIFIED_GAP);
+    const g = gap0 + (gap1 - gap0) * morphU;
+
+    const y = unifiedRowY(line);
+    const s = line <= 3 ? 1 : -1;
+    const zBase = s * UNIFIED_W * INV_SQRT3;
+    const zApex = -2 * s * UNIFIED_W * INV_SQRT3;
+
+    const pL = rotX3D([-UNIFIED_W, y, zBase], rotateAngle);
+    const pR = rotX3D([+UNIFIED_W, y, zBase], rotateAngle);
+    const pA = rotX3D([0, y, zApex], rotateAngle);
+
+    const focused = Boolean(focusMask & mask);
+    const changed = Boolean(deltaMask & mask);
+    const isTracked = trackedLine === line;
+    const upperNow = rotateAngle > Math.PI * 0.5 ? line <= 3 : line > 3;
+    const ink = (focused || isTracked) && a.flag('color')
+      ? '#f3c37a'
+      : a.flag('color')
+        ? (upperNow ? upperInk : lowerInk)
+        : null;
+    const strokeW = focused || isTracked ? 3.8 : 2.8;
+
+    if (g <= 1e-4) {
+      a.line(pL, pR, ink, strokeW * 0.82);
+      a.line(pL, pA, ink, strokeW);
+      a.line(pA, pR, ink, strokeW);
+    } else {
+      const t = g / UNIFIED_W;
+      const zGapV = zApex + (zBase - zApex) * t;
+      const pVL = rotX3D([-g, y, zGapV], rotateAngle);
+      const pVR = rotX3D([+g, y, zGapV], rotateAngle);
+      const pBL = rotX3D([-g, y, zBase], rotateAngle);
+      const pBR = rotX3D([+g, y, zBase], rotateAngle);
+      a.line(pL, pBL, ink, strokeW * 0.82);
+      a.line(pBR, pR, ink, strokeW * 0.82);
+      a.line(pL, pVL, ink, strokeW);
+      a.line(pVR, pR, ink, strokeW);
+    }
+
+    const onBit = rotateAngle || morphU < 0.5 ? Boolean(b0) : Boolean(b1);
+    const dotR = Math.max(3.2, Math.min(7.2, a.scale * (focused ? 0.029 : 0.023)));
+    a.dot(pA, dotR, ink, onBit);
+    if ((focused || changed || isTracked) && a.flag('trails')) {
+      a.ring(pA, (dotR + 3.5) / a.scale, '#f3c37a', focused ? 2.2 : 1.5);
+    }
+    if (showLabels && !rotateAngle) {
+      a.label([-UNIFIED_W - 0.11, y, 0], String(line));
+    }
+  }
+}
+
+function unifiedPerspectiveStudy(a) {
+  const current = pairAt(a.turn), next = pairAt(a.turn + 1);
+  const carry = (a.turn & 1) === 1;
+  const rotate = !carry && !current.complement;
+  const progress = Math.max(0, Math.min(1, (a.phase - 0.16) / 0.74));
+  const u = progress * progress * (3 - 2 * progress);
+  const angle = rotate ? Math.PI * u : 0;
+
+  const curVal = parseInt(current.word, 2);
+  const nextVal = parseInt(next.word, 2);
+  const tracked = current.number === 41 ? 5 : (current.number === 42 && (!carry || u === 0)) ? 2 : 0;
+
+  drawUnifiedHexagram(a, {
+    bitsValue: curVal,
+    nextBitsValue: nextVal,
+    morphU: rotate ? 0 : u,
+    rotateAngle: angle,
+    deltaMask: rotate ? 0 : (curVal ^ nextVal),
+    trackedLine: tracked,
+    showLabels: a.orbitPitch < 0.4 && Math.abs(Math.sin(a.orbitYaw)) < 0.35,
+  });
+
+  const display = u === 1 ? next : current;
+  const dispVal = parseInt(display.word, 2);
+  const loTri = NATIVE_TRIGRAMS[dispVal & 7];
+  const hiTri = NATIVE_TRIGRAMS[(dispVal >> 3) & 7];
+  const viewTag = Math.abs(a.orbitPitch - Math.PI / 2) < 0.14
+    ? 'Star overhead · Two parity triangles'
+    : Math.hypot(Math.sin(a.orbitYaw), Math.sin(a.orbitPitch)) < 0.08
+      ? 'In the plane · Six lines'
+      : 'Oblique view · Two trigram cubes';
+
+  const action = carry
+    ? 'Carry → pair ' + Math.ceil(next.number / 2)
+    : rotate
+      ? 'Half-turn in space'
+      : 'Flip all six lines';
+
+  a.label([0, 0.96, 0], display.number + ' · ' + display.name + ' · ' + display.gloss);
+  a.caption(
+    viewTag + ' · Upper ' + hiTri.sym + ' ' + hiTri.zh + ' (' + hiTri.en + ') / Lower ' + loTri.sym + ' ' + loTri.zh + ' (' + loTri.en + ')\n' +
+    current.number + ' → ' + next.number + ' · ' + action
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Shao Yong's Xiantian 64-Hexagram Circle-and-Square (伏羲六十四卦方圓圖, 11th c. / Leibniz 1703)
+// - Shao Yong binary value: b1 (bottom line) = 2^5 (MSB root 兩儀), b6 (top line) = 2^0 (LSB leaf).
+// - At Front View (0°, 0°): exact flat 2D Circle-and-Square diagram (left arc 32 復..63 乾 ascending 順,
+//   right arc 31 姤..0 坤 descending 逆; inner 8×8 square Lower × Upper = 0..63).
+// - Orbiting in 3D: Z lifts by centered Hamming weight (w - 3) * 0.14 into Pascal's 7-layer 6-cube
+//   spindle (1-6-15-20-15-6-1), so all 32 Shuogua 3 complement diameters H <-> ~H intersect at (0,0,0)!
+// ---------------------------------------------------------------------------
+const shaoYongByVal = Array.from({ length: 64 }, (_, syVal) => {
+  // syVal bits MSB..LSB are (b1, b2, b3, b4, b5, b6) -> top-to-bottom string is reversed!
+  const b1To6 = syVal.toString(2).padStart(6, '0');
+  const wordTB = [...b1To6].reverse().join('');
+  const fig = hexagrams.find(h => h.word === wordTB);
+  let weight = 0;
+  for (const ch of b1To6) if (ch === '1') weight++;
+  return { syVal, b1To6, wordTB, weight, fig };
+});
+
+function xiantianCirclePos(syVal) {
+  // Left semicircle: syVal 32 (復, bottom-left) -> 63 (乾, top-left)
+  // Right semicircle: syVal 31 (姤, top-right) -> 0 (坤, bottom-right)
+  // Notice: circleAngle(syVal) + π === circleAngle(63 - syVal) mod 2π for ALL 0..63!
+  let slot;
+  if (syVal >= 32) {
+    // 63 at top-left (slot 0.5 just left of +Y), descending CCW to 32 at bottom-left (slot 31.5)
+    slot = 63 - syVal + 0.5;
+    const theta = Math.PI / 2 + (slot / 32) * Math.PI;
+    const z = (shaoYongByVal[syVal].weight - 3) * 0.135;
+    return [0.92 * Math.cos(theta), 0.92 * Math.sin(theta), z];
+  }
+  // 31 at top-right (slot 0.5 right of +Y), descending CW to 0 at bottom-right (slot 31.5)
+  slot = 31 - syVal + 0.5;
+  const theta = Math.PI / 2 - (slot / 32) * Math.PI;
+  const z = (shaoYongByVal[syVal].weight - 3) * 0.135;
+  return [0.92 * Math.cos(theta), 0.92 * Math.sin(theta), z];
+}
+
+function xiantianSquarePos(syVal) {
+  // 8x8 Fangtu inside the circle: row = Lower Trigram (syVal >> 3), col = Upper Trigram (syVal & 7)
+  // Classical orientation: 乾 (7,7) at bottom-right / top-left; centered smoothly in [-0.46, +0.46]^2
+  const lo = (syVal >> 3) & 7;
+  const up = syVal & 7;
+  const x = ((up - 3.5) / 3.5) * 0.44;
+  const y = ((lo - 3.5) / 3.5) * 0.44;
+  const z = (shaoYongByVal[syVal].weight - 3) * 0.135;
+  return [x, y, z];
+}
+
+function drawXiantianCircleSquare(a) {
+  const syVal = ((a.turn % 64) + 64) % 64;
+  const oppVal = 63 ^ syVal;
+  const cur = shaoYongByVal[syVal];
+  const opp = shaoYongByVal[oppVal];
+
+  const quietLine = 'rgba(127,127,127,0.22)';
+  const midLine = 'rgba(127,127,127,0.36)';
+
+  // 1. Subtle Shuogua 3 complement chords pinching through (0,0,0) when Trails enabled
+  if (a.flag('trails')) {
+    for (let k = 0; k < 32; k += 2) {
+      a.line(xiantianCirclePos(k), xiantianCirclePos(63 ^ k), 'rgba(127,127,127,0.11)', 0.65);
+    }
+  }
+
+  // 2. Outer 64-node Xiantian Circle (Left Yang arc 32..63 順, Right Yin arc 31..0 逆)
+  for (let v = 32; v < 63; v++) a.line(xiantianCirclePos(v), xiantianCirclePos(v + 1), upperInk, 1.1);
+  for (let v = 0; v < 31; v++) a.line(xiantianCirclePos(v), xiantianCirclePos(v + 1), lowerInk, 1.1);
+  // Midpoint carry jump 31 (姤 011111) -> 32 (復 100000) and wrap 63 -> 0
+  a.line(xiantianCirclePos(31), xiantianCirclePos(32), quietLine, 0.9);
+  a.line(xiantianCirclePos(63), xiantianCirclePos(0), quietLine, 0.9);
+
+  // 3. Inner 8x8 Xiantian Binary Square (Lower Trigram x Upper Trigram)
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 7; c++) {
+      a.line(xiantianSquarePos((r << 3) | c), xiantianSquarePos((r << 3) | (c + 1)), quietLine, 0.7);
+      a.line(xiantianSquarePos((c << 3) | r), xiantianSquarePos(((c + 1) << 3) | r), quietLine, 0.7);
+    }
+  }
+  // Main diagonal of the 8x8 square = the 8 pure doubled trigrams (坤..乾)
+  for (let d = 0; d < 7; d++) {
+    a.line(xiantianSquarePos((d << 3) | d), xiantianSquarePos(((d + 1) << 3) | (d + 1)), midLine, 1.1);
+  }
+
+  for (let v = 0; v < 64; v++) {
+    const isCur = v === syVal, isOpp = v === oppVal;
+    const cPos = xiantianCirclePos(v);
+    const sPos = xiantianSquarePos(v);
+    const col = isCur ? '#f3c37a' : isOpp ? lowerInk : (v >= 32 ? upperInk : quietLine);
+    a.dot(cPos, isCur ? 5.2 : isOpp ? 3.6 : 1.9, col, shaoYongByVal[v].weight >= 3 || isCur);
+    a.dot(sPos, isCur ? 4.8 : isOpp ? 3.2 : 1.6, col, (v >> 3) === (v & 7) || isCur);
+  }
+
+  // Active antipodal Shuogua 3 diameter passing straight through the 3D origin (0, 0, 0)!
+  const pCurC = xiantianCirclePos(syVal), pOppC = xiantianCirclePos(oppVal);
+  const pCurS = xiantianSquarePos(syVal);
+  a.line(pCurC, pOppC, '#f3c37a', 2.0);
+  a.line(pCurC, pCurS, 'rgba(243,195,122,0.55)', 1.2);
+  a.dot([0, 0, 0], 3.4, '#f3c37a', syVal === 32 || syVal === 0);
+  if (a.flag('trails')) {
+    a.ring(pCurC, 0.068, '#f3c37a', 2.0);
+    a.ring(pCurS, 0.054, '#f3c37a', 1.7);
+  }
+
+  const loTri = NATIVE_TRIGRAMS[(syVal >> 3) & 7];
+  const upTri = NATIVE_TRIGRAMS[syVal & 7];
+  a.label([0, 1.05, 0], cur.fig.number + ' · ' + cur.fig.name + ' · ' + cur.fig.gloss + '   (' + syVal.toString(2).padStart(6, '0') + ')');
+  a.caption(
+    'Lower ' + loTri.sym + ' ' + loTri.zh + ' × Upper ' + upTri.sym + ' ' + upTri.zh + ' · ' +
+    'Opposite through zero: ' + opp.fig.number + ' ' + opp.fig.name + ' (' + oppVal.toString(2).padStart(6, '0') + ')'
+  );
+}
+
+// Shared Do–Re–Mi ensemble sonifier for 64-hexagram sequences:
+//   Lower trigram -> Do-Re-Mi bass harp chord, Upper trigram -> treble harp/bell degree,
+//   Turnover/Complement/Carry -> stomp + bell + clap + vocal breath!
+function sonifyHexagramSequenceTurn(figure, prevFigure, turn, sound) {
+  const val = parseInt(figure.word, 2);
+  const prevVal = prevFigure ? parseInt(prevFigure.word, 2) : val;
+  const diff = val ^ prevVal;
+  const loDeg = NATIVE_TRIGRAMS[val & 7].degree;
+  const hiDeg = NATIVE_TRIGRAMS[(val >> 3) & 7].degree;
+  const isPairCarry = (turn & 1) === 0 && turn > 0;
+  const isComplement = diff === 63;
+
+  if (turn === 0 || isPairCarry) {
+    sound.playStomp({ velocity: turn === 0 ? 0.85 : 0.68, pan: 0 });
+  } else {
+    sound.playClap({ velocity: isComplement ? 0.72 : 0.50, pan: -0.16 });
+  }
+  sound.playHarp({ degree: loDeg, octave: -1, pluckPos: 0.34, velocity: 0.72, pan: -0.28 });
+  setTimeout(() => {
+    sound.playHarp({ degree: hiDeg, octave: 0, pluckPos: 0.26, velocity: 0.76, pan: 0.28 });
+  }, 45);
+  if (isComplement || turn === 0 || figure.number === 1 || figure.number === 2 || figure.number === 63 || figure.number === 64) {
+    sound.playBell({ degree: hiDeg, octave: 0, velocity: 0.70, pan: 0.12, decay: 2.1 });
+  }
+  if (figure.number === 1 || figure.number === 24 || figure.number === 42 || figure.number === 64) {
+    sound.playVoice({ degree: hiDeg > 7 ? 1 : hiDeg, octave: 0, duration: 0.48, velocity: 0.50, pan: 0 });
+  }
 }
 
 const shared={group:'I Ching and Hermetic Qabalah',objectOrbit:true,source:'The Chinese Cosmos · Aleister Crowley',sourceUrl:crowley};
 export const studies=[
   voiced,
+  {id:'iching-unified-perspective',title:'Six lines and two cubes · One rigid figure',group:'I Ching',period:64,
+    startPaused:true,previewTurn:40,turnMs:2100,animateStep:true,figureAt:pairAt,draw:unifiedPerspectiveStudy,
+    onSoundTurn:(turn,_cv,sound)=>sonifyHexagramSequenceTurn(pairAt(turn),pairAt((turn+63)%64),turn,sound),
+    source:'Zhouyi · Shuogua 2, 3, 10 & Xugua',sourceUrl:'https://ctext.org/book-of-changes/shuo-gua',
+    details:'One rigid figure in space holds both the six-line hexagram and two binary trigram cubes without morphing a coordinate. Lines 1–3 rest on the lower parity triangle (乾, 震, 坎, 艮) and lines 4–6 on the upper parity triangle (坤, 巽, 離, 兌). Seen straight on, they read as six flat bars; from above, as the six-pointed star of two tetrahedra; in depth, a single half-turn flips both the six bars and the two cube corners into their received partner.'},
+  {id:'xiantian-circle-square',title:'Shao Yong · Circle, square, and six-cube',group:'I Ching',period:64,
+    startPaused:true,previewTurn:32,turnMs:1400,animateStep:true,
+    figureAt:turn=>shaoYongByVal[((turn%64)+64)%64].fig,
+    wordAt:turn=>(((turn%64)+64)%64).toString(2).padStart(6,'0'),
+    draw:drawXiantianCircleSquare,
+    onSoundTurn(turn, clockVal, sound) {
+      const syVal = ((turn % 64) + 64) % 64;
+      const cur = shaoYongByVal[syVal];
+      if (syVal === 0 || syVal === 32 || syVal === 63) {
+        sound.playStomp({ velocity: 0.86, pan: 0 });
+        sound.playBell({ degree: syVal === 63 ? 8 : 1, octave: 0, velocity: 0.80, pan: 0, decay: 2.3 });
+        sound.playVoice({ degree: 1, octave: syVal === 63 ? 0 : -1, duration: 0.55, velocity: 0.54, pan: 0 });
+      } else {
+        sound.sonifyTurn({ id: 'xiantian' }, turn, BigInt(syVal), cur.b1To6);
+      }
+    },
+    source:'Shao Yong · Xiantian Fangyuan Tu (11th c.) · Leibniz (1703)',sourceUrl:'https://ctext.org/book-of-changes/shuo-gua',
+    details:'Shao Yong’s eleventh-century circle-and-square diagram, sent to Leibniz in 1701. With the bottom line as the first split (2⁵) and the top line as the last (2⁰), the inner 8×8 square counts from 000000 (坤) to 111111 (乾) while its diagonal holds the eight doubled trigrams; the outer ring parts into rising yang (復 → 乾) and returning yin (姤 → 坤). Seen straight on, the diagram is flat; turned in depth, Hamming weight lifts the sixty-four figures into the seven layers of a six-cube whose thirty-two complement chords all cross at zero.'},
   {...shared,id:'decrease-increase-crowley',title:'41 ⇄ 42 · Decrease and Increase',period:8,turnMs:1050,draw:reversal,
-    details:'The six lines of Decrease turn upside down to form Increase. Each dot retains its line value and color. The Tree highlights a pair of stations only when the lines form a complete upright figure. Crowley supplied the eight trigram correspondences. The gallery supplies the helical 3D layout.'},
-  {...shared,id:'i-ching-64',title:'The 64 hexagrams · I Ching and Crowley',period:64,turnMs:2600,reader:true,draw:atlas,
-    details:'All 64 figures are indexed in received King Wen order. Number the lines upward from the bottom. Read the top three as the upper trigram and the bottom three as the lower. Crowley’s later table maps each trigram to a Tree station, so an ordered pair of stations preserves the full six-line figure. In 28 of the 32 adjacent pairs, turn the figure upside down. In the four pairs whose figures look the same upside down, complement all six lines. The English names are short glosses. Open the text for the judgment and individual lines in Chinese and James Legge’s translation. The helical layout comes from the earlier 3D Tree study.'},
-  {id:'return-waxing-waning',title:'Return · the twelve waxing and waning hexagrams',group:'I Ching',
+    details:'Turn the six lines of Decrease upside down and they become Increase, each point keeping its mark as it travels. Two stations light on the helical tree whenever the figure stands upright. Crowley’s table supplies the trigram stations; the helical tree is our spatial frame.'},
+  {...shared,id:'i-ching-64',title:'The sixty-four figures · Atlas',period:64,turnMs:2600,reader:true,draw:atlas,
+    onSoundTurn:(turn,_cv,sound)=>sonifyHexagramSequenceTurn(hexagrams[turn%64],hexagrams[(turn+63)%64],turn,sound),
+    details:'All sixty-four figures in received order, lines counted upward from below: lower three for the inner trigram, upper three for the outer. In twenty-eight of the thirty-two pairs, one figure turns upside down to make its partner; in the four symmetric pairs, all six lines flip. Crowley’s table places the two trigrams on the helical tree.'},
+  {id:'return-waxing-waning',title:'Return · Twelve waxing and waning turns',group:'I Ching',
     period:seasons.length,turnMs:1850,animateStep:true,draw:waxingWaning,figureAt:seasonAt,
+    onSoundTurn(turn,_cv,sound){
+      const fig=seasonAt(turn),val=parseInt(fig.word,2);
+      let yangs=0;for(let i=0;i<6;i++)if(val&(1<<i))yangs++;
+      sound.sonifyHexagramBeat({line:yangs===0?1:Math.min(7,yangs+1),bit:turn<6?1:0,changing:true,carry:yangs===6||yangs===0,downbeat:turn%6===0});
+    },
     source:'Stanford Encyclopedia of Philosophy · The Yijing',sourceUrl:'https://plato.stanford.edu/archives/fall2020/entries/chinese-change/',
-    details:'The traditional twelve waxing and waning hexagrams (消息卦) follow the growth of yang from below and then of yin from below. A six-bit Johnson counter generates these figures from six broken lines. Each dot keeps its identity as it moves. Five rise one place. The top dot follows the curved path, changes value near the bottom, and becomes the new bottom line. One turn completes one hexagram change. The feedback circuit is our mathematical model of this twelve-figure sequence within the 64.'},
-  {id:'king-wen-pairs',title:'King Wen · one bit per pair',group:'I Ching',period:64,
+    details:'Twelve tidal figures trace full lines rising from below and yielding back from below. Five points step upward one place per turn while the topmost point arcs down to the bottom and flips its state—a six-place twisted ring counter modeling the classical twelve-month cycle within the sixty-four.'},
+  {id:'king-wen-pairs',title:'Thirty-two pairs · One bit per pair',group:'I Ching',period:64,
     planar:true,startPaused:true,previewTurn:40,turnMs:1550,animateStep:true,figureAt:pairAt,draw:pairedSequence,
+    onSoundTurn:(turn,_cv,sound)=>sonifyHexagramSequenceTurn(pairAt(turn),pairAt((turn+63)%64),turn,sound),
     source:'Zhouyi · Sequence of the Hexagrams',sourceUrl:'https://ctext.org/book-of-changes/xu-gua',
-    details:'The received text supplies 32 ordered opening figures. The low bit turns each opener upside down, or complements all six lines when reversal leaves it unchanged. Its return to zero carries into the next pair. Gold follows the broken fifth line of Decrease into the second line of Increase. After 64 the viewer cycles to 1.'},
-  {id:'king-wen-pairs-3d',title:'King Wen pairs · double tetrahedron',group:'I Ching',period:64,
+    details:'The received sequence gives thirty-two opening figures. One low place flips each opener into its partner—by a half-turn, or by flipping all six lines when a half-turn changes nothing—and on emptying, carries to the next pair. Gold follows line 5 of Decrease into line 2 of Increase.'},
+  {id:'king-wen-pairs-3d',title:'Thirty-two pairs · Double tetrahedron',group:'I Ching',period:64,
     startPaused:true,previewTurn:40,turnMs:1800,animateStep:true,figureAt:pairAt,draw:a=>pairedSequence(a,'tetrahedra'),
+    onSoundTurn:(turn,_cv,sound)=>sonifyHexagramSequenceTurn(pairAt(turn),pairAt((turn+63)%64),turn,sound),
     source:'Zhouyi · Sequence of the Hexagrams',sourceUrl:'https://ctext.org/book-of-changes/xu-gua',
-    details:'Lines 1–3 are the three edges incident to the positive corner of the original seed. Their midpoints lie on x, y and z. A half-turn around (1,−1,0) sends these edges to lines 6–4 on the dual. Gaps and open dots read yin. This assignment is ours. The book supplies the pair openings. Complement changes values in place. Carry advances to the next opening.'},
-  {id:'hexagram-projection',title:'Hexagrams · the reading angle',readingPitch,openingAt,objectOrbit:true,group:'I Ching',period:64,
+    details:'Place lines 1–3 on three edges meeting at one corner of a tetrahedron, their midpoints aligned with x, y, and z; a half-turn sends them to lines 6–4 on the dual tetrahedron. Open gaps mark broken lines. The book supplies the thirty-two pair openings; our construction supplies the edge assignment.'},
+  {id:'hexagram-projection',title:'Six lines · The reading sightline',readingPitch,openingAt,objectOrbit:true,group:'I Ching',period:64,
     startPaused:true,previewTurn:0,turnMs:3700,stopOnLast:true,animateStep:true,figureAt:pairAt,draw:a=>pairedSequence(a,'projection'),
+    onSoundTurn:(turn,_cv,sound)=>sonifyHexagramSequenceTurn(pairAt(turn),pairAt((turn+63)%64),turn,sound),
     source:'Zhouyi · received sequence',sourceUrl:'https://ctext.org/book-of-changes/xu-gua',
-    details:'Each bar follows two edges of a translated tetrahedral face. Looking along (−1,−1,2) projects the fold to a horizontal line. Yin opens a gap at the joint. Turn toward the reading angle to unfold the six lines from the two selected stations. Fold to Tree reverses the same motion. The angular interpolation and the receding guide lines are our drawing choices. The row placements and camera are our construction. The pair rule makes the half-turn or complement. Each canon has 18 shapes up to reversal. The Sequence commentary informs the English readings. The book orders the pairs. At 40 and 42 our experiment turns the upper trigram and compares the original halves row by row: different marks give a solid line, matching marks a broken line. Lin Li describes the two trigram changes at 42. The book ends at 64. On the Tree, the upper trigram locates the gold ring and the lower trigram the blue dot. The eight addresses use Aleister Crowley’s later Chinese Cosmos table. A light traces the lightning flash only between consecutive numbered stations. Other address changes appear at the next figure. Daʿat is outside the ten-station flash.'},
-  {id:'king-wen-six-dots',title:'Six dots · King Wen sequence',group:'I Ching',period:hexagrams.length,
+    details:'Fold each bar along two edges of a tetrahedral face so that sighting along (−1, −1, 2) flattens the bend into a straight horizontal line, with a gap at the joint for broken lines. Turn to the reading sightline to unfold the six bars from their two trigram stations on the helical tree; at figures 40 and 42, the upper trigram turns to compare the two halves row by row. The book supplies the pair order; the fold, sightline, and Crowley station map are our construction.'},
+  {id:'king-wen-six-dots',title:'Six places · Received sequence',group:'I Ching',period:hexagrams.length,
     turnMs:2450,animateStep:true,figureAt:receivedFigure,draw:kingWen,
+    onSoundTurn:(turn,_cv,sound)=>sonifyHexagramSequenceTurn(receivedFigure(turn),receivedFigure(turn-1),turn,sound),
     source:'Zhouyi · received text',sourceUrl:'https://ctext.org/book-of-changes',
-    details:'The six dots occupy the six line positions, numbered from the bottom. Read open as yin (a broken line) and filled as yang (a solid line). The received King Wen order supplies each successor. Rings mark the positions that differ. Their line gaps move together, and their dots switch together on the turn. Stepping leaves the latest change marked. After 64 the viewer replays from 1.'},
-  {id:'king-wen-nested-spheres',title:'King Wen · nested spheres',group:'I Ching',period:hexagrams.length,
+    details:'Six places numbered from below—open for broken, full for solid—walk all sixty-four figures in received order. Gold rings mark every place that flips on the turn.'},
+  {id:'king-wen-nested-spheres',title:'Nested spheres · Received sequence',group:'I Ching',period:hexagrams.length,
     turnMs:2450,animateStep:true,figureAt:receivedFigure,draw:nestedKingWen,
+    onSoundTurn:(turn,_cv,sound)=>sonifyHexagramSequenceTurn(receivedFigure(turn),receivedFigure(turn-1),turn,sound),
     source:'Zhouyi · received text',sourceUrl:'https://ctext.org/book-of-changes',
-    details:'The lower trigram occupies the inner shell and the upper trigram the outer shell. A numbered dot shows each line value. Read lines 1–3 and 4–6 on the x, y and z axes of their shells. Open chooses the negative coordinate and filled chooses the positive. Their three signs locate one cube corner per shell. Rings identify changing lines, and guides connect the two affected corner addresses. King Wen order gives the successive words. At the viewer’s replay from 64 to 1, the third shell marks a carry in the sequence counter. This spatial reading uses the gallery’s radii 1, 2 and 4.'}
+    details:'Read the lower trigram on the inner sphere and the upper trigram on the outer sphere: three axis signs (±x, ±y, ±z) pick one cube corner on each shell. Rings mark the lines that flip from figure to figure; passing from 64 back to 1 lights a carry on the third outer shell at radius 4.'}
 ];

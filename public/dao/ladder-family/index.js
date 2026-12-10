@@ -7,7 +7,7 @@ import {studies as harp} from '../harp.js';
 
 const lists = new Map();
 for (const study of [...originals, ...vortex, ...gearsRays, ...neural, ...harp, ...spheres]) {
-  const group = spheres.includes(study) ? 'Axes, pyramids and spheres' : study.group;
+  const group = spheres.includes(study) ? 'Axes, pyramids, and spheres' : study.group;
   if (!lists.has(group)) {
     const heading = document.createElement('h2');
     heading.textContent = group;
@@ -23,8 +23,8 @@ for (const study of [...originals, ...vortex, ...gearsRays, ...neural, ...harp, 
   if (study.draftUrl) {
     const draft = document.createElement('a');
     draft.href = study.draftUrl;
-    draft.textContent = 'draft ↗';
-    draft.title = study.draftLabel || 'Open standalone interactive draft';
+    draft.textContent = 'plate ↗';
+    draft.title = study.draftLabel || 'Open working plate';
     draft.style.opacity = '0.72';
     draft.style.fontSize = '0.88em';
     item.append(' · ', draft);

@@ -279,9 +279,9 @@ function gray(v){const c=Math.round(Math.max(0,Math.min(1,v))*255);return 'rgb('
 function hexMix(c,d,t){const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return 'rgb('+mix(rgb(c),rgb(d),t).map(Math.round).join(',')+')'}
 function band(a,p,q,c,d,w){for(let i=0;i<12;i++)a.line(mix(p,q,i/12),mix(p,q,(i+1)/12),hexMix(c,d,(i+.5)/12),w)}
 const colorViews=[
-  {id:'tilted-grayscale-pillar',title:'Tilted Grayscale Pillar',tilt:1,yaw:-.38,pitch:.24},
-  {id:'top-down-color-wheel',title:'Top-Down Color Wheel',tilt:1,yaw:0,pitch:Math.PI/2},
-  {id:'untilt-rgb-cube',title:'Untilt RGB Cube',tilt:0,yaw:-.55,pitch:.42}
+  {id:'tilted-grayscale-pillar',title:'Grayscale Pillar',tilt:1,yaw:-.38,pitch:.24},
+  {id:'top-down-color-wheel',title:'Six-Part Color Wheel',tilt:1,yaw:0,pitch:Math.PI/2},
+  {id:'untilt-rgb-cube',title:'Three-Axis Color Cube',tilt:0,yaw:-.55,pitch:.42}
 ];
 // Apply the archived view rotation before the user's optional free orbit.
 function rgbDraw(a,view){
@@ -319,9 +319,9 @@ const t3=[[0,0,2],[1,0,2],[0,1,2],[1,0,1],[0,1,1],[.5,.5,.5],[1,0,0],[0,1,0],[1,
 const paths=[[1,2],[1,3],[1,6],[2,3],[2,4],[2,6],[3,5],[3,6],[4,5],[4,6],[4,7],[5,6],[5,8],[6,7],[6,8],[6,9],[7,8],[7,9],[7,10],[8,9],[8,10],[9,10]];
 const names=['Keter','Chokhmah','Binah','Chesed','Gevurah','Tiferet','Netzach','Hod','Yesod','Malkhut'];
 const treeCompareViews=[
-  {id:'binary-vs-tree',title:'Binary cube / Tree of Life · Three pillars',yaw:Math.PI/4,pitch:Math.atan(1/Math.sqrt(2)),tag:'three pillars'},
-  {id:'binary-vs-tree-flat',title:'Binary cube / Tree of Life · Flat square face',yaw:0,pitch:0,tag:'flat face (two columns)'},
-  {id:'binary-vs-tree-3d',title:'Binary cube / Tree of Life · 3D side reveal',yaw:.58,pitch:.28,tag:'3D stacked cubes'},
+  {id:'binary-vs-tree',title:'Cube and Tree · Three pillars',yaw:Math.PI/4,pitch:Math.atan(1/Math.sqrt(2)),tag:'three pillars'},
+  {id:'binary-vs-tree-flat',title:'Cube and Tree · Square face',yaw:0,pitch:0,tag:'square face · two columns'},
+  {id:'binary-vs-tree-3d',title:'Cube and Tree · Oblique tower',yaw:.58,pitch:.28,tag:'stacked cubes in depth'},
 ];
 function treeCompare(a,view=treeCompareViews[0]){
   const verts=cube.map(p=>panel3D(0,p,.36,view.yaw,view.pitch));
@@ -542,23 +542,23 @@ const CS='archive/cs-lattices-and-bypasses/',SEFER='archive/sefer-raziel-and-cha
 const study=(id,title,group,period,source,details,draw)=>({id,title,group,period,source,details,draw});
 const cs=(file,title,period,details,draw)=>study(file.replaceAll('_','-'),title,'Lattice studies',period,CS+file+'.html',details,draw);
 export const studies=[
- cs('rgb_hsl_pillar','RGB / grayscale pillar',32,'RGB bits select the original Carbon palette. A rigid Rodrigues rotation tilts the cube onto its black–white body diagonal. The equatorial wheel, triangle faces, midpoint and grayscale gradient are drawing layers. The six extra tetrahedral ribs use Trails.',rgbDraw),
- ...colorViews.map(view=>({...study(view.id,view.title,'Lattice studies',8,CS+'rgb_hsl_pillar.html','Original Carbon camera preset. Each turn highlights the next RGB address. Drag to orbit from this view.',a=>rgbDraw(a,view)),planar:true})),
- {...cs('morton_vs_pyramids','Morton path / parity tetrahedra',9,'The same eight words connect in visitation order on the left and at Hamming distance two on the right. The ninth address starts the next octree cell. Both sub-panels apply their 3D isometric rotation locally so the pair remains horizontally level.',morton),planar:true,previewTurn:7},
- ...treeCompareViews.map(v=>({...study(v.id,v.title,'Lattice studies',40,CS+'binary_vs_tree.html','Side-by-side 3D comparison of one {0,1}³ binary cube (left) with two stacked cubes, interior Tiferet center, Malkhut carry stem and 22 paths (right), projected locally at the '+v.tag+' preset.',a=>treeCompare(a,v)),planar:true,previewTurn:5})),
- {...cs('bcc_1_sampling','BCC sampling · Reciprocal FCC spheres',16,'First view of the BCC sampling study: in reciprocal space, adding the body center changes simple-cubic spheres (52.36% packing) into face-centered cubic Nyquist spheres (74.05% densest 3D packing).',a=>sampling(a)),planar:true,previewTurn:2},
- {...study('bcc-real-voxels','BCC sampling · Real-space body center','Lattice studies',8,CS+'bcc_1_sampling.html','Second view of the BCC sampling study: real-space comparison between the 8-corner simple cubic voxel cell and the 9-node body-centered cubic cell with eight diagonal bonds to (0,0,0).',a=>sampling(a,true)),planar:true,previewTurn:3},
- cs('bcc_2_clear','One saddle cell',4,'Two diagonals resolve the same four alternating signs differently. On the right a measured fifth sign chooses the connection. The low bits select the diagonal and center sign.',saddle),
- cs('bcc_2_meshing','Four cells / circle contour',16,'Marching triangles linearly interpolates the circular field on a 2 × 2 grid. The two panels compare a shared diagonal with four center-routed triangles per cell. Radius is a periodic inspection parameter.',meshing),
- {...cs('bcc_3_multigrid','BCC multigrid · Checkerboard decoupling',16,'First view of the multigrid study: two parity tetrahedra oscillate with opposite signs; adding the body-center hub damps the high-frequency checkerboard mode.',a=>multigrid(a)),planar:true,previewTurn:2},
- {...study('bcc-multigrid-prolongation','BCC multigrid · 8 → 1 → 8 restriction','Lattice studies',8,CS+'bcc_3_multigrid.html','Second view of the multigrid study: eight corner residuals restrict inward to the central body node (8 → 1) and prolongate back out to the eight corners (1 → 8).',a=>multigrid(a,true)),planar:true,previewTurn:3},
- cs('mc33_decider','Bilinear saddle / decider',16,'Four alternating measurements define a bilinear field. The cell is symmetric here, so its center sign resolves which edges meet. Field examples repeat on the counter.',decider),
- cs('dual_contouring','Wall crossings / dual contouring',8,'Two planes meet at 16 degrees of rotation about the archived apex. Edge samples are compared to cell-owned positions from either an averaged surface net or a regularized 2D QEF.',contour),
- cs('bypass_1_silicon','Interpolation / simplex noise',64,'The source uses two-dimensional cross sections for the hardware and simplex footprints. The counter samples a grid of probes or compares the original Perlin and simplex fields.',silicon),
- cs('bypass_2_adaptive','Sparse grid / splats / sampling',24,'The source C-ring drives recursive quadtree subdivision and eleven tangent-aligned splats. The MRI stage illustrates two sampling masks; it does not reconstruct scanner data.',adaptive),
- ...[['tree_lightning_flash','Lightning flash',20,'Ten sephirot and 22 paths. A moving point descends and then ascends the archived diagram. Paths and the retained flash are independent display layers.',flash],
- ['tree_vs_numogram','Tree / decimal numogram',10,'The ten-node diagram is compared with five nine-sum pairs, their difference currents and triangular-number gates. The turn selects the highlighted node.',numogram],
- ['angelic_script_guide','Ring letters / charaktêres',24,'The archive supplies skeleton strokes, ring endpoints and flanking seals for Shaddai, YHWH and four nonverbal signs. The caption supplies the conventional spelling. The kernel sequences the drawing stages.',letters]].map(([f,title,n,desc,draw])=>study(f.replaceAll('_','-'),title,'Sefer studies',n,SEFER+f+'.html',desc,draw)),
- ...[['double-blind','blind','T4 geometry / six shortest paths',10],['minimal-10','ten','Ten-entry basis / shell handoff',26],['minimal-16','sixteen','Sixteen-entry basis / dimensional lift',22]].map(([dir,key,title,pt])=>({...study('rosetta-'+dir,title,'Rosetta geometry',key==='blind'?24:32,'archive/rosetta-'+dir+'/index.html','Live geometry port of the archived runner. The clock selects the dimensional or shortest-path view; concentric 1×, 2× and 4× {0,1}³ parity shells fit inside the circumscribed sphere rings.',a=>rosetta(a,key)),previewTurn:pt}))
+ cs('rgb_hsl_pillar','RGB / grayscale pillar',32,'Three binary places name the eight corners of a color cube. Tilting the dark–white diagonal upright aligns the remaining six corners into two parity triangles and an equatorial color wheel.',rgbDraw),
+ ...colorViews.map(view=>({...study(view.id,view.title,'Lattice studies',8,CS+'rgb_hsl_pillar.html','Each turn lights the next three-bit corner from this set sightline; drag to turn the cube freely.',a=>rgbDraw(a,view)),planar:true})),
+ {...cs('morton_vs_pyramids','Morton path / parity tetrahedra',9,'Connect the same eight three-bit words in counting order at left and by two-bit parity diagonals at right; on the ninth state, the finished cell shrinks into one corner of the next scale.',morton),planar:true,previewTurn:7},
+ ...treeCompareViews.map(v=>({...study(v.id,v.title,'Lattice studies',40,CS+'binary_vs_tree.html','Set one {0,1}³ cube beside two stacked cubes with lower body center, pendant carry stem, and twenty-two paths, seen from the '+v.tag+' sightline.',a=>treeCompare(a,v)),planar:true,previewTurn:5})),
+ {...cs('bcc_1_sampling','BCC sampling · Reciprocal spheres',16,'Adding one body center to an eight-corner cube changes reciprocal-space packing from simple cubic spheres (52.36%) to twelve-neighbor face-centered spheres (74.05%).',a=>sampling(a)),planar:true,previewTurn:2},
+ {...study('bcc-real-voxels','BCC sampling · Body center','Lattice studies',8,CS+'bcc_1_sampling.html','Compare an eight-corner simple cubic cell with a nine-point body-centered cell whose center bonds equally to all eight corners.',a=>sampling(a,true)),planar:true,previewTurn:3},
+ cs('bcc_2_clear','One saddle cell',4,'Four alternating corner signs leave a square ambiguous across its diagonals; adding a fifth sample at the center decides whether the contour bridges or parts.',saddle),
+ cs('bcc_2_meshing','Four cells / circle contour',16,'Trace a breathing circle across four square cells: splitting each cell by one diagonal skews the rim, while routing four triangles through the cell center keeps symmetry.',meshing),
+ {...cs('bcc_3_multigrid','BCC multigrid · Checkerboard',16,'Even and odd parity tetrahedra ring in opposite sign across a cube; adding the body center couples both halves and damps the checkerboard mode.',a=>multigrid(a)),planar:true,previewTurn:2},
+ {...study('bcc-multigrid-prolongation','BCC multigrid · 8 → 1 → 8','Lattice studies',8,CS+'bcc_3_multigrid.html','Eight cube corners gather inward to one body center (8 → 1) and spread back out to the eight corners (1 → 8).',a=>multigrid(a,true)),planar:true,previewTurn:3},
+ cs('mc33_decider','Bilinear saddle / decider',16,'Four alternating corner weights define a bilinear saddle across the square; the sign at the exact center decides whether opposite edges bridge, pinch, or part.',decider),
+ cs('dual_contouring','Wall crossings / dual contouring',8,'Where two planes meet at a sharp crease, edge crossings alone round the corner; solving normals inside each cell restores the apex.',contour),
+ cs('bypass_1_silicon','Square and simplex weights',64,'Compare bilinear weights on a square with barycentric weights on a simplex triangle, then step to their Perlin and simplex fields.',silicon),
+ cs('bypass_2_adaptive','Sparse grid, splats, and sampling',24,'Divide space only near a curved boundary: compare a uniform grid with a sparse quadtree, eleven tangent ellipses, and boundary-weighted points. An illustrative sampling plate rather than scanner reconstruction.',adaptive),
+ ...[['tree_lightning_flash','Lightning flash',20,'One point descends and ascends the ten stations in lightning order while the twenty-two paths hold the frame.',flash],
+ ['tree_vs_numogram','Tree and decimal zones',10,'Set the ten-station tree beside decimal zones paired by sums to nine, their difference currents, and triangular gates.',numogram],
+ ['angelic_script_guide','Ringed letters · Charaktêres',24,'Draw Shaddai, YHWH, and four ringed charaktêres from Sefer Raziel in four steps: points, skeleton strokes, terminal rings, and flanking seals.',letters]].map(([f,title,n,desc,draw])=>study(f.replaceAll('_','-'),title,'Sefer studies',n,SEFER+f+'.html',desc,draw)),
+ ...[['double-blind','blind','T4 · Six shortest paths',10],['minimal-10','ten','Ten-line rule · Shell handoff',26],['minimal-16','sixteen','Sixteen-line rule · Dimensional lift',22]].map(([dir,key,title,pt])=>({...study('rosetta-'+dir,title,'Rosetta geometry',key==='blind'?24:32,'archive/rosetta-'+dir+'/index.html','Concentric 1×, 2×, and 4× parity cubes circumscribed by spheres, built from the written Rosetta specification across shortest paths and shell carries.',a=>rosetta(a,key)),previewTurn:pt}))
 ];
 

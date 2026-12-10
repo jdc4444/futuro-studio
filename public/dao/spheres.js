@@ -1,4 +1,4 @@
-import {voiced, readingCaption} from './voiced.js';
+import {voiced, readingCaption, voicedBeatAt} from './voiced.js';
 // Procedures adapted from archive/three-axes-and-spheres. All clocks are views of api.turn.
 const tau = 2 * Math.PI, origin = [0,0,0];
 const blue = '#518bdc', gold = '#d89a43', gray = '#82919d';
@@ -65,18 +65,23 @@ function nested(a,reading=false,harmony=false){
   const target=n>=64?4:n>=8?2:1;
   const factor=.96/(a.flag('camera')?target:4);
   cross(a,origin,factor/Math.sqrt(3),3,false);
+  const beat = reading && !harmony ? voicedBeatAt(n, a.turnPhase) : null;
   counts.forEach((count,i)=>{
-    if(!count && !(reading && i===0))return;
+    if(!count && !(reading && (i===0 || (n===256 && i<3))))return;
     const r=factor*2**i,color=[gray,blue,gold][i];
     sphere(a,origin,r,color);
-    body(a,seq(count),r/Math.sqrt(3),origin,[2],{color,active:count-1});
+    if(count)body(a,seq(count),r/Math.sqrt(3),origin,[2],{color,active:count-1});
     if(reading){
       for(let axis=0;axis<3;axis++){
         const place=3*i+axis, tip=mul(axes[2*axis],r);
-        a.dot(tip,Math.max(3.8,Math.min(8,a.scale*.027)),rgb(a,color),Boolean(a.bit(n,place)));
+        const onBeat=Boolean(beat?.places?.includes(place));
+        a.dot(tip,Math.max(3.8,Math.min(8,a.scale*.027)),rgb(a,onBeat?gold:color),Boolean(a.bit(n,place)));
         const tagged=harmony ? n>=252 && Boolean(a.bit(n^(n-1),place)) :
-          (n===35&&place===4)||(n===49&&place===1)||(n===256&&place===8);
-        if(tagged&&a.flag('trails'))a.ring(tip,Math.max(8/a.scale,.055),rgb(a,gold));
+          onBeat||(n===35&&place===4)||(n===49&&place===1)||(n===256&&place===8);
+        if(tagged&&a.flag('trails')){
+          const pulse=onBeat&&beat?.active?1+.22*Math.sin(beat.progress*Math.PI):1;
+          a.ring(tip,Math.max(8/a.scale,.055)*pulse,rgb(a,gold),beat?.primaryPlace===place?2.2:1.4);
+        }
       }
     }
   });
@@ -88,7 +93,7 @@ function nested(a,reading=false,harmony=false){
 export const voicedSpheres={
   ...voiced, id:'nested-spheres-carry', title:'Àṣẹ / Qì · Nested spheres',
   planar:false, style:undefined, draw:a=>nested(a,true),
-  details:'The corners accumulate on the original shells. The three axis dots on each shell show its three binary places, from low to high on x, y, and z. At 255 the eight low places hold through the prayer and response. At 256 they clear as the ninth place lights on the outer shell. The gold ring marks that carry. The English voices and the chapter 42 coda follow the flat study.'
+  details:'Corners fill across three concentric shells of radii 1, 2, and 4. Three axis points on each shell mark its three places, low to high on x, y, and z. At 255, eight inner places hold full through prayer and response; at 256, all eight return to empty as the ninth place lights on the outer shell.'
 };
 // The score reads successive ordinary counter states. Rings mark precisely the
 // places that changed on entry to the current turn.
@@ -96,8 +101,24 @@ export const harmonySpheres={
   id:'nested-spheres-carry', title:'沖氣以為和 · Nested spheres', group:'Three axes and spheres',
   period:257, firstTurn:251, previewTurn:251, startPaused:true, turnMs:1150,
   wordAt:n=>n.toString(2).padStart(9,'0'), draw:a=>nested(a,true,true),
+  onSoundTurn(turn, _clockVal, sound) {
+    // 沖(252)->Do, 氣(253)->Re, 以(254)->Mi, 為(255)->Sol, 和(256)->Octave Do' carry bell + voice + stomp!
+    const idx = turn - 252;
+    if (idx < 0) return;
+    if (turn === 256) {
+      sound.playStomp({ velocity: 0.88, pan: 0 });
+      sound.playBell({ degree: 1, octave: 1, velocity: 0.86, pan: 0, decay: 2.6 });
+      sound.playVoice({ degree: 1, octave: 0, duration: 0.85, velocity: 0.65, pan: 0 });
+      return;
+    }
+    const degs = [1, 2, 3, 5];
+    const deg = degs[idx % 4];
+    sound.playHarp({ degree: deg, octave: 0, velocity: 0.72, pan: (idx - 1.5) * 0.22 });
+    if (idx % 2 === 0) sound.playClap({ velocity: 0.48, pan: -0.15 });
+    else sound.playVoice({ degree: deg, octave: 0, duration: 0.42, velocity: 0.45, pan: 0.15 });
+  },
   source:'Dao De Jing · Chapter 42',sourceUrl:'https://ctext.org/dao-de-jing',
-  details:'Our reading of 沖氣以為和 over five successive turns. Each ring identifies a binary place that just changed. The lower eight places clear as the ninth lights at 和.'
+  details:'Five turns from 252 to 256 read 沖氣以為和 across the nested shells. Each gold ring marks a place that just flipped, stepping through Do, Re, Mi, and Sol until eight places empty together and the ninth carries on the octave bell at 和.'
 };
 // The lower and upper three bits each address one corner of the original shells.
 export function hexagramShells(a, word, mask, focus=null) {
@@ -136,7 +157,7 @@ export function hexagramShells(a, word, mask, focus=null) {
   }
 }
 
-const scaleRead='The low three bits count eight corners; each group of eight fills one corner on the next shell. The shell radii double; their volumes grow eightfold. Fixed and pullback views use the same coordinates.';
+const scaleRead='Three low places count eight corners of the inner cube; on the eighth turn they empty and light one corner of the next shell. Each carry doubles the radius and multiplies volume eightfold. One whole turn counts as one.';
 function cellRow(a){
   const n=frame(a,65),counts=scaleCounts(n);
   counts.forEach((k,i)=>{const c=[(i-1)*.70,0,0];if(k)body(a,seq(k),.20,c,[1,2],{active:k-1});else a.dot(c,4,null,false)});
@@ -177,9 +198,9 @@ function sixEight(a){
 }
 const iso=v=>[(v[1]-v[2])/Math.sqrt(2),-(v[0]+v[1]+v[2])/Math.sqrt(3),(2*v[0]-v[1]-v[2])/Math.sqrt(6)];
 const pillarViews=[
-  {id:'honest_cube_pillars',title:'Three pillars of the cube',yaw:0,pitch:0,previewTurn:7,details:'Front elevation of the orthonormal basis that turns the 000–111 body diagonal upright: the eight cube corners align strictly into three vertical pillars (−1/√2, 0, +1/√2).'},
-  {id:'honest_cube_star',title:'Six-rayed dual star of the cube',yaw:0,pitch:Math.PI/2,previewTurn:7,details:'Overhead orthographic view straight down the upright 000–111 diagonal: black (000) and white (111) meet at the center while the six remaining corners form two interlocked equilateral parity triangles.'},
-  {id:'honest_cube_3d',title:'Tilted cube · Three-quarter view',yaw:.52,pitch:.30,previewTurn:7,details:'Three-quarter 3D view of the upright body-diagonal cube showing how the even and odd parity tetrahedra span the three vertical pillars.'},
+  {id:'honest_cube_pillars',title:'Three pillars of the cube',yaw:0,pitch:0,previewTurn:7,details:'Stand the cube upright on its 000–111 diagonal. Seen from the front, its eight corners fall onto three vertical pillars at −1/√2, 0, and +1/√2.'},
+  {id:'honest_cube_star',title:'Six-rayed star of the cube',yaw:0,pitch:Math.PI/2,previewTurn:7,details:'Sight straight down the upright 000–111 diagonal. Empty (000) and full (111) meet at the center while the six remaining corners form two interlocked parity triangles.'},
+  {id:'honest_cube_3d',title:'Upright cube · Oblique view',yaw:.52,pitch:.30,previewTurn:7,details:'Turn off the front plane to see the upright cube in depth: even and odd parity tetrahedra span the same three vertical pillars.'},
 ];
 function pillars(a,label='black–white diagonal vertical'){
   const n=frame(a,9),r=.54;
@@ -410,7 +431,7 @@ function seed(a){
   const n=frame(a,32)%16+1,dense=frame(a,32)>=16,gen=n>=12?2:n>=6?1:0;
   const jobs=seq(n).map(i=>i+1).filter(i=>dense||i%3===0);
   relay(a,gen,0,Math.min(12,jobs.length));
-  caption(a,(dense?'Jot word model':'Sparse Dot parser model')+' · word '+n.toString(2).slice(1)+' · seed '+gen+' · '+jobs.length+' jobs in this demonstration');
+  caption(a,(dense?'Dense word stream':'Sparse word stream')+' · word '+n.toString(2).slice(1)+' · host '+gen+' · '+jobs.length+' active tasks');
 }
 function movingRelay(a){
   const n=frame(a,30),dense=n<15,p=n%15,host=Math.floor(p/5),hand=p%5===4&&host<2;
@@ -473,33 +494,33 @@ function linked(a){
 }
 export const studies=[
   study('nested_spheres_carry','Nested spheres · whole Dao loop',65,scaleRead,nested),
-  study('cross_meets_pyramids','Cross meets pyramids',9,'The visited addresses open one, two and three cross axes; parity joins their cube corners. The ninth state is the carry.',axesInside),
-  study('cross_spheres','Two radii of the cross',3,'The six tips of three axes lie at radius one. Their signed combinations lie at radius √3.',crossShells),
-  study('six_vs_eight','Six directions, eight corners',3,'Three views of the face centers and vertices of a cube. The six directions form the octahedral core.',sixEight),
-  study('smush_stella','Shared octahedron',32,'The half-period raises eight apices from face centroids to cube corners. Stellation is an explicit geometric rule.',stellate),
-  study('simplex_in_cube','The simplex in the cube',8,'Even corners, odd corners and their union are counted at once. Each complete parity class forms a tetrahedron.',simplex),
-  study('pure_math_3d_time','Three scales on one clock',65,'Three adjacent registers fill one corner every 1, 8 and 64 turns.',cellRow),
-  study('single_clock_branch','Center branch on carry',65,'The slow central cage advances when the outer cage overflows. At 64 both registers carry.',single),
-  study('dual_tetrahedra','One counter or two registers',18,'Two successive demonstrations contrast the parity classes of one clock with independently fillable buckets, shown in a transfer run.',a=>registers(a,false)),
-  ...pillarViews.map(v=>({...study(v.id,v.title,9,v.details,a=>pillars(a,v.id==='honest_cube_star'?'overhead dual parity triangles':v.id==='honest_cube_3d'?'upright diagonal in 3D':'three vertical pillars')),source:'archive/three-axes-and-spheres/honest_cube_pillars.html',previewTurn:v.previewTurn})),
-  study('fastest_circle','Bit-reversed circle',32,'Sequential base-two radical inversion compared with the complete regular polygon at the next power of two.',fastest),
-  study('hoop_vs_ball','Hoop and ball',24,'A plane tilts through a quarter-turn. Its circle foreshortens, while a spherical silhouette has constant radius.',hoopBall),
-  study('hilbert_space_vs_3d','Basis hop and unit vector',60,'Discrete basis-axis visits beside a normalized three-component real vector. Every fifteen turns, a bit-reversed sample selects an axis using the squared component weights. Measurement is deterministic for replay.',hilbert),
-  study('sphere_formation_3d','Sphere formation · equator',11,'Point, line, triangle, four corners, tetrahedra, three refinements of the octahedron and two larger shells. Midpoint normalization is an embedding rule.',a=>formation(a,false)),
-  study('sphere_formation_3d_clean','Sphere formation · front plane',11,'The planar forms open in XY before depth appears. Great-circle subdivision yields 32, 128 and 512 triangles.',a=>formation(a,true)),
-  study('step6_to_7_decision','Flat midpoint or spherical midpoint',32,'The same 128 triangles move from a subdivided octahedron to the unit sphere; the six original vertices remain fixed.',decision),
-  {...study('outward_pathhome_3d','Integer shells and the return home',64,'Exact integer triples at squared radii 0, 1, 3, 9, 41, 81 and 225. A nearest-neighbor tour visits each shell. The returning swirl is a drawing choice.',pathHome),sourceUrl:'/dao/nearest-neighbor-pathseeker/'},
-  study('lightning_vs_carry','Lightning and carry',32,'The binary path through 000–1000 is compared with a ten-station lightning path.',lightning),
-  study('tree_3d','Tree in three dimensions',10,'Ten helical vertices, the hidden point and the 22 paths. The lightning order is drawn through the stations.',a=>tree(a,false)),
-  {...study('two_cubes_tree','Two stacked cubes · Tree projection',10,'Twelve lattice corners form two joined 3D cubes. Looking straight down the [1, 1, 1] isometric sightline aligns the corners, lower-cube 3D center (Tiferet) and pendant stem into the three vertical pillars and ten stations.',a=>tree(a,true)),previewTurn:5},
-  {...study('two_cubes_3d','Two stacked cubes · 3D tower',10,'Second view from the stacked-cube draft: rotating off the isometric diagonal reveals the upright double-cube lattice tower with Tiferet (0.5, 0.5, 0.5) and Da’at (0.5, 0.5, 1.5) suspended at the exact 3D centers of the two cubes.',a=>tree(a,true)),source:'archive/three-axes-and-spheres/two_cubes_tree.html',previewTurn:5},
-  {...study('two_cubes_flat_face','Two stacked cubes · Flat square face',10,'Third view from the stacked-cube draft: looking straight at a flat square cube face collapses the twelve 3D corners into two vertical columns of three dots, showing why a flat face has no central pillar.',a=>tree(a,true)),source:'archive/three-axes-and-spheres/two_cubes_tree.html',previewTurn:5},
-  study('seed_handoff','Seed handoff',32,'A checkpoint simulation triggers at counts 6 and 12. Its sparse and dense word models are scheduled demonstrations, not compilation proofs.',seed),
-  study('handoff_only','Six-beat handoff',6,'Three hosts pass a live count and two jobs through six source storyboard states.',handoff),
-  study('one_two_three_link','Wheel, word, interpreter',22,'A 22-spoke wheel, a three-bit word printer and an illustrative interpreter share the turn.',linked),
-  study('bottlenecks','Wait-time and prime packing',45,'Five seed lengths illustrate exponential enumeration. The right-hand count shows unary prime packing of three small registers.',bottleneck),
-  study('calm_shapes','Two piles, binary tree, handoff',17,'Three source storyboards compare a clock with piles, open binary leaves, and demonstrate handoff.',calm),
-  study('shapes_1_tetra','One clock and two pouring pyramids',18,'One active address in the interlocking cell accompanies a scripted inventory transfer between separate tetrahedra.',a=>registers(a,true)),
-  study('shapes_2_bottleneck','Doubling rings and unary crowd',64,'A runner visits a ring of 2^L dots. At right, three separate resources give way to the source’s 15 by 10 packed display.',ringSearch),
-  study('shapes_3_relay','Orbiting polygon relay',30,'Every fifth turn transfers the host. The second half illustrates sparse words with open shards among closed polygons.',movingRelay)
+  study('cross_meets_pyramids','Cross meets pyramids',9,'Each count opens the next axis of a three-way cross while parity splits the cube corners into two tetrahedra. On the ninth state, all eight empty and carry to the center.',axesInside),
+  study('cross_spheres','Two radii of the cross',3,'Six tips of three perpendicular axes stand on an inner sphere of radius 1. Their eight signed sums stand on an outer sphere of radius √3.',crossShells),
+  study('six_vs_eight','Six directions, eight corners',3,'Six face centers of a cube form an octahedron; its eight corners split into two parity tetrahedra around that shared core.',sixEight),
+  study('smush_stella','Shared octahedron',32,'Begin at the six-cornered octahedron. Raising eight apices from its face centers to the cube corners forms the two interlocked parity tetrahedra. Stellation height is an added rule.',stellate),
+  study('simplex_in_cube','The simplex in the cube',8,'Walk the eight corners of the cube in binary order. Even corners, odd corners, and their union grow side by side; each completed parity class closes a regular tetrahedron.',simplex),
+  study('pure_math_3d_time','Three scales on one clock',65,'Three cubes stand side by side on one clock, advancing one corner every 1, 8, and 64 turns.',cellRow),
+  study('single_clock_branch','Center branch on carry',65,'An inner cube waits at the center while the outer cube walks eight corners. Each eighth turn carries inward by one corner; at 64, both shells carry together.',single),
+  study('dual_tetrahedra','One counter or two registers',18,'One counter contrasted with two registers. First, one clock alternates between even and odd parity tetrahedra; then two independent four-place vessels pour one count from full to empty—the minimal move of a two-register machine.',a=>registers(a,false)),
+  ...pillarViews.map(v=>({...study(v.id,v.title,9,v.details,a=>pillars(a,v.id==='honest_cube_star'?'dual parity triangles overhead':v.id==='honest_cube_3d'?'upright diagonal in depth':'three vertical pillars')),source:'archive/three-axes-and-spheres/honest_cube_pillars.html',previewTurn:v.previewTurn})),
+  study('fastest_circle','Bit-reversed circle',32,'Bit-reversed radical inversion beside the regular polygon at the next power of two. Bit reversal balances every half, quarter, and eighth of the rim before the level finishes.',fastest),
+  study('hoop_vs_ball','Hoop and ball',24,'Tilt a circle through a quarter-turn: the hoop foreshortens toward a line, while the sphere keeps one silhouette because a third axis stands perpendicular to the plane.',hoopBall),
+  study('hilbert_space_vs_3d','Basis hop and unit vector',60,'Discrete hops among three axis tips beside a continuous unit vector on a quantum state sphere. Every fifteenth turn, squared components weight a deterministic bit-reversed draw onto one signed axis.',hilbert),
+  study('sphere_formation_3d','Sphere formation · equator',11,'From a point, draw a line, an equatorial triangle, a four-point cross, two parity tetrahedra, and three octahedral subdivisions of 32, 128, and 512 triangles, then double the shell radius twice. Midpoint normalization is the added embedding rule.',a=>formation(a,false)),
+  study('sphere_formation_3d_clean','Sphere formation · front plane',11,'Open point, line, triangle, and square in the front plane before depth enters, then subdivide the octahedron along great circles into 32, 128, and 512 spherical triangles.',a=>formation(a,true)),
+  study('step6_to_7_decision','Flat midpoint or spherical midpoint',32,'Hold the six axis tips fixed while 128 flat triangles of a subdivided octahedron breathe outward onto the unit sphere. The radial push marks the seam between flat facets and curvature.',decision),
+  {...study('outward_pathhome_3d','Integer shells and the return home',64,'Integer triples satisfying x² + y² + z² = 0, 1, 3, 9, 41, 81, and 225 form nested shells, each walked by a nearest-neighbor tour before folding back to zero. The returning swirl is a drawing choice.',pathHome),sourceUrl:'/dao/nearest-neighbor-pathseeker/'},
+  study('lightning_vs_carry','Lightning and carry',32,'Set the eight-step binary carry walk from 000 to 1000 beside the ten-station lightning path across three pillars.',lightning),
+  study('tree_3d','Helical tree of ten stations',10,'Ten stations wound on a three-pillar helix with one hidden eleventh point and twenty-two joining paths, walked in lightning order.',a=>tree(a,false)),
+  {...study('two_cubes_tree','Two stacked cubes · Pillar sightline',10,'Stack two unit cubes to share a face. Sighting straight down the [1, 1, 1] diagonal aligns their twelve corners, lower center, and pendant stem into three pillars and ten stations.',a=>tree(a,true)),previewTurn:5},
+  {...study('two_cubes_3d','Two stacked cubes · Oblique tower',10,'Turn off the [1, 1, 1] diagonal to reveal the upright double-cube tower, with its two body centers suspended along the middle axis at (1/2, 1/2, 1/2) and (1/2, 1/2, 3/2).',a=>tree(a,true)),source:'archive/three-axes-and-spheres/two_cubes_tree.html',previewTurn:5},
+  {...study('two_cubes_flat_face','Two stacked cubes · Square face',10,'Face a square side head-on: twelve corners collapse into two columns of three points, showing why a flat face yields no middle pillar until the cube turns.',a=>tree(a,true)),source:'archive/three-axes-and-spheres/two_cubes_tree.html',previewTurn:5},
+  study('seed_handoff','Seed handoff',32,'At counts 6 and 12, a host packs its count and active tasks into a seed word and hands off to the next vessel. Scheduled here as a trace rather than a live compiler.',seed),
+  study('handoff_only','Six-beat handoff',6,'Three vessels in a row: recognize the seed word, copy count and tasks across the seam, and resume at seven without losing a turn.',handoff),
+  study('one_two_three_link','Wheel, word, interpreter',22,'A twenty-two-spoke wheel, a three-place word table, and an interpreter vessel share one turn: a written word becomes the next host.',linked),
+  study('bottlenecks','Wait-time and prime packing',45,'Five seed lengths show how a short word addresses an exponential space 2^L, beside three binary registers packed into a single unary prime product 2^a × 3^b × 5^c.',bottleneck),
+  study('calm_shapes','Two piles, binary tree, handoff',17,'Three minimal plates in turn: one six-point parity clock beside two pouring piles, a binary tree doubling its leaves at each choice, and a three-vessel seed handoff.',calm),
+  study('shapes_1_tetra','One clock and two pouring pyramids',18,'One clock walks the eight-corner cell at left while two separate four-place tetrahedra pour inventory back and forth at right—contrasting parity on one counter with two independent registers.',a=>registers(a,true)),
+  study('shapes_2_bottleneck','Doubling rings and unary crowd',64,'At left, a runner walks doubling rings of 2^L addresses; at right, three small polygons give way to a single crowded 150-dot unary field.',ringSearch),
+  study('shapes_3_relay','Orbiting polygon relay',30,'Every fifth turn hands the running polygons to the next host; the second half thins dense words into sparse shards.',movingRelay)
 ];

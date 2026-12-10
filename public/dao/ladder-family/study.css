@@ -6,28 +6,31 @@
 :root {
   color-scheme: dark;
   --ink: #f4f5f1;
-  --stage: #000;
-  --mute: #aaa;
-  --line: rgba(244, 245, 241, .16);
+  --stage: #000000;
+  --mute: #9a9b96;
+  --line: rgba(244, 245, 241, .14);
 }
 *, *::before, *::after { box-sizing: border-box; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 html, body {
   background: var(--stage);
   color: var(--ink);
-  font: 14px Raleway, Arial, sans-serif;
+  font: 14px/1.45 Raleway, "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  -webkit-font-smoothing: antialiased;
   margin: 0;
   padding: 0;
 }
 .family-index {
   width: min(100%, 960px);
   margin: auto;
-  padding: clamp(20px, 4vw, 56px);
+  padding: max(22px, env(safe-area-inset-top)) clamp(18px, 4vw, 56px) max(44px, calc(24px + env(safe-area-inset-bottom)));
 }
 .study-nav {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 18px;
+  gap: 8px 12px;
   font-size: 13px;
   color: var(--mute);
 }
@@ -36,19 +39,21 @@ html, body {
   text-decoration: none;
 }
 .study-nav a:hover, .family-index a:hover {
-  color: #fff;
+  color: var(--ink);
   text-decoration: underline;
   text-underline-offset: .24em;
 }
 .family-index h1 {
-  font-size: clamp(1.35rem, 3.2vw, 1.9rem);
-  font-weight: 400;
-  letter-spacing: .01em;
-  margin: 1.2em 0 0;
+  font-size: clamp(1.45rem, 3.4vw, 2.1rem);
+  font-weight: 500;
+  letter-spacing: -.03em;
+  margin: 1.1em 0 0;
 }
 .family-index h2 {
-  font-size: .95rem;
-  font-weight: 400;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
   margin: 2.4em 0 .75em;
   color: var(--mute);
 }
@@ -62,9 +67,13 @@ html, body {
 }
 .family-index li {
   border-top: 1px solid var(--line);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
 }
-.family-index li a {
-  display: block;
-  padding: .78em 0;
+.family-index li a:first-child {
+  flex: 1;
+  padding: .82em 0;
   color: var(--ink);
 }

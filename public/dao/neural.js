@@ -116,7 +116,7 @@ function drawCorticalCarry(a, neuronOnly = false) {
     const somaFilled = (!firing && vMem > 0.15) || (firing && ph < 0.18);
     a.dot(soma, 4.5 + 5.5 * vMem + boost * 4, col(firing ? gold : blue), somaFilled);
     if (a.flag('labels')) {
-      a.label([-0.64, 0.52, 0], firing ? 'carry → reset ○' : 'V_m ' + Math.round(vMem * 100) + '%');
+      a.label([-0.64, 0.52, 0], firing ? 'carry → ○' : 'charge ' + Math.round(vMem * 100) + '%');
     }
 
     // 3D Myelinated axon with 5 Nodes of Ranvier bridging soma -> next-scale register
@@ -165,8 +165,8 @@ function drawCorticalCarry(a, neuronOnly = false) {
     }
 
     a.caption(firing
-      ? 'threshold reached · fire 1 to the next scale and empty local potential back to ○'
-      : 'integrate-and-fire · synaptic inputs accumulate toward the Mēden agan threshold (' + (step + 1) + ' / 3)');
+      ? 'Threshold reached · send one to the next scale and empty the cell to ○'
+      : 'Charge gathers toward the threshold (' + (step + 1) + ' of 3)');
     return;
   }
 
@@ -219,7 +219,7 @@ function drawCorticalCarry(a, neuronOnly = false) {
     ring3D(a, core, 0.11 + 0.18 * dopa, 'xy', col(jade), 1.6, 36);
 
     if (a.flag('labels')) {
-      a.label([0, 0.56, 0], dt < 0.24 ? '12 → 1 carry · −dL/dt dopamine' : dt < 0.88 ? 'PAG ~5 Hz vent' : 'rest ○');
+      a.label([0, 0.56, 0], dt < 0.24 ? '12 → 1 carry' : dt < 0.88 ? '5 Hz breath rings' : 'empty ○');
     }
 
     // Five descending brainstem PAG ~5 Hz expiratory laughter rings venting leftover tension to 0
@@ -261,13 +261,13 @@ function drawCorticalCarry(a, neuronOnly = false) {
   }
 
   if (turn < 16) {
-    a.caption('bisociation setup · two separate 6-node models hold high description cost and prepared somatic tension');
+    a.caption('Two separate six-point frames hold tension apart');
   } else if (turn < 18) {
-    a.caption('12 → 1 carry · both frames collapse into one shared rule · steep −dL/dt compression triggers phasic dopamine');
+    a.caption('12 → 1 carry · both frames collapse into one shared rule');
   } else if (turn < 23) {
-    a.caption('overflow vent · prepared arousal is now in excess and discharges via ~5 Hz PAG laughter bouts');
+    a.caption('Surplus breath releases in five-per-second rings toward empty');
   } else {
-    a.caption('return to ○ · excess energy vented · register quiet without Infinite Jest saturation');
+    a.caption('Return to ○ · the place is quiet');
   }
 }
 
@@ -505,14 +505,14 @@ function drawBrainMRA(a, fixedMode = null) {
 
   if (mode === 'laugh') {
     a.caption(progress < 0.45
-      ? 'Act I · shared striatal ramp (pSTG → aINS → Caudate + VTA → NAc ●) accumulates expectation'
-      : 'Act I · neural laugh (→ ○) · NAc ● routes via pACC, Cingulum & Operculum to PAG (~5 Hz discharge to zero)');
+      ? 'Expectation climbs the shared path toward Nucleus Accumbens ●'
+      : 'The laugh (→ ○) · tension releases down the brainstem in five-per-second rings to empty');
   } else if (mode === 'chills') {
     a.caption(progress < 0.45
-      ? 'Act II · identical striatal ramp converges on the NAc ● [±8, 10, −8] carry gate'
-      : 'Act II · goosebumps / frisson (→ 2× shell) · NAc ● opens mPFC, MD Thalamus, Precuneus & LC piloerection');
+      ? 'The same climb meets the carry gate at Nucleus Accumbens ● [±8, 10, −8]'
+      : 'Frisson (→ 2× shell) · vast scale opens the outer shell instead of emptying');
   } else {
-    a.caption('NAc ● carry bifurcation on 3T TOF MRA · laugh vents excess back to ○, goosebumps expand the frame');
+    a.caption('One gate, two paths · laugh empties back to ○, frisson opens a larger shell');
   }
 }
 
@@ -592,25 +592,25 @@ const TENSOR_WEIGHT_GRID = (() => {
 
 const TENSOR_FEATURES = [
   {
-    id: '#204 Carry Gate',
+    id: 'Carry Gate',
     col: gold,
     nodes: ['pstg', 'ains', 'caud', 'vta', 'nac'],
     heads: [[0, 1], [1, 2], [2, 2], [3, 1]],
-    caption: '#204 Carry Gate · 98% ghosted shell + NAc ● [±8,10,−8] coupled to Layer 2–3 carry heads',
+    caption: 'Carry Gate · Nucleus Accumbens ● coupled across four stacked layers',
   },
   {
-    id: '#089 Reset (→ ○)',
+    id: 'Return to ○',
     col: coral,
     nodes: ['nac', 'pacc', 'dcb', 'oper', 'pag'],
     heads: [[0, 3], [1, 1], [2, 0], [3, 2]],
-    caption: '#089 Reset (→ ○) · pACC & inhibitory −1 weight heads prune clash and vent surplus via PAG',
+    caption: 'Return to ○ · negative weights prune clash and release surplus back to empty',
   },
   {
-    id: '#512 Scale Bloom',
+    id: 'Next Shell',
     col: cyan,
     nodes: ['nac', 'mpfc', 'thal', 'pcu', 'hyp'],
     heads: [[0, 0], [1, 2], [2, 3], [3, 0], [3, 3]],
-    caption: '#512 Scale Bloom · mPFC & global attention heads open 4× ternary W ∈ {−1, 0, +1} micro-weights',
+    caption: 'Next Shell · outer path opens ternary {−1, 0, +1} places across four layers',
   },
 ];
 
@@ -730,13 +730,13 @@ function drawSpatialTensorUX(a) {
   }
   a.dot([0, 0.02, 0], 3.0, fCol, false);
 
-  a.caption(zoomTier + '× semantic zoom · ' + F.caption);
+  a.caption(zoomTier + '× scale · ' + F.caption);
 }
 
 export const studies = [{
   id: 'cortical-carry-laugh',
-  title: 'Cortical compression and the carry laugh',
-  group: 'Neuroscience and vectors',
+  title: 'Threshold, carry, and the laugh',
+  group: 'Pulse and threshold',
   period: 24,
   previewTurn: 16,
   turnMs: 820,
@@ -744,7 +744,7 @@ export const studies = [{
   style: '3d',
   source: 'research/cs-lattices-and-bypasses.md',
   sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/research/cs-lattices-and-bypasses.md',
-  details: 'At the micro scale, a single integrate-and-fire neuron enacts the Mēden agan carry: synaptic charge integrates toward threshold, fires one action potential to the next-scale {0,1}³ register and empties local membrane potential back to ○. At the macro scale, bisociation collapses two 6-node semantic frames into one shared invariant, triggering a −dL/dt phasic dopamine spike while excess prepared arousal vents through ~5 Hz PAG laughter bouts.',
+  details: 'At the scale of one cell, charge gathers to a threshold, sends one pulse to the next-scale {0,1}³ cube, and empties back to ○. At the scale of two competing six-point frames, finding one shared rule collapses twelve into one—and whatever tension was held in reserve vents in five-per-second breath rings until the place rests empty.',
   wordAt: carryWordAt,
   onSoundTurn: carrySoundTurn,
   activeMotion: () => carryInteractive.flash > 0.004,
@@ -757,8 +757,8 @@ export const studies = [{
   draw: a => drawCorticalCarry(a, false),
 }, {
   id: 'spiking-neuron-carry',
-  title: 'Single spiking neuron · Integrate-and-fire carry',
-  group: 'Neuroscience and vectors',
+  title: 'One cell · Charge, carry, and return to ○',
+  group: 'Pulse and threshold',
   period: 12,
   previewTurn: 3,
   turnMs: 820,
@@ -766,7 +766,7 @@ export const studies = [{
   style: '3d',
   source: 'research/cs-lattices-and-bypasses.md',
   sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/research/cs-lattices-and-bypasses.md',
-  details: 'Second button mode of the cortical carry draft: six dendritic branches deliver synaptic packets into a local {0,1}³ soma cube until V_m hits the Mēden agan threshold ring, firing one saltatory pulse down a five-node myelinated axon into the next-scale {0,1}³ register while resetting local potential cleanly to ○.',
+  details: 'Six branches feed charge into a local {0,1}³ cell until it reaches the ring of threshold: one pulse leaps five nodes to advance the next-scale cube while the cell itself returns cleanly to empty ○.',
   wordAt: turn => carryWordAt(((turn % 12) + 12) % 12),
   onSoundTurn: (turn, cv, sound) => carrySoundTurn(((turn % 12) + 12) % 12, cv, sound),
   activeMotion: () => carryInteractive.flash > 0.004,
@@ -779,8 +779,8 @@ export const studies = [{
   draw: a => drawCorticalCarry(a, true),
 }, {
   id: 'laugh-and-goosebumps',
-  title: 'Neural laugh and goosebumps · Collapse to ○ vs. shell',
-  group: 'Neuroscience and vectors',
+  title: 'Laugh and frisson · Empty ○ or outer shell',
+  group: 'Pulse and threshold',
   period: 36,
   previewTurn: 29,
   turnMs: 760,
@@ -788,15 +788,15 @@ export const studies = [{
   style: '3d',
   source: '3T TOF MRA · Salimpoor 2011 · Caruana 2015 · Wassiliwizky 2017',
   sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/research/cs-lattices-and-bypasses.md',
-  details: 'Rendered inside a 66-vertex cortical pial mesh and 38 Circle of Willis arterial vessels traced from 3T time-of-flight MRA. Both phenomena share the pSTG → Anterior Insula → Caudate + VTA → Nucleus Accumbens [±8, 10, −8] striatal carry ramp, then bifurcate: laughter routes via pACC, Dorsal Cingulum and Frontal Operculum to ~5 Hz PAG bouts that deflate arousal to ○; goosebumps (frisson) open mPFC, MD Thalamus, Precuneus and Locus Coeruleus to expand the self-frame shell.',
+  details: 'Traced inside a sixty-six-point cortical shell and thirty-eight MRA vessels. Both paths climb the same striatal ramp to Nucleus Accumbens [±8, 10, −8], then part at the carry: a laugh vents excess tension downward in five-per-second rings back to ○, while frisson (goosebumps) opens a twice-larger outer shell.',
   wordAt: mraWordAt,
   onSoundTurn: mraSoundTurn,
   onClick: mraClick,
   draw: a => drawBrainMRA(a, null),
 }, {
   id: 'mra-neural-laugh',
-  title: '3T MRA · Neural laugh discharge to ○',
-  group: 'Neuroscience and vectors',
+  title: 'The laugh · Release to empty ○',
+  group: 'Pulse and threshold',
   period: 14,
   previewTurn: 11,
   turnMs: 760,
@@ -804,15 +804,15 @@ export const studies = [{
   style: '3d',
   source: '3T TOF MRA · Caruana 2015 · Wattendorf 2013',
   sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/research/cs-lattices-and-bypasses.md',
-  details: 'Dedicated Laugh (→ ○) mode of the 3T MRA study: after the shared striatal anticipation ramp reaches Nucleus Accumbens [±8, 10, −8], pregenual ACC, Dorsal Cingulum and Frontal Operculum trigger ~5 Hz Periaqueductal Gray expiratory rings that vent prepared tension back to zero.',
+  details: 'Expectation climbs the MRA vessel shell to the Nucleus Accumbens gate [±8, 10, −8] and resolves by collapse: cingulate and brainstem rings release the prepared charge at five beats per second until the register clears to ○.',
   wordAt: turn => mraWordAt(((turn % 14) + 14) % 14),
   onSoundTurn: (turn, cv, sound) => mraSoundTurn(((turn % 14) + 14) % 14, cv, sound),
   onClick: mraClick,
   draw: a => drawBrainMRA(a, 'laugh'),
 }, {
   id: 'mra-goosebumps-shell',
-  title: '3T MRA · Goosebumps and expanding 2× shell',
-  group: 'Neuroscience and vectors',
+  title: 'Frisson · Opening the outer shell',
+  group: 'Pulse and threshold',
   period: 14,
   previewTurn: 11,
   turnMs: 760,
@@ -820,15 +820,15 @@ export const studies = [{
   style: '3d',
   source: '3T TOF MRA · Salimpoor 2011 · Wassiliwizky 2017 · Sachs 2016',
   sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/research/cs-lattices-and-bypasses.md',
-  details: 'Dedicated Goosebumps / Frisson (→ 2× shell) mode of the 3T MRA study: from the same Nucleus Accumbens [±8, 10, −8] carry gate, safe-vastness appraisal opens mPFC, Mediodorsal Thalamus, Precuneus, Hypothalamus and Locus Coeruleus, inflating the outer 2× cortical frame and radial piloerection bristles.',
+  details: 'From the same Nucleus Accumbens carry gate [±8, 10, −8] inside the MRA shell, meeting a scale too large to collapse opens thalamus and cortex outward—inflating a 2× shell and raising radial bristles across the skin.',
   wordAt: turn => mraWordAt(14 + (((turn % 14) + 14) % 14)),
   onSoundTurn: (turn, cv, sound) => mraSoundTurn(14 + (((turn % 14) + 14) % 14), cv, sound),
   onClick: mraClick,
   draw: a => drawBrainMRA(a, 'chills'),
 }, {
   id: 'spatial-tensor-ux',
-  title: 'Spatial MRI and ternary weight stack · Semantic spotlight',
-  group: 'Neuroscience and vectors',
+  title: 'Vessel and stack · Coupled ternary gates',
+  group: 'Pulse and threshold',
   period: 27,
   previewTurn: 7,
   turnMs: 820,
@@ -837,7 +837,7 @@ export const studies = [{
   style: '3d',
   source: '3T TOF MRA · Elhage et al. 2022 · Ma et al. 2024 (BitNet b1.58)',
   sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/research/cs-lattices-and-bypasses.md',
-  details: 'Coupled spatial tensor twin: a 98%-ghosted 3T MRA cortical shell highlighting only the active 2% circuit spotlight (left) linked by 3D causal Bézier ribbons to a four-layer (L0–L3) isometric Transformer attention stack (right). Semantic zoom steps through 1× shell, 2× causal flow and 4× ternary W ∈ {−1, 0, +1} micro-weights across #204 Carry Gate, #089 Reset (→ ○) and #512 Scale Bloom.',
+  details: 'A faint MRA shell lit only along its active path at left, joined across zero to four stacked layers of ternary {−1, 0, +1} weights at right. Three scales of view step from whole shell (1×) to cross-currents (2×) to individual ternary places (4×) across Carry, Return to ○, and Next Shell.',
   wordAt: turn => (((turn % 27) + 27) % 27).toString(2).padStart(5, '0'),
   draw: drawSpatialTensorUX,
 }];

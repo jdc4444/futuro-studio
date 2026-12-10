@@ -1,6 +1,7 @@
 // Project geometry kernels and catalog adapters. All frames use the host clock.
 // A unit-edge regular tetrahedron with its first vertex at the origin.
 // The seed's marked entry face is OAB. The mark orders its two forward branches.
+import { getCarryBeat } from './carry-verse.js';
 const origin = [0, 0, 0];
 const seed = [[1, 0, 0], [.5, Math.sqrt(3)/2, 0], [.5, Math.sqrt(3)/6, Math.sqrt(2/3)]];
 
@@ -609,7 +610,7 @@ function ensureCarryScale(place){
 }
 function ease(t){t=clip(t);return t*t*(3-2*t)}
 const pairBits=n=>n.toString(4).split('').map(d=>(+d).toString(2).padStart(2,'0')).join(' ');
-export function drawCarryEdges(a,before,after,levels=3,reveal=1){
+export function drawCarryEdges(a,before,after,levels=3,reveal=1,beat=null){
  before=BigInt(before);after=BigInt(after);
  const top=levels-1;
  ensureCarryScale(top);
@@ -637,15 +638,31 @@ export function drawCarryEdges(a,before,after,levels=3,reveal=1){
      if(!opening||i===1||reveal>=.65)dots.set(cell[i],dots.get(cell[i])||i===to);
    }
    if(from!==to)stroke(from,to,'#e4aa71',3.8);
+   if(beat){
+     if(beat.role==='subject' && place===0){
+       a.ring(view(cell[from]),.085+.025*Math.sin(beat.progress*Math.PI),'#e4aa71',2);
+     }else if(beat.role==='verb' && from!==to){
+       const pulse=lerp(cell[from],cell[to],ease(beat.progress));
+       a.dot(view(pulse),5.8,'#e4aa71',true);
+       a.ring(view(pulse),.075,'#e4aa71',1.8);
+     }else if(beat.role==='object' && (from!==to || (place===0 && beat.to===1))){
+       a.ring(view(cell[to]),.095+.03*(1-beat.progress),'#e4aa71',2.2);
+     }
+   }
  }
  for(const [p,on] of dots)a.dot(view(p),on?5:2.5,null,on);
 }
 function carryEdges(a){
- const n=a.clockValue,previous=n>0n?n-1n:0n;
- const depth=n.toString(4).length,firstCarry=depth>previous.toString(4).length;
- const reveal=firstCarry && a.flag('camera') && a.flag('interpolate')?clip(a.turnPhase/.70):1;
- drawCarryEdges(a,previous,n,depth,reveal);
- caption(a,pairBits(previous)+' → '+pairBits(n));
+ const beat=getCarryBeat();
+ const n=beat?BigInt(beat.role==='object'?beat.to:beat.from):a.clockValue;
+ const previous=beat?BigInt(beat.from):(n>0n?n-1n:0n);
+ const depth=(beat && beat.role==='verb' && beat.to===4 ? 4n : n).toString(4).length;
+ const firstCarry=depth>previous.toString(4).length;
+ const reveal=beat && beat.to===4
+   ? (beat.role==='verb' ? .28*beat.progress : beat.part===0 ? .28+.42*beat.progress : .70+.30*beat.progress)
+   : (firstCarry && a.flag('camera') && a.flag('interpolate')?clip(a.turnPhase/.70):1);
+ drawCarryEdges(a,previous,n,depth,reveal,beat);
+ caption(a,pairBits(previous)+' → '+pairBits(n)+(beat?' · '+beat.zh+' ('+beat.en.replace(/\.$/,'')+')':''));
 }
 function registers(a,A,B){
  for(const [i,n] of [A,B].entries())tetra(a,Number(n%16n),3,[(i-.5)*1.05,-.17,0],.54);
@@ -706,39 +723,39 @@ export const studies=[];
 function scene(id,title,period,source,details,draw,group='Counter studies'){
  studies.push({id,title,group,period,source,details,draw});
 }
-scene('face-turn','One corner turns',4097,refs+'face-turn/kernel.js','A marked entry face orders two reflected children. The twelve-place window carries after 4,096 turns.',a=>tetra(a,a.turn,12));
-scene('eight-turns','Eight turns',9,refs+'eight-ticks/Eight ticks.html','An eight-step depth-first visit. Turns four and six visit the two reflected children. Turn eight clears the low register.',a=>tetra(a,a.turn));
-scene('nested-eight','One turn becomes one',65,refs+'nested-eight/One turn becomes one.html','One reflection clock per eight turns. The first occupied corner anchors the smaller clock at 0.41 scale.',a=>stacks(a,2));
-scene('third-turn','One clock, three scales',513,refs+'third-turn/One clock, three scales.html','Three equal rules read turns divided by 1, 8 and 64. The largest place carries at 512.',a=>stacks(a,3));
-scene('sphere-return','The returning sphere',17,refs+'sphere-return/The returning sphere.html','The leading one is a bookmark. The remaining bits enumerate finite words; the opening magnifies the mark.',a=>{
+scene('face-turn','One corner turns',4097,refs+'face-turn/kernel.js','Mark one entry face on a tetrahedron to order two reflected children. A twelve-place count walks the branching solid and carries after 4,096 turns.',a=>tetra(a,a.turn,12));
+scene('eight-turns','Eight turns',9,refs+'eight-ticks/Eight ticks.html','Walk eight steps depth-first through one tetrahedron and its two reflected children. Turns four and six enter the children; turn eight empties the register and carries.',a=>tetra(a,a.turn));
+scene('nested-eight','One turn becomes one',65,refs+'nested-eight/One turn becomes one.html','One whole turn of eight steps counts as one corner on a child clock anchored at 0.41 scale.',a=>stacks(a,2));
+scene('third-turn','One clock, three scales',513,refs+'third-turn/One clock, three scales.html','Three nested clocks read one count divided by 1, 8, and 64. On the 512th turn, all three scales carry together.',a=>stacks(a,3));
+scene('sphere-return','The returning sphere',17,refs+'sphere-return/The returning sphere.html','Let the leading one mark where the word begins; the remaining places enumerate every finite word in turn, opening from one magnified point.',a=>{
  if(a.turn<2)a.dot(zero,15,null,!!a.turn);else stacks(a,2);
- caption(a,a.turn?'Word '+(a.turn.toString(2).slice(1)||'∅'):'The Way');
+ caption(a,a.turn?'Word '+(a.turn.toString(2).slice(1)||'∅'):'○ → ●');
 });
-scene('two-registers','One clock, two counts',11,refs+'two-counts/One clock, two counts.html','The original TAKE/GIVE doubling program sends A = 3 to B = 6 in ten instructions.',machineTurn);
-scene('verse-program','The Way gives rise',17,refs+'verse-machine/The Way gives rise.html','Each of four compiled GIVE instructions increments A. Its successor is the next clause; the last returns to the first.',a=>{tetra(a,a.turn);caption(a,['The Way gives rise to one.','One gives rise to two.','Two gives rise to three.','Three gives rise to all things.'][a.turn%4]);});
-scene('carry-center','The carry at the center',9,refs+'tetrahedra-carry-center.html','Eight corner addresses, two parity tetrahedra and six axial neighbors surround a shared carry.',a=>sixDirections(a));
-scene('seven-space-eight-turns','Seven in space, eight in time',11,refs+'seven-in-space-eight-in-time.html','The original pullback shrinks the group after the eighth turn. The camera layer controls that motion.',a=>sixDirections(a,false,a.flag('camera')));
-scene('one-dot-on-carry','One dot on carry',9,refs+'one-dot-on-carry.html','One filled origin replaces the lower display on turn eight.',a=>sixDirections(a,true));
-scene('four-writes','The shape of four writes',5,carry+'four-writes.html','The default memory is 01, 10, 11, 00. Orthonormalized write histories give the geometry; all six final distances are √2.',a=>word(a,true));
-scene('one-clock-carry-spheres','One clock, branching tetrahedra',8,carry+'one-clock-carry-spheres.html','A full-adder carry at parent phases 1, 2 and 3 births a reflected child at 45% scale. The original scaffolding shows each entire tetrahedron.',a=>branching(a,true));
-scene('carry-one-corner','One corner per turn',8,carry+'carry-one-corner-per-tick.html','The same children grow one visible corner per turn. Coincident births share one dot.',a=>branching(a,false));
+scene('two-registers','One clock, two counts',11,refs+'two-counts/One clock, two counts.html','Ten TAKE and GIVE instructions pour counts between two tetrahedral registers, doubling A = 3 into B = 6 on one shared clock.',machineTurn);
+scene('verse-program','The Way gives rise',17,refs+'verse-machine/The Way gives rise.html','Four compiled GIVE instructions increment register A in a closed loop—one clause of Chapter 42 per step, returning from the fourth to the first.',a=>{tetra(a,a.turn);caption(a,['The Way gives rise to one.','One gives rise to two.','Two gives rise to three.','Three gives rise to all things.'][a.turn%4]);});
+scene('carry-center','The carry at the center',9,refs+'tetrahedra-carry-center.html','Eight cube corners split into two parity tetrahedra around six axis tips; on the eighth turn, all places empty into one shared carry at the center.',a=>sixDirections(a));
+scene('seven-space-eight-turns','Seven in space, eight in time',11,refs+'seven-in-space-eight-in-time.html','Seven spatial corners fill around zero; on the eighth turn, time supplies the carry and the whole cell pulls back to become one point of the next scale.',a=>sixDirections(a,false,a.flag('camera')));
+scene('one-dot-on-carry','One dot on carry',9,refs+'one-dot-on-carry.html','Walk the eight corners and six directions; on the eighth turn, clear the lower figure and leave one full point at zero.',a=>sixDirections(a,true));
+scene('four-writes','The shape of four writes',5,carry+'four-writes.html','Store four two-bit pairs—01, 10, 11, 00—and orthonormalize their write histories: four steps stand at equal distance √2, closing a regular tetrahedron.',a=>word(a,true));
+scene('one-clock-carry-spheres','One clock, branching tetrahedra',8,carry+'one-clock-carry-spheres.html','At parent phases 1, 2, and 3, a carry births a reflected child tetrahedron at 0.45 scale, revealing its full frame at once.',a=>branching(a,true));
+scene('carry-one-corner','One corner per turn',8,carry+'carry-one-corner-per-tick.html','The same reflected children grow one corner per turn; wherever two births meet in space, they share a single point.',a=>branching(a,false));
 studies.push({id:'flip-carry-edges',title:'The edge of a carry',group:'Counter studies',period:64,
  startPaused:true,previewTurn:0,turnMs:1250,wordAt:(n,total)=>pairBits(total??n).replaceAll(' ',''),
  source:'Carry One Corner · two-bit addresses on the original tetrahedra',
- details:'Each pair selects one corner. After four turns the lowest pair returns to 00. Its 00 vertex is also the 01 vertex of its larger parent. Each new place repeats the inverse of the original 45% daughter construction. Gold joins the old and new addresses. On the first carry into each scale, the camera pulls back around the shared dot.',
+ details:'Each pair of places names one corner of a tetrahedron. After four turns the low pair returns to 00—a point it shares with corner 01 of the larger parent—and gold traces the carry edge into the next scale.',
  draw:carryEdges});
-scene('carry-driven-tips','Flips, carries and the cube corner',17,carry+'eight-tips-fourth-bit.html','Three independent unit steps project onto the positive face normal. Optional trails reflect the measured tip across the eight faces.',a=>tips(a));
-scene('stellation-height','Eight tips and the fourth bit',16,'Thread · eight-tips-fourth-bit.html','The earlier stellation study. The display interpolates the manual height sweep from the octahedron to the eight outer tips.',a=>tips(a,true));
-scene('four-bit-sections','From the double tetrahedron to four bits',9,'Thread · four-bit-sections.html','Starts with addresses 0–7 already present. Face overlay adds two-bit diagonals, including four-dimensional parity edges.',a=>fourDimensional(a,7,true,true));
-scene('double-tetrahedron-whole-turn','One whole turn becomes the fourth bit',16,'Thread · double-tetrahedron-whole-turn.html','One new address per turn. One-bit links form 32 tesseract edges. Face overlay adds only the two-bit diagonals inside each cube.',a=>fourDimensional(a));
-scene('word-writes-itself','The word that writes itself',5,'Thread · The word that writes itself.html','The pair stored at each address is emitted and followed. The original four-pair memory returns to address 00.',a=>word(a,false));
-scene('tiny-kernel','The tiny kernel',Kernel.duration+1,'Thread · kernel-study/model.js','Fifteen addressed registers. Seven forks and fourteen returns pass through a shared gate. The tree embedding is a display convention.',a=>tiny(a,false));
-scene('tiny-kernel-dots','The tiny kernel · dots',Kernel.duration+1,'Thread · kernel-study/dots_export.py','The same register states shown as occupied sites only.',a=>tiny(a,true));
-scene('dimensional-lift','The tiny kernel · dimensional lift',24,'Thread · kernel-study/lift/model.js','Original point, edge, triangle, lift, subdivision and polygon timing in common world coordinates. Dot size is bounded on the gallery camera.',lifts);
-scene('sphere-kernel','Sphere kernel',257,'Thread · Sphere Kernel.js','A dot occupies the base-four address of each set binary digit. A carry flips all trailing ones and the first zero. This page shows the first 256 increments.',sphereBits);
-scene('every-flip-branches','Every flip branches',513,'Thread · Every flip branches.html','A toggled node selects its next child. First visits allocate a node. Tetrahedral rotations place deeper addresses on the sphere. This view follows the first 512 turns.',treeFlip);
-scene('returning-branch','Returning branch',Math.ceil(arborModel.Arbor.duration),'Thread · binary-arbor/arbor.js','Eight-bit leaf addresses dock 256 triangular leaves at 130 welded sites. Two child acknowledgments trigger one parent turn. The sphere projection is a geometric choice.',a=>arbor(a,false),'Form studies');
-scene('a-turn-apart','A turn apart',36,'Thread · nested-turn/scale.js','The same branching tree hands a completed shell to the next cell at a linear scale ratio of 32. Display shows neighboring scales in one period.',a=>arbor(a,true),'Form studies');
+scene('carry-driven-tips','Flips, carries, and the cube corner',17,carry+'eight-tips-fourth-bit.html','Three independent unit steps project along a face normal from the octahedral core toward a cube corner; trails reflect that tip across all eight faces.',a=>tips(a));
+scene('stellation-height','Eight tips and the fourth bit',16,'Thread · eight-tips-fourth-bit.html','Raise eight apices continuously from the face centers of an octahedron to the eight corners of its enclosing cube. Stellation height marks the fourth bit.',a=>tips(a,true));
+scene('four-bit-sections','From the double tetrahedron to four bits',9,'Thread · four-bit-sections.html','Begin with the eight corners of one cube already set, then add the fourth place: parity diagonals join two cubes into a sixteen-corner tesseract.',a=>fourDimensional(a,7,true,true));
+scene('double-tetrahedron-whole-turn','One whole turn becomes the fourth bit',16,'Thread · double-tetrahedron-whole-turn.html','Add one address per turn across sixteen states. One-bit flips draw thirty-two tesseract edges while two-bit diagonals hold the parity tetrahedra inside each cube.',a=>fourDimensional(a));
+scene('word-writes-itself','The word that writes itself',5,'Thread · The word that writes itself.html','Read the two-bit pair stored at the current corner, emit it, and step to the corner it names: four writes walk every corner and return to 00.',a=>word(a,false));
+scene('tiny-kernel','The tiny kernel',Kernel.duration+1,'Thread · kernel-study/model.js','Fifteen addressed places pass seven forks and fourteen returns through one shared gate. Laying those places out as a planar tree is a drawing choice.',a=>tiny(a,false));
+scene('tiny-kernel-dots','The tiny kernel · Places alone',Kernel.duration+1,'Thread · kernel-study/dots_export.py','The same fifteen places and shared gate drawn without branches—occupied points alone.',a=>tiny(a,true));
+scene('dimensional-lift','The tiny kernel · Dimensional lift',24,'Thread · kernel-study/lift/model.js','Point, line, triangle, tetrahedral lift, face subdivision, and returning circle drawn on one continuous clock.',lifts);
+scene('sphere-kernel','Sphere kernel',257,'Thread · Sphere Kernel.js','Place a point at the base-four spherical address of every full binary place. Each carry clears trailing ones, lights the next empty place, and redraws the chordal web across 256 turns.',sphereBits);
+scene('every-flip-branches','Every flip branches',513,'Thread · Every flip branches.html','Each visited node flips to choose between two children, allocating a new point on the sphere by tetrahedral rotation across 512 turns.',treeFlip);
+scene('returning-branch','Returning branch',Math.ceil(arborModel.Arbor.duration),'Thread · binary-arbor/arbor.js','Eight-place addresses dock 256 triangular leaves onto 130 shared sites; two child returns trigger one parent turn. Projecting the welded shell onto a sphere is a geometric choice.',a=>arbor(a,false),'Form studies');
+scene('a-turn-apart','A turn apart',36,'Thread · nested-turn/scale.js','When one branching shell closes, it hands off to a parent cell thirty-two times larger—two neighboring scales turning one whole period apart.',a=>arbor(a,true),'Form studies');
 /* One triangulated skin throughout. The pinched ring initially has zero radius. */
 function buildRicochet(){
  const mix=lerp,smooth=(v,a,b)=>{const u=clip((v-a)/(b-a));return u*u*(3-2*u)};
@@ -940,10 +957,10 @@ function compilePreview(seed){
    caption(a,'Read '+f.symbol+' · '+s.length+' instruction bits written');
  }
 }
-scene('compact-assembler','Compact Dot assembler',38,refs+'dot-compact/Compact Dot assembler.html','A 619-byte two-register compiler reads one ASCII input per turn. The demonstration assembles the four-line verse program into its actual bitstream.',compilePreview(compactSeed));
-scene('dots-compile','The dots compile themselves',38,refs+'dot-self/The dots compile themselves.html','The original longer self-hosting compiler executes on the shared clock, assembling the four-line example. This bounded demonstration displays the emitted instructions.',compilePreview(longSeed));
+scene('compact-assembler','Compact Dot assembler',38,refs+'dot-compact/Compact Dot assembler.html','A 619-byte two-register compiler reads one character per turn and assembles the four-line Chapter 42 GIVE program directly into its live instruction bits.',compilePreview(compactSeed));
+scene('dots-compile','The dots compile themselves',38,refs+'dot-self/The dots compile themselves.html','The full self-hosting two-register compiler runs on the shared clock, translating the four-line Chapter 42 source into the instruction dots drawn on screen.',compilePreview(longSeed));
 let automaton;
-scene('ricochet','Ricochet',45,'Thread · ricochet-study/automaton.js','Original seeded refractory automaton, triangular neighbors and collision walker. The sampled skin retains its original vertex positions.',a=>{
+scene('ricochet','Ricochet',45,'Thread · ricochet-study/automaton.js','A moving seed walks a closed triangulated skin, waking neighboring cells, branching on open faces, and reflecting off refractory pockets before the shell rounds to rest.',a=>{
  if(!automaton)automaton=buildRicochet();const m=automaton.frame(a.t),pts=m.pos.map(p=>mul(p,.27));
  for(let i=0;i<automaton.tris.length;i++){
    if(m.activity[i]>.65 || i%8===0)a.face(automaton.tris[i].map(j=>pts[j]));
@@ -966,8 +983,8 @@ function pyramid(a,mode){
    }
  }
 }
-scene('across-square','Across the square',40,'Thread · pyramid-final/render.py','Clock reconstruction of the square pyramid and its reflection through the base, then 6 and 36 offset families. The film’s pullback is represented by level scale.',a=>pyramid(a,'base'),'Form studies');
-scene('common-vertex','Common vertex',40,'Thread · poly-study/poly.js','Tip-to-tip pyramid reconstruction. Reflected bases meet at a fixed tip and populate offset cells. The original also explored surface covers and collision oracles.',a=>pyramid(a,'tip'),'Form studies');
+scene('across-square','Across the square',40,'Thread · pyramid-final/render.py','Reflect a square pyramid across its base into an octahedron, then step outward into 6 and 36 offset families as the scale pulls back.',a=>pyramid(a,'base'),'Form studies');
+scene('common-vertex','Common vertex',40,'Thread · poly-study/poly.js','Meet two reflected square pyramids tip to tip at one common vertex, then populate 6 and 36 surrounding cells.',a=>pyramid(a,'tip'),'Form studies');
 function triCycle(a,solid){
  const tri=[[-.55,-.55,0],[.55,-.55,0],[0,.45,0]],f=clip(a.t/9),p=[...tri,tri[0]];
  function trace(pts,frac){const max=frac*3;for(let i=0;i<3;i++)if(max>i){
@@ -978,9 +995,9 @@ function triCycle(a,solid){
     a.dot(tip,3.8);tri.forEach((v,i)=>{a.line(v,tip);a.face([v,tri[(i+1)%3],tip])})}
  if(f>.66){const at=tri[1];for(const j of [0,1]){const base=tri[j],subTri=tri.map(v=>add(base,mul(sub(v,at),.47)));trace(subTri,clip((f-.66)*3));}}
 }
-scene('three-becomes-one','Three becomes one',10,'Thread · triangle-seam-study/render.py','An equilateral triangle traces three sides. Each endpoint becomes the apex of a child at 47% scale. Reconstructed stroke timing.',a=>triCycle(a,false),'Form studies');
-scene('fourth-point','The fourth point',10,'Thread · triangle-solid-study/render.py','The third corner hands off to the fourth, lifting a planar construction into a solid. Reconstructed shared-vertex reveal.',a=>triCycle(a,true),'Form studies');
-scene('opposing-arcs','Opposing arcs',24,'Thread · opposing-arcs-study/render.py','A tilted 13-turn circle is rotated twice about its axis. Half a cycle maps every point to its antipode. Trail density is sampled.',a=>{
+scene('three-becomes-one','Three becomes one',10,'Thread · triangle-seam-study/render.py','Draw three sides of an equilateral triangle; from two corners, bud child triangles at 0.47 scale.',a=>triCycle(a,false),'Form studies');
+scene('fourth-point','The fourth point',10,'Thread · triangle-solid-study/render.py','When the third side closes the planar triangle, lift a fourth point out of the plane to close a solid tetrahedron.',a=>triCycle(a,true),'Form studies');
+scene('opposing-arcs','Opposing arcs',24,'Thread · opposing-arcs-study/render.py','Rotate a tilted thirteen-turn circle twice around its axis: half a turn sends every point along the ribbon to its exact antipode.',a=>{
  if(a.t<7){triCycle(a,true);return}
  const u=clip((a.t-7)/15),tilt=73*Math.PI/180;
  function curve(t){const x=Math.cos(13*t),y=Math.sin(13*t)*Math.cos(tilt);return [x*Math.cos(2*t)-y*Math.sin(2*t),Math.sin(13*t)*Math.sin(tilt),x*Math.sin(2*t)+y*Math.cos(2*t)]}
@@ -990,7 +1007,7 @@ function subfaces(tri){
  const [a,b,c]=tri,u=lerp(a,b,.5),v=lerp(b,c,.5),w=lerp(c,a,.5);
  return [[a,u,w],[b,v,u],[c,w,v],[u,v,w]];
 }
-scene('inverted-faces','Inverted faces',32,'Thread · inward-triangles/render.py','Each face of the octahedron divides into four triangles. Two rounds give 128 facets. The local radial map rounds their vertices.',a=>{
+scene('inverted-faces','Inverted faces',32,'Thread · inward-triangles/render.py','Subdivide each octahedral face twice into 128 triangles, then push every vertex radially outward toward the sphere.',a=>{
  if(a.turn<4){tetra(a,a.turn);return}
  const depth=Math.min(2,Math.floor((a.turn-4)/9)),round=clip((a.t-20)/8);
  const signs=cube.slice(0,Math.min(8,a.turn-3));
@@ -998,7 +1015,7 @@ scene('inverted-faces','Inverted faces',32,'Thread · inward-triangles/render.py
    for(const f of fs){const vs=f.map(v=>lerp(v,norm(v),round));a.face(vs);strip(a,[...vs,vs[0]])}
  }
 },'Form studies');
-scene('fourth-corner-fork','The fourth corner',24,'Thread · tetra-fork/model.js','Corner copies of the parity tetrahedron halve their scale. Their shared contacts inherit equal bit values. The depth-three level contains 64 tetrahedra.',a=>{
+scene('fourth-corner-fork','The fourth corner',24,'Thread · tetra-fork/model.js','Bud half-scale parity tetrahedra from each corner so touching tips share the same bit; three doublings yield sixty-four tetrahedra.',a=>{
  const level=Math.min(3,Math.floor(a.turn/6));for(const c of Fork.levels[level]){const v=Fork.vertices(c).map(p=>mul(p,.68));connect(a,v);v.forEach((p,i)=>a.dot(p,2.8,null,!!(c.b^Fork.parity[i])))}
 },'Form studies');
 let mirrorStates=[],orientationCache=[dir.map(norm)];
@@ -1010,8 +1027,8 @@ function mirrorCloud(a,wires){
  if(wires){const v=mirrorStates.slice(cap-cap%16,cap+1).map(s=>mul(s.p,.55));connect(a,v,(i,j)=>parity(i^j)===1);}
  a.dot(mul(now.p,.55),4.2);caption(a,now.word.toString(2).padStart(12,'0'));
 }
-scene('one-rule-one-turn','One rule, one turn',4097,'Thread · One rule, one tick.html','Four low places select tetrahedral directions. Four high pairs select mirror planes. The sign readout adds face-center sites. Trails show at most 900 sampled past visits.',a=>mirrorCloud(a,true));
-scene('clock-sphere','One clock · sphere of dots',4097,'Thread · clock-sphere/orbit.cjs','The same 12-bit word writes one point per turn. Orbit-only presentation with sampled history and the active point in full.',a=>mirrorCloud(a,false));
+scene('one-rule-one-turn','One rule, one turn',4097,'Thread · One rule, one tick.html','Twelve places per turn: four low bits pick tetrahedral directions while four high pairs pick mirror planes across 4,096 steps.',a=>mirrorCloud(a,true));
+scene('clock-sphere','One clock · Sphere of points',4097,'Thread · clock-sphere/orbit.cjs','The same twelve-place mirror count drawn without wires—one bright point writing a sphere of sampled afterimages across 4,096 turns.',a=>mirrorCloud(a,false));
 function reflectedWord(n){
  let p=dir[n%4];
  for(let shift=16;shift>=2;shift-=2){const v=dir[(n>>shift)&3];p=sub(p,mul(v,2*inner(p,v)/3));}
@@ -1036,8 +1053,8 @@ function sphericalHistory(a,common){
  connect(a,pts,(i,j)=>(i>>2)===(j>>2));vertices(a,pts);a.dot(fn(bound-1),3.8);
  caption(a,bound+' writes');
 }
-scene('mirror-count-sphere','Mirror count · one whole sphere',20,'Thread · mirror_count_render.py','The low pair selects one of four seeds. Eight more pairs select mirror planes. The archive spans 262,144 writes, sampled here at up to 640 history marks per frame.',a=>sphericalHistory(a,false),'Form studies');
-scene('common-tip-inverse','Common tip · inverse tetrahedra',22,'Thread · common_tip_ball.py','A half-turn about a parent corner fixes its tip, followed by central inversion. The first four children share the four parent tips. The 16,384 writes are sampled for display.',a=>sphericalHistory(a,true),'Form studies');
+scene('mirror-count-sphere','Mirror count · Whole sphere',20,'Thread · mirror_count_render.py','One low pair picks among four seed corners; eight higher pairs reflect across mirror planes through 262,144 writes until the sphere carries back to one point at zero.',a=>sphericalHistory(a,false),'Form studies');
+scene('common-tip-inverse','Common tip · Inverse tetrahedra',22,'Thread · common_tip_ball.py','Turn half-way around a parent corner and invert through zero: four child tetrahedra share the four parent tips across 16,384 writes before carrying to the origin.',a=>sphericalHistory(a,true),'Form studies');
 function hull(points){
  const unique=new Map(points.map(p=>[p[0].toFixed(8)+','+p[2].toFixed(8),[p[0],0,p[2]]]));
  const sorted=[...unique.values()].sort((a,b)=>a[0]-b[0]||a[2]-b[2]);
@@ -1059,9 +1076,9 @@ function projectedHull(a,shared){
  if(a.flag('trails'))for(const p of pts)if(p[1]<=0)a.dot(p,1.5,null,false);
  strip(a,[...rim,rim[0]]);vertices(a,rim,-1,2.2);caption(a,rim.length+' sides · equatorial section');
 }
-scene('outer-cube-inner-octahedron','Outer cube, inner octahedron',21,'Thread · cube_core_slice.py','A parity pair encloses the octahedron. Mirror orbits refine its equatorial hull. Reflection symmetry makes the equatorial section equal to the projected convex hull.',a=>projectedHull(a,false),'Form studies');
-scene('shared-event','Shared event · tetrahedron to circle',21,'Thread · shared_event_slice.py','Four corners open into the same core; its actual convex equatorial section grows from four sides to more than thirty-two.',a=>projectedHull(a,true),'Form studies');
-scene('one-crossing-one-flip','One crossing, one flip',8,'Thread · One crossing, one flip.gif','Reconstruction from the recorded mirror-clock study: a round trip changes the endpoint twice. The line between mirrors is a drawing convention.',a=>{
+scene('outer-cube-inner-octahedron','Outer cube, inner octahedron',21,'Thread · cube_core_slice.py','Two parity tetrahedra in a cube enclose an octahedral core; successive mirror reflections refine its equatorial cut toward a circle.',a=>projectedHull(a,false),'Form studies');
+scene('shared-event','Shared event · Tetrahedron to circle',21,'Thread · shared_event_slice.py','Open four tetrahedral corners into the octahedral core and watch its convex equatorial cut grow past thirty-two sides toward the circle.',a=>projectedHull(a,true),'Form studies');
+scene('one-crossing-one-flip','One crossing, one flip',8,'Thread · One crossing, one flip.gif','A point crosses between two mirrors: each crossing flips the active end (○ ⇄ ●), so one round trip returns to empty. The line between mirrors is a drawing choice.',a=>{
  const side=a.turn%2,ends=[[-.76,0,0],[.76,0,0]];a.line(...ends);
  ends.forEach((p,i)=>a.dot(p,6,null,i===side));a.dot(lerp(ends[side],ends[1-side],a.phase),3);
  caption(a,side?'●':'○');

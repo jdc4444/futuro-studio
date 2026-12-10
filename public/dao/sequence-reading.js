@@ -74,18 +74,18 @@ export function sequenceNotes(figures){
     const reverse=[...figure.word].reverse().join('');
     shapes.add(reverse<figure.word?reverse:figure.word);
     const canon=i<30?'Upper':'Lower';
-    const place=canon+' canon · Shape '+shapes.size+' of 18';
-    if(i===63)return place+'\n'+readings[i]+'\nEnd of the text · Play or step to begin again';
+    const place=canon+' canon · Form '+shapes.size+' of 18';
+    if(i===63)return place+'\n'+readings[i]+'\nSixty-fourth figure · Step or play to return to the first';
     const next=figures[i+1];
     const changed=[...figure.word].flatMap((v,r)=>v===next.word[r]?[]:[6-r]).reverse();
     let action;
     if(i%2===0){
-      action=reverse===figure.word?'Complement all six lines':'Half-turn';
-      if(i===62)action='Half-turn and complement coincide';
+      action=reverse===figure.word?'Flip all six lines':'Turn upside down';
+      if(i===62)action='Half-turn and full flip coincide';
     }else if(figure.number===40||figure.number===42){
-      action='Study · Turn upper, compare halves (XOR)';
+      action='Seam · Turn upper trigram, compare halves';
     }else{
-      const hand=i===29?'Lower canon opens':'Received order';
+      const hand=i===29?'Lower canon opens':'Received seam';
       action=hand+' · '+(changed.length===6?'flip all six':'flip '+(changed.length===1?'line ':'lines ')+changed.join(', '));
     }
     return place+'\n'+readings[i]+'\n'+figure.number+' → '+next.number+' · '+action;

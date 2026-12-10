@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en" class="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer"><title>Clippings — Dao · Futuro</title>
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#000000"><meta name="referrer" content="no-referrer"><title>Clippings — Dao · Futuro</title>
 <link rel="stylesheet" href="./gallery.css">
 </head><body>
 <header><a class="back" href="/dao/" aria-label="Back to Dao" title="Back to Dao">←</a><h1>Clippings</h1>
@@ -9,8 +9,9 @@
 <main>
 <form role="search"><input type="search" id="search" aria-label="Search clippings" placeholder="Search clippings" autocomplete="off">
 <select id="kind" aria-label="Filter clippings"><option value="">All blocks</option><option>Binary</option><option>Dots</option><option>Code</option><option>Text</option></select></form>
-<div class="summary"><output id="status" role="status">Loading clippings…</output><a id="private-link" hidden>Open private gallery</a></div>
+<div class="summary"><output id="status" role="status">Loading clippings…</output><a id="private-link" hidden>Open private archive</a></div>
 <section id="cards" aria-label="Clippings"></section>
-<button id="more" type="button" hidden>Show more</button><div class="settings"><button id="forget" type="button" hidden>Clear imports</button><button id="disconnect" type="button" hidden>Disconnect private archive</button></div></main>
+<div id="sentinel" class="sentinel" aria-hidden="true"></div>
+<div class="settings"><button id="forget" type="button" hidden>Clear imports</button><button id="disconnect" type="button" hidden>Disconnect private archive</button></div></main>
 <template id="clipping"><article><div class="card-head"><span class="language"></span><button class="copy" type="button" aria-label="Copy block" title="Copy block"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="6" width="10" height="11" rx="2"/><path d="M7 6V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-2"/></svg></button></div><pre tabindex="0"><code></code></pre><footer></footer></article></template>
 <script type="module" src="./gallery.js"></script></body></html>
