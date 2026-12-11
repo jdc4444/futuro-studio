@@ -782,6 +782,6 @@ export const glyphWordcel = {
   turnDuration: (turn) => [2450, 2500, 2700, 2850, 3950, 4400, 3850, 7100, 7900, 7400, 4200, 4200, 4200, 4600, 13000][turn] ?? 4200,
   animateStep: true,
   source: 'Futuro · the inscribed dice', sourceUrl: 'https://futuro.studio/dao/wordcel/',
-  details: 'An alt of “From zero to a neural network”, which it follows as far as the sixteen corners of the cube and its twin. A letter is set on each corner, one at a time. Then the smaller cube is turned a quarter, four times: each time its eight letters move one corner on and the other eight stay, and the fourth quarter brings every letter home. This is the Wordcel of December 10 whose cubic cell could be turned, sixteen letters on sixteen small cubes; that page was replaced the same day by the opening die at /dao/wordcel/ and is in the site’s history at commit 7e3b5df.',
+  details: 'An alt of “From zero to a neural network”, which it follows as far as the sixteen corners of the cube and its twin. A letter is set on each corner, one at a time. Then the smaller cube is turned a quarter, four times: each time its eight letters move one corner on and the other eight stay, and the fourth quarter brings every letter home. This is the Wordcel of December 10 whose cubic cell could be turned, sixteen letters on sixteen small cubes; that page was replaced the same day by the opening die at /dao/wordcel/ and is kept as a draft at /dao/glyph-die/draft-cells/.',
   draw: turningWordcel,
 };

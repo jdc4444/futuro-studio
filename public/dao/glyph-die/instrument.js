@@ -158,6 +158,7 @@ function changeView(next, alreadyAtEndpoint = false) {
   document.body.dataset.figure = view;
   if (!together) solari.hide();
   $('squareDraftLink').hidden = !together;
+  $('cellsDraftLink').hidden = !together;
   document.title = titles[view] + ' — Dao · Futuro';
   $('title').textContent = titles[view];
   for (const link of $('instruments').children) {
