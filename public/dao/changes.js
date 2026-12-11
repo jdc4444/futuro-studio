@@ -187,11 +187,12 @@ function waxingWaning(a, ask = null) {
   }
   if (!ask) a.label([0,.94,0], figure.number+' · '+figure.name+' · '+figure.gloss);
   if (ask) {
-    // the answer can be seen: twelve places round the figure like a clock, the asked one lit
+    // the answer can be seen: twelve places round the figure set as on a clock face, the twelfth at the top
+    // and the first one place clockwise of it; the asked one is lit
     const k = ((turn % 12) + 12) % 12;
     for (let i = 0; i < 12; i++) {
-      const th = (i + .5) * Math.PI / 6;
-      a.dot([MONTH_HUB + .95 * Math.sin(th), .95 * Math.cos(th), 0], i === k ? 4 : 2, i === k && a.flag('color') ? '#df9c60' : null, i === k);
+      const th = (i + 1) * Math.PI / 6;
+      a.dot([MONTH_HUB + .88 * Math.sin(th), .88 * Math.cos(th), 0], i === k ? 4 : 2, i === k && a.flag('color') ? '#df9c60' : null, i === k);
     }
     a.caption(ask.words(turn));
   }
@@ -810,7 +811,7 @@ const monthAsk = askedState(seasons.length, turn => ORDINALS[((turn % 12) + 12) 
     const c = ev.projectPoint([MONTH_HUB, 0, 0]), dx = ev.x - c[0], dy = ev.y - c[1];
     if (Math.hypot(dx, dy) < 8) return -1;
     const ang = (Math.atan2(dx, -dy) + 2 * Math.PI) % (2 * Math.PI);
-    return Math.floor(ang / (Math.PI / 6)) % 12;
+    return (Math.round(ang / (Math.PI / 6)) + 11) % 12;
   });
 
 const shared={group:'I Ching and Hermetic Qabalah',objectOrbit:true,source:'The Chinese Cosmos · Aleister Crowley',sourceUrl:crowley};
