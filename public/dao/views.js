@@ -19,7 +19,7 @@ const cameras = {
   'jacobs-stairway-axes':[.62,.34], 'diotima-invariance-ladder':[.54,.28], 'nearest-neighbor-pathseeker':[.58,.34],
   'ankh-and-carry-loop':[.36,.22], 'coherent-ladders-newton-leibniz':[.22,.34], 'coherent-all-four':[.22,.36],
   'connected-dots-circle':[.52,.32], 'unified-master-framework':[.56,.34],
-  'unbuilt-pyramid':[.60,.36], 'unbuilt-pyramid-earthworks':[.68,.30], 'unbuilt-pyramid-pagoda':[.82,.24], 'unbuilt-pyramid-plateau-loop':[.58,.36], 'unbuilt-pyramid-stub':[.60,.34],
+  'unbuilt-pyramid':[.60,.36], 'unbuilt-pyramid-every-stone':[.60,.36], 'unbuilt-pyramid-earthworks':[.68,.30], 'unbuilt-pyramid-pagoda':[.82,.24], 'unbuilt-pyramid-plateau-loop':[.58,.36], 'unbuilt-pyramid-stub':[.60,.34],
   'six-eras-of-curve':[.56,.34], 'simple-delta-sigma-partial':[.56,.32], 'delta-sigma-partial':[.62,.34],
   'sigma-sum-shape':[.60,.35], 'unified-dome-three-symbols':[.58,.38], 'calculus-slider':[.56,.34],
   'newton-vs-einstein-gravity':[.20,.34], 'unified-all-eras-3d':[.24,.37], 'unified-all-eras-ziggurat-3d':[.24,.38],
@@ -83,6 +83,7 @@ const originalNotes = {
 const leanPlanes = new Set([
   'a-turn-apart','returning-branch','ricochet','common-vertex','inverted-faces',
   'sphere-formation-3d','sphere-formation-3d-clean','sphere-formation-past-the-count','first-question-favourite-shape','step6-to-7-decision',
+  'unbuilt-pyramid-every-stone',
   'film-sol-3d-dao-3d-faceted-study','film-sol-3d-dao-3d-faceted-study-v2',
   'plasma-smoked-quartz-spout','plasma-double-cone-spout',
 ]);

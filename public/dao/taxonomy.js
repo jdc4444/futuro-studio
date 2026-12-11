@@ -133,6 +133,7 @@ const EXTRA_TAGS = {
   'first-question-which-way': 'which way facing direction right left up down toward away axis cross first question start where you are',
   'first-question-favourite-shape': 'favorite favourite shape point line triangle square tetrahedron sphere first question start where you are',
   'sphere-formation-past-the-count': 'cloud point line light particles subdivision count carry abstraction layers past the count sphere formation',
+  'unbuilt-pyramid-every-stone': 'giza khufu pyramid every stone block course seams collar scaffolding bedrock earth cloud full detail',
   'first-question-left-or-right': 'left right yes no one bit flip first question start where you are',
   'first-question-how-old': 'how old age years count zero to sixty-three first question start where you are',
   'first-question-favourite-note': 'favorite favourite note sound do re mi fa sol la ti solfege scale degree first question start where you are',

@@ -2286,6 +2286,60 @@ function unbuiltPyramid(a, uOffset = 0, period = 64, cutaway = false, lean = fal
   caption(a, `Stone balance: ${st.bedrock.toFixed(2)} bedrock + ${builtSum.toFixed(2)} built + ${st.transit.toFixed(2)} in transit + ${st.remainder.toFixed(2)} reserve = ${st.total.toFixed(2)} Mt · ${surpTxt} · wedge ramps ${tPack.gradeDeg.toFixed(1)}° · face ${UNBUILT_PYR_DEG.toFixed(2)}°`);
 }
 
+// An alt of The unbuilt pyramid: Khufu with its collar half down, looked at closer and closer. The seams are drawn
+// in gold for now: where masonry stands on bedrock, where the collar meets the finished face, and the two seams of
+// the drawing itself, outline to courses and courses to stones. Then the collar comes the rest of the way down,
+// and every stone of the four faces is shown, as one cloud. The last turn returns.
+const STONE_COURSES = 210, STONE_WIDTH_M = 1.27;
+const STONES = { buf: null, upTo: null, total: 0 };
+function stonesBuild() {
+  if (STONES.buf) return;
+  const [cx, cz] = UNBUILT_KHUFU.pos, H = UNBUILT_KHUFU.h / UNBUILT_SCALE_M, B = UNBUILT_KHUFU.b / UNBUILT_SCALE_M;
+  const out = [], upTo = new Int32Array(STONE_COURSES + 1);    // upTo[j]: the stones of the top j courses
+  for (let j = 0; j < STONE_COURSES; j++) {
+    const v = (STONE_COURSES - 1 - j + .5) / STONE_COURSES, n = Math.max(1, Math.round(UNBUILT_KHUFU.b * (1 - v) / STONE_WIDTH_M));
+    const hw = .5 * B * (1 - v), y = UNBUILT_Y_BASE + v * H;
+    if (n === 1) out.push(cx, y, cz);
+    else for (let i = 0; i < n - 1; i++) {
+      const d = -hw + 2 * hw * (i + .5) / (n - 1);
+      out.push(cx + d, y, cz + hw, cx + hw, y, cz - d, cx - d, y, cz - hw, cx - hw, y, cz + d);
+    }
+    upTo[j + 1] = out.length / 3;
+  }
+  STONES.buf = Float32Array.from(out); STONES.upTo = upTo; STONES.total = out.length / 3;
+}
+function everyStone(a) {
+  const t = frame(a, 10), ph = clampUnit(a.phase), e = ph * ph * (3 - 2 * ph);
+  // the base figure's own clock: held at 27 for two turns, then on to 34 as the collar comes down, then back
+  const U = t < 2 ? 27 : t < 9 ? 27 + (t - 2) + ph : 34 - 7 * e;
+  const view = Object.create(a);
+  view.turn = Math.floor(Math.min(U, 63.999)); view.phase = U - view.turn; view.label = () => {}; view.caption = () => {};
+  unbuiltPyramid(view, 0, 64);
+  stonesBuild();
+  const cut = 1 - unbuiltPyramidState(U).pCarve1;               // how high the collar still stands, as a share of the height
+  const s1 = t === 0 ? 1 - (1 - cut) * e : t === 9 ? Math.max(cut, (e - .35) / .65) : cut;   // outline below, courses above
+  const s2 = t === 0 ? 1 : t === 1 ? 1 - (1 - cut) * e : t === 9 ? Math.max(cut, e) : cut;   // courses below, stones above
+  const [cx, cz] = UNBUILT_KHUFU.pos, H = UNBUILT_KHUFU.h / UNBUILT_SCALE_M, B = UNBUILT_KHUFU.b / UNBUILT_SCALE_M;
+  const ring = (v, color, width) => {
+    const hw = .5 * B * (1 - v), y = UNBUILT_Y_BASE + v * H;
+    if (hw > 1e-4) lines(a, [[cx - hw, y, cz - hw], [cx + hw, y, cz - hw], [cx + hw, y, cz + hw], [cx - hw, y, cz + hw]], true, color, width);
+  };
+  // every course between the two seams of the drawing: a ring of four lines
+  for (let k = 0; k < STONE_COURSES; k++) { const v = (k + .5) / STONE_COURSES; if (v >= s1 && v < s2) ring(v, quiet, .5); }
+  // every stone of the faces above the second seam: one cloud, no stone dimmer for being behind
+  const top = STONE_COURSES - Math.max(0, Math.min(STONE_COURSES, Math.ceil(STONE_COURSES * s2 - .5)));
+  if (top > 0) a.cloud(STONES.buf, 0, STONES.upTo[top], .14, 1);
+  // the seams, in gold for now
+  ring(0, gold, 1.6);
+  if (cut > .002 && cut < .998) ring(cut, gold, 1.6);
+  if (s1 < .998 && s1 > cut + .002) ring(s1, gold, 1.2);
+  if (s2 < .998 && s2 > Math.max(s1, cut) + .002) ring(s2, gold, 1.2);
+  const shown = top > 0 ? STONES.upTo[top] : 0, coursePx = (UNBUILT_KHUFU.h / STONE_COURSES) * a.scale / UNBUILT_SCALE_M;
+  caption(a, t === 0 ? 'Khufu with its collar half down · seams in gold · the outline'
+    : t === 1 ? 'Every course above the collar · ' + coursePx.toFixed(2) + ' px each on this screen'
+    : shown.toLocaleString('en-US') + ' of ' + STONES.total.toLocaleString('en-US') + ' stones of the faces, one cloud · the collar ' + (t === 9 ? 'returns' : 'comes down'));
+}
+
 // ============================================================================
 // CATALOG EXPORT (29 NATIVE 3D STAGE STUDIES)
 // ============================================================================
@@ -2347,6 +2401,9 @@ export const studies = [
   make('unbuilt-pyramid', 'The unbuilt pyramid · Collar, carve, and stone balance', LADDERS, 64, 25, 'unbuilt_pyramid',
     'Choi’s top-down masonry-collar construction (Choi 2021; Dubray & Choi 2026 preprint) paired with DamiLee’s plateau stone-cascade model. Level a perimeter socket around a living-rock knoll, quarry south of Khufu with zero imported earth fill, raise a notched stepped masonry collar with wedge ramps (9 m wide below +43 m, 3.6 m above), and unbuild the collar top-down as the smooth 51.85° pyramid emerges; turns 48–63 show the 38×-smaller 42 m collar above 120 m. Seam: the 7° ramp grade and three-pyramid 14.00 Mt stone cascade come from the video model; Khafre’s bonding seams are supplied.',
     a => unbuiltPyramid(a, 0, 64), { day: 9 }),
+  make('unbuilt-pyramid-every-stone', 'The unbuilt pyramid · Seams shown, down to the stone', LADDERS, 10, 5, 'unbuilt_pyramid',
+    'An alt of The unbuilt pyramid. Khufu with its masonry collar half down, looked at closer and closer, with the seams drawn in gold for now: where masonry stands on bedrock, where the collar meets the finished face, and the two seams of the drawing itself. Above the first, every one of the 210 courses is drawn as a ring of four lines, finer than the pixels at this size. Above the second, every stone of the faces is a point in one cloud. Then the collar comes the rest of the way down and all 75,334 stones of the four faces are shown; about two and a quarter million more lie behind them. Seam: the 210 courses and the mean block, 1.27 m square, are round figures, not a survey; real courses and blocks vary.',
+    everyStone, { day: 9, turnMs: 2400, animateStep: true }),
   make('unbuilt-pyramid-earthworks', 'The unbuilt pyramid · Tableland, rock core, and quarry', LADDERS, 14, 0, 'unbuilt_pyramid',
     'Begin at turn 0 on Giza’s untouched sloping limestone tableland: cut a level 230.3 m perimeter socket around a 7.5 m living-bedrock core, drive the 26.2° descending shaft to the −30 m chamber, and open the horseshoe quarry south of Khufu.',
     a => unbuiltPyramid(a, 0, 14, true), { day: 9 }),
