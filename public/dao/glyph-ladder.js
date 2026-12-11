@@ -663,6 +663,9 @@ function dreidelTop(a) {
   const lay = back ? 1 - span(ph, 0.12, 0.24) : raw(8);
   const g0 = ramp(lay * 10, 0, 1);
   if (g0 > 0.01) a.ring(mark, 0.03 * g0, guide, 0.9);
+  // when the top stops, the reading mark answers with one ripple
+  const rip = turn >= 9 && !back ? 0.035 * ramp(ph, 0.62, 0.7) * (1 - ramp(ph, 0.7, 0.8)) : 0;
+  if (rip > 0.001) a.ring(mark, 0.03 + rip, gold, 1);
   const going = turn >= 9 && !back ? moves[n].map(([id]) => id) : [];
   states[0].forEach((home, id) => {
     const g = ramp(lay * 10 - (id + 1), 0, 1);
@@ -721,13 +724,15 @@ function satorSquare(a) {
   for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) setLetter(a, cell(i, j), text[j * 5 + i], clamp(tq - (j * 5 + i)));
   let k = '';
   if (turn >= 9 && turn <= 13) {
-    const walk = walks[turn - 9], lead = turn === 9 || turn === 13 ? 0.22 : 0, u = span(ph, lead, 1) * 4;
+    const walk = walks[turn - 9], lead = turn === 9 || turn === 13 ? 0.22 : 0, u = span(ph, lead, 0.9) * 4, tail = span(ph, lead + 0.3, 1) * 4;
     const from = turn === 9 ? c : turn === 13 ? cell(0, 0) : null;
     const first = cell(...walk[0]);
     let p;
     if (from && ph < lead) p = mix(from, first, ramp(ph, 0, lead));
     else { const s = Math.min(3, Math.floor(u)); p = mix(cell(...walk[s]), cell(...walk[s + 1]), ramp(u - s, 0, 1)); }
     if (turn > 9 || ph > 0) a.ring(p, 0.063, gold, 1.35);
+    // the trail: a gold hairline from where the ring was a moment ago to where it is
+    if (u > tail) { const A0 = cell(...walk[0]), A1 = cell(...walk[4]); a.line(mix(A0, A1, tail / 4), mix(A0, A1, u / 4), gold, 1); }
     k = ph < lead ? '' : word(walk).slice(0, Math.min(5, 1 + Math.floor(u + 0.5)));
   } else if (back && ph < 0.08) a.ring(mix(cell(4, 2), c, ramp(ph, 0, 0.08)), 0.063, gold, 1.35);
   say(turn === 7 ? Math.max(1, Math.min(8, Math.ceil(lq))) : turn === 8 ? Math.max(1, Math.min(25, Math.ceil(tq))) : k);
@@ -769,10 +774,16 @@ function turningWordcel(a) {
   ladderBase(a, 9, 0);
   const tq = (back ? 1 - span(ph, 0, 0.25) : turn === 9 ? ph : 1) * 16;
   const n = turn - 10, moving = n >= 0 && n < 4, u = moving ? ramp(ph, 0.08, 0.92) : 0;
-  const lift = (p) => at(p[0] + 0.045, p[1] + 0.05, p[2]);
+  // letters of the big cube sit outside it and letters of the small cube inside it, so the two sets never touch
+  const mid = (ids) => ids.reduce((c, id) => at(c[0] + P[id][0] / ids.length, c[1] + P[id][1] / ids.length), at(0, 0));
+  const big = mid([0, 1, 2, 3, 4, 5, 6, 7]), little = mid([8, 9, 10, 11, 12, 13, 14, 15]);
+  const off = (p, c, d) => { const dx = p[0] - c[0], dy = p[1] - c[1], l = Math.hypot(dx, dy) || 1; return at(p[0] + (d * dx) / l, p[1] + (d * dy) / l, p[2]); };
+  const go = moving ? 0.05 * ramp(ph, 0, 0.08) * (1 - ramp(ph, 0.92, 1)) : 0;
   for (let id = 0; id < 16; id++) {
     const p = moving ? mix(P[place[n][id]], P[place[n + 1][id]], u) : P[id];
-    setLetter(a, lift(p), text[id], clamp(tq - id));
+    const q = id & 8 ? off(p, little, -0.055) : off(p, big, 0.06);
+    setLetter(a, q, text[id], clamp(tq - id));
+    if (id & 8 && go > 0.001) a.ring(q, go, gold, 1);
   }
   say(turn === 9 ? Math.max(1, Math.min(16, Math.ceil(tq))) : moving ? read(ph < 0.92 ? n : n + 1) : '');
 }
