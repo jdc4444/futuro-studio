@@ -7,7 +7,7 @@ const cameras = {
   'king-wen-nested-spheres':[.58,.33], 'nested-spheres-carry':[.58,.33], 'cross-meets-pyramids':[.56,.34], 'cross-spheres':[.58,.32],
   'six-vs-eight':[.54,.32], 'smush-stella':[.56,.34], 'simplex-in-cube':[.62,.35],
   'pure-math-3d-time':[.58,.36], 'single-clock-branch':[.52,.32], 'dual-tetrahedra':[.48,.36],
-  'sphere-formation-3d':[.55,.32], 'sphere-formation-3d-clean':[0,0],
+  'sphere-formation-3d':[.55,.32], 'sphere-formation-3d-clean':[0,0], 'sphere-formation-past-the-count':[.55,.32],
   'step6-to-7-decision':[.56,.32], 'outward-pathhome-3d':[.56,.34],
   'tree-3d':[.58,.28], 'hilbert-space-vs-3d':[.62,.36],
   'honest-cube-pillars':[0,0], 'honest-cube-star':[0,Math.PI/2], 'honest-cube-3d':[.52,.30],
@@ -82,7 +82,7 @@ const originalNotes = {
 // turn it on from the layers panel to see the fuller figure.
 const leanPlanes = new Set([
   'a-turn-apart','returning-branch','ricochet','common-vertex','inverted-faces',
-  'sphere-formation-3d','sphere-formation-3d-clean','first-question-favourite-shape','step6-to-7-decision',
+  'sphere-formation-3d','sphere-formation-3d-clean','sphere-formation-past-the-count','first-question-favourite-shape','step6-to-7-decision',
   'film-sol-3d-dao-3d-faceted-study','film-sol-3d-dao-3d-faceted-study-v2',
   'plasma-smoked-quartz-spout','plasma-double-cone-spout',
 ]);

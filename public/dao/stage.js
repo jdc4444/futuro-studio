@@ -16,7 +16,7 @@ export class Stage{
   draw(study,clock,phase,flags){
     const w=this.width,h=this.height,ctx=this.ctx;if(!w||!h)return;
     const turn=clock.sample(study.period),flag=k=>Boolean(flags[k]);
-    const marks=[],captions=[],labels=[];
+    const marks=[],captions=[],labels=[],clouds=[];
     const scale=Math.min(w*.345,h*.33)*(flag('camera')?this.zoom:1);
     const orbitYaw=flag('camera')?this.yaw:0,orbitPitch=flag('camera')?this.pitch:0;
     const yaw=study.objectOrbit?0:orbitYaw,pitch=study.objectOrbit?0:orbitPitch;
@@ -45,6 +45,9 @@ export class Stage{
       line:(p,q,c=null,width=1)=>{if(flag('edges'))push('line',[project(p),project(q)],color(c),width,false)},
       ring:(p,r,c=null,width=1)=>{if(flag('edges'))push('ring',[project(p)],color(c),Math.abs(r)*scale,width)},
       face:(ps,c=null)=>{if(flag('faces')&&ps.length>=3)push('face',ps.map(project),color(c),0,true,-.0001)},
+      // A cloud: points handed over as one block of x, y, z and drawn as light, not one mark at a time.
+      // light is each point's share (1 is one full point); back is the share kept by points behind the center.
+      cloud:(pts,from,to,light=1,back=.3)=>{if(flag('edges')&&to>from&&light>0)clouds.push([pts,from,to,light,back])},
       label:(p,text)=>{if(flag('labels')&&text)labels.push([project(p),text])},
       caption:s=>{if(flag('labels')&&s)captions.push(String(s))}
     };
@@ -55,6 +58,31 @@ export class Stage{
       bits.forEach((b,i)=>push('dot',[[w/2+(i-(bits.length-1)/2)*gap,h/2,0]],this.ink,Math.min(7,gap*.30),b));
     }
     marks.sort((a,b)=>a.z-b.z);
+    if(clouds.length){
+      // Every point adds its light to the four pixels round it; the sum is drawn smoothed, under the marks.
+      const cw=Math.max(2,Math.round(w)),ch=Math.max(2,Math.round(h));
+      if(!this.cloudAcc||this.cloudAcc.length!==cw*ch){
+        this.cloudAcc=new Float32Array(cw*ch);this.cloudCanvas=this.cloudCanvas||document.createElement('canvas');
+        this.cloudCanvas.width=cw;this.cloudCanvas.height=ch;this.cloudImage=this.cloudCanvas.getContext('2d').createImageData(cw,ch);
+      }
+      const acc=this.cloudAcc,m=matrix,ox=w/2,oy=h/2;acc.fill(0);
+      for(const [pts,from,to,light,back] of clouds){
+        const front=2.4*light,behind=front*back;
+        for(let i=from*3,end=to*3;i<end;i+=3){
+          const x=pts[i],y=pts[i+1],z=pts[i+2];let sx,sy2,sz;
+          if(m){sx=ox+scale*(m[0]*x+m[4]*y+m[8]*z);sy2=oy-scale*(m[1]*x+m[5]*y+m[9]*z);sz=m[2]*x+m[6]*y+m[10]*z}
+          else{const v=sy*x+cy*z;sx=ox+scale*(cy*x-sy*z);sy2=oy-scale*(cp*y-sp*v);sz=cp*v+sp*y}
+          const fx=sx-.5,fy=sy2-.5,x0=Math.floor(fx),y0=Math.floor(fy);
+          if(x0<0||y0<0||x0>=cw-1||y0>=ch-1)continue;
+          const tx=fx-x0,ty=fy-y0,q=sz>0?front:behind,k=y0*cw+x0;
+          acc[k]+=q*(1-tx)*(1-ty);acc[k+1]+=q*tx*(1-ty);acc[k+cw]+=q*(1-tx)*ty;acc[k+cw+1]+=q*tx*ty;
+        }
+      }
+      const d=this.cloudImage.data,ink=this.inkRGB.split(',').map(Number);
+      for(let i=0,j=0;i<acc.length;i++,j+=4){const v=acc[i];if(v>0){d[j]=ink[0];d[j+1]=ink[1];d[j+2]=ink[2];d[j+3]=255*(1-Math.exp(-v))}else d[j+3]=0}
+      this.cloudCanvas.getContext('2d').putImageData(this.cloudImage,0,0);
+      ctx.imageSmoothingEnabled=true;ctx.drawImage(this.cloudCanvas,0,0,w,h);
+    }
     for(const m of marks){
       ctx.beginPath();ctx.strokeStyle=m.col;ctx.fillStyle=m.col;ctx.lineWidth=Math.min(8,Math.max(.4,m.size));ctx.globalAlpha=1;
       const [x,y]=m.pts[0];

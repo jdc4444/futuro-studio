@@ -345,6 +345,78 @@ function formation(a,clean,ask=false){
   if(ask){caption(a,SHAPES[n]+' · '+SHAPE_CORNERS[n]+(SHAPE_CORNERS[n]===1?' corner':' corners'));return}
   caption(a,['Point','Line','Three points on a circle','Equatorial cross and square','Four noncoplanar points','Two tetrahedra','32 spherical triangles','128 spherical triangles','512 spherical triangles','Radius doubles','Radius doubles again'][n]);
 }
+// An alt of Sphere formation · equator: the same nine turns, then the subdivision goes on past the count the stage
+// can draw one mark at a time. At 1,026 corners every mark is still drawn by itself. At 4,098 every line is carried
+// into the point at its middle and the points are handed to the stage as one cloud of light. The last turn returns.
+const PAST={n:[],edges:null,child:null,X:null,Y:null,Z:null,PA:null,PB:null,buf:null};
+const PAST_CAP=65538,pastKey=(a,b)=>a<b?a*PAST_CAP+b:b*PAST_CAP+a;
+function pastBuild(){
+  if(PAST.X)return;
+  const g=geodesics[3],X=new Float32Array(PAST_CAP),Y=new Float32Array(PAST_CAP),Z=new Float32Array(PAST_CAP),PA=new Int32Array(PAST_CAP),PB=new Int32Array(PAST_CAP);
+  g.v.forEach((q,i)=>{X[i]=q[0];Y[i]=q[1];Z[i]=q[2]});
+  let n=g.v.length,f=Uint32Array.from(g.f.flat());
+  PAST.n[3]=n;
+  for(let level=4;level<=7;level++){
+    const out=new Uint32Array(f.length*4),m=new Map();let o=0;
+    const mid=(a,b)=>{const k=pastKey(a,b);let c=m.get(k);if(c===undefined){c=n++;const x=X[a]+X[b],y=Y[a]+Y[b],z=Z[a]+Z[b],l=Math.hypot(x,y,z)||1;X[c]=x/l;Y[c]=y/l;Z[c]=z/l;PA[c]=a;PB[c]=b;m.set(k,c)}return c};
+    for(let i=0;i<f.length;i+=3){const a=f[i],b=f[i+1],c=f[i+2],ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);out.set([a,ab,ca,b,bc,ab,c,ca,bc,ab,bc,ca],o);o+=12}
+    if(level===4){
+      const seen=new Set(),E=[];
+      for(let i=0;i<out.length;i+=3)for(let j=0;j<3;j++){const a=out[i+j],b=out[i+(j+1)%3],k=pastKey(a,b);if(!seen.has(k)){seen.add(k);E.push(a,b)}}
+      PAST.edges=E;
+    }
+    if(level===5)PAST.child=m;
+    f=out;PAST.n[level]=n;
+  }
+  Object.assign(PAST,{X,Y,Z,PA,PB,buf:new Float32Array(PAST_CAP*3)});
+}
+function pastTheCount(a){
+  const t=frame(a,13),r=.80;
+  if(t<8){const view=Object.create(a);view.turn=t;formation(view,false);return}
+  pastBuild();
+  const {X,Y,Z,PA,PB,buf,n}=PAST,ph=Math.max(0,Math.min(1,a.phase)),u=ph*ph*(3-2*ph);
+  // where corner v stands while the corners from index `born` on travel out from the middle of their line
+  const at=(v,born)=>{
+    if(v<born||u>=1)return [X[v]*r,Y[v]*r,Z[v]*r];
+    const p=PA[v],q=PB[v],bx=(X[p]+X[q])/2,by=(Y[p]+Y[q])/2,bz=(Z[p]+Z[q])/2;
+    return [(bx+(X[v]-bx)*u)*r,(by+(Y[v]-by)*u)*r,(bz+(Z[v]-bz)*u)*r];
+  };
+  const fill=(count,born,shrink=1)=>{for(let v=0;v<count;v++){const q=at(v,born),i=v*3;buf[i]=q[0]*shrink;buf[i+1]=q[1]*shrink;buf[i+2]=q[2]*shrink}};
+  const size=v=>v<6?2.8:1.15,tint=v=>rgb(a,v<6?gold:gray);
+  if(t===8){
+    // 258 corners become 1,026, every mark still drawn by itself: each line gets a corner at its middle
+    const E=PAST.edges;
+    for(let i=0;i<E.length;i+=2){
+      const p=at(E[i],n[3]),q=at(E[i+1],n[3]);
+      if(u<1&&E[i]>=n[3]&&E[i+1]>=n[3]){const c=mix(p,q,.5);lines(a,[mix(c,p,u),mix(c,q,u)],false,gray,.65)}
+      else lines(a,[p,q],false,gray,.65);
+    }
+    for(let v=0;v<n[4];v++){const s=v<n[3]?size(v):size(v)*u;if(s>=.45)a.dot(at(v,n[3]),s,tint(v))}
+    caption(a,'512 spherical triangles');
+  }else if(t===9){
+    // the carry: every line shrinks into the corner born at its middle, and the corners become one cloud
+    const E=PAST.edges;
+    if(u<1)for(let i=0;i<E.length;i+=2){
+      const c=at(PAST.child.get(pastKey(E[i],E[i+1])),n[4]),p=at(E[i],n[4]),q=at(E[i+1],n[4]);
+      lines(a,[mix(p,c,u),mix(q,c,u)],false,gray,.65);
+    }
+    for(let v=0;v<n[4];v++){const s=size(v)*(1-u);if(s>=.45)a.dot(at(v,n[4]),s,tint(v))}
+    fill(n[5],n[4]);a.cloud(buf,0,n[5],u);
+    caption(a,'2,048 triangles · 1,026 corners and 3,072 lines, each drawn by itself');
+  }else if(t===10){
+    fill(n[6],n[5]);a.cloud(buf,0,n[5],1);a.cloud(buf,n[5],n[6],u);
+    caption(a,'8,192 triangles · 4,098 corners, one cloud of light · each line became a point');
+  }else if(t===11){
+    // past 16,386 the light is shared out, so four times the corners give the same light in all
+    fill(n[7],n[6]);a.cloud(buf,0,n[6],1-.75*u);a.cloud(buf,n[6],n[7],.25*u);
+    caption(a,'32,768 triangles · 16,386 corners, one cloud of light');
+  }else{
+    // the return: every corner goes back to the center, and the first point stands there again
+    if(u<1){fill(n[7],n[7],1-u);a.cloud(buf,0,n[7],.25)}
+    if(5*u>=.45)a.dot(origin,5*u);
+    caption(a,'131,072 triangles · 65,538 corners, one cloud of light');
+  }
+}
 function decision(a){
   const u=(1-Math.cos(frame(a,32)*tau/32))/2;
   mesh(a,flat,.84,u);
@@ -571,6 +643,7 @@ export const studies=[
   study('hilbert_space_vs_3d','Basis hop and unit vector',60,'Discrete hops among three axis tips beside a continuous unit vector on a quantum state sphere. Every fifteenth turn, squared components weight a deterministic bit-reversed draw onto one signed axis.',hilbert),
   study('sphere_formation_3d','Sphere formation · equator',11,'From a point, draw a line, an equatorial triangle, a four-point cross, two parity tetrahedra, and three octahedral subdivisions of 32, 128, and 512 triangles, then double the shell radius twice. Midpoint normalization is the added embedding rule.',a=>formation(a,false)),
   study('sphere_formation_3d_clean','Sphere formation · front plane',11,'Open point, line, triangle, and square in the front plane before depth enters, then subdivide the octahedron along great circles into 32, 128, and 512 spherical triangles.',a=>formation(a,true)),
+  {...study('sphere_formation_past_the_count','Sphere formation · Past the count',13,'An alt of Sphere formation · equator. The same nine turns, to 512 triangles; then the subdivision goes on. At 1,026 corners and 3,072 lines every mark is still drawn by itself, which is about as many as the stage can draw in a frame. At 4,098 every line shrinks into the corner born at its middle, and the corners are handed over as one cloud of light, each adding its share. From 16,386 on the light is shared out, so 65,538 corners give the same light in all. The last turn brings every corner back to the first point.',pastTheCount),source:'archive/three-axes-and-spheres/sphere_formation_3d.html',previewTurn:10,turnMs:2200,animateStep:true},
   {...study('first_question_favourite_shape','First question · What is your favourite shape?',7,'An alt of Sphere formation · front plane. Each turn shows the next shape as an answer, with its count of corners: point, line, triangle, square, tetrahedron, two tetrahedra, sphere. Click near a shape\'s corner to give your own.',a=>formation(a,true,true)),source:'archive/three-axes-and-spheres/sphere_formation_3d_clean.html',onClick:answerShape},
   study('step6_to_7_decision','Flat midpoint or spherical midpoint',32,'Hold the six axis tips fixed while 128 flat triangles of a subdivided octahedron breathe outward onto the unit sphere. The radial push marks the seam between flat facets and curvature.',decision),
   {...study('outward_pathhome_3d','Integer shells and the return home',64,'Integer triples satisfying x² + y² + z² = 0, 1, 3, 9, 41, 81, and 225 form nested shells, each walked by a nearest-neighbor tour before folding back to zero. The returning swirl is a drawing choice.',pathHome),sourceUrl:'/dao/nearest-neighbor-pathseeker/'},
