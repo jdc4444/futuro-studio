@@ -3,7 +3,7 @@ import { ladderBase, ladderBack, setLetter, ladderOpening, mix, at, ramp, clamp,
 
 export const gameData = {
   octave: { degree:3, semitones:4, baseHz:261.63, offsets:[0,1,2], names:['Do','Re','Mi','Fa','Sol','La','Ti','Do'], initials:['D','R','M','F','S','L','T'], lettersC:['C','D','E','F','G','A','B'] },
-  handoff: { ground:-.40, starts:[-.86,-.24,.38], paths:[[-.86,-.68,-.50,-.32],[-.24,-.06,.12,.30],[.12,.26,.44,.62]], reverse:[.38,.12], rigs:['man','pythia','man'] },
+  handoff: { ground:-.52, height:.60, starts:[-.90,-.30,.50], paths:[[-.90,-.76,-.62,-.48],[-.30,-.16,-.02,.12],[-.02,.16,.34,.52]], reverse:[.50,-.02], rigs:['man','pythia','man'] },
   notes: { beats:[[0],[1,3],[],[4],[2],[0,4]], accepted:true },
   fingers: { counts:[0,1,2,3,4,5,6,7,8], keys:5 },
   ball: { players:5, toss:[0,2] },
@@ -90,120 +90,233 @@ function octave(a){
 }
 const octaveStudy=common('glyph-to-octave-fold','From zero to the octave fold',21,'An alt of the ladder at its empty ring, using the octave rule in the brief. C major, Mi, two doublings and C = 261.63 Hz in equal temperament are choices.',octave);
 
+
+// ---- Shared by the handoff, note trials and Always Blue ----
+// A gold mark that stays gold to the end of its turn and becomes ink early in the next; `hold` delays the change.
+const goldShare=(t,start,hold=1)=>{const s=t-start;return s<0?0:s<=hold?ramp(s,0,.2):1-ramp(s,hold,hold+.25);};
+// A stroke whose tip part is gold: the gold runs back toward the tip as it becomes ink.
+function splitLine(a,p,q,u,g,c=ink,w=1){
+ if(u<=0)return;const e=mix(p,q,u);
+ if(g<=0){a.line(p,e,c,w);return;} if(g>=1){a.line(p,e,gold,w);return;}
+ const m=mix(p,e,1-g);a.line(p,m,c,w);a.line(m,e,gold,w);
+}
+function splitDot(a,p,u,g,c=ink,r=3.2){dot(a,p,u*(1-g),c,r);dot(a,p,u*g,gold,r);}
+function splitRing(a,p,r,u,g,c=ink,w=1){ring(a,p,r,u*(1-g),c,w);ring(a,p,r,u*g,gold,w);}
+// A body from a rigged walk: standing with its feet at o, facing angle phi in the ground (x–z), h tall.
+function rigFrame(name,cycle){const rig=walkers[name],n=rig.frames.length,c=((cycle%1)+1)%1*n,i=Math.floor(c),q=c-i;return rig.frames[i].map((p,k)=>mix(p,rig.frames[(i+1)%n][k],q));}
+export function bodyPoints(name,o,phi,h,cycle=0){
+ const f=rigFrame(name,cycle),hip=f[0],ys=f.map(p=>p[1]),low=Math.min(...ys),s=h/(Math.max(...ys)-low);
+ const fx=Math.cos(phi),fz=Math.sin(phi),sx=-fz,sz=fx;
+ return f.map(p=>{const F=(p[2]-hip[2])*s,S=(p[0]-hip[0])*s;return at(o[0]+fx*F+sx*S,o[1]+(p[1]-low)*s,(o[2]||0)+fz*F+sz*S);});
+}
+// A body grows out of its hips and shrinks back into them.
+function drawBody(a,name,pts,amount,c,h){
+ if(amount<=0)return;const rig=walkers[name],hip=pts[0],q=pts.map(p=>mix(hip,p,amount));
+ for(const [i,j] of rig.bones)a.line(q[i],q[j],c,.9);
+ for(const p of q)a.dot(p,1.6*amount,c);
+ a.ring(q[21],.055*h*amount,c,.9);
+}
+const handsOf=pts=>mix(pts[15],pts[19],.5);
+// The ladder's stroke, lying down: u = 0 is the stroke as the ladder leaves it; u = 1 lies along +x from o, len long.
+const ladderPoint=at(-.95,-.52);
+function laidStroke(a,inkShare,u,o,len){
+ const th=-Math.PI/2*u,c=Math.cos(th),s=Math.sin(th),k=1+(len/.87-1)*u,base=mix(ladderPoint,o,u);
+ const T=p=>{const q=tf(p),dx=q[0]-ladderPoint[0],dy=q[1]-ladderPoint[1];return at(base[0]+(dx*c-dy*s)*k,base[1]+(dx*s+dy*c)*k,base[2]||0);};
+ const v=Object.create(a);
+ v.dot=(p,r,col,f)=>{if(col!==gold)a.dot(p,r,col,f);else {dot(a,p,1-inkShare,gold,r);dot(a,p,inkShare,ink,r);}};
+ v.ring=(p,r,col,w)=>{if(col!==gold)a.ring(p,r,col,w);else {ring(a,p,r,1-inkShare,gold,w);ring(a,p,r,inkShare,ink,w);}};
+ ladderBase(v,2,0,T);
+}
+// Turn `open`: the stroke falls and becomes the figure's line; turn `end`: it rises and the ladder runs back to the point.
+function strokeLine(a,t,open,end,o,len){
+ if(t>=end){const close=prog(t,end);
+  if(close>=.7){const tt=2*(1-ramp(close,.7,1)),n=Math.min(1,Math.floor(tt));ladderBase(a,n,tt-n,tf);}
+  else {const back=ramp(close,.45,.7);laidStroke(a,1-back,1-back,o,len);}
+  return;}
+ laidStroke(a,ramp(t,open,open+.35),ramp(t,open,open+.7),o,len);
+}
+
+// ---- The research handoff: a relay of readers along the ladder's stroke laid down as a trail ----
+// The question is a "?" carried in the hand. What a reader found is a page; what to try next is an arrow with a "?".
+const HD=gameData.handoff,HG=HD.ground,HH=HD.height,HBACK=[.45,-.5,0];
 const handOps=[
- ...[0,1,2].map(s=>({kind:'step',r:0,s,from:gameData.handoff.paths[0][s],to:gameData.handoff.paths[0][s+1]})),{kind:'pass',r:0,at:-.32,next:-.24},
- ...[0,1,2].map(s=>({kind:'step',r:1,s,from:gameData.handoff.paths[1][s],to:gameData.handoff.paths[1][s+1]})),{kind:'pass',r:1,at:.30,next:.38},
- {kind:'reverse',r:2,from:.38,to:.12},
- ...[0,1,2].map(s=>({kind:'step',r:2,s,from:gameData.handoff.paths[2][s],to:gameData.handoff.paths[2][s+1]})),{kind:'pass',r:2,at:.62},
+ ...[0,1,2].map(s=>({kind:'step',r:0,s,from:HD.paths[0][s],to:HD.paths[0][s+1]})),{kind:'pass',r:0,at:HD.paths[0][3],next:HD.starts[1]},
+ ...[0,1,2].map(s=>({kind:'step',r:1,s,from:HD.paths[1][s],to:HD.paths[1][s+1]})),{kind:'pass',r:1,at:HD.paths[1][3],next:HD.starts[2]},
+ {kind:'reverse',r:2,from:HD.reverse[0],to:HD.reverse[1]},
+ ...[0,1,2].map(s=>({kind:'step',r:2,s,from:HD.paths[2][s],to:HD.paths[2][s+1]})),{kind:'pass',r:2,at:HD.paths[2][3]},
 ];
 export const handoffOps=handOps;
 const readerColor=r=>r===1?blue:ink;
-// The rigs walk in place in metres. Forward depth is projected into stage x.
-export function walkerPose(reader,x,cycle=0,direction=1,space=1){
- const name=gameData.handoff.rigs[reader],rig=walkers[name],n=rig.frames.length;
- const c=((cycle%1)+1)%1*n,i=Math.floor(c),q=c-i,frame=rig.frames[i].map((p,k)=>mix(p,rig.frames[(i+1)%n][k],q));
- const hip=frame[0],ys=frame.map(p=>p[1]),low=Math.min(...ys),high=Math.max(...ys),scale=.42/(high-low),ground=gameData.handoff.ground;
- return frame.map(p=>at(x+direction*((p[2]-hip[2])+.25*(p[0]-hip[0]))*scale,ground+(p[1]-low)*scale,space*([.2,0,-.2][reader]+(p[0]-hip[0])*scale)));
+export const handoffLayout={trailEnd:.88,questionSpot:at(.88,HG+.10,0),tokenR:.05,page:{w:.09,h:.12,z:-.16},arrowFrom:.14,arrowTo:.30,arrowY:.05};
+const HL=handoffLayout,handEnd=17,questionSpot=HL.questionSpot;
+export function readerState(r,t){
+ let x=HD.starts[r],z=0,cycle=0,phi=0;
+ const amount=r===0?ramp(t,2,2.6):ramp(t,[2,6,10][r]+.2,[2,6,10][r]+.5);
+ handOps.forEach((op,i)=>{const s=3+i;if(op.r!==r||t<s)return;const u=prog(t,s);
+  if(op.kind==='step'){
+   // After the step back, reader 3 first turns to face forward again, then steps.
+   const turnBack=op.r===2&&op.s===0,w=turnBack?ramp(u,.2,1):u;
+   x=op.from+(op.to-op.from)*w;cycle=w>=1?0:w;if(turnBack)phi=Math.PI*(1-ramp(u,0,.2));
+  }else if(op.kind==='reverse'){const w=ramp(u,.35,.95);x=op.from+(op.to-op.from)*w;cycle=w>=1?0:w;phi=Math.PI*ramp(u,0,.15);}
+  else {x=op.at;z=HBACK[r]*ramp(u,.7,1);}
+ });
+ return {x,z,cycle,phi,amount};
 }
-function body(a,reader,x,cycle,direction,amount,space){
- if(amount<=0)return;
- const rig=walkers[gameData.handoff.rigs[reader]],points=walkerPose(reader,x,cycle,direction,space),hip=points[0],c=readerColor(reader);
- const pts=points.map(p=>mix(hip,p,amount));
- for(const [i,j] of rig.bones)line(a,pts[i],pts[j],1,c,.9);
- for(const p of pts)dot(a,p,amount,c,1.6);
- ring(a,pts[21],.022,amount,c,.9);
+export function readerPoints(r,t){const s=readerState(r,t);return bodyPoints(HD.rigs[r],at(s.x,HG,s.z),s.phi,HH,s.cycle);}
+function readerHand(r,t){const s=readerState(r,t),p=readerPoints(r,t);return mix(p[0],p[19],s.amount);}
+export function questionAt(t){
+ if(t<6)return readerHand(0,t);
+ if(t<7)return mix(readerHand(0,t),readerHand(1,t),ramp(t-6,.48,.78));
+ if(t<10)return readerHand(1,t);
+ if(t<11)return mix(readerHand(1,t),readerHand(2,t),ramp(t-10,.48,.78));
+ if(t<15)return readerHand(2,t);
+ if(t<16)return mix(readerHand(2,t),questionSpot,ramp(t-15,.4,.7));
+ return questionSpot;
+}
+// A stroke in up to three inks along its length: guide from the start (share h), then ink, then gold at the tip (share g).
+function split3(a,p,q,u,g,h,w){
+ if(u<=0)return;const hh=clamp(h),gs=Math.max(hh,1-clamp(g)),e=mix(p,q,u),m1=mix(p,e,hh),m2=mix(p,e,gs);
+ if(hh>0)a.line(p,m1,guide,w);if(gs>hh)a.line(m1,m2,ink,w);if(gs<1)a.line(m2,e,gold,w);
+}
+// A page stands on the ground behind the trail: an outline and three lines of writing, drawn one stroke after another.
+export function pageStrokes(x){
+ const {w,h,z}=HL.page,x0=x+.02,y0=HG,c=[at(x0,y0,z),at(x0+w,y0,z),at(x0+w,y0+h,z),at(x0,y0+h,z)];
+ return [[c[0],c[1]],[c[1],c[2]],[c[2],c[3]],[c[3],c[0]],...[.75,.5,.25].map(f=>[at(x0+.016,y0+h*f,z),at(x0+w-.016,y0+h*f,z)])];
+}
+// The open move: an arrow pointing on, with a "?" at its head. `flip` turns it about its middle, in the ground, to point back.
+export function arrowStrokes(x,flip=0){
+ const z=HL.page.z,y=HG+HL.arrowY,mid=x+(HL.arrowFrom+HL.arrowTo)/2,th=Math.PI*flip;
+ const R=(dx,dy)=>at(mid+dx*Math.cos(th),y+dy,z+dx*Math.sin(th));
+ const half=(HL.arrowTo-HL.arrowFrom)/2;
+ return {shaft:[R(-half,0),R(half,0)],heads:[[R(half,0),R(half-.05,.035)],[R(half,0),R(half-.05,-.035)]],mark:R(half+.045,0)};
+}
+function leaveMarks(a,x,u,g,h,clear,lift,flip=0,ga=g){
+ pageStrokes(x).forEach(([p,q],i)=>split3(a,p,q,ramp(u,.05+i*.04,.12+i*.04)*clear,g,h,i<4?1.2:1));
+ const A=arrowStrokes(x,flip),arrow=ramp(u,.35,.55)*clear;
+ split3(a,A.shaft[0],A.shaft[1],arrow,ga,h,1.3);for(const [p,q] of A.heads)split3(a,p,q,arrow,ga,h,1.3);
+ setLetter(a,A.mark,'?',Math.min(ramp(u,.5,.65),lift));
+ line(a,at(x+.065,HG,HL.page.z),at(x+.065,HG,0),arrow,guide,.8);
 }
 function handoff(a){
- const t=a.turn+a.phase,d=gameData.handoff;if(t<2){opening(a,a.turn);return;}
- const close=prog(t,17),clear=1-ramp(close,0,.55);
- if(t<3)heldStroke(a,ramp(t,2,2.35));else strokeScene(a,t,17);
- const ground=d.ground,space=prog(t,2)*clear;line(a,at(-.94,ground),at(.94,ground),prog(t,2)*clear,guide,1);
- let reader=0,x=d.starts[0],cycle=0,direction=1,transfer=null;
- for(let i=0;i<handOps.length;i++){
-  const op=handOps[i],start=3+i,u=prog(t,start);
-  if(op.kind==='step'){
-   line(a,depth(at(op.to,ground-.025),[.2,0,-.2][op.r]*space),depth(at(op.to,ground+.025),[.2,0,-.2][op.r]*space),u*clear,ink,1);
-   line(a,at(op.to,ground),depth(at(op.to,ground),[.2,0,-.2][op.r]*space),u*clear,guide,.8);
-   if(t>=start){reader=op.r;x=op.from+(op.to-op.from)*u;cycle=(u>=1?0:u);direction=1;transfer=null;}
-  }else if(op.kind==='reverse'){
-   const q=accent(t,start)*clear,tip=depth(at(op.to,ground+.045),-.2*space);
-   line(a,tip,at(tip[0]+.045,tip[1]+.027,tip[2]),q,gold,1);
-   line(a,tip,at(tip[0]+.045,tip[1]-.027,tip[2]),q,gold,1);
-   if(t>=start){reader=2;x=op.from+(op.to-op.from)*u;cycle=u>=1?0:u;direction=1-2*ramp(u,0,.14)+2*ramp(u,.86,1);transfer=null;}
-  }else{
-   const z=[.2,0,-.2][op.r]*space,source=at(op.at-.035,ground-.075,z),p=at(op.at+.025,ground-.075,z),q=at(op.at+.13,ground-.075,z);
-   ring(a,source,.032,ramp(u,0,.38)*clear,ink,1);line(a,p,q,ramp(u,.1,.45)*clear,ink,1);
-   if(t>=start){reader=op.r;x=op.at;cycle=0;direction=1;transfer=op.next===undefined?null:{old:op.r,next:op.r+1,oldX:op.at,nextX:op.next,u};}
+ const t=a.turn+a.phase;if(t<2){opening(a,a.turn);return;}
+ const close=prog(t,handEnd),clear=1-ramp(close,0,.45),bodyAmount=1-ramp(close,0,.4);
+ strokeLine(a,t,2,handEnd,ladderPoint,HL.trailEnd-ladderPoint[0]);
+ handOps.forEach((op,i)=>{const s=3+i,u=prog(t,s);
+  if(op.kind==='step'){const g=goldShare(t,s);splitLine(a,at(op.to,HG-.035),at(op.to,HG+.035),ramp(u,.7,1)*clear,g,readerColor(op.r),1.2);}
+  else if(op.kind==='reverse'){}
+  else {
+   // A stop's page and arrow are gold in their turn, ink while the next reader starts, then guide once it has walked on.
+   const last=op.next===undefined,fadeAt=i===3?s+2:s+3,h=last?0:ramp(t,fadeAt,fadeAt+.3);
+   const flipping=i===7,flip=flipping?ramp(t,11.1,11.35):0,ga=flipping?Math.max(goldShare(t,s),goldShare(t,11)):undefined;
+   leaveMarks(a,op.at,u,last?(t<s?0:1):goldShare(t,s),h,clear,last?0:clamp((1-ramp(close,0,.25))*2-[3,7].indexOf(i)),flip,ga??(last?(t<s?0:1):goldShare(t,s)));
   }
+ });
+ for(let r=0;r<3;r++){const s=readerState(r,t);drawBody(a,HD.rigs[r],readerPoints(r,t),s.amount*bodyAmount,readerColor(r),HH);}
+ const passes=[[6,0,1],[10,1,2],[15,2,-1]];
+ for(const [s,from,to] of passes){
+  if(t<s)continue;const u=prog(t,s);
+  const A=readerHand(from,t),B=to<0?questionSpot:readerHand(to,t);
+  const head=ramp(u,.35,.48),tail=to<0?ramp(t,16,16.25):ramp(t,s+1,s+1.25);
+  if(head>tail&&clear>0)line(a,mix(A,B,tail),mix(A,B,head),1,gold,1);
  }
- const headHand=(r,xx,cyc,dir)=>walkerPose(r,xx,cyc,dir,space)[19];
- let question;
- if(transfer){
-  const u=transfer.u,from=headHand(transfer.old,transfer.oldX,0,1),to=headHand(transfer.next,transfer.nextX,0,1),pass=ramp(u,.48,.78);
-  body(a,transfer.old,transfer.oldX,0,1,(1-ramp(u,.70,1))*clear,space);
-  body(a,transfer.next,transfer.nextX,0,1,ramp(u,.20,.55)*clear,space);
-  question=mix(from,to,pass);
-  const tail=mix(from,to,ramp(u,.72,.95));line(a,tail,question,clear,gold,1);
- }else{
-  const grow=t<3?prog(t,2):1;body(a,reader,x,cycle,direction,grow*clear,space);
-  const hand=headHand(reader,x,cycle,direction),hip=walkerPose(reader,x,cycle,direction,space)[0];question=mix(hip,hand,grow);
- }
- dot(a,question,(t<3?ramp(t,2.35,3):1)*clear*(1-ramp(close,.35,.45)),gold,4);
- const labels=(1-ramp(close,0,.5))*2;
- setLetter(a,at(-.52,-.62),'source',Math.min(ramp(t,6,6.42),clamp(labels)));
- setLetter(a,at(-.10,-.62),'open move',Math.min(ramp(t,6.5,7),clamp(labels-1)));
- if(t>=17)cap(a,'Return to the point','The trail, readers and marks draw back.','Terms · three readers');
- else if(t<3)cap(a,'Reader 1 begins the question','The reader and the ground line grow from the ladder.','Terms · reader 1 of 3');
+ // The question: a gold token with a "?" in it, in the hand, passed on, and at last set down at the end of the trail.
+ const q=questionAt(t),grow=t<3?ramp(t,2.35,3):1;
+ ring(a,q,HL.tokenR,grow*(1-ramp(close,.3,.45)),gold,1.3);
+ setLetter(a,q,'?',Math.min(ramp(t,2.35,2.9),1-ramp(close,.28,.4)));
+ // The hold: the trail goes on past the question, faintly, and a ring marks it waiting.
+ const on=ramp(t,16,16.3)*clear;
+ for(let k=0;k<3;k++){const x0=HL.trailEnd+.08+k*.035;line(a,at(x0,HG),at(x0+.02,HG),clamp(on*3-k),ink,1);}
+ ring(a,questionSpot,.075,on,gold,1.2);
+ const terms=r=>`Terms · source = the page · open move = the arrow · reader ${r} of 3`;
+ const rule='A reader follows a question, then leaves a page (what it found) and an arrow (what to try next).';
+ const say=(x,y,z)=>cap(a,x,y,z);
+ if(t>=handEnd)say('Return to the point','The readers, pages, arrows and trail draw back.','Terms · three readers');
+ else if(t<3)say('Reader 1 picks up the question (?) at the start of the trail',rule,terms(1));
  else if(t<16){const op=handOps[Math.floor(t-3)];
-  if(op.kind==='step')cap(a,`Reader ${op.r+1} · step ${op.s+1} of 3`,'A tick marks each step; the gold dot is the question.',`Terms · reader ${op.r+1} of 3`);
-  else if(op.kind==='reverse')cap(a,'Reader 3 · one step back','The third reader walks back along the second reader’s last step.','Terms · reverse');
-  else cap(a,`Reader ${op.r+1} · handoff`,op.next===undefined?'Leave a source and open move for whoever comes next.':'Leave a source and open move; pass the question to the next reader.',`Terms · ${op.r+1} of 3 readers`);
- }else cap(a,'Three readers, nine steps, the trail goes on','Each reader leaves a source and an open move.','Terms · three readers');
+  if(op.kind==='step')say(op.r===2?(op.s===0?'Reader 3 turns again and goes on · step 1 of 3':`Reader 3 goes on · step ${op.s+1} of 3`):op.r===1?`Reader 2 follows the arrow · step ${op.s+1} of 3`:`Reader 1 follows the question · step ${op.s+1} of 3`,rule,`${terms(op.r+1)} · step ${op.r*3+op.s+1} of 9`);
+  else if(op.kind==='reverse')say('Reader 3 reverses: it goes back over reader 2’s last step before going on','A reader may follow, reverse or repeat the one before; reader 3 picks up reader 2’s arrow and turns it back.',terms(3)+' · a reverse');
+  else if(op.next===undefined)say('Reader 3 leaves its page and arrow, and sets the question down','No one is there to take it: this ends reader 3’s turn.',terms(3)+' · a handoff ends a turn');
+  else say(`Reader ${op.r+1} leaves a page (found) and an arrow (try next), hands on the ?`,'A handoff ends one reader’s turn; that reader steps off the trail.',terms(op.r+1)+' · a handoff ends a turn');
+ }else say('Still open: the question waits with a page and an arrow for the next reader','There is no winner. Three readers, nine steps, two handoffs, one step back.','Terms · source = the page · open move = the arrow');
 }
-const handoffStudy=common('glyph-to-handoff','From zero to a research handoff',18,'An alt of the ladder at its stroke. Three rigged readers pass a question, leaving source and open move; unlike seed-handoff, this follows a research trail.',handoff);
+const handoffStudy=common('glyph-to-handoff','From zero to a research handoff',18,'An alt of the ladder at its stroke: the stroke lies down and becomes the trail. A research turn as a relay: a reader follows a question (?), then leaves what it found (a page, the source) and what to try next (an arrow, the open move) and hands the question on; the next may follow, reverse or repeat. Three readers, three steps each, and the third reversing one step first, are choices. There is no winner: the trail goes on.',handoff);
 
+// ---- Note trials: five keys, a six-beat candidate, a listener's yes, a replay checked beat for beat ----
+const ND=gameData.notes;
+export const notesLayout={keyX:-.80,keyW:.06,keyRise:.055,keyDrop:.03,lineEnd:.68,beatX:i=>-.50+i*.22,rowY:(row,k)=>row?-.22-.10*k:.60-.10*k,z:row=>row?-.15:.15,checkY:0,checkX:-.86,listener:at(.90,.06,.15),listenerH:.52,oval:{c:at(.05,.40,.15),rx:.66,ry:.27},keepAt:at(.05,.745,.15),yesAt:at(.84,.745,.15),countAt:at(.86,-.07,0)};
+const NL=notesLayout,noteEnd=21;
+export function keyDown(row,k,t){
+ const s=row?14:7,beats=row?ND.replay:ND.beats;if(t<s)return 0;const i=Math.floor(t-s);
+ const was=j=>j>=0&&j<6&&beats[j].includes(k)?1:0;
+ if(i<6)return was(i-1)+(was(i)-was(i-1))*ramp(t-s-i,0,.3);
+ if(row===0&&i===6)return was(5)*(1-ramp(t-s-6,0,.3));
+ return row===0?0:was(5);
+}
+const noteGold=(row,i,t)=>row===1&&i===5?ramp(t,19,19.2):goldShare(t,(row?14:7)+i);
+// A key is a cap on a short stem at the head of its line; pressed, the cap drops through the line.
+export function keyCap(row,k,down){const y=NL.rowY(row,k)+NL.keyRise*(1-down)-NL.keyDrop*down,z=NL.z(row);return [at(NL.keyX-NL.keyW,y,z),at(NL.keyX+NL.keyW,y,z)];}
+function drawKey(a,row,k,down,q,g){
+ const y=NL.rowY(row,k),z=NL.z(row),[p0,p1]=keyCap(row,k,down);
+ splitLine(a,mix(p0,p1,.5),p0,q,g,ink,1.6);splitLine(a,mix(p0,p1,.5),p1,q,g,ink,1.6);
+ splitLine(a,at(NL.keyX,y,z),at(NL.keyX,p0[1],z),q,g,ink,1);
+}
+export const matchPath=i=>{const x=NL.beatX(i);return [at(x,NL.rowY(0,0)+.04,NL.z(0)),at(x,NL.rowY(0,4)-.04,NL.z(0)),at(x,NL.rowY(1,0)+.04,NL.z(1)),at(x,NL.rowY(1,4)-.04,NL.z(1))];};
 function noteTrials(a){
- const t=a.turn+a.phase,d=gameData.notes;if(t<2){opening(a,a.turn);return;}
- const close=prog(t,21),clear=1-ramp(close,0,.55),space=prog(t,2)*clear;strokeScene(a,t,21);
- let vals=[],old=[],u=0;
- if(t>=7&&t<13){const i=Math.floor(t-7);vals=d.beats[i];old=i?d.beats[i-1]:[];u=prog(t,7+i);}
- else if(t>=13&&t<14){vals=old=d.beats[5];}
- else if(t>=14&&t<20){const i=Math.floor(t-14);vals=d.replay[i];old=i?d.replay[i-1]:d.beats[5];u=prog(t,14+i);}
- else if(t>=20){vals=old=d.beats[5];}
- for(let k=0;k<5;k++){
-  const q=prog(t,2+k)*clear,y=layout.noteY(0,k),p=at(-.86,y),v=(old.includes(k)?1:0)+((vals.includes(k)?1:0)-(old.includes(k)?1:0))*u;
-  keyMark(a,p,1-v,q,.07);
-  for(let row=0;row<2;row++){const yy=layout.noteY(row,k),z=(row?-.15:.15)*space;line(a,at(-.86,yy,0),at(-.86,yy,z),q,guide,.8);line(a,at(-.86,yy,z),at(.91,yy,z),q,guide,.8);}
-  ring(a,p,.045,accent(t,2+k)*clear,gold);
- }
- for(let row=0;row<2;row++)for(let i=0;i<6;i++){
-  const start=(row?14:7)+i,q=prog(t,start)*clear,beat=(row?d.replay:d.beats)[i],x=layout.noteX(i),z=(row?-.15:.15)*space;
-  const settling=row===1&&i===5?ramp(t,start+.75,start+1):ramp(t,start+1,start+1.25);
-  if(beat.length)for(const k of beat){const pos=at(x,layout.noteY(row,k),z);dot(a,pos,q*(1-settling),gold,3.2);dot(a,pos,q*settling,ink,3.2);}
-  else ring(a,at(x,layout.noteY(row,2),z),.05,q,guide);
-  // Every laid column, including a rest, remains gold at the turn end.
-  ring(a,at(x,layout.noteY(row,2),z),.065,accent(t,start)*clear*(row===1&&i===5?1-ramp(t,19.75,20):1),gold,1.2);
-  if(row){const tick=prog(t,start)*clear, p=at(x-.020,-.032),q1=at(x-.005,-.047),q2=at(x+.023,-.019);
-   line(a,p,q1,Math.min(1,tick*2),gold,1.3);line(a,q1,q2,clamp(tick*2-1),gold,1.3);
-   line(a,depth(q1,.15*space),depth(q1,-.15*space),tick,gold,1.3);
+ const t=a.turn+a.phase;if(t<2){opening(a,a.turn);return;}
+ const close=prog(t,noteEnd),clear=1-ramp(close,0,.45),words=(1-ramp(close,0,.45))*14;
+ strokeLine(a,t,2,noteEnd,at(NL.checkX,NL.checkY),NL.lineEnd-NL.checkX);
+ for(let row=0;row<2;row++){
+  const z=NL.z(row),s=row?14:7,beats=row?ND.replay:ND.beats;
+  for(let k=0;k<5;k++){
+   const q=prog(t,2+k)*clear,y=NL.rowY(row,k);
+   line(a,at(NL.keyX-NL.keyW,y,z),at(NL.lineEnd,y,z),q,guide,.8);
+   let g=0;for(let i=0;i<6;i++)if(beats[i].includes(k))g=Math.max(g,noteGold(row,i,t));
+   drawKey(a,row,k,keyDown(row,k,t),q,g);
+   ring(a,at(NL.keyX,y+NL.keyRise,z),.07,accent(t,2+k)*clear,gold,1.1);
+   setLetter(a,at(NL.keyX-.13,y+.02,z),String(k+1),Math.min(ramp(t,2+k+row*.45,2.45+k+row*.45),clamp(words-(row*5+k))));
+  }
+  for(let i=0;i<6;i++){
+   const u=prog(t,s+i),x=NL.beatX(i),g=noteGold(row,i,t);
+   if(beats[i].length)for(const k of beats[i]){
+    const y=NL.rowY(row,k),from=at(NL.keyX+NL.keyW,y,z),to=at(x,y,z);
+    const head=ramp(u,.3,.75),tail=row===1&&i===5?ramp(close,0,.45):ramp(t,s+i+1,s+i+1.25);
+    if(head>tail&&clear>0)line(a,mix(from,to,tail),mix(from,to,head),1,gold,1);
+    splitDot(a,to,ramp(u,.7,.85)*clear,g,ink,3.4);
+   }else splitRing(a,at(x,NL.rowY(row,2),z),.05,ramp(u,.3,.75)*clear,g,guide,1);
+   if(row){
+    // The match: a stroke joining this beat in the played sheet to the same beat in the replayed sheet, ticked at its middle.
+    // It runs down the played column, through depth to the replayed sheet, and down the replayed column.
+    // Only the join made this turn is gold; a finished join drops to guide ink.
+    const g2=Math.max(g,ramp(t,19.85,20)),j=matchPath(i),grow=ramp(u,.72,.9)*clear,done=row===1&&i===5?0:t>=14+i+1?1-g:0;
+    for(let n=0;n<3;n++)split3(a,j[n],j[n+1],clamp(grow*3-n),g,done,1);
+    const tick=ramp(u,.88,1)*clear,cy=NL.checkY,A=at(x-.045,cy+.012),B=at(x-.015,cy-.032),C=at(x+.05,cy+.06);
+    splitLine(a,A,B,Math.min(1,tick*2),g2,ink,1.4);splitLine(a,B,C,clamp(tick*2-1),g2,ink,1.4);
+   }
   }
  }
- const yes=prog(t,13)*clear, yGold=t<14?1:1-ramp(t,14,14.25);
- oval(a,at(.24,.41,.15*space),.78,.35,yes*yGold,gold,1.15);oval(a,at(.24,.41,.15*space),.78,.35,yes*(1-yGold),ink,1);
- const labels=(1-ramp(close,0,.5))*3;
- setLetter(a,at(-.69,.70,.15*space),'played',Math.min(prog(t,7),clamp(labels)));
- setLetter(a,at(.88,.72,.15*space),'yes',Math.min(prog(t,13),clamp(labels-1)));
- setLetter(a,at(-.69,-.70,-.15*space),'replayed',Math.min(prog(t,14),clamp(labels-2)));
- ring(a,at(.84,-.032),.10,prog(t,19)*clear,gold,1.3);
- if(t>=21)cap(a,'Return to the point','The rows and keys draw back.','Terms · six beats');
- else if(t<7)cap(a,`Key ${Math.floor(t)-1} of 5`,'Each key gets one line in each row.','Terms · five keys');
- else if(t<13){const i=Math.floor(t-7);cap(a,`Candidate · beat ${i+1} of 6${!d.beats[i].length?' · rest':''}`,'A dot on a key line means that key is down.','Terms · candidate');}
- else if(t<14)cap(a,'The listener says yes','The ring encloses the accepted sequence.','Terms · saved');
- else if(t<20){const i=Math.floor(t-14);cap(a,`Replay · beat ${i+1} of 6${!d.replay[i].length?' · rest':''}`,'A tick joins each replay column to its match.','Terms · replay after handoff');}
- else cap(a,'6 of 6 beats match','The restored sequence includes the rest and the chord.','Terms · 6 of 6');
+ // The listener stands beside the played sheet: the question is asked at the sheet, the yes is said at the listener.
+ const L=NL.listener,lp=bodyPoints('pythia',L,Math.PI,NL.listenerH,0);drawBody(a,'pythia',lp,ramp(t,7,7.4)*(1-ramp(close,0,.4)),ink,NL.listenerH);
+ // "keep?" is asked of the whole sequence: the ring goes round all six beats at once, the word outside it with a stroke to it.
+ const yes=prog(t,13)*clear,yg=t<14?1:1-ramp(t,14,14.25),O=NL.oval,ringU=ramp(yes,.05,.35);
+ oval(a,O.c,O.rx,O.ry,ringU*yg,gold,1.15);oval(a,O.c,O.rx,O.ry,ringU*(1-yg),ink,1);
+ const top=at(O.c[0],O.c[1]+O.ry,O.c[2]),side=at(O.c[0]+O.rx*Math.cos(.6),O.c[1]+O.ry*Math.sin(.6),O.c[2]);
+ line(a,at(NL.keepAt[0],NL.keepAt[1]-.03,O.c[2]),top,ramp(yes,.3,.45),guide,.9);
+ line(a,at(NL.yesAt[0]-.03,NL.yesAt[1]-.03,O.c[2]),side,ramp(yes,.7,.85),guide,.9);
+ setLetter(a,at(-.62,.745,.15),'played',Math.min(prog(t,7),clamp(words-10)));
+ setLetter(a,NL.keepAt,'keep?',Math.min(ramp(t,13.2,13.45),clamp(words-11)));
+ setLetter(a,NL.yesAt,'yes',Math.min(ramp(t,13.5,13.75),clamp(words-12)));
+ setLetter(a,NL.countAt,'6 of 6',Math.min(ramp(t,19.55,19.9),clamp(words-9.5)));
+ setLetter(a,at(-.62,-.745,-.15),'replayed',Math.min(prog(t,14),clamp(words-13)));
+ const keysOf=b=>b.length?(b.length>1?`keys ${b.map(k=>k+1).join(' and ')} go down together`:`key ${b[0]+1} goes down`):'a rest: no key goes down';
+ const rule='Keys are up or down each beat; a yes saves the sequence; the replay must match it beat for beat.';
+ if(t>=noteEnd)cap(a,'Return to the point','The rows, keys and listener draw back.','Terms · six beats');
+ else if(t<7)cap(a,`Key ${Math.floor(t)-1} of 5 · each key heads a line in the played and the replayed sheet`,rule,'Terms · five keys');
+ else if(t<13){const i=Math.floor(t-7);cap(a,`Played · beat ${i+1} of 6 · ${keysOf(ND.beats[i])}`,rule,'Terms · candidate sequence');}
+ else if(t<14)cap(a,'The listener is asked “keep?” and says yes: the six beats are saved',rule,'Terms · saved');
+ else if(t<20){const i=Math.floor(t-14);cap(a,`Replay · beat ${i+1} of 6 · ${keysOf(ND.replay[i])} · joined to beat ${i+1}: match`,rule,`Terms · ${i+1} of 6 ticked`);}
+ else cap(a,'6 of 6 beats match · the saved sequence came back whole','The rest and the two-key beat came back too.','Terms · 6 of 6');
 }
-const noteStudy=common('glyph-to-note-trials','From zero to note trials',22,'An alt of the ladder at its stroke. The brief gives five keys and listener acceptance; this chosen six-beat sequence includes a rest and simultaneous keys.',noteTrials);
-
+const noteStudy=common('glyph-to-note-trials','From zero to note trials',22,'An alt of the ladder at its stroke: the stroke lies down between the two sheets as the line the matches are ticked on. Five keys are up or down on each beat; a candidate is played, a listener says yes, it is saved, and after a handoff it is replayed and checked beat for beat. The six beats, with one rest and one two-key beat, are a choice.',noteTrials);
 function keyMark(a,p,bit,q,length=.3){
  const theta=bit*Math.PI/2,tip=at(p[0]+length*Math.cos(theta),p[1]+length*Math.sin(theta));
  line(a,p,tip,q,ink,1.4);
@@ -246,43 +359,52 @@ function fiveKeys(a){
 }
 const keysStudy=common('glyph-to-five-keys','From zero to five keys',18,'An alt of the ladder at its stroke, using five binary keys from the brief. Counting 0 to 8, with the smallest place on the left and raised meaning one, is a choice.',fiveKeys);
 
-const ballCenter=at(0,-.08,0),ballRx=.78,ballRy=.52,ballAngle=Math.atan2(-.44/ballRy,-.63/ballRx);
-export const ballPerson=i=>at(ballCenter[0]+ballRx*Math.cos(ballAngle-i*2*Math.PI/5),ballCenter[1],ballRx*Math.sin(ballAngle-i*2*Math.PI/5));
-const ballPoint=i=>mix(ballPerson(i),ballCenter,.17);
+
+// ---- Always Blue: five people on a ground circle, one blue ball, one toss. The rule is not recovered ----
+const BG=-.40,BR=.66,BH=.44,blueEnd=10;
+const bAngle=i=>70*Math.PI/180-i*2*Math.PI/5;
+export const ballPerson=i=>at(BR*Math.cos(bAngle(i)),BG,BR*Math.sin(bAngle(i)));
+const bRig=i=>i%2?'pythia':'man';
+const personPoints=i=>bodyPoints(bRig(i),ballPerson(i),bAngle(i)+Math.PI,BH,0);
+export const ballHands=i=>handsOf(personPoints(i));
+// The toss: five straight strokes from the thrower's hands to the catcher's, rising in y.
+export function tossPoint(u){const p=ballHands(gameData.ball.toss[0]),q=ballHands(gameData.ball.toss[1]),m=mix(p,q,u);return at(m[0],m[1]+.48*4*u*(1-u),m[2]);}
 function groundCircle(a,u){
  if(u<=0)return;
- for(let i=0;i<24;i++){const p=2*Math.PI*i/24,q=2*Math.PI*(i+1)/24;a.line(at(ballRx*u*Math.cos(p),ballCenter[1],ballRx*u*Math.sin(p)),at(ballRx*u*Math.cos(q),ballCenter[1],ballRx*u*Math.sin(q)),guide,.8);}
+ for(let i=0;i<24;i++){const p=2*Math.PI*i/24,q=2*Math.PI*(i+1)/24;a.line(at(BR*u*Math.cos(p),BG,BR*u*Math.sin(p)),at(BR*u*Math.cos(q),BG,BR*u*Math.sin(q)),guide,.8);}
 }
-function trajectory(u){const p=ballPoint(gameData.ball.toss[0]),q=ballPoint(gameData.ball.toss[1]),control=at(-.07,.63,0);return at(...p.map((v,i)=>(1-u)*(1-u)*v+2*(1-u)*u*control[i]+u*u*q[i]));}
-function flight(u){const x=Math.min(4,Math.floor(u*5)),r=clamp(u*5-x);return mix(trajectory(x/5),trajectory((x+1)/5),r);}
 function alwaysBlue(a){
- const t=a.turn+a.phase,d=gameData.ball;if(t<1){ladderBase(a,0,a.phase);cap(a,'The point appears','The ladder begins at an empty place.','Terms · a ball game');return;}
- const close=prog(t,9),clear=1-ramp(close,0,.5),lift=1-prog(t,1);
- if(t<2||(t>=9&&close>=.5)){
-  const amount=t<2?lift:ramp(close,.5,.7),v=Object.create(a);
+ const t=a.turn+a.phase,d=gameData.ball;if(t<1){ladderBase(a,0,a.phase);cap(a,'A point: an empty place to begin','The rule of this game is not recovered; only a group and a toss survive.','Terms · a ball game');return;}
+ const close=prog(t,blueEnd),clear=1-ramp(close,0,.5),bodyAmount=1-ramp(close,0,.45);
+ if(t<2||(t>=blueEnd&&close>=.5)){
+  const amount=t<2?1-prog(t,1):ramp(close,.5,.7),v=Object.create(a);
   v.dot=(p,r,c,f)=>{if(amount>0)a.dot(p,r*amount,c,f);};v.ring=(p,r,c,w)=>{if(amount>0)a.ring(p,r*amount,c,w);};
-  if(t>=9&&close>=.7)ladderBase(a,0,1-ramp(close,.7,1));else ladderBase(v,1,0);
+  if(t>=blueEnd&&close>=.7)ladderBase(a,0,1-ramp(close,.7,1));else ladderBase(v,1,0);
  }
- // All game depth folds into the front plane as the figure returns to the point.
- const v=Object.create(a),flat=p=>depth(p,(p[2]||0)*clear);
- v.line=(p,q,c,w)=>a.line(flat(p),flat(q),c,w);v.dot=(p,r,c,f)=>a.dot(flat(p),r,c,f);v.ring=(p,r,c,w)=>a.ring(flat(p),r,c,w);
- groundCircle(v,prog(t,1)*clear);
- for(let i=0;i<d.players;i++){const original=ballPerson(i),p=depth(original,original[2]*prog(t,1+i));dot(v,p,prog(t,1+i)*clear,ink,5.2);ring(v,p,.06,accent(t,1+i)*clear,gold,1.1);}
- const u=prog(t,7), arc=u*5;
- for(let i=0;i<5;i++)line(v,trajectory(i/5),trajectory((i+1)/5),clamp(arc-i)*clear,ink,1);
- const ball=flight(u);dot(v,ball,prog(t,6)*clear,blue,4.5);
- ring(v,ballPerson(d.toss[0]),.07,prog(t,7)*clear,ink,1);
- ring(v,ballPerson(d.toss[1]),.07,ramp(t,7.5,8)*clear,ink,1);
- ring(v,ball,.062,accent(t,6)*clear,gold,1.1);
- ring(v,ballPoint(d.toss[1]),.13,ramp(t,7.5,8)*clear,gold,1.2);
- if(t>=9)cap(a,'Return to the point','The ball, arc and people draw back.','Terms · the rule is not recovered');
- else if(t<6)cap(a,`Person ${Math.floor(t)} of 5 joins the ring`,'Five people stand ready for a toss.','Terms · the rule is not recovered');
- else if(t<7)cap(a,'A blue ball appears','The ball is separate from the thrower.','Terms · the rule is not recovered');
- else if(t<8)cap(a,'One toss across the ring','The blue ball flies along the drawn arc.','Terms · the rule is not recovered');
- else cap(a,'The ball reaches the catcher','Colour scoring and whether a drop ends play are not recovered.','Terms · the rule is not recovered');
+ groundCircle(a,prog(t,1)*clear);
+ for(let i=0;i<d.players;i++){
+  const pts=personPoints(i),grow=prog(t,1+i);
+  drawBody(a,bRig(i),pts,grow*bodyAmount,ink,BH);
+  ring(a,mix(pts[0],pts[21],grow),.05,accent(t,1+i)*clear,gold,1.1);
+ }
+ // The toss takes two turns: up to the top of the arc, then down into the catcher's hands.
+ const u=.5*ramp(t,7,7.9)+.5*ramp(t,8,8.9);
+ for(let i=0;i<5;i++)line(a,tossPoint(i/5),tossPoint((i+1)/5),clamp(u*5-i)*clear,ink,1);
+ const x=Math.min(4,Math.floor(u*5)),ball=mix(tossPoint(x/5),tossPoint((x+1)/5),clamp(u*5-x));
+ dot(a,ball,prog(t,6)*(1-ramp(close,.3,.5)),blue,5.2);
+ ring(a,ball,.032,prog(t,6)*(1-ramp(close,.3,.5)),blue,1.4);
+ ring(a,ball,.065,(t<9?ramp(t,6,6.4):1-ramp(t,9,9.25))*clear,gold,1.1);
+ ring(a,ballHands(d.toss[1]),.10,ramp(t,9,9.3)*clear,gold,1.2);
+ const rule='Not recovered: what the blue scores, and whether a drop ends play.';
+ if(t>=blueEnd)cap(a,'Return to the point','The ball, the arc and the people draw back.','Terms · the rule is not recovered');
+ else if(t<6)cap(a,`Person ${Math.floor(t)} of 5 stands on the ring · the rule of this game is not recovered`,'A ball game from a television comedy: a group, a toss, a chant during it.','Terms · what survives');
+ else if(t<7)cap(a,'One ball, the blue one, is in the hands of the person at the front',rule,'Terms · one ball');
+ else if(t<8)cap(a,'The blue ball is tossed across the ring: here it is at the top of its arc',rule,'Terms · one toss');
+ else if(t<9)cap(a,'It comes down into the hands of the person at the back',rule,'Terms · one toss');
+ else cap(a,'Caught across the ring · what that scores is not recovered',rule,'Terms · one toss, the rule not recovered');
 }
-const blueStudy=common('glyph-to-always-blue','From zero to Always Blue',10,'An alt of the ladder at its point. The brief preserves a group and a toss; colour scoring and whether a drop ends play are not recovered.',alwaysBlue);
-blueStudy.view=[.35,.30];
+const blueStudy=common('glyph-to-always-blue','From zero to Always Blue',11,'An alt of the ladder at its point. A ball game from a television comedy: what survives is a group, a toss with a chant during it, and a reaction to a drop. What the colour scores and whether a drop ends the match are not recovered, so the figure shows five people and one toss of the one blue ball, and no score.',alwaysBlue);
+blueStudy.view=[.35,.40];
 export const studies=[octaveStudy,handoffStudy,noteStudy,keysStudy,blueStudy];
 
 // The state at each turn end is exported so the checker can compare replay to marks.
@@ -295,20 +417,16 @@ export function turnState(id,turn){
  if(id==='glyph-to-handoff'){
   if(turn<2)return {kind:'ladder'};
   if(turn===17)return {kind:'return'};
-  const done=Math.min(13,Math.max(0,turn-2));let x=d.handoff.starts[0],reader=0;const steps=[],handoffs=[];
-  for(const op of handOps.slice(0,done)){
-   if(op.kind==='step'){steps.push(op);x=op.to;reader=op.r;}
-   else if(op.kind==='pass'){handoffs.push(op);x=op.next??op.at;reader=Math.min(2,op.r+1);}
-   else {x=op.to;reader=2;}
-  }
-  return {kind:'handoff',reader,x,steps,handoffs,finish:turn>=15,reverse:turn===11};
+  const done=Math.min(13,Math.max(0,turn-2)),ops=handOps.slice(0,done);
+  const steps=ops.filter(o=>o.kind==='step'),stops=ops.filter(o=>o.kind==='pass');
+  const holder=turn<6?0:turn<10?1:turn<15?2:-1;
+  return {kind:'handoff',readers:turn<6?1:turn<10?2:3,steps,stops,holder,reversed:turn>=11,finish:turn>=15};
  }
  if(id==='glyph-to-note-trials'){
   if(turn<2)return {kind:'ladder'};
   if(turn===21)return {kind:'return'};
   const keys=Math.min(5,Math.max(0,turn-1)),candidate=Math.min(6,Math.max(0,turn-6)),replay=Math.min(6,Math.max(0,turn-13));
-  const down=turn<7?[]:turn<13?d.notes.beats[turn-7]:turn<14?d.notes.beats[5]:turn<20?d.notes.replay[turn-14]:d.notes.replay[5];
-  return {kind:'notes',keys,candidate,replay,down,accepted:turn>=13,finish:turn>=19};
+  return {kind:'notes',keys,candidate,replay,accepted:turn>=13,finish:turn>=19};
  }
  if(id==='glyph-to-five-keys'){
   if(turn<2)return {kind:'ladder'};
@@ -318,8 +436,8 @@ export function turnState(id,turn){
  }
  if(id==='glyph-to-always-blue'){
   if(turn===0)return {kind:'ladder'};
-  if(turn===9)return {kind:'return'};
-  return {kind:'ball',people:Math.min(5,turn),ball:turn>=6?(turn>=7?d.ball.toss[1]:d.ball.toss[0]):null,arc:turn>=7,finish:turn>=7};
+  if(turn===10)return {kind:'return'};
+  return {kind:'ball',people:Math.min(5,turn),ball:turn>=6?(turn===7?'top':turn>=8?d.ball.toss[1]:d.ball.toss[0]):null,arc:turn>=8,finish:turn>=9};
  }
  throw new Error(`unknown study: ${id}`);
 }

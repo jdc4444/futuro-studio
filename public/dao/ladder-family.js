@@ -25,8 +25,10 @@ const shownGames = {
   "glyph-to-octave-fold": "An alt of “From zero to a neural network”. It starts from the ladder’s empty ring. The seven degrees Do Re Mi Fa Sol La Ti are set round it, and the eighth, the upper Do, lands on the first one’s place, one ring further out. Doubling a note’s frequency takes it once round to the same place: the degree stays and the octave count goes up by one. Turning the ring of letter names changes the letter under a degree without moving the degree. Shown in C major from C = 261.63 Hz, equal temperament.",
   "glyph-to-five-keys": "An alt of “From zero to a neural network”. It follows the ladder to the stroke and stands five keys on it, worth 1, 2, 4, 8 and 16. Each key is up or down, and the keys count from 0 to 8, one count a turn. A raised key counts; in a carry the lower keys fall and the next key rises."
 };
-const game = (s) => ({day: 12, source: 'Futuro · games from zero', ...s, details: shownGames[s.id], turnMs: s.turnMs || (typeof s.turnDuration === 'number' ? s.turnDuration : 2600), turnDuration: typeof s.turnDuration === 'function' ? s.turnDuration : undefined});
-const games = [...gamesA, ...gamesB, ...gamesC, ...gamesD, ...gamesE, ...gamesF].filter((s) => shownGames[s.id]).map(game);
+const game = (s) => ({day: 12, source: 'Futuro · games from zero', ...s, details: shownGames[s.id] || s.details, turnMs: s.turnMs || (typeof s.turnDuration === 'number' ? s.turnDuration : 2600), turnDuration: typeof s.turnDuration === 'function' ? s.turnDuration : undefined});
+// Seventeen more, finished later: these carry their own public notes.
+const finishedGames = new Set(["glyph-to-hon-ken", "glyph-to-cats-cradle", "glyph-to-shoushiling", "glyph-to-slate-tick-tack", "glyph-to-go", "glyph-to-omweso", "glyph-to-three-pebbles", "glyph-to-matching-pennies", "glyph-to-prisoners-dilemma", "glyph-to-next-letter", "glyph-to-coin-cast", "glyph-to-ring-game", "glyph-to-hide-and-seek", "glyph-to-pythian-games", "glyph-to-handoff", "glyph-to-note-trials", "glyph-to-always-blue"]);
+const games = [...gamesA, ...gamesB, ...gamesC, ...gamesD, ...gamesE, ...gamesF].filter((s) => shownGames[s.id] || finishedGames.has(s.id)).map(game);
 
 // Native 3D Stage studies for Jacob’s Ladder, calculus & Regge domes,
 // Connes’s spectral triple, Ankh/Rosary carry loops, Wampum belts, and Inca Khipu & Yupana.
