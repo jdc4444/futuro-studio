@@ -25,12 +25,15 @@ export const turnStates = {
   coins: Array.from({length:12},(_,i)=>({throws:Math.min(i+1,6),copied:Math.max(0,i-5)})),
 };
 
-const P=(x,y)=>at(x,y);
+const P=(x,y,z=0)=>at(x,y,z);
 const DOT=3;
 function d(a,p,c,u=1,size=DOT){if(u>.0001)a.dot(p,size*clamp(u),c,true);}
 function r(a,p,rad,c,u=1,w=1.1){if(u>.0001)a.ring(p,rad*clamp(u),c,w);}
 function l(a,p,q,c,u=1,w=1.1){if(u>.0001)a.line(p,mix(p,q,clamp(u)),c,w);}
 function label(a,p,text,u){setLetter(a,p,text,clamp(u));}
+function faceRim(a,p,rad,c,q){if(q<=.0001)return;const pt=i=>{const t=i*Math.PI/8;return P(p[0]+rad*q*Math.cos(t),p[1]+rad*q*Math.sin(t),p[2]||0);};for(let i=0;i<16;i++)a.line(pt(i),pt(i+1),c,1.1);}
+// The fixed outline preserves the readable front view; the full-size polygon turns through it.
+function spinRim(a,p,rad,c,q,theta){if(q<=.0001||Math.abs(Math.sin(theta))<.0001)return;const size=rad*q,point=k=>{const t=k*Math.PI/8;return P(p[0]+size*Math.cos(t)*Math.cos(theta),p[1]+size*Math.sin(t),(p[2]||0)+size*Math.cos(t)*Math.sin(theta));};for(let k=0;k<16;k++)a.line(point(k),point(k+1),c,1.1);}
 // Stroke numerals can use gold; the stage's text labels have a fixed color.
 const numeralSegments=(p,n)=>{const x=p[0],y=p[1],w=.026,h=.05,A=[x-w,y+h],B=[x+w,y+h],C=[x+w,y],D=[x+w,y-h],E=[x-w,y-h],F=[x-w,y];const s=[[A,B],[B,C],[C,D],[E,D],[F,E],[A,F],[F,C]],ids={'0':[0,1,2,3,4,5],'1':[1,2],'2':[0,1,6,4,3],'3':[0,1,6,2,3],'4':[5,6,1,2],'5':[0,5,6,2,3],'6':[0,5,6,4,2,3],'7':[0,1,2],'8':[0,1,2,3,4,5,6],'9':[0,1,2,3,5,6]};return ids[String(n)].map(i=>s[i]);};
 function number(a,p,n,q,c=ink,opening=true){const chars=String(n).split(''),z=clamp(q);if(opening){const b=Object.create(a);b.label=()=>{};setLetter(b,p,String(n),z);}chars.forEach((ch,i)=>{const x=p[0]+(i-(chars.length-1)/2)*.075,qq=clamp(z*chars.length-i);for(const [p0,p1] of numeralSegments(P(x,p[1]),ch))l(a,p0,p1,c,qq,1.3);});}
@@ -43,18 +46,37 @@ function current(age,i,v){return Math.min(birth(age,i,.45,.85),1-span(age-i,1,1.
 function fly(a,from,to,c,age,i,start,end,v,size=3){const u=birth(age,i,start,end), q=Math.min(u,v);if(q>.001)d(a,mix(from,to,u),c,Math.min(1,u*8)*v,size);}
 const strokeTarget=p=>P(-.82+(p[1]+.52)/.87*1.64,-.70+(p[0]+.63)*.001);
 const squareTarget=p=>P(-.88+(p[0]+.63)/.87*1.05,-.34+(p[1]+.52)/.87*1.05);
+// Add depth only to game marks. The opening ladder remains unchanged.
+function gameDepth(a,key,age,v){
+ if(key!=='dilemma'&&key!=='urns')return a;
+ const q=Math.min(span(age,0,.3),v),b=Object.create(a),near=(x,y)=>Math.abs(x-y)<.0001;
+ if(key==='dilemma'){
+  const side=p=>p[0]<0?-1:p[0]>0?1:0;
+  const depth=p=>{let z=side(p)*.12;for(let i=0;i<6;i++){const y=.39-i*.17;if(near(p[1],y)&&near(Math.abs(p[0]),.32))z=-side(p)*.12;}return z*q;};
+  const point=p=>P(p[0],p[1],depth(p));
+  b.line=(p,e,c,w)=>{let z0=depth(p),z1=depth(e);for(let i=0;i<6;i++){const y=.39-i*.17;if(near(p[1],y)&&near(e[1],y)&&near(Math.abs(p[0]),.78)&&Math.abs(e[0])<=.7801&&Math.abs(e[0])>=.3199){const u=clamp((.78-Math.abs(e[0]))/.46);z1=side(p)*.12*(1-2*u)*q;}}a.line(P(p[0],p[1],z0),P(e[0],e[1],z1),c,w);};
+  b.dot=(p,r,c,f)=>a.dot(point(p),r,c,f);b.ring=(p,r,c,w)=>a.ring(point(p),r,c,w);b.label=(p,s)=>a.label(point(p),s);return b;
+ }
+ const jars=[geometry.speaker(0),geometry.speaker(1),geometry.listener(0),geometry.listener(1)];
+ const isJar=p=>jars.find(j=>near(p[0],j[0])&&near(p[1],j[1]));
+ b.line=(p,e,c,w)=>a.line(P(p[0],p[1],c===gold?.12*q:(p[2]||0)),P(e[0],e[1],c===gold?.12*q:(e[2]||0)),c,w);
+ b.dot=(p,r,c,f)=>{const jar=jars.find(j=>Math.hypot(p[0]-j[0],p[1]-j[1])<.128);let z=0;if(jar)z=Math.max(-.1,Math.min(.1,-.1+.2*clamp((p[1]-jar[1]+.055)/.156)+(p[0]>jar[0]?.015:0)))*q;a.dot(P(p[0],p[1],z),r,c,f);};
+ b.ring=(p,rad,c,w)=>{if(!isJar(p)){a.ring(P(p[0],p[1],c===gold?.12*q:0),rad,c,w);return;}if(rad<=.0001)return;for(let k=0;k<3;k++){const ang=k*Math.PI/3,count=16,pt=i=>{const t=i*2*Math.PI/count;return P(p[0]+rad*Math.cos(t)*Math.cos(ang),p[1]+rad*Math.sin(t),rad*Math.cos(t)*Math.sin(ang)*q);};for(let i=0;i<count;i++)a.line(pt(i),pt(i+1),c,w);}// A coincident 24-segment outline keeps the fine front edge readable.
+ const edge=i=>{const t=i*Math.PI/12;return P(p[0]+rad*Math.cos(t),p[1]+rad*Math.sin(t),0);};for(let i=0;i<24;i++)a.line(edge(i),edge(i+1),c,w);};
+ return b;
+}
 const studies=[];
 const results={stag:'Stag and hare both pay 12',pennies:'A draw: two points each',dilemma:'Both players finish with 17',urns:'Five of six interpretations succeed',letters:'THE QUICK is revealed in 14 guesses',coins:'The cast figure and the figure it changes into'};
 function make(key,id,title,top,moves,details,paint,caps){
  const tf=top===7?squareTarget:(key==='urns'||key==='coins')?p=>P(-.05+(p[1]+.52)*.11,-.72):key==='pennies'?p=>P(-.82+(p[1]+.52)/.87*1.64,-.55):strokeTarget;
  const original=top===7?p=>p.map(x=>x*.72):p=>p;
- const st={id:`glyph-to-${id}`,title:`From zero to ${title}`,group:'Games from zero',period:top+1+moves+2,turnMs:2600,turnDuration:2600,animateStep:true,planar:true,details,
+ const st={id:`glyph-to-${id}`,title:`From zero to ${title}`,group:'Games from zero',period:top+1+moves+2,turnMs:2600,turnDuration:2600,animateStep:true,planar:false,view:[.33,.20],details,
   draw(a){const t=a.turn,ph=a.phase,first=top+1,hold=first+moves,back=hold+1;
    if(t<top){ladderBase(a,t,ph,original);const c=ladderOpening[t]||['A square','Pull the fourth corner across.'];cap(a,c[0],c[1],'Terms · the ladder');return;}
    if(t===top){ladderBase(a,top,0,p=>mix(original(p),tf(p),ph));cap(a,'Make room for the game','The ladder stretches into its playing place.','Terms · the same shape');return;}
    if(t===back&&ph>=.60){const u=span(ph,.60,.78);if(ph<.78)ladderBase(a,top,0,p=>mix(tf(p),original(p),u));else {const b=top*(1-span(ph,.78,1)),bt=Math.min(top-1,Math.floor(b));ladderBase(a,bt,b-bt,original);}cap(a,'Back to the point','The game folds away, then the ladder returns.','Terms · return');return;}
    ladderBase(a,top,0,tf); const age=t>=hold?moves:t-first+ph, v=t===back?1-span(ph,0,.6):1;
-   paint(a,age,v);
+   paint(gameDepth(a,key,age,v),age,v);
    if(t===back)cap(a,'Back to the point','The game folds away, then the ladder returns.','Terms · return');else if(t===hold)cap(a,results[key],'The finished result stays in view.','Terms · result');else {const c=caps(t-first,ph);cap(a,...c);}
   }};
  st.stateKey=key; st.firstTurn=top+1; studies.push(st);
@@ -78,7 +100,7 @@ make('stag','stag-hunt','stag hunt',7,9,`${common}, starting at the square. The 
   l(a,P(-.355,-.34),P(-.355,.71),guide,setup);l(a,P(-.88,.185),P(.17,.185),guide,setup);l(a,P(-.73,.68),P(-.51,.68),blue,setup);l(a,P(-.20,.68),P(.02,.68),blue,setup);
   [['stag',P(-.62,.74)],['hare',P(-.09,.74)],['stag',P(-.98,.45)],['hare',P(-.98,-.08)]].forEach(([s,p],i)=>label(a,p,s,Math.min(span(age,(i+1)/5,(i+2)/5),fade(v,i/5,9))));
   hi(a,P(-.355,.185),age,0,v,.08);
-  data.stag.forEach((pair,i)=>{let q=stagPay(pair),u=birth(age,i+1,0,1),keep=fade(v,i+1,9);q.forEach((n,j)=>{for(let k=0;k<n;k++)d(a,stagDot(i,j,k),j?blue:ink,Math.min(span(u,(j*4+k)/8,(j*4+k+1)/8),keep),2.8);});hi(a,cell(i),age,i+1,v,.16);});
+  data.stag.forEach((pair,i)=>{let q=stagPay(pair),u=birth(age,i+1,0,1),keep=fade(v,i+1,9);q.forEach((n,j)=>{for(let k=0;k<n;k++)d(a,stagDot(i,j,k),j?blue:ink,Math.min(span(u,(j*4+k)/8,(j*4+k+1)/8),keep),2.8);if(n){const p=stagDot(i,j,0),rise=Math.min(span(u,j*4/8,(j*4+1)/8),keep),top=P(p[0],p[1],n*.07*rise);l(a,p,P(p[0],p[1],n*.07),j?blue:ink,rise);d(a,top,j?blue:ink,rise,2.8);}});hi(a,cell(i),age,i+1,v,.16);});
   data.balance.forEach((met,i)=>{const add=met?4:0;for(let k=0;k<add;k++)d(a,balanceDot(0,i*4+k),ink,Math.min(birth(age,5+i,k/7,(k+1)/7),fade(v,5+i,9)),2.8);for(let k=0;k<3;k++)d(a,balanceDot(1,i*3+k),ink,Math.min(birth(age,5+i,(add+k)/7,(add+k+1)/7),fade(v,5+i,9)),2.8);hi(a,balanceDot(1,i*3+2),age,5+i,v,.055);});
   label(a,P(-.95,-.51),'stag',Math.min(birth(age,5,0,.4),fade(v,5,9)));label(a,P(-.95,-.68),'hare',Math.min(birth(age,5,.4,.8),fade(v,6,9)));
   const q=current(age,8,v);l(a,P(.90,-.71),P(.90,-.48),gold,q,1.2);
@@ -88,9 +110,9 @@ make('pennies','matching-pennies','matching pennies',2,6,`${common}, starting at
  (a,age,v)=>{
   for(let j=0;j<2;j++){const side=j?1:-1;r(a,P(side*.82,-.55),.065,j?blue:ink,Math.min(birth(age,0,0,.2),v));label(a,P(side*.82,-.70),j?'different':'same',Math.min(birth(age,0,j*.18,j*.18+.18),fade(v,j,6)));}
   data.pennies.forEach((pair,i)=>{const round=i+1,u=age-round,keep=fade(v,i+1,6),archive=span(age-(i+2),0,.24),score=pair[0]===pair[1]?0:1;
-   pair.forEach((face,j)=>{const center=geometry.pennyLarge(j),record=geometry.penny(i,j),grow=i===0?span(age,.28,.65):span(u,.22,.42),scale=.15+(.035-.15)*archive,p=mix(center,record,archive),q=Math.min(grow,keep),c=j?blue:ink,cover=1-span(u,.45,.60),reveal=span(u,.59,.74);
-    r(a,p,scale,c,q);for(let k=-1;k<=1;k++)l(a,P(p[0]+(-.055+k*.045)*scale/.15,p[1]-.085*scale/.15),P(p[0]+(-.010+k*.045)*scale/.15,p[1]+.085*scale/.15),c,q*cover);
-    if(face==='H'){r(a,p,.068*scale/.15,c,q*reveal);d(a,p,c,q*reveal,4*scale/.15);}
+   pair.forEach((face,j)=>{const center=geometry.pennyLarge(j),record=geometry.penny(i,j),grow=i===0?span(age,.28,.65):span(u,.22,.42),scale=.15+(.035-.15)*archive,p=mix(center,P(record[0],record[1],-.2*keep),archive),q=Math.min(grow,keep),c=j?blue:ink,cover=1-span(u,.45,.60),reveal=span(u,.59,.74);
+    faceRim(a,p,scale,c,q);spinRim(a,p,scale,c,q,Math.PI*span(u,.45,.74));for(let k=-1;k<=1;k++)l(a,P(p[0]+(-.055+k*.045)*scale/.15,p[1]-.085*scale/.15,p[2]),P(p[0]+(-.010+k*.045)*scale/.15,p[1]+.085*scale/.15,p[2]),c,q*cover);
+    if(face==='H'){faceRim(a,p,.068*scale/.15,c,q*reveal);d(a,p,c,q*reveal,4*scale/.15);}
    });
    const mark=current(age,round,v);l(a,P(-.065,.145),P(.065,.145),gold,mark,1.2);l(a,P(-.065,.095),P(.065,.095),gold,mark,1.2);if(score)l(a,P(-.035,.06),P(.035,.18),gold,mark,1.2);
    const prev=data.pennies.slice(0,i).filter(p=>(p[0]===p[1]?0:1)===score).length;
@@ -131,21 +153,21 @@ make('urns','signaling-urns','signaling with urns',2,7,`${common}, starting at t
 make('letters','next-letter','the next-letter game',2,9,`${common}, starting at the stroke. THE QUICK and the guess counts are illustrations, not measurements. Wrong guesses are O for H, A then I for E, A for U, and T for C.`,
  (a,age,v)=>data.letters.forEach((ch,i)=>{const p=geometry.letter(i),wrongs=data.wrong[i],u=clamp(age-i),keep=fade(v,i,9),slot=wrongs.length?.50/wrongs.length:0,start=wrongs.length?.62:.13;
   l(a,P(p[0]-.055,p[1]-.055),P(p[0]+.055,p[1]-.055),ink,Math.min(span(u,0,.07),keep));
-  wrongs.forEach((guess,j)=>{const b=.08+j*slot,e=b+slot-.02,q=Math.min(span(u,b,b+.05),1-span(u,e-.08,e),keep),strike=Math.min(span(u,b+.08,b+.12),1-span(u,e-.04,e),keep);label(a,P(p[0],.24),guess,q);l(a,P(p[0]-.055,.24),P(p[0]+.055,.24),gold,strike,1.2);d(a,geometry.guessDot(i,j),ink,Math.min(span(u,b,b+.05),keep),2.8);});
-  d(a,geometry.guessDot(i,wrongs.length),ink,Math.min(span(u,start,start+.05),keep),2.8);
-  if(ch!==' '){const pos=mix(P(p[0],.24),p,span(u,start+.05,.96));label(a,pos,ch,Math.min(span(u,start,start+.15),keep));}
+  wrongs.forEach((guess,j)=>{const b=.08+j*slot,e=b+slot-.02,q=Math.min(span(u,b,b+.05),1-span(u,e-.08,e),keep),strike=Math.min(span(u,b+.08,b+.12),1-span(u,e-.04,e),keep);label(a,P(p[0],.24,(j+1)*.1*q),guess,q);l(a,P(p[0]-.055,.24,(j+1)*.1*q),P(p[0]+.055,.24,(j+1)*.1*q),gold,strike,1.2);const gd=geometry.guessDot(i,j),dq=Math.min(span(u,b,b+.05),keep);d(a,P(gd[0],gd[1],-.06*(j+1)*dq),ink,dq,2.8);});
+  const gd=geometry.guessDot(i,wrongs.length),dq=Math.min(span(u,start,start+.05),keep);d(a,P(gd[0],gd[1],-.06*(wrongs.length+1)*dq),ink,dq,2.8);
+  if(ch!==' '){const q=Math.min(span(u,start,start+.15),keep),pos=mix(P(p[0],.24,.1*q),p,span(u,start+.05,.96));label(a,pos,ch,q);}
   hi(a,p,age,i,v,.09);
  }), (n,ph)=>[ph<.8?`Guess ${n+1} of 9 · the next place`:`Place ${n+1} of 9 · ${data.letters[n]===' '?'space':data.letters[n]} in ${data.guesses[n]} guesses`, 'A crossed letter is wrong; try again.','Terms · guesses are illustrations, not measurements']);
 
 make('coins','coin-cast','a three-coin cast',2,12,`${common}, starting at the stroke. The brief gives six bottom-up lines and changes 6 and 9. Heads 3, tails 2 is the usual convention and our choice; the throws are fixed examples.`,
  (a,age,v)=>{data.coins.forEach((coins,i)=>{const sum=coinSum(coins),change=sum===6||sum===9,keep=fade(v,i,12),u=age-i,y=geometry.coinLine(i),visible=1-span(u,1,1.22);
-   coins.forEach((face,j)=>{const p=geometry.coin(i,j),q=Math.min(birth(age,i,j*.13,j*.13+.12),keep)*visible;r(a,p,.07,ink,q);const text=Math.min(birth(age,i,.10+j*.13,.20+j*.13),1-span(u,1+(2-j)*.06,1+(3-j)*.06),keep);label(a,p,face==='H'?'3':'2',text);});
+   coins.forEach((face,j)=>{const p=geometry.coin(i,j),q=Math.min(birth(age,i,j*.13,j*.13+.12),keep)*visible;faceRim(a,p,.07,ink,q);spinRim(a,p,.07,ink,q,2*Math.PI*span(u,.08+j*.13,.38+j*.13));const text=Math.min(birth(age,i,.10+j*.13,.20+j*.13),1-span(u,1+(2-j)*.06,1+(3-j)*.06),keep);label(a,p,face==='H'?'3':'2',text);});
    const equal=Math.min(birth(age,i,.48,.58),visible,keep);l(a,P(-.255,y+.025),P(-.185,y+.025),ink,equal);l(a,P(-.255,y-.025),P(-.185,y-.025),ink,equal);
    const sumq=Math.min(birth(age,i,.60,.72),keep);number(a,geometry.coinLabel(i),sum,sumq,change?gold:ink);
-   const whole=sum===7||sum===9,draw=(full,q,col,x0)=>{if(full)l(a,P(x0,y),P(x0+.42,y),col,q,1.5);else {l(a,P(x0,y),P(x0+.16,y),col,q,1.5);l(a,P(x0+.26,y),P(x0+.42,y),col,q,1.5);}};
+   const whole=sum===7||sum===9,draw=(full,q,col,x0,z=0)=>{if(full)l(a,P(x0,y,z),P(x0+.42,y,z),col,q,1.5);else {l(a,P(x0,y,z),P(x0+.16,y,z),col,q,1.5);l(a,P(x0+.26,y,z),P(x0+.42,y,z),col,q,1.5);}};
    const cast=Math.min(birth(age,i,.75,.96),keep);draw(whole,cast,ink,.02);draw(whole,Math.min(current(age,i,v),cast),gold,.02);
    const copy=Math.min(birth(age,6+i,.12,.9),fade(v,6+i,12)),copied=change?!whole:whole;
-   draw(copied,copy,change?gold:ink,.55);if(!change)draw(copied,Math.min(current(age,6+i,v),copy),gold,.55);
+   draw(copied,copy,change?gold:ink,.55,-.3*copy);if(!change)draw(copied,Math.min(current(age,6+i,v),copy),gold,.55,-.3*copy);
   });},n=>{if(n<6){const c=data.coins[n],s=coinSum(c);return [`Throw ${n+1} of 6 · ${c.map(x=>x==='H'?'heads':'tails').join(', ')} = ${s}`,`${s===7||s===9?'Whole':'Broken'} line; ${s===6||s===9?'it will change':'it stays'}.`,'Terms · heads 3, tails 2; build from the bottom'];}const i=n-6,s=coinSum(data.coins[i]);return [`Copy ${i+1} of 6 · ${s===6||s===9?'change':'keep'} line ${i+1}`,s===6||s===9?'The changing line turns over.':'The line keeps its form.','Terms · gold marks 6 and 9'];});
 
 export { studies };

@@ -205,6 +205,64 @@ function scene(state,top){
  if(state.cradle)addCradle(marks,state.cradle);
  return {marks,labels:state.labels};
 }
+// Depth is added after the flat scene is assembled, so the front view stays the same.
+const withZ=(p,z)=>[p[0],p[1],(p[2]||0)+z];
+function shiftMark(m,z){m.p=withZ(m.p,z);if(m.q)m.q=withZ(m.q,z);}
+function handDepth(m,h,base,foldToward,knuckleDepth){
+ shiftMark(m,base);
+ const finger=m.id.match(/-finger(\d)$/),knuckle=m.id.match(/-knuckle(\d)$/),rock=h.fingers.every(v=>v===0);
+ if(finger&&!h.fingers[Number(finger[1])]){
+  if(rock&&Number(finger[1])>0)m.p[2]+=knuckleDepth;
+  m.q[2]+=foldToward;
+ }
+ if(rock&&knuckle)m.p[2]+=knuckleDepth;
+ if(rock&&m.id.endsWith('-palm2'))m.q[2]+=knuckleDepth;
+ if(rock&&m.id.endsWith('-palm3')){m.p[2]+=knuckleDepth;m.q[2]+=knuckleDepth;}
+ if(rock&&m.id.endsWith('-palm4'))m.p[2]+=knuckleDepth;
+}
+function sceneDepth(state,top,which){
+ const sc=scene(state,top),extra=[];
+ sc.labels=sc.labels.map(l=>({...l,p:[...l.p]}));
+ if(which===0&&state.layout==='jan'){
+  for(const m of sc.marks){
+   if(m.id.startsWith('ladder')||m.id.startsWith('edge'))shiftMark(m,-.35);
+   else if(m.id.startsWith('beat'))shiftMark(m,.2);
+   else {const h=[...state.hands,...state.legend].find(v=>m.id.startsWith(v.name+'-'));
+    if(h)handDepth(m,h,h.name.startsWith('key')?-.35:0,.07,.06);
+    else if(m.type==='ring'&&m.p[1]>=.2)shiftMark(m,-.35);}
+  }
+ }
+ if(which===1&&state.layout==='sans'){
+  const game=state.cap[0].startsWith('Tora-ken')?2:state.cap[0].startsWith('Kitsune-ken')?1:0,z=[-.3,0,.3][game];
+  sc.marks.forEach(m=>shiftMark(m,z));sc.labels.forEach(l=>{l.p=withZ(l.p,z);});
+  // Earlier triangles remain as faint, coincident front-view guides.
+  for(let layer=0;layer<game;layer++)for(let edge=0;edge<3;edge++){
+   const base=sc.marks.find(m=>m.id==='ladder'+edge);
+   extra.push(L(`depth-guide-${layer}-${edge}`,withZ([base.p[0],base.p[1],0],[-.3,0][layer]),withZ([base.q[0],base.q[1],0],[-.3,0][layer]),guide,.9));
+  }
+  if(game===2&&!state.cap[0].includes('role 1 of 3')&&!state.cap[0].includes('role 2 of 3'))triSans.forEach((p,k)=>extra.push(L(`depth-join-${k}`,withZ(p,-.3),withZ(p,.3),guide,.9)));
+ }
+ if(which===2){
+  for(const m of sc.marks){
+   const h=state.hands.find(v=>m.id.startsWith(v.name+'-'));
+   if(h){const z=h.name==='left'?-.15:.15;shiftMark(m,z);
+    const match=m.id.match(/-place(\d)$/);if(match&&!h.fingers[Number(match[1])]){
+     const q=withZ(m.p,h.name==='left'?.07:-.07);extra.push(L(`fold-${h.name}-${match[1]}`,m.p,q,h.color,1));m.p=q;
+    }}
+   else if(m.id.startsWith('result')){if(m.q)m.q=withZ(m.q,m.q[0]<0?-.15:.15);}
+   else if(state.layout==='hon'&&m.type==='ring'&&Math.abs(m.p[0])>.2)shiftMark(m,m.p[0]<0?-.15:.15);
+  }
+  sc.labels.forEach(l=>{if(l.id.startsWith('call'))l.p=withZ(l.p,l.p[0]<0?-.15:.15);});
+ }
+ if(which===3&&state.cradle){
+  for(const m of sc.marks){
+   if(m.id.startsWith('str-'))shiftMark(m,.08);
+   else if(m.id.startsWith('post-')){const base=m.p;m.p=withZ(base,.12);extra.push(L(`stem-${m.id}`,base,m.p,m.c,1));}
+  }
+ }
+ if(which===4){for(const m of sc.marks){const h=state.hands.find(v=>m.id.startsWith(v.name+'-'));if(h)shiftMark(m,h.name==='left'?-.15:.15);}}
+ sc.marks.push(...extra);return sc;
+}
 function drawMark(a,m,amount=1){
  if(amount<=0)return;
  if(m.type==='line')a.line(m.p,mix(m.p,m.q,amount),m.c,m.w);
@@ -226,15 +284,15 @@ function tween(a,from,to,u){
 }
 // Cradle-only motion: the index post crosses to the other palm, hooks, and returns.
 function drawCradleMove(a,from,to,p,side){
- const post=`post-${side}-1`,lineIds=side==='right'?['str-L1','str-L2']:['str-R1','str-R2'],steadyIds=side==='left'?['str-L1','str-L2']:[],exclude=new Set([post,...lineIds,...steadyIds]);
+ const post=`post-${side}-1`,lineIds=side==='right'?['str-L1','str-L2']:['str-R1','str-R2'],steadyIds=side==='left'?['str-L1','str-L2']:[],stem=`stem-${post}`,exclude=new Set([post,stem,...lineIds,...steadyIds]);
  const clean=sc=>({marks:sc.marks.filter(m=>!exclude.has(m.id)),labels:sc.labels});tween(a,clean(from),clean(to),p);
  const A=new Map(from.marks.map(m=>[m.id,m])),B=new Map(to.marks.map(m=>[m.id,m]));
  // Keep the first pickup visible while its gold recedes to ink.
  for(const id of steadyIds){const x=A.get(id),y=B.get(id);if(p===0)drawMark(a,x);else {drawMark(a,y);drawMark(a,x,1-clamp(p*2));}}
  const original=A.get(post),target=B.get(post),home=target.p,across=P(side==='right'?-.47:.47,-.13);
- const pos=p<.35?mix(home,across,ramp(p,0,.35)):p<.50?across:mix(across,home,ramp(p,.50,1));
- drawMark(a,{...target,p:pos,c:original.c});
- for(const id of lineIds){const x=A.get(id),y=B.get(id),anchor=mix(x.p,y.p,ramp(p,.35,.65)),tip=p<.5?x.q:mix(x.q,y.q,ramp(p,.5,1)),m={...y,p:anchor,q:tip};
+ const atPalm=withZ(across,.12),pos=p<.35?mix(home,atPalm,ramp(p,0,.35)):p<.50?atPalm:mix(atPalm,home,ramp(p,.50,1));
+ drawMark(a,L(stem,withZ([pos[0],pos[1],0],0),pos,original.c,1));drawMark(a,{...target,p:pos,c:original.c});
+ for(const id of lineIds){const x=A.get(id),y=B.get(id),anchor=mix(x.p,y.p,ramp(p,.35,.65)),tip=p<.5?x.q:mix(x.q,y.q,ramp(p,.5,1)),lift=.10*ramp(p,.18,.35)*(1-ramp(p,.75,1)),m={...y,p:anchor,q:withZ(tip,lift)};
   if(x.c===y.c)drawMark(a,m);else if(p===1)drawMark(a,m);else{drawMark(a,{...m,c:x.c});drawMark(a,m,clamp((p-.35)/.15));}}
 }
 function drawCradleLoop(a,from,to,p){
@@ -246,17 +304,17 @@ const builders=[janStates(),sansStates(),honStates(),cradleStates(),shouStates()
 const ids=['glyph-to-jan-ken','glyph-to-sansukumi','glyph-to-hon-ken','glyph-to-cats-cradle','glyph-to-shoushiling'];
 // Every entry is the complete logical state at the END of one game turn.
 export const turnStates=Object.fromEntries(builders.map((b,i)=>[ids[i],b.states]));
-export function expectedScene(id,index){const i=ids.indexOf(id);if(i<0)throw Error('unknown study');return scene(builders[i].states[index],builders[i].top);}
+export function expectedScene(id,index){const i=ids.indexOf(id);if(i<0)throw Error('unknown study');return sceneDepth(builders[i].states[index],builders[i].top,i);}
 const titles=['jan-ken','sansukumi','hon-ken',"cat’s cradle",'shoushiling'];
 const handDetails='The hands are simplified palm outlines with single strokes for the fingers and dots at the tips.';
 const details=[`An alt of “From zero to a neural network” at the triangle. The brief gives the throws and order; three rounds are our choice. ${handDetails}`,'An alt of “From zero to a neural network” at the triangle. The brief gives the three role cycles and says their gestures are not recorded.',`An alt of “From zero to a neural network” at the stroke. The brief gives the calls and sum; three rounds are our choice. ${handDetails}`,`An alt of “From zero to a neural network” at the stroke. Opening A follows the brief’s account of Jayne. ${handDetails}`,`An alt of “From zero to a neural network” at the point. The brief says the rule is not recovered. ${handDetails}`];
-export const studies=builders.map((b,i)=>({id:ids[i],title:`From zero to ${titles[i]}`,group:'Games from zero',period:b.top+b.states.length+1,turnMs:2600,turnDuration:2600,animateStep:true,planar:true,details:details[i],draw(a){
+export const studies=builders.map((b,i)=>({id:ids[i],title:`From zero to ${titles[i]}`,group:'Games from zero',period:b.top+b.states.length+1,turnMs:2600,turnDuration:2600,animateStep:true,planar:false,view:[.35,.22],details:details[i],draw(a){
  const t=a.turn,p=a.phase;
  if(t<b.top){ladderBase(a,t,p);const c=ladderOpening[t];a.caption(`${c[0]}\n${c[1]}\nTerms · from zero`);return;}
  const index=t-b.top;
- if(index===b.states.length){if(p<.5)tween(a,scene(b.states.at(-1),b.top),scene(initial(),b.top),p*2);else ladderBack(a,(p-.5)*2,b.top);a.caption('Back to the point\nThe ladder folds back the way it came.\nTerms · back to zero');return;}
- const from=index===0?scene(initial(),b.top):scene(b.states[index-1],b.top),to=scene(b.states[index],b.top);
- if(i===0&&b.states[index].cap[0].includes(' · beat ')){const dy=-.12*Math.sin(Math.PI*p);for(const sc of [from,to])for(const m of sc.marks)if(m.id.startsWith('left-')||m.id.startsWith('right-')){m.p=P(m.p[0],m.p[1]+dy);if(m.q)m.q=P(m.q[0],m.q[1]+dy);}}
+ if(index===b.states.length){if(p<.5)tween(a,sceneDepth(b.states.at(-1),b.top,i),sceneDepth(initial(),b.top,i),p*2);else ladderBack(a,(p-.5)*2,b.top);a.caption('Back to the point\nThe ladder folds back the way it came.\nTerms · back to zero');return;}
+ const from=index===0?sceneDepth(initial(),b.top,i):sceneDepth(b.states[index-1],b.top,i),to=sceneDepth(b.states[index],b.top,i);
+ if(i===0&&b.states[index].cap[0].includes(' · beat ')){const dy=-.12*Math.sin(Math.PI*p),dz=.1*Math.sin(Math.PI*p);for(const sc of [from,to])for(const m of sc.marks)if(m.id.startsWith('left-')||m.id.startsWith('right-')){m.p=[m.p[0],m.p[1]+dy,(m.p[2]||0)+dz];if(m.q)m.q=[m.q[0],m.q[1]+dy,(m.q[2]||0)+dz];}}
  if(i===3&&b.states[index].cradle?.action)drawCradleMove(a,from,to,p,b.states[index].cradle.action);
  else if(i===3&&b.states[index].cradle?.mode==='loop')drawCradleLoop(a,from,to,p);
  else tween(a,from,to,p);a.caption(b.states[index].cap.join('\n'));

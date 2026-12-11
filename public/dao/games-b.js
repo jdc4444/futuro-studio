@@ -43,17 +43,23 @@ const D=(p,col=ink,filled=true,r=3)=>({type:'dot',p,col,filled,r});
 const R=(p,r,col=ink)=>({type:'ring',p,r,col});
 const T=(p,text)=>({type:'label',p,text:String(text)});
 const goScale=1.1/size;
-const Stone=(p,black)=>({type:'stone',p,r:.075/goScale,col:ink,black});
+const Stone=(p,black,raised=true)=>({type:'stone',p:at(p[0],p[1],raised ? .03 : 0),r:.075/goScale,col:ink,black,zGrow:raised});
 const slateEyeY=c[1]+size/2+.635/(1.05/size);
 const clone = x => structuredClone(x);
+const layered=(m,z)=>({...m,p:at(m.p[0],m.p[1],z),...(m.q?{q:at(m.q[0],m.q[1],z)}:{}),zGrow:true});
+function surfaceRing(a,p,r,col,w){
+  const n=16;for(let i=0;i<n;i++){const t=2*Math.PI*i/n,u=2*Math.PI*(i+1)/n;
+    a.line(at(p[0]+r*Math.cos(t),p[1]+r*Math.sin(t),p[2]),at(p[0]+r*Math.cos(u),p[1]+r*Math.sin(u),p[2]),col,w);}
+}
 function paint(a,m,q=1) {
   if(q<=0) return;
+  if(m.zGrow){const point=p=>at(p[0],p[1],(p[2]||0)*q);m={...m,p:point(m.p),...(m.q?{q:point(m.q)}:{})};}
   if(m.type==='line') a.line(m.p,mix(m.p,m.q,q),m.col,m.w??1);
   if(m.type==='dot') a.dot(m.p,Math.max(.45,m.r*q),m.col,m.filled);
-  if(m.type==='ring') a.ring(m.p,m.r*q,m.col,1);
+  if(m.type==='ring'){if(a.surfaceRings)surfaceRing(a,m.p,m.r*q,m.col,1);else a.ring(m.p,m.r*q,m.col,1);}
   if(m.type==='label') setLetter(a,m.p,m.text,q);
   if(m.type==='stone'){
-    a.ring(m.p,m.r*q,m.col,1.3);
+    if(a.surfaceRings)surfaceRing(a,m.p,m.r*q,m.col,1.3);else a.ring(m.p,m.r*q,m.col,1.3);
     if(m.black){const d=m.r*.62*q;a.dot(m.p,Math.max(.45,5*q),m.col,true);
       a.line(at(m.p[0]-d,m.p[1]-d,m.p[2]),at(m.p[0]+d,m.p[1]+d,m.p[2]),m.col,1.3);
       a.line(at(m.p[0]-d,m.p[1]+d,m.p[2]),at(m.p[0]+d,m.p[1]-d,m.p[2]),m.col,1.3);}
@@ -92,7 +98,7 @@ function engine(name,id,top,details,build) {
   const N=top+events.length+1, scale=top===8?1.04:id==='glyph-to-slate-tick-tack'?1.05/size:id==='glyph-to-go'?goScale:1.32/size;
   const getHighlights=(event,phase)=>typeof event.highlight==='function'?event.highlight(phase):event.highlight;
   gameStates[id]={top,scale,events:events.map((e,i)=>({turn:top+i,title:e.title,timing:e.timing,sequential:e.sequential,after:clone(e.after),gold:clone(getHighlights(e,1))}))};
-  return {id,title:`From zero to ${name}`,group:'Games from zero',period:N,turnMs:top===8?1200:2600,turnDuration:top===8?1200:2600,animateStep:true,planar:top!==8,details: details + ' Rules are from the lane brief.',
+  return {id,title:`From zero to ${name}`,group:'Games from zero',period:N,turnMs:top===8?1200:2600,turnDuration:top===8?1200:2600,animateStep:true,planar:false,view:[.35,.22],details: details + ' Rules are from the lane brief.',
     draw(a) {
       const t=a.turn, ph=a.phase, ladderInk=c=>id==='glyph-to-go'&&c===blue?ink:c;
       if(t<top) { const v=Object.create(a);v.line=(p,q,c,w)=>a.line(p,q,ladderInk(c),w);v.dot=(p,r,c,f)=>a.dot(p,r,ladderInk(c),f);v.ring=(p,r,c,w)=>a.ring(p,r,ladderInk(c),w);ladderBase(v,t,ph,openingTransform); const cap=ladderOpening[t]||[t===6?'A square':'A cube','The ladder reaches the game shape.']; a.caption(`${cap[0]}\n${cap[1]}\nTerms · ${name}`); return; }
@@ -100,7 +106,7 @@ function engine(name,id,top,details,build) {
       if(back && ph>=.6){const v=Object.create(a);v.line=(p,q,c,w)=>a.line(openingTransform(p),openingTransform(q),ladderInk(c),w);v.dot=(p,r,c,f)=>a.dot(openingTransform(p),r,ladderInk(c),f);v.ring=(p,r,c,w)=>a.ring(openingTransform(p),r,ladderInk(c),w);ladderBack(v,(ph-.6)/.4,top);a.caption('Back to the point\nThe marks lift and the ladder folds back.\nTerms · '+name);return;}
       const growth=back?(ph<=.45?1:1-(ph-.45)/.15):(t===top?ph:1);
       const tf=boardTransform(id,top,growth), radial=1+(scale-1)*growth;
-      const v=Object.create(a);
+      const v=Object.create(a);v.surfaceRings=id!=='glyph-to-cubic-tic-tac-toe';
       v.line=(p,q,c,w)=>a.line(tf(p),tf(q),c,w);
       v.dot=(p,r,c,f)=>a.dot(tf(p),r,c,f);
       v.ring=(p,r,c,w)=>a.ring(tf(p),r*radial,c,w);
@@ -122,10 +128,11 @@ function engine(name,id,top,details,build) {
       ladderBase(frame,top,0,tf);
       const q=back?clamp(ph/.45):ph, keys=[...new Set([...Object.keys(e.before),...Object.keys(e.after)])];
       const changed=keys.filter(k=>!e.before[k]||!e.after[k]);
+      const sequenced=changed.filter(k=>!k.startsWith('lpost-')&&k!=='demo-post');
       for(const k of keys){
         const b=e.before[k], d=e.after[k];
         let u=q;
-        if(e.sequential && (!b||!d)) u=clamp(q*changed.length-changed.indexOf(k));
+        if(e.sequential && (!b||!d)){const group=k.startsWith('lpost-')?'life-'+k.slice(6):k==='demo-post'?'demo-center':k;u=clamp(q*sequenced.length-sequenced.indexOf(group));}
         if(e.timing==='group' && !back){if(b&&!d)u=clamp(ph*2);else if(!b&&d)u=clamp((ph-.5)*2);}
         if(e.timing==='capture' && !back){if(b&&!d)u=clamp(ph*2);else if(d)u=clamp((ph-.5)*2);}
         if(e.timing==='go-capture' && !back){if(k==='prisoner-count')u=clamp((ph-.5)*2);else if(b&&!d&&k.startsWith('s'))u=clamp((ph-.5)*2);else if(!b&&d&&k.startsWith('prisoner-'))u=clamp((ph-.5)*2);else if(!b&&d)u=clamp(ph*2);}
@@ -136,20 +143,22 @@ function engine(name,id,top,details,build) {
         if(e.timing==='slate-score-final'&&k==='score-total')u=clamp((ph-.5)*2);
         if(e.timing==='slate-hit'&&b&&d&&k.startsWith('eye-')){
           const shut=clamp((ph-.08)/.20)*(1-clamp((ph-.70)/.20));
-          if(k==='eye-pupil'){paint(v,b,1-shut);continue;}
+          if(k==='eye-pupil'){paint(v,{...b,zGrow:false},1-shut);continue;}
           const flatten=p=>at(p[0],p[1]+(slateEyeY-p[1])*shut,p[2]);
           paint(v,{...b,p:flatten(b.p),q:flatten(b.q)});continue;
         }
         if(b&&d){
           if(JSON.stringify(b)===JSON.stringify(d)) paint(v,b);
-          else if(b.type===d.type && b.type!=='label') {const m={...b,p:mix(b.p,d.p,u)}; if(b.q)m.q=mix(b.q,d.q,u);paint(v,m);}
+          else if(b.type===d.type && b.type!=='label') {const m={...b,p:mix(b.p,d.p,u)}; if(b.q)m.q=mix(b.q,d.q,u);
+            if(id==='glyph-to-chess'&&(k.startsWith('piece-')||k.startsWith('post-'))){const lift=.08*Math.sin(Math.PI*u);if(k.startsWith('piece-'))m.p[2]+=lift;if(m.q)m.q[2]+=lift;}
+            paint(v,m);}
           else {paint(v,b,1-u);paint(v,d,u);}
-        } else if(b) paint(v,b,1-u); else paint(v,d,u);
+        } else if(b){if(id==='glyph-to-go'&&e.timing==='go-capture'&&k.startsWith('s'))paint(v,{...b,p:at(b.p[0],b.p[1],.03+.27*u),zGrow:false},1-u);else paint(v,b,1-u);} else paint(v,d,u);
       }
       // Gold stays through the boundary, then retracts as the next trace grows.
       const index=back?events.length:t-top, previous=events[index-1];
       if(previous){const u=!back&&e.timing==='hold'?1:1-clamp(ph/.28);for(const m of getHighlights(previous,1))paint(v,{...m,col:gold},u);}
-      if(!back&&e.timing!=='hold'){const u=e.timing==='group'?clamp((ph-.5)*2):e.timing==='slate-hit'?clamp((ph-.20)/.10):clamp((ph-.28)/.72),marks=getHighlights(e,ph);marks.forEach((m,i)=>paint(v,{...m,col:gold},e.sequential&&marks.length===changed.length?clamp(u*marks.length-i):u));}
+      if(!back&&e.timing!=='hold'){const u=e.timing==='group'?clamp((ph-.5)*2):e.timing==='slate-hit'?clamp((ph-.20)/.10):clamp((ph-.28)/.72),marks=getHighlights(e,ph);marks.forEach((m,i)=>paint(v,{...m,col:gold},e.sequential&&marks.length===sequenced.length?clamp(u*marks.length-i):u));}
       a.caption(`${e.title}\n${e.rule}\nTerms · ${name}`);
     }};
 }
@@ -162,13 +171,13 @@ studies.push(engine('slate tick-tack','glyph-to-slate-tick-tack',7,
     slateNumbers.forEach(([n,x,y],i)=>event(`Number ${i+1} of 9 · set ${n}`,'Numbers are written on the slate.',()=>add('n'+n,T(at(c[0]+size*x,c[1]+size*y),n))));
     const upper=[[-.695,.635],[-.58,.715],[-.31,.715],[-.195,.635]],lower=[[-.695,.635],[-.58,.555],[-.31,.555],[-.195,.635]];
     event('An eye opens','The eye closes before each pencil strike.',()=>{
-      for(const [name,arc] of [['upper',upper],['lower',lower]])for(let j=0;j<3;j++)add(`eye-${name}-${j}`,L(slatePoint(...arc[j]),slatePoint(...arc[j+1])));
-      add('eye-pupil',D(slatePoint(-.445,.635),ink,true,3));
+      for(const [name,arc] of [['upper',upper],['lower',lower]])for(let j=0;j<3;j++)add(`eye-${name}-${j}`,layered(L(slatePoint(...arc[j]),slatePoint(...arc[j+1])),.45));
+      add('eye-pupil',layered(D(slatePoint(-.445,.635),ink,true,3),.45));
     },null,true);
     let score=0; slateHits.forEach((n,i)=>{score+=n;const [,x,y]=slateNumbers.find(v=>v[0]===n),p=at(c[0]+size*x,c[1]+size*y),stage=boardTransform('glyph-to-slate-tick-tack',7)(p),dx=n===2?-.30:.30,dy=Math.sqrt(.45*.45-dx*dx);
       event(`Eyes closed · hit ${i+1} of 3 · ${n}; score ${score}`,'Close the eye, bring down the pencil, and score the number hit.',()=>add('hit-ring-'+i,R(p,.042,guide)),ph=>{
         const travel=.06*(1-clamp((ph-.30)/.40)),tip=slatePoint(stage[0],stage[1]+travel),top=slatePoint(stage[0]+dx,stage[1]+travel+dy);
-        return [L(tip,top),D(tip,ink,true,3),R(p,.052*clamp((ph-.60)/.15))];
+        return [L(tip,at(top[0],top[1],.4)),D(tip,ink,true,3),R(p,.052*clamp((ph-.60)/.15))];
       },false,'slate-hit');
     });
     const nums=[-.90,-.65,-.40,-.12],ops=[-.78,-.53,-.26],y=-.70;
@@ -181,12 +190,13 @@ studies.push(engine('slate tick-tack','glyph-to-slate-tick-tack',7,
 
 studies.push(engine('tic-tac-toe','glyph-to-tic-tac-toe',7,
  'An alt of the ladder at its clean square. Two players place marks on a 3 by 3 grid; the first line of three wins.',({event,add,grid,hold})=>{
- const win=L(P(0,0,3),P(0,2,3),gold,1.6);
- grid(3);flatMoves.forEach(([x,y],i)=>{const p=P(x,y,3), col=i%2?blue:ink;
+ const win=layered(L(P(0,0,3),P(0,2,3),gold,1.6),.1);
+ grid(3);flatMoves.forEach(([x,y],i)=>{const p=P(x,y,3), col=i%2?blue:ink,z=i%2?-.1:.1;
   event(`Move ${i+1} of 5 · ${i%2?'O':'X'}${i===4?' wins':''}`,'Alternate on empty cells; three in a straight line wins.',()=>{
-   if(i%2)add('m'+i,R(p,.075,col));else {add('m'+i+'a',L(at(p[0]-.055,p[1]-.055),at(p[0]+.055,p[1]+.055),col,1.3));add('m'+i+'b',L(at(p[0]-.055,p[1]+.055),at(p[0]+.055,p[1]-.055),col,1.3));}
+   add('post-'+i,L(p,at(p[0],p[1],z),guide));
+   if(i%2)add('m'+i,layered(R(p,.075,col),z));else {add('m'+i+'a',layered(L(at(p[0]-.055,p[1]-.055),at(p[0]+.055,p[1]+.055),col,1.3),z));add('m'+i+'b',layered(L(at(p[0]-.055,p[1]+.055),at(p[0]+.055,p[1]-.055),col,1.3),z));}
    if(i===4)add('win-line',win);
-  },i===4?[win]:[R(p,.09)]);
+  },i===4?[win]:[layered(R(p,.09),z)]);
  });
  flatLines.forEach((line,i)=>{const p=P(...line[0],3),q=P(...line[2],3),dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy),d=.02/(1.32/size),off=[-dy/len*d,dx/len*d];
   const mark=L(at(p[0]+off[0],p[1]+off[1]),at(q[0]+off[0],q[1]+off[1]),guide);
@@ -214,12 +224,13 @@ studies.push(engine('cubic tic-tac-toe','glyph-to-cubic-tic-tac-toe',8,
 studies.push(engine('Lo Shu','glyph-to-lo-shu',7,
  'An alt of the ladder at its clean square. Place 1 through 9 once so each row, column and diagonal sums to 15.',({event,add,grid,hold})=>{
  grid(3);for(let n=1;n<=9;n++){const y=loShu.findIndex(row=>row.includes(n)),x=loShu[y].indexOf(n),p=P(x,y,3);
-  event(`Number ${n} of 9 · ${n}`,'Use each number once; the dots count its value.',()=>{add('n'+n,T(at(p[0],p[1]+.06),n));for(let j=0;j<n;j++)add(`d${n}-${j}`,D(at(p[0]+(j%3-1)*.035,p[1]-.025-Math.floor(j/3)*.035),ink,true,2.6));});
+  event(`Number ${n} of 9 · ${n}`,'Use each number once; the dots count its value.',()=>{add('n'+n,T(at(p[0],p[1]+.06),n));add('height-post-'+n,L(p,at(p[0],p[1],n*.05),guide));add('height-dot-'+n,layered(D(p,ink,true,2.6),n*.05));for(let j=0;j<n;j++)add(`d${n}-${j}`,D(at(p[0]+(j%3-1)*.035,p[1]-.025-Math.floor(j/3)*.035),ink,true,2.6));});
  }
  const centre=[c[0]+size/2,c[1]+size/2],scale=1.32/size;
  const sumPoints=[[.72,.44],[.72,0],[.72,-.44],[-.44,-.72],[0,-.72],[.44,-.72],[.72,-.72],[-.72,-.72]];
  flatLines.forEach((line,i)=>{const mark=L(P(...line[0],3),P(...line[2],3),guide),[x,y]=sumPoints[i],p=at(centre[0]+x/scale,centre[1]+y/scale);
-  event(`Line ${i+1} of 8 · sum 15`,'Every row, column and diagonal totals 15.',()=>{add('count-line-'+i,mark);add('sum-'+i,T(p,15));},[mark]);
+  const heights=line.flatMap(([x,y])=>{const n=loShu[y][x],p=P(x,y,3);return [L(p,at(p[0],p[1],n*.05),guide),layered(D(p,ink,true,2.6),n*.05)];});
+  event(`Line ${i+1} of 8 · sum 15`,'Every row, column and diagonal totals 15.',()=>{add('count-line-'+i,mark);add('sum-'+i,T(p,15));},[mark,...heights]);
  });
  hold('All eight lines sum to 15','Rows, columns and diagonals each total 15.');
 }));
@@ -252,9 +263,9 @@ studies.push(engine('Go','glyph-to-go',7,
     if(i===0)add('prisoner-count',T(stagePoint(.8,.20),0));
     if(i===3)for(const point of [[3,2],[2,1],[2,3]])add('liberty-'+key(point),R(I(...point,5),.03/goScale,guide));
     delete s['liberty-'+key(rec.point)];
-    rec.captured.forEach((k,j)=>{delete s['s'+k];add('prisoner-'+(first+j),Stone(prisonerPoint(first+j),true));});
+    rec.captured.forEach((k,j)=>{delete s['s'+k];add('prisoner-'+(first+j),Stone(prisonerPoint(first+j),true,false));});
     if(rec.captured.length)s['prisoner-count']=T(stagePoint(.8,.20),prisoners);
-  },[R(p,.09/goScale),...crosses],false,rec.captured.length?'go-capture':null);
+  },[layered(R(p,.09/goScale),.03),...crosses],false,rec.captured.length?'go-capture':null);
  });
  hold('White has taken 3','Three captured black stones sit beside the board.');
 }));
@@ -278,23 +289,27 @@ studies.push(engine('chess','glyph-to-chess',7,
  'An alt of the ladder at its clean square. The standard position leads to the chosen Scholar’s Mate: 1 e4 e5 2 Bc4 Nc6 3 Qh5 Nf6 4 Qxf7.',({event,add,grid,state,hold})=>{
  grid(8);const pos={...chessStart};
  const descriptions={P:'Pawn: a dot',R:'Rook: a tower',N:'Knight: an L',B:'Bishop: a diagonal',Q:'Queen: eight rays',K:'King: plus inside a ring'};
- const marks=(sq,pc)=>piece(chessPoint(sq),pc[1],pc[0]==='w'?ink:blue);
+ const heights={P:.06,R:.09,N:.10,B:.11,Q:.14,K:.16};
+ const marks=(sq,pc)=>piece(chessPoint(sq),pc[1],pc[0]==='w'?ink:blue).map(m=>layered(m,heights[pc[1]]));
+ const post=(sq,pc)=>{const p=chessPoint(sq);return L(p,at(p[0],p[1],heights[pc[1]]),guide);};
  for(const type of 'PRNBQK')event(`${descriptions[type]} · set both sides`,'White and Black begin in the standard position.',()=>{
-   for(const [sq,pc] of Object.entries(pos))if(pc[1]===type)marks(sq,pc).forEach((m,j)=>add(`piece-${sq}-${j}`,m));
+   for(const [sq,pc] of Object.entries(pos))if(pc[1]===type){marks(sq,pc).forEach((m,j)=>add(`piece-${sq}-${j}`,m));add('post-'+sq,post(sq,pc));}
  },null,true);
  const names=['White pawn e2 to e4','Black pawn e7 to e5','White bishop f1 to c4','Black knight b8 to c6','White queen d1 to h5','Black knight g8 to f6','White queen takes f7 · mate'];
  const ids=Object.fromEntries(Object.keys(pos).map(sq=>[sq,sq]));
  // Replace square-keyed marks with stable piece identifiers so moves travel across the board.
  chessMoves.forEach(([from,to],i)=>{const pc=pos[from],captured=pos[to],id=ids[from],capturedId=ids[to],fromMarks=marks(from,pc),toMarks=marks(to,pc);delete pos[from];delete ids[from];pos[to]=pc;ids[to]=id;
   event(i===6?'Checkmate':`Move ${i+1} of 7 · ${names[i]}`,i===6?'d8, d7, f8 occupied; e7 attacked by queen; f7 queen guarded by bishop.':'Move legally and keep your own king safe.',s=>{
-   if(captured)for(let j=0;j<6;j++)delete s[`piece-${capturedId}-${j}`];
+   if(captured){for(let j=0;j<6;j++)delete s[`piece-${capturedId}-${j}`];delete s['post-'+capturedId];}
+   s['post-'+id]=post(to,pc);
    toMarks.forEach((m,j)=>s[`piece-${id}-${j}`]=m);
    if(i===6)for(const sq of ['d8','d7','f8','e7','f7']){const p=chessPoint(sq),d=.013;add('mate-'+sq+'a',L(at(p[0]-d,p[1]-d),at(p[0]+d,p[1]+d),ink));add('mate-'+sq+'b',L(at(p[0]-d,p[1]+d),at(p[0]+d,p[1]-d),ink));}
   }, ph=>{
     const u=i===6?clamp((ph-.5)*2):ph;
-    const moving=fromMarks.map((m,j)=>({...m,p:mix(m.p,toMarks[j].p,u),...(m.q?{q:mix(m.q,toMarks[j].q,u)}:{})}));
+    const lift=.08*Math.sin(Math.PI*u),rise=p=>at(p[0],p[1],p[2]+lift);
+    const moving=fromMarks.map((m,j)=>({...m,p:rise(mix(m.p,toMarks[j].p,u)),...(m.q?{q:rise(mix(m.q,toMarks[j].q,u))}:{})}));
     const trail=L(chessPoint(from),mix(chessPoint(from),chessPoint(to),u));
-    if(i===6){const king=chessPoint('e8'),q=chessPoint(to),d=.012,cross=at(q[0]+.028,q[1]+.018);return moving.concat([trail,R(king,.05),L(q,king),L(at(cross[0]-d,cross[1]-d),at(cross[0]+d,cross[1]+d)),L(at(cross[0]-d,cross[1]+d),at(cross[0]+d,cross[1]-d))]);}return moving.concat([trail]);
+    if(i===6){const king=chessPoint('e8'),q=chessPoint(to),d=.012,cross=at(q[0]+.028,q[1]+.018);return moving.concat([trail,layered(R(king,.05),.16),L(at(q[0],q[1],.14),at(king[0],king[1],.16)),L(at(cross[0]-d,cross[1]-d),at(cross[0]+d,cross[1]+d)),L(at(cross[0]-d,cross[1]+d),at(cross[0]+d,cross[1]-d))]);}return moving.concat([trail]);
   },false,i===6?'capture':null);
  });
  hold('Checkmate','The black king is in check and has no legal reply.');
@@ -303,19 +318,21 @@ studies.push(engine('chess','glyph-to-chess',7,
 studies.push(engine('Conway’s Life','glyph-to-life',7,
  'An alt of the ladder at its clean square. The example chooses a 7 by 7 grid, a blinker and a glider.',({event,add,removePrefix,grid,state,hold})=>{
  grid(7);const centre=[3,3], offsets=lifeNeighbours;
- event('One cell','Count the eight surrounding cells.',()=>add('demo-center',D(P(...centre,7),ink,true,4.5)));
+ const live=p=>layered(D(P(...p,7),ink,true,4.5),.1);
+ const post=p=>{const q=P(...p,7);return L(q,at(q[0],q[1],.1),guide);};
+ event('One cell','Count the eight surrounding cells.',()=>{add('demo-center',live(centre));add('demo-post',post(centre));});
  offsets.forEach(([dx,dy],i)=>{const p=P(centre[0]+dx,centre[1]+dy,7);event(`Neighbour ${i+1} of 8`,'A neighbour touches the cell at an edge or corner.',()=>{add('demo-'+i,R(p,.045,guide));add('demo-number-'+i,T(p,i+1));},[R(p,.045)]);});
  event('The lone cell dies · 0 neighbours','It had no live neighbours, so it dies.',()=>removePrefix('demo-'),[R(P(...centre,7),.05)],true);
- function pattern(label,seed,generations){let cells=seed;event(`${label} · starting cells`,'All cells update together.',()=>cells.forEach(p=>add('life-'+key(p),D(P(...p,7),ink,true,4.5))),null,true);
+ function pattern(label,seed,generations){let cells=seed;event(`${label} · starting cells`,'All cells update together.',()=>cells.forEach(p=>{add('life-'+key(p),live(p));add('lpost-'+key(p),post(p));}),null,true);
   for(let n=1;n<=generations;n++){const next=lifeNext(cells), old=new Set(cells.map(key)), fresh=new Set(next.map(key));
    event(`${label} · generation ${n} of ${generations}`,'Live cells survive on 2 or 3 neighbours; dead cells are born on 3.',s=>{
-     for(const k of old)if(!fresh.has(k))delete s['life-'+k];for(const p of next)if(!old.has(key(p)))add('life-'+key(p),D(P(...p,7),ink,true,4.5));
-   },next.filter(p=>!old.has(key(p))).map(p=>D(P(...p,7),ink,true,4.5)));
+     for(const k of old)if(!fresh.has(k)){delete s['life-'+k];delete s['lpost-'+k];}for(const p of next)if(!old.has(key(p))){add('life-'+key(p),live(p));add('lpost-'+key(p),post(p));}
+   },next.filter(p=>!old.has(key(p))).map(live));
    cells=next;
   }
  }
  pattern('Blinker',lifeSeeds.blinker,2);
- event('Clear the blinker · new start','The three cells are cleared to start the glider.',()=>removePrefix('life-'),lifeSeeds.blinker.map(p=>R(P(...p,7),.05)),true);
+ event('Clear the blinker · new start','The three cells are cleared to start the glider.',()=>{removePrefix('life-');removePrefix('lpost-');},lifeSeeds.blinker.map(p=>R(P(...p,7),.05)),true);
  pattern('Glider',lifeSeeds.glider,4);
  hold('The glider moves one cell diagonally','Four generations shift its five live cells.');
 }));
