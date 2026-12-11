@@ -192,7 +192,7 @@ function waxingWaning(a, ask = null) {
     const k = ((turn % 12) + 12) % 12;
     for (let i = 0; i < 12; i++) {
       const th = (i + 1) * Math.PI / 6;
-      a.dot([MONTH_HUB + .88 * Math.sin(th), .88 * Math.cos(th), 0], i === k ? 4 : 2, i === k && a.flag('color') ? '#df9c60' : null, i === k);
+      a.dot([MONTH_HUB + .8 * Math.sin(th), .8 * Math.cos(th), 0], i === k ? 4 : 2, i === k && a.flag('color') ? '#df9c60' : null, i === k);
     }
     a.caption(ask.words(turn));
   }
@@ -419,10 +419,15 @@ function pairedSequence(a,mode){
 // on the base figure's own motions; the last turn returns everything to six points.
 const LAW_STATIONS = ['Hexagram', 'word', 'received', 'receivedAt', 'pairOpening', 'needsComplement', 'derivedPartner', 'received_pair_law'];
 const LAW_PERIOD = 71, LAW_R = .9, LAW_X = -1.22, LAW_RUNG = 1.2 / 7;
+// Everything in this alt is drawn nine tenths the base's size, so the ring keeps clear of the caption in a wide window.
+const LAW_SCALE = .9;
 const lawPlace = (k, r = LAW_R) => { const th = k / 64 * 2 * Math.PI; return [r * Math.sin(th), r * Math.cos(th), 0]; };
 // The law itself, asked of the site's own table: the partner derived from the opener is the figure the book gives next.
 const lawHolds = k => pairAt(k).word === hexagrams[k].word;
-function pairLawUnfolded(a) {
+function pairLawUnfolded(stage) {
+  const small = q => [q[0] * LAW_SCALE, q[1] * LAW_SCALE, q[2] || 0], a = Object.create(stage);
+  a.line = (q0, q1, c = null, w = 1) => stage.line(small(q0), small(q1), c, w);
+  a.dot = (q, r = 3, c = null, f = true) => stage.dot(small(q), r, c, f);
   const t = ((a.turn % LAW_PERIOD) + LAW_PERIOD) % LAW_PERIOD, p = Math.max(0, Math.min(1, a.phase)), u = p * p * (3 - 2 * p);
   const closing = t === LAW_PERIOD - 1, gold = a.flag('color') ? '#d89a43' : null, first = pairAt(0);
   const b = t <= 5 ? 0 : t === 6 ? 1 : t - 6;      // the base figure's own turn
@@ -882,7 +887,7 @@ const noteAsk = askedState(8, v => {
   [0,1,2,3,4,5,6,7].map(d => [xiantianSquarePos(REV3[d] * 9), d]))), true);
 noteAsk.note = true;
 const ORDINALS = ['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth','Eleventh','Twelfth'];
-const monthAsk = askedState(seasons.length, turn => ORDINALS[((turn % 12) + 12) % 12] + ' of twelve · ' + seasonAt(turn).name + ' ' + seasonAt(turn).gloss + ' · ' + seasonAt(turn).word + '\nClick a place on the ring to give your own.',
+const monthAsk = askedState(seasons.length, turn => ORDINALS[((turn % 12) + 12) % 12] + ' of twelve · ' + seasonAt(turn).name + ' ' + seasonAt(turn).gloss + ' · ' + seasonAt(turn).word,
   ev => {
     const c = ev.projectPoint([MONTH_HUB, 0, 0]), dx = ev.x - c[0], dy = ev.y - c[1];
     if (Math.hypot(dx, dy) < 8) return -1;
@@ -950,7 +955,7 @@ export const studies=[
     period:seasons.length,previewTurn:3,turnMs:1850,animateStep:true,draw:a=>waxingWaning(a,monthAsk),
     figureAt:turn=>seasonAt(monthAsk.n(turn)),onClick:monthAsk.click,
     source:'Stanford Encyclopedia of Philosophy · The Yijing',sourceUrl:'https://plato.stanford.edu/archives/fall2020/entries/chinese-change/',
-    details:'An alt of the twelve waxing and waning turns. Each turn lights the next figure as an answer, first of twelve to twelfth, and the caption gives its six lines as bits. The traditional match of the twelve figures to calendar months is not asserted here. Click around the figure like a clock to give your own.'},
+    details:'An alt of the twelve waxing and waning turns. Each turn lights the next figure as an answer, first of twelve to twelfth, and the caption gives its six lines as bits. The traditional match of the twelve figures to calendar months is not asserted here. Click a place on the ring to give your own.'},
   {id:'king-wen-pairs',title:'Thirty-two pairs · One bit per pair',group:'I Ching',period:64,
     planar:true,startPaused:true,previewTurn:40,turnMs:1550,animateStep:true,figureAt:pairAt,draw:pairedSequence,
     onSoundTurn:(turn,_cv,sound)=>sonifyHexagramSequenceTurn(pairAt(turn),pairAt((turn+63)%64),turn,sound),
