@@ -470,10 +470,10 @@ function pairLawUnfolded(stage) {
   if (t === 4 || t === 5) {
     const reach = t === 4 ? u : 1 - u;
     for (let r = 0; r < 3 && reach > .01; r++) {
-      const y = (2.5 - r) * .24, w = .18 - .06 * r, same = first.word[r] === first.word[5 - r];
-      let last = [.63, y, 0];
+      const y = (2.5 - r) * .24, w = .12 - .04 * r, same = first.word[r] === first.word[5 - r];
+      let last = [.61, y, 0];
       for (let i = 1; i <= 16; i++) {
-        const s = reach * i / 16, next = [.63 + w * Math.sin(Math.PI * s), y * Math.cos(Math.PI * s), 0];
+        const s = reach * i / 16, next = [.61 + w * Math.sin(Math.PI * s), y * Math.cos(Math.PI * s), 0];
         a.line(last, next, same ? gold : 'rgba(127,127,127,.45)', 1.2); last = next;
       }
     }
@@ -489,10 +489,10 @@ function pairLawUnfolded(stage) {
     (first.complement ? 'the same upside down, so ' : 'not the same upside down, so ') + how
   ];
   if (closing) a.caption('All thirty-two hold · return');
-  else if (t < 7) a.caption(LAW_STATIONS[t] + ' · ' + said[t]);
-  else a.caption('received_pair_law · pair ' + pair + ' of 32 · ' + (b % 2
+  else if (t < 7) a.caption(said[t] + ' · ' + LAW_STATIONS[t]);
+  else a.caption('pair ' + pair + ' of 32 · ' + (b % 2
     ? hexagrams[b - 1].number + ' → ' + hexagrams[b].number + ' · the book’s next figure is ' + (lawHolds(b) ? 'the same' : 'not the same')
-    : hexagrams[b].number + ' ' + hexagrams[b].name + ' · ' + how));
+    : hexagrams[b].number + ' ' + hexagrams[b].name + ' · ' + how) + ' · received_pair_law');
 }
 
 // ---------------------------------------------------------------------------
