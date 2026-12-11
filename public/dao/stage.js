@@ -49,7 +49,8 @@ export class Stage{
       // light is each point's share (1 is one full point); back is the share kept by points behind the center.
       // still says the block's contents do not change while its other arguments stay the same, so the stage may
       // keep the painted cloud from one frame to the next when nothing about it or the sightline has changed.
-      cloud:(pts,from,to,light=1,back=.3,still=false)=>{if(flag('edges')&&to>from&&light>0)clouds.push([pts,from,to,light,back,still])},
+      // lens, ox, oy, oz: the block is drawn larger by lens about the point ox, oy, oz, for a study that travels in.
+      cloud:(pts,from,to,light=1,back=.3,still=false,lens=1,ox=0,oy=0,oz=0)=>{if(flag('edges')&&to>from&&light>0)clouds.push([pts,from,to,light,back,still,lens,ox,oy,oz])},
       label:(p,text)=>{if(flag('labels')&&text)labels.push([project(p),text])},
       caption:s=>{if(flag('labels')&&s)captions.push(String(s))}
     };
@@ -69,10 +70,10 @@ export class Stage{
       }
       const acc=this.cloudAcc,m=matrix,ox=w/2,oy=h/2;
       // add (or, with sign -1, take away) the light of points from..to of a block, every step-th point
-      const splat=(pts,from,to,light,back,step,sign)=>{
+      const splat=(pts,from,to,light,back,step,sign,lens,lx,ly,lz)=>{
         const front=2.4*light*step*sign,behind=front*back;
         for(let i=from*3,end=to*3;i<end;i+=3*step){
-          const x=pts[i],y=pts[i+1],z=pts[i+2];let sx,sy2,sz;
+          const x=(pts[i]-lx)*lens,y=(pts[i+1]-ly)*lens,z=(pts[i+2]-lz)*lens;let sx,sy2,sz;
           if(m){sx=ox+scale*(m[0]*x+m[4]*y+m[8]*z);sy2=oy-scale*(m[1]*x+m[5]*y+m[9]*z);sz=m[2]*x+m[6]*y+m[10]*z}
           else{const v=sy*x+cy*z;sx=ox+scale*(cy*x-sy*z);sy2=oy-scale*(cp*y-sp*v);sz=cp*v+sp*y}
           const fx=sx-.5,fy=sy2-.5,x0=Math.floor(fx),y0=Math.floor(fy);
@@ -85,17 +86,18 @@ export class Stage{
       const kept=this.cloudKept,sameSight=Boolean(kept)&&kept.sight.length===sight.length&&sight.every((v,i)=>v===kept.sight[i]);
       // The same still blocks as last frame, seen along the same sightline: the painted cloud is kept, and only the
       // points a block has gained or lost at its end are added or taken away.
-      const grows=sameSight&&!kept.thin&&kept.list.length===clouds.length&&clouds.every((c,i)=>{const was=kept.list[i];return c[5]&&was[5]&&c[0]===was[0]&&c[1]===was[1]&&c[3]===was[3]&&c[4]===was[4]});
+      const grows=sameSight&&!kept.thin&&kept.list.length===clouds.length&&clouds.every((c,i)=>{const was=kept.list[i];return c[5]&&was[5]&&c[0]===was[0]&&c[1]===was[1]&&c[3]===was[3]&&c[4]===was[4]&&c[6]===was[6]&&c[7]===was[7]&&c[8]===was[8]&&c[9]===was[9]});
       let repaint=true,thin=1;
       if(grows){
         repaint=false;
-        clouds.forEach((c,i)=>{const was=kept.list[i][2];if(c[2]>was){splat(c[0],was,c[2],c[3],c[4],1,1);repaint=true}else if(c[2]<was){splat(c[0],c[2],was,c[3],c[4],1,-1);repaint=true}});
+        clouds.forEach((c,i)=>{const was=kept.list[i][2];if(c[2]>was){splat(c[0],was,c[2],c[3],c[4],1,1,c[6],c[7],c[8],c[9]);repaint=true}else if(c[2]<was){splat(c[0],c[2],was,c[3],c[4],1,-1,c[6],c[7],c[8],c[9]);repaint=true}});
       }else{
-        // While the sightline is moving, a very large cloud is painted from every eighth point; it is painted whole
-        // on the first frame the sightline rests.
+        // While the sightline is moving, or the study is travelling in, a very large cloud is painted from every
+        // eighth point; it is painted whole on the first frame both are at rest.
         let total=0;for(const c of clouds)total+=c[2]-c[1];
-        if(kept&&!sameSight&&total>400000)thin=8;
-        acc.fill(0);for(const c of clouds)splat(c[0],c[1],c[2],c[3],c[4],thin,1);
+        const travelling=Boolean(kept)&&clouds.some((c,i)=>kept.list[i]&&c[6]!==kept.list[i][6]);
+        if(kept&&(!sameSight||travelling)&&total>400000)thin=8;
+        acc.fill(0);for(const c of clouds)splat(c[0],c[1],c[2],c[3],c[4],thin,1,c[6],c[7],c[8],c[9]);
       }
       if(repaint){
         const d=this.cloudImage.data,ink=this.inkRGB.split(',').map(Number);
