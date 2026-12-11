@@ -447,7 +447,7 @@ const picCaptions = [
   ['Two points', 'Keep the stroke. Open a second arm to the third point.'],
   ['Three points', 'The order of the points says what joins. Close the figure: one triangle.'],
   ['The screen · dot {k} of 12', 'A screen is dots. The first lies where the gold point is. The rest are laid one at a time.'],
-  ['The screen · row {k} of 10', 'A finished row counts as one. Ten rows make 120 dots.'],
+  ['The screen · row {k} of 10', 'A finished row counts as one. Ten rows make 120 dots, in a frame on a stand.'],
   ['Go', 'The page says draw. The order passes through the browser, the system and the driver to the chip.'],
   ['One value for every corner', 'A uniform: set once for this draw. It stays where it is.'],
   ['Place the corners · {k} of 3', 'Recipe one runs once for each corner, with the same value.'],
@@ -456,7 +456,7 @@ const picCaptions = [
   ['Again · dot {k} of ' + PIC.first.length, 'The same two questions for every dot the shape covers.'],
   ['A second shape, further away', 'It is placed the same way. Its edges cross the first.'],
   ['Nearest wins · dot {k} of ' + PIC.second.length, 'A dot that already holds something nearer keeps it.'],
-  ['One frame', 'The picture is whole and goes to the screen. The next begins at the next refresh.'],
+  ['One frame', 'The picture is whole and goes to the screen: once round. The next begins at the next refresh.'],
   ['Wipe', 'Every dot is set back before the next frame.'],
   ['Back to the point', 'The screen folds into its first dot, and the shape into its first point.'],
 ];
@@ -478,7 +478,7 @@ function picture(a) {
   const sweep = C[0][0] - 0.12 + (cols * s + 0.2) * ramp(wipe, 0.08, 0.92);
   const gone = (x) => (turn < 15 ? 0 : turn > 15 ? 1 : clamp((sweep - x) / 0.07));
   // the screen: a row laid dot by dot, then rows laid one by one, each sliding out of the one below
-  const nRow = raw(4) * cols, nCol = 1 + raw(5) * (rows - 1);
+  const nRow = raw(4) * cols, nCol = 1 + clamp(raw(5) / 0.72) * (rows - 1);
   const small = 1.25;
   if (raw(4) > 0)
     for (let j = 0; j < Math.ceil(nCol); j++)
@@ -532,12 +532,25 @@ function picture(a) {
     const r = small + (3.1 - small) * ramp(q, 0.5, 1) * (1 - out);
     if (r > small + 0.01) a.dot(p, r, blue);
   });
-  // the frame: a hairline drawn round the screen, taken away by the wipe
-  const frame = raw(14) * (1 - off);
-  if (frame > 0) {
-    const m = 0.06, x0 = C[0][0] - m, y0 = C[0][1] - m, x1 = C[0][0] + (cols - 1) * s + m, y1 = C[0][1] + (rows - 1) * s + m;
-    const R = [at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)];
-    R.forEach((p, k) => { const q = ramp(frame, k / 4, (k + 1) / 4); if (q > 0) a.line(p, mix(p, R[(k + 1) % 4], q), guide, 0.9); });
+  // the screen's own outline: a frame round the dots, a stem and a foot, drawn stroke by stroke once the rows are laid
+  const m = 0.06, x0 = C[0][0] - m, y0 = C[0][1] - m, x1 = C[0][0] + (cols - 1) * s + m, y1 = C[0][1] + (rows - 1) * s + m, xm = (x0 + x1) / 2;
+  const R = [at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)];
+  const body = clamp((raw(5) - 0.72) / 0.28) * (1 - fold);
+  if (body > 0) {
+    const strokes = [[R[0], R[1]], [R[1], R[2]], [R[2], R[3]], [R[3], R[0]], [at(xm, y0), at(xm, y0 - 0.09)], [at(xm - 0.16, y0 - 0.09), at(xm + 0.16, y0 - 0.09)]];
+    strokes.forEach(([p, q], k) => { const u = ramp(body, k / 6, (k + 1) / 6); if (u > 0) a.line(p, mix(p, q, u), guide, 0.9); });
+  }
+  // one frame: a gold stroke goes once round the screen
+  const lap = raw(14);
+  if (turn === 14 && lap > 0 && lap < 1) {
+    const len = [x1 - x0, y1 - y0, x1 - x0, y1 - y0], L = 2 * (x1 - x0 + y1 - y0);
+    const head = L * ramp(lap, 0, 0.85), tail = L * ramp(lap, 0.15, 1);
+    let d = 0;
+    for (let k = 0; k < 4; k++) {
+      const lo = Math.max(tail, d), hi = Math.min(head, d + len[k]);
+      if (hi > lo) a.line(mix(R[k], R[(k + 1) % 4], (lo - d) / len[k]), mix(R[k], R[(k + 1) % 4], (hi - d) / len[k]), gold, 1.3);
+      d += len[k];
+    }
   }
   if (turn === 15) {
     const h = 0.5 * (rows * s + 0.1) * ramp(wipe, 0, 0.08) * (1 - ramp(wipe, 0.92, 1)), y = C[0][1] + (rows - 1) * s / 2;
