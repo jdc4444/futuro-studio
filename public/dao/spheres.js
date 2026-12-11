@@ -238,7 +238,10 @@ function pillars(a,label='black–white diagonal vertical',view=null){
     // the stair: one step along each axis; the third step is home on the page and one whole diagonal up
     const t=frame(a,12),step=t%4,turns=Math.floor(t/4),at=STAIR[step];
     body(a,seq(8),r,origin,[1,2],{basis:iso,lit:i=>i===at,active:at});
-    lines(a,STAIR.slice(0,step+1).map(i=>mul(iso(cube[i]),r)),false,gold,2);
+    // the walk is drawn nearest the eye: lifted along the line of sight it keeps its place on the page, and the step
+    // home is no longer painted over by the cube's own diagonal back to the start
+    const cy=Math.cos(a.orbitYaw),sy=Math.sin(a.orbitYaw),cp=Math.cos(a.orbitPitch),sp=Math.sin(a.orbitPitch),eye=[2*cp*sy,2*sp,2*cp*cy];
+    lines(a,STAIR.slice(0,step+1).map(i=>add(mul(iso(cube[i]),r),eye)),false,gold,2);
     if(step===3)a.dot(origin,5,rgb(a,gold));
     caption(a,'Step '+step+' of 3 · '+at.toString(2).padStart(3,'0')+' · on the page: '+['home','one step from home','two steps from home','home'][step]+' · whole turns '+(turns+(step===3?1:0)));
     return;
