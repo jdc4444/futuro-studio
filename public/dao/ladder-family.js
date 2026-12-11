@@ -1,4 +1,4 @@
-import {glyphLadder, glyphPicture} from './glyph-ladder.js';
+import {glyphLadder, glyphPicture, glyphDreidel, glyphSator, glyphWordcel} from './glyph-ladder.js';
 
 // Native 3D Stage studies for Jacob’s Ladder, calculus & Regge domes,
 // Connes’s spectral triple, Ankh/Rosary carry loops, Wampum belts, and Inca Khipu & Yupana.
@@ -2479,6 +2479,9 @@ export const studies = [
   // 1 · Ladders and returning paths
   glyphLadder,
   glyphPicture,
+  glyphDreidel,
+  glyphSator,
+  glyphWordcel,
   make('jacobs-stairway-axes', 'Jacob’s Ladder · Stairway and return', LADDERS, 56, 10, 'jacobs_stairway_axes',
     'Set a foundation stone at zero along a single road, raise a seven-tier stepped sullām with messengers climbing and descending, open the four cardinal axes at right angles beneath an overarching dome, and close the returning shuv loop back to the stone (Genesis 28:10–17).',
     jacobsStairway),

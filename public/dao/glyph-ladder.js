@@ -592,3 +592,196 @@ export const glyphPicture = {
     'An alt of “From zero to a neural network”. Its first four turns are that figure’s own: nothing, a point, a stroke, a triangle. Then a screen is laid one dot at a time and one row at a time. A gold mark brings the order to draw; one shared value places the three corners; the chip finds the dots the shape covers, and a second recipe gives each its colour. A second shape goes behind and each dot keeps what is nearest; a third, see-through, adds to what is there. The gold mark hands the finished picture on, clears the dots one by one, and goes home, and every stroke returns the way it came. The last three turns are a diagram of a frame and its restart, not something a screen is seen to do.',
   draw: picture,
 };
+
+// Three more alts of the ladder above, for the inscribed dice. Each keeps the ladder's own turns
+// up to the shape it needs (a square, or the sixteen corners), does its own work there one mark at
+// a time, and runs the ladder backwards to the ring it began from.
+function ladderBase(a, turn, phase, tf) {
+  const v = Object.create(a);
+  v.turn = turn; v.phase = phase; v.caption = () => {}; v.label = () => {};
+  if (tf) {
+    v.line = (p, q, c, w) => a.line(tf(p), tf(q), c, w);
+    v.dot = (p, r, c, f) => a.dot(tf(p), r, c, f);
+    v.ring = (p, r, c, w) => a.ring(tf(p), r, c, w);
+  }
+  draw(v);
+}
+function ladderBack(a, u, top) {
+  const t = top * (1 - clamp(u)), bt = Math.min(top - 1, Math.floor(t));
+  ladderBase(a, bt, t - bt);
+}
+// A letter cannot grow on this stage. A ring opens at its place, the letter is set, the ring closes.
+function setLetter(a, p, text, q) {
+  if (q <= 0) return;
+  const r = 0.05 * ramp(q, 0, 0.5) * (1 - ramp(q, 0.5, 1));
+  if (r > 0.0005) a.ring(p, r, ink, 0.9);
+  if (q >= 0.5) a.label(p, text);
+}
+const span = (v, lo, hi) => clamp((v - lo) / (hi - lo));
+const ladderOpening = [
+  ['0 · Nothing', 'An empty place. Watch its centre.'],
+  ['A point', 'Pull a stroke from it.'],
+  ['A stroke', 'Open a second arm from the gold end.'],
+  ['An angle', 'Join the two free tips.'],
+  ['A triangle', 'Grow a square outward on each side.'],
+  ['Three squares', 'Keep both legs. Pull the fourth corner across.'],
+];
+
+// ---- the dreidel: a square seen from above, four letters, a pot and a pile ----
+const TOP = (() => {
+  const O = mix(corner(0), corner(3), 0.5), R = 0.545;
+  const letters = [['נ', 'Nun'], ['ג', 'Gimel'], ['ה', 'Hei'], ['ש', 'Shin']];
+  const slot = ([row, k]) => at(0.6 + 0.06 * (k % 5), (row === 0 ? 0.14 : -0.2) - 0.06 * Math.floor(k / 5));
+  const lay = [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4]];
+  const after = (from, moves) => { const s = from.map((v) => [...v]); moves.forEach(([n, to]) => { s[n] = to; }); return s; };
+  const moves = [[[8, [0, 4]]], [[8, [1, 4]], [3, [1, 5]], [2, [1, 6]]], [], [[1, [1, 7]], [0, [1, 8]]]];
+  const states = [lay];
+  moves.forEach((m) => states.push(after(states[states.length - 1], m)));
+  return { O, R, letters, slot, states, moves, mark: at(O[0] + 0.67, O[1]), th: [0, 810, 1620, 2520, 3510],
+    face: [3, 2, 0, 1], rule: ['put one piece in', 'take half the pot, rounding up', 'nothing moves', 'take the whole pot'], pot: [4, 5, 2, 2, 0], pile: [5, 4, 7, 7, 9] };
+})();
+const topCaptions = [
+  ...ladderOpening,
+  ['A square', 'Four sides. Seen from above, this is the top.'],
+  ['Four letters · {k} of 4', 'Each side takes one: Nun, Gimel, Hei, Shin.'],
+  ['A pot and a pile · {k} of 9', 'One ring is one piece: four in the pot, five in the pile. The ring at the right is where the top is read.'],
+  ...[0, 1, 2, 3].map((n) => ['Spin {k} of 4 · ' + TOP.letters[TOP.face[n]][1], TOP.letters[TOP.face[n]][1] + ': ' + TOP.rule[n] + '. Pot ' + TOP.pot[n + 1] + ', pile ' + TOP.pile[n + 1] + '.']),
+  ['Back to the point', 'The pieces go back, the letters lift, and every stroke returns the way it came.'],
+];
+function dreidelTop(a) {
+  const turn = a.turn, ph = a.phase, { O, R, letters, slot, states, moves, mark, th } = TOP;
+  const say = (k) => { const [t, r] = topCaptions[turn]; a.caption(t.replace('{k}', k) + '\n' + r); };
+  if (turn < 7) { ladderBase(a, turn, ph); say(''); return; }
+  const back = turn === 13, raw = (i) => (i < turn ? 1 : i === turn ? ph : 0);
+  if (back && ph >= 0.42) { ladderBack(a, span(ph, 0.42, 0.94), 7); say(''); return; }
+  const n = turn - 9;
+  const deg = turn < 9 ? 0 : back ? th[4] + 90 * ramp(ph, 0.34, 0.42) : th[n] + (th[n + 1] - th[n]) * (1 - Math.pow(1 - span(ph, 0, 0.7), 3));
+  const rad = (deg * Math.PI) / 180, cs = Math.cos(rad), sn = Math.sin(rad);
+  ladderBase(a, 7, 0, (p) => at(O[0] + (p[0] - O[0]) * cs - (p[1] - O[1]) * sn, O[1] + (p[0] - O[0]) * sn + (p[1] - O[1]) * cs, p[2]));
+  const lq = back ? 1 - span(ph, 0.24, 0.34) : raw(7);
+  letters.forEach(([ch], k) => { const g = rad + (k * Math.PI) / 2; setLetter(a, at(O[0] + R * Math.cos(g), O[1] + R * Math.sin(g)), ch, clamp(lq * 4 - k)); });
+  const lay = back ? 1 - span(ph, 0.12, 0.24) : raw(8);
+  const g0 = ramp(lay * 10, 0, 1);
+  if (g0 > 0.01) a.ring(mark, 0.03 * g0, guide, 0.9);
+  const going = turn >= 9 && !back ? moves[n].map(([id]) => id) : [];
+  states[0].forEach((home, id) => {
+    const g = ramp(lay * 10 - (id + 1), 0, 1);
+    if (g <= 0.01) return;
+    let p;
+    if (turn < 9) p = slot(home);
+    else if (back) p = mix(slot(states[4][id]), slot(home), ramp(ph, 0, 0.12));
+    else { const j = going.indexOf(id), q = j < 0 ? 0 : ramp(span(ph, 0.7, 1) * going.length - j, 0, 1); p = mix(slot(states[n][id]), slot(states[n + 1][id]), q); }
+    a.ring(p, 0.02 * g, ink, 1);
+  });
+  say(turn === 7 ? Math.max(1, Math.min(4, Math.ceil(lq * 4))) : turn === 8 ? Math.max(1, Math.min(9, Math.ceil(lay * 10) - 1)) : turn <= 12 ? n + 1 : '');
+}
+export const glyphDreidel = {
+  id: 'glyph-to-dreidel', title: 'From zero to a dreidel', group: 'Ladders and returning paths', day: 11, planar: true,
+  period: topCaptions.length, turnMs: 4200,
+  turnDuration: (turn) => [2450, 2500, 2700, 2850, 3950, 4400, 3200, 4200, 5200, 5200, 6000, 4600, 5600, 10500][turn] ?? 4200,
+  animateStep: true,
+  source: 'Futuro · the inscribed dice', sourceUrl: 'https://futuro.studio/dao/dreidel/',
+  details: 'An alt of “From zero to a neural network”, which it follows as far as the square. Seen from above the square is a four-sided top. Each side takes a letter. A pot of four pieces and a pile of five are laid one ring at a time. The top is spun four times and each letter’s rule is carried out one piece at a time: Shin puts one in, Hei takes half, Nun takes nothing, Gimel takes the pot. Then everything returns the way it came. The shaded top with its controls stays at /dao/dreidel/.',
+  draw: dreidelTop,
+};
+
+// ---- the Sator square: five rows of five, read round the outside and through the middle ----
+const SAT = (() => {
+  const c = corner(0), w = 0.87 / 5, text = 'SATORAREPOTENETOPERAROTAS';
+  const cell = (i, j) => at(c[0] + (i + 0.5) * w, c[1] + 0.87 - (j + 0.5) * w);
+  const lines = [];
+  for (let k = 1; k < 5; k++) lines.push([at(c[0] + k * w, c[1]), at(c[0] + k * w, c[1] + 0.87)]);
+  for (let k = 1; k < 5; k++) lines.push([at(c[0], c[1] + 0.87 - k * w), at(c[0] + 0.87, c[1] + 0.87 - k * w)]);
+  const run = (from, to) => Array.from({ length: 5 }, (_, k) => [from[0] + ((to[0] - from[0]) * k) / 4, from[1] + ((to[1] - from[1]) * k) / 4]);
+  const walks = [run([0, 0], [4, 0]), run([4, 0], [4, 4]), run([4, 4], [0, 4]), run([0, 4], [0, 0]), run([0, 2], [4, 2])];
+  return { c, cell, lines, text, walks, word: (walk) => walk.map(([i, j]) => text[j * 5 + i]).join('') };
+})();
+const satCaptions = [
+  ...ladderOpening,
+  ['A square', 'Rule it into five rows of five.'],
+  ['Five by five · line {k} of 8', 'Four lines down and four across make twenty-five places.'],
+  ['Twenty-five letters · {k} of 25', 'Set a letter in each place, row by row.'],
+  ['Across the top · {k}', 'The gold ring leaves the point and reads the top row from the left.'],
+  ['Down the right · {k}', 'It turns the corner and reads down.'],
+  ['Back along the bottom · {k}', 'It turns again and reads from right to left.'],
+  ['Up the left · {k}', 'And up, back to where the reading began. Round the outside: SATOR, ROTAS, SATOR, ROTAS.'],
+  ['Through the middle · {k}', 'The middle row reads the same both ways, and so does the middle column. N stays at the centre.'],
+  ['Back to the point', 'The ring goes home, the letters lift, the lines draw back, and every stroke returns the way it came.'],
+];
+function satorSquare(a) {
+  const turn = a.turn, ph = a.phase, { c, cell, lines, text, walks, word } = SAT;
+  const say = (k) => { const [t, r] = satCaptions[turn]; a.caption(t.replace('{k}', k) + '\n' + r); };
+  if (turn < 7) { ladderBase(a, turn, ph); say(''); return; }
+  const back = turn === 14, raw = (i) => (i < turn ? 1 : i === turn ? ph : 0);
+  if (back && ph >= 0.42) { ladderBack(a, span(ph, 0.42, 0.94), 7); say(''); return; }
+  ladderBase(a, 7, 0);
+  const lq = (back ? 1 - span(ph, 0.3, 0.42) : raw(7)) * 8;
+  lines.forEach(([p, e], k) => { const u = ramp(lq - k, 0, 1); if (u > 0) a.line(p, mix(p, e, u), guide, 0.8); });
+  const tq = (back ? 1 - span(ph, 0.08, 0.3) : raw(8)) * 25;
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) setLetter(a, cell(i, j), text[j * 5 + i], clamp(tq - (j * 5 + i)));
+  let k = '';
+  if (turn >= 9 && turn <= 13) {
+    const walk = walks[turn - 9], lead = turn === 9 || turn === 13 ? 0.22 : 0, u = span(ph, lead, 1) * 4;
+    const from = turn === 9 ? c : turn === 13 ? cell(0, 0) : null;
+    const first = cell(...walk[0]);
+    let p;
+    if (from && ph < lead) p = mix(from, first, ramp(ph, 0, lead));
+    else { const s = Math.min(3, Math.floor(u)); p = mix(cell(...walk[s]), cell(...walk[s + 1]), ramp(u - s, 0, 1)); }
+    if (turn > 9 || ph > 0) a.ring(p, 0.063, gold, 1.35);
+    k = ph < lead ? '' : word(walk).slice(0, Math.min(5, 1 + Math.floor(u + 0.5)));
+  } else if (back && ph < 0.08) a.ring(mix(cell(4, 2), c, ramp(ph, 0, 0.08)), 0.063, gold, 1.35);
+  say(turn === 7 ? Math.max(1, Math.min(8, Math.ceil(lq))) : turn === 8 ? Math.max(1, Math.min(25, Math.ceil(tq))) : k);
+}
+export const glyphSator = {
+  id: 'glyph-to-sator', title: 'From zero to the Sator square', group: 'Ladders and returning paths', day: 11, planar: true,
+  period: satCaptions.length, turnMs: 4200,
+  turnDuration: (turn) => [2450, 2500, 2700, 2850, 3950, 4400, 3200, 4600, 9000, 4600, 3600, 3600, 3600, 4600, 11500][turn] ?? 4200,
+  animateStep: true,
+  source: 'Futuro · the inscribed dice', sourceUrl: 'https://futuro.studio/dao/wordcel/?draft=square',
+  details: 'An alt of “From zero to a neural network”, which it follows as far as the square. The square is ruled into five rows of five, one line at a time, and the twenty-five letters of the Sator square are set one at a time. A gold ring then reads it: across the top, down the right, back along the bottom and up the left, and through the middle. Then everything returns the way it came. The twenty-five dice with their controls stay at /dao/wordcel/?draft=square.',
+  draw: satorSquare,
+};
+
+// ---- the turning Wordcel: sixteen letters on sixteen corners, and one cell turned four times ----
+const CEL = (() => {
+  const text = 'SATORAREPOTENETO';
+  const turnOnce = (id) => (id & 8 ? (id & ~3) | (1 - ((id >> 1) & 1)) | ((id & 1) << 1) : id);
+  const place = [Array.from({ length: 16 }, (_, id) => id)];
+  for (let k = 0; k < 4; k++) place.push(place[k].map(turnOnce));
+  const read = (k) => { const slots = Array(16); place[k].forEach((at16, id) => { slots[at16] = text[id]; }); return slots.join(''); };
+  return { text, place, read };
+})();
+const celCaptions = [
+  ...ladderOpening,
+  ['A square', 'Hold its four corners still and draw out four copies.'],
+  ['Four corners', 'Four old corners and four copies make a cube. Hold the cube still and draw out its twin.'],
+  ['A cube', 'Eight old corners and eight copies make sixteen. The smaller cube is the copy.'],
+  ['Sixteen letters · {k} of 16', 'Set a letter on each corner, in the order of the corners’ addresses.'],
+  ...[1, 2, 3, 4].map((n) => ['Quarter turn ' + n + ' of 4 · {k}', n < 4 ? 'The smaller cube turns a quarter. Its eight letters each move one corner on. The other eight stay.' : 'The fourth quarter brings every letter home. One whole turn counts as one.']),
+  ['Back to the point', 'The letters lift, and every stroke returns the way it came.'],
+];
+function turningWordcel(a) {
+  const turn = a.turn, ph = a.phase, { text, place, read } = CEL, P = poses[9];
+  const say = (k) => { const [t, r] = celCaptions[turn]; a.caption(t.replace('{k}', k) + '\n' + r); };
+  if (turn < 9) { ladderBase(a, turn, ph); say(''); return; }
+  const back = turn === 14;
+  if (back && ph >= 0.25) { ladderBack(a, span(ph, 0.25, 0.94), 9); say(''); return; }
+  ladderBase(a, 9, 0);
+  const tq = (back ? 1 - span(ph, 0, 0.25) : turn === 9 ? ph : 1) * 16;
+  const n = turn - 10, moving = n >= 0 && n < 4, u = moving ? ramp(ph, 0.08, 0.92) : 0;
+  const lift = (p) => at(p[0] + 0.045, p[1] + 0.05, p[2]);
+  for (let id = 0; id < 16; id++) {
+    const p = moving ? mix(P[place[n][id]], P[place[n + 1][id]], u) : P[id];
+    setLetter(a, lift(p), text[id], clamp(tq - id));
+  }
+  say(turn === 9 ? Math.max(1, Math.min(16, Math.ceil(tq))) : moving ? read(ph < 0.92 ? n : n + 1) : '');
+}
+export const glyphWordcel = {
+  id: 'glyph-to-wordcel', title: 'From zero to the turning Wordcel', group: 'Ladders and returning paths', day: 11, planar: true,
+  period: celCaptions.length, turnMs: 4200,
+  turnDuration: (turn) => [2450, 2500, 2700, 2850, 3950, 4400, 3850, 7100, 7900, 7400, 4200, 4200, 4200, 4600, 13000][turn] ?? 4200,
+  animateStep: true,
+  source: 'Futuro · the inscribed dice', sourceUrl: 'https://futuro.studio/dao/wordcel/',
+  details: 'An alt of “From zero to a neural network”, which it follows as far as the sixteen corners of the cube and its twin. A letter is set on each corner, one at a time. Then the smaller cube is turned a quarter, four times: each time its eight letters move one corner on and the other eight stay, and the fourth quarter brings every letter home. This is the Wordcel of December 10 whose cubic cell could be turned, sixteen letters on sixteen small cubes; that page was replaced the same day by the opening die at /dao/wordcel/ and is in the site’s history at commit 7e3b5df.',
+  draw: turningWordcel,
+};
