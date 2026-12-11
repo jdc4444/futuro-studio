@@ -2343,7 +2343,7 @@ function stonesBuild() {
   tierFrom[N] = collar.length / 3;
   // 4. the earth: the tableland's surface at the stone's own spacing, outward from Khufu's foot; not under the
   //    three pyramids, not in the socket round Khufu, not in the quarry
-  const baseHW = .5 * B, [qx, qz] = UNBUILT_QUARRY_POS, bins = 256, far = 1.7, binOf = d => Math.min(bins - 1, Math.max(0, Math.floor((d - baseHW * 1.12) / (far - baseHW * 1.12) * bins)));
+  const baseHW = .5 * B, [qx, qz] = UNBUILT_QUARRY_POS, bins = 256, far = 1.57, binOf = d => Math.min(bins - 1, Math.max(0, Math.floor((d - baseHW * 1.12) / (far - baseHW * 1.12) * bins)));
   const inQuarry = (x, z) => { const qdx = (x - qx) / .28, qdz = (z - qz) / .19, th = Math.atan2(qdz, qdx); return Math.hypot(qdx, qdz) / (1 + .14 * Math.cos(2 * th) - .22 * Math.max(0, -Math.sin(th))) < 1; };
   const under = (site, x, z) => Math.max(Math.abs(x - site.pos[0]), Math.abs(z - site.pos[1])) < .5 * site.b / S * 1.05;
   const perBin = new Int32Array(bins + 1), keepE = [];
@@ -2424,7 +2424,8 @@ function everyStone(a) {
   }
   if (s4 > .002 && s4 < .998) {                                                             // travelling out over the earth
     const side = (x0, z0, x1, z1) => seq(9).map(i => { const x = lerpNum(x0, x1, i / 8), z = lerpNum(z0, z1, i / 8); return [x, unbuiltTablelandY(x, z) + .004, z]; });
-    for (const [x0, z0, x1, z1] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) lines(a, side(cx + x0 * reach, cz + z0 * reach, cx + x1 * reach, cz + z1 * reach), false, gold, 1.2);
+    const inX = x => Math.max(-1.14, Math.min(1.20, x)), inZ = z => Math.max(-.76, Math.min(.82, z));     // not past the tableland's edge
+    for (const [x0, z0, x1, z1] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) lines(a, side(inX(cx + x0 * reach), inZ(cz + z0 * reach), inX(cx + x1 * reach), inZ(cz + z1 * reach)), false, gold, 1.2);
   }
   if (s5 > .002 && s5 < .998) {                                                             // travelling in: a smaller pyramid
     const inM = depth * STONE_WIDTH_M, hw = (.5 * UNBUILT_KHUFU.b - inM) / S, apex = [cx, UNBUILT_Y_BASE + H * (1 - 2 * inM / UNBUILT_KHUFU.b), cz];
