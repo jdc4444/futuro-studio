@@ -47,7 +47,9 @@ export class Stage{
       face:(ps,c=null)=>{if(flag('faces')&&ps.length>=3)push('face',ps.map(project),color(c),0,true,-.0001)},
       // A cloud: points handed over as one block of x, y, z and drawn as light, not one mark at a time.
       // light is each point's share (1 is one full point); back is the share kept by points behind the center.
-      cloud:(pts,from,to,light=1,back=.3)=>{if(flag('edges')&&to>from&&light>0)clouds.push([pts,from,to,light,back])},
+      // still says the block's contents do not change while its other arguments stay the same, so the stage may
+      // keep the painted cloud from one frame to the next when nothing about it or the sightline has changed.
+      cloud:(pts,from,to,light=1,back=.3,still=false)=>{if(flag('edges')&&to>from&&light>0)clouds.push([pts,from,to,light,back,still])},
       label:(p,text)=>{if(flag('labels')&&text)labels.push([project(p),text])},
       caption:s=>{if(flag('labels')&&s)captions.push(String(s))}
     };
@@ -63,12 +65,13 @@ export class Stage{
       const cw=Math.max(2,Math.round(w)),ch=Math.max(2,Math.round(h));
       if(!this.cloudAcc||this.cloudAcc.length!==cw*ch){
         this.cloudAcc=new Float32Array(cw*ch);this.cloudCanvas=this.cloudCanvas||document.createElement('canvas');
-        this.cloudCanvas.width=cw;this.cloudCanvas.height=ch;this.cloudImage=this.cloudCanvas.getContext('2d').createImageData(cw,ch);
+        this.cloudCanvas.width=cw;this.cloudCanvas.height=ch;this.cloudImage=this.cloudCanvas.getContext('2d').createImageData(cw,ch);this.cloudKept=null;
       }
-      const acc=this.cloudAcc,m=matrix,ox=w/2,oy=h/2;acc.fill(0);
-      for(const [pts,from,to,light,back] of clouds){
-        const front=2.4*light,behind=front*back;
-        for(let i=from*3,end=to*3;i<end;i+=3){
+      const acc=this.cloudAcc,m=matrix,ox=w/2,oy=h/2;
+      // add (or, with sign -1, take away) the light of points from..to of a block, every step-th point
+      const splat=(pts,from,to,light,back,step,sign)=>{
+        const front=2.4*light*step*sign,behind=front*back;
+        for(let i=from*3,end=to*3;i<end;i+=3*step){
           const x=pts[i],y=pts[i+1],z=pts[i+2];let sx,sy2,sz;
           if(m){sx=ox+scale*(m[0]*x+m[4]*y+m[8]*z);sy2=oy-scale*(m[1]*x+m[5]*y+m[9]*z);sz=m[2]*x+m[6]*y+m[10]*z}
           else{const v=sy*x+cy*z;sx=ox+scale*(cy*x-sy*z);sy2=oy-scale*(cp*y-sp*v);sz=cp*v+sp*y}
@@ -77,10 +80,29 @@ export class Stage{
           const tx=fx-x0,ty=fy-y0,q=sz>0?front:behind,k=y0*cw+x0;
           acc[k]+=q*(1-tx)*(1-ty);acc[k+1]+=q*tx*(1-ty);acc[k+cw]+=q*(1-tx)*ty;acc[k+cw+1]+=q*tx*ty;
         }
+      };
+      const sight=[cw,ch,scale,this.inkRGB].concat(m?[m[0],m[1],m[2],m[4],m[5],m[6],m[8],m[9],m[10]]:[cy,sy,cp,sp]);
+      const kept=this.cloudKept,sameSight=Boolean(kept)&&kept.sight.length===sight.length&&sight.every((v,i)=>v===kept.sight[i]);
+      // The same still blocks as last frame, seen along the same sightline: the painted cloud is kept, and only the
+      // points a block has gained or lost at its end are added or taken away.
+      const grows=sameSight&&!kept.thin&&kept.list.length===clouds.length&&clouds.every((c,i)=>{const was=kept.list[i];return c[5]&&was[5]&&c[0]===was[0]&&c[1]===was[1]&&c[3]===was[3]&&c[4]===was[4]});
+      let repaint=true,thin=1;
+      if(grows){
+        repaint=false;
+        clouds.forEach((c,i)=>{const was=kept.list[i][2];if(c[2]>was){splat(c[0],was,c[2],c[3],c[4],1,1);repaint=true}else if(c[2]<was){splat(c[0],c[2],was,c[3],c[4],1,-1);repaint=true}});
+      }else{
+        // While the sightline is moving, a very large cloud is painted from every eighth point; it is painted whole
+        // on the first frame the sightline rests.
+        let total=0;for(const c of clouds)total+=c[2]-c[1];
+        if(kept&&!sameSight&&total>400000)thin=8;
+        acc.fill(0);for(const c of clouds)splat(c[0],c[1],c[2],c[3],c[4],thin,1);
       }
-      const d=this.cloudImage.data,ink=this.inkRGB.split(',').map(Number);
-      for(let i=0,j=0;i<acc.length;i++,j+=4){const v=acc[i];if(v>0){d[j]=ink[0];d[j+1]=ink[1];d[j+2]=ink[2];d[j+3]=255*(1-Math.exp(-v))}else d[j+3]=0}
-      this.cloudCanvas.getContext('2d').putImageData(this.cloudImage,0,0);
+      if(repaint){
+        const d=this.cloudImage.data,ink=this.inkRGB.split(',').map(Number);
+        for(let i=0,j=0;i<acc.length;i++,j+=4){const v=acc[i];if(v>1e-4){d[j]=ink[0];d[j+1]=ink[1];d[j+2]=ink[2];d[j+3]=255*(1-Math.exp(-v))}else d[j+3]=0}
+        this.cloudCanvas.getContext('2d').putImageData(this.cloudImage,0,0);
+      }
+      this.cloudKept={sight,list:clouds,thin:thin>1};
       ctx.imageSmoothingEnabled=true;ctx.drawImage(this.cloudCanvas,0,0,w,h);
     }
     for(const m of marks){

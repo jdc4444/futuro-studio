@@ -2286,58 +2286,161 @@ function unbuiltPyramid(a, uOffset = 0, period = 64, cutaway = false, lean = fal
   caption(a, `Stone balance: ${st.bedrock.toFixed(2)} bedrock + ${builtSum.toFixed(2)} built + ${st.transit.toFixed(2)} in transit + ${st.remainder.toFixed(2)} reserve = ${st.total.toFixed(2)} Mt · ${surpTxt} · wedge ramps ${tPack.gradeDeg.toFixed(1)}° · face ${UNBUILT_PYR_DEG.toFixed(2)}°`);
 }
 
-// An alt of The unbuilt pyramid: Khufu with its collar half down, looked at closer and closer. The seams are drawn
-// in gold for now: where masonry stands on bedrock, where the collar meets the finished face, and the two seams of
-// the drawing itself, outline to courses and courses to stones. Then the collar comes the rest of the way down,
-// and every stone of the four faces is shown, as one cloud. The last turn returns.
-const STONE_COURSES = 210, STONE_WIDTH_M = 1.27;
-const STONES = { buf: null, upTo: null, total: 0 };
+// An alt of The unbuilt pyramid: Khufu with its collar half down, looked at closer and closer, all the way down.
+// The seams are drawn in gold for now. The figure's own: masonry on bedrock, collar against finished face, the
+// quarry's edge. The drawing's: outline to courses, courses to stones, the collar to its stones, the earth to its
+// surface, and at the last the stones of the faces to every stone behind them. The last turn returns.
+const STONE_COURSES = 210, STONE_WIDTH_M = 1.27, STONE_HEIGHT_M = UNBUILT_KHUFU.h / STONE_COURSES;
+const STONES = { faces: null };
+const stonesInCourse = k => Math.max(1, Math.round(UNBUILT_KHUFU.b * (1 - (k + .5) / STONE_COURSES) / STONE_WIDTH_M));
 function stonesBuild() {
-  if (STONES.buf) return;
-  const [cx, cz] = UNBUILT_KHUFU.pos, H = UNBUILT_KHUFU.h / UNBUILT_SCALE_M, B = UNBUILT_KHUFU.b / UNBUILT_SCALE_M;
-  const out = [], upTo = new Int32Array(STONE_COURSES + 1);    // upTo[j]: the stones of the top j courses
-  for (let j = 0; j < STONE_COURSES; j++) {
-    const v = (STONE_COURSES - 1 - j + .5) / STONE_COURSES, n = Math.max(1, Math.round(UNBUILT_KHUFU.b * (1 - v) / STONE_WIDTH_M));
-    const hw = .5 * B * (1 - v), y = UNBUILT_Y_BASE + v * H;
-    if (n === 1) out.push(cx, y, cz);
-    else for (let i = 0; i < n - 1; i++) {
-      const d = -hw + 2 * hw * (i + .5) / (n - 1);
-      out.push(cx + d, y, cz + hw, cx + hw, y, cz - d, cx - d, y, cz - hw, cx - hw, y, cz + d);
+  if (STONES.faces) return;
+  const S = UNBUILT_SCALE_M, [cx, cz] = UNBUILT_KHUFU.pos, H = UNBUILT_KHUFU.h / S, B = UNBUILT_KHUFU.b / S, w = STONE_WIDTH_M / S;
+  // one ring of a course, `deep` stones in from the face: the stones on the four sides of a square
+  const ringOf = (k, deep, put) => {
+    const n = stonesInCourse(k), m = n - 2 * deep, hw = .5 * B * (1 - (k + .5) / STONE_COURSES), y = UNBUILT_Y_BASE + (k + .5) / STONE_COURSES * H;
+    const at = i => -hw + (i + .5) * 2 * hw / n;
+    if (m === 1) { put(cx + at(deep), y, cz + at(deep)); return; }
+    for (let i = deep; i < n - 1 - deep; i++) {
+      put(cx + at(i), y, cz + at(deep)); put(cx + at(n - 1 - deep), y, cz + at(i));
+      put(cx + at(n - 1 - i), y, cz + at(n - 1 - deep)); put(cx + at(deep), y, cz + at(n - 1 - i));
     }
-    upTo[j + 1] = out.length / 3;
+  };
+  // 1. the stones of the four faces, from the top course down
+  const faces = [], facesUpTo = new Int32Array(STONE_COURSES + 1);
+  for (let j = 0; j < STONE_COURSES; j++) { ringOf(STONE_COURSES - 1 - j, 0, (x, y, z) => faces.push(x, y, z)); facesUpTo[j + 1] = faces.length / 3; }
+  // 2. every stone behind the faces, ordered by how many stones deep it lies
+  const deepest = Math.floor((stonesInCourse(0) - 1) / 2), perDepth = new Int32Array(deepest + 2);
+  for (let k = 0; k < STONE_COURSES; k++) { const n = stonesInCourse(k); for (let d = 1; 2 * d < n; d++) { const m = n - 2 * d; perDepth[d] += m === 1 ? 1 : 4 * (m - 1); } }
+  const innerUpTo = new Int32Array(deepest + 2);
+  for (let d = 1; d <= deepest; d++) innerUpTo[d] = innerUpTo[d - 1] + perDepth[d];
+  const inner = new Float32Array(innerUpTo[deepest] * 3), cursor = Int32Array.from(innerUpTo);
+  for (let k = 0; k < STONE_COURSES; k++) { const n = stonesInCourse(k); for (let d = 1; 2 * d < n; d++) ringOf(k, d, (x, y, z) => { const o = cursor[d - 1]++ * 3; inner[o] = x; inner[o + 1] = y; inner[o + 2] = z; }); }
+  // 3. the collar's stones: the walls and the deck of each of its tiers, tier by tier from the top, each from its top down
+  const N = UNBUILT_KHUFU.courses, dh = UNBUILT_KHUFU.h / N, collar = [], heights = [], tierFrom = new Int32Array(N + 1);
+  for (let k = N - 1; k >= 0; k--) {
+    tierFrom[N - 1 - k] = collar.length / 3;
+    const g = unbuiltStepGeomM(UNBUILT_KHUFU, k, 'frustum'), hwM = .5 * g.w0, sM = hwM - g.notchM, yTopM = (k + 1) * dh;
+    const inM = k < N - 1 ? .5 * unbuiltStepGeomM(UNBUILT_KHUFU, k + 1, 'frustum').w0 : .5 * UNBUILT_KHUFU.b * (1 - (k + 1) / N);
+    const put = (xm, ym, zm) => { collar.push(cx + xm / S, UNBUILT_Y_BASE + ym / S, cz + zm / S); heights.push(ym); };
+    // the deck, just under the tier's top: a lattice between this tier's wall and the next tier's
+    const per = Math.max(2, Math.round(2 * hwM / STONE_WIDTH_M));
+    for (let i = 0; i < per; i++) for (let j = 0; j < per; j++) {
+      const xm = -hwM + (i + .5) * 2 * hwM / per, zm = -hwM + (j + .5) * 2 * hwM / per, ax = Math.abs(xm), az = Math.abs(zm);
+      if (Math.max(ax, az) > inM && !(ax > sM && az > sM)) put(xm, yTopM - .01, zm);
+    }
+    // the walls: the twelve-sided notched ring, course by course from the top of the tier
+    const ringM = [[-sM, hwM], [sM, hwM], [sM, sM], [hwM, sM], [hwM, -sM], [sM, -sM], [sM, -hwM], [-sM, -hwM], [-sM, -sM], [-hwM, -sM], [-hwM, sM], [-sM, sM]];
+    const rows = Math.max(1, Math.round(dh / STONE_HEIGHT_M));
+    for (let c = 0; c < rows; c++) {
+      const ym = yTopM - (c + .5) * dh / rows;
+      for (let e = 0; e < 12; e++) {
+        const [x0, z0] = ringM[e], [x1, z1] = ringM[(e + 1) % 12], len = Math.hypot(x1 - x0, z1 - z0), count = Math.max(1, Math.round(len / STONE_WIDTH_M));
+        for (let i = 0; i < count; i++) { const f = (i + .5) / count; put(x0 + (x1 - x0) * f, ym, z0 + (z1 - z0) * f); }
+      }
+    }
   }
-  STONES.buf = Float32Array.from(out); STONES.upTo = upTo; STONES.total = out.length / 3;
+  tierFrom[N] = collar.length / 3;
+  // 4. the earth: the tableland's surface at the stone's own spacing, outward from Khufu's foot; not under the
+  //    three pyramids, not in the socket round Khufu, not in the quarry
+  const baseHW = .5 * B, [qx, qz] = UNBUILT_QUARRY_POS, bins = 256, far = 1.7, binOf = d => Math.min(bins - 1, Math.max(0, Math.floor((d - baseHW * 1.12) / (far - baseHW * 1.12) * bins)));
+  const inQuarry = (x, z) => { const qdx = (x - qx) / .28, qdz = (z - qz) / .19, th = Math.atan2(qdz, qdx); return Math.hypot(qdx, qdz) / (1 + .14 * Math.cos(2 * th) - .22 * Math.max(0, -Math.sin(th))) < 1; };
+  const under = (site, x, z) => Math.max(Math.abs(x - site.pos[0]), Math.abs(z - site.pos[1])) < .5 * site.b / S * 1.05;
+  const perBin = new Int32Array(bins + 1), keepE = [];
+  for (let x = -1.14 + w / 2; x < 1.20; x += w) for (let z = -.76 + w / 2; z < .82; z += w) {
+    const d = Math.max(Math.abs(x - cx), Math.abs(z - cz));
+    if (d < baseHW * 1.12 || under(UNBUILT_KHAFRE, x, z) || under(UNBUILT_MENKAURE, x, z) || inQuarry(x, z)) continue;
+    keepE.push(x, z, binOf(d)); perBin[binOf(d) + 1]++;
+  }
+  const earthUpTo = new Int32Array(bins + 1);
+  for (let b = 1; b <= bins; b++) earthUpTo[b] = earthUpTo[b - 1] + perBin[b];
+  const earth = new Float32Array(earthUpTo[bins] * 3), spot = Int32Array.from(earthUpTo);
+  for (let i = 0; i < keepE.length; i += 3) { const o = spot[keepE[i + 2]]++ * 3; earth[o] = keepE[i]; earth[o + 1] = unbuiltTablelandY(keepE[i], keepE[i + 1]) + .002; earth[o + 2] = keepE[i + 1]; }
+  Object.assign(STONES, { faces: Float32Array.from(faces), facesUpTo, inner, innerUpTo, deepest, collar: Float32Array.from(collar), collarHeights: Float32Array.from(heights), tierFrom,
+    earth, earthUpTo, bins, earthNear: baseHW * 1.12, earthFar: far, scratch: new Float32Array(60000 * 3) });
 }
 function everyStone(a) {
-  const t = frame(a, 10), ph = clampUnit(a.phase), e = ph * ph * (3 - 2 * ph);
-  // the base figure's own clock: held at 27 for two turns, then on to 34 as the collar comes down, then back
-  const U = t < 2 ? 27 : t < 9 ? 27 + (t - 2) + ph : 34 - 7 * e;
+  const t = frame(a, 14), ph = clampUnit(a.phase), e = ph * ph * (3 - 2 * ph);
+  // the base figure's own clock: held at 27, then on to 34 as the collar comes down, held, and back
+  const U = t < 4 ? 27 : t < 11 ? 27 + (t - 4) + ph : t < 13 ? 34 : 34 - 7 * e;
   const view = Object.create(a);
   view.turn = Math.floor(Math.min(U, 63.999)); view.phase = U - view.turn; view.label = () => {}; view.caption = () => {};
   unbuiltPyramid(view, 0, 64);
   stonesBuild();
-  const cut = 1 - unbuiltPyramidState(U).pCarve1;               // how high the collar still stands, as a share of the height
-  const s1 = t === 0 ? 1 - (1 - cut) * e : t === 9 ? Math.max(cut, (e - .35) / .65) : cut;   // outline below, courses above
-  const s2 = t === 0 ? 1 : t === 1 ? 1 - (1 - cut) * e : t === 9 ? Math.max(cut, e) : cut;   // courses below, stones above
-  const [cx, cz] = UNBUILT_KHUFU.pos, H = UNBUILT_KHUFU.h / UNBUILT_SCALE_M, B = UNBUILT_KHUFU.b / UNBUILT_SCALE_M;
+  const S = UNBUILT_SCALE_M, [cx, cz] = UNBUILT_KHUFU.pos, H = UNBUILT_KHUFU.h / S, B = UNBUILT_KHUFU.b / S, N = UNBUILT_KHUFU.courses;
+  const cut = 1 - unbuiltPyramidState(U).pCarve1, back = t === 13;
+  // the five seams of the drawing, each a number that only moves
+  const s1 = t === 0 ? 1 - (1 - cut) * e : back ? Math.max(cut, (e - .35) / .65) : cut;      // outline below, courses above
+  const s2 = t === 0 ? 1 : t === 1 ? 1 - (1 - cut) * e : back ? Math.max(cut, e) : cut;      // courses below, stones above
+  const s3 = t < 2 || back ? 0 : t === 2 ? e : 1;                                     // how far down the collar its stones are shown
+  const s4 = t < 3 ? 0 : t === 3 ? e : back ? 1 - e : 1;                                     // how far out over the earth
+  const s5 = t < 11 ? 0 : t === 11 ? e : back ? Math.max(0, 1 - 2 * e) : 1;                  // how deep into the pyramid
   const ring = (v, color, width) => {
     const hw = .5 * B * (1 - v), y = UNBUILT_Y_BASE + v * H;
     if (hw > 1e-4) lines(a, [[cx - hw, y, cz - hw], [cx + hw, y, cz - hw], [cx + hw, y, cz + hw], [cx - hw, y, cz + hw]], true, color, width);
   };
-  // every course between the two seams of the drawing: a ring of four lines
+  // every course between the first two seams: a ring of four lines
   for (let k = 0; k < STONE_COURSES; k++) { const v = (k + .5) / STONE_COURSES; if (v >= s1 && v < s2) ring(v, quiet, .5); }
-  // every stone of the faces above the second seam: one cloud, no stone dimmer for being behind
+  // every stone of the faces above the second seam
   const top = STONE_COURSES - Math.max(0, Math.min(STONE_COURSES, Math.ceil(STONE_COURSES * s2 - .5)));
-  if (top > 0) a.cloud(STONES.buf, 0, STONES.upTo[top], .14, 1);
+  const shownFaces = top > 0 ? STONES.facesUpTo[top] : 0;
+  if (shownFaces) a.cloud(STONES.faces, 0, shownFaces, .14, 1, true);
+  // the collar's stones, from its top down to the third seam; the tier being taken down is drawn in as the base draws it
+  let shownCollar = 0;
+  const collarTopM = cut * UNBUILT_KHUFU.h, tiers = Math.ceil(cut * N - 1e-6), lowM = collarTopM * (1 - s3);
+  if (s3 > 0 && tiers > 0) {
+    const Hs = STONES.collarHeights, firstBelow = (from, to, yM) => { let lo = from, hi = to; while (lo < hi) { const mid = (lo + hi) >> 1; if (Hs[mid] > yM) lo = mid + 1; else hi = mid; } return lo; };
+    for (let k = tiers - 1; k >= 0; k--) {
+      const from = STONES.tierFrom[N - 1 - k], to = STONES.tierFrom[N - k];
+      const i0 = firstBelow(from, to, collarTopM), i1 = firstBelow(from, to, lowM);          // heights fall along a tier's stones
+      if (i1 <= i0) continue;
+      const frac = (Math.min((k + 1) / N, cut) - k / N) * N;
+      if (k === tiers - 1 && frac < .35) {
+        // this tier is being shaved in toward the face: move its stones in with it
+        const g = unbuiltStepGeomM(UNBUILT_KHUFU, k, 'frustum'), fullHW = .5 * g.w0 / S, hw = lerpNum(.5 * B * (1 - k / N), fullHW, frac / .35), f = hw / fullHW;
+        const src = STONES.collar, dst = STONES.scratch, count = Math.min(i1 - i0, dst.length / 3);
+        for (let i = 0; i < count; i++) { const o = (i0 + i) * 3, q = i * 3; dst[q] = cx + (src[o] - cx) * f; dst[q + 1] = src[o + 1]; dst[q + 2] = cz + (src[o + 2] - cz) * f; }
+        a.cloud(dst, 0, count, .14, 1); shownCollar += count;
+      } else { a.cloud(STONES.collar, i0, i1, .14, 1, true); shownCollar += i1 - i0; }
+    }
+  }
+  // the earth's surface, out to the fourth seam
+  const reach = STONES.earthNear + (STONES.earthFar - STONES.earthNear) * s4;
+  const shownEarth = s4 > 0 ? STONES.earthUpTo[Math.min(STONES.bins, Math.ceil(s4 * STONES.bins))] : 0;
+  if (shownEarth) a.cloud(STONES.earth, 0, shownEarth, .05, 1, true);
+  // every stone behind the faces, in to the fifth seam
+  const depth = Math.min(STONES.deepest, Math.floor(s5 * STONES.deepest + 1e-9)), shownInner = STONES.innerUpTo[depth];
+  if (shownInner) a.cloud(STONES.inner, 0, shownInner, .0028, 1, true);
   // the seams, in gold for now
-  ring(0, gold, 1.6);
-  if (cut > .002 && cut < .998) ring(cut, gold, 1.6);
+  ring(0, gold, 1.6);                                                                       // masonry on bedrock
+  if (cut > .002 && cut < .998) ring(cut, gold, 1.6);                                       // collar against finished face
+  const [qx, qz] = UNBUILT_QUARRY_POS;                                                      // the quarry's edge
+  lines(a, seq(25).map(i => { const th = i / 24 * tau, horse = 1 + .14 * Math.cos(2 * th) - .22 * Math.max(0, -Math.sin(th)), x = qx + .28 * horse * Math.cos(th), z = qz + .19 * horse * Math.sin(th); return [x, unbuiltTablelandY(x, z), z]; }), false, gold, 1.6);
   if (s1 < .998 && s1 > cut + .002) ring(s1, gold, 1.2);
   if (s2 < .998 && s2 > Math.max(s1, cut) + .002) ring(s2, gold, 1.2);
-  const shown = top > 0 ? STONES.upTo[top] : 0, coursePx = (UNBUILT_KHUFU.h / STONE_COURSES) * a.scale / UNBUILT_SCALE_M;
+  if (s3 > .002 && s3 < .998) {                                                             // travelling down the collar
+    const k = Math.min(N - 1, Math.floor(lowM / (UNBUILT_KHUFU.h / N))), hw = .5 * unbuiltStepGeomM(UNBUILT_KHUFU, k, 'frustum').w0 / S, y = UNBUILT_Y_BASE + lowM / S;
+    lines(a, [[cx - hw, y, cz - hw], [cx + hw, y, cz - hw], [cx + hw, y, cz + hw], [cx - hw, y, cz + hw]], true, gold, 1.2);
+  }
+  if (s4 > .002 && s4 < .998) {                                                             // travelling out over the earth
+    const side = (x0, z0, x1, z1) => seq(9).map(i => { const x = lerpNum(x0, x1, i / 8), z = lerpNum(z0, z1, i / 8); return [x, unbuiltTablelandY(x, z) + .004, z]; });
+    for (const [x0, z0, x1, z1] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) lines(a, side(cx + x0 * reach, cz + z0 * reach, cx + x1 * reach, cz + z1 * reach), false, gold, 1.2);
+  }
+  if (s5 > .002 && s5 < .998) {                                                             // travelling in: a smaller pyramid
+    const inM = depth * STONE_WIDTH_M, hw = (.5 * UNBUILT_KHUFU.b - inM) / S, apex = [cx, UNBUILT_Y_BASE + H * (1 - 2 * inM / UNBUILT_KHUFU.b), cz];
+    if (hw > 1e-3) {
+      const y0 = UNBUILT_Y_BASE; lines(a, [[cx - hw, y0, cz - hw], [cx + hw, y0, cz - hw], [cx + hw, y0, cz + hw], [cx - hw, y0, cz + hw]], true, gold, 1.2);
+      for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) lines(a, [[cx + sx * hw, y0, cz + sz * hw], apex], false, gold, 1.2); }
+  }
+  const num = v => v.toLocaleString('en-US'), coursePx = STONE_HEIGHT_M * a.scale / S, facesAll = STONES.facesUpTo[STONE_COURSES];
   caption(a, t === 0 ? 'Khufu with its collar half down · seams in gold · the outline'
     : t === 1 ? 'Every course above the collar · ' + coursePx.toFixed(2) + ' px each on this screen'
-    : shown.toLocaleString('en-US') + ' of ' + STONES.total.toLocaleString('en-US') + ' stones of the faces, one cloud · the collar ' + (t === 9 ? 'returns' : 'comes down'));
+    : t === 2 ? num(shownFaces) + ' stones of the faces above the collar · next, the collar\'s own'
+    : t === 3 ? num(shownFaces) + ' stones of the faces · ' + num(shownCollar) + ' of the collar · next, the earth'
+    : t < 11 ? num(shownFaces) + ' of ' + num(facesAll) + ' stones of the faces · ' + num(shownCollar) + ' of the collar · the collar comes down'
+    : t === 11 ? 'All ' + num(facesAll) + ' stones of the faces · next, every stone behind them'
+    : t === 12 ? 'Every stone, inside and out · ' + num(facesAll + STONES.innerUpTo[STONES.deepest]) + ' · ' + num(shownEarth) + ' places on the earth'
+    : 'The return');
 }
 
 // ============================================================================
@@ -2401,8 +2504,8 @@ export const studies = [
   make('unbuilt-pyramid', 'The unbuilt pyramid · Collar, carve, and stone balance', LADDERS, 64, 25, 'unbuilt_pyramid',
     'Choi’s top-down masonry-collar construction (Choi 2021; Dubray & Choi 2026 preprint) paired with DamiLee’s plateau stone-cascade model. Level a perimeter socket around a living-rock knoll, quarry south of Khufu with zero imported earth fill, raise a notched stepped masonry collar with wedge ramps (9 m wide below +43 m, 3.6 m above), and unbuild the collar top-down as the smooth 51.85° pyramid emerges; turns 48–63 show the 38×-smaller 42 m collar above 120 m. Seam: the 7° ramp grade and three-pyramid 14.00 Mt stone cascade come from the video model; Khafre’s bonding seams are supplied.',
     a => unbuiltPyramid(a, 0, 64), { day: 9 }),
-  make('unbuilt-pyramid-every-stone', 'The unbuilt pyramid · Seams shown, down to the stone', LADDERS, 10, 5, 'unbuilt_pyramid',
-    'An alt of The unbuilt pyramid. Khufu with its masonry collar half down, looked at closer and closer, with the seams drawn in gold for now: where masonry stands on bedrock, where the collar meets the finished face, and the two seams of the drawing itself. Above the first, every one of the 210 courses is drawn as a ring of four lines, finer than the pixels at this size. Above the second, every stone of the faces is a point in one cloud. Then the collar comes the rest of the way down and all 75,334 stones of the four faces are shown; about two and a quarter million more lie behind them. Seam: the 210 courses and the mean block, 1.27 m square, are round figures, not a survey; real courses and blocks vary.',
+  make('unbuilt-pyramid-every-stone', 'The unbuilt pyramid · Seams shown, down to the stone', LADDERS, 14, 12, 'unbuilt_pyramid',
+    'An alt of The unbuilt pyramid. Khufu with its masonry collar half down, looked at closer and closer, with the seams drawn in gold for now. The figure\'s own seams: masonry on bedrock, collar against finished face, the quarry\'s edge. The drawing\'s seams travel: from the apex down, leaving every one of the 210 courses as a ring of four lines; again, leaving every stone of the faces as a point; down the collar, to its stones; out over the tableland, to the earth\'s surface at the stone\'s own spacing. Then the collar comes the rest of the way down by the figure\'s own motion, until all 75,334 stones of the four faces are shown; and a last seam travels inward, to every stone behind them, about 2.3 million in all. The last turn returns. Seam: 210 courses and a mean block 1.27 m square are round figures, not a survey; the stones are a lattice and real courses and blocks vary; the inside is drawn solid, without its chambers and its bedrock core; Khafre and Menkaure stay as the figure draws them.',
     everyStone, { day: 9, turnMs: 2400, animateStep: true }),
   make('unbuilt-pyramid-earthworks', 'The unbuilt pyramid · Tableland, rock core, and quarry', LADDERS, 14, 0, 'unbuilt_pyramid',
     'Begin at turn 0 on Giza’s untouched sloping limestone tableland: cut a level 230.3 m perimeter socket around a 7.5 m living-bedrock core, drive the 26.2° descending shaft to the −30 m chamber, and open the horseshoe quarry south of Khufu.',
