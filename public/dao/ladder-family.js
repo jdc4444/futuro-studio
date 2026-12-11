@@ -1,4 +1,32 @@
 import {glyphLadder, glyphPicture, glyphDreidel, glyphSator, glyphWordcel} from './glyph-ladder.js';
+import {studies as gamesA} from './games-a.js';
+import {studies as gamesB} from './games-b.js';
+import {studies as gamesC} from './games-c.js';
+import {studies as gamesD} from './games-d.js';
+import {studies as gamesE} from './games-e.js';
+import {studies as gamesF} from './games-f.js';
+// Game figures drawn from zero. The ones listed here were named from the picture alone by readers who were given no captions.
+const shownGames = {
+  "glyph-to-jan-ken": "An alt of “From zero to a neural network”. It follows the ladder to the triangle, puts one throw at each corner and one beating arrow on each side, then plays three rounds: both hands shake for three beats and reveal together. Rock beats scissors, scissors beats paper, paper beats rock; the same throw draws. Three rounds is this figure’s choice. The hands are drawn as a palm with one stroke for each finger.",
+  "glyph-to-sansukumi": "An alt of “From zero to a neural network”. The triangle is used three times over for three older hand games with the same three-way rule. Mushi-ken: frog beats slug, slug beats snake, snake beats frog. Kitsune-ken: fox beats headman, headman beats hunter, hunter beats fox. Tora-ken: mother beats warrior, warrior beats tiger, tiger beats mother. One round of each is played. The gestures themselves are not drawn.",
+  "glyph-to-tic-tac-toe": "An alt of “From zero to a neural network”. It follows the ladder to the clean square, rules it into nine cells, and plays one game: two players take turns placing a mark, and the first line of three wins. Then the eight possible lines are counted one at a time.",
+  "glyph-to-cubic-tic-tac-toe": "An alt of “From zero to a neural network”. It follows the ladder to the cube and sets 27 places in it. A short game ends on a line through the cube’s middle, and then all 49 straight lines of three are counted: 27 along the axes, 18 slanting across a face or a layer, 4 through the centre from corner to corner.",
+  "glyph-to-lo-shu": "An alt of “From zero to a neural network”. It follows the ladder to the clean square and rules it into nine cells. The numbers 1 to 9 are set once each, and every row, every column and both diagonals add to 15: the same eight lines as tic-tac-toe, checked by their sums.",
+  "glyph-to-chess": "An alt of “From zero to a neural network”. It follows the ladder to the clean square, rules it eight by eight, sets the thirty-two pieces one kind at a time, and plays the four-move game called Scholar’s Mate: 1 e4 e5 2 Bc4 Nc6 3 Qh5 Nf6 4 Qxf7. Each piece is a small mark of strokes and dots.",
+  "glyph-to-life": "An alt of “From zero to a neural network”. It follows the ladder to the clean square and rules a grid. Every cell looks at its eight neighbours, and all cells change at once: a live cell stays on two or three live neighbours, an empty cell comes alive on exactly three. Shown: one cell’s eight neighbours, a blinker for two generations, a glider for four.",
+  "glyph-to-seed-counting": "An alt of “From zero to a neural network”. It follows the ladder to the stroke and lays four pits along it. A heap of eleven seeds starts in the lowest pit. Any two seeds in one pit are exchanged for one seed in the next pit up, until every pit holds one seed or none. The pits then read 1011, which is eleven in binary. Eleven is this figure’s choice.",
+  "glyph-to-tchoukaillon": "An alt of “From zero to a neural network”. It follows the ladder to the stroke and lays a store and six numbered pits along it. One player sows: choose a pit holding exactly as many seeds as its distance from the store, and drop one seed in each pit on the way; the last seed must land in the store. The game is won when every pit is empty. The starting board for six seeds was found by search.",
+  "glyph-to-hanoi": "An alt of “From zero to a neural network”. It follows the ladder to the triangle, whose three corners become three pegs. Three disks start on one peg, smallest on top. One top disk moves at a time, onto an empty peg or a larger disk. The whole stack crosses in seven moves, the fewest possible for three disks.",
+  "glyph-to-river-crossing": "An alt of “From zero to a neural network”. It follows the ladder to the stroke, which becomes the river. A ferryman, a wolf, a goat and a cabbage start on one bank; the boat carries the ferryman and at most one other; the wolf may not be left with the goat, nor the goat with the cabbage. All four are across in seven crossings.",
+  "glyph-to-stag-hunt": "An alt of “From zero to a neural network”. It follows the ladder to the clean square, whose four cells hold the four outcomes for two hunters. Hunting stag pays 4 only if the other hunts stag too, and 0 otherwise; hunting hare pays 3 whatever the other does. If the other hunts stag three times in four, the two choices pay the same: 12 and 12 over four tries. The payoffs are the project’s own numbers.",
+  "glyph-to-signaling-urns": "An alt of “From zero to a neural network”. It follows the ladder to the stroke. A hidden thing is drawn; the speaker draws a signal from that thing’s urn; the listener draws a guess from that signal’s urn. When the guess is the thing, one ball is added to each urn that was used, so that pairing becomes more likely. Two things, two signals, one ball of each kind to start and six fixed rounds are this figure’s choices.",
+  "glyph-to-hopscotch": "An alt of “From zero to a neural network”. The ladder’s square shrinks to a key while a court of eight numbered squares grows, with home at the far end. A marker is tossed onto square 3. The player hops out square by square, skipping the marked one, turns in home, hops back and picks the marker up. The body is a walking figure reduced to its joints and bones.",
+  "glyph-to-maypole": "An alt of “From zero to a neural network”. The ladder’s upright stroke is the pole. Four dancers each hold the end of a ribbon; two go one way round and two the other, passing alternately inside and outside, and the ribbons are woven down the pole. Eight passes are shown. The bodies are walking figures reduced to joints and bones.",
+  "glyph-to-octave-fold": "An alt of “From zero to a neural network”. It starts from the ladder’s empty ring. The seven degrees Do Re Mi Fa Sol La Ti are set round it, and the eighth, the upper Do, lands on the first one’s place, one ring further out. Doubling a note’s frequency takes it once round to the same place: the degree stays and the octave count goes up by one. Turning the ring of letter names changes the letter under a degree without moving the degree. Shown in C major from C = 261.63 Hz, equal temperament.",
+  "glyph-to-five-keys": "An alt of “From zero to a neural network”. It follows the ladder to the stroke and stands five keys on it, worth 1, 2, 4, 8 and 16. Each key is up or down, and the keys count from 0 to 8, one count a turn. A raised key counts; in a carry the lower keys fall and the next key rises."
+};
+const game = (s) => ({day: 12, source: 'Futuro · games from zero', ...s, details: shownGames[s.id], turnMs: s.turnMs || (typeof s.turnDuration === 'number' ? s.turnDuration : 2600), turnDuration: typeof s.turnDuration === 'function' ? s.turnDuration : undefined});
+const games = [...gamesA, ...gamesB, ...gamesC, ...gamesD, ...gamesE, ...gamesF].filter((s) => shownGames[s.id]).map(game);
 
 // Native 3D Stage studies for Jacob’s Ladder, calculus & Regge domes,
 // Connes’s spectral triple, Ankh/Rosary carry loops, Wampum belts, and Inca Khipu & Yupana.
@@ -2482,6 +2510,7 @@ export const studies = [
   glyphDreidel,
   glyphSator,
   glyphWordcel,
+  ...games,
   make('jacobs-stairway-axes', 'Jacob’s Ladder · Stairway and return', LADDERS, 56, 10, 'jacobs_stairway_axes',
     'Set a foundation stone at zero along a single road, raise a seven-tier stepped sullām with messengers climbing and descending, open the four cardinal axes at right angles beneath an overarching dome, and close the returning shuv loop back to the stone (Genesis 28:10–17).',
     jacobsStairway),

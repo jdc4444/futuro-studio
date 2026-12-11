@@ -796,3 +796,6 @@ export const glyphWordcel = {
   details: 'An alt of “From zero to a neural network”, which it follows as far as the sixteen corners of the cube and its twin. A letter is set on each corner, one at a time. Then the smaller cube is turned a quarter, four times: each time its eight letters move one corner on and the other eight stay, and the fourth quarter brings every letter home. This is the Wordcel of December 10 whose cubic cell could be turned, sixteen letters on sixteen small cubes; that page was replaced the same day by the opening die at /dao/wordcel/ and is kept as a draft at /dao/glyph-die/draft-cells/.',
   draw: turningWordcel,
 };
+// For the game lanes: the ladder's own tools, so a new module can make an alt of it without copying it.
+export { ladderBase, ladderBack, setLetter, ladderOpening, corner, poses, mix, ramp, clamp, span, at, gold, blue, ink, guide };
+
