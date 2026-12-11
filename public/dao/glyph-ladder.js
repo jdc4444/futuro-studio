@@ -419,7 +419,9 @@ export const glyphLadder = {
 
 // An alt of the figure above. Its first four turns are that figure's own, unchanged:
 // nothing, a point, a stroke, a triangle. From the triangle it goes on to a screen of dots
-// and a picture on it, one mark at a time, and folds back into the point it began from.
+// and a picture on it, one mark at a time, and returns the way it came to the point it began from.
+// One gold marker carries the action: it brings the order, hands the picture on, clears the dots.
+const T = { DOTS: 4, ROWS: 5, GO: 6, UNI: 7, PLACE: 8, ASK: 9, TINT: 10, AGAIN: 11, TWO: 12, DEPTH: 13, GLASS: 14, FRAME: 15, CLEAR: 16, BACK: 17 };
 const PIC = (() => {
   const C = [corner(0), corner(1), corner(2)];
   const F = at(0.754, 0.469), f = 0.2529;
@@ -427,82 +429,93 @@ const PIC = (() => {
   const cols = 12, rows = 10, s = 0.1;
   const g = (i, j) => at(C[0][0] + i * s, C[0][1] + j * s);
   const side = (p, a, b) => (p[0] - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (p[1] - b[1]);
-  const inside = (p, T) => {
-    const d = [side(p, T[0], T[1]), side(p, T[1], T[2]), side(p, T[2], T[0])];
+  const inside = (p, X) => {
+    const d = [side(p, X[0], X[1]), side(p, X[1], X[2]), side(p, X[2], X[0])];
     return !(d.some((v) => v < 0) && d.some((v) => v > 0));
   };
   const Q = [at(-0.06, -0.44), at(0.44, -0.02), at(-0.12, 0.2)];
-  const first = [], second = [];
+  const G = [at(-0.36, -0.07), at(0.21, -0.36), at(0.13, 0.16)];
+  const first = [], second = [], glass = [], marked = [];
   for (let j = 0; j < rows; j++)
     for (let i = 0; i < cols; i++) {
-      const p = g(i, j);
-      if (inside(p, P)) first.push([i, j]);
-      if (inside(p, Q)) second.push([i, j, inside(p, P)]);
+      const p = g(i, j), a = inside(p, P), b = inside(p, Q), c = inside(p, G);
+      if (a) first.push([i, j]);
+      if (b) second.push([i, j, a]);
+      if (c) glass.push([i, j]);
+      if (a || b || c) marked.push(i + ',' + j);
     }
-  return { C, F, f, P, Q, cols, rows, s, g, first, second };
+  const PG = at(C[0][0] - 0.4, C[0][1]), SW = at(0.72, -0.42);
+  return { C, F, P, Q, G, cols, rows, s, g, first, second, glass, marked, PG, SW };
 })();
 const picCaptions = [
-  ['0 · Nothing', 'An empty place on the page. Watch its centre.'],
-  ['A point', 'The page holds a shape as points. Pull a stroke from the first to the second.'],
-  ['Two points', 'Keep the stroke. Open a second arm to the third point.'],
-  ['Three points', 'The order of the points says what joins. Close the figure: one triangle.'],
-  ['The screen · dot {k} of 12', 'A screen is dots. The first lies where the gold point is. The rest are laid one at a time.'],
-  ['The screen · row {k} of 10', 'A finished row counts as one. Ten rows make 120 dots, in a frame on a stand.'],
-  ['Go', 'The page says draw. The order passes through the browser, the system and the driver to the chip.'],
-  ['One value for every corner', 'A uniform: set once for this draw. It stays where it is.'],
-  ['Place the corners · {k} of 3', 'Recipe one runs once for each corner, with the same value.'],
-  ['Is this dot inside the shape?', 'The chip asks it of each dot. This one is inside.'],
-  ['What colour is it?', 'Recipe two answers for this one dot.'],
-  ['Again · dot {k} of ' + PIC.first.length, 'The same two questions for every dot the shape covers.'],
-  ['A second shape, further away', 'It is placed the same way. Its edges cross the first.'],
-  ['Nearest wins · dot {k} of ' + PIC.second.length, 'A dot that already holds something nearer keeps it.'],
-  ['One frame', 'The picture is whole and goes to the screen: once round. The next begins at the next refresh.'],
-  ['Wipe', 'Every dot is set back before the next frame.'],
-  ['Back to the point', 'The screen folds into its first dot, and the shape into its first point.'],
+  ['0 · Nothing', 'An empty place on the page. Watch its centre.', ''],
+  ['A point', 'The page holds a shape as points. Pull a stroke from the first to the second.', 'vertex · buffer'],
+  ['Two points', 'Keep the stroke. Open a second arm to the third point.', 'vertex attribute'],
+  ['Three points', 'The order of the points, and the rule that every three make a triangle, say what joins. Close the figure.', 'index buffer · primitive mode'],
+  ['The screen · dot {k} of 12', 'A screen is dots. The first lies where the gold point is. The rest are laid one at a time.', 'pixel'],
+  ['The screen · row {k} of 10', 'A finished row counts as one. Ten rows make 120 dots, in a frame on a stand.', 'display · framebuffer'],
+  ['Go', 'The page says draw. The gold mark is that order, on its way to the chip.', 'draw call · browser · graphics API · driver · GPU'],
+  ['One value for every corner', 'A uniform: set for this draw, and the same for all three. It stays where it is.', 'uniform'],
+  ['Place the corners · {k} of 3', 'Recipe one runs once for each corner, with the same value.', 'vertex shader · view and projection'],
+  ['Which dots does the shape cover?', 'The chip works it out from the three corners. This is the first covered dot.', 'rasterization · fragment'],
+  ['What colour is it?', 'Recipe two runs for this covered dot and answers.', 'fragment shader'],
+  ['Again · dot {k} of ' + PIC.first.length, 'Recipe two runs once for each covered dot. No other dot is asked.', 'fragment shader'],
+  ['A second shape, further away', 'A second order, placed the same way. Its edges cross the first.', 'draw call'],
+  ['Nearest wins · dot {k} of ' + PIC.second.length, 'With depth kept, a dot that already holds something nearer keeps it.', 'depth test · depth buffer'],
+  ['See-through · dot {k} of ' + PIC.glass.length, 'A third shape in front, see-through. It adds a ring to whatever a dot already holds, and replaces nothing.', 'blending'],
+  ['One frame · a diagram', 'The picture is whole and is handed on: a small copy leaves the screen. A real screen shows it at the next refresh.', 'frame'],
+  ['Clear · dot {k} of ' + PIC.marked.length + ' · a diagram', 'Before the next frame every dot is set back to the ground. On a real screen nothing need be seen to happen.', 'clear'],
+  ['Back to the point · a diagram', 'Every stroke returns the way it came, to the point it began from. Then the next frame begins.', 'each frame'],
 ];
 function picture(a) {
   const turn = a.turn, ph = a.phase;
-  const say = (k) => { const [t, r] = picCaptions[turn]; a.caption(t.replace('{k}', k) + '\n' + r); };
+  const say = (k) => { const [t, r, terms] = picCaptions[turn]; a.caption(t.replace('{k}', k) + '\n' + r + (terms ? '\nTerms · ' + terms : '')); };
   const base = (t, p) => { const v = Object.create(a); v.turn = t; v.phase = p; v.caption = () => {}; v.label = () => {}; draw(v); };
-  if (turn < 4) { base(turn, ph); say(''); return; }
+  if (turn < T.DOTS) { base(turn, ph); say(''); return; }
   const raw = (i) => (i < turn ? 1 : i === turn ? ph : 0);
-  const ez = (v) => ramp(v, 0, 1);
-  const { C, F, f, P, Q, cols, rows, s, g, first, second } = PIC;
-  // turn 16: un-place and fold the screen (first 30%), then the base figure run backwards to nothing
-  const back = raw(16), fold = ramp(back, 0, 0.3);
-  if (back >= 0.3) {
-    const t = 4 * (1 - (back - 0.3) / 0.7), bt = Math.min(3, Math.floor(t));
+  const ez = (v) => ramp(v, 0, 1), lin = (v, lo, hi) => clamp((v - lo) / (hi - lo));
+  const { C, F, P, Q, G, cols, rows, s, g, first, second, glass, marked, PG, SW } = PIC;
+  const back = turn === T.BACK;
+  // the last turn: the marker goes home, then every stroke returns on its own track, then the base figure runs backwards, then the ring is held
+  if (back && ph >= 0.54) {
+    const t = 4 * (1 - lin(ph, 0.54, 0.94)), bt = Math.min(3, Math.floor(t));
     base(bt, t - bt); say(''); return;
   }
-  const wipe = raw(15);
-  const sweep = C[0][0] - 0.12 + (cols * s + 0.2) * ramp(wipe, 0.08, 0.92);
-  const gone = (x) => (turn < 15 ? 0 : turn > 15 ? 1 : clamp((sweep - x) / 0.07));
+  const undo = back ? 1 - ramp(ph, 0.06, 0.18) : 1;
+  const nRow = back ? (1 - lin(ph, 0.42, 0.54)) * cols : raw(T.DOTS) * cols;
+  const nCol = back ? 1 + (1 - lin(ph, 0.26, 0.42)) * (rows - 1) : 1 + lin(raw(T.ROWS), 0, 0.72) * (rows - 1);
+  const body = back ? 1 - ramp(ph, 0.18, 0.26) : lin(raw(T.ROWS), 0.72, 1);
+  const small = 1.25, big = 3.1, mark = 3.2;
+  // how far each marked dot has been cleared: the first alone, then the rest as the marker reaches them
+  const M = marked.length, v = lin(ph, 0.3, 0.92) * (M - 1);
+  const cleared = (i, j) => {
+    if (turn < T.CLEAR) return 0;
+    if (turn > T.CLEAR) return 1;
+    const m = marked.indexOf(i + ',' + j);
+    return m === 0 ? ramp(ph, 0.2, 0.3) : ez(clamp((v - (m - 0.5)) * 2));
+  };
   // the screen: a row laid dot by dot, then rows laid one by one, each sliding out of the one below
-  const nRow = raw(4) * cols, nCol = 1 + clamp(raw(5) / 0.72) * (rows - 1);
-  const small = 1.25;
-  if (raw(4) > 0)
+  if (nRow > 0)
     for (let j = 0; j < Math.ceil(nCol); j++)
       for (let i = 0; i < Math.ceil(nRow); i++) {
         const grow = ez(clamp(nRow - i)), rise = j === 0 ? 0 : ez(clamp(nCol - j));
-        const p = mix(g(i, Math.max(0, j - 1 + rise)), C[0], fold);
         const r = small * grow;
-        if (r > 0.46 && (j === 0 || rise > 0)) a.dot(p, r, guide);
+        if (r > 0.46 && (j === 0 || rise > 0)) a.dot(g(i, Math.max(0, j - 1 + rise)), r, guide);
       }
-  // the order arrives at the gold point
-  const go = raw(6);
-  if (go > 0 && turn === 6) {
-    // a stroke comes in to the gold point, the point answers with one ripple, and the stroke is drawn in after it
-    a.line(at(C[0][0] - 0.5 + 0.5 * ramp(go, 0.6, 1), C[0][1]), at(C[0][0] - 0.5 + 0.5 * ramp(go, 0, 0.5), C[0][1]), gold, 1.1);
-    const rip = 0.09 * ramp(go, 0.5, 0.75) * (1 - ramp(go, 0.75, 1));
-    if (rip > 0.001) a.ring(C[0], 0.063 + rip, gold, 1.1);
-  }
-  // the shared value: a ring that stays put, and a ray to each corner
-  const uni = raw(7), place = raw(8);
-  const unplace = turn === 16 ? fold : 0;
-  const fr = 0.035 * ramp(uni, 0, 0.25) * (1 - unplace);
+  // the screen's own outline: a frame round the dots, a stem and a foot
+  const m = 0.06, x0 = C[0][0] - m, y0 = C[0][1] - m, x1 = C[0][0] + (cols - 1) * s + m, y1 = C[0][1] + (rows - 1) * s + m, xm = (x0 + x1) / 2;
+  const R = [at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)];
+  const strokes = (list, q, color, width) => list.forEach(([p, e], k) => { const u = ramp(q, k / list.length, (k + 1) / list.length); if (u > 0) a.line(p, mix(p, e, u), color, width); });
+  if (body > 0) strokes([[R[0], R[1]], [R[1], R[2]], [R[2], R[3]], [R[3], R[0]], [at(xm, y0), at(xm, y0 - 0.09)], [at(xm - 0.16, y0 - 0.09), at(xm + 0.16, y0 - 0.09)]], body, guide, 0.9);
+  // the page: a small outlined square the order leaves from
+  const pg = (turn === T.GO ? ramp(ph, 0, 0.25) : turn > T.GO ? 1 : 0) * undo, h = 0.04;
+  if (pg > 0) { const S = [at(PG[0] - h, PG[1] - h), at(PG[0] + h, PG[1] - h), at(PG[0] + h, PG[1] + h), at(PG[0] - h, PG[1] + h)]; strokes([[S[0], S[1]], [S[1], S[2]], [S[2], S[3]], [S[3], S[0]]], pg, guide, 0.9); }
+  // the shared value: a ring that stays put, and a ray to each corner while they are placed
+  const uni = raw(T.UNI), place = raw(T.PLACE);
+  const fr = 0.035 * ramp(uni, 0, 0.25) * undo;
   if (fr > 0.0005) a.ring(F, fr, ink, 1.1);
-  const corners = C.map((c, k) => mix(c, P[k], ez(clamp((place / 0.8) * 3 - k)) * (1 - unplace)));
-  const rays = (1 - ramp(place, 0.8, 1));
+  const corners = C.map((c, k) => mix(c, P[k], ez(clamp((place / 0.8) * 3 - k)) * undo));
+  const rays = 1 - ramp(place, 0.8, 1);
   if (uni > 0 && rays > 0)
     C.forEach((c, k) => { const q = ramp(uni, 0.25 + 0.25 * k, 0.5 + 0.25 * k) * rays; if (q > 0) a.line(F, mix(F, corners[k], q), guide, 0.8); });
   // the triangle, in the base figure's own strokes
@@ -511,52 +524,54 @@ function picture(a) {
   a.line(corners[1], corners[2], gold, 1.6);
   a.dot(corners[1], 3.45); a.dot(corners[2], 3.45);
   a.dot(corners[0], 5.2, gold); a.ring(corners[0], 0.063, gold, 1.35);
-  // which dots it covers, and their colour: one dot, then its colour, then the rest in turn
-  const ask = raw(9), tint = raw(10), again = raw(11) * (first.length - 1);
+  // the covered dots and their colour: one dot, then its colour, then the rest in turn
+  const ask = raw(T.ASK), tint = raw(T.TINT), again = raw(T.AGAIN) * (first.length - 1);
   first.forEach(([i, j], n) => {
     const p = g(i, j), q = n === 0 ? ask : ez(clamp((again - (n - 1)) * 2)), c = n === 0 ? tint : ez(clamp((again - (n - 1)) * 2 - 1));
-    const out = gone(p[0]);
     if (q > 0 && c < 1) a.ring(p, 0.032 * ez(q) * (1 - c), ink, 1);
-    const r = small + (3.1 - small) * c * (1 - out);
+    const r = small + (big - small) * c * (1 - cleared(i, j));
     if (c > 0 && r > small + 0.01) a.dot(p, r, ink);
   });
   // a second shape behind: its edges, then its dots, each kept only where nothing nearer holds the place
-  const two = raw(12), near = raw(13) * second.length, off = turn === 15 ? ramp(wipe, 0.1, 0.9) : turn > 15 ? 1 : 0;
-  if (two > 0 && off < 1)
-    [[0, 1], [1, 2], [2, 0]].forEach(([u, v], k) => { const q = ramp(two, k / 3, (k + 1) / 3) * (1 - off); if (q > 0) a.line(Q[u], mix(Q[u], Q[v], q), blue, 1.2); });
+  const edge = turn === T.CLEAR ? 1 - ramp(ph, 0.92, 1) : turn > T.CLEAR ? 0 : 1;
+  const two = raw(T.TWO) * edge, near = raw(T.DEPTH) * second.length;
+  if (two > 0) strokes([[Q[0], Q[1]], [Q[1], Q[2]], [Q[2], Q[0]]], two, blue, 1.2);
   second.forEach(([i, j, held], n) => {
-    const p = g(i, j), q = clamp(near - n), out = gone(p[0]);
+    const p = g(i, j), q = clamp(near - n);
     if (q <= 0) return;
-    if (held) { if (q < 1) a.ring(p, 0.04 * ramp(q, 0, 0.5) * (1 - ramp(q, 0.5, 1)), blue, 1); return; }
-    if (q < 1) a.ring(p, 0.032 * ramp(q, 0, 0.5) * (1 - ramp(q, 0.5, 1)), blue, 1);
-    const r = small + (3.1 - small) * ramp(q, 0.5, 1) * (1 - out);
+    if (q < 1) a.ring(p, (held ? 0.04 : 0.032) * ramp(q, 0, 0.5) * (1 - ramp(q, 0.5, 1)), blue, 1);
+    if (held) return;
+    const r = small + (big - small) * ramp(q, 0.5, 1) * (1 - cleared(i, j));
     if (r > small + 0.01) a.dot(p, r, blue);
   });
-  // the screen's own outline: a frame round the dots, a stem and a foot, drawn stroke by stroke once the rows are laid
-  const m = 0.06, x0 = C[0][0] - m, y0 = C[0][1] - m, x1 = C[0][0] + (cols - 1) * s + m, y1 = C[0][1] + (rows - 1) * s + m, xm = (x0 + x1) / 2;
-  const R = [at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)];
-  const body = clamp((raw(5) - 0.72) / 0.28) * (1 - fold);
-  if (body > 0) {
-    const strokes = [[R[0], R[1]], [R[1], R[2]], [R[2], R[3]], [R[3], R[0]], [at(xm, y0), at(xm, y0 - 0.09)], [at(xm - 0.16, y0 - 0.09), at(xm + 0.16, y0 - 0.09)]];
-    strokes.forEach(([p, q], k) => { const u = ramp(body, k / 6, (k + 1) / 6); if (u > 0) a.line(p, mix(p, q, u), guide, 0.9); });
+  // a third shape in front, see-through: it adds a ring to whatever each dot holds
+  const gl = raw(T.GLASS), seen = lin(gl, 0.3, 1) * glass.length;
+  if (gl > 0 && edge > 0) strokes([[G[0], G[1]], [G[1], G[2]], [G[2], G[0]]], ramp(gl, 0, 0.3) * edge, ink, 0.8);
+  glass.forEach(([i, j], n) => { const q = ez(clamp(seen - n)) * (1 - cleared(i, j)); if (q > 0) a.ring(g(i, j), 0.03 * q, ink, 0.9); });
+  // the finished picture handed on: a small copy outside the screen
+  const sw = (turn === T.FRAME ? ramp(ph, 0.6, 1) : turn > T.FRAME ? 1 : 0) * undo;
+  if (sw > 0) {
+    const w = 0.07, e = 0.055, B = [at(SW[0] - w, SW[1] - e), at(SW[0] + w, SW[1] - e), at(SW[0] + w, SW[1] + e), at(SW[0] - w, SW[1] + e)];
+    strokes([[B[0], B[1]], [B[1], B[2]], [B[2], B[3]], [B[3], B[0]], [at(SW[0] - 0.035, SW[1] - 0.03), at(SW[0] + 0.03, SW[1] - 0.03)], [at(SW[0] - 0.035, SW[1] - 0.03), at(SW[0] - 0.035, SW[1] + 0.035)], [at(SW[0] + 0.03, SW[1] - 0.03), at(SW[0] - 0.035, SW[1] + 0.035)]], sw, guide, 0.8);
   }
-  // one frame: a gold stroke goes once round the screen
-  const lap = raw(14);
-  if (turn === 14 && lap > 0 && lap < 1) {
-    const len = [x1 - x0, y1 - y0, x1 - x0, y1 - y0], L = 2 * (x1 - x0 + y1 - y0);
-    const head = L * ramp(lap, 0, 0.85), tail = L * ramp(lap, 0.15, 1);
-    let d = 0;
-    for (let k = 0; k < 4; k++) {
-      const lo = Math.max(tail, d), hi = Math.min(head, d + len[k]);
-      if (hi > lo) a.line(mix(R[k], R[(k + 1) % 4], (lo - d) / len[k]), mix(R[k], R[(k + 1) % 4], (hi - d) / len[k]), gold, 1.3);
-      d += len[k];
-    }
-  }
-  if (turn === 15) {
-    const h = 0.5 * (rows * s + 0.1) * ramp(wipe, 0, 0.08) * (1 - ramp(wipe, 0.92, 1)), y = C[0][1] + (rows - 1) * s / 2;
-    if (h > 0) a.line(at(sweep, y - h), at(sweep, y + h), gold, 1.1);
-  }
-  const k = turn === 4 ? Math.max(1, Math.ceil(nRow)) : turn === 5 ? Math.ceil(nCol) : turn === 8 ? Math.min(3, 1 + Math.floor((place / 0.8) * 3)) : turn === 11 ? Math.min(first.length, 2 + Math.floor(again)) : turn === 13 ? Math.min(second.length, 1 + Math.floor(near)) : '';
+  // the gold marker: the order, the handing on, the clearing, and the way home
+  const spot = (k) => { const [i, j] = marked[k].split(',').map(Number); return g(i, j); };
+  let at0 = null, size = mark;
+  if (turn === T.GO) {
+    const u = ramp(ph, 0.25, 0.75);
+    if (ph > 0.25 && u < 1) { at0 = mix(PG, C[0], u); size = mark * Math.min(1, (ph - 0.25) * 20); }
+    const rip = 0.09 * ramp(ph, 0.75, 0.88) * (1 - ramp(ph, 0.88, 1));
+    if (rip > 0.001) a.ring(C[0], 0.063 + rip, gold, 1.1);
+  } else if (turn === T.FRAME) { if (ph > 0) at0 = mix(corners[0], SW, ramp(ph, 0, 0.6)); }
+  else if (turn === T.CLEAR) {
+    if (ph < 0.2) at0 = mix(SW, spot(0), ramp(ph, 0, 0.2));
+    else if (ph < 0.3) at0 = spot(0);
+    else { const k = Math.min(M - 2, Math.floor(v)); at0 = mix(spot(k), spot(k + 1), ez(clamp(v - k))); }
+  } else if (back && ph < 0.06) at0 = mix(spot(M - 1), corners[0], ramp(ph, 0, 0.06));
+  if (at0) a.dot(at0, Math.max(0.5, size), gold);
+  const k = turn === T.DOTS ? Math.max(1, Math.ceil(nRow)) : turn === T.ROWS ? Math.ceil(nCol) : turn === T.PLACE ? Math.min(3, 1 + Math.floor((place / 0.8) * 3))
+    : turn === T.AGAIN ? Math.min(first.length, 2 + Math.floor(again)) : turn === T.DEPTH ? Math.min(second.length, 1 + Math.floor(near))
+    : turn === T.GLASS ? Math.max(1, Math.min(glass.length, Math.ceil(seen))) : turn === T.CLEAR ? Math.min(M, 1 + Math.floor(v + 0.5)) : '';
   say(k);
 }
 export const glyphPicture = {
@@ -567,11 +582,13 @@ export const glyphPicture = {
   planar: true,
   period: picCaptions.length,
   turnMs: 4200,
-  turnDuration: (turn) => [2450, 2500, 2700, 2850, 5200, 5200, 3200, 4200, 4600, 3000, 3000, 7400, 3600, 7800, 3600, 4200, 8200][turn] ?? 4200,
+  turnDuration: (turn) => [2450, 2500, 2700, 2850, 5200, 6200, 4200, 4200, 4600, 3000, 3000, 7400, 3600, 7400, 6200, 4600, 9000, 11000][turn] ?? 4200,
   animateStep: true,
   source: 'Geometry of Nothing · our parlance for the drawing machine',
   sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/archive/dictionary/parlance/README.md',
+  // the official terms hung on each turn, for later detail
+  glossary: picCaptions.map(([title, , terms], turn) => ({ turn, title: title.replace(/ · .*$/, ''), terms: terms ? terms.split(' · ') : [] })),
   details:
-    'An alt of “From zero to a neural network”. Its first four turns are that figure’s own: nothing, a point, a stroke, a triangle. Then a screen is laid one dot at a time and one row at a time, the page says draw, one shared value places the three corners, and the chip asks two questions of each dot: is it inside, and what colour is it. A second shape goes behind and each dot keeps what is nearest. The frame is shown, wiped, and the whole figure folds back into the point it began from.',
+    'An alt of “From zero to a neural network”. Its first four turns are that figure’s own: nothing, a point, a stroke, a triangle. Then a screen is laid one dot at a time and one row at a time. A gold mark brings the order to draw; one shared value places the three corners; the chip finds the dots the shape covers, and a second recipe gives each its colour. A second shape goes behind and each dot keeps what is nearest; a third, see-through, adds to what is there. The gold mark hands the finished picture on, clears the dots one by one, and goes home, and every stroke returns the way it came. The last three turns are a diagram of a frame and its restart, not something a screen is seen to do.',
   draw: picture,
 };
