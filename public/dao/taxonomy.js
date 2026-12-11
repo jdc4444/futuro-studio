@@ -108,6 +108,7 @@ const EXTRA_TAGS = {
   'double-tetrahedron-whole-turn': 'double tetrahedron two tetrahedrons fourth bit carry',
   'four-bit-sections': 'double tetrahedron four bits 4d slice',
   'king-wen-pairs-3d': 'double tetrahedron two tetrahedrons king wen pairs i ching',
+  'received-pair-law-unfolded': 'lean theorem proof received pair law eight stations ladder rungs king wen pairs reversal complement unfold',
   'iching-unified-perspective': 'unified 2d 3d perspective reading angle stella octangula two cubes shuogua parity tetrahedra turnover i ching yijing',
   'xiantian-circle-square': 'shao yong xiantian circle square fangyuan tu leibniz bouvet binary 64 hexagrams i ching yijing shuogua antipodal',
   'spiking-neuron-carry': 'spiking neuron lif leaky integrate and fire action potential refractory neural',

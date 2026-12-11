@@ -414,6 +414,82 @@ function pairedSequence(a,mode){
   a.caption((spatial?title+'\n':'')+'Pair '+pair+' / 32   '+phase+'\n'+current.number+' → '+next.number+' · '+action);
 }
 
+// An alt of Thirty-two pairs: the Lean theorem received_pair_law, unfolded along one path to the ground.
+// Seven turns climb its eight stations on the first pair; then the law runs round the book, pair by pair,
+// on the base figure's own motions; the last turn returns everything to six points.
+const LAW_STATIONS = ['Hexagram', 'word', 'received', 'receivedAt', 'pairOpening', 'needsComplement', 'derivedPartner', 'received_pair_law'];
+const LAW_PERIOD = 71, LAW_R = .9, LAW_X = -1.22, LAW_RUNG = 1.2 / 7;
+const lawPlace = (k, r = LAW_R) => { const th = k / 64 * 2 * Math.PI; return [r * Math.sin(th), r * Math.cos(th), 0]; };
+// The law itself, asked of the site's own table: the partner derived from the opener is the figure the book gives next.
+const lawHolds = k => pairAt(k).word === hexagrams[k].word;
+function pairLawUnfolded(a) {
+  const t = ((a.turn % LAW_PERIOD) + LAW_PERIOD) % LAW_PERIOD, p = Math.max(0, Math.min(1, a.phase)), u = p * p * (3 - 2 * p);
+  const closing = t === LAW_PERIOD - 1, gold = a.flag('color') ? '#d89a43' : null, first = pairAt(0);
+  const b = t <= 5 ? 0 : t === 6 ? 1 : t - 6;      // the base figure's own turn
+  // Station 0: six places. They grow into six lines on the first turn and shrink back on the last.
+  if (t === 0 || closing) {
+    const g = closing ? 1 - u : u;
+    for (let row = 0; row < 6; row++) {
+      const y = (2.5 - row) * .24, gap = first.word[row] === '0' ? .115 * g : 0;
+      if (2.6 * (1 - g) >= .5) a.dot([0, y, 0], 2.6 * (1 - g), null, true);
+      if (g > .01) {
+        if (gap === 0) a.line([-.58 * g, y, 0], [.58 * g, y, 0], null, 5);
+        else { a.line([-.58 * g, y, 0], [-gap, y, 0], null, 5); a.line([gap, y, 0], [.58 * g, y, 0], null, 5); }
+      }
+    }
+  } else {
+    const view = Object.create(a);
+    view.turn = b; view.phase = t < 5 || t === 6 ? 0 : a.phase; view.label = () => {}; view.caption = () => {};
+    pairedSequence(view);
+  }
+  // The ladder: eight rungs, the lit dot one station higher each turn, its line behind it.
+  const level = closing ? 7 * (1 - u) : t >= 7 ? 7 : t + u;
+  for (let r = 0; r < 8; r++) a.dot([LAW_X, -.6 + r * LAW_RUNG, 0], 2.2, null, r <= level + 1e-9);
+  if (level > .01) a.line([LAW_X, -.6, 0], [LAW_X, -.6 + level * LAW_RUNG, 0], gold, 1.6);
+  a.dot([LAW_X, -.6 + level * LAW_RUNG, .01], 4, gold, true);
+  // The book: sixty-four places round the figure, the first at the top. A place is filled once the walk has
+  // passed it and the law holds there.
+  const out = t === 0 ? 0 : t === 1 ? u : closing ? 1 - u : 1;
+  if (out > .01) {
+    const grown = t < 3 ? 0 : t === 3 ? u : 1;
+    const at = t <= 5 ? 0 : t === 6 ? u : closing ? 0 : b + u;
+    const passed = t < 3 ? -1 : closing ? 63 : Math.floor(at + 1e-9);
+    for (let k = 0; k < 64; k++) {
+      const size = (1.4 + (k % 2 ? 0 : grown)) * out;
+      if (size >= .5) a.dot(lawPlace(k, LAW_R * out), size, null, k <= passed && lawHolds(k));
+    }
+    const m = t === 2 ? u : closing ? 1 - u : 1;
+    if (t >= 2 && 4 * m >= .5) { const q = lawPlace(t === 2 || closing ? 0 : at, LAW_R * m); a.dot([q[0], q[1], .01], 4 * m, gold, true); }
+  }
+  // Station 5, the test: each line against its mirror line. The three arcs come out on one turn and go back on the next.
+  if (t === 4 || t === 5) {
+    const reach = t === 4 ? u : 1 - u;
+    for (let r = 0; r < 3 && reach > .01; r++) {
+      const y = (2.5 - r) * .24, w = .18 - .06 * r, same = first.word[r] === first.word[5 - r];
+      let last = [.63, y, 0];
+      for (let i = 1; i <= 16; i++) {
+        const s = reach * i / 16, next = [.63 + w * Math.sin(Math.PI * s), y * Math.cos(Math.PI * s), 0];
+        a.line(last, next, same ? gold : 'rgba(127,127,127,.45)', 1.2); last = next;
+      }
+    }
+  }
+  const pair = (b >> 1) + 1, flip = pairAt(b & ~1).complement, how = flip ? 'flip all six lines' : 'half-turn';
+  const said = [
+    'six places, each whole or broken',
+    'a figure built from its six lines · ' + first.word,
+    'the book’s sixty-four, as written',
+    'the figure at a place in the book · the first',
+    'every other place opens a pair · pair 1 of 32',
+    'is it the same upside down? ' + (first.complement ? 'yes' : 'no'),
+    (first.complement ? 'the same upside down, so ' : 'not the same upside down, so ') + how
+  ];
+  if (closing) a.caption('All thirty-two hold · return');
+  else if (t < 7) a.caption(LAW_STATIONS[t] + ' · ' + said[t]);
+  else a.caption('received_pair_law · pair ' + pair + ' of 32 · ' + (b % 2
+    ? hexagrams[b - 1].number + ' → ' + hexagrams[b].number + ' · the book’s next figure is ' + (lawHolds(b) ? 'the same' : 'not the same')
+    : hexagrams[b].number + ' ' + hexagrams[b].name + ' · ' + how));
+}
+
 // ---------------------------------------------------------------------------
 // Ground-up verified native 2D/3D I Ching geometry (Shuogua 2, 3, 10 & Shao Yong Xiantian).
 // Zero coordinate morphing: every 3D point is rigid in R^3; pure Stage orthographic
@@ -880,6 +956,11 @@ export const studies=[
     onSoundTurn:(turn,_cv,sound)=>sonifyHexagramSequenceTurn(pairAt(turn),pairAt((turn+63)%64),turn,sound),
     source:'Zhouyi · Sequence of the Hexagrams',sourceUrl:'https://ctext.org/book-of-changes/xu-gua',
     details:'The received sequence gives thirty-two opening figures. One low place flips each opener into its partner—by a half-turn, or by flipping all six lines when a half-turn changes nothing—and on emptying, carries to the next pair. Gold follows line 5 of Decrease into line 2 of Increase.'},
+  // An alt of Thirty-two pairs: the same figure and motions, with the Lean theorem's path to the ground drawn beside it.
+  {id:'received-pair-law-unfolded',title:'Received pair law · Eight stations to the ground',group:'I Ching',period:LAW_PERIOD,
+    planar:true,previewTurn:7,turnMs:1700,animateStep:true,draw:pairLawUnfolded,
+    source:'archive/iching-lean-verification/lean-proof/LeanProof/Pairs.lean',
+    details:'An alt of Thirty-two pairs. The Lean theorem received_pair_law says that in all thirty-two pairs the book’s second figure is the first one turned upside down, or with all six lines flipped when turning changes nothing. On the left is one path from that theorem down to what it stands on, eight stations: Hexagram, word, received, receivedAt, pairOpening, needsComplement, derivedPartner, and the law. Seven turns climb them on the first pair; then the law walks round the book, and each place is filled when the figure derived here is the one the book gives.'},
   {id:'king-wen-pairs-3d',title:'Thirty-two pairs · Double tetrahedron',group:'I Ching',period:64,
     startPaused:true,previewTurn:40,turnMs:1800,animateStep:true,figureAt:pairAt,draw:a=>pairedSequence(a,'tetrahedra'),
     onSoundTurn:(turn,_cv,sound)=>sonifyHexagramSequenceTurn(pairAt(turn),pairAt((turn+63)%64),turn,sound),
