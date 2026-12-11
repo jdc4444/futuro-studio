@@ -150,6 +150,7 @@ function seasonAt(turn) {
   return seasons[((turn % seasons.length) + seasons.length) % seasons.length];
 }
 
+const MONTH_HUB = .165; // the middle of the figure with its returning arc: the ring of twelve and the click share it
 function waxingWaning(a, ask = null) {
   const turn = ask ? askedAt(ask, a) : a.turn;
   const figure = seasonAt(turn);
@@ -184,8 +185,16 @@ function waxingWaning(a, ask = null) {
     const color = returning && u > 0 && u < 1 && a.flag('color') ? '#df9c60' : null;
     a.dot([x,y,.01], Math.max(4,Math.min(9,a.scale*.031)), color, on);
   }
-  a.label([0,.94,0], figure.number+' · '+figure.name+' · '+figure.gloss);
-  if (ask) a.caption(ask.words(turn));
+  if (!ask) a.label([0,.94,0], figure.number+' · '+figure.name+' · '+figure.gloss);
+  if (ask) {
+    // the answer can be seen: twelve places round the figure like a clock, the asked one lit
+    const k = ((turn % 12) + 12) % 12;
+    for (let i = 0; i < 12; i++) {
+      const th = (i + .5) * Math.PI / 6;
+      a.dot([MONTH_HUB + .95 * Math.sin(th), .95 * Math.cos(th), 0], i === k ? 4 : 2, i === k && a.flag('color') ? '#df9c60' : null, i === k);
+    }
+    a.caption(ask.words(turn));
+  }
 }
 
 function receivedFigure(turn) {
@@ -796,9 +805,9 @@ const noteAsk = askedState(8, v => {
   [0,1,2,3,4,5,6,7].map(d => [xiantianSquarePos(REV3[d] * 9), d]))), true);
 noteAsk.note = true;
 const ORDINALS = ['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth','Eleventh','Twelfth'];
-const monthAsk = askedState(seasons.length, turn => ORDINALS[((turn % 12) + 12) % 12] + ' of twelve · ' + seasonAt(turn).word + '\nClick around the figure like a clock to give your own.',
+const monthAsk = askedState(seasons.length, turn => ORDINALS[((turn % 12) + 12) % 12] + ' of twelve · ' + seasonAt(turn).name + ' ' + seasonAt(turn).gloss + ' · ' + seasonAt(turn).word + '\nClick a place on the ring to give your own.',
   ev => {
-    const c = ev.projectPoint([.27, 0, 0]), dx = ev.x - c[0], dy = ev.y - c[1];
+    const c = ev.projectPoint([MONTH_HUB, 0, 0]), dx = ev.x - c[0], dy = ev.y - c[1];
     if (Math.hypot(dx, dy) < 8) return -1;
     const ang = (Math.atan2(dx, -dy) + 2 * Math.PI) % (2 * Math.PI);
     return Math.floor(ang / (Math.PI / 6)) % 12;

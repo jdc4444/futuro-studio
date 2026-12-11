@@ -247,6 +247,8 @@ function pillars(a,label='black–white diagonal vertical',view=null){
   const n=view&&view.ask&&asked.at!==null?asked.at:frame(a,9);
   body(a,seq(8),r,origin,[1,2],{basis:iso,lit:i=>i===n,active:n});
   if(a.flag('trails'))lines(a,seq(Math.min(n+1,8)).map(i=>mul(iso(cube[i]),r)),false,gold,2);
+  // the answer can be counted: one gold dot on each corner from one up to the number; eight is seven and the carry
+  if(view&&view.ask)for(let i=1;i<=Math.min(n,7);i++)a.dot(mul(iso(cube[i]),r),4,rgb(a,gold),true);
   if(n===8)a.dot(origin,5,rgb(a,gold));
   caption(a,view&&view.ask?(n===8?'Eight · carry at the center':'Address '+n.toString(2).padStart(3,'0')+' · '+NUMBER_WORDS[n]):n===8?'Carry at the center':'Address '+n.toString(2).padStart(3,'0')+' · '+label);
 }
