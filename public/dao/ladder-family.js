@@ -27,7 +27,7 @@ const shownGames = {
 };
 const game = (s) => ({day: 12, source: 'Futuro · games from zero', ...s, details: shownGames[s.id] || s.details, turnMs: s.turnMs || (typeof s.turnDuration === 'number' ? s.turnDuration : 2600), turnDuration: typeof s.turnDuration === 'function' ? s.turnDuration : undefined});
 // Seventeen more, finished later: these carry their own public notes.
-const finishedGames = new Set(["glyph-to-hon-ken", "glyph-to-cats-cradle", "glyph-to-shoushiling", "glyph-to-slate-tick-tack", "glyph-to-go", "glyph-to-omweso", "glyph-to-three-pebbles", "glyph-to-matching-pennies", "glyph-to-prisoners-dilemma", "glyph-to-next-letter", "glyph-to-coin-cast", "glyph-to-ring-game", "glyph-to-hide-and-seek", "glyph-to-pythian-games", "glyph-to-handoff", "glyph-to-note-trials", "glyph-to-always-blue"]);
+const finishedGames = new Set(["glyph-to-hon-ken", "glyph-to-cats-cradle", "glyph-to-shoushiling", "glyph-to-slate-tick-tack", "glyph-to-go", "glyph-to-omweso", "glyph-to-three-pebbles", "glyph-to-matching-pennies", "glyph-to-prisoners-dilemma", "glyph-to-next-letter", "glyph-to-coin-cast", "glyph-to-ring-game", "glyph-to-hide-and-seek", "glyph-to-pythian-games", "glyph-to-handoff", "glyph-to-note-trials", "glyph-to-always-blue", "glyph-to-two-dancers"]);
 const games = [...gamesA, ...gamesB, ...gamesC, ...gamesD, ...gamesE, ...gamesF].filter((s) => shownGames[s.id] || finishedGames.has(s.id)).map(game);
 
 // Native 3D Stage studies for Jacob’s Ladder, calculus & Regge domes,
