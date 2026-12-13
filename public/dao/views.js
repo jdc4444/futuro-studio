@@ -9,7 +9,7 @@ const cameras = {
   'pure-math-3d-time':[.58,.36], 'single-clock-branch':[.52,.32], 'dual-tetrahedra':[.48,.36],
   'sphere-formation-3d':[.55,.32], 'sphere-formation-3d-clean':[0,0], 'sphere-formation-past-the-count':[.55,.32],
   'step6-to-7-decision':[.56,.32], 'outward-pathhome-3d':[.56,.34],
-  'tree-3d':[.58,.28], 'hilbert-space-vs-3d':[.62,.36],
+  'tree-3d':[.58,.28], 'mother-line-tree':[.5,.32], 'hilbert-space-vs-3d':[.62,.36],
   'honest-cube-pillars':[0,0], 'honest-cube-star':[0,Math.PI/2], 'honest-cube-3d':[.52,.30],
   'rosetta-double-blind':[.65,.48], 'rosetta-minimal-10':[-.6,.45], 'rosetta-minimal-16':[-.62,-.48],
   'two-cubes-tree':[Math.PI/4,Math.atan(1/Math.sqrt(2))], 'two-cubes-3d':[.54,.28], 'two-cubes-flat-face':[0,0],

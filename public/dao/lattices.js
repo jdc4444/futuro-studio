@@ -354,6 +354,60 @@ function treeCompare(a,view=treeCompareViews[0]){
   paths.forEach(([i,j])=>a.line(pts[i-1],pts[j-1],faint));pts.forEach((p,i)=>a.dot(p,i===a.turn%10?6:3,i===5?warm:i>=6&&i<=8?cool:i===9?green:null));
   caption(a,word(a.turn%8)+' · '+names[a.turn%10]+' · '+view.tag);
 }
+// The mother's line (mtDNA) from its root to today, one split per turn, oldest first.
+// Ages in thousands of years: Behar et al. 2012, AJHG 90:675, supplement Table S5 (PAML ages).
+// Height is time (root at the bottom, today at the top); a living line rises to the rim of today.
+const MT=[
+  ['root',null,176.7,'the root mother (RSRS)','11,300'],
+  ["L1'2'3'4'5'6",0,153.0,"L1–L6 part from L0",'10,500'],
+  ["L2'3'4'5'6",1,139.2,"L2–L6 part from L1",'9,700'],
+  ['L0',0,136.3,'L0, the oldest living line','11,800',1],
+  ['L1',1,128.5,'L1','11,100',1],
+  ["L2'3'4'6",2,111.2,'L2, L3, L4, L6 part from L5','8,100'],
+  ['L5',2,110.8,'L5','11,800',1],
+  ['L2',5,88.5,'L2','7,800',1],
+  ["L3'4'6",5,71.4,'L3, L4, L6 part from L2','6,200'],
+  ["L3'4",8,64.4,'L3 and L4 part from L6','5,100'],
+  ['L4',9,79.0,'L4, older than its parent in this table','7,400',1],
+  ['L3',9,67.3,'L3, mother of everyone outside Africa','4,400'],
+  ['L6',8,22.3,'L6','6,200',1],
+  ['N',11,58.9,'N','2,400',0,1],
+  ['R',13,56.5,'R, inside N','2,100',0,1],
+  ['M',11,49.6,'M','1,800',0,1],
+  ['B',14,49.5,"B (B4'5), from R",'6,600',1,2],
+  ['D',15,38.4,'D, from M','4,700',1,2],
+  ['X',13,31.7,'X, from N','11,700',1,2],
+  ['A',13,24.2,'A, from N','4,900',1,2],
+  ['C',15,23.9,'C, from M','4,800',1,2]
+];
+const mtLeafOrder=[3,4,6,7,12,10,20,17,19,18,16]; // around the rim: the African lines, then M's C and D, N's A and X, R's B
+function mtSpot(i){
+  const kids=j=>MT.map((n,k)=>n[1]===j?k:-1).filter(k=>k>=0);
+  const under=j=>MT[j][5]?[j]:kids(j).flatMap(under);
+  const th=under(i).map(j=>mtLeafOrder.indexOf(j)*TAU/mtLeafOrder.length);
+  const ang=th.reduce((s,x)=>s+x,0)/th.length;
+  return age=>{const rho=.95*(1-age/MT[0][2]);return [rho*Math.cos(ang),-.96+1.92*(1-age/MT[0][2]),rho*Math.sin(ang)]};
+}
+const mtAt=MT.map((n,i)=>mtSpot(i));
+function motherLine(a){
+  const tint=i=>MT[i][6]===2?green:MT[i][6]===1?warm:cool;
+  for(const age of [150,100,50,0]){const r=.95*(1-age/MT[0][2]),y=-.96+1.92*(1-age/MT[0][2]);loop(a,range(48).map(k=>[r*Math.cos(k*TAU/48),y,r*Math.sin(k*TAU/48)]),faint,.5)}
+  a.line([0,-.96,0],[0,.96,0],faint,.5);
+  a.dot(mtAt[0](MT[0][2]),3,cool,false);
+  const k=Math.min(a.turn,MT.length-1);
+  for(let i=1;i<MT.length;i++){
+    const f=Math.max(0,Math.min(1,a.t-i+1));if(!f)continue;
+    const [,p,age,,,leaf]=MT[i],c=tint(i);
+    const pts=[mtAt[p](MT[p][2]),mtAt[i](age)];if(leaf)pts.push(mtAt[i](0));
+    const seg=pts.slice(1).map((q,j)=>Math.hypot(...q.map((x,m)=>x-pts[j][m])));
+    let left=f*seg.reduce((s,x)=>s+x,0);
+    for(let j=0;j<seg.length&&left>0;j++){const u=Math.min(1,left/seg[j]);a.line(pts[j],mix(pts[j],pts[j+1],u),c,.9);left-=seg[j]}
+    if(f>=1){a.dot(pts[1],2.6,c,false);if(leaf)a.dot(pts[2],2.2,c)}
+  }
+  if(k>0)a.ring(mtAt[k](MT[k][2]),.04,tint(k),.8);
+  const n=MT[k];
+  caption(a,k===0?'0 of 20 · '+n[3]+' · '+Math.round(n[2]*1000).toLocaleString('en')+' years ago (± '+n[4]+')':k===MT.length-1&&a.turn>=MT.length-1?'20 of 20 · '+n[3]+' · '+Math.round(n[2]*1000).toLocaleString('en')+' years ago · A, B, C, D, X are the five American mother lines · Behar 2012':k+' of 20 · '+n[3]+' · '+Math.round(n[2]*1000).toLocaleString('en')+' years ago (± '+n[4]+')');
+}
 function sampling(a,fixedSpace=null){
   const space=fixedSpace!==null?fixedSpace:a.turn%16>=8;
   for(let side=0;side<2;side++){
@@ -564,6 +618,7 @@ export const studies=[
  ...colorViews.map(view=>({...study(view.id,view.title,'Lattice studies',8,CS+'rgb_hsl_pillar.html',view.details||'Each turn lights the next three-bit corner from this set sightline; drag to turn the cube freely.',a=>rgbDraw(a,view)),planar:true,...(view.ask?{onClick:answerColor,wordAt:turn=>{const n=asking.at!==null?asking.at:((turn%8)+8)%8;return word(n)+word(7-n)}}:{})})),
  {...cs('morton_vs_pyramids','Morton path / parity tetrahedra',9,'Connect the same eight three-bit words in counting order at left and by two-bit parity diagonals at right; on the ninth state, the finished cell shrinks into one corner of the next scale.',morton),planar:true,previewTurn:7},
  ...treeCompareViews.map(v=>({...study(v.id,v.title,'Lattice studies',40,CS+'binary_vs_tree.html','Set one {0,1}³ cube beside two stacked cubes with lower body center, pendant carry stem, and twenty-two paths, seen from the '+v.tag+' sightline.',a=>treeCompare(a,v)),planar:true,previewTurn:5})),
+ {...study('mother-line-tree',"Mother's line · Root to today",'Lattice studies',21,'https://pmc.ncbi.nlm.nih.gov/articles/PMC3322232/',"The mitochondrial tree grows from its root mother at the bottom, one split per turn and oldest first, each line rising to the rim of today. Height is time, from Behar et al. 2012, Table S5; blue lines stay in Africa, amber leave it, green are the five lines that reached the Americas (their dates are the whole haplogroup's).",motherLine),previewTurn:20},
  {...cs('bcc_1_sampling','BCC sampling · Reciprocal spheres',16,'Adding one body center to an eight-corner cube changes reciprocal-space packing from simple cubic spheres (52.36%) to twelve-neighbor face-centered spheres (74.05%).',a=>sampling(a)),planar:true,previewTurn:2},
  {...study('bcc-real-voxels','BCC sampling · Body center','Lattice studies',8,CS+'bcc_1_sampling.html','Compare an eight-corner simple cubic cell with a nine-point body-centered cell whose center bonds equally to all eight corners.',a=>sampling(a,true)),planar:true,previewTurn:3},
  cs('bcc_2_clear','One saddle cell',4,'Four alternating corner signs leave a square ambiguous across its diagonals; adding a fifth sample at the center decides whether the contour bridges or parts.',saddle),
