@@ -485,7 +485,7 @@ function bothLines(a,flat){
 const motherLine=a=>lineTree(a,MOTHER,false);
 // One organic tree: one people as the trunk, the father's root branching from it first and the mother's later;
 // time runs up, Africa sits by the trunk and each side reaches outward to the Americas. Mother left, father right.
-const ORG_TOP=300,orgY=age=>-.62+1.32*(1-age/ORG_TOP);
+const ORG_TOP=300,ORG_FOOT=-.62,orgYAt=top=>age=>ORG_FOOT+1.32*(1-age/top);
 const ORG=[MT_ROWS,YT_IDX].map((rows,side)=>{
   const kids=j=>rows.map((n,k)=>n[1]===j?k:-1).filter(k=>k>=0),under=j=>rows[j][5]?[j]:kids(j).flatMap(under);
   const key=j=>{const l=under(j);return l.reduce((s,k)=>s+rows[k][6],0)/l.length};
@@ -497,39 +497,65 @@ const ORG=[MT_ROWS,YT_IDX].map((rows,side)=>{
 });
 function orgCurve(P,Q,n=18){const m=(P[1]+Q[1])/2,c1=[P[0],m,0],c2=[Q[0],m,0];
   return range(n+1).map(k=>{const t=k/n,u=1-t;return [0,1].map(d=>u*u*u*P[d]+3*u*u*t*c1[d]+3*u*t*t*c2[d]+t*t*t*Q[d]).concat(0)})}
-function orgDraw(a,pts,f,c,w){let left=f*(pts.length-1);for(let j=0;j<pts.length-1&&left>0;j++){const u=Math.min(1,left);a.line(pts[j],mix(pts[j],pts[j+1],u),c,w);left-=1}}
-function organicLines(a){
-  // Axes: years ago up the left, the two lines across the bottom.
-  a.line([-1,orgY(ORG_TOP),0],[-1,orgY(0),0],faint,.6);
-  for(const age of [300,250,200,150,100,50,0]){const y=orgY(age);a.line([-1.03,y,0],[-1,y,0],faint,.6);
-    if(age===200||age===100||age===50||age===0)a.line([-.97,y,0],[1,y,0],faint,.3);
-    if(age!==250&&age!==150)a.label([-1.15,y,0],age?(age*1000).toLocaleString('en'):'today')}
+// Lines below the foot of the window are cut there: the window's bottom edge is its oldest moment.
+function orgLine(a,p,q,c,w){const y0=ORG_FOOT-1e-9;if(p[1]<y0&&q[1]<y0)return;
+  if(p[1]<y0)p=mix(p,q,(y0-p[1])/(q[1]-p[1]));else if(q[1]<y0)q=mix(q,p,(y0-q[1])/(p[1]-q[1]));a.line(p,q,c,w)}
+function orgDraw(a,pts,f,c,w){let left=f*(pts.length-1);for(let j=0;j<pts.length-1&&left>0;j++){const u=Math.min(1,left);orgLine(a,pts[j],mix(pts[j],pts[j+1],u),c,w);left-=1}}
+const ORG_STEPS_100=BOTH_STEPS.filter(([s,i])=>(s?YT_IDX:MT_ROWS)[i][2]<=100);
+// top: the oldest age in the window (thousands of years); steps: the splits that grow one per turn, or null for the whole tree.
+function organic(a,top,steps,say){
+  const orgY=orgYAt(top),inside=age=>age<=top+1e-9;
+  orgLine(a,[-1,orgY(top),0],[-1,orgY(0),0],faint,.6);
+  const step=top>150?50:25;
+  for(let age=0;age<=top+1e-9;age+=step){const y=orgY(age);a.line([-1.03,y,0],[-1,y,0],faint,.6);
+    const named=step===25||!age||age%(2*step)===0||age===50;
+    if(named&&age<top-1e-9)a.line([-.97,y,0],[1,y,0],faint,.3);
+    if(named||age>=top-1e-9)a.label([-1.15,y,0],age?(age*1000).toLocaleString('en'):'today')}
   a.label([-1,orgY(0)+.09,0],'years ago');
-  const yb=orgY(ORG_TOP)-.08;a.line([-.95,yb,0],[.95,yb,0],faint,.6);
+  const yb=ORG_FOOT-.08;a.line([-.95,yb,0],[.95,yb,0],faint,.6);
   for(const x of [-.95,-.5,0,.5,.95])a.line([x,yb,0],[x,yb+.025,0],faint,.6);
   a.label([0,yb-.07,0],'Africa');a.label([-.95,yb-.07,0],'Americas');a.label([.95,yb-.07,0],'Americas');
-  a.label([-.5,yb-.07,0],"← mother's line");a.label([.5,yb-.07,0],"father's line →");
-  const last=BOTH_STEPS.length-1,k=Math.min(a.turn,last);
-  // The trunk: one people, rising to the root father, then on to the root mother.
-  const [Fr,Mr]=[YT_IDX[0][2],MT_ROWS[0][2]],motherAt=BOTH_STEPS.findIndex(([s,i])=>!s&&!i);
-  const g0=Math.max(0,Math.min(1,a.t+1)),g1=Math.max(0,Math.min(1,a.t-motherAt+1));
-  a.line([0,orgY(ORG_TOP),0],[0,orgY(ORG_TOP-(ORG_TOP-Fr)*g0),0],faint,1.3);
-  if(g1)a.line([0,orgY(Fr),0],[0,orgY(Fr-(Fr-Mr)*g1),0],faint,1.3);
-  BOTH_STEPS.forEach(([s,i],j)=>{
-    const T=ORG[s],rows=T.rows,f=Math.max(0,Math.min(1,a.t-j+(j?1:2)));if(!f)return;
+  a.label([-.5,yb-.07,0],"\u2190 mother's line");a.label([.5,yb-.07,0],"father's line \u2192");
+  const all=steps||[],last=all.length-1,k=steps?Math.min(a.turn,last):-1;
+  const grow=(s,i)=>{if(!steps)return 1;const j=all.findIndex(([u,v])=>u===s&&v===i);return j<0?1:Math.max(0,Math.min(1,a.t-j+(j?1:2)))};
+  const [Fr,Mr]=[YT_IDX[0][2],MT_ROWS[0][2]];
+  const g0=grow(1,0),g1=grow(0,0);
+  orgLine(a,[0,orgY(ORG_TOP),0],[0,orgY(ORG_TOP-(ORG_TOP-Fr)*g0),0],faint,1.3);
+  if(g1)orgLine(a,[0,orgY(Fr),0],[0,orgY(Fr-(Fr-Mr)*g1),0],faint,1.3);
+  BOTH_STEPS.forEach(([s,i])=>{
+    const T=ORG[s],rows=T.rows,f=grow(s,i);if(!f)return;
     const Q=[T.x[i],orgY(rows[i][2]),0],c=T.tint(i);
     if(i){const p=rows[i][1],pts=orgCurve([T.x[p],orgY(rows[p][2]),0],Q);if(rows[i][5])pts.push([Q[0],orgY(0),0]);orgDraw(a,pts,f,c,T.w[i])}
-    if(f>=1){a.dot(Q,i?2.4:3,c,false);if(rows[i][5])a.dot([Q[0],orgY(0),0],2.2,c)}
+    if(f>=1){if(inside(rows[i][2]))a.dot(Q,i?2.4:3,c,false);if(rows[i][5])a.dot([Q[0],orgY(0),0],2.2,c)}
   });
   // Where the two lines meet in time: the mother of everyone outside Africa and the father of the same.
   const L3=MT_ROWS.findIndex(n=>n[0]==='L3'),CT=YT_IDX.findIndex(n=>n[0]==='CT');
-  const shown=(s,i)=>BOTH_STEPS.findIndex(([u,v])=>u===s&&v===i)<=a.turn;
-  if(shown(0,L3)&&shown(1,CT)){const P=[ORG[0].x[L3],orgY(MT_ROWS[L3][2]),0],Q=[ORG[1].x[CT],orgY(YT_IDX[CT][2]),0];
+  if(grow(0,L3)>=1&&grow(1,CT)>=1){const P=[ORG[0].x[L3],orgY(MT_ROWS[L3][2]),0],Q=[ORG[1].x[CT],orgY(YT_IDX[CT][2]),0];
     for(let d=0;d<24;d+=2)a.line(mix(P,Q,d/24),mix(P,Q,(d+1)/24),faint,.6);a.label([0,(P[1]+Q[1])/2+.05,0],'out of Africa')}
-  const [s,i]=BOTH_STEPS[k],T=ORG[s],n=T.rows[i];
+  if(!steps){caption(a,say);return}
+  const [s,i]=all[k],T=ORG[s],n=T.rows[i];
   a.ring([T.x[i],orgY(n[2]),0],.035,T.tint(i),.8);
   const words=!i?(s?'the root father, inside one people':"the root mother, "+Math.round((Fr-Mr)*1000).toLocaleString('en')+" years after the root father"):n[3];
   caption(a,k+' of '+last+' · '+(s?'father':'mother')+' · '+words+' · '+yearsAgo(n[2])+(k===last&&a.turn>=last?' · the American lines: mother A, B, C, D, X; father Q':''));
+}
+const organicLines=a=>organic(a,ORG_TOP,BOTH_STEPS);
+const organic100=a=>organic(a,100,ORG_STEPS_100);
+// In and out: playing, the window eases from 300,000 years to 100,000 and back. A tap holds what is shown,
+// a second tap goes the other way, a third lets it play again.
+const orgHold={at:null,flipped:false};
+function organicZoom(a){
+  const t=((a.t%12)+12)%12,ease=u=>u*u*(3-2*u);
+  const play=t<3?0:t<6?ease((t-3)/3):t<9?1:1-ease((t-9)/3);
+  const z=orgHold.at===null?play:orgHold.at,top=ORG_TOP-(ORG_TOP-100)*z;
+  const where=z>=1?'in · the last 100,000 years':z<=0?'out · 300,000 years to today':(t>=9?'going out':'going in')+' · back to '+(Math.round(top)*1000).toLocaleString('en')+' years';
+  const hint=orgHold.at===null?'tap to hold':orgHold.flipped?'tap to play':(orgHold.at?'tap to go out':'tap to go in');
+  organic(a,top,null,where+' · '+hint);
+}
+function organicZoomTap(ev){
+  if(orgHold.at===null){const t=((ev.turn+(ev.phase||0))%12+12)%12;orgHold.at=t>=4.5&&t<10.5?1:0;orgHold.flipped=false}
+  else if(!orgHold.flipped){orgHold.at=1-orgHold.at;orgHold.flipped=true}
+  else{orgHold.at=null;orgHold.flipped=false}
+  return true;
 }
 function sampling(a,fixedSpace=null){
   const space=fixedSpace!==null?fixedSpace:a.turn%16>=8;
@@ -748,6 +774,8 @@ export const studies=[
  {...study('both-lines-tree',"Both lines · One clock",'Lattice studies',58,'https://pmc.ncbi.nlm.nih.gov/articles/PMC3322232/',"The mother's tree at left and the father's at right on one clock, each split taking its turn by age across both trees, oldest first. The father's root is the older, so his cone begins higher. Mitochondrial dates from Behar et al. 2012, Table S5; Y-chromosome dates from YFull's YTree.",a=>bothLines(a,false)),previewTurn:57},
  {...study('both-lines-tree-2d',"Both lines · Flat",'Lattice studies',58,'https://www.yfull.com/tree/',"Both family trees laid flat on one clock, mother at left and father at right, each split taking its turn by age across both, oldest first. Behar et al. 2012, Table S5, and YFull's YTree.",a=>bothLines(a,true)),planar:true,previewTurn:57},
  {...study('one-tree-both-lines',"One tree · Mother and father",'Lattice studies',58,'https://www.yfull.com/tree/',"One people as the trunk, rising through time. The root father branches from it 235,900 years ago and the root mother 176,700 years ago: two people in one population, never a couple. Africa sits by the trunk and each line reaches outward to the Americas, the mother's to the left and the father's to the right; the dashed line joins the mother and the father of everyone outside Africa, about 68,000 years ago. Behar et al. 2012, Table S5, and YFull's YTree.",organicLines),planar:true,previewTurn:57},
+ {...study('one-tree-100k',"One tree · The last 100,000 years",'Lattice studies',46,'https://www.yfull.com/tree/',"A closeup of the one tree on the last 100,000 years: every split in that window grows one per turn, oldest first, across both lines. Branches older than the window enter from its foot. The mother's line reaches left and the father's right, Africa by the centre and the Americas at both edges. Behar et al. 2012, Table S5, and YFull's YTree.",organic100),planar:true,previewTurn:45},
+ {...study('one-tree-in-out',"One tree · In and out",'Lattice studies',12,'https://www.yfull.com/tree/',"The whole tree, going in and out of time: playing, the window eases from 300,000 years down to the last 100,000 and back. Tap the figure to hold it in or out, and tap again to turn it. Behar et al. 2012, Table S5, and YFull's YTree.",organicZoom),planar:true,onClick:organicZoomTap,previewTurn:7},
  {...cs('bcc_1_sampling','BCC sampling · Reciprocal spheres',16,'Adding one body center to an eight-corner cube changes reciprocal-space packing from simple cubic spheres (52.36%) to twelve-neighbor face-centered spheres (74.05%).',a=>sampling(a)),planar:true,previewTurn:2},
  {...study('bcc-real-voxels','BCC sampling · Body center','Lattice studies',8,CS+'bcc_1_sampling.html','Compare an eight-corner simple cubic cell with a nine-point body-centered cell whose center bonds equally to all eight corners.',a=>sampling(a,true)),planar:true,previewTurn:3},
  cs('bcc_2_clear','One saddle cell',4,'Four alternating corner signs leave a square ambiguous across its diagonals; adding a fifth sample at the center decides whether the contour bridges or parts.',saddle),
