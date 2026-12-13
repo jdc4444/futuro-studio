@@ -380,34 +380,86 @@ const MT=[
   ['A',13,24.2,'A, from N','4,900',1,2],
   ['C',15,23.9,'C, from M','4,800',1,2]
 ];
-const mtLeafOrder=[3,4,6,7,12,10,20,17,19,18,16]; // around the rim: the African lines, then M's C and D, N's A and X, R's B
-function mtSpot(i){
-  const kids=j=>MT.map((n,k)=>n[1]===j?k:-1).filter(k=>k>=0);
-  const under=j=>MT[j][5]?[j]:kids(j).flatMap(under);
-  const th=under(i).map(j=>mtLeafOrder.indexOf(j)*TAU/mtLeafOrder.length);
-  const ang=th.reduce((s,x)=>s+x,0)/th.length;
-  return age=>{const rho=.85*(1-age/MT[0][2]);return [rho*Math.cos(ang),.96-1.51*(1-age/MT[0][2]),rho*Math.sin(ang)]};
+// The father's line (Y-DNA): YFull YTree (yfull.com/tree), each split's TMRCA in thousands of years, as read
+// on December 14, 2026. A0's own depth was not read, so A0-T carries only A1 here. Rows are
+// [name, parent, age, words, ±, living line, tint]; tint 0 stays in Africa, 1 leaves it, 2 reached the Americas.
+const YT_ROWS=[
+  ['root',null,235.9,'the root father (A00 parts from A0-T)','',0,0],
+  ['A0-T','root',161.3,"A0-T (A0's own depth not read)",'',0,0],
+  ['A1','A0-T',133.4,'A1','',0,0],
+  ['A1b','A1',130.7,'A1b','',0,0],
+  ['A1b1','A1b',125.4,'A1b1','',1,0],
+  ['BT','A1b',88.0,'BT','',0,0],
+  ['B','BT',84.8,'B','',1,0],
+  ['CT','BT',68.5,'CT, father of everyone outside Africa','',0,1],
+  ['CF','CT',65.9,'CF','',0,1],
+  ['DE','CT',65.2,'DE','',0,1],
+  ['D','DE',56.5,'D','',1,1],
+  ['E','DE',52.3,'E, mostly in Africa','',1,0],
+  ['C','CF',48.8,'C','',1,1],
+  ['F','CF',48.8,'F','',0,1],
+  ['GHIJK','F',48.5,'GHIJK','',0,1],
+  ['IJK','GHIJK',47.2,'IJK','',0,1],
+  ['H','GHIJK',45.6,'H','',1,1],
+  ['K','IJK',45.4,'K','',0,1],
+  ['K2','K',45.4,'K2','',0,1],
+  ['K2b','K2',44.3,'K2b','',0,1],
+  ['S','K2b',44.3,'S','',1,1],
+  ['IJ','IJK',42.9,'IJ','',0,1],
+  ['LT','K',42.6,'LT','',0,1],
+  ['P','K2b',41.5,'P','',0,1],
+  ['A00','root',37.6,'A00, the oldest living line','',1,0],
+  ['NO','K2',36.8,'NO','',0,1],
+  ['J','IJ',31.6,'J','',1,1],
+  ['O','NO',30.5,'O','',1,1],
+  ['Q','P',28.7,'Q, the American father line','',1,2],
+  ['R','P',28.2,"R, whose oldest sample is the Mal'ta boy by Lake Baikal",'',1,1],
+  ['I','IJ',27.5,'I','',1,1],
+  ['T','LT',26.9,'T','',1,1],
+  ['G','GHIJK',25.2,'G','',1,1],
+  ['L','LT',23.1,'L','',1,1],
+  ['N','NO',22.0,'N','',1,1],
+  ['M','K2b',10.8,'M','',1,1],
+  ['A1a','A1',9.9,'A1a','',1,0]
+];
+// Each line: rows as [name, parent index, age, words, ±, living, tint], the rim order of its living lines,
+// the root's age, the time rings, and the closing words.
+function lineOf(rows,leafOrder,levels,end){
+  const R=rows[0][2],kids=j=>rows.map((n,k)=>n[1]===j?k:-1).filter(k=>k>=0);
+  const under=j=>rows[j][5]?[j]:kids(j).flatMap(under);
+  const leaves=leafOrder||under(0);
+  const y=age=>.96-1.51*(1-age/R);
+  const at3=rows.map((n,i)=>{const th=under(i).map(j=>leaves.indexOf(j)*TAU/leaves.length),ang=th.reduce((s,x)=>s+x,0)/th.length;
+    return age=>{const rho=.85*(1-age/R);return [rho*Math.cos(ang),y(age),rho*Math.sin(ang)]}});
+  const at2=rows.map((n,i)=>{const xs=under(i).map(j=>-.95+1.9*leaves.indexOf(j)/(leaves.length-1)),x=xs.reduce((s,v)=>s+v,0)/xs.length;
+    return age=>[x,y(age),0]});
+  return {rows,R,y,at3,at2,levels,end};
 }
-const mtAt=MT.map((n,i)=>mtSpot(i));
-function motherLine(a){
-  const tint=i=>MT[i][6]===2?green:MT[i][6]===1?warm:cool;
-  for(const age of [150,100,50,0]){const r=.85*(1-age/MT[0][2]),y=.96-1.51*(1-age/MT[0][2]);loop(a,range(48).map(k=>[r*Math.cos(k*TAU/48),y,r*Math.sin(k*TAU/48)]),faint,.5)}
-  a.line([0,.96,0],[0,-.55,0],faint,.5);
-  a.dot(mtAt[0](MT[0][2]),3,cool,false);
-  const k=Math.min(a.turn,MT.length-1);
-  for(let i=1;i<MT.length;i++){
+const MOTHER=lineOf(MT.map(n=>[n[0],n[1],n[2],n[3],n[4],n[5]||0,n[6]||0]),[3,4,6,7,12,10,20,17,19,18,16],[150,100,50,0],'A, B, C, D, X are the five American mother lines · Behar 2012');
+const FATHER=lineOf(YT_ROWS.map(n=>[n[0],YT_ROWS.findIndex(m=>m[0]===n[1]),n[2],n[3],n[4],n[5],n[6]]).map(n=>[n[0],n[1]<0?null:n[1],...n.slice(2)]),null,[200,150,100,50,0],'Q is the American father line · YFull YTree');
+function lineTree(a,L,flat){
+  const {rows,R,y,levels}=L,at=flat?L.at2:L.at3,tint=i=>rows[i][6]===2?green:rows[i][6]===1?warm:cool;
+  for(const age of levels){
+    if(flat)a.line([-1.02,y(age),0],[1.02,y(age),0],faint,.5);
+    else{const r=.85*(1-age/R);loop(a,range(48).map(k=>[r*Math.cos(k*TAU/48),y(age),r*Math.sin(k*TAU/48)]),faint,.5)}
+  }
+  if(!flat)a.line([0,.96,0],[0,-.55,0],faint,.5);
+  a.dot(at[0](R),3,cool,false);
+  const last=rows.length-1,k=Math.min(a.turn,last);
+  for(let i=1;i<rows.length;i++){
     const f=Math.max(0,Math.min(1,a.t-i+1));if(!f)continue;
-    const [,p,age,,,leaf]=MT[i],c=tint(i);
-    const pts=[mtAt[p](MT[p][2]),mtAt[i](age)];if(leaf)pts.push(mtAt[i](0));
+    const [,p,age,,,leaf]=rows[i],c=tint(i);
+    const P=at[p](rows[p][2]),Q=at[i](age),pts=flat?[P,[Q[0],P[1],0],Q]:[P,Q];if(leaf)pts.push(at[i](0));
     const seg=pts.slice(1).map((q,j)=>Math.hypot(...q.map((x,m)=>x-pts[j][m])));
     let left=f*seg.reduce((s,x)=>s+x,0);
     for(let j=0;j<seg.length&&left>0;j++){const u=Math.min(1,left/seg[j]);a.line(pts[j],mix(pts[j],pts[j+1],u),c,.9);left-=seg[j]}
-    if(f>=1){a.dot(pts[1],2.6,c,false);if(leaf)a.dot(pts[2],2.2,c)}
+    if(f>=1){a.dot(Q,2.6,c,false);if(leaf)a.dot(pts[pts.length-1],2.2,c)}
   }
-  if(k>0)a.ring(mtAt[k](MT[k][2]),.04,tint(k),.8);
-  const n=MT[k];
-  caption(a,k===0?'0 of 20 · '+n[3]+' · '+Math.round(n[2]*1000).toLocaleString('en')+' years ago (± '+n[4]+')':k===MT.length-1&&a.turn>=MT.length-1?'20 of 20 · '+n[3]+' · '+Math.round(n[2]*1000).toLocaleString('en')+' years ago · A, B, C, D, X are the five American mother lines · Behar 2012':k+' of 20 · '+n[3]+' · '+Math.round(n[2]*1000).toLocaleString('en')+' years ago (± '+n[4]+')');
+  if(k>0)a.ring(at[k](rows[k][2]),.04,tint(k),.8);
+  const n=rows[k],yrs=Math.round(n[2]*1000).toLocaleString('en')+' years ago';
+  caption(a,k+' of '+last+' · '+n[3]+' · '+yrs+(k===last&&a.turn>=last?' · '+L.end:n[4]?' (± '+n[4]+')':''));
 }
+const motherLine=a=>lineTree(a,MOTHER,false);
 function sampling(a,fixedSpace=null){
   const space=fixedSpace!==null?fixedSpace:a.turn%16>=8;
   for(let side=0;side<2;side++){
@@ -619,6 +671,9 @@ export const studies=[
  {...cs('morton_vs_pyramids','Morton path / parity tetrahedra',9,'Connect the same eight three-bit words in counting order at left and by two-bit parity diagonals at right; on the ninth state, the finished cell shrinks into one corner of the next scale.',morton),planar:true,previewTurn:7},
  ...treeCompareViews.map(v=>({...study(v.id,v.title,'Lattice studies',40,CS+'binary_vs_tree.html','Set one {0,1}³ cube beside two stacked cubes with lower body center, pendant carry stem, and twenty-two paths, seen from the '+v.tag+' sightline.',a=>treeCompare(a,v)),planar:true,previewTurn:5})),
  {...study('mother-line-tree',"Mother's line · Root to today",'Lattice studies',21,'https://pmc.ncbi.nlm.nih.gov/articles/PMC3322232/',"The mitochondrial tree branches down from its root mother at the top, one split per turn and oldest first, each living line reaching the rim of today. Height is time, from Behar et al. 2012, Table S5; blue lines stay in Africa, amber leave it, green are the five lines that reached the Americas (their dates are the whole haplogroup's).",motherLine),previewTurn:20},
+ {...study('mother-line-tree-2d',"Mother's line · Flat",'Lattice studies',21,'https://pmc.ncbi.nlm.nih.gov/articles/PMC3322232/',"The same mitochondrial tree laid flat as a family tree: the root mother at the top, one split per turn and oldest first, each branch stepping across and then down to the line of today; Africa at left. Behar et al. 2012, Table S5.",a=>lineTree(a,MOTHER,true)),planar:true,previewTurn:20},
+ {...study('father-line-tree',"Father's line · Root to today",'Lattice studies',37,'https://www.yfull.com/tree/',"The Y-chromosome tree branches down from its root father at the top, one split per turn and oldest first, each living line reaching the rim of today. Height is time, from YFull's YTree (each split's TMRCA); blue lines stay in Africa, amber leave it, green is Q, the line that reached the Americas.",a=>lineTree(a,FATHER,false)),previewTurn:36},
+ {...study('father-line-tree-2d',"Father's line · Flat",'Lattice studies',37,'https://www.yfull.com/tree/',"The same Y-chromosome tree laid flat as a family tree: the root father at the top, one split per turn and oldest first, each branch stepping across and then down to the line of today. Dates from YFull's YTree.",a=>lineTree(a,FATHER,true)),planar:true,previewTurn:36},
  {...cs('bcc_1_sampling','BCC sampling · Reciprocal spheres',16,'Adding one body center to an eight-corner cube changes reciprocal-space packing from simple cubic spheres (52.36%) to twelve-neighbor face-centered spheres (74.05%).',a=>sampling(a)),planar:true,previewTurn:2},
  {...study('bcc-real-voxels','BCC sampling · Body center','Lattice studies',8,CS+'bcc_1_sampling.html','Compare an eight-corner simple cubic cell with a nine-point body-centered cell whose center bonds equally to all eight corners.',a=>sampling(a,true)),planar:true,previewTurn:3},
  cs('bcc_2_clear','One saddle cell',4,'Four alternating corner signs leave a square ambiguous across its diagonals; adding a fifth sample at the center decides whether the contour bridges or parts.',saddle),
