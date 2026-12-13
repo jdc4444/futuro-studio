@@ -424,40 +424,63 @@ const YT_ROWS=[
 ];
 // Each line: rows as [name, parent index, age, words, ±, living, tint], the rim order of its living lines,
 // the root's age, the time rings, and the closing words.
-function lineOf(rows,leafOrder,levels,end){
-  const R=rows[0][2],kids=j=>rows.map((n,k)=>n[1]===j?k:-1).filter(k=>k>=0);
+function lineOf(rows,leafOrder,levels,end,o={}){
+  const R=o.R||rows[0][2],cx=o.cx||0,rad=o.rad||.85,[x0,x1]=o.xs||[-.95,.95],kids=j=>rows.map((n,k)=>n[1]===j?k:-1).filter(k=>k>=0);
   const under=j=>rows[j][5]?[j]:kids(j).flatMap(under);
   const leaves=leafOrder||under(0);
-  const y=age=>.96-1.51*(1-age/R);
+  const y=age=>.96-1.51*(1-age/R),r=age=>rad*(1-age/R);
   const at3=rows.map((n,i)=>{const th=under(i).map(j=>leaves.indexOf(j)*TAU/leaves.length),ang=th.reduce((s,x)=>s+x,0)/th.length;
-    return age=>{const rho=.85*(1-age/R);return [rho*Math.cos(ang),y(age),rho*Math.sin(ang)]}});
-  const at2=rows.map((n,i)=>{const xs=under(i).map(j=>-.95+1.9*leaves.indexOf(j)/(leaves.length-1)),x=xs.reduce((s,v)=>s+v,0)/xs.length;
+    return age=>[cx+r(age)*Math.cos(ang),y(age),r(age)*Math.sin(ang)]});
+  const at2=rows.map((n,i)=>{const xs=under(i).map(j=>x0+(x1-x0)*leaves.indexOf(j)/(leaves.length-1)),x=xs.reduce((s,v)=>s+v,0)/xs.length;
     return age=>[x,y(age),0]});
-  return {rows,R,y,at3,at2,levels,end};
+  return {rows,R,y,r,cx,at3,at2,levels,end,tint:i=>rows[i][6]===2?green:rows[i][6]===1?warm:cool};
 }
-const MOTHER=lineOf(MT.map(n=>[n[0],n[1],n[2],n[3],n[4],n[5]||0,n[6]||0]),[3,4,6,7,12,10,20,17,19,18,16],[150,100,50,0],'A, B, C, D, X are the five American mother lines · Behar 2012');
-const FATHER=lineOf(YT_ROWS.map(n=>[n[0],YT_ROWS.findIndex(m=>m[0]===n[1]),n[2],n[3],n[4],n[5],n[6]]).map(n=>[n[0],n[1]<0?null:n[1],...n.slice(2)]),null,[200,150,100,50,0],'Q is the American father line · YFull YTree');
+const MT_ROWS=MT.map(n=>[n[0],n[1],n[2],n[3],n[4],n[5]||0,n[6]||0]),MT_RIM=[3,4,6,7,12,10,20,17,19,18,16];
+const YT_IDX=YT_ROWS.map(n=>[n[0],YT_ROWS.findIndex(m=>m[0]===n[1]),n[2],n[3],n[4],n[5],n[6]]).map(n=>[n[0],n[1]<0?null:n[1],...n.slice(2)]);
+const MOTHER=lineOf(MT_ROWS,MT_RIM,[150,100,50,0],'A, B, C, D, X are the five American mother lines · Behar 2012');
+const FATHER=lineOf(YT_IDX,null,[200,150,100,50,0],'Q is the American father line · YFull YTree');
+// One clock for both lines: the father's root sets the scale; mother at left, father at right.
+const BOTH_R=YT_IDX[0][2],BOTH_GAP=2/31;
+const BOTH=[lineOf(MT_ROWS,MT_RIM,[150,100,50,0],'',{R:BOTH_R,cx:-.52,rad:.40,xs:[-.95,-.95+1.9*10/31]}),
+  lineOf(YT_IDX,null,[200,150,100,50,0],'',{R:BOTH_R,cx:.52,rad:.40,xs:[-.95+1.9*12/31,.95]})];
+const BOTH_STEPS=(()=>{const out=[],q=[0,0];while(q[0]<BOTH[0].rows.length||q[1]<BOTH[1].rows.length){
+  const s=q[0]>=BOTH[0].rows.length?1:q[1]>=BOTH[1].rows.length?0:BOTH[1].rows[q[1]][2]>BOTH[0].rows[q[0]][2]?1:0;out.push([s,q[s]++])}return out})();
+function lineFrame(a,L,flat,full){
+  const {rows,R,y,r,cx,levels}=L;
+  for(const age of levels){if(age>R)continue;
+    if(flat){if(full)a.line([-1.02,y(age),0],[1.02,y(age),0],faint,.5)}
+    else loop(a,range(48).map(k=>[cx+r(age)*Math.cos(k*TAU/48),y(age),r(age)*Math.sin(k*TAU/48)]),faint,.5);
+  }
+  if(!flat)a.line([cx,y(rows[0][2]),0],[cx,y(0),0],faint,.5);
+}
+function lineGrow(a,L,i,f,flat){
+  const at=flat?L.at2:L.at3,rows=L.rows;
+  if(!i){if(f>0)a.dot(at[0](rows[0][2]),3,cool,false);return}
+  const [,p,age,,,leaf]=rows[i],c=L.tint(i);
+  const P=at[p](rows[p][2]),Q=at[i](age),pts=flat?[P,[Q[0],P[1],0],Q]:[P,Q];if(leaf)pts.push(at[i](0));
+  const seg=pts.slice(1).map((q,j)=>Math.hypot(...q.map((x,m)=>x-pts[j][m])));
+  let left=f*seg.reduce((s,x)=>s+x,0);
+  for(let j=0;j<seg.length&&left>0;j++){const u=Math.min(1,left/seg[j]);a.line(pts[j],mix(pts[j],pts[j+1],u),c,.9);left-=seg[j]}
+  if(f>=1){a.dot(Q,2.6,c,false);if(leaf)a.dot(pts[pts.length-1],2.2,c)}
+}
+const yearsAgo=age=>Math.round(age*1000).toLocaleString('en')+' years ago';
 function lineTree(a,L,flat){
-  const {rows,R,y,levels}=L,at=flat?L.at2:L.at3,tint=i=>rows[i][6]===2?green:rows[i][6]===1?warm:cool;
-  for(const age of levels){
-    if(flat)a.line([-1.02,y(age),0],[1.02,y(age),0],faint,.5);
-    else{const r=.85*(1-age/R);loop(a,range(48).map(k=>[r*Math.cos(k*TAU/48),y(age),r*Math.sin(k*TAU/48)]),faint,.5)}
-  }
-  if(!flat)a.line([0,.96,0],[0,-.55,0],faint,.5);
-  a.dot(at[0](R),3,cool,false);
+  const rows=L.rows;
+  lineFrame(a,L,flat,true);
+  a.dot((flat?L.at2:L.at3)[0](L.R),3,cool,false);
   const last=rows.length-1,k=Math.min(a.turn,last);
-  for(let i=1;i<rows.length;i++){
-    const f=Math.max(0,Math.min(1,a.t-i+1));if(!f)continue;
-    const [,p,age,,,leaf]=rows[i],c=tint(i);
-    const P=at[p](rows[p][2]),Q=at[i](age),pts=flat?[P,[Q[0],P[1],0],Q]:[P,Q];if(leaf)pts.push(at[i](0));
-    const seg=pts.slice(1).map((q,j)=>Math.hypot(...q.map((x,m)=>x-pts[j][m])));
-    let left=f*seg.reduce((s,x)=>s+x,0);
-    for(let j=0;j<seg.length&&left>0;j++){const u=Math.min(1,left/seg[j]);a.line(pts[j],mix(pts[j],pts[j+1],u),c,.9);left-=seg[j]}
-    if(f>=1){a.dot(Q,2.6,c,false);if(leaf)a.dot(pts[pts.length-1],2.2,c)}
-  }
-  if(k>0)a.ring(at[k](rows[k][2]),.04,tint(k),.8);
-  const n=rows[k],yrs=Math.round(n[2]*1000).toLocaleString('en')+' years ago';
-  caption(a,k+' of '+last+' · '+n[3]+' · '+yrs+(k===last&&a.turn>=last?' · '+L.end:n[4]?' (± '+n[4]+')':''));
+  for(let i=1;i<rows.length;i++){const f=Math.max(0,Math.min(1,a.t-i+1));if(f)lineGrow(a,L,i,f,flat)}
+  if(k>0)a.ring((flat?L.at2:L.at3)[k](rows[k][2]),.04,L.tint(k),.8);
+  const n=rows[k];
+  caption(a,k+' of '+last+' · '+n[3]+' · '+yearsAgo(n[2])+(k===last&&a.turn>=last?' · '+L.end:n[4]?' (± '+n[4]+')':''));
+}
+function bothLines(a,flat){
+  BOTH.forEach((L,s)=>lineFrame(a,L,flat,!s));
+  const last=BOTH_STEPS.length-1,k=Math.min(a.turn,last);
+  BOTH_STEPS.forEach(([s,i],j)=>{const f=Math.max(0,Math.min(1,a.t-j+(j?1:2)));if(f)lineGrow(a,BOTH[s],i,f,flat)});
+  const [s,i]=BOTH_STEPS[k],L=BOTH[s],n=L.rows[i];
+  a.ring((flat?L.at2:L.at3)[i](n[2]),.04,L.tint(i),.8);
+  caption(a,k+' of '+last+' · '+(s?'father':'mother')+' · '+n[3]+' · '+yearsAgo(n[2])+(k===last&&a.turn>=last?' · the American lines: mother A, B, C, D, X; father Q':''));
 }
 const motherLine=a=>lineTree(a,MOTHER,false);
 function sampling(a,fixedSpace=null){
@@ -674,6 +697,8 @@ export const studies=[
  {...study('mother-line-tree-2d',"Mother's line · Flat",'Lattice studies',21,'https://pmc.ncbi.nlm.nih.gov/articles/PMC3322232/',"The same mitochondrial tree laid flat as a family tree: the root mother at the top, one split per turn and oldest first, each branch stepping across and then down to the line of today; Africa at left. Behar et al. 2012, Table S5.",a=>lineTree(a,MOTHER,true)),planar:true,previewTurn:20},
  {...study('father-line-tree',"Father's line · Root to today",'Lattice studies',37,'https://www.yfull.com/tree/',"The Y-chromosome tree branches down from its root father at the top, one split per turn and oldest first, each living line reaching the rim of today. Height is time, from YFull's YTree (each split's TMRCA); blue lines stay in Africa, amber leave it, green is Q, the line that reached the Americas.",a=>lineTree(a,FATHER,false)),previewTurn:36},
  {...study('father-line-tree-2d',"Father's line · Flat",'Lattice studies',37,'https://www.yfull.com/tree/',"The same Y-chromosome tree laid flat as a family tree: the root father at the top, one split per turn and oldest first, each branch stepping across and then down to the line of today. Dates from YFull's YTree.",a=>lineTree(a,FATHER,true)),planar:true,previewTurn:36},
+ {...study('both-lines-tree',"Both lines · One clock",'Lattice studies',58,'https://pmc.ncbi.nlm.nih.gov/articles/PMC3322232/',"The mother's tree at left and the father's at right on one clock, each split taking its turn by age across both trees, oldest first. The father's root is the older, so his cone begins higher. Mitochondrial dates from Behar et al. 2012, Table S5; Y-chromosome dates from YFull's YTree.",a=>bothLines(a,false)),previewTurn:57},
+ {...study('both-lines-tree-2d',"Both lines · Flat",'Lattice studies',58,'https://www.yfull.com/tree/',"Both family trees laid flat on one clock, mother at left and father at right, each split taking its turn by age across both, oldest first. Behar et al. 2012, Table S5, and YFull's YTree.",a=>bothLines(a,true)),planar:true,previewTurn:57},
  {...cs('bcc_1_sampling','BCC sampling · Reciprocal spheres',16,'Adding one body center to an eight-corner cube changes reciprocal-space packing from simple cubic spheres (52.36%) to twelve-neighbor face-centered spheres (74.05%).',a=>sampling(a)),planar:true,previewTurn:2},
  {...study('bcc-real-voxels','BCC sampling · Body center','Lattice studies',8,CS+'bcc_1_sampling.html','Compare an eight-corner simple cubic cell with a nine-point body-centered cell whose center bonds equally to all eight corners.',a=>sampling(a,true)),planar:true,previewTurn:3},
  cs('bcc_2_clear','One saddle cell',4,'Four alternating corner signs leave a square ambiguous across its diagonals; adding a fifth sample at the center decides whether the contour bridges or parts.',saddle),
