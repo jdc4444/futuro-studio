@@ -1,3 +1,4 @@
+import {LAND} from './earth.js';
   const eR = [Math.sqrt(2 / 3), 1 / Math.sqrt(3), 0];
   const eG = [-1 / Math.sqrt(6), 1 / Math.sqrt(3), -1 / Math.sqrt(2)];
   const eB = [-1 / Math.sqrt(6), 1 / Math.sqrt(3), 1 / Math.sqrt(2)];
@@ -835,6 +836,81 @@ function continuousStem(a){
     a.dot(brAt(p,0),2.4,c);a.label([p[0],brY(0)+.06,p[1]],w)});
   caption(a,k+' of '+last+' · '+CM_STEPS[k]);
 }
+// The migration on the globe: an alt of the braided stem, its strands set down on the Earth. One dated site per
+// turn, oldest first, each joined to the nearest site already lit. The join is a drawing rule, not a route: no one
+// knows the paths walked. Places and dates read December 15, 2026 from each site's Wikipedia page (coordinates
+// from the page; Herto at the Middle Awash's, Tianyuan at Beijing's, Zlatý kůň at the Koněprusy Caves', White
+// Sands at the park's, Lake Mungo at the lake's). The three stems' places are the paper's tentative reading
+// (Ragsdale et al. 2023: 1S south, 1E east, stem 2 west or central); where the circles sit is mine.
+// [name, lat, lon, age (thousands of years) the turn uses, words, region: 0 Africa, 1 out of Africa, 2 the Americas]
+const GLOBE_SITES=[
+  ['Jebel Irhoud',31.855,-8.8725,315,'Jebel Irhoud, Morocco · about 315,000 years ago (burnt flints and fossils, 315 ± 34 thousand) · the oldest Homo sapiens known',0],
+  ['Florisbad',-28.767,26.067,259,'Florisbad, South Africa · 259,000 ± 35,000 years ago (a tooth, by electron spin resonance) · early Homo sapiens or late heidelbergensis',0],
+  ['Omo Kibish',4.800,35.967,233,'Omo Kibish, Ethiopia · about 233,000 years ago (Omo I, under a dated ash) · the oldest in eastern Africa',0],
+  ['Misliya',32.741,34.972,185,'Misliya Cave, Mount Carmel · about 185,000 years ago · among the oldest Homo sapiens outside Africa; an early wave',1],
+  ['Herto',10.283,40.5,157,'Herto, Middle Awash, Ethiopia · 160,000 to 154,000 years ago · at least twelve people',0],
+  ['Skhul and Qafzeh',32.688,35.318,90,'Skhul and Qafzeh, Israel · about 100,000 to 80,000 years ago · another early wave out of Africa',1],
+  ['Blombos',-34.414,21.223,85,'Blombos Cave, southern Cape · 100,000 to 70,000 years ago · engraved ochre and shell beads',0],
+  ['Madjedbebe',-12.5,132.883,65,'Madjedbebe, Arnhem Land · perhaps 65,000 ± 6,000 years ago, at least 50,000 (the older date is questioned) · Australia',1],
+  ['Bacho Kiro',42.947,25.430,46,'Bacho Kiro Cave, Bulgaria · about 46,000 years ago · among the first modern humans in Europe',1],
+  ["Ust'-Ishim",57.744,71.2,45,"Ust'-Ishim, western Siberia · about 45,000 years ago · a whole genome; father's line K2a*, mother's R*",1],
+  ['Zlatý kůň',49.916,14.069,45,'Zlatý kůň, Czech Republic · about 45,000 years ago · a woman of the first European modern humans',1],
+  ['Tianyuan',39.907,116.398,40.5,"Tianyuan Cave, near Beijing · 42,000 to 39,000 years ago · mother's line B",1],
+  ['Lake Mungo',-33.75,143.083,40,'Lake Mungo, New South Wales · about 40,000 years ago · Mungo Man, the oldest Homo sapiens remains in Australia',1],
+  ['Oase',45.017,21.833,39.5,"Peștera cu Oase, Romania · 42,000 to 37,000 years ago · Oase 1, father's line K2a*",1],
+  ['Yana',70.724,135.430,32,'Yana Rhinoceros Horn Site, Arctic Siberia · about 32,000 years ago · the far west of Beringia',1],
+  ["Mal'ta",52.850,103.517,24,"Mal'ta, by Lake Baikal · about 24,000 years ago · the boy whose people gave ancestry to the first Americans",1],
+  ['White Sands',32.779,-106.172,22,'White Sands, New Mexico · footprints 23,000 to 21,000 years ago (seeds in the layers; questioned, then backed by pollen and quartz dates)',2],
+  ['Monte Verde',-41.505,-73.204,14.5,'Monte Verde, southern Chile · about 14,500 years ago · before Clovis',2],
+  ['Anzick',45.985,-110.652,12.9,"Anzick, Montana · 12,990 to 12,840 years ago · a Clovis child; father's line Q, mother's D",2]
+];
+// Special turns slot in by age: the stems' places, and the line trees' out of Africa.
+const GLOBE_STEMS=[['1S',-27,24],['1E',6,37],['stem 2',6,2]];
+const GLOBE_TURNS=(()=>{const t=GLOBE_SITES.map((s,i)=>({site:i,age:s[3]}));
+  t.push({stems:true,age:200},{ooa:true,age:68});return t.sort((u,v)=>v.age-u.age)})();
+const GLOBE_R=.72;
+const gUnit=(lat,lon)=>{const p=lat*Math.PI/180,l=lon*Math.PI/180;return [Math.cos(p)*Math.sin(l),Math.sin(p),Math.cos(p)*Math.cos(l)]};
+const gRot=(v,yaw)=>{const c=Math.cos(yaw),s=Math.sin(yaw);return [c*v[0]-s*v[2],v[1],s*v[0]+c*v[2]]};
+const gAt=(lat,lon,yaw,r=GLOBE_R)=>gRot(gUnit(lat,lon),yaw).map(v=>v*r);
+const gDist=(a,b)=>{const u=gUnit(a[1],a[2]),v=gUnit(b[1],b[2]);return Math.acos(Math.max(-1,Math.min(1,u[0]*v[0]+u[1]*v[1]+u[2]*v[2])))};
+// Each site joins the nearest site lit before it.
+const GLOBE_FROM=GLOBE_SITES.map((s,i)=>{let best=-1,bd=Infinity;for(let j=0;j<GLOBE_SITES.length;j++){const o=GLOBE_SITES[j];
+  if(o[3]>s[3]||(o[3]===s[3]&&j<i)){const d=gDist(s,o);if(d<bd&&j!==i){bd=d;best=j}}}return best});
+function gArc(a,i,j,yaw,f,c){const u=gUnit(GLOBE_SITES[i][1],GLOBE_SITES[i][2]),v=gUnit(GLOBE_SITES[j][1],GLOBE_SITES[j][2]);
+  const om=Math.acos(Math.max(-1,Math.min(1,u[0]*v[0]+u[1]*v[1]+u[2]*v[2]))),n=Math.max(6,Math.ceil(om*30)),lift=.1*Math.min(1,om/.8);
+  const pt=t=>{const s=Math.sin(om)||1,w=om?[Math.sin((1-t)*om)/s,Math.sin(t*om)/s]:[1-t,t];
+    return gRot(u.map((x,d)=>w[0]*x+w[1]*v[d]),yaw).map(x=>x*GLOBE_R*(1+lift*Math.sin(Math.PI*t)))};
+  const pts=range(n+1).map(k=>pt(k/n));let left=f*n;for(let s=0;s<n&&left>0;s++){const u=Math.min(1,left);const q=mix(pts[s],pts[s+1],u);a.line(pts[s],q,c,pts[s][2]+q[2]>0?1.1:.45);left-=1}}
+function migrationGlobe(a){
+  const T=GLOBE_TURNS,last=T.length,k=Math.max(0,Math.min(a.turn,last));
+  const g=j=>Math.max(0,Math.min(1,a.t-j+(j?1:2)));
+  // The globe turns to face each new place, the short way round.
+  const lonOf=j=>{if(j>=T.length)return 60;const s=T[j];return s.site!==undefined?GLOBE_SITES[s.site][2]:25};
+  let yaw=lonOf(0)*Math.PI/180;
+  for(let j=1;j<=Math.min(last,Math.floor(a.t)+1);j++){let d=lonOf(j)*Math.PI/180-yaw;d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;yaw+=d*brEase(a.t-j+1)}
+  // 0: the globe draws itself in: the equator and meridians, then the land.
+  const f0=g(0),n=72,side=(p,q,w)=>p[2]+q[2]>0?w:w*.3,ln=(p,q,c,w)=>a.line(p,q,c,side(p,q,w));
+  for(const lat of [-60,-30,0,30,60]){const m=Math.round(n*f0);for(let s=0;s<m;s++)ln(gAt(lat,s*5,yaw),gAt(lat,(s+1)*5,yaw),faint,lat?.25:.45)}
+  for(let lon=0;lon<360;lon+=30){const m=Math.round(36*f0);for(let s=0;s<m;s++)ln(gAt(-90+s*5,lon,yaw),gAt(-90+(s+1)*5,lon,yaw),faint,.25)}
+  LAND.forEach(r=>{const m=Math.floor(f0*(r.length/2-1));for(let s=0;s<m;s++)ln(gAt(r[2*s+1],r[2*s],yaw),gAt(r[2*s+3],r[2*s+2],yaw),faint,.6)});
+  const tint=i=>[cool,warm,green][GLOBE_SITES[i][5]];
+  let say='';
+  T.forEach((st,j)=>{const f=j?g(j):g(0);if(!f)return;
+    if(st.stems){GLOBE_STEMS.forEach(([w,la,lo])=>{const c=w==='stem 2'?S2_BLUE:cool,m=Math.round(36*f);
+        for(let s=0;s<m;s+=2){const A=s*10*Math.PI/180,B=(s+1)*10*Math.PI/180;a.line(gAt(la+9*Math.sin(A),lo+9*Math.cos(A)/Math.cos(la*Math.PI/180),yaw,GLOBE_R*1.003),gAt(la+9*Math.sin(B),lo+9*Math.cos(B)/Math.cos(la*Math.PI/180),yaw,GLOBE_R*1.003),c,.7)}
+        if(f>=1)a.label(gAt(la,lo,yaw,GLOBE_R*1.12),w)});
+      if(j===k)say="in the merger model three strands live apart from 479,000 to 119,000 years ago · the paper tentatively puts 1S in the south, 1E in the east and stem 2 in the west or centre; the circles are placed by me";return}
+    if(st.ooa){const P=gAt(9,39,yaw,GLOBE_R*1.003);if(f>=1){a.ring(P,.05,warm,.9);a.label(gAt(9,39,yaw,GLOBE_R*1.14),'out of Africa')}
+      if(j===k)say="the line trees' out of Africa: the mother of everyone outside Africa (L3, 67,300) and the father (CT, 68,500) both lived in Africa · where in Africa is not known; the ring is placed by me";return}
+    const i=st.site,s=GLOBE_SITES[i],P=gAt(s[1],s[2],yaw,GLOBE_R*1.003);
+    if(GLOBE_FROM[i]>=0)gArc(a,GLOBE_FROM[i],i,yaw,f,tint(i));
+    if(f>=1)a.dot(P,i===T[Math.min(k,last-1)].site?3.2:2.4,tint(i));
+    if(j===k){if(f>=1)a.label(gAt(s[1],s[2],yaw,GLOBE_R*1.13),s[0]);say=s[4]+(GLOBE_FROM[i]>=0?' · joined to '+GLOBE_SITES[GLOBE_FROM[i]][0]+', the nearest place lit before it':'')}
+  });
+  if(k>=last){GLOBE_SITES.forEach((s,i)=>{const P=gAt(s[1],s[2],yaw,GLOBE_R*1.1);if(P[2]>.15)a.label(P,s[0])});
+    say='today · '+GLOBE_SITES.length+' dated places, each joined to the nearest one lit before it · the joins are a drawing rule, not the paths walked · names shown on the near side'}
+  caption(a,Math.min(k,last)+' of '+last+' · '+say);
+}
 // Who passes which line: you, two parents, four grandparents, back five generations to 32 ancestors. Mitochondria come
 // down only through mothers and the Y chromosome only from father to son, so each line is one thread among them all.
 function lineInheritance(a){
@@ -1215,6 +1291,7 @@ export const studies=[
  {...study('one-tree-pinned-100k',"One tree · Ranges narrowed by what must be true, last 100,000 years",'Lattice studies',47,'https://www.yfull.com/tree/',"The last 100,000 years of the narrowed one tree, where the dated ancient people sit. Ust'-Ishim and Oase 1 hang from the father's K2 fork, so it must be older than 45,000 years give or take their dating; Ust'-Ishim and Tianyuan hang from the mother's R line. Behar puts L3 and L4 older than their own parent L3'4, which cannot be, so the three are drawn together at their weighted middle. Tap any fork or person to read it.",organicPin100),planar:true,onClick:orgTap,previewTurn:46},
  {...study('one-tree-braided-stem',"One tree · On a braided stem",'Lattice studies',14,'https://pmc.ncbi.nlm.nih.gov/articles/PMC10208968/',"An alt of the one tree with its trunk opened up. The one tree's trunk is one people; Ragsdale et al. 2023 find instead two or more peoples, weakly apart, trading people for hundreds of thousands of years. Shown is their best-fitting model: stems 1 and 2 part 1,692,000 years ago and wind about each other while a few people a generation cross; stem 1 breaks into 1S and 1E 479,000 years ago and the three strands keep apart until they merge, 119,000 years ago into the Nama's forebears and 98,000 years ago into the forebears of western and eastern Africans and of everyone outside Africa. The root father and root mother of the two line trees each lived on one of the strands, inside the pale ring; the trees alone cannot say which. Their other good model parts the stems 1,223,000 years ago and keeps them trading until about 135,000. Time runs up to today on a square-root scale; drag to turn it. Dates from the paper's Table 1; the Neanderthals' end near 40,000 years ago is from memory.",braidedStem),view:[.35,.22],previewTurn:13},
  {...study('one-tree-continuous-stem',"One tree · On a braided stem, continuous migration",'Lattice studies',12,'https://pmc.ncbi.nlm.nih.gov/articles/PMC10208968/',"An alt of the braided stem, drawn from the other good model in Ragsdale et al. 2023, which fits a little less well than the merger model. Stems 1 and 2 part 1,223,000 years ago and wind about each other while about one in 16,000 of each generation crosses, until about 134,000 years ago. Then stem 1 alone parts into the Nama's forebears and everyone else's, and stem 2 never merges: it stays apart and keeps trading with them until 5,000 years ago, most with the Mende of western Africa. So where the merger model has strands that keep apart and then fuse, this one has strands that never fuse and never stop trading. A line sampled today from the Nama, the Mende or the Gumuz was in stem 2 135,000 years ago with odds of about 1 in 7, 1 in 5 and 1 in 8. The root father and root mother each lived on one of the two stems, inside the pale ring. Time runs up to today on a square-root scale; drag to turn it. Dates and rates from the paper's Table 1 and text; the Neanderthal line is drawn from stem 1 as in the merger figure, which the paper's text does not say for this model, and their end near 40,000 years ago is from memory.",continuousStem),view:[.35,.22],previewTurn:11},
+ {...study('migration-globe',"One tree · The migration on the globe",'Lattice studies',22,'https://en.wikipedia.org/wiki/Early_human_migrations',"An alt of the braided stem, its strands set down on the Earth. The globe draws itself in, then one dated place lights per turn, oldest first, from Jebel Irhoud (about 315,000 years ago) to Anzick in Montana (about 12,900), each joined by an arc to the nearest place already lit, and the globe turns to face it. The joins are a drawing rule, not the paths walked: nobody knows those. Two turns tie it to the other figures: the merger model's three strands, which Ragsdale et al. 2023 tentatively place in southern, eastern and western or central Africa, and the line trees' out of Africa, L3 and CT, both in Africa about 68,000 years ago; where those circles sit is drawn by me. Blue stays in Africa, amber leaves it, green reaches the Americas. Misliya and Skhul–Qafzeh are early waves; most people outside Africa today trace to the later one. Places and dates from each site's Wikipedia page, read December 15, 2026; several dates are questioned there, and the captions say which. The coasts are today's (Natural Earth 1:110m); in the Ice Age the sea was lower and Beringia was land. Drag to turn it.",migrationGlobe),view:[.0,.3],previewTurn:21},
  {...study('one-tree-in-out',"One tree · In and out",'Lattice studies',12,'https://www.yfull.com/tree/',"The whole tree, going in and out of time: playing, the window eases from 300,000 years down to the last 100,000 and back. Tap a dot to read its fork; tap elsewhere to hold the view in or out, again to turn it, and again to let it play. Behar et al. 2012, Table S5, and YFull's YTree.",organicZoom),planar:true,onClick:organicZoomTap,previewTurn:7},
  {...study('line-inheritance',"Mother's line, father's line · Who passes what",'Lattice studies',9,'https://pmc.ncbi.nlm.nih.gov/articles/PMC3322232/',"You, your parents, and your ancestors back five generations to thirty-two. Mitochondria come down only through mothers and the Y chromosome only from father to son, so the mother's line is one thread, your mother's mother's mother, and the father's line another, the father's father's father; the two trees follow just these threads back through thousands of generations.",lineInheritance),planar:true,previewTurn:8},
  {...study('one-tree-and-you',"One tree and you · Two threads",'Lattice studies',11,'https://www.yfull.com/tree/',"The fan of your ancestors and the two deep trees in one figure. You sit at the bottom point and your ancestors double upward for five generations; above them the mother's and father's trees hang from their roots, today along their foot. Your mother's thread leaves the fan's left edge and climbs to the root mother, your father's the right edge to the root father. Tap a living line to make it yours; tap a fork to read it. Behar et al. 2012, Table S5, and YFull's YTree.",oneTreeFan),planar:true,onClick:oneTreeFanTap,previewTurn:10},
