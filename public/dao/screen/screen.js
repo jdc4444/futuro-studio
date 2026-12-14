@@ -64,10 +64,10 @@ async function openFilm() {
   // Load keyframe-aligned pieces near the playhead. A seek changes the next request.
   let loading = false;
   async function pump() {
-    if (loading || source.readyState !== 'open') return;
+    if (loading || source.readyState === 'closed') return;
     loading = true;
     try {
-      while (source.readyState === 'open') {
+      while (source.readyState !== 'closed') {
         const now = video.currentTime;
         let i = starts.findLastIndex(t => t <= now);
         i = Math.max(0, i);
@@ -76,10 +76,10 @@ async function openFilm() {
                contains((starts[i] + (starts[i+1] ?? duration))/2)) i++;
         if (i === starts.length || starts[i] > limit) break;
         await append(await read(i));
-        if (i === starts.length-1 && buffer.buffered.length === 1 && buffer.buffered.start(0) < 0.1) {
-          source.endOfStream();
-        }
       }
+      // Signal the end even after a seek leaves gaps earlier in the film.
+      // A later append for a backward seek reopens the media source.
+      if (source.readyState === 'open' && contains(duration - 0.1)) source.endOfStream();
     } catch { failed(); }
     finally { loading = false; }
   }
