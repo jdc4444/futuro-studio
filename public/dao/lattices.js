@@ -535,7 +535,7 @@ function organic(a,top,steps,say){
     if(f>=1){if(inside(rows[i][2]))a.dot(Q,i?2.4:3,c,false);if(rows[i][5])a.dot([Q[0],orgY(0),0],2.2,c)}
     // The main branches carry their names: living lines at their tips above today, a few forks beside the fork.
     if(f>=1&&ORG_NAMED[s].has(rows[i][0])){
-      if(rows[i][5]){const r=ORG_TIPROW[s].get(i),y0=orgY(0),yl=y0+.05+.08*r;
+      if(rows[i][5]){const r=ORG_TIPROW[s].get(i),y0=orgY(0),yl=y0+.05+.12*r;
         if(r)a.line([Q[0],y0+.02,0],[Q[0],yl-.035,0],faint,.4);a.label([Q[0],yl,0],rows[i][0])}
       else if(inside(rows[i][2]))a.label([Q[0]+(s?.06:-.06),Q[1]+.03,0],rows[i][0]);
     }
