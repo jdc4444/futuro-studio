@@ -714,6 +714,63 @@ function oneTreeFanTap(ev){
   if(ORG[s].rows[i][5]){if(s)fanPick.dad=i;else fanPick.mom=i;orgPick.at=null;return true}
   orgPick.at=orgPick.at&&orgPick.at[0]===s&&orgPick.at[1]===i?null:best;return true;
 }
+// Many leaves: five people under the same today line, each with a fan of ancestors back four generations. Each
+// person's father and the next person's mother are siblings, so neighbours are first cousins: their fans share a
+// grandparent couple and everyone above it, and overlap by half. Each leaf's threads climb to its own twigs, and the
+// twigs join at the forks. The trees above are drawn faint, as in One tree and you.
+const LEAF_MOM=(()=>{const T=ORG[0],t=T.rows.map((n,i)=>i).filter(i=>T.rows[i][5]).sort((u,v)=>T.x[u]-T.x[v]);return [0,2,5,7,10].map(j=>t[j])})();
+const LEAF_DAD=(()=>{const T=ORG[1],t=T.rows.map((n,i)=>i).filter(i=>T.rows[i][5]).sort((u,v)=>T.x[u]-T.x[v]);return [0,4,9,14,18].map(j=>t[j])})();
+function manyLeaves(a){
+  const G=4,N=5,W=.6,cx=p=>(p-2)*W/2,yf=g=>-.78+g*.09,xf=(p,g,k)=>cx(p)-W/2+W*(k+.5)/2**g,pf=(p,g,k)=>[xf(p,g,k),yf(g),0];
+  const yt=-.18,yA=age=>yt+1.0*(age/ORG_TOP);orgSeen.length=0;
+  a.line([-1.04,yf(0),0],[-1.04,yf(G),0],faint,.6);
+  for(let g=0;g<=G;g++){a.line([-1.07,yf(g),0],[-1.04,yf(g),0],faint,.6);if(!g||g===G)a.label([-1.13,yf(g),0],String(g))}
+  a.label([-1.04,yf(0)-.08,0],'generations back');
+  a.line([-1.04,yA(0),0],[-1.04,yA(ORG_TOP),0],faint,.6);
+  for(const age of [0,50,100,150,200,250,300]){const y=yA(age);a.line([-1.07,y,0],[-1.04,y,0],faint,.6);
+    if(age%100===0||age===50)a.label([-1.17,y,0],age?(age*1000).toLocaleString('en'):'today')}
+  a.label([-1.04,yA(ORG_TOP)+.08,0],'years ago');
+  const [Fr,Mr]=[YT_IDX[0][2],MT_ROWS[0][2]];
+  a.line([0,yA(ORG_TOP),0],[0,yA(Mr),0],faint,1.3);
+  for(const s of [0,1]){const T=ORG[s],rows=T.rows;
+    rows.forEach((n,i)=>{const Q=[T.x[i],yA(n[2]),0];
+      if(i){const p=n[1],pts=orgCurve([T.x[p],yA(rows[p][2]),0],Q);if(n[5])pts.push([Q[0],yt,0]);for(let j=0;j<pts.length-1;j++)a.line(pts[j],pts[j+1],faint,.5)}
+      a.dot(Q,i?1.8:2.6,faint,false);orgSeen.push([s,i,Q]);if(n[5]){a.dot([Q[0],yt,0],1.8,faint);orgSeen.push([s,i,[Q[0],yt,0]])}})}
+  // The leaves: you first, then your cousins on either side, then theirs. A shared ancestor is one dot.
+  const order=[2,1,3,0,4],shownAt=p=>p===2?0:p===1||p===3?1:2,grow=p=>Math.max(0,Math.min(1,a.t-shownAt(p)));
+  const seen=new Set(),inkOf=p=>p===2?'#d8d8d8':faint;
+  for(const p of order){const f=p===2?Math.max(0,Math.min(1,a.t+1)):grow(p);if(!f)continue;
+    for(let g=1;g<=G;g++){const fg=Math.max(0,Math.min(1,f*G-(g-1)));if(!fg)continue;
+      for(let k=0;k<2**(g-1);k++)for(const j of [2*k,2*k+1]){let P=pf(p,g-1,k),Q=pf(p,g,j);
+        // parents of neighbours fall on one spot but are two people, siblings: set them apart a little
+        if(g===1)Q=[Q[0]+(j?-.012:.012),Q[1],0];if(g===2)P=[P[0]+(k?-.012:.012),P[1],0];
+        a.line(P,mix(P,Q,fg),inkOf(p),p===2?.8:.5);
+        const key=g+':'+Q[0].toFixed(4);if(fg>=1&&!seen.has(key)){seen.add(key);a.dot(Q,g<3?2.2:1.5,inkOf(p),false)}}}
+    a.dot(pf(p,0,0),2.8,inkOf(p),false);if(f>=1)a.label([cx(p),yf(0)-.07,0],p===2?'you':Math.abs(p-2)===1?'cousin':'leaf')}
+  // The grandparent couples you share with each cousin.
+  if(a.t>=1.5)for(const [p,k] of [[2,0],[2,1],[2,2],[2,3]])a.ring(pf(p,2,k),.03,'#d8d8d8',.8);
+  // The threads: each leaf's mother line up its fan's left edge to its twig and on to the root mother, and the father line up the right.
+  const c01=x=>Math.max(0,Math.min(1,x));
+  const thread=(p,s,tip)=>{const T=ORG[s],rows=T.rows,pts=[pf(p,0,0)];for(let g=1;g<=G;g++)pts.push(pf(p,g,s?2**g-1:0));
+    const top=pts[pts.length-1];pts.push(...orgCurve(top,[T.x[tip],yt,0],10).slice(1));
+    const up=fanUp(s,tip);pts.push([T.x[tip],yA(rows[tip][2]),0]);
+    for(let j=1;j<up.length;j++){const c=up[j-1],q=up[j];pts.push(...orgCurve([T.x[c],yA(rows[c][2]),0],[T.x[q],yA(rows[q][2]),0]).slice(1))}
+    return pts};
+  const run=(pts,f,c)=>{let left=f*(pts.length-1);for(let j=0;j<pts.length-1&&left>0;j++){const u=Math.min(1,left);a.line(pts[j],mix(pts[j],pts[j+1],u),c,1.1);left-=1}};
+  for(let p=0;p<N;p++){run(thread(p,0,LEAF_MOM[p]),c01(a.t-3),warm);run(thread(p,1,LEAF_DAD[p]),c01(a.t-4),cool)}
+  if(a.t>=4)LEAF_MOM.forEach(i=>a.label([ORG[0].x[i],yt+.05,0],ORG[0].rows[i][0]));
+  if(a.t>=5)LEAF_DAD.forEach(i=>a.label([ORG[1].x[i],yt+.05,0],ORG[1].rows[i][0]));
+  if(a.t>=5){a.label([.07,yA(Mr),0],'root mother');a.label([.07,yA(Fr),0],'root father')}
+  if(orgPick.at){const [s,i]=orgPick.at;caption(a,orgAbout(s,i)+' · tap again to let go');return}
+  const k=Math.min(a.turn,5),says=[
+    'one leaf: you, and your ancestors back four generations',
+    "your cousins on either side: each of your parents has a sibling, so a cousin's leaf shares a grandparent couple with yours, and everyone above it",
+    'more leaves: each overlaps its neighbours by half; leaves two apart do not touch yet, but further back they would',
+    "each leaf's mother thread climbs its fan's left edge to its own twig, and the twigs join at the forks on the way to the root mother: a fork is where the threads of leaves meet",
+    "the father threads climb the right edges and join on the father's tree, up to the root father",
+    'about eight billion leaves hang like this. Thirty generations back each fan has a billion slots, more than there were people, so the same ancestors fill many slots and every fan folds into one people: the trunk'];
+  caption(a,k+' of 5 · '+says[k]);
+}
 function sampling(a,fixedSpace=null){
   const space=fixedSpace!==null?fixedSpace:a.turn%16>=8;
   for(let side=0;side<2;side++){
@@ -935,6 +992,7 @@ export const studies=[
  {...study('one-tree-in-out',"One tree · In and out",'Lattice studies',12,'https://www.yfull.com/tree/',"The whole tree, going in and out of time: playing, the window eases from 300,000 years down to the last 100,000 and back. Tap a dot to read its fork; tap elsewhere to hold the view in or out, again to turn it, and again to let it play. Behar et al. 2012, Table S5, and YFull's YTree.",organicZoom),planar:true,onClick:organicZoomTap,previewTurn:7},
  {...study('line-inheritance',"Mother's line, father's line · Who passes what",'Lattice studies',9,'https://pmc.ncbi.nlm.nih.gov/articles/PMC3322232/',"You, your parents, and your ancestors back five generations to thirty-two. Mitochondria come down only through mothers and the Y chromosome only from father to son, so the mother's line is one thread, your mother's mother's mother, and the father's line another, the father's father's father; the two trees follow just these threads back through thousands of generations.",lineInheritance),planar:true,previewTurn:8},
  {...study('one-tree-and-you',"One tree and you · Two threads",'Lattice studies',11,'https://www.yfull.com/tree/',"The fan of your ancestors and the two deep trees in one figure. You sit at the bottom point and your ancestors double upward for five generations; above them the mother's and father's trees hang from their roots, today along their foot. Your mother's thread leaves the fan's left edge and climbs to the root mother, your father's the right edge to the root father. Tap a living line to make it yours; tap a fork to read it. Behar et al. 2012, Table S5, and YFull's YTree.",oneTreeFan),planar:true,onClick:oneTreeFanTap,previewTurn:10},
+ {...study('one-tree-many-leaves',"One tree · Many leaves",'Lattice studies',6,'https://www.yfull.com/tree/',"Five people under the same today line, each a leaf: a fan of ancestors back four generations. Neighbours are first cousins, so their fans share a grandparent couple and everyone above it, and overlap by half. Each leaf's mother thread climbs to its own twig on the mother's tree and its father thread to the father's, and the twigs join at the forks: a fork is where the threads of leaves meet. Tap a fork to read it. Behar et al. 2012, Table S5, and YFull's YTree.",manyLeaves),planar:true,onClick:orgTap,previewTurn:5},
  {...cs('bcc_1_sampling','BCC sampling · Reciprocal spheres',16,'Adding one body center to an eight-corner cube changes reciprocal-space packing from simple cubic spheres (52.36%) to twelve-neighbor face-centered spheres (74.05%).',a=>sampling(a)),planar:true,previewTurn:2},
  {...study('bcc-real-voxels','BCC sampling · Body center','Lattice studies',8,CS+'bcc_1_sampling.html','Compare an eight-corner simple cubic cell with a nine-point body-centered cell whose center bonds equally to all eight corners.',a=>sampling(a,true)),planar:true,previewTurn:3},
  cs('bcc_2_clear','One saddle cell',4,'Four alternating corner signs leave a square ambiguous across its diagonals; adding a fifth sample at the center decides whether the contour bridges or parts.',saddle),
