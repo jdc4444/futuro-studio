@@ -18,7 +18,7 @@ async function openFilm() {
   const folder = Array.from(digest.slice(0, 12), b => b.toString(16).padStart(2, '0')).join('');
   const key = await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['decrypt']);
   async function read(name) {
-    const response = await fetch('./' + folder + '/' + name + '.bin');
+    const response = await fetch('./' + folder + '/' + name + '.bin?v=2');
     if (!response.ok) throw Error('Unavailable');
     const data = new Uint8Array(await response.arrayBuffer());
     return crypto.subtle.decrypt({
