@@ -500,6 +500,41 @@ const YT_CI={'root':[228.3,243.7],'A0-T':[152.9,169.9],'A1':[127.8,139],'A1b':[1
 // Each fork's likely range: the mother's from Behar's SD (estimate ± 1.96 SD, about 95%), the father's from YFull.
 const ORG_RANGE=[MT_ROWS.map(n=>{const sd=+String(n[4]).replace(/,/g,'')/1000*1.96;return [n[2]-sd,n[2]+sd]}),YT_IDX.map(n=>YT_CI[n[0]])];
 const kyr=v=>(Math.round(v*10)*100).toLocaleString('en');
+// Dated ancient people whose lines leave the tree: [side, name, the fork their line leaves, the next fork down their
+// branch (or null when they sit on that fork's own living line), dated from, to (thousands of years), words].
+// Read December 14, 2026 from Wikipedia (Ust'-Ishim man, Peștera cu Oase, Anzick-1, Tianyuan man, Mal'ta–Buret'
+// culture) and the abstract of Fu et al. 2014; Ust'-Ishim's spread of ±2,000 years is allowed for, not read; the Mal'ta
+// boy's father line R* is from memory (Raghavan et al. 2014). A fork must be older than anyone found below it.
+const PALE='#e4dccb',ORG_ANCIENT=[
+  [1,"Ust'-Ishim",'K2','NO',43,47,"Ust'-Ishim, western Siberia, about 45,000 years ago · father's line K2a*, a branch with no living sons known"],
+  [1,'Oase 1','K2','NO',37,42,"Oase 1, Romania, 42,000 to 37,000 years ago · father's line K2a*, like Ust'-Ishim"],
+  [1,"Mal'ta boy",'P','R',24,24,"the Mal'ta boy by Lake Baikal, about 24,000 years ago · father's line R*, near R's root"],
+  [1,'Anzick-1','Q',null,12.84,12.99,"Anzick-1, Montana, 12,990 to 12,840 years ago · father's line Q-L54, a founding American line"],
+  [0,"Ust'-Ishim",'N','R',43,47,"Ust'-Ishim, western Siberia, about 45,000 years ago · mother's line R*, one step from R's root"],
+  [0,'Tianyuan','R','B',39,42,"Tianyuan, near Beijing, 42,000 to 39,000 years ago · mother's line B"],
+  [0,'Anzick-1','D',null,12.84,12.99,"Anzick-1, Montana, 12,990 to 12,840 years ago · mother's line D4h3a, a founding American line"]
+];
+// Each range narrowed by hard facts alone: a fork is older than every fork under it, younger than the one above
+// it, and older than anyone dated below it. The drawn age is the source's estimate held inside that, and never
+// older than its parent's. Behar puts L3 (67,300) and L4 (79,000) both older than their parent L3'4 (64,400); here the three are pooled.
+const ORG_PIN=ORG.map((T,s)=>{
+  const rows=T.rows,n=rows.length,lo=ORG_RANGE[s].map(r=>r[0]),hi=ORG_RANGE[s].map(r=>r[1]),whyLo=rows.map(()=>''),whyHi=rows.map(()=>'');
+  for(const [side,who,from,,a0] of ORG_ANCIENT)if(side===s){const i=rows.findIndex(m=>m[0]===from);if(a0>lo[i]){lo[i]=a0;whyLo[i]='older than '+who}}
+  for(let pass=0;pass<n;pass++)for(let i=1;i<n;i++){const p=rows[i][1];
+    if(lo[i]>lo[p]+1e-9){lo[p]=lo[i];whyLo[p]='older than '+rows[i][0]+' under it'}
+    if(hi[p]<hi[i]-1e-9){hi[i]=hi[p];whyHi[i]='younger than '+(p?rows[p][0]:'the root')+' above it'}}
+  // Where the source puts a fork older than its parent, the forks involved are pooled into one estimate, each weighted
+  // by how sure its own date is (1/SD²), as an isotonic fit does; then each age is held inside what the facts allow.
+  const sd=rows.map((m,i)=>s?(ORG_RANGE[1][i][1]-ORG_RANGE[1][i][0])/3.92:+String(m[4]).replace(/,/g,'')/1000||1);
+  const blk=rows.map((m,i)=>i),val=i=>{const b=blk[i],mem=rows.map((m,k)=>k).filter(k=>blk[k]===b);
+    return mem.reduce((t,k)=>t+rows[k][2]/sd[k]**2,0)/mem.reduce((t,k)=>t+1/sd[k]**2,0)};
+  for(let pass=0;pass<n;pass++){let moved=false;
+    for(let i=1;i<n;i++){const p=rows[i][1];if(blk[i]!==blk[p]&&val(i)>val(p)+1e-9){const b=blk[i];for(let k=0;k<n;k++)if(blk[k]===b)blk[k]=blk[p];moved=true}}
+    if(!moved)break}
+  const age=rows.map((m,i)=>Math.round(10*Math.min(hi[i],Math.max(lo[i],val(i))))/10);
+  const pooled=rows.map((m,i)=>rows.map((q,k)=>k).filter(k=>k!==i&&blk[k]===blk[i]).map(k=>k?rows[k][0]:'the root'));
+  return {lo,hi,age,whyLo,whyHi,pooled};
+});
 const ORG_NAMED=[new Set(['L3','N','M','R']),new Set(['A1','CT','DE','CF','F','K','NO','P'])];
 // Where each line lives today: a general reading from the population-genetics literature, not from these two tables.
 const ORG_WHERE=[{
@@ -530,11 +565,17 @@ const ORG_TIPROW=ORG.map((T,s)=>{const tips=T.rows.map((n,i)=>i).filter(i=>T.row
   return out});
 // Tapping a dot reads its fork: what it is, when, where it came from, what it parts into, and where its lines live now.
 const orgPick={at:null},orgSeen=[];
-function orgAbout(s,i){
+function orgAbout(s,i,pin=false){
+  if(i<0)return ORG_ANCIENT[-1-i][6];
   const T=ORG[s],rows=T.rows,n=rows[i],kids=rows.map((m,k)=>m[1]===i?k:-1).filter(k=>k>=0);
   const under=j=>rows[j][5]?[j]:rows.map((m,k)=>m[1]===j?k:-1).filter(k=>k>=0).flatMap(under);
-  const out=[(s?"father's line":"mother's line")+' · '+(i?n[0]:'the root '+(s?'father':'mother')),yearsAgo(n[2])+' (likely '+kyr(ORG_RANGE[s][i][0])+' to '+kyr(ORG_RANGE[s][i][1])+')'];
-  if(i)out.push('from '+(n[1]?rows[n[1]][0]:'the root')+', '+yearsAgo(rows[n[1]][2]));
+  const P=ORG_PIN[s],ageOf=j=>pin?P.age[j]:rows[j][2],[r0,r1]=ORG_RANGE[s][i];
+  let when=yearsAgo(ageOf(i))+' (likely '+kyr(r0)+' to '+kyr(r1)+')';
+  if(pin){const narrowed=P.lo[i]>r0+1e-9||P.hi[i]<r1-1e-9;
+    when+=narrowed?' · the facts narrow it to '+kyr(P.lo[i])+' to '+kyr(P.hi[i])+': '+[P.whyLo[i],P.whyHi[i]].filter(Boolean).join(', '):' · no fact narrows it';
+    if(P.pooled[i].length)when+=' · the source says '+kyr(n[2])+', out of order with '+P.pooled[i].join(' and ')+', so they are drawn together at their weighted middle'}
+  const out=[(s?"father's line":"mother's line")+' · '+(i?n[0]:'the root '+(s?'father':'mother')),when];
+  if(i)out.push('from '+(n[1]?rows[n[1]][0]:'the root')+', '+yearsAgo(ageOf(n[1])));
   if(n[3]!==n[0]&&i)out.push(n[3].replace(n[0]+', ',''));
   if(kids.length)out.push('parts into '+kids.map(k=>rows[k][0]).join(' and '));
   if(!n[5]){const l=under(i);out.push(l.length+' living line'+(l.length>1?'s':'')+(l.length<=8?': '+l.map(k=>rows[k][0]).join(', '):''))}
@@ -556,8 +597,10 @@ function orgLine(a,p,q,c,w){const y0=ORG_FOOT-1e-9;if(p[1]<y0&&q[1]<y0)return;
 function orgDraw(a,pts,f,c,w){let left=f*(pts.length-1);for(let j=0;j<pts.length-1&&left>0;j++){const u=Math.min(1,left);orgLine(a,pts[j],mix(pts[j],pts[j+1],u),c,w);left-=1}}
 const ORG_STEPS_100=BOTH_STEPS.filter(([s,i])=>(s?YT_IDX:MT_ROWS)[i][2]<=100);
 // top: the oldest age in the window (thousands of years); steps: the splits that grow one per turn, or null for the whole tree.
-function organic(a,top,steps,say,truer=false){
+// truer: straight branches, each fork its likely range; pin: also each range narrowed by hard facts, with dated people.
+function organic(a,top,steps,say,truer=false,pin=false){
   const orgY=orgYAt(top),inside=age=>age<=top+1e-9,allForks=top<=150;orgSeen.length=0;
+  const ageOf=(s,i)=>pin?ORG_PIN[s].age[i]:ORG[s].rows[i][2];
   orgLine(a,[-1,orgY(top),0],[-1,orgY(0),0],faint,.6);
   const step=top>150?50:25;
   for(let age=0;age<=top+1e-9;age+=step){const y=orgY(age);a.line([-1.03,y,0],[-1,y,0],faint,.6);
@@ -577,12 +620,15 @@ function organic(a,top,steps,say,truer=false){
   if(g1)orgLine(a,[0,orgY(Fr),0],[0,orgY(Fr-(Fr-Mr)*g1),0],faint,1.3);
   BOTH_STEPS.forEach(([s,i])=>{
     const T=ORG[s],rows=T.rows,f=grow(s,i);if(!f)return;
-    const Q=[T.x[i],orgY(rows[i][2]),0],c=T.tint(i);
-    if(i){const p=rows[i][1],P=[T.x[p],orgY(rows[p][2]),0],pts=truer?[P,Q]:orgCurve(P,Q);if(rows[i][5])pts.push([Q[0],orgY(0),0]);orgDraw(a,pts,f,c,T.w[i])}
+    const Q=[T.x[i],orgY(ageOf(s,i)),0],c=T.tint(i);
+    if(i){const p=rows[i][1],P=[T.x[p],orgY(ageOf(s,p)),0],pts=truer?[P,Q]:orgCurve(P,Q);if(rows[i][5])pts.push([Q[0],orgY(0),0]);orgDraw(a,pts,f,c,T.w[i])}
     // Truer: a fork is drawn as its likely range, a short upright bar, not as a point.
-    if(truer&&f>=1){const [lo,hi]=ORG_RANGE[s][i],A=[Q[0],orgY(lo),0],B=[Q[0],orgY(hi),0];orgLine(a,A,B,c,1.3);
-      for(const E of [A,B])orgLine(a,[E[0]-.012,E[1],0],[E[0]+.012,E[1],0],c,.8)}
-    if(f>=1){if(inside(rows[i][2])){if(!truer)a.dot(Q,i?2.4:3,c,false);orgSeen.push([s,i,Q])}
+    // With pin, the source's whole range stays as a faint line and the part the facts allow is the bar.
+    if(truer&&f>=1){const [lo,hi]=pin?[ORG_PIN[s].lo[i],ORG_PIN[s].hi[i]]:ORG_RANGE[s][i],A=[Q[0],orgY(lo),0],B=[Q[0],orgY(hi),0];
+      if(pin){const [l0,h0]=ORG_RANGE[s][i];orgLine(a,[Q[0],orgY(l0),0],[Q[0],orgY(h0),0],faint,.6)}
+      orgLine(a,A,B,c,1.3);for(const E of [A,B])orgLine(a,[E[0]-.012,E[1],0],[E[0]+.012,E[1],0],c,.8);
+      if(inside(ageOf(s,i)))a.line([Q[0]-.022,Q[1],0],[Q[0]+.022,Q[1],0],c,1.6)}
+    if(f>=1){if(inside(ageOf(s,i))){if(!truer)a.dot(Q,i?2.4:3,c,false);orgSeen.push([s,i,Q])}
       if(rows[i][5]){a.dot([Q[0],orgY(0),0],2.2,c);orgSeen.push([s,i,[Q[0],orgY(0),0]])}}
     // Every living line carries its name above its tip; forks are named beside the fork, all of them up close.
     if(f>=1&&i){
@@ -593,19 +639,35 @@ function organic(a,top,steps,say,truer=false){
   });
   // Where the two lines meet in time: the mother of everyone outside Africa and the father of the same.
   const L3=MT_ROWS.findIndex(n=>n[0]==='L3'),CT=YT_IDX.findIndex(n=>n[0]==='CT');
-  if(grow(0,L3)>=1&&grow(1,CT)>=1){const P=[ORG[0].x[L3],orgY(MT_ROWS[L3][2]),0],Q=[ORG[1].x[CT],orgY(YT_IDX[CT][2]),0];
+  if(grow(0,L3)>=1&&grow(1,CT)>=1){const P=[ORG[0].x[L3],orgY(ageOf(0,L3)),0],Q=[ORG[1].x[CT],orgY(ageOf(1,CT)),0];
     for(let d=0;d<24;d+=2)a.line(mix(P,Q,d/24),mix(P,Q,(d+1)/24),faint,.6);a.label([0,(P[1]+Q[1])/2+.05,0],'out of Africa')}
-  if(orgPick.at){const [s,i]=orgPick.at,T=ORG[s],n=T.rows[i],pt=[T.x[i],orgY(n[2]),0];
-    a.ring(inside(n[2])?pt:[pt[0],orgY(0),0],.05,T.tint(i),1.1);caption(a,orgAbout(s,i)+' · tap again to let go');return}
+  // Dated people: a pale mark at their date, with its spread, on the branch their line leaves; a short twig when
+  // they are younger than the next fork down, since their own line ends with them.
+  if(pin)ORG_ANCIENT.forEach(([s,who,from,to,l0,h0],k)=>{const T=ORG[s],rows=T.rows,F=rows.findIndex(m=>m[0]===from),C=to?rows.findIndex(m=>m[0]===to):-1;
+    if(grow(s,F)<1||(C>=0&&grow(s,C)<1))return;const mid=(l0+h0)/2,dir=s?1:-1;let at;
+    if(C<0)at=[T.x[F],orgY(mid),0];
+    else{const aF=ageOf(s,F),aC=ageOf(s,C),PF=[T.x[F],orgY(aF),0],PC=[T.x[C],orgY(aC),0];
+      if(mid>=aC)at=mix(PF,PC,(aF-mid)/(aF-aC));else{at=[PC[0]+dir*.05,orgY(mid),0];for(let d=0;d<8;d+=2)a.line(mix(PC,at,d/8),mix(PC,at,(d+1)/8),PALE,.6)}}
+    if(h0>l0)a.line([at[0],orgY(l0),0],[at[0],orgY(h0),0],PALE,1.1);
+    a.dot(at,2.6,PALE);orgSeen.push([s,-1-k,at]);
+    // The father's people are named in the margin, clear of his crowd of forks near 45,000 years.
+    if(!allForks)return;
+    if(s){const E=[1.06,at[1],0];for(let d=0;d<12;d+=2)a.line(mix(at,E,d/12),mix(at,E,(d+1)/12),PALE,.4);a.label([1.14,at[1],0],who)}
+    else a.label([at[0]-.09,at[1]-.035,0],who)});
+  if(orgPick.at){const [s,i]=orgPick.at,T=ORG[s];
+    if(i<0){const seen=orgSeen.find(([u,v])=>u===s&&v===i);if(seen)a.ring(seen[2],.045,PALE,1.1);caption(a,orgAbout(s,i)+' · tap again to let go');return}
+    const n=T.rows[i],pt=[T.x[i],orgY(ageOf(s,i)),0];
+    a.ring(inside(ageOf(s,i))?pt:[pt[0],orgY(0),0],.05,T.tint(i),1.1);caption(a,orgAbout(s,i,pin)+' · tap again to let go');return}
   if(!steps){caption(a,say);return}
   const [s,i]=all[k],T=ORG[s],n=T.rows[i];
-  a.ring([T.x[i],orgY(n[2]),0],.035,T.tint(i),.8);
+  a.ring([T.x[i],orgY(ageOf(s,i)),0],.035,T.tint(i),.8);
   const words=!i?(s?'the root father, inside one people':"the root mother, "+Math.round((Fr-Mr)*1000).toLocaleString('en')+" years after the root father"):n[3];
-  caption(a,k+' of '+last+' · '+(s?'father':'mother')+' · '+words+' · '+yearsAgo(n[2])+(k===last&&a.turn>=last?' · the American lines: mother A, B, C, D, X; father Q':''));
+  caption(a,k+' of '+last+' · '+(s?'father':'mother')+' · '+words+' · '+yearsAgo(ageOf(s,i))+(k===last&&a.turn>=last?' · the American lines: mother A, B, C, D, X; father Q':''));
 }
 const organicLines=a=>organic(a,ORG_TOP,BOTH_STEPS);
 const organic100=a=>organic(a,100,ORG_STEPS_100);
 const organicTrue=a=>organic(a,ORG_TOP,BOTH_STEPS,'',true),organicTrue100=a=>organic(a,100,ORG_STEPS_100,'',true);
+const organicPin=a=>organic(a,ORG_TOP,BOTH_STEPS,'',true,true),organicPin100=a=>organic(a,100,ORG_STEPS_100,'',true,true);
 // In and out: playing, the window eases from 300,000 years to 100,000 and back. A tap holds what is shown,
 // a second tap goes the other way, a third lets it play again.
 const orgHold={at:null,flipped:false};
@@ -1000,6 +1062,8 @@ export const studies=[
  {...study('one-tree-100k',"One tree · The last 100,000 years",'Lattice studies',46,'https://www.yfull.com/tree/',"A closeup of the one tree on the last 100,000 years: every split in that window grows one per turn, oldest first, across both lines. Branches older than the window enter from its foot. The mother's line reaches left and the father's right, Africa by the centre and the Americas at both edges. Every fork is named; tap any dot to read it. Behar et al. 2012, Table S5, and YFull's YTree; where-today notes are a general reading.",organic100),planar:true,onClick:orgTap,previewTurn:45},
  {...study('one-tree-ranges',"One tree · Straight, with ranges",'Lattice studies',58,'https://www.yfull.com/tree/',"The one tree drawn closer to its data. Each branch is a straight line, because the sideways direction means nothing; only height, time, is measured. Each fork is drawn as its likely range, an upright bar, not a point: for the mother's line the estimate ± 1.96 standard deviations from Behar et al. 2012, Table S5 (about 95%); for the father's line the 95% interval from YFull's YTree. Where bars overlap, the order of those splits is not known. Tap any fork to read it.",organicTrue),planar:true,onClick:orgTap,previewTurn:57},
  {...study('one-tree-ranges-100k',"One tree · Straight, with ranges, last 100,000 years",'Lattice studies',46,'https://www.yfull.com/tree/',"The last 100,000 years of the one tree, straight and with each fork drawn as its likely range: the mother's from Behar et al. 2012, Table S5 (estimate ± 1.96 standard deviations), the father's from YFull's 95% intervals. The crowd of father's splits near 45,000 years shows as overlapping bars: their order is not settled by the dates. Tap any fork to read it.",organicTrue100),planar:true,onClick:orgTap,previewTurn:45},
+ {...study('one-tree-pinned',"One tree · Ranges narrowed by what must be true",'Lattice studies',58,'https://www.yfull.com/tree/',"The straight one tree with each range narrowed by hard facts alone. A fork must be older than every fork under it and younger than the one above it, and older than anyone dated on a line below it. Each source range (Behar et al. 2012 for the mother, YFull's 95% for the father) stays as a faint line; the bar is what the facts leave, and the crossbar is the source's best guess held inside it. Pale marks are dated ancient people found on the tree: Ust'-Ishim (about 45,000 years), Oase 1, Tianyuan, the Mal'ta boy and Anzick-1, each from Wikipedia and the paper abstracts, read December 14, 2026. Tap any fork or person to read it.",organicPin),planar:true,onClick:orgTap,previewTurn:57},
+ {...study('one-tree-pinned-100k',"One tree · Ranges narrowed by what must be true, last 100,000 years",'Lattice studies',46,'https://www.yfull.com/tree/',"The last 100,000 years of the narrowed one tree, where the dated ancient people sit. Ust'-Ishim and Oase 1 hang from the father's K2 fork, so it must be older than 45,000 years give or take their dating; Ust'-Ishim and Tianyuan hang from the mother's R line. Behar puts L3 and L4 older than their own parent L3'4, which cannot be, so the three are drawn together at their weighted middle. Tap any fork or person to read it.",organicPin100),planar:true,onClick:orgTap,previewTurn:45},
  {...study('one-tree-in-out',"One tree · In and out",'Lattice studies',12,'https://www.yfull.com/tree/',"The whole tree, going in and out of time: playing, the window eases from 300,000 years down to the last 100,000 and back. Tap a dot to read its fork; tap elsewhere to hold the view in or out, again to turn it, and again to let it play. Behar et al. 2012, Table S5, and YFull's YTree.",organicZoom),planar:true,onClick:organicZoomTap,previewTurn:7},
  {...study('line-inheritance',"Mother's line, father's line · Who passes what",'Lattice studies',9,'https://pmc.ncbi.nlm.nih.gov/articles/PMC3322232/',"You, your parents, and your ancestors back five generations to thirty-two. Mitochondria come down only through mothers and the Y chromosome only from father to son, so the mother's line is one thread, your mother's mother's mother, and the father's line another, the father's father's father; the two trees follow just these threads back through thousands of generations.",lineInheritance),planar:true,previewTurn:8},
  {...study('one-tree-and-you',"One tree and you · Two threads",'Lattice studies',11,'https://www.yfull.com/tree/',"The fan of your ancestors and the two deep trees in one figure. You sit at the bottom point and your ancestors double upward for five generations; above them the mother's and father's trees hang from their roots, today along their foot. Your mother's thread leaves the fan's left edge and climbs to the root mother, your father's the right edge to the root father. Tap a living line to make it yours; tap a fork to read it. Behar et al. 2012, Table S5, and YFull's YTree.",oneTreeFan),planar:true,onClick:oneTreeFanTap,previewTurn:10},
