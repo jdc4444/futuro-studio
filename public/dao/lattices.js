@@ -913,6 +913,71 @@ function migrationGlobe(a,ice=false){
     say=(ice?'all of them, on the coast of 21,000 years ago · ':'today · ')+GLOBE_SITES.length+' dated places, each joined to the nearest one lit before it · the joins are a drawing rule, not the paths walked · names shown on the near side'}
   caption(a,Math.min(k,last)+' of '+last+' · '+say);
 }
+// The two globes combined: this figure's dated places on the Axis Mundi globe's layers, each one a switch in the
+// row at the top. The places, their dates and the join rule are this figure's; the coasts of each epoch, the ice,
+// the corridors, the wind and the currents are that globe's (see earth-epochs.js). The coast and ice follow the
+// clock: each turn shows the epoch nearest the place's date, and where they change the old lines draw out as the
+// new draw in. The globe turns itself here (objectOrbit), so the row of switches stays still while you drag it.
+const GL_LAYERS=[['places',1],['coast then',1],['coast now',0],['ice',1],['routes',0],['wind',0],['currents',0]];
+const glOn=Object.fromEntries(GL_LAYERS.map(([k,v])=>[k,!!v]));
+let glEpochs=null,glLoading=false;
+const glEpochAt=age=>{if(!glEpochs)return null;let b=glEpochs[0];for(const e of glEpochs)if(Math.abs(e.ka-age)<Math.abs(b.ka-age))b=e;return b};
+const glChip=i=>[-.96+i*1.92/(GL_LAYERS.length-1),.98,0];
+function globeLayers(a){
+  if(!glEpochs&&!glLoading){glLoading=true;import('./earth-epochs.js').then(m=>{glEpochs=m.EPOCHS})}
+  const T=GLOBE_TURNS,last=T.length,k=Math.max(0,Math.min(a.turn,last)),R=GLOBE_R;
+  const g=j=>Math.max(0,Math.min(1,a.t-j+(j?1:2)));
+  const lonOf=j=>{if(j>=T.length)return 60;const s=T[j];return s.site!==undefined?GLOBE_SITES[s.site][2]:25};
+  let yaw=lonOf(0)*Math.PI/180;
+  for(let j=1;j<=Math.min(last,Math.floor(a.t)+1);j++){let d=lonOf(j)*Math.PI/180-yaw;d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;yaw+=d*brEase(a.t-j+1)}
+  // The figure's own turn, then the reader's drag, as the stage itself would apply it.
+  const oy=a.orbitYaw,op=a.orbitPitch,cy=Math.cos(oy),sy=Math.sin(oy),cp=Math.cos(op),sp=Math.sin(op);
+  const at=(lat,lon,r=R)=>{const [x,y,z]=gRot(gUnit(lat,lon),yaw).map(v=>v*r),v=sy*x+cy*z;return [cy*x-sy*z,cp*y-sp*v,cp*v+sp*y]};
+  const ln=(p,q,c,w)=>a.line(p,q,c,p[2]+q[2]>0?w:w*.3);
+  const ringDraw=(rs,f,c,w,r=R)=>rs.forEach(rr=>{const m=Math.floor(f*(rr.length/2-1));for(let s=0;s<m;s++)ln(at(rr[2*s+1],rr[2*s],r),at(rr[2*s+3],rr[2*s+2],r),c,w)});
+  // 0: the globe draws itself in.
+  const f0=g(0);
+  for(const lat of [-60,-30,0,30,60]){const m=Math.round(72*f0);for(let s=0;s<m;s++)ln(at(lat,s*5),at(lat,(s+1)*5),faint,lat?.25:.45)}
+  for(let lon=0;lon<360;lon+=30){const m=Math.round(36*f0);for(let s=0;s<m;s++)ln(at(-90+s*5,lon),at(-90+(s+1)*5,lon),faint,.25)}
+  if(glOn['coast now']||!glEpochs)ringDraw(LAND,f0,faint,glOn['coast then']&&glEpochs?.3:.6);
+  // The epoch layers follow the clock: the epoch of the place now lighting, the previous one drawing out.
+  const ageOf=j=>j>=T.length?0:T[j].age;
+  const eNow=glEpochAt(ageOf(k)),ePrev=k?glEpochAt(ageOf(k-1)):eNow,fk=k?g(k):1;
+  const layer=(e,f)=>{if(!e||f<=0)return;
+    // Its 2020 coast breaks up when thinned; today's is Natural Earth's, as in the first globe.
+    if(glOn['coast then'])ringDraw(e.ka?e.coasts:LAND,f*f0,PALE,.6);
+    if(glOn['ice'])ringDraw(e.ice,f*f0,'#8fc1f0',.6,R*1.004);
+    if(glOn['routes'])e.routes.forEach(rt=>{const p=rt.pts,n=p.length/2-1,m=Math.floor(f*n*2);for(let s=0;s<m;s+=2){const i=s>>1;if(i>=n)break;const A=at(p[2*i+1],p[2*i],R*1.01),B=at(p[2*i+3],p[2*i+2],R*1.01);ln(A,mix(A,B,.6),rt.mode==='sea'?cool:warm,.7)}});
+    const arrows=(list,scale,c)=>{const n=list.length/4,m=Math.floor(f*n);for(let i=0;i<m;i++){const lo=list[4*i],la=list[4*i+1],u=list[4*i+2],v=list[4*i+3];if(!u&&!v)continue;
+      const A=at(la,lo,R*1.006),B=at(la+v*scale,lo+u*scale/Math.max(.2,Math.cos(la*Math.PI/180)),R*1.006);ln(A,B,c,.5);a.dot(B,.8,c)}};
+    if(glOn['wind'])arrows(e.wind,.09,'#b9c6d6');
+    if(glOn['currents'])arrows(e.cur,.05,'#5fb3a8')};
+  if(ePrev!==eNow){layer(ePrev,1-fk);layer(eNow,fk)}else layer(eNow,1);
+  // The places: as in the first globe.
+  const tint=i=>[cool,warm,green][GLOBE_SITES[i][5]];let say='';
+  if(glOn.places)T.forEach((st,j)=>{const f=j?g(j):g(0);if(!f)return;
+    if(st.stems){GLOBE_STEMS.forEach(([w,la,lo])=>{const c=w==='stem 2'?S2_BLUE:cool,m=Math.round(36*f),cl=Math.cos(la*Math.PI/180);
+        for(let s=0;s<m;s+=2){const A=s*10*Math.PI/180,B=(s+1)*10*Math.PI/180;ln(at(la+9*Math.sin(A),lo+9*Math.cos(A)/cl,R*1.003),at(la+9*Math.sin(B),lo+9*Math.cos(B)/cl,R*1.003),c,.7)}
+        if(f>=1)a.label(at(la,lo,R*1.12),w)});return}
+    if(st.ooa){if(f>=1){a.ring(at(9,39,R*1.003),.05,warm,.9);a.label(at(9,39,R*1.14),'out of Africa')}return}
+    const i=st.site,s=GLOBE_SITES[i],P=at(s[1],s[2],R*1.003),fr=GLOBE_FROM[i];
+    if(fr>=0){const u=gUnit(GLOBE_SITES[fr][1],GLOBE_SITES[fr][2]),v=gUnit(s[1],s[2]),om=Math.acos(Math.max(-1,Math.min(1,u[0]*v[0]+u[1]*v[1]+u[2]*v[2]))),n=Math.max(6,Math.ceil(om*30)),lift=.1*Math.min(1,om/.8);
+      const pt=t=>{const so=Math.sin(om)||1,w=[Math.sin((1-t)*om)/so,Math.sin(t*om)/so],q=u.map((x,d)=>w[0]*x+w[1]*v[d]),la=Math.asin(Math.max(-1,Math.min(1,q[1])))*180/Math.PI,lo=Math.atan2(q[0],q[2])*180/Math.PI;return at(la,lo,R*(1+lift*Math.sin(Math.PI*t)))};
+      let left=f*n;for(let s2=0;s2<n&&left>0;s2++){const A=pt(s2/n),B=mix(A,pt((s2+1)/n),Math.min(1,left));ln(A,B,tint(i),1.1);left-=1}}
+    if(f>=1)a.dot(P,j===k?3.2:2.4,tint(i));
+    if(j===k&&f>=1)a.label(at(s[1],s[2],R*1.13),s[0])});
+  const st=T[Math.min(k,last-1)];
+  if(k>=last){if(glOn.places)GLOBE_SITES.forEach(s=>{const P=at(s[1],s[2],R*1.1);if(P[2]>.15)a.label(P,s[0])});say='today · '+GLOBE_SITES.length+' dated places, each joined to the nearest one lit before it, not the paths walked'}
+  else if(st.stems)say='the merger model\'s three strands, as the paper tentatively places them; the circles are mine';
+  else if(st.ooa)say="the line trees' out of Africa: L3 (67,300) and CT (68,500), both in Africa; the ring is mine";
+  else say=GLOBE_SITES[st.site][4];
+  const e=eNow;const lay=e&&(glOn['coast then']||glOn.ice||glOn.routes||glOn.wind||glOn.currents)?' · layers of '+(e.ka?(e.ka*1000).toLocaleString('en')+' years ago':'today')+(glOn['coast then']?', sea '+(e.sl>0?'+':'')+e.sl+' m':'')+(ageOf(k)>e.ka+20?' (the oldest it draws)':''):!glEpochs?' · loading the layers':'';
+  // The switches: a filled dot is on, an open one off; tap one to change it.
+  GL_LAYERS.forEach(([name],i)=>{const C=glChip(i);a.dot([C[0],C[1]-.06,0],2.6,glOn[name]?PALE:faint,glOn[name]);a.label(C,name)});
+  caption(a,Math.min(k,last)+' of '+last+' · '+say+lay);
+}
+function globeLayersTap(ev){let best=-1,bd=Infinity;GL_LAYERS.forEach((l,i)=>{const C=glChip(i);for(const P of [C,[C[0],C[1]-.06,0]]){const q=ev.projectPoint(P),d=Math.hypot(q[0]-ev.x,q[1]-ev.y);if(d<bd){bd=d;best=i}}});
+  if(best>=0&&bd<=28){const n=GL_LAYERS[best][0];glOn[n]=!glOn[n];return true}return false}
 // Who passes which line: you, two parents, four grandparents, back five generations to 32 ancestors. Mitochondria come
 // down only through mothers and the Y chromosome only from father to son, so each line is one thread among them all.
 function lineInheritance(a){
@@ -1295,6 +1360,7 @@ export const studies=[
  {...study('one-tree-continuous-stem',"One tree · On a braided stem, continuous migration",'Lattice studies',12,'https://pmc.ncbi.nlm.nih.gov/articles/PMC10208968/',"An alt of the braided stem, drawn from the other good model in Ragsdale et al. 2023, which fits a little less well than the merger model. Stems 1 and 2 part 1,223,000 years ago and wind about each other while about one in 16,000 of each generation crosses, until about 134,000 years ago. Then stem 1 alone parts into the Nama's forebears and everyone else's, and stem 2 never merges: it stays apart and keeps trading with them until 5,000 years ago, most with the Mende of western Africa. So where the merger model has strands that keep apart and then fuse, this one has strands that never fuse and never stop trading. A line sampled today from the Nama, the Mende or the Gumuz was in stem 2 135,000 years ago with odds of about 1 in 7, 1 in 5 and 1 in 8. The root father and root mother each lived on one of the two stems, inside the pale ring. Time runs up to today on a square-root scale; drag to turn it. Dates and rates from the paper's Table 1 and text; the Neanderthal line is drawn from stem 1 as in the merger figure, which the paper's text does not say for this model, and their end near 40,000 years ago is from memory.",continuousStem),view:[.35,.22],previewTurn:11},
  {...study('migration-globe',"One tree · The migration on the globe",'Lattice studies',22,'https://en.wikipedia.org/wiki/Early_human_migrations',"An alt of the braided stem, its strands set down on the Earth. The globe draws itself in, then one dated place lights per turn, oldest first, from Jebel Irhoud (about 315,000 years ago) to Anzick in Montana (about 12,900), each joined by an arc to the nearest place already lit, and the globe turns to face it. The joins are a drawing rule, not the paths walked: nobody knows those. Two turns tie it to the other figures: the merger model's three strands, which Ragsdale et al. 2023 tentatively place in southern, eastern and western or central Africa, and the line trees' out of Africa, L3 and CT, both in Africa about 68,000 years ago; where those circles sit is drawn by me. Blue stays in Africa, amber leaves it, green reaches the Americas. Misliya and Skhul–Qafzeh are early waves; most people outside Africa today trace to the later one. Places and dates from each site's Wikipedia page, read December 15, 2026; several dates are questioned there, and the captions say which. The coasts are today's (Natural Earth 1:110m); in the Ice Age the sea was lower and Beringia was land. Drag to turn it.",migrationGlobe),view:[.0,.3],previewTurn:21},
  {...study('migration-globe-ice-age',"One tree · The migration on the globe, Ice Age coasts",'Lattice studies',22,'https://doi.org/10.21942/uva.20029220.v1',"An alt of the migration on the globe with the sea let down: the pale coast is the land 21,000 years ago, at the Last Glacial Maximum, when Siberia and Alaska were one land (Beringia), Britain was joined to Europe, Sumatra, Java and Borneo were joined to Asia (Sunda), and Australia was joined to New Guinea (Sahul). Today's coast is the thinner line beneath. The coast is traced from De Groeve et al. 2022, \"Shelf sea extent rasters (SLW140 2021)\" (CC BY 4.0), the map for 21,000 years ago, from the copy in the Human Population Atlas; it is the sea's low point, and at the other dates shown the sea stood somewhere between it and today. The ice sheets are not drawn. Everything else as in the first globe: 19 dated places from each site's Wikipedia page, each joined to the nearest one lit before it, a drawing rule and not the paths walked. Drag to turn it.",a=>migrationGlobe(a,true)),view:[.0,.3],previewTurn:21},
+ {...study('migration-globe-layers',"One tree · The migration on the globe, with layers",'Lattice studies',22,'https://github.com/jdc4444/geometry-of-nothing/tree/main/archive/axis-mundi-wind-migration',"The two migration globes combined: this figure's 19 dated places, from Jebel Irhoud to Anzick, on the Axis Mundi wind–sea–temperature globe's layers. The row at the top switches each layer on and off: the places; the coast of the time, which follows the clock through that globe's eight epochs (120,000, 70,000, 45,000, 21,000, 15,000, 11,000 and 6,000 years ago, and today), each at its own sea level; today's coast; the ice sheets; that globe's walking and sea-crossing corridors, which are its route hypotheses; and its July wind and ocean currents, which it calls a modelled simulation, not measurements. Where the epoch changes, the old coast draws out as the new one draws in. Places before 120,000 years show the 120,000-year coast, the oldest it draws. Checked here: its sea levels sit within Spratt & Lisiecki 2016's range, and its coasts at 21,000 and 70,000 years match De Groeve et al. 2022 and GEBCO's depths. Places and dates from each site's Wikipedia page; the joins are a drawing rule, not the paths walked. Drag to turn the globe; the switches stay put.",globeLayers),objectOrbit:true,onClick:globeLayersTap,view:[.0,.3],previewTurn:21},
  {...study('one-tree-in-out',"One tree · In and out",'Lattice studies',12,'https://www.yfull.com/tree/',"The whole tree, going in and out of time: playing, the window eases from 300,000 years down to the last 100,000 and back. Tap a dot to read its fork; tap elsewhere to hold the view in or out, again to turn it, and again to let it play. Behar et al. 2012, Table S5, and YFull's YTree.",organicZoom),planar:true,onClick:organicZoomTap,previewTurn:7},
  {...study('line-inheritance',"Mother's line, father's line · Who passes what",'Lattice studies',9,'https://pmc.ncbi.nlm.nih.gov/articles/PMC3322232/',"You, your parents, and your ancestors back five generations to thirty-two. Mitochondria come down only through mothers and the Y chromosome only from father to son, so the mother's line is one thread, your mother's mother's mother, and the father's line another, the father's father's father; the two trees follow just these threads back through thousands of generations.",lineInheritance),planar:true,previewTurn:8},
  {...study('one-tree-and-you',"One tree and you · Two threads",'Lattice studies',11,'https://www.yfull.com/tree/',"The fan of your ancestors and the two deep trees in one figure. You sit at the bottom point and your ancestors double upward for five generations; above them the mother's and father's trees hang from their roots, today along their foot. Your mother's thread leaves the fan's left edge and climbs to the root mother, your father's the right edge to the root father. Tap a living line to make it yours; tap a fork to read it. Behar et al. 2012, Table S5, and YFull's YTree.",oneTreeFan),planar:true,onClick:oneTreeFanTap,previewTurn:10},
