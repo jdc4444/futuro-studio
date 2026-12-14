@@ -646,6 +646,74 @@ function lineInheritance(a){
     "two threads among thirty-two. The mother's tree follows the first back some 6,000 to 7,000 generations to the root mother, the father's tree the second some 8,000 to 9,500 to the root father, at 25 to 30 years a generation"];
   caption(a,k+' of 8 · '+says[k]);
 }
+// The fan and the tree in one figure. You sit at the bottom point; your ancestors double upward for five
+// generations; above them the two deep trees hang from their roots, today along their foot. Your mother's thread
+// leaves the fan's left edge and climbs her tree to the root mother, your father's the right edge to the root father.
+// The fan widens going back while the trees narrow: both are true at once.
+const fanPick={mom:null,dad:null};
+const FAN_EDGE=[0,1].map(s=>{const T=ORG[s],tips=T.rows.map((n,i)=>i).filter(i=>T.rows[i][5]).sort((u,v)=>T.x[u]-T.x[v]);return s?tips[tips.length-1]:tips[0]});
+const fanUp=(s,i)=>{const out=[i];while(i){i=ORG[s].rows[i][1];out.push(i)}return out};
+function oneTreeFan(a){
+  const G=5,yf=g=>-.72+g*.085,xf=(g,k)=>-.95+1.9*(k+.5)/2**g,pf=(g,k)=>[xf(g,k),yf(g),0];
+  const yt=-.2,yA=age=>yt+1.0*(age/ORG_TOP),mom=warm,dad=cool;orgSeen.length=0;
+  // Axes: generations up the fan, years up the tree.
+  a.line([-1.04,yf(0),0],[-1.04,yf(G),0],faint,.6);
+  for(let g=0;g<=G;g++){a.line([-1.07,yf(g),0],[-1.04,yf(g),0],faint,.6);if(g%5===0||g===1)a.label([-1.13,yf(g),0],String(g))}
+  a.label([-1.04,yf(0)-.08,0],'generations back');
+  a.line([-1.04,yA(0),0],[-1.04,yA(ORG_TOP),0],faint,.6);
+  for(const age of [0,50,100,150,200,250,300]){const y=yA(age);a.line([-1.07,y,0],[-1.04,y,0],faint,.6);
+    if(age%100===0||age===50)a.label([-1.17,y,0],age?(age*1000).toLocaleString('en'):'today')}
+  a.label([-1.04,yA(ORG_TOP)+.08,0],'years ago');
+  // The two trees, faint, hanging from one people.
+  const [Fr,Mr]=[YT_IDX[0][2],MT_ROWS[0][2]];
+  a.line([0,yA(ORG_TOP),0],[0,yA(Mr),0],faint,1.3);
+  for(const s of [0,1]){const T=ORG[s],rows=T.rows;
+    rows.forEach((n,i)=>{const Q=[T.x[i],yA(n[2]),0];
+      if(i){const p=n[1],pts=orgCurve([T.x[p],yA(rows[p][2]),0],Q);if(n[5])pts.push([Q[0],yt,0]);for(let j=0;j<pts.length-1;j++)a.line(pts[j],pts[j+1],faint,.5)}
+      a.dot(Q,i?1.8:2.6,faint,false);orgSeen.push([s,i,Q]);
+      if(n[5]){a.dot([Q[0],yt,0],1.8,faint);orgSeen.push([s,i,[Q[0],yt,0]])}})}
+  // The fan: you, two parents, four grandparents … thirty-two.
+  const shown=g=>Math.max(0,Math.min(1,a.t-g+1));
+  for(let g=1;g<=G;g++){const f=shown(g);if(!f)continue;
+    for(let k=0;k<2**(g-1);k++)for(const j of [2*k,2*k+1]){const P=pf(g-1,k),Q=pf(g,j);a.line(P,mix(P,Q,f),faint,.5);if(f>=1)a.dot(Q,g<3?2.4:1.6,faint,false)}}
+  a.dot(pf(0,0),3,'#d8d8d8',false);a.label([0,yf(0)-.07,0],'you');
+  if(shown(1)>=1){a.label([xf(1,0)-.09,yf(1),0],'mother');a.label([xf(1,1)+.09,yf(1),0],'father')}
+  // Your two threads: up the fan's edge, across to a living line, and up its tree to the root.
+  const mi=fanPick.mom??FAN_EDGE[0],fi=fanPick.dad??FAN_EDGE[1];
+  const thread=(s,tip,edge)=>{const T=ORG[s],rows=T.rows,pts=[pf(0,0)];for(let g=1;g<=G;g++)pts.push(pf(g,edge(g)));
+    const fan=pts.length;pts.push([T.x[tip],yt,0]);const up=fanUp(s,tip);pts.push([T.x[tip],yA(rows[tip][2]),0]);
+    for(let j=1;j<up.length;j++){const c=up[j-1],p=up[j];pts.push(...orgCurve([T.x[c],yA(rows[c][2]),0],[T.x[p],yA(rows[p][2]),0]).slice(1))}
+    return {pts,fan,up}};
+  const run=(th,f0,f1,c)=>{const n=th.pts.length-1;let left=f0*(th.fan-1)+f1*(n-th.fan+1);
+    for(let j=0;j<n&&left>0;j++){const u=Math.min(1,left);a.line(th.pts[j],mix(th.pts[j],th.pts[j+1],u),c,1.3);left-=1}};
+  const M=thread(0,mi,()=>0),F=thread(1,fi,g=>2**g-1);
+  const c01=x=>Math.max(0,Math.min(1,x));
+  run(M,c01(a.t-G),c01(a.t-G-2),mom);run(F,c01(a.t-G-1),c01(a.t-G-3),dad);
+  const named=(th,s,on)=>{if(!on)return;const T=ORG[s],rows=T.rows;
+    a.label([T.x[th.up[0]],yt-.05,0],rows[th.up[0]][0]);
+    th.up.slice(1).forEach(i=>{const n=rows[i];a.dot([T.x[i],yA(n[2]),0],2.4,s?dad:mom,false);
+      if(i&&!ORG_NAMED[s].has(n[0]))return;a.label([T.x[i]+(s?.07:-.07),yA(n[2])+.02,0],i?n[0]:'root '+(s?'father':'mother'))})};
+  named(M,0,a.t>=G+3);named(F,1,a.t>=G+4);
+  if(a.t>=G+5)a.line([0,yA(Fr),0],[0,yA(Mr),0],'#d8d8d8',1.3);
+  const k=Math.min(a.turn,10),mt=ORG[0].rows[mi][0],ft=ORG[1].rows[fi][0];
+  const path=(s,th)=>th.up.slice(1,-1).map(i=>ORG[s].rows[i][0]).join(', ');
+  const says=['you','your mother and your father','four grandparents','eight great-grandparents','sixteen ancestors',
+    'thirty-two ancestors five generations back: the fan doubles every generation',
+    "your mother's line: mother's mother's mother… up the fan's left edge",
+    "your father's line: father's father's father… up the fan's right edge",
+    "if your mother line is "+mt+", the thread climbs her tree"+(path(0,M)?" through "+path(0,M):" straight")+" to the root mother, "+yearsAgo(Mr),
+    "if your father line is "+ft+", the thread climbs his tree"+(path(1,F)?" through "+path(1,F):" straight")+" to the root father, "+yearsAgo(Fr),
+    "going back the fan widens and the trees narrow: your ancestors double, while the threads of everyone alive meet in two people inside one people · tap a living line to make it yours"];
+  if(orgPick.at){const [s,i]=orgPick.at;caption(a,orgAbout(s,i)+' · tap again to let go');return}
+  caption(a,k+' of 10 · '+says[k]);
+}
+function oneTreeFanTap(ev){
+  let best=null,bd=Infinity;for(const [s,i,p] of orgSeen){const q=ev.projectPoint(p),d=Math.hypot(q[0]-ev.x,q[1]-ev.y);if(d<bd){bd=d;best=[s,i]}}
+  if(!best||bd>22){if(orgPick.at){orgPick.at=null;return true}return false}
+  const [s,i]=best;
+  if(ORG[s].rows[i][5]){if(s)fanPick.dad=i;else fanPick.mom=i;orgPick.at=null;return true}
+  orgPick.at=orgPick.at&&orgPick.at[0]===s&&orgPick.at[1]===i?null:best;return true;
+}
 function sampling(a,fixedSpace=null){
   const space=fixedSpace!==null?fixedSpace:a.turn%16>=8;
   for(let side=0;side<2;side++){
@@ -866,6 +934,7 @@ export const studies=[
  {...study('one-tree-100k',"One tree · The last 100,000 years",'Lattice studies',46,'https://www.yfull.com/tree/',"A closeup of the one tree on the last 100,000 years: every split in that window grows one per turn, oldest first, across both lines. Branches older than the window enter from its foot. The mother's line reaches left and the father's right, Africa by the centre and the Americas at both edges. Every fork is named; tap any dot to read it. Behar et al. 2012, Table S5, and YFull's YTree; where-today notes are a general reading.",organic100),planar:true,onClick:orgTap,previewTurn:45},
  {...study('one-tree-in-out',"One tree · In and out",'Lattice studies',12,'https://www.yfull.com/tree/',"The whole tree, going in and out of time: playing, the window eases from 300,000 years down to the last 100,000 and back. Tap a dot to read its fork; tap elsewhere to hold the view in or out, again to turn it, and again to let it play. Behar et al. 2012, Table S5, and YFull's YTree.",organicZoom),planar:true,onClick:organicZoomTap,previewTurn:7},
  {...study('line-inheritance',"Mother's line, father's line · Who passes what",'Lattice studies',9,'https://pmc.ncbi.nlm.nih.gov/articles/PMC3322232/',"You, your parents, and your ancestors back five generations to thirty-two. Mitochondria come down only through mothers and the Y chromosome only from father to son, so the mother's line is one thread, your mother's mother's mother, and the father's line another, the father's father's father; the two trees follow just these threads back through thousands of generations.",lineInheritance),planar:true,previewTurn:8},
+ {...study('one-tree-and-you',"One tree and you · Two threads",'Lattice studies',11,'https://www.yfull.com/tree/',"The fan of your ancestors and the two deep trees in one figure. You sit at the bottom point and your ancestors double upward for five generations; above them the mother's and father's trees hang from their roots, today along their foot. Your mother's thread leaves the fan's left edge and climbs to the root mother, your father's the right edge to the root father. Tap a living line to make it yours; tap a fork to read it. Behar et al. 2012, Table S5, and YFull's YTree.",oneTreeFan),planar:true,onClick:oneTreeFanTap,previewTurn:10},
  {...cs('bcc_1_sampling','BCC sampling · Reciprocal spheres',16,'Adding one body center to an eight-corner cube changes reciprocal-space packing from simple cubic spheres (52.36%) to twelve-neighbor face-centered spheres (74.05%).',a=>sampling(a)),planar:true,previewTurn:2},
  {...study('bcc-real-voxels','BCC sampling · Body center','Lattice studies',8,CS+'bcc_1_sampling.html','Compare an eight-corner simple cubic cell with a nine-point body-centered cell whose center bonds equally to all eight corners.',a=>sampling(a,true)),planar:true,previewTurn:3},
  cs('bcc_2_clear','One saddle cell',4,'Four alternating corner signs leave a square ambiguous across its diagonals; adding a fifth sample at the center decides whether the contour bridges or parts.',saddle),
