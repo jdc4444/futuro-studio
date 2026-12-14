@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Screening · Futuro</title>
+<style>
+  @font-face { font-family:Raleway; src:url(/fonts/book-raleway.woff2) format('woff2'); font-display:swap }
+  :root { color-scheme:dark; background:#000; color:#f4f5f1; font:14px/1.4 Raleway,sans-serif; font-variant-numeric:lining-nums tabular-nums }
+  body { margin:0; position:fixed; inset:0; display:grid; place-items:center }
+  video { position:absolute; width:100%; height:100%; object-fit:contain }
+  p { z-index:1; margin:24px; text-align:center; pointer-events:none }
+</style>
+<video hidden controls playsinline preload="auto" aria-label="Film"></video>
+<p role="status">Opening film…</p>
+<noscript>Enable JavaScript to play this film.</noscript>
+<script type="module" src="./screen.js"></script>
+</html>
