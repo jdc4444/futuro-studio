@@ -267,4 +267,13 @@ export const studies = [{
   source: 'research/claims-review/stairway-trail.md',
   details: 'One centre. A small tetrahedron stands on it, and a count walks its corners. The fourth turn is a carry: it crosses the centre to a corner of a tetrahedron twice the size on the other side, and sixteen turns cross back to one four times the size. Each digit is worth minus two times the last, so the count swings from side to side in leaps that double, while the view pulls back and each finished scale sinks toward the centre. A construction made for this study.',
   draw: drawLeap,
+}, {
+  id: 'paper-24',
+  title: 'The clock inside · Paper 24',
+  group: 'Wheels and stairways',
+  period: 72,
+  style: '3d',
+  standalone: true,
+  previewImage: '/dao/paper-24/preview.png',
+  details: 'In this Geometry of Nothing study, three dots tell time inside a flower of 559 masses joined by springs. View the rosary from the black and white split or turn 90° to either face.',
 }];
