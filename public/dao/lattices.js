@@ -707,10 +707,10 @@ const BR_TOP=1800,brY=age=>.72-1.36*Math.sqrt(Math.max(0,age)/BR_TOP),S2_BLUE='#
 const BR_PART=1692,BR_BREAK=479,brEase=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
 const BR_POST={s2:[0,-.28],s1s:[-.48,.1],s1e:[.42,.08],nean:[.88,-.38],west:[0,.46],ooa:[.82,.38]};
 const brAt=([x,z],age)=>[x,brY(age),z];
-function brHel(k,age){const u=(BR_PART-age)/(BR_PART-BR_BREAK),f=TAU*1.25*u+k*Math.PI,r=.2*brEase((BR_PART-age)/120);
+function brHel(k,age,part=BR_PART,end=BR_BREAK){const u=(part-age)/(part-end),f=TAU*1.25*u+k*Math.PI,r=.2*brEase((part-age)/120);
   return [r*Math.cos(f),brY(age),r*Math.sin(f)]}
 // From a strand's place on the winding at the break to its own post, eased over the next 80,000 years.
-const brOff=(k,post)=>age=>{const H=brHel(k,BR_BREAK),u=brEase((BR_BREAK-age)/80);return [H[0]+(post[0]-H[0])*u,brY(age),H[2]+(post[1]-H[2])*u]};
+const brOff=(k,post,part=BR_PART,end=BR_BREAK,span=80)=>age=>{const H=brHel(k,end,part,end),u=brEase((end-age)/span);return [H[0]+(post[0]-H[0])*u,brY(age),H[2]+(post[1]-H[2])*u]};
 const brMove=(from,to,a0,span)=>age=>{const u=brEase((a0-age)/span);return [from[0]+(to[0]-from[0])*u,brY(age),from[1]+(to[1]-from[1])*u]};
 const brPts=(f,a0,a1,n=40)=>range(n+1).map(k=>f(a0+(a1-a0)*k/n));
 function brDraw(a,pts,f,c,w){let left=f*(pts.length-1);for(let j=0;j<pts.length-1&&left>0;j++){const u=Math.min(1,left);a.line(pts[j],mix(pts[j],pts[j+1],u),c,w);left-=1}}
@@ -771,6 +771,69 @@ function braidedStem(a){
   if(g(13)>=1)[[P.s1s,'Nama, southern Africa',cool],[P.west,'Mende, western Africa',cool],[P.s1e,'eastern Africa',cool],[P.ooa,'outside Africa',warm]].forEach(([p,w,c])=>{
     a.dot(brAt(p,0),2.4,c);a.label([p[0],brY(0)+.06,p[1]],w)});
   caption(a,k+' of '+last+' · '+BR_STEPS[k]);
+}
+// The same paper's other good model, continuous migration (Table 1, LL −115,300), as an alt of the braided stem.
+// Stems 1 and 2 part 1,223,000 years ago and trade m = 6.26 × 10⁻⁵ a generation for 1,089,000 years, to about
+// 134,000. Then stem 1 alone parts into the Nama's forebears and everyone else's (135,000), and stem 2 never merges:
+// it keeps trading with them until 5,000 years ago, with the Nama at 5.9 × 10⁻⁵, eastern Africans at 3.1 × 10⁻⁵, and
+// the Mende, after west and east part at 60,000, at 1.6 × 10⁻⁴. A lineage sampled today from the Nama, Mende or
+// Gumuz was in stem 2 at 135,000 years with odds of about 0.145, 0.20 and 0.13. The paper's text says only that the
+// Neanderthals' split was taken as 550,000 years from a common stem; that it leaves stem 1 here is drawn as in the
+// merger figure, not read for this model. Read December 14, 2026 (Europe PMC, PMC10208968).
+const CM_PART=1223,CM_SPLIT=135,CM_END=134;
+const CM_STEPS=[
+  'one people, 1,800,000 years ago',
+  'stem 1 and stem 2 part · 1,223,000 years ago, in this model',
+  'they keep trading people: about one in 16,000 of each generation comes from the other stem, for 1.1 million years',
+  'the Neanderthal line leaves · 550,000 years ago, a date the model takes as given',
+  "the root father of every living father's line lives about now · "+kyr(YT_IDX[0][2])+" years ago · on one of the two stems; the trees alone cannot say which",
+  "the root mother of every living mother's line · "+kyr(MT_ROWS[0][2])+' years ago · also on one of them',
+  "stem 1 parts into the Nama's forebears and everyone else's · 135,000 years ago · stem 2 never merges: it stays apart and keeps trading with both, about one in 17,000 a generation with the Nama's and one in 32,000 with the others'",
+  'western and eastern Africans part · 60,000 years ago, held fixed · stem 2 now trades most with the west: about one in 6,000 of each Mende generation',
+  'out of Africa · 50,000 years ago, held fixed',
+  'Neanderthals give 1.5% to those outside Africa · 45,000 years ago, held fixed',
+  "stem 2's trading ends · 5,000 years ago · stem 2 has no people of its own today",
+  'today: a line sampled from the Nama, the Mende or the Gumuz was in stem 2 135,000 years ago with odds of about 1 in 7, 1 in 5 and 1 in 8'
+];
+function continuousStem(a){
+  const g=j=>Math.max(0,Math.min(1,a.t-j+(j?1:2))),last=CM_STEPS.length-1,k=Math.max(0,Math.min(a.turn,last));
+  a.line([-1,brY(BR_TOP),0],[-1,brY(0),0],faint,.6);
+  for(const age of [0,25,50,100,250,500,1000,1500]){const y=brY(age);a.line([-1.03,y,0],[-1,y,0],faint,.6);a.label([-1.17,y,0],age?(age*1000).toLocaleString('en'):'today')}
+  a.label([-1,brY(0)+.1,0],'years ago');
+  const P=BR_POST,hel=k2=>age=>brHel(k2,age,CM_PART,CM_SPLIT),off=(k2,post)=>brOff(k2,post,CM_PART,CM_SPLIT,30);
+  // A rung with a pale dot crossing it, one way and back: people trading between two strands.
+  const rung=(p,q,j,c=PALE)=>{brDash(a,p,q,c,.5,5);a.dot(mix(p,q,(1-Math.cos(Math.PI*(a.t/2+j*.37)))/2),1.8,c)};
+  // 0: one people; 1: two stems, winding while they trade.
+  brDraw(a,brPts(age=>[0,brY(age),0],BR_TOP,CM_PART,8),g(0),cool,1.3);a.dot([0,brY(BR_TOP),0],2.6,cool);
+  brDraw(a,brPts(hel(0),CM_PART,CM_SPLIT,140),g(1),cool,1.3);brDraw(a,brPts(hel(1),CM_PART,CM_SPLIT,140),g(1),S2_BLUE,1.3);
+  if(g(1)>=1){a.label([-.36,brY(900),0],'stem 1');a.label([.36,brY(900),0],'stem 2')}
+  // 2: the trading, a rung every 100,000 years.
+  const rungs=range(12).map(j=>CM_PART-100*(j+1)).filter(age=>age>CM_SPLIT+20),nr=Math.floor(g(2)*rungs.length+1e-9);
+  rungs.slice(0,nr).forEach((age,j)=>rung(hel(0)(age),hel(1)(age),j));
+  // 3: the Neanderthal line.
+  brDraw(a,brPts(age=>{const H=hel(0)(550),u=brEase((550-age)/90);return [H[0]+(P.nean[0]-H[0])*u,brY(age),H[2]+(P.nean[1]-H[2])*u]},550,40,60),g(3),faint,1);
+  if(g(3)>=1){a.label([P.nean[0]+.02,brY(300),P.nean[1]],'Neanderthals');a.ring(brAt(P.nean,40),.025,faint,.8)}
+  // 4, 5: the two roots, each a pale ring around both stems.
+  [[4,YT_IDX[0][2],'root father'],[5,MT_ROWS[0][2],'root mother']].forEach(([j,age,who])=>{const f=g(j);if(!f)return;const y=brY(age),R=.64,n=48;
+    for(let s=0;s<n*f;s+=2)a.line([R*Math.cos(TAU*s/n),y,R*Math.sin(TAU*s/n)],[R*Math.cos(TAU*(s+1)/n),y,R*Math.sin(TAU*(s+1)/n)],PALE,.7);
+    if(f>=1)a.label([-R-.1,y,0],who)});
+  // 6: stem 1 parts; stem 2 goes on apart, trading with both.
+  brDraw(a,brPts(off(0,P.s1s),CM_SPLIT,0,50),g(6),cool,1.2);brDraw(a,brPts(off(0,P.s1e),CM_SPLIT,0,50),g(6),cool,1.2);
+  brDraw(a,brPts(off(1,P.s2),CM_SPLIT,5,50),g(6),S2_BLUE,1.2);
+  if(g(6)>=1){a.label([P.s2[0]+.15,brY(90),P.s2[1]],'stem 2');
+    [100,70,40,18,8].forEach((age,j)=>rung(brAt(P.s2,age),brAt(P.s1s,age),j));
+    [95,75].forEach((age,j)=>rung(brAt(P.s2,age),brAt(P.s1e,age),j+5))}
+  // 7: west and east part; stem 2 trades most with the west.
+  brDraw(a,brPts(brMove(P.s1e,P.west,60,8),60,0,30),g(7),cool,1.2);
+  if(g(7)>=1){[50,38,28,20,13,8].forEach((age,j)=>rung(brAt(P.s2,age),brAt(P.west,age),j+7));[35,12].forEach((age,j)=>rung(brAt(P.s2,age),brAt(P.s1e,age),j+13))}
+  // 8: out of Africa; 9: the Neanderthal share; 10: stem 2's end.
+  brDraw(a,brPts(brMove(P.s1e,P.ooa,50,4),50,0,30),g(8),warm,1.2);
+  if(g(9))brDash(a,brAt(P.nean,45),mix(brAt(P.nean,45),brAt(P.ooa,45),g(9)),faint,.7,8);
+  if(g(10)>=1)a.ring(brAt(P.s2,5),.025,S2_BLUE,.8);
+  // 11: today's four peoples.
+  if(g(11)>=1)[[P.s1s,'Nama, southern Africa',cool],[P.west,'Mende, western Africa',cool],[P.s1e,'eastern Africa',cool],[P.ooa,'outside Africa',warm]].forEach(([p,w,c])=>{
+    a.dot(brAt(p,0),2.4,c);a.label([p[0],brY(0)+.06,p[1]],w)});
+  caption(a,k+' of '+last+' · '+CM_STEPS[k]);
 }
 // Who passes which line: you, two parents, four grandparents, back five generations to 32 ancestors. Mitochondria come
 // down only through mothers and the Y chromosome only from father to son, so each line is one thread among them all.
@@ -1151,6 +1214,7 @@ export const studies=[
  {...study('one-tree-pinned',"One tree · Ranges narrowed by what must be true",'Lattice studies',59,'https://www.yfull.com/tree/',"The straight one tree with each range narrowed by hard facts alone. A fork must be older than every fork under it and younger than the one above it, and older than anyone dated on a line below it. Each source range (Behar et al. 2012 for the mother, YFull's 95% for the father) stays as a faint line; the bar is what the facts leave, and the crossbar is the source's best guess held inside it. Pale marks are dated ancient people found on the tree: Ust'-Ishim (about 45,000 years), Oase 1, Tianyuan, the Mal'ta boy and Anzick-1, each from Wikipedia and the paper abstracts, read December 14, 2026. Tap any fork or person to read it.",organicPin),planar:true,onClick:orgTap,previewTurn:58},
  {...study('one-tree-pinned-100k',"One tree · Ranges narrowed by what must be true, last 100,000 years",'Lattice studies',47,'https://www.yfull.com/tree/',"The last 100,000 years of the narrowed one tree, where the dated ancient people sit. Ust'-Ishim and Oase 1 hang from the father's K2 fork, so it must be older than 45,000 years give or take their dating; Ust'-Ishim and Tianyuan hang from the mother's R line. Behar puts L3 and L4 older than their own parent L3'4, which cannot be, so the three are drawn together at their weighted middle. Tap any fork or person to read it.",organicPin100),planar:true,onClick:orgTap,previewTurn:46},
  {...study('one-tree-braided-stem',"One tree · On a braided stem",'Lattice studies',14,'https://pmc.ncbi.nlm.nih.gov/articles/PMC10208968/',"An alt of the one tree with its trunk opened up. The one tree's trunk is one people; Ragsdale et al. 2023 find instead two or more peoples, weakly apart, trading people for hundreds of thousands of years. Shown is their best-fitting model: stems 1 and 2 part 1,692,000 years ago and wind about each other while a few people a generation cross; stem 1 breaks into 1S and 1E 479,000 years ago and the three strands keep apart until they merge, 119,000 years ago into the Nama's forebears and 98,000 years ago into the forebears of western and eastern Africans and of everyone outside Africa. The root father and root mother of the two line trees each lived on one of the strands, inside the pale ring; the trees alone cannot say which. Their other good model parts the stems 1,223,000 years ago and keeps them trading until about 135,000. Time runs up to today on a square-root scale; drag to turn it. Dates from the paper's Table 1; the Neanderthals' end near 40,000 years ago is from memory.",braidedStem),view:[.35,.22],previewTurn:13},
+ {...study('one-tree-continuous-stem',"One tree · On a braided stem, continuous migration",'Lattice studies',12,'https://pmc.ncbi.nlm.nih.gov/articles/PMC10208968/',"An alt of the braided stem, drawn from the other good model in Ragsdale et al. 2023, which fits a little less well than the merger model. Stems 1 and 2 part 1,223,000 years ago and wind about each other while about one in 16,000 of each generation crosses, until about 134,000 years ago. Then stem 1 alone parts into the Nama's forebears and everyone else's, and stem 2 never merges: it stays apart and keeps trading with them until 5,000 years ago, most with the Mende of western Africa. So where the merger model has strands that keep apart and then fuse, this one has strands that never fuse and never stop trading. A line sampled today from the Nama, the Mende or the Gumuz was in stem 2 135,000 years ago with odds of about 1 in 7, 1 in 5 and 1 in 8. The root father and root mother each lived on one of the two stems, inside the pale ring. Time runs up to today on a square-root scale; drag to turn it. Dates and rates from the paper's Table 1 and text; the Neanderthal line is drawn from stem 1 as in the merger figure, which the paper's text does not say for this model, and their end near 40,000 years ago is from memory.",continuousStem),view:[.35,.22],previewTurn:11},
  {...study('one-tree-in-out',"One tree · In and out",'Lattice studies',12,'https://www.yfull.com/tree/',"The whole tree, going in and out of time: playing, the window eases from 300,000 years down to the last 100,000 and back. Tap a dot to read its fork; tap elsewhere to hold the view in or out, again to turn it, and again to let it play. Behar et al. 2012, Table S5, and YFull's YTree.",organicZoom),planar:true,onClick:organicZoomTap,previewTurn:7},
  {...study('line-inheritance',"Mother's line, father's line · Who passes what",'Lattice studies',9,'https://pmc.ncbi.nlm.nih.gov/articles/PMC3322232/',"You, your parents, and your ancestors back five generations to thirty-two. Mitochondria come down only through mothers and the Y chromosome only from father to son, so the mother's line is one thread, your mother's mother's mother, and the father's line another, the father's father's father; the two trees follow just these threads back through thousands of generations.",lineInheritance),planar:true,previewTurn:8},
  {...study('one-tree-and-you',"One tree and you · Two threads",'Lattice studies',11,'https://www.yfull.com/tree/',"The fan of your ancestors and the two deep trees in one figure. You sit at the bottom point and your ancestors double upward for five generations; above them the mother's and father's trees hang from their roots, today along their foot. Your mother's thread leaves the fan's left edge and climbs to the root mother, your father's the right edge to the root father. Tap a living line to make it yours; tap a fork to read it. Behar et al. 2012, Table S5, and YFull's YTree.",oneTreeFan),planar:true,onClick:oneTreeFanTap,previewTurn:10},
