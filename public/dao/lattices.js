@@ -495,12 +495,54 @@ const ORG=[MT_ROWS,YT_IDX].map((rows,side)=>{
   const w=rows.map((n,i)=>.5+.8*Math.sqrt(under(i).length/leaves.length));
   return {rows,x,w,side,tint:i=>rows[i][6]===2?green:rows[i][6]===1?warm:cool};
 });
-const ORG_NAMED=[new Set(['L0','L1','L2','L3','L4','L5','L6','N','M','A','B','C','D','X']),new Set(['A00','A1','B','E','D','C','CT','K','P','J','O','Q','R'])];
+const ORG_NAMED=[new Set(['L3','N','M','R']),new Set(['A1','CT','DE','CF','F','K','NO','P'])];
+// Where each line lives today: a general reading from the population-genetics literature, not from these two tables.
+const ORG_WHERE=[{
+  root:'every living mother line meets in her; she was one woman among many then',
+  L0:'today mostly southern and eastern Africa, deepest among the Khoe-San',L1:'today mostly central and western Africa',
+  L2:'today the most common mother line in Africa, west and central above all',L3:'eastern Africa; mother of M and N, so of every mother line outside Africa',
+  L4:'today eastern Africa',L5:'today rare, eastern Africa',L6:'today rare, Yemen and Ethiopia',
+  N:'the western branch out of Africa: West Asia, Europe, and beyond',R:'inside N; across Eurasia',
+  M:'the eastern branch out of Africa: South and East Asia',
+  A:'East Asia, Siberia and the Americas',B:'East and Southeast Asia, the Pacific and the Americas',C:'Siberia, East Asia and the Americas',
+  D:'East Asia, Siberia and the Americas',X:'West Asia and Europe, and in North America'
+},{
+  root:'every living father line meets in him; he was one man among many then',
+  A00:'very rare; found among the Mbo of Cameroon',A1a:'rare; western Africa',A1b1:'southern and eastern Africa',
+  B:'central Africa, among the forest peoples',E:'the most common father line in Africa',
+  CT:'his line also holds E, back inside Africa',D:'Tibet, Japan and the Andaman Islands',
+  C:'East Asia, Siberia and Australia, and in North America',G:'the Caucasus and West Asia',H:'South Asia',
+  I:'Europe, the Balkans and Scandinavia above all',J:'the Middle East and the Mediterranean',L:'South Asia',
+  T:'scattered: the Middle East and eastern Africa',N:'northern Eurasia, Finland to Siberia',
+  O:'East and Southeast Asia; the most common father line in China',Q:'Siberia and the Americas',
+  R:'Europe, South and Central Asia',S:'New Guinea and Melanesia',M:'New Guinea and Melanesia',
+  K:'the great Eurasian fork',P:'father of Q and R',NO:'father of N and O'
+}];
 // Tip names that would touch a neighbour step up a row, with a faint tick down to their tip.
-const ORG_TIPROW=ORG.map((T,s)=>{const tips=T.rows.map((n,i)=>i).filter(i=>T.rows[i][5]&&ORG_NAMED[s].has(T.rows[i][0])).sort((u,v)=>T.x[u]-T.x[v]);
+const ORG_TIPROW=ORG.map((T,s)=>{const tips=T.rows.map((n,i)=>i).filter(i=>T.rows[i][5]).sort((u,v)=>T.x[u]-T.x[v]);
   const lastIn=[],out=new Map(),w=i=>T.rows[i][0].length;
   for(const i of tips){let r=0;while(lastIn[r]!==undefined&&Math.abs(T.x[i]-T.x[lastIn[r]])<(w(i)+w(lastIn[r]))*.02+.02)r++;lastIn[r]=i;out.set(i,r)}
   return out});
+// Tapping a dot reads its fork: what it is, when, where it came from, what it parts into, and where its lines live now.
+const orgPick={at:null},orgSeen=[];
+function orgAbout(s,i){
+  const T=ORG[s],rows=T.rows,n=rows[i],kids=rows.map((m,k)=>m[1]===i?k:-1).filter(k=>k>=0);
+  const under=j=>rows[j][5]?[j]:rows.map((m,k)=>m[1]===j?k:-1).filter(k=>k>=0).flatMap(under);
+  const out=[(s?"father's line":"mother's line")+' · '+(i?n[0]:'the root '+(s?'father':'mother')),yearsAgo(n[2])+(n[4]?' (± '+n[4]+')':'')];
+  if(i)out.push('from '+(n[1]?rows[n[1]][0]:'the root')+', '+yearsAgo(rows[n[1]][2]));
+  if(n[3]!==n[0]&&i)out.push(n[3].replace(n[0]+', ',''));
+  if(kids.length)out.push('parts into '+kids.map(k=>rows[k][0]).join(' and '));
+  if(!n[5]){const l=under(i);out.push(l.length+' living line'+(l.length>1?'s':'')+(l.length<=8?': '+l.map(k=>rows[k][0]).join(', '):''))}
+  else out.push('a living line');
+  const where=ORG_WHERE[s][i?n[0]:'root'];if(where)out.push(where);
+  return out.join(' · ');
+}
+function orgTap(ev){
+  let best=null,bd=Infinity;for(const [s,i,p] of orgSeen){const q=ev.projectPoint(p),d=Math.hypot(q[0]-ev.x,q[1]-ev.y);if(d<bd){bd=d;best=[s,i]}}
+  if(best&&bd<=22){orgPick.at=orgPick.at&&orgPick.at[0]===best[0]&&orgPick.at[1]===best[1]?null:best;return true}
+  if(orgPick.at){orgPick.at=null;return true}
+  return false;
+}
 function orgCurve(P,Q,n=18){const m=(P[1]+Q[1])/2,c1=[P[0],m,0],c2=[Q[0],m,0];
   return range(n+1).map(k=>{const t=k/n,u=1-t;return [0,1].map(d=>u*u*u*P[d]+3*u*u*t*c1[d]+3*u*t*t*c2[d]+t*t*t*Q[d]).concat(0)})}
 // Lines below the foot of the window are cut there: the window's bottom edge is its oldest moment.
@@ -510,7 +552,7 @@ function orgDraw(a,pts,f,c,w){let left=f*(pts.length-1);for(let j=0;j<pts.length
 const ORG_STEPS_100=BOTH_STEPS.filter(([s,i])=>(s?YT_IDX:MT_ROWS)[i][2]<=100);
 // top: the oldest age in the window (thousands of years); steps: the splits that grow one per turn, or null for the whole tree.
 function organic(a,top,steps,say){
-  const orgY=orgYAt(top),inside=age=>age<=top+1e-9;
+  const orgY=orgYAt(top),inside=age=>age<=top+1e-9,allForks=top<=150;orgSeen.length=0;
   orgLine(a,[-1,orgY(top),0],[-1,orgY(0),0],faint,.6);
   const step=top>150?50:25;
   for(let age=0;age<=top+1e-9;age+=step){const y=orgY(age);a.line([-1.03,y,0],[-1,y,0],faint,.6);
@@ -532,18 +574,21 @@ function organic(a,top,steps,say){
     const T=ORG[s],rows=T.rows,f=grow(s,i);if(!f)return;
     const Q=[T.x[i],orgY(rows[i][2]),0],c=T.tint(i);
     if(i){const p=rows[i][1],pts=orgCurve([T.x[p],orgY(rows[p][2]),0],Q);if(rows[i][5])pts.push([Q[0],orgY(0),0]);orgDraw(a,pts,f,c,T.w[i])}
-    if(f>=1){if(inside(rows[i][2]))a.dot(Q,i?2.4:3,c,false);if(rows[i][5])a.dot([Q[0],orgY(0),0],2.2,c)}
-    // The main branches carry their names: living lines at their tips above today, a few forks beside the fork.
-    if(f>=1&&ORG_NAMED[s].has(rows[i][0])){
+    if(f>=1){if(inside(rows[i][2])){a.dot(Q,i?2.4:3,c,false);orgSeen.push([s,i,Q])}
+      if(rows[i][5]){a.dot([Q[0],orgY(0),0],2.2,c);orgSeen.push([s,i,[Q[0],orgY(0),0]])}}
+    // Every living line carries its name above its tip; forks are named beside the fork, all of them up close.
+    if(f>=1&&i){
       if(rows[i][5]){const r=ORG_TIPROW[s].get(i),y0=orgY(0),yl=y0+.05+.12*r;
         if(r)a.line([Q[0],y0+.02,0],[Q[0],yl-.035,0],faint,.4);a.label([Q[0],yl,0],rows[i][0])}
-      else if(inside(rows[i][2]))a.label([Q[0]+(s?.06:-.06),Q[1]+.03,0],rows[i][0]);
+      else if(inside(rows[i][2])&&(allForks||ORG_NAMED[s].has(rows[i][0])))a.label([Q[0]+(s?.06:-.06),Q[1]+.03,0],rows[i][0]);
     }
   });
   // Where the two lines meet in time: the mother of everyone outside Africa and the father of the same.
   const L3=MT_ROWS.findIndex(n=>n[0]==='L3'),CT=YT_IDX.findIndex(n=>n[0]==='CT');
   if(grow(0,L3)>=1&&grow(1,CT)>=1){const P=[ORG[0].x[L3],orgY(MT_ROWS[L3][2]),0],Q=[ORG[1].x[CT],orgY(YT_IDX[CT][2]),0];
     for(let d=0;d<24;d+=2)a.line(mix(P,Q,d/24),mix(P,Q,(d+1)/24),faint,.6);a.label([0,(P[1]+Q[1])/2+.05,0],'out of Africa')}
+  if(orgPick.at){const [s,i]=orgPick.at,T=ORG[s],n=T.rows[i],pt=[T.x[i],orgY(n[2]),0];
+    a.ring(inside(n[2])?pt:[pt[0],orgY(0),0],.05,T.tint(i),1.1);caption(a,orgAbout(s,i)+' · tap again to let go');return}
   if(!steps){caption(a,say);return}
   const [s,i]=all[k],T=ORG[s],n=T.rows[i];
   a.ring([T.x[i],orgY(n[2]),0],.035,T.tint(i),.8);
@@ -560,14 +605,46 @@ function organicZoom(a){
   const play=t<3?0:t<6?ease((t-3)/3):t<9?1:1-ease((t-9)/3);
   const z=orgHold.at===null?play:orgHold.at,top=ORG_TOP-(ORG_TOP-100)*z;
   const where=z>=1?'in · the last 100,000 years':z<=0?'out · 300,000 years to today':(t>=9?'going out':'going in')+' · back to '+(Math.round(top)*1000).toLocaleString('en')+' years';
-  const hint=orgHold.at===null?'tap to hold':orgHold.flipped?'tap to play':(orgHold.at?'tap to go out':'tap to go in');
+  const hint=orgHold.at===null?'tap a dot to read it, or elsewhere to hold':orgHold.flipped?'tap to play':(orgHold.at?'tap to go out':'tap to go in');
   organic(a,top,null,where+' · '+hint);
 }
 function organicZoomTap(ev){
+  if(orgTap(ev))return true;
   if(orgHold.at===null){const t=((ev.turn+(ev.phase||0))%12+12)%12;orgHold.at=t>=4.5&&t<10.5?1:0;orgHold.flipped=false}
   else if(!orgHold.flipped){orgHold.at=1-orgHold.at;orgHold.flipped=true}
   else{orgHold.at=null;orgHold.flipped=false}
   return true;
+}
+// Who passes which line: you, two parents, four grandparents, back five generations to 32 ancestors. Mitochondria come
+// down only through mothers and the Y chromosome only from father to son, so each line is one thread among them all.
+function lineInheritance(a){
+  const G=5,y=g=>-.55+g*.27,x=(g,k)=>-.95+1.9*(k+.5)/2**g,pt=(g,k)=>[x(g,k),y(g),0],mom=warm,dad=cool;
+  const shown=g=>Math.max(0,Math.min(1,a.t-g+1));
+  a.line([-1.04,y(0),0],[-1.04,y(G),0],faint,.6);
+  for(let g=0;g<=G;g++){a.line([-1.07,y(g),0],[-1.04,y(g),0],faint,.6);a.label([-1.13,y(g),0],String(g))}
+  a.label([-1.04,y(G)+.22,0],'generations back');
+  for(let g=1;g<=G;g++){const f=shown(g);if(!f)continue;
+    for(let k=0;k<2**(g-1);k++)for(const j of [2*k,2*k+1]){const P=pt(g-1,k),Q=pt(g,j);a.line(P,mix(P,Q,f),faint,.5);if(f>=1)a.dot(Q,g<4?2.6:2,faint,false)}}
+  a.dot(pt(0,0),3,'#d8d8d8',false);a.label([0,y(0)-.07,0],'you');
+  if(shown(1)>=1){a.label([x(1,0),y(1)-.07,0],'mother');a.label([x(1,1),y(1)-.07,0],'father')}
+  // The two threads: mother's mother's mother… down the left edge, father's father's father… down the right.
+  const thread=(f,edge,c)=>{let left=f*G;for(let g=1;g<=G&&left>0;g++){const u=Math.min(1,left),P=pt(g-1,edge(g-1)),Q=pt(g,edge(g));a.line(P,mix(P,Q,u),c,1.3);if(u>=1)a.dot(Q,2.8,c,false);left-=1}};
+  const fm=Math.max(0,Math.min(1,a.t-G)),ff=Math.max(0,Math.min(1,a.t-G-1));
+  if(fm){thread(fm,()=>0,mom);a.dot(pt(0,0),3,mom,false)}
+  if(ff)thread(ff,g=>2**g-1,dad);
+  if(fm>=1)a.label([x(G,0)+.08,y(G)+.1,0],"mother's line");
+  if(ff>=1)a.label([x(G,2**G-1)-.08,y(G)+.1,0],"father's line");
+  const k=Math.min(a.turn,8),says=[
+    'you',
+    'your mother and your father',
+    'four grandparents',
+    'eight great-grandparents',
+    'sixteen ancestors four generations back',
+    'thirty-two ancestors five generations back, each giving you a share of your DNA',
+    "the mother's line: every child gets mitochondria from the mother, and only daughters pass them on, so yours came down one thread: your mother's mother's mother…",
+    "the father's line: the Y chromosome passes from a father to his sons only, so a man's came down one thread: his father's father's father… A woman has no Y; her father's line is her father's",
+    "two threads among thirty-two. The mother's tree follows the first back some 6,000 to 7,000 generations to the root mother, the father's tree the second some 8,000 to 9,500 to the root father, at 25 to 30 years a generation"];
+  caption(a,k+' of 8 · '+says[k]);
 }
 function sampling(a,fixedSpace=null){
   const space=fixedSpace!==null?fixedSpace:a.turn%16>=8;
@@ -785,9 +862,10 @@ export const studies=[
  {...study('father-line-tree-2d',"Father's line · Flat",'Lattice studies',37,'https://www.yfull.com/tree/',"The same Y-chromosome tree laid flat as a family tree: the root father at the top, one split per turn and oldest first, each branch stepping across and then down to the line of today. Dates from YFull's YTree.",a=>lineTree(a,FATHER,true)),planar:true,previewTurn:36},
  {...study('both-lines-tree',"Both lines · One clock",'Lattice studies',58,'https://pmc.ncbi.nlm.nih.gov/articles/PMC3322232/',"The mother's tree at left and the father's at right on one clock, each split taking its turn by age across both trees, oldest first. The father's root is the older, so his cone begins higher. Mitochondrial dates from Behar et al. 2012, Table S5; Y-chromosome dates from YFull's YTree.",a=>bothLines(a,false)),previewTurn:57},
  {...study('both-lines-tree-2d',"Both lines · Flat",'Lattice studies',58,'https://www.yfull.com/tree/',"Both family trees laid flat on one clock, mother at left and father at right, each split taking its turn by age across both, oldest first. Behar et al. 2012, Table S5, and YFull's YTree.",a=>bothLines(a,true)),planar:true,previewTurn:57},
- {...study('one-tree-both-lines',"One tree · Mother and father",'Lattice studies',58,'https://www.yfull.com/tree/',"One people as the trunk, rising through time. The root father branches from it 235,900 years ago and the root mother 176,700 years ago: two people in one population, never a couple. Africa sits by the trunk and each line reaches outward to the Americas, the mother's to the left and the father's to the right; the dashed line joins the mother and the father of everyone outside Africa, about 68,000 years ago. Behar et al. 2012, Table S5, and YFull's YTree.",organicLines),planar:true,previewTurn:57},
- {...study('one-tree-100k',"One tree · The last 100,000 years",'Lattice studies',46,'https://www.yfull.com/tree/',"A closeup of the one tree on the last 100,000 years: every split in that window grows one per turn, oldest first, across both lines. Branches older than the window enter from its foot. The mother's line reaches left and the father's right, Africa by the centre and the Americas at both edges. Behar et al. 2012, Table S5, and YFull's YTree.",organic100),planar:true,previewTurn:45},
- {...study('one-tree-in-out',"One tree · In and out",'Lattice studies',12,'https://www.yfull.com/tree/',"The whole tree, going in and out of time: playing, the window eases from 300,000 years down to the last 100,000 and back. Tap the figure to hold it in or out, and tap again to turn it. Behar et al. 2012, Table S5, and YFull's YTree.",organicZoom),planar:true,onClick:organicZoomTap,previewTurn:7},
+ {...study('one-tree-both-lines',"One tree · Mother and father",'Lattice studies',58,'https://www.yfull.com/tree/',"One people as the trunk, rising through time. The root father branches from it 235,900 years ago and the root mother 176,700 years ago: two people in one population, never a couple. Africa sits by the trunk and each line reaches outward to the Americas, the mother's to the left and the father's to the right; the dashed line joins the mother and the father of everyone outside Africa, about 68,000 years ago. Tap any dot to read its fork: when, from what, into what, and where its lines live today. Behar et al. 2012, Table S5, and YFull's YTree; where-today notes are a general reading.",organicLines),planar:true,onClick:orgTap,previewTurn:57},
+ {...study('one-tree-100k',"One tree · The last 100,000 years",'Lattice studies',46,'https://www.yfull.com/tree/',"A closeup of the one tree on the last 100,000 years: every split in that window grows one per turn, oldest first, across both lines. Branches older than the window enter from its foot. The mother's line reaches left and the father's right, Africa by the centre and the Americas at both edges. Every fork is named; tap any dot to read it. Behar et al. 2012, Table S5, and YFull's YTree; where-today notes are a general reading.",organic100),planar:true,onClick:orgTap,previewTurn:45},
+ {...study('one-tree-in-out',"One tree · In and out",'Lattice studies',12,'https://www.yfull.com/tree/',"The whole tree, going in and out of time: playing, the window eases from 300,000 years down to the last 100,000 and back. Tap a dot to read its fork; tap elsewhere to hold the view in or out, again to turn it, and again to let it play. Behar et al. 2012, Table S5, and YFull's YTree.",organicZoom),planar:true,onClick:organicZoomTap,previewTurn:7},
+ {...study('line-inheritance',"Mother's line, father's line · Who passes what",'Lattice studies',9,'https://pmc.ncbi.nlm.nih.gov/articles/PMC3322232/',"You, your parents, and your ancestors back five generations to thirty-two. Mitochondria come down only through mothers and the Y chromosome only from father to son, so the mother's line is one thread, your mother's mother's mother, and the father's line another, the father's father's father; the two trees follow just these threads back through thousands of generations.",lineInheritance),planar:true,previewTurn:8},
  {...cs('bcc_1_sampling','BCC sampling · Reciprocal spheres',16,'Adding one body center to an eight-corner cube changes reciprocal-space packing from simple cubic spheres (52.36%) to twelve-neighbor face-centered spheres (74.05%).',a=>sampling(a)),planar:true,previewTurn:2},
  {...study('bcc-real-voxels','BCC sampling · Body center','Lattice studies',8,CS+'bcc_1_sampling.html','Compare an eight-corner simple cubic cell with a nine-point body-centered cell whose center bonds equally to all eight corners.',a=>sampling(a,true)),planar:true,previewTurn:3},
  cs('bcc_2_clear','One saddle cell',4,'Four alternating corner signs leave a square ambiguous across its diagonals; adding a fifth sample at the center decides whether the contour bridges or parts.',saddle),
