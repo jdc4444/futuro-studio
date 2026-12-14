@@ -495,6 +495,12 @@ const ORG=[MT_ROWS,YT_IDX].map((rows,side)=>{
   const w=rows.map((n,i)=>.5+.8*Math.sqrt(under(i).length/leaves.length));
   return {rows,x,w,side,tint:i=>rows[i][6]===2?green:rows[i][6]===1?warm:cool};
 });
+const ORG_NAMED=[new Set(['L0','L1','L2','L3','L4','L5','L6','N','M','A','B','C','D','X']),new Set(['A00','A1','B','E','D','C','CT','K','P','J','O','Q','R'])];
+// Tip names that would touch a neighbour step up a row, with a faint tick down to their tip.
+const ORG_TIPROW=ORG.map((T,s)=>{const tips=T.rows.map((n,i)=>i).filter(i=>T.rows[i][5]&&ORG_NAMED[s].has(T.rows[i][0])).sort((u,v)=>T.x[u]-T.x[v]);
+  const lastIn=[],out=new Map(),w=i=>T.rows[i][0].length;
+  for(const i of tips){let r=0;while(lastIn[r]!==undefined&&Math.abs(T.x[i]-T.x[lastIn[r]])<(w(i)+w(lastIn[r]))*.02+.02)r++;lastIn[r]=i;out.set(i,r)}
+  return out});
 function orgCurve(P,Q,n=18){const m=(P[1]+Q[1])/2,c1=[P[0],m,0],c2=[Q[0],m,0];
   return range(n+1).map(k=>{const t=k/n,u=1-t;return [0,1].map(d=>u*u*u*P[d]+3*u*u*t*c1[d]+3*u*t*t*c2[d]+t*t*t*Q[d]).concat(0)})}
 // Lines below the foot of the window are cut there: the window's bottom edge is its oldest moment.
@@ -511,7 +517,7 @@ function organic(a,top,steps,say){
     const named=step===25||!age||age%(2*step)===0||age===50;
     if(named&&age<top-1e-9)a.line([-.97,y,0],[1,y,0],faint,.3);
     if(named||age>=top-1e-9)a.label([-1.15,y,0],age?(age*1000).toLocaleString('en'):'today')}
-  a.label([-1,orgY(0)+.09,0],'years ago');
+  a.label([-1,orgY(0)+.16,0],'years ago');
   const yb=ORG_FOOT-.08;a.line([-.95,yb,0],[.95,yb,0],faint,.6);
   for(const x of [-.95,-.5,0,.5,.95])a.line([x,yb,0],[x,yb+.025,0],faint,.6);
   a.label([0,yb-.07,0],'Africa');a.label([-.95,yb-.07,0],'Americas');a.label([.95,yb-.07,0],'Americas');
@@ -527,6 +533,12 @@ function organic(a,top,steps,say){
     const Q=[T.x[i],orgY(rows[i][2]),0],c=T.tint(i);
     if(i){const p=rows[i][1],pts=orgCurve([T.x[p],orgY(rows[p][2]),0],Q);if(rows[i][5])pts.push([Q[0],orgY(0),0]);orgDraw(a,pts,f,c,T.w[i])}
     if(f>=1){if(inside(rows[i][2]))a.dot(Q,i?2.4:3,c,false);if(rows[i][5])a.dot([Q[0],orgY(0),0],2.2,c)}
+    // The main branches carry their names: living lines at their tips above today, a few forks beside the fork.
+    if(f>=1&&ORG_NAMED[s].has(rows[i][0])){
+      if(rows[i][5]){const r=ORG_TIPROW[s].get(i),y0=orgY(0),yl=y0+.05+.08*r;
+        if(r)a.line([Q[0],y0+.02,0],[Q[0],yl-.035,0],faint,.4);a.label([Q[0],yl,0],rows[i][0])}
+      else if(inside(rows[i][2]))a.label([Q[0]+(s?.06:-.06),Q[1]+.03,0],rows[i][0]);
+    }
   });
   // Where the two lines meet in time: the mother of everyone outside Africa and the father of the same.
   const L3=MT_ROWS.findIndex(n=>n[0]==='L3'),CT=YT_IDX.findIndex(n=>n[0]==='CT');
