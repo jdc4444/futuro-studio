@@ -1038,7 +1038,8 @@ function worldCount(a){
 // The population on the globe: step 3 of the simulation. One thousand dots a slice, each a thousandth of the people
 // then, travelling to the next slice's places (paired along a Hilbert curve), over the coast of the time (the Axis Mundi
 // globe's epochs) and today's coast beneath. The globe turns to face where most of the dots are.
-let psSim=null,psLoading=false;
+let psSim=null,psLoading=false;const psOcc=[];
+const psUnpack=b64=>{const s=atob(b64),out=new Uint8Array(16200);for(let i=0;i<16200;i++)out[i]=(s.charCodeAt(i>>3)>>(7-(i&7)))&1;return out};
 function populationGlobe(a){
   if(!psSim&&!psLoading){psLoading=true;import('./population-sim.js').then(m=>{psSim=m.SIM});if(!glEpochs&&!glLoading){glLoading=true;import('./earth-epochs.js').then(m=>{glEpochs=m.EPOCHS;glPeople=m.PEOPLE;glToday=m.PEOPLE_TODAY})}}
   const R=GLOBE_R,g=j=>Math.max(0,Math.min(1,a.t-j+(j?1:2)));
@@ -1058,13 +1059,21 @@ function populationGlobe(a){
   if(glEpochs){const eAt=j=>glEpochAt(yaOf(j)/1000),eNow=eAt(k),ePrev=k?eAt(k-1):eNow,fk=k?g(k):1;
     if(ePrev!==eNow){ringDraw(ePrev.ka?ePrev.coasts:LAND,1-fk,PALE,.55);ringDraw(eNow.ka?eNow.coasts:LAND,fk,PALE,.55)}else ringDraw(eNow.ka?eNow.coasts:LAND,f0,PALE,.55)}
   // The dots: slice k, travelling to slice k+1 as the next turn grows.
-  const cur=Math.min(k,n-1),nxt=Math.min(cur+1,n-1),u=k<n-1?brEase(g(cur+1)):0,A=psSim[cur].dots,B=psSim[nxt].dots;
+  const cur=Math.min(k,n-1),nxt=Math.min(cur+1,n-1),u0=k<n-1?g(cur+1):0,u=brEase(u0),A=psSim[cur].dots,B=psSim[nxt].dots;
+  // Each dot also wanders, a random walk of 30 km a generation: over the turn it strays about 30 km × √(generations)
+  // and comes back to its path by the turn's end. It stays on peopled cells of this slice or the next.
+  if(!psOcc[cur])psOcc[cur]=psUnpack(psSim[cur].occ);if(!psOcc[nxt])psOcc[nxt]=psUnpack(psSim[nxt].occ);
+  const amp=psSim[cur].wander_km/111*Math.sin(Math.PI*u0),tt=a.t;
+  const peopled=(la,lo)=>{const i=Math.min(89,Math.max(0,Math.floor((90-la)/2))),j=((Math.floor((lo+180)/2)%180)+180)%180,c=i*180+j;return psOcc[cur][c]||psOcc[nxt][c]};
   for(let i=0;i<A.length;i+=2){let lo=A[i],la=A[i+1],lo2=B[i],la2=B[i+1],dl=lo2-lo;if(dl>180)dl-=360;if(dl<-180)dl+=360;
-    const P=at(la+(la2-la)*u,lo+dl*u,R*1.004);a.dot(P,P[2]>0?1.5:.7,'#f0c27a')}
+    let pla=la+(la2-la)*u,plo=lo+dl*u;
+    if(amp>0){const h=i*.618034,s1=Math.sin(tt*2.1+h*6.3)+.6*Math.sin(tt*3.7+h*11.1),s2=Math.cos(tt*1.7+h*8.9)+.6*Math.sin(tt*4.3+h*5.7);
+      let sc=amp/1.17;for(let tries=0;tries<3;tries++){const qa=pla+sc*s1,qo=plo+sc*s2/Math.max(.25,Math.cos(pla*Math.PI/180));if(peopled(qa,qo)){pla=qa;plo=qo;break}sc/=2}}
+    const P=at(pla,plo,R*1.004);a.dot(P,P[2]>0?1.5:.7,'#f0c27a')}
   const s=psSim[cur],when=s.year?(s.year<1?(-s.year)+' BC':String(s.year)):s.ya.toLocaleString('en')+' years ago';
   const sig=v=>{const p=10**Math.max(0,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p},nm=v=>{v=sig(v);return v>=1e9?(v/1e9).toLocaleString('en')+' billion':v>=1e6?(v/1e6).toLocaleString('en')+' million':v.toLocaleString('en')};
   let say=k>=last?'200,000 years ago to 2023 · '+n+' slices, each 1,000 dots · counts are published ranges; where they stand comes from dated sites before 1 CE and from Maddison\'s countries after':
-    when+' · '+(s.hi>s.lo?nm(s.lo)+' to '+nm(s.hi):nm(s.mid))+' people · one dot for '+nm(s.mid/1000)+' · '+s.src;
+    when+' · '+(s.hi>s.lo?nm(s.lo)+' to '+nm(s.hi):nm(s.mid))+' people · one dot for '+nm(s.mid/1000)+' · '+s.src+(k<n-1?' · to the next slice, '+Math.round(s.gens).toLocaleString('en')+' generations: each dot strays about '+s.wander_km.toLocaleString('en')+' km':'');
   caption(a,Math.min(k,last)+' of '+last+' · '+say);
 }
 // Who passes which line: you, two parents, four grandparents, back five generations to 32 ancestors. Mitochondria come
