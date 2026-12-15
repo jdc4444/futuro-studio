@@ -1038,14 +1038,17 @@ function worldCount(a){
 // The population on the globe: step 3 of the simulation. One thousand dots a slice, each a thousandth of the people
 // then, travelling to the next slice's places (paired along a Hilbert curve), over the coast of the time (the Axis Mundi
 // globe's epochs) and today's coast beneath. The globe turns to face where most of the dots are.
-let psSim=null,psLoading=false;const psOcc=[];
+let psSim=null,psLoading=false,psStreams=[],psSlave=[];const psOcc=[];
 const psUnpack=b64=>{const s=atob(b64),out=new Uint8Array(16200);for(let i=0;i<16200;i++)out[i]=(s.charCodeAt(i>>3)>>(7-(i&7)))&1;return out};
 function populationGlobe(a){
-  if(!psSim&&!psLoading){psLoading=true;import('./population-sim.js').then(m=>{psSim=m.SIM});if(!glEpochs&&!glLoading){glLoading=true;import('./earth-epochs.js').then(m=>{glEpochs=m.EPOCHS;glPeople=m.PEOPLE;glToday=m.PEOPLE_TODAY})}}
+  if(!psSim&&!psLoading){psLoading=true;import('./population-sim.js').then(m=>{psSim=m.SIM;psStreams=m.STREAMS||[];psSlave=m.SLAVE_PERIODS||[]});if(!glEpochs&&!glLoading){glLoading=true;import('./earth-epochs.js').then(m=>{glEpochs=m.EPOCHS;glPeople=m.PEOPLE;glToday=m.PEOPLE_TODAY})}}
   const R=GLOBE_R,g=j=>Math.max(0,Math.min(1,a.t-j+(j?1:2)));
   const n=psSim?psSim.length:29,last=n,k=Math.max(0,Math.min(a.turn,last));
   // Where the globe faces: the mean longitude of each slice's dots, eased from one to the next.
-  const face=s=>{if(!psSim)return 20;const d=psSim[Math.min(s,n-1)].dots;let x=0,y=0;for(let i=0;i<d.length;i+=2){x+=Math.cos(d[i]*Math.PI/180);y+=Math.sin(d[i]*Math.PI/180)}return Math.atan2(y,x)*180/Math.PI};
+  // Facing: the dots' mean longitude, pulled toward the movements of that turn (each stream weighs as 250 dots).
+  const face=s=>{if(!psSim)return 20;const c=Math.min(s,n-1),d=psSim[c].dots;let x=0,y=0;for(let i=0;i<d.length;i+=2){x+=Math.cos(d[i]*Math.PI/180);y+=Math.sin(d[i]*Math.PI/180)}
+    if(c<n-1){const Y0=2026-psSim[c].ya,Y1=2026-psSim[c+1].ya;psStreams.forEach(st=>{if(Math.min(Y1,st.y1)<Math.max(Y0,st.y0))return;const m=(st.from[1]+st.to[1])/2*(Math.abs(st.from[1]-st.to[1])>180?0:1)+(Math.abs(st.from[1]-st.to[1])>180?180:0);x+=250*Math.cos(m*Math.PI/180);y+=250*Math.sin(m*Math.PI/180)})}
+    return Math.atan2(y,x)*180/Math.PI};
   let yaw=face(0)*Math.PI/180;for(let j=1;j<=Math.min(last-1,Math.floor(a.t)+1);j++){let d=face(j)*Math.PI/180-yaw;d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;yaw+=d*brEase(a.t-j+1)}
   const at=(lat,lon,r=R)=>gRot(gUnit(lat,lon),yaw).map(v=>v*r),ln=(p,q,c,w)=>a.line(p,q,c,p[2]+q[2]>0?w:w*.3);
   const f0=g(0);
@@ -1070,10 +1073,21 @@ function populationGlobe(a){
     if(amp>0){const h=i*.618034,s1=Math.sin(tt*2.1+h*6.3)+.6*Math.sin(tt*3.7+h*11.1),s2=Math.cos(tt*1.7+h*8.9)+.6*Math.sin(tt*4.3+h*5.7);
       let sc=amp/1.17;for(let tries=0;tries<3;tries++){const qa=pla+sc*s1,qo=plo+sc*s2/Math.max(.25,Math.cos(pla*Math.PI/180));if(peopled(qa,qo)){pla=qa;plo=qo;break}sc/=2}}
     const P=at(pla,plo,R*1.004);a.dot(P,P[2]>0?1.5:.7,'#f0c27a')}
+  // Known movements in this turn's span: an arc, and dots flowing along it, more for larger movements.
+  const Y0=2026-psSim[cur].ya,Y1=2026-psSim[nxt].ya,moving=[];
+  if(k<n-1)psStreams.forEach(st=>{const lo=Math.max(Y0,st.y0),hi=Math.min(Y1,st.y1);if(hi<lo)return;
+    let eff=null;if(st.size){if(st.slavePeriods){const tot=psSlave.reduce((s,p)=>s+p[1],0),inn=psSlave.filter(p=>p[0]+24>=Y0&&p[0]<=Y1).reduce((s,p)=>s+p[1],0);eff=st.size*inn/tot}else eff=st.size*Math.max(1,hi-lo)/Math.max(1,st.y1-st.y0)}
+    if(eff!==null&&eff<1)return;
+    const nd=eff===null?3:Math.min(18,Math.max(2,Math.round(Math.sqrt(eff/20000)))),c=st.kind==='forced'?'#d9826b':st.kind==='europe'?'#8fc1f0':green;
+    const u1=gUnit(st.from[0],st.from[1]),v1=gUnit(st.to[0],st.to[1]),om=Math.acos(Math.max(-1,Math.min(1,u1[0]*v1[0]+u1[1]*v1[1]+u1[2]*v1[2])));if(!(om>1e-3))return;
+    const pt=s=>{const so=Math.sin(om),w=[Math.sin((1-s)*om)/so,Math.sin(s*om)/so],q=u1.map((x,d)=>w[0]*x+w[1]*v1[d]);return gRot(q,yaw).map(x=>x*R*(1+.08*Math.min(1,om/.8)*Math.sin(Math.PI*s)))};
+    for(let s=0;s<20;s++)ln(pt(s/20),pt((s+1)/20),c,.45);
+    for(let j=0;j<nd;j++){const s=((tt*.35+j/nd)%1+1)%1,P=pt(s);a.dot(P,P[2]>0?1.4:.6,c)}
+    const label=st.kind==='forced'?'the Atlantic slave trade':st.kind==='europe'?'European migration':st.name;if(!moving.includes(label))moving.push(label)});
   const s=psSim[cur],when=s.year?(s.year<1?(-s.year)+' BC':String(s.year)):s.ya.toLocaleString('en')+' years ago';
   const sig=v=>{const p=10**Math.max(0,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p},nm=v=>{v=sig(v);return v>=1e9?(v/1e9).toLocaleString('en')+' billion':v>=1e6?(v/1e6).toLocaleString('en')+' million':v.toLocaleString('en')};
   let say=k>=last?'200,000 years ago to 2023 · '+n+' slices, each 1,000 dots · counts are published ranges; where they stand comes from dated sites before 1 CE and from Maddison\'s countries after':
-    when+' · '+(s.hi>s.lo?nm(s.lo)+' to '+nm(s.hi):nm(s.mid))+' people · one dot for '+nm(s.mid/1000)+' · '+s.src+(k<n-1?' · to the next slice, '+Math.round(s.gens).toLocaleString('en')+' generations: each dot strays about '+s.wander_km.toLocaleString('en')+' km':'');
+    when+' · '+(s.hi>s.lo?nm(s.lo)+' to '+nm(s.hi):nm(s.mid))+' people · one dot for '+nm(s.mid/1000)+' · '+s.src+(moving.length?' · moving: '+moving.slice(0,4).join('; ')+(moving.length>4?' and '+(moving.length-4)+' more':''):'')+(k<n-1?' · to the next slice, '+Math.round(s.gens).toLocaleString('en')+' generations: each dot strays about '+s.wander_km.toLocaleString('en')+' km':'');
   caption(a,Math.min(k,last)+' of '+last+' · '+say);
 }
 // Who passes which line: you, two parents, four grandparents, back five generations to 32 ancestors. Mitochondria come
