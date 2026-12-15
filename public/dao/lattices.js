@@ -1078,16 +1078,16 @@ function populationGlobe(a){
   if(k<n-1)psStreams.forEach(st=>{const lo=Math.max(Y0,st.y0),hi=Math.min(Y1,st.y1);if(hi<lo)return;
     let eff=null;if(st.size){if(st.slavePeriods){const tot=psSlave.reduce((s,p)=>s+p[1],0),inn=psSlave.filter(p=>p[0]+24>=Y0&&p[0]<=Y1).reduce((s,p)=>s+p[1],0);eff=st.size*inn/tot}else eff=st.size*Math.max(1,hi-lo)/Math.max(1,st.y1-st.y0)}
     if(eff!==null&&eff<1)return;
-    const nd=eff===null?3:Math.min(18,Math.max(2,Math.round(Math.sqrt(eff/20000)))),c=st.kind==='forced'?'#d9826b':st.kind==='europe'?'#8fc1f0':green;
+    const nd=eff===null?3:Math.min(18,Math.max(2,Math.round(Math.sqrt(eff/20000)))),c=st.kind==='forced'?'#d9826b':st.kind==='europe'?'#8fc1f0':st.kind==='asian'?'#c39bd3':st.kind==='within'?'#7fd1b9':green;
     const u1=gUnit(st.from[0],st.from[1]),v1=gUnit(st.to[0],st.to[1]),om=Math.acos(Math.max(-1,Math.min(1,u1[0]*v1[0]+u1[1]*v1[1]+u1[2]*v1[2])));if(!(om>1e-3))return;
     const pt=s=>{const so=Math.sin(om),w=[Math.sin((1-s)*om)/so,Math.sin(s*om)/so],q=u1.map((x,d)=>w[0]*x+w[1]*v1[d]);return gRot(q,yaw).map(x=>x*R*(1+.08*Math.min(1,om/.8)*Math.sin(Math.PI*s)))};
     for(let s=0;s<20;s++)ln(pt(s/20),pt((s+1)/20),c,.45);
     for(let j=0;j<nd;j++){const s=((tt*.35+j/nd)%1+1)%1,P=pt(s);a.dot(P,P[2]>0?1.4:.6,c)}
-    const label=st.kind==='forced'?'the Atlantic slave trade':st.kind==='europe'?'European migration':st.name;if(!moving.includes(label))moving.push(label)});
-  const s=psSim[cur],when=s.year?(s.year<1?(-s.year)+' BC':String(s.year)):s.ya.toLocaleString('en')+' years ago';
+    const label=st.kind==='forced'?'the Atlantic slave trade':st.kind==='europe'?'European migration':st.kind==='asian'?'Asian migration':st.name;if(!moving.includes(label))moving.push(label)});
+  const s=psSim[cur],when=s.year?(s.year<1?(-s.year)+' BC':s.year<1000?s.year+' CE':String(s.year)):s.ya.toLocaleString('en')+' years ago';
   const sig=v=>{const p=10**Math.max(0,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p},nm=v=>{v=sig(v);return v>=1e9?(v/1e9).toLocaleString('en')+' billion':v>=1e6?(v/1e6).toLocaleString('en')+' million':v.toLocaleString('en')};
   let say=k>=last?'200,000 years ago to 2023 · '+n+' slices, each 1,000 dots · counts are published ranges; where they stand comes from dated sites before 1 CE and from Maddison\'s countries after':
-    when+' · '+(s.hi>s.lo?nm(s.lo)+' to '+nm(s.hi):nm(s.mid))+' people · one dot for '+nm(s.mid/1000)+' · '+s.src+(moving.length?' · moving: '+moving.slice(0,4).join('; ')+(moving.length>4?' and '+(moving.length-4)+' more':''):'')+(k<n-1?' · to the next slice, '+Math.round(s.gens).toLocaleString('en')+' generations: each dot strays about '+s.wander_km.toLocaleString('en')+' km':'');
+    when+' · '+(s.hi>s.lo?nm(s.lo)+' to '+nm(s.hi):nm(s.mid))+' people · one dot for '+nm(s.mid/1000)+' · '+s.src+(moving.length?' · moving: '+moving.slice(0,2).join('; ')+(moving.length>2?' and '+(moving.length-2)+' more':''):'')+(k<n-1?' · to the next slice, '+Math.round(s.gens).toLocaleString('en')+' generations: each dot strays about '+s.wander_km.toLocaleString('en')+' km':'');
   caption(a,Math.min(k,last)+' of '+last+' · '+say);
 }
 // The bottleneck study: each proposed squeeze on human numbers, as a box of its years and its sizes, on a log clock
