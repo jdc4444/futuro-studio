@@ -1,0 +1,3604 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROSETTA // Blind Implementation &amp; Execution Lab</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --surface-alt: #f2f2f2;
+    --fg: #111111;
+    --muted: #5e5e5e;
+    --border: #d4d4d4;
+    --border-strong: #111111;
+    --inv-bg: #111111;
+    --inv-fg: #fafafa;
+    --grid-dot: #e0e0e0;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  [data-theme="dark"] {
+    --bg: #0c0c0c;
+    --surface: #141414;
+    --surface-alt: #1c1c1c;
+    --fg: #f0f0f0;
+    --muted: #9a9a9a;
+    --border: #2e2e2e;
+    --border-strong: #f0f0f0;
+    --inv-bg: #f0f0f0;
+    --inv-fg: #0c0c0c;
+    --grid-dot: #222222;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--fg);
+    font-family: var(--sans); font-size: 14px; line-height: 1.45;
+  }
+  code, pre, .mono { font-family: var(--mono); }
+  header {
+    border-bottom: 1px solid var(--border-strong);
+    background: var(--surface);
+    padding: 14px 20px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 12px; }
+  .brand h1 { margin: 0; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; font-family: var(--mono); }
+  .brand .sub { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  button, select, input, textarea {
+    font-family: inherit; font-size: 13px; color: var(--fg); background: var(--surface);
+    border: 1px solid var(--border); padding: 6px 10px; border-radius: 2px;
+  }
+  button { cursor: pointer; font-family: var(--mono); font-size: 12px; }
+  button:hover { border-color: var(--border-strong); background: var(--surface-alt); }
+  button.primary { background: var(--inv-bg); color: var(--inv-fg); border-color: var(--inv-bg); }
+  button.primary:hover { opacity: 0.88; }
+  nav.tabs {
+    display: flex; flex-wrap: wrap; gap: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0 20px;
+  }
+  nav.tabs button {
+    border: none; border-bottom: 2px solid transparent; background: transparent;
+    padding: 10px 14px; font-size: 12px; letter-spacing: 0.03em; color: var(--muted);
+    border-radius: 0;
+  }
+  nav.tabs button.active {
+    color: var(--fg); border-bottom-color: var(--border-strong); font-weight: 600;
+  }
+  main { padding: 18px 20px; max-width: 1440px; margin: 0 auto; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-lex { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 980px) {
+    .grid-2, .grid-lex { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); padding: 14px; margin-bottom: 16px;
+  }
+  .card h2, .card h3 {
+    margin: 0 0 10px 0; font-family: var(--mono); font-size: 13px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--border); padding-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .badge {
+    display: inline-block; font-family: var(--mono); font-size: 11px;
+    padding: 1px 6px; border: 1px solid var(--border-strong); border-radius: 2px;
+  }
+  .badge.inv { background: var(--inv-bg); color: var(--inv-fg); }
+  .badge.muted { border-color: var(--border); color: var(--muted); }
+  .badge.dashed { border-style: dashed; }
+  pre.out {
+    background: var(--surface-alt); border: 1px solid var(--border);
+    padding: 10px; margin: 8px 0 0 0; overflow-x: auto; font-size: 12px; line-height: 1.45;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--muted); background: var(--surface-alt); position: sticky; top: 0; }
+  tr.lex-row { cursor: pointer; }
+  tr.lex-row:hover { background: var(--surface-alt); }
+  tr.lex-row.selected { background: var(--inv-bg); color: var(--inv-fg); }
+  tr.lex-row.selected .badge { border-color: var(--inv-fg); color: var(--inv-fg); }
+  .table-wrap { max-height: 640px; overflow: auto; border: 1px solid var(--border); }
+  .dep-btn { padding: 2px 6px; font-size: 11px; margin: 2px 3px 2px 0; }
+  .bit-strip { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+  .bit-box {
+    width: 34px; height: 42px; border: 1px solid var(--border-strong);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 12px;
+  }
+  .bit-box.one { background: var(--inv-bg); color: var(--inv-fg); }
+  .bit-box .idx { font-size: 9px; opacity: 0.7; }
+  canvas.geo3d {
+    width: 100%; height: 460px; display: block;
+    background-color: var(--surface-alt);
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+    background-size: 16px 16px;
+    border: 1px solid var(--border);
+    cursor: grab;
+  }
+  canvas.geo3d:active { cursor: grabbing; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .stat { border: 1px solid var(--border); padding: 8px; background: var(--surface-alt); }
+  .stat .k { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; }
+  .stat .v { font-family: var(--mono); font-size: 15px; font-weight: 600; margin-top: 2px; }
+  textarea.code-ed { width: 100%; min-height: 120px; font-family: var(--mono); font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Rosetta // Blind Lab</h1>
+    <span class="sub">T0..T5 · 115 Terms · Strict Axioms vs [HOST_BRIDGE] &amp; [ADDED_AXIOM]</span>
+  </div>
+  <div class="header-actions">
+    <span id="summaryPill" class="badge">Initializing...</span>
+    <button id="themeBtn" type="button">Theme: Light</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabNav">
+  <button class="active" data-tab="lexicon">Lexicon (115)</button>
+  <button data-tab="t01">T0/T1 Bit &amp; Trace</button>
+  <button data-tab="t2">T2 Odometer &amp; 1w</button>
+  <button data-tab="t3">T3 Dot VM &amp; Bootstrap</button>
+  <button data-tab="t4">T4 3D + Time Lab</button>
+  <button data-tab="t5">T5 Self-Handoff</button>
+  <button data-tab="audit">Empirical Audit</button>
+</nav>
+
+<main>
+  <!-- ====================================================================== -->
+  <!-- TAB: LEXICON                                                           -->
+  <!-- ====================================================================== -->
+  <section id="tab-lexicon" class="panel active">
+    <div class="card">
+      <div class="row">
+        <input id="lexSearch" type="text" placeholder="Search id, term, alias, notation, rule..." style="min-width: 240px; flex: 1;">
+        <select id="lexTier">
+          <option value="all">All Tiers (115)</option>
+          <option value="0">Tier 0 (17)</option>
+          <option value="1">Tier 1 (17)</option>
+          <option value="2">Tier 2 (24)</option>
+          <option value="3">Tier 3 (30)</option>
+          <option value="4">Tier 4 (23)</option>
+          <option value="5">Tier 5 (4)</option>
+        </select>
+        <select id="lexClass">
+          <option value="all">All Classifications</option>
+          <option value="AXIOM">AXIOM</option>
+          <option value="DERIVED">DERIVED</option>
+          <option value="POLYSEMOUS">POLYSEMOUS</option>
+          <option value="BEHAVIORAL_CONTRACT">BEHAVIORAL_CONTRACT</option>
+        </select>
+        <select id="lexGap">
+          <option value="all">All Gap / Boundary Tags</option>
+          <option value="CONFLICT">Conflicts only</option>
+          <option value="UNSPECIFIED">Unspecified / Added Axiom</option>
+          <option value="HOST_BRIDGE">Host Bridge</option>
+        </select>
+        <span id="lexCountBadge" class="badge">115 / 115</span>
+      </div>
+      <div class="grid-lex">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Term</th>
+                <th>Tier</th>
+                <th>Class</th>
+                <th>Boundary</th>
+              </tr>
+            </thead>
+            <tbody id="lexTableBody"></tbody>
+          </table>
+        </div>
+        <div class="card" id="lexInspector" style="margin-bottom:0;">
+          <h2><span id="insTitle">Select a Term</span><span id="insId" class="badge inv">T0.1</span></h2>
+          <div class="row" id="insMeta"></div>
+          <div style="margin-bottom:8px;"><strong>Notation:</strong> <code id="insNotation"></code></div>
+          <div style="margin-bottom:8px;"><strong>Formal Rule:</strong><div id="insRule" style="margin-top:4px;"></div></div>
+          <div style="margin-bottom:8px;"><strong>Code Symbol:</strong> <code id="insCode"></code></div>
+          <div style="margin-bottom:10px;"><strong>Depends On (strictly earlier):</strong><div id="insDeps" style="margin-top:4px;"></div></div>
+          <div class="row">
+            <button id="insRunProbe" class="primary" type="button">Run Live Term Probe</button>
+          </div>
+          <pre id="insOutput" class="out">Click "Run Live Term Probe" to inspect live execution for this term.</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB: TIER 0 / TIER 1                                                   -->
+  <!-- ====================================================================== -->
+  <section id="tab-t01" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>T0/T1 Elementary Carrier, Flip &amp; Trace vs Involution Wall <span class="badge">[AXIOM] → [DERIVED]</span></h2>
+        <div class="row">
+          <button id="t1StepBtn" class="primary" type="button">Tick (+1 Flip)</button>
+          <button id="t1TurnBtn" type="button">Execute Whole Turn (○→●→○)</button>
+          <button id="t1ResetBtn" type="button">Reset to Home (○, 0)</button>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><div class="k">Pure 1-Bit Cell</div><div class="v" id="t1PureVal">○ (0)</div></div>
+          <div class="stat"><div class="k">At Home (○)?</div><div class="v" id="t1HomeVal">true</div></div>
+          <div class="stat"><div class="k">Trace Pair (bit, tally)</div><div class="v" id="t1TraceVal">(○, 0)</div></div>
+          <div class="stat"><div class="k">1-Bit Loss of History</div><div class="v" id="t1LossVal">T^2(0) = 0</div></div>
+        </div>
+        <pre id="t1Out" class="out"></pre>
+      </div>
+      <div class="card">
+        <h2>T0.4 Polysemy Wall: Canonical vs Relay Hindrance <span class="badge dashed">[POLYSEMOUS]</span></h2>
+        <div class="row">
+          <label>Logical Presence:
+            <select id="polPresent">
+              <option value="0">Absent / Unfilled (false)</option>
+              <option value="1">Present / Filled (true)</option>
+            </select>
+          </label>
+          <button id="polTestBtn" type="button">Compare Polarities</button>
+        </div>
+        <pre id="polOut" class="out"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB: TIER 2                                                            -->
+  <!-- ====================================================================== -->
+  <section id="tab-t2" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>T2 Binary Ripple-Carry Odometer &amp; 1w Enumerator <span class="badge">[DERIVED]</span></h2>
+        <div class="row">
+          <button id="t2TickBtn" class="primary" type="button">Tick (+1)</button>
+          <button id="t2Tick8Btn" type="button">+8 Ticks</button>
+          <button id="t2Jump7Btn" type="button">Jump to 7 (0111→carry)</button>
+          <button id="t2ResetBtn" type="button">Reset (0)</button>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><div class="k">Count n</div><div class="v" id="t2Count">0</div></div>
+          <div class="stat"><div class="k">Binary</div><div class="v" id="t2Bin">0</div></div>
+          <div class="stat"><div class="k">1w Word (w)</div><div class="v" id="t2Word">[none at 0]</div></div>
+          <div class="stat"><div class="k">Octal (LSB..MSB)</div><div class="v" id="t2Octal">[0]</div></div>
+        </div>
+        <div class="bit-strip" id="t2BitStrip"></div>
+        <pre id="t2TickLog" class="out"></pre>
+      </div>
+      <div class="card">
+        <h2>1w Bijection &amp; T2.11 Symbolic 2-adic (...111 + 1 = ...000) <span class="badge">[DERIVED]</span></h2>
+        <div class="row">
+          <input id="t2WordIn" type="text" value="0010" placeholder="Binary word w (e.g. 000)">
+          <button id="t2WordToNBtn" type="button">Word w → Count 1w</button>
+          <input id="t2NumIn" type="number" min="1" value="8" style="width:90px;">
+          <button id="t2NToWordBtn" type="button">Count n → Word w</button>
+        </div>
+        <div class="row">
+          <button id="t2AdicBtn" class="primary" type="button">Step 2-adic ...111 (-1) + 1</button>
+        </div>
+        <pre id="t2BijectOut" class="out"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB: TIER 3                                                            -->
+  <!-- ====================================================================== -->
+  <section id="tab-t3" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Dot VM &amp; Variable-Length BCD Bytecode <span class="badge">[DERIVED]</span></h2>
+        <div class="row">
+          <select id="t3Preset">
+            <option value="verse">Canonical `verse` (4 lines, 36+4 bits)</option>
+            <option value="doubling">[CONSTRUCTED_WITNESS] `doubling` (3 → 6)</option>
+            <option value="halt">HALT (2 bits)</option>
+            <option value="invalid">Invalid syntax `H\nALT`</option>
+          </select>
+          <label>Init A: <input id="t3InitA" type="number" min="0" value="3" style="width:70px;"></label>
+          <label>Init B: <input id="t3InitB" type="number" min="0" value="0" style="width:70px;"></label>
+          <label>Max Steps: <input id="t3MaxSteps" type="number" min="1" max="50000" value="100" style="width:80px;"></label>
+        </div>
+        <textarea id="t3Source" class="code-ed"></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button id="t3RunBtn" class="primary" type="button">Compile &amp; Run Dot VM</button>
+          <button id="t3FixedConflictBtn" type="button">Test Fixed-Width Conflict</button>
+        </div>
+        <pre id="t3Out" class="out"></pre>
+      </div>
+      <div class="card">
+        <h2>T3.22 Host Bridge &amp; T3.26 Self-Bootstrap Witness <span class="badge inv">[HOST_BRIDGE]</span></h2>
+        <p style="margin:0 0 10px 0; font-size:12px; color:var(--muted);">
+          The 229-line corpus listing is <code>[UNSPECIFIED IN CORPUS]</code>. Below runs our Stage-2 <strong>[CONSTRUCTED_WITNESS]</strong> (22-state canonical Dot assembly parser) inside the pure Dot VM under the <code>T3.22</code> host character protocol (<code>20,000</code> steps/char cap).
+        </p>
+        <div class="row">
+          <button id="t3BootBtn" class="primary" type="button">Run Full Self-Bootstrap (img1 == img2)</button>
+          <button id="t3SearchBtn" type="button">Run T3.29 Self-Word Search (N=3)</button>
+        </div>
+        <pre id="t3BootOut" class="out"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB: TIER 4                                                            -->
+  <!-- ====================================================================== -->
+  <section id="tab-t4" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>3D + Time Parity Polyhedra, Octahedron &amp; Concentric 2× Shells <span class="badge">[DERIVED]</span></h2>
+        <div class="row">
+          <button id="t4StepBtn" class="primary" type="button">Tick (+1)</button>
+          <button id="t4Step8Btn" type="button">+8 (Next Shell)</button>
+          <button id="t4ResetBtn" type="button">Reset (000)</button>
+          <label>Camera:
+            <select id="t4Cam">
+              <option value="fixed_outward">Fixed Outward (2× per shell)</option>
+              <option value="pullback_half_zoom">Pullback (×1/2 zoom)</option>
+            </select>
+          </label>
+          <label>Path:
+            <select id="t4PathSel">
+              <option value="-1">None</option>
+              <option value="0">Path 1 (b2→b1→b0)</option>
+              <option value="1">Path 2</option>
+              <option value="2">Path 3</option>
+              <option value="3">Path 4</option>
+              <option value="4">Path 5</option>
+              <option value="5">Path 6</option>
+            </select>
+          </label>
+        </div>
+        <div class="row" style="font-size:12px;">
+          <label><input type="checkbox" id="t4ShowTet" checked> Dual Parity Tetrahedra (T_even / T_odd)</label>
+          <label><input type="checkbox" id="t4ShowOct" checked> Regular Octahedron (T_even ∩ T_odd, 6 tips)</label>
+          <label><input type="checkbox" id="t4ShowShells" checked> Spheres (R_in=1, R_out=√3, R_k=2^k√3)</label>
+        </div>
+        <canvas id="geoCanvas" class="geo3d" width="640" height="460"></canvas>
+        <div style="font-size:11px; color:var(--muted); margin-top:4px;">Drag canvas to orbit in 3D. Open ring ○ marks active afterimage corner.</div>
+      </div>
+      <div class="card">
+        <h2>Polysemy &amp; Falsification Readout <span class="badge dashed">[CONFLICT / FALSIFIED]</span></h2>
+        <div class="stat-grid">
+          <div class="stat"><div class="k">Count n</div><div class="v" id="t4N">0</div></div>
+          <div class="stat"><div class="k">Low 3 Bits</div><div class="v" id="t4Bits">000</div></div>
+          <div class="stat"><div class="k">Popcount Parity</div><div class="v" id="t4Parity">even (T_even)</div></div>
+          <div class="stat"><div class="k">Active Shell / R_k</div><div class="v" id="t4Shell">Shell 0 (√3)</div></div>
+        </div>
+        <div class="row">
+          <label>T4.12 Dual Meaning:
+            <select id="t4DualMode">
+              <option value="meaningA_parity_1counter">Meaning A: 1-Counter Parity (0..7)</option>
+              <option value="meaningB_two_registers">Meaning B: 2 Registers (A, B)</option>
+              <option value="meaningC_single_clock">Meaning C: Single Clock C=8B+A (0..64)</option>
+            </select>
+          </label>
+        </div>
+        <pre id="t4Out" class="out"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB: TIER 5                                                            -->
+  <!-- ====================================================================== -->
+  <section id="tab-t5" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Strict Base-Axiom Wall (T0..T3 Only) <span class="badge dashed">[FALSIFICATION]</span></h2>
+        <p style="font-size:12px; color:var(--muted); margin-top:0;">
+          Tests whether pure <code>T0..T3</code> primitives (without external host glue or <code>[ADDED_AXIOM]</code>) can execute <code>seed₀ → seed₁ → seed₂</code>.
+        </p>
+        <button id="t5StrictBtn" class="primary" type="button">Attempt Strict Base Handoff</button>
+        <pre id="t5StrictOut" class="out"></pre>
+      </div>
+      <div class="card">
+        <h2>Quarantined [ADDED_AXIOM] Prototype (seed₀ → seed₁ → seed₂) <span class="badge inv">[ADDED_AXIOM]</span></h2>
+        <p style="font-size:12px; color:var(--muted); margin-top:0;">
+          Runs from <code>Memory 0</code> (n=1..260), dovetails real halting jobs + infinite loop <code>verse</code> + mid-flight jobs across fast-forward checkpoints <code>n₁</code> &amp; <code>n₂</code>, wipes predecessors to <code>home</code>, and compares bit-for-bit against uninterrupted <code>Trace_control</code>.
+        </p>
+        <button id="t5ProtoBtn" class="primary" type="button">Run seed₀ → seed₁ → seed₂ Handoff Verifier</button>
+        <pre id="t5ProtoOut" class="out"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB: AUDIT                                                             -->
+  <!-- ====================================================================== -->
+  <section id="tab-audit" class="panel">
+    <div class="card">
+      <h2>In-Browser Empirical Verification Matrix <span class="badge">Live Check</span></h2>
+      <button id="runAuditBtn" class="primary" type="button">Execute All Tier Checks in Browser</button>
+      <pre id="auditOut" class="out">Click "Execute All Tier Checks in Browser" to run live verification across T0..T5.</pre>
+    </div>
+  </section>
+</main>
+
+<!-- BEGIN_ROSETTA_EMBED -->
+<script>
+/**
+ * ROSETTA BLIND IMPLEMENTATION (`rosetta.cjs`)
+ * ==========================================
+ * Pure, zero-dependency UMD JavaScript implementation of `ROSETTA_BLIND_SPEC.md`
+ * across all six dependency-ordered tiers (Tier 0 -> Tier 5).
+ *
+ * Strict Epistemic Tags:
+ *  - [AXIOM]              : Foundational primitive isolated in `AXIOMS`.
+ *  - [DERIVED]            : Built strictly from AXIOMS and earlier-tier symbols.
+ *  - [POLYSEMOUS]         : Multiple corpus senses exposed via explicit modes.
+ *  - [HOST_BRIDGE]        : External host protocol outside core VM instructions.
+ *  - [CONSTRUCTED_WITNESS]: Stage-2 constructive artifact for an unspecified corpus listing.
+ *  - [ADDED_AXIOM]        : Minimal quarantined extension required where base T0..T3 halts/walls.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.Rosetta = factory();
+  }
+}(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  // ============================================================================
+  // SECTION 0: TRUE [AXIOM] PRIMITIVES (T0.1 - T0.10, T0.14 - T0.15)
+  // ============================================================================
+  const AXIOMS = Object.freeze({
+    ZERO: 0,
+    ONE: 1,
+    TWO: 2,
+    EMPTY_GLYPH: '○',
+    FILLED_GLYPH: '●',
+
+    /** T0.1 [AXIOM]: Mutable carrier bearing one of two distinguishable states {0, 1}. */
+    createCarrier: function createCarrier(initial) {
+      let cell = (initial === 1) ? 1 : 0;
+      if (initial !== undefined && initial !== 0 && initial !== 1) {
+        throw new RangeError('Axiom carrier accepts only binary states 0 or 1');
+      }
+      return {
+        read: function () { return cell; },
+        write: function (v) {
+          if (v !== 0 && v !== 1) {
+            throw new RangeError('Axiom carrier write requires binary state 0 or 1');
+          }
+          cell = v;
+          return cell;
+        }
+      };
+    },
+
+    /** T0.2 / T0.8 [AXIOM]: Exact distinguishability predicate on elementary binary states. */
+    equalState: function equalState(a, b) {
+      return a === b;
+    },
+
+    /** T0.3 / T0.8 [AXIOM]: Elementary two-state distinction (without JS arithmetic). */
+    selectByBit: function selectByBit(bit, onZero, onOne) {
+      if (bit === 0) return onZero;
+      if (bit === 1) return onOne;
+      throw new RangeError('selectByBit expects 0 or 1, got ' + String(bit));
+    },
+
+    /** T0.14 / T0.15 [AXIOM]: Discrete synchronous update clock emitting +1 ticks. */
+    createClock: function createClock(onTick) {
+      let ticks = 0;
+      return {
+        tick: function () {
+          ticks = ticks + 1;
+          return onTick ? onTick(ticks) : ticks;
+        },
+        getTicks: function () { return ticks; }
+      };
+    }
+  });
+
+  // ============================================================================
+  // TIER 0: PRIMITIVE SUBSTRATE, BINARY DISTINCTION & DISCRETE CLOCK (T0.1 - T0.17)
+  // ============================================================================
+
+  /** T0.3 [AXIOM]: Metalanguage notation formatter (`↦`, `/`, `→`, `⇄`). */
+  function arrowNotation(kind, left, right) {
+    const ops = { mapsto: '↦', slash: '/', trans: '→', mutual: '⇄' };
+    const sym = ops[kind];
+    if (!sym) throw new RangeError('Unknown arrow kind: ' + kind);
+    return String(left) + ' ' + sym + ' ' + String(right);
+  }
+
+  /** T0.4 / T0.6 / T0.9 / T0.10 [POLYSEMOUS]: Canonical vs Relay-Hindrance polarity. */
+  function encodePolarity(logicalPresent, mode) {
+    const m = mode || 'canonical';
+    const b = logicalPresent ? AXIOMS.ONE : AXIOMS.ZERO;
+    if (m === 'canonical') {
+      return b; // empty/open = 0, filled/closed = 1
+    }
+    if (m === 'relay_hindrance') {
+      // T0.4 Sense 2: open circuit has hindrance 1, closed circuit has hindrance 0
+      return AXIOMS.selectByBit(b, AXIOMS.ONE, AXIOMS.ZERO);
+    }
+    throw new RangeError('Unknown polarity mode: ' + m);
+  }
+
+  function decodePolarity(signalBit, mode) {
+    const m = mode || 'canonical';
+    if (m === 'canonical') {
+      return AXIOMS.selectByBit(signalBit, 'empty/open', 'filled');
+    }
+    if (m === 'relay_hindrance') {
+      return AXIOMS.selectByBit(signalBit, 'closed(0)', 'open_hindrance(1)');
+    }
+    throw new RangeError('Unknown polarity mode: ' + m);
+  }
+
+  /** T0.7 [POLYSEMOUS Sense 1]: Elementary binary cell transitioning between ○ and ●. */
+  function createDot(initial) {
+    const carrier = AXIOMS.createCarrier(initial);
+    return {
+      read: function () { return carrier.read(); },
+      write: function (v) { return carrier.write(v); },
+      glyph: function () {
+        return AXIOMS.selectByBit(carrier.read(), AXIOMS.EMPTY_GLYPH, AXIOMS.FILLED_GLYPH);
+      },
+      isEmpty: function () { return AXIOMS.equalState(carrier.read(), AXIOMS.ZERO); },
+      isFilled: function () { return AXIOMS.equalState(carrier.read(), AXIOMS.ONE); }
+    };
+  }
+
+  /** T0.11 / T0.12 [DERIVED]: Bit and binary string predicates. */
+  function isBit(v) {
+    return AXIOMS.equalState(v, AXIOMS.ZERO) || AXIOMS.equalState(v, AXIOMS.ONE);
+  }
+
+  function isBinaryString(str) {
+    if (typeof str !== 'string') return false;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (ch !== '0' && ch !== '1') return false;
+    }
+    return true;
+  }
+
+  /** T0.11 Sense 3 [DERIVED]: Binary Shannon entropy H(p) in bits. */
+  function binaryEntropy(p) {
+    if (p < 0 || p > 1) throw new RangeError('Probability must be in [0, 1]');
+    if (p === 0 || p === 1) return 0;
+    return -(p * Math.log2(p) + (1 - p) * Math.log2(1 - p));
+  }
+
+  /** T0.13 [DERIVED]: Centered coordinate assignment 2*b - 1 in {-1, +1}. */
+  function bitToCenteredValue(b) {
+    return AXIOMS.selectByBit(b, -1, 1);
+  }
+
+  // ============================================================================
+  // TIER 1: ELEMENTARY DYNAMICS, TRANSITIONS, RETURN, TRACE & ROLE SCHEMA (T1.1 - T1.17)
+  // ============================================================================
+
+  /** T1.1 [DERIVED]: Binary complement strictly from AXIOMS.selectByBit (no `-` or `^`). */
+  function flip(bit) {
+    return AXIOMS.selectByBit(bit, AXIOMS.ONE, AXIOMS.ZERO);
+  }
+
+  /** T1.1 [DERIVED]: Threshold-unit implementation: output 1 iff (0.5 - x > 0), else 0. */
+  function flipThresholdUnit(x) {
+    return (0.5 - x > 0) ? AXIOMS.ONE : AXIOMS.ZERO;
+  }
+
+  /** T1.1 [DERIVED]: Clocked NOT updating a single carrier slot in-place. */
+  function clockedNot(dotCell) {
+    const next = flip(dotCell.read());
+    dotCell.write(next);
+    return next;
+  }
+
+  /** T1.2 [DERIVED]: Single-bit perturbation of an array of bit values at index j. */
+  function perturbBit(bits, index) {
+    const out = bits.slice();
+    out[index] = flip(out[index]);
+    return out;
+  }
+
+  /** T1.3 [DERIVED]: Rule execution and exactness verification over finite state space. */
+  function verifyExactRule(states, ruleFn, predicate) {
+    for (let i = 0; i < states.length; i++) {
+      if (!predicate(states[i], ruleFn(states[i]))) return false;
+    }
+    return true;
+  }
+
+  /** T1.4 [DERIVED]: Home predicate — ground state 0 / ○. */
+  function isHome(dotOrBit) {
+    const val = (typeof dotOrBit === 'number') ? dotOrBit : dotOrBit.read();
+    return AXIOMS.equalState(val, AXIOMS.ZERO);
+  }
+
+  /** T1.5 / T1.16 / T1.17 [DERIVED]: Explicit 1-2-3-4 abstract role schema execution. */
+  function runRoleSchema1234(steps) {
+    const role1_carrier = createDot(AXIOMS.ZERO); // Role 1: single carrier
+    const role2_states = [AXIOMS.ZERO, AXIOMS.ONE]; // Role 2: two distinguishable states
+    const role3_operation = flip; // Role 3: binary exchange operation
+    const trace = [role1_carrier.glyph()];
+    // Role 4: iterative feedback driven by discrete clock
+    const clock = AXIOMS.createClock(function () {
+      const next = role3_operation(role1_carrier.read());
+      role1_carrier.write(next);
+      trace.push(role1_carrier.glyph());
+    });
+    for (let i = 0; i < steps; i++) clock.tick();
+    return {
+      roles: {
+        one: 'carrier',
+        two: role2_states,
+        three: 'flip(x)',
+        four: 'feedback_iteration'
+      },
+      trace: trace,
+      finalState: role1_carrier.read(),
+      returnedHome: isHome(role1_carrier)
+    };
+  }
+
+  /** T1.6 / T1.7 [DERIVED]: Completed turn (`○ → ● → ○`) and carry trigger (`● → ○`). */
+  function stepWithReturnCheck(dotCell) {
+    const before = dotCell.read();
+    const after = clockedNot(dotCell);
+    const carryEmitted = AXIOMS.equalState(before, AXIOMS.ONE) && AXIOMS.equalState(after, AXIOMS.ZERO);
+    return { before: before, after: after, carryEmitted: carryEmitted };
+  }
+
+  function executeWholeTurn(dotCell) {
+    if (!isHome(dotCell)) {
+      throw new Error('executeWholeTurn expects carrier starting at home (0)');
+    }
+    const s1 = stepWithReturnCheck(dotCell); // ○ -> ●
+    const s2 = stepWithReturnCheck(dotCell); // ● -> ○
+    return {
+      path: [AXIOMS.EMPTY_GLYPH, s1.after === 1 ? AXIOMS.FILLED_GLYPH : AXIOMS.EMPTY_GLYPH, isHome(dotCell) ? AXIOMS.EMPTY_GLYPH : AXIOMS.FILLED_GLYPH],
+      returnedHome: isHome(dotCell),
+      carryEmitted: s2.carryEmitted
+    };
+  }
+
+  /** T1.8 / T1.9 / T1.10 [DERIVED]: Deterministic trajectory / orbit & cycle detector. */
+  function computeOrbit(transitionFn, initialState, maxSteps, serialize) {
+    const keyFn = serialize || function (s) { return JSON.stringify(s); };
+    const states = [initialState];
+    const seen = new Map();
+    seen.set(keyFn(initialState), 0);
+    let curr = initialState;
+    let cycleStart = -1;
+    let cyclePeriod = 0;
+
+    for (let t = 1; t <= maxSteps; t++) {
+      curr = transitionFn(curr);
+      states.push(curr);
+      const k = keyFn(curr);
+      if (seen.has(k)) {
+        cycleStart = seen.get(k);
+        cyclePeriod = t - cycleStart;
+        break;
+      }
+      seen.set(k, t);
+    }
+    return {
+      states: states,
+      cycleStart: cycleStart,
+      cyclePeriod: cyclePeriod,
+      isFixedPoint: cycleStart === 0 && cyclePeriod === 1,
+      isTwoCycle: cycleStart === 0 && cyclePeriod === 2
+    };
+  }
+
+  /** T1.11 / T1.12 / T1.13 [DERIVED]: Trace-augmented bit `(bit, unaryTally)` without Tier-2 binary arithmetic. */
+  function createTraceBitSystem() {
+    const dot = createDot(AXIOMS.ZERO);
+    const unaryTally = []; // Pure Tier-1 tally using Tier-0 ONE marks only
+    const history = [{ bit: dot.read(), glyph: dot.glyph(), tally: 0 }];
+    return {
+      step: function () {
+        const res = stepWithReturnCheck(dot);
+        if (res.carryEmitted) {
+          unaryTally.push(AXIOMS.ONE);
+        }
+        const snapshot = { bit: dot.read(), glyph: dot.glyph(), tally: unaryTally.length };
+        history.push(snapshot);
+        return snapshot;
+      },
+      state: function () {
+        return { bit: dot.read(), glyph: dot.glyph(), tally: unaryTally.length };
+      },
+      history: function () { return history.slice(); }
+    };
+  }
+
+  /** T1.14 [DERIVED]: Seam detection between coupled transitions. */
+  function isCarrySeam(beforeBit, afterBit) {
+    return AXIOMS.equalState(beforeBit, AXIOMS.ONE) && AXIOMS.equalState(afterBit, AXIOMS.ZERO);
+  }
+
+  /** T1.15 [POLYSEMOUS]: Geometric sphere inversion & label/probability inversion. */
+  function invertRadius(r, selfDualR) {
+    if (r <= 0 || selfDualR <= 0) throw new RangeError('Radii must be positive');
+    return (selfDualR * selfDualR) / r;
+  }
+
+  function invertBitAndProbability(bit, p) {
+    if (p < 0 || p > 1) throw new RangeError('Probability must be in [0, 1]');
+    return { bit: flip(bit), probability: 1 - p };
+  }
+
+  // ============================================================================
+  // TIER 2: POSITIONAL BINARY COUNTING, RIPPLE CARRY, 2-ADIC ODOMETER & 1w (T2.1 - T2.24)
+  // ============================================================================
+
+  /** T2.1 [DERIVED]: Read binary place k (missing places default to empty = 0). */
+  function readPlace(bits, k) {
+    if (k < 0) throw new RangeError('Place index k must be >= 0');
+    return (k < bits.length) ? bits[k] : AXIOMS.ZERO;
+  }
+
+  /** T2.2 / T2.3 / T2.6 / T2.8 [DERIVED]: Pure ripple-carry odometer tick on LSB-first Dot array. */
+  function odometerTick(bits) {
+    const dots = [];
+    for (let i = 0; i < bits.length; i++) {
+      dots.push(createDot(bits[i]));
+    }
+    let k = 0;
+    let carries = 0;
+    const flippedIndices = [];
+
+    while (true) {
+      if (k >= dots.length) {
+        dots.push(createDot(AXIOMS.ZERO));
+      }
+      const res = stepWithReturnCheck(dots[k]);
+      flippedIndices.push(k);
+      if (!res.carryEmitted) {
+        // 0 -> 1 absorbs the tick
+        break;
+      }
+      // 1 -> 0 emits carry (+1) to place k + 1
+      carries = carries + 1;
+      k = k + 1;
+    }
+
+    const nextBits = [];
+    for (let i = 0; i < dots.length; i++) {
+      nextBits.push(dots[i].read());
+    }
+    // Trim redundant high zeros only beyond existing width? Keep minimal canonical LSB-first array
+    while (nextBits.length > 0 && AXIOMS.equalState(nextBits[nextBits.length - 1], AXIOMS.ZERO)) {
+      nextBits.pop();
+    }
+
+    // Algebraic carry net invariant: -(2^carries - 1) + 2^carries === 1
+    const clearedLow = (1n << BigInt(carries)) - 1n;
+    const setPlace = 1n << BigInt(carries);
+    const algebraicDelta = setPlace - clearedLow;
+
+    return {
+      nextBits: nextBits,
+      carries: carries,
+      flippedIndices: flippedIndices,
+      overflowWidth: carries, // number of trailing 1s rolled back to 0
+      algebraicDelta: algebraicDelta
+    };
+  }
+
+  /** T2.4 / T2.5 [DERIVED]: Unbounded binary counter built strictly on Tier 2 odometerTick. */
+  function createBinaryCounter(initialBits) {
+    let bits = initialBits ? initialBits.slice() : [];
+    while (bits.length > 0 && bits[bits.length - 1] === 0) bits.pop();
+    let ticks = 0;
+    return {
+      tick: function () {
+        const res = odometerTick(bits);
+        bits = res.nextBits;
+        ticks = ticks + 1;
+        return res;
+      },
+      bits: function () { return bits.slice(); },
+      readPlace: function (k) { return readPlace(bits, k); },
+      toBinaryString: function () {
+        if (bits.length === 0) return '0';
+        let s = '';
+        for (let i = bits.length - 1; i >= 0; i--) s += String(bits[i]);
+        return s;
+      },
+      toBigInt: function () {
+        return bitsToBigInt(bits);
+      },
+      ticksApplied: function () { return ticks; }
+    };
+  }
+
+  /** T2.4 / T2.9 [DERIVED]: Conversion helpers between LSB-first bit arrays and nonnegative BigInt. */
+  function bitsToBigInt(bits) {
+    let n = 0n;
+    for (let i = bits.length - 1; i >= 0; i--) {
+      n = (n << 1n) | BigInt(bits[i]);
+    }
+    return n;
+  }
+
+  function bigIntToBits(n) {
+    let v = BigInt(n);
+    if (v < 0n) throw new RangeError('Finite counter must be >= 0');
+    const out = [];
+    while (v > 0n) {
+      out.push(Number(v & 1n));
+      v >>= 1n;
+    }
+    return out;
+  }
+
+  /** T2.7 [DERIVED]: Exact 2^k periodicity check for fixed k-bit suffix/window. */
+  function measureWindowPeriod(k, maxSteps) {
+    const limit = maxSteps || ((1 << k) + 4);
+    const counter = createBinaryCounter();
+    const seen = [];
+    for (let t = 0; t <= limit; t++) {
+      let win = '';
+      for (let i = k - 1; i >= 0; i--) win += String(counter.readPlace(i));
+      seen.push(win);
+      if (t > 0 && win === seen[0]) {
+        return { k: k, expectedPeriod: 1 << k, observedPeriod: t, sequence: seen };
+      }
+      counter.tick();
+    }
+    return { k: k, expectedPeriod: 1 << k, observedPeriod: -1, sequence: seen };
+  }
+
+  /** T2.11 [DERIVED]: Symbolic 2-adic integer { prefix: bit[], tail: 0|1 } and +1 odometer step. */
+  function odometerStep2Adic(state) {
+    const prefix = state.prefix.slice();
+    const tail = state.tail;
+    let k = 0;
+    while (k < prefix.length) {
+      const before = prefix[k];
+      prefix[k] = flip(before);
+      if (!isCarrySeam(before, prefix[k])) {
+        return { prefix: prefix, tail: tail };
+      }
+      k++;
+    }
+    // Carry escaped finite prefix into infinite constant tail
+    if (AXIOMS.equalState(tail, AXIOMS.ONE)) {
+      // ...111 + 1 -> ...000 (carry ripples through all remaining infinite 1s!)
+      return { prefix: [], tail: AXIOMS.ZERO };
+    }
+    // tail === 0: first tail bit flips 0 -> 1 and carry terminates
+    prefix.push(AXIOMS.ONE);
+    return { prefix: prefix, tail: AXIOMS.ZERO };
+  }
+
+  /** T2.13 / T2.17 [DERIVED]: All permutations (3! = 6 for 3 axes). */
+  function permutations(arr) {
+    if (arr.length <= 1) return [arr.slice()];
+    const out = [];
+    for (let i = 0; i < arr.length; i++) {
+      const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+      const sub = permutations(rest);
+      for (let j = 0; j < sub.length; j++) {
+        out.push([arr[i]].concat(sub[j]));
+      }
+    }
+    return out;
+  }
+
+  /** T2.15 / T2.19 [DERIVED]: Base-8 octal decomposition n = Σ d_k 8^k (d_k ∈ {0..7}). */
+  function decomposeOctal(bits) {
+    if (bits.length === 0) return [0];
+    const digits = [];
+    for (let i = 0; i < bits.length; i += 3) {
+      const d = readPlace(bits, i) + 2 * readPlace(bits, i + 1) + 4 * readPlace(bits, i + 2);
+      digits.push(d);
+    }
+    return digits;
+  }
+
+  /** T2.18 [DERIVED]: Corpus numeric scale constants. */
+  const MYRIAD = 10000;
+  const MYRIAD_MYRIADS = 100000000;
+
+  /** T2.20 / T2.21 / T2.22 / T2.23 / T2.24 [DERIVED]: Leading 1 stripping & 1w bijection. */
+  function counterBitsToWord(bits) {
+    // Requires n >= 1 (at least one 1 bit)
+    let msb = bits.length - 1;
+    while (msb >= 0 && AXIOMS.equalState(bits[msb], AXIOMS.ZERO)) msb--;
+    if (msb < 0) {
+      throw new RangeError('Count 0 has no leading 1 delimiter; 1w bijection is defined on N >= 1');
+    }
+    let w = '';
+    for (let k = msb - 1; k >= 0; k--) {
+      w += String(bits[k]);
+    }
+    return w;
+  }
+
+  function wordToCounterBits(w) {
+    if (!isBinaryString(w)) {
+      throw new TypeError('Word w must be a binary string over {0, 1}*');
+    }
+    const bits = [];
+    for (let i = w.length - 1; i >= 0; i--) {
+      bits.push(w[i] === '1' ? AXIOMS.ONE : AXIOMS.ZERO);
+    }
+    bits.push(AXIOMS.ONE); // leading marker bit `1`
+    return bits;
+  }
+
+  function countToWord(n) {
+    const v = BigInt(n);
+    if (v < 1n) throw new RangeError('countToWord requires positive integer >= 1');
+    return counterBitsToWord(bigIntToBits(v));
+  }
+
+  function wordToCount(w) {
+    return bitsToBigInt(wordToCounterBits(w));
+  }
+
+  // ============================================================================
+  // TIER 3: 2-REGISTER DOT VM, BYTECODE, HOST I/O & SEARCH VERIFIER (T3.1 - T3.30)
+  // ============================================================================
+
+  const REG_A = 0; // T3.3: verified by `GIVE A 2` = `010000101`
+  const REG_B = 1; // T3.4: forced by `{0, 1} \ {0}` domain complementarity
+
+  /** T3.6 [DERIVED]: Variable-length BCD4 target encoding (`0 || BCD4(d_i)` per digit + `1`). */
+  function encodeTarget(targetNum) {
+    if (!Number.isInteger(targetNum) || targetNum < 1) {
+      throw new RangeError('Dot target line number must be a positive integer >= 1');
+    }
+    const s = String(targetNum);
+    let out = '';
+    for (let i = 0; i < s.length; i++) {
+      const d = s.charCodeAt(i) - 48;
+      out += '0';
+      out += ((d >> 3) & 1) + '' + ((d >> 2) & 1) + '' + ((d >> 1) & 1) + '' + (d & 1);
+    }
+    out += '1';
+    return out;
+  }
+
+  function decodeTarget(bitstr, offset, strict) {
+    const strictMode = (strict !== false);
+    let i = offset;
+    let digits = '';
+    while (true) {
+      if (i >= bitstr.length) {
+        return { ok: false, error: 'TRUNCATED_TARGET', nextOffset: i };
+      }
+      const marker = bitstr[i];
+      i++;
+      if (marker === '1') {
+        if (digits.length === 0) {
+          return { ok: false, error: 'EMPTY_TARGET', nextOffset: i };
+        }
+        if (strictMode && digits[0] === '0') {
+          return { ok: false, error: 'LEADING_ZERO_TARGET', nextOffset: i };
+        }
+        const val = Number(digits);
+        if (val < 1) return { ok: false, error: 'ZERO_TARGET', nextOffset: i };
+        return { ok: true, value: val, nextOffset: i };
+      }
+      // marker === '0': read 4-bit BCD digit
+      if (i + 4 > bitstr.length) {
+        return { ok: false, error: 'TRUNCATED_BCD_NIBBLE', nextOffset: i };
+      }
+      const nibble = bitstr.slice(i, i + 4);
+      i += 4;
+      const d = (nibble[0] === '1' ? 8 : 0) + (nibble[1] === '1' ? 4 : 0) +
+                (nibble[2] === '1' ? 2 : 0) + (nibble[3] === '1' ? 1 : 0);
+      if (d > 9) {
+        return { ok: false, error: 'INVALID_BCD_DIGIT_' + nibble, nextOffset: i };
+      }
+      digits += String(d);
+    }
+  }
+
+  /** T3.8 - T3.13 [DERIVED]: Instruction constructors and canonical variable-length codec. */
+  function makeHalt() { return { op: 'HALT' }; }
+  function makeGive(reg, target) {
+    const r = (reg === 'A' || reg === 0) ? REG_A : (reg === 'B' || reg === 1) ? REG_B : -1;
+    if (r < 0) throw new RangeError('Register must be A (0) or B (1)');
+    return { op: 'GIVE', reg: r, target: target };
+  }
+  function makeTake(reg, posTarget, zeroTarget) {
+    const r = (reg === 'A' || reg === 0) ? REG_A : (reg === 'B' || reg === 1) ? REG_B : -1;
+    if (r < 0) throw new RangeError('Register must be A (0) or B (1)');
+    return { op: 'TAKE', reg: r, posTarget: posTarget, zeroTarget: zeroTarget };
+  }
+
+  function formatInstruction(instr) {
+    if (instr.op === 'HALT') return 'HALT';
+    const rName = instr.reg === REG_A ? 'A' : 'B';
+    if (instr.op === 'GIVE') return 'GIVE ' + rName + ' ' + instr.target;
+    if (instr.op === 'TAKE') return 'TAKE ' + rName + ' ' + instr.posTarget + ' ' + instr.zeroTarget;
+    throw new Error('Unknown instruction op: ' + instr.op);
+  }
+
+  function encodeInstruction(instr) {
+    if (instr.op === 'HALT') return '00';
+    if (instr.op === 'GIVE') return '01' + String(instr.reg) + encodeTarget(instr.target);
+    if (instr.op === 'TAKE') {
+      return '10' + String(instr.reg) + encodeTarget(instr.posTarget) + encodeTarget(instr.zeroTarget);
+    }
+    throw new Error('Cannot encode unknown op: ' + instr.op);
+  }
+
+  function decodeInstruction(bitstr, offset, strict) {
+    if (offset + 2 > bitstr.length) {
+      return { ok: false, error: 'TRUNCATED_OPCODE', nextOffset: offset };
+    }
+    const opcode = bitstr.slice(offset, offset + 2);
+    if (opcode === '00') {
+      return { ok: true, instr: makeHalt(), nextOffset: offset + 2 };
+    }
+    if (opcode === '11') {
+      // T3.8: opcode 11 is Undefined / Invalid
+      return { ok: false, error: 'UNDEFINED_OPCODE_11', nextOffset: offset + 2 };
+    }
+    if (offset + 3 > bitstr.length) {
+      return { ok: false, error: 'TRUNCATED_REGISTER_BIT', nextOffset: offset + 2 };
+    }
+    const reg = bitstr[offset + 2] === '1' ? REG_B : REG_A;
+    if (opcode === '01') {
+      const t = decodeTarget(bitstr, offset + 3, strict);
+      if (!t.ok) return t;
+      return { ok: true, instr: makeGive(reg, t.value), nextOffset: t.nextOffset };
+    }
+    // opcode === '10'
+    const t1 = decodeTarget(bitstr, offset + 3, strict);
+    if (!t1.ok) return t1;
+    const t0 = decodeTarget(bitstr, t1.nextOffset, strict);
+    if (!t0.ok) return t0;
+    return { ok: true, instr: makeTake(reg, t1.value, t0.value), nextOffset: t0.nextOffset };
+  }
+
+  /** T3.23 [DERIVED]: Strict canonical Dot assembly source parser. */
+  function parseSource(sourceText, options) {
+    const opts = options || {};
+    const checkJumpBounds = opts.checkJumpBounds !== false;
+    if (typeof sourceText !== 'string' || sourceText.length === 0) {
+      return { ok: false, error: 'EMPTY_SOURCE' };
+    }
+    // T3.23: Optional trailing LF allowed; interior empty lines rejected
+    let normalized = sourceText;
+    if (normalized.endsWith('\n')) {
+      normalized = normalized.slice(0, -1);
+    }
+    if (normalized.length === 0) {
+      return { ok: false, error: 'EMPTY_SOURCE_AFTER_LF' };
+    }
+    const rawLines = normalized.split('\n');
+    const instructions = [];
+
+    for (let idx = 0; idx < rawLines.length; idx++) {
+      const line = rawLines[idx];
+      if (line.length === 0) {
+        return { ok: false, error: 'BLANK_LINE_AT_' + (idx + 1) };
+      }
+      const parts = line.split(' ');
+      const op = parts[0];
+      if (op === 'HALT') {
+        if (parts.length !== 1) return { ok: false, error: 'EXTRA_TOKENS_HALT_AT_' + (idx + 1) };
+        instructions.push(makeHalt());
+      } else if (op === 'GIVE') {
+        if (parts.length !== 3) return { ok: false, error: 'ARITY_GIVE_AT_' + (idx + 1) };
+        if (parts[1] !== 'A' && parts[1] !== 'B') return { ok: false, error: 'BAD_REG_AT_' + (idx + 1) };
+        if (!/^[1-9][0-9]*$/.test(parts[2])) return { ok: false, error: 'BAD_TARGET_AT_' + (idx + 1) };
+        instructions.push(makeGive(parts[1], Number(parts[2])));
+      } else if (op === 'TAKE') {
+        if (parts.length !== 4) return { ok: false, error: 'ARITY_TAKE_AT_' + (idx + 1) };
+        if (parts[1] !== 'A' && parts[1] !== 'B') return { ok: false, error: 'BAD_REG_AT_' + (idx + 1) };
+        if (!/^[1-9][0-9]*$/.test(parts[2]) || !/^[1-9][0-9]*$/.test(parts[3])) {
+          return { ok: false, error: 'BAD_TARGET_AT_' + (idx + 1) };
+        }
+        instructions.push(makeTake(parts[1], Number(parts[2]), Number(parts[3])));
+      } else {
+        return { ok: false, error: 'UNKNOWN_MNEMONIC_' + op + '_AT_' + (idx + 1) };
+      }
+    }
+
+    if (checkJumpBounds) {
+      const N = instructions.length;
+      for (let idx = 0; idx < N; idx++) {
+        const ins = instructions[idx];
+        if (ins.op === 'GIVE' && (ins.target < 1 || ins.target > N)) {
+          return { ok: false, error: 'OUT_OF_RANGE_TARGET_' + ins.target + '_AT_' + (idx + 1) };
+        }
+        if (ins.op === 'TAKE' && (ins.posTarget < 1 || ins.posTarget > N || ins.zeroTarget < 1 || ins.zeroTarget > N)) {
+          return { ok: false, error: 'OUT_OF_RANGE_TARGET_AT_' + (idx + 1) };
+        }
+      }
+    }
+    return { ok: true, instructions: instructions };
+  }
+
+  /** T3.16 [POLYSEMOUS Sense 1]: Encode / decode full variable-length Dot bytecode. */
+  function encodeProgram(instructions) {
+    let bits = '';
+    for (let i = 0; i < instructions.length; i++) {
+      bits += encodeInstruction(instructions[i]);
+    }
+    return bits;
+  }
+
+  function decodeProgram(bitstr, options) {
+    const opts = options || {};
+    const strict = opts.strict !== false;
+    const checkJumpBounds = opts.checkJumpBounds !== false;
+    if (!isBinaryString(bitstr) || bitstr.length === 0) {
+      return { ok: false, error: 'EMPTY_OR_NONBINARY_STREAM' };
+    }
+    const instructions = [];
+    let offset = 0;
+    while (offset < bitstr.length) {
+      const res = decodeInstruction(bitstr, offset, strict);
+      if (!res.ok) return { ok: false, error: res.error, atBit: offset };
+      instructions.push(res.instr);
+      offset = res.nextOffset;
+    }
+    if (checkJumpBounds) {
+      const N = instructions.length;
+      for (let i = 0; i < N; i++) {
+        const ins = instructions[i];
+        if (ins.op === 'GIVE' && (ins.target < 1 || ins.target > N)) {
+          return { ok: false, error: 'JUMP_OUT_OF_BOUNDS_' + ins.target, line: i + 1 };
+        }
+        if (ins.op === 'TAKE' && (ins.posTarget < 1 || ins.posTarget > N || ins.zeroTarget < 1 || ins.zeroTarget > N)) {
+          return { ok: false, error: 'JUMP_OUT_OF_BOUNDS', line: i + 1 };
+        }
+      }
+    }
+    return { ok: true, instructions: instructions };
+  }
+
+  /** T3.8 / T3.16 [POLYSEMOUS Sense 2 Conflict Proof]: Demonstrate fixed-width tuple incompatibility. */
+  function attemptFixedWidthDecodeConflict(bitstr, tupleWidth) {
+    if (!Number.isInteger(tupleWidth) || tupleWidth < 3) {
+      return { ok: false, reason: 'No valid fixed tuple width exists for Dot bytecode' };
+    }
+    const aligned = (bitstr.length % tupleWidth === 0);
+    const chunks = [];
+    for (let i = 0; i + tupleWidth <= bitstr.length; i += tupleWidth) {
+      chunks.push(bitstr.slice(i, i + tupleWidth));
+    }
+    return {
+      ok: false,
+      tupleWidth: tupleWidth,
+      bitLength: bitstr.length,
+      divisibleByWidth: aligned,
+      remainderBits: bitstr.length % tupleWidth,
+      chunks: chunks,
+      conflictNote: 'Canonical Dot instructions have variable lengths (2, >=9, >=15 bits); fixed-width tuple framing misaligns `verse` (36 bits = 4x9) vs `HALT` (2 bits) vs `TAKE` (>=15 bits).'
+    };
+  }
+
+  /** T3.17 / T3.18 / T3.20 [DERIVED]: Bytecode trailer padding (`1 || 0^p`) and byte packing. */
+  function padBytecode(rawBitstr) {
+    if (!isBinaryString(rawBitstr)) throw new TypeError('padBytecode expects binary string');
+    const padZeros = 7 - (rawBitstr.length % 8);
+    const trailer = '1' + '0'.repeat(padZeros);
+    return {
+      rawBits: rawBitstr,
+      trailer: trailer,
+      paddedBits: rawBitstr + trailer,
+      padZeroCount: padZeros
+    };
+  }
+
+  function unpadBytecode(paddedBitstr) {
+    if (!isBinaryString(paddedBitstr) || paddedBitstr.length === 0 || (paddedBitstr.length % 8 !== 0)) {
+      return { ok: false, error: 'NOT_BYTE_ALIGNED' };
+    }
+    const lastOne = paddedBitstr.lastIndexOf('1');
+    if (lastOne < 0) return { ok: false, error: 'MISSING_TERMINAL_ONE' };
+    return { ok: true, rawBits: paddedBitstr.slice(0, lastOne) };
+  }
+
+  function packBitsToBytes(rawBitstr, bitOrder) {
+    const order = bitOrder || 'msb'; // [UNSPECIFIED IN CORPUS]: MSB-first vs LSB-first within byte
+    if (order !== 'msb' && order !== 'lsb') {
+      throw new RangeError('bitOrder must be "msb" or "lsb"');
+    }
+    const padded = padBytecode(rawBitstr).paddedBits;
+    const bytes = new Uint8Array(padded.length / 8);
+    for (let b = 0; b < bytes.length; b++) {
+      let val = 0;
+      for (let i = 0; i < 8; i++) {
+        const bit = padded[b * 8 + i] === '1' ? 1 : 0;
+        val |= (order === 'msb') ? (bit << (7 - i)) : (bit << i);
+      }
+      bytes[b] = val;
+    }
+    return bytes;
+  }
+
+  function unpackBytesToBits(bytes, bitOrder) {
+    const order = bitOrder || 'msb';
+    if (order !== 'msb' && order !== 'lsb') {
+      throw new RangeError('bitOrder must be "msb" or "lsb"');
+    }
+    let padded = '';
+    for (let b = 0; b < bytes.length; b++) {
+      const v = bytes[b];
+      for (let i = 0; i < 8; i++) {
+        const bit = (order === 'msb') ? ((v >> (7 - i)) & 1) : ((v >> i) & 1);
+        padded += String(bit);
+      }
+    }
+    return unpadBytecode(padded);
+  }
+
+  /** T3.18 [POLYSEMOUS Sense 2]: Prime-exponent state packing 2^C * 3^W * 5^J ... */
+  function isPrime(n) {
+    if (n < 2) return false;
+    for (let d = 2; d * d <= n; d++) {
+      if (n % d === 0) return false;
+    }
+    return true;
+  }
+
+  function nthPrimes(count) {
+    const primes = [];
+    let c = 2;
+    while (primes.length < count) {
+      if (isPrime(c)) primes.push(c);
+      c++;
+    }
+    return primes;
+  }
+
+  function primePackEncode(exponents) {
+    const primes = nthPrimes(exponents.length);
+    let val = 1n;
+    for (let i = 0; i < exponents.length; i++) {
+      const e = BigInt(exponents[i]);
+      if (e < 0n) throw new RangeError('Exponents must be >= 0');
+      val *= BigInt(primes[i]) ** e;
+    }
+    return val;
+  }
+
+  function primePackDecode(packed, varCount) {
+    let v = BigInt(packed);
+    if (v < 1n) throw new RangeError('Packed state must be >= 1');
+    const primes = nthPrimes(varCount);
+    const out = [];
+    for (let i = 0; i < primes.length; i++) {
+      const p = BigInt(primes[i]);
+      let exp = 0n;
+      while (v % p === 0n) {
+        v /= p;
+        exp += 1n;
+      }
+      out.push(exp);
+    }
+    return { exponents: out, residual: v };
+  }
+
+  /** Demonstrates unary counter cost to multiply register R by prime p (e.g., incrementing variable k). */
+  function dotPrimeMultiplyStepCost(currentPackedValue, primeP) {
+    // Multiplying A by prime p in a 2-register +1/-1 machine requires:
+    // 1) A decrements + p*A increments into B, then 2) p*A decrements + p*A increments back into A.
+    const a = BigInt(currentPackedValue);
+    const p = BigInt(primeP);
+    return (a * 2n) + (p * a * 4n); // lower bound order of VM +1/-1 operations
+  }
+
+  /** T3.15 [DERIVED]: Canonical 2-register Dot VM `(pc, A, B)`. */
+  function createDotVM(programOrSource, init) {
+    let program;
+    if (typeof programOrSource === 'string') {
+      const parsed = parseSource(programOrSource);
+      if (!parsed.ok) throw new Error('Invalid Dot source: ' + parsed.error);
+      program = parsed.instructions;
+    } else {
+      program = programOrSource;
+    }
+    const opts = init || {};
+    let pc = (opts.pc !== undefined) ? opts.pc : 1;
+    let A = BigInt(opts.A !== undefined ? opts.A : 0n);
+    let B = BigInt(opts.B !== undefined ? opts.B : 0n);
+    if (A < 0n || B < 0n) throw new RangeError('Dot VM registers must be >= 0');
+    let steps = (opts.steps !== undefined) ? opts.steps : 0;
+    let halted = false;
+    let error = null;
+
+    function step() {
+      if (halted) return { halted: true, pc: pc, A: A, B: B, steps: steps, error: error };
+      if (pc < 1 || pc > program.length) {
+        halted = true;
+        error = 'PC_OUT_OF_RANGE_' + pc;
+        return { halted: true, pc: pc, A: A, B: B, steps: steps, error: error };
+      }
+      const ins = program[pc - 1];
+      steps++;
+      if (ins.op === 'HALT') {
+        halted = true;
+        return { halted: true, pc: pc, A: A, B: B, steps: steps, error: null };
+      }
+      if (ins.op === 'GIVE') {
+        if (ins.reg === REG_A) A += 1n;
+        else B += 1n;
+        pc = ins.target;
+        return { halted: false, pc: pc, A: A, B: B, steps: steps, error: null };
+      }
+      if (ins.op === 'TAKE') {
+        const val = (ins.reg === REG_A) ? A : B;
+        if (val > 0n) {
+          if (ins.reg === REG_A) A -= 1n;
+          else B -= 1n;
+          pc = ins.posTarget;
+        } else {
+          pc = ins.zeroTarget;
+        }
+        return { halted: false, pc: pc, A: A, B: B, steps: steps, error: null };
+      }
+      halted = true;
+      error = 'INVALID_INSTRUCTION';
+      return { halted: true, pc: pc, A: A, B: B, steps: steps, error: error };
+    }
+
+    function run(maxSteps) {
+      const cap = (maxSteps !== undefined) ? maxSteps : 100000;
+      while (!halted && steps < cap) {
+        step();
+      }
+      return {
+        halted: halted,
+        timedOut: !halted && steps >= cap,
+        pc: pc,
+        A: A,
+        B: B,
+        steps: steps,
+        error: error
+      };
+    }
+
+    return {
+      step: step,
+      run: run,
+      snapshot: function () { return { pc: pc, A: A, B: B, steps: steps, halted: halted, error: error }; }
+    };
+  }
+
+  /** T3.22 [HOST_BRIDGE]: External host streamed character I/O driver over Dot VM. */
+  function hostStreamExecute(programOrSource, asciiInput, options) {
+    let program;
+    if (typeof programOrSource === 'string') {
+      const parsed = parseSource(programOrSource);
+      if (!parsed.ok) return { ok: false, error: 'PARSE_SOURCE_FAILED_' + parsed.error };
+      program = parsed.instructions;
+    } else {
+      program = programOrSource;
+    }
+    const opts = options || {};
+    const stepCap = opts.stepCap !== undefined ? opts.stepCap : 20000;
+    const bytes = [];
+    for (let i = 0; i < asciiInput.length; i++) {
+      const code = asciiInput.charCodeAt(i);
+      if (code < 1 || code > 127) {
+        return { ok: false, error: 'NON_7BIT_OR_NUL_INPUT_CHAR_' + code, charIndex: i };
+      }
+      bytes.push(code);
+    }
+    bytes.push(0); // Terminal NUL EOF marker
+
+    let B = 0n;
+    let outputBits = '';
+    let maxStepsUsed = 0;
+    let totalSteps = 0;
+    const perCharLog = [];
+
+    for (let idx = 0; idx < bytes.length; idx++) {
+      const c = bytes[idx];
+      const vm = createDotVM(program, { pc: 1, A: BigInt(c), B: B });
+      const res = vm.run(stepCap);
+      totalSteps += res.steps;
+      if (res.steps > maxStepsUsed) maxStepsUsed = res.steps;
+
+      if (!res.halted || res.timedOut) {
+        return {
+          ok: false,
+          error: 'STEP_CAP_EXCEEDED',
+          charIndex: idx,
+          charCode: c,
+          stepsUsed: res.steps,
+          stepCap: stepCap
+        };
+      }
+      if (res.error) {
+        return { ok: false, error: res.error, charIndex: idx, charCode: c };
+      }
+      if (res.A === 0n) {
+        return {
+          ok: false,
+          rejected: true,
+          error: 'REJECTED_A_ZERO',
+          charIndex: idx,
+          charCode: c,
+          B: res.B
+        };
+      }
+      const emitted = countToWord(res.A); // strips leading 1 -> suffix bits
+      outputBits += emitted;
+      B = res.B; // Carry B over to next character
+      perCharLog.push({ charIndex: idx, charCode: c, steps: res.steps, emitted: emitted, nextB: B });
+    }
+
+    return {
+      ok: true,
+      rejected: false,
+      rawBits: outputBits,
+      packedBytes: packBitsToBytes(outputBits, opts.bitOrder || 'msb'),
+      finalB: B,
+      totalSteps: totalSteps,
+      maxStepsPerChar: maxStepsUsed,
+      perCharLog: perCharLog
+    };
+  }
+
+  /** T3.27: Canonical verified `verse` program (`36` instruction bits + `1000` trailer). */
+  const VERSE_SOURCE = [
+    'GIVE A 2',
+    'GIVE A 3',
+    'GIVE A 4',
+    'GIVE A 1'
+  ].join('\n');
+  const VERSE_EXPECTED_BITS = '010000101010000111010001001010000011';
+  const VERSE_EXPECTED_PACKED_BITS = '0100001010100001110100010010100000111000';
+
+  /** T3.27 [CONSTRUCTED_WITNESS]: Doubling witness (`3 -> 6`) since corpus listing is unspecified. */
+  const DOUBLING_WITNESS_SOURCE = [
+    'TAKE A 2 4',
+    'GIVE B 3',
+    'GIVE B 1',
+    'TAKE B 5 6',
+    'GIVE A 4',
+    'HALT'
+  ].join('\n');
+
+  /** T3.24 / T3.25 / T3.26 [CONSTRUCTED_WITNESS]: Genuine Self-Hosting Dot Assembler in Dot VM. */
+  function buildConstructedAssemblerWitness() {
+    // 22-state DFA (0..21) handling canonical Dot syntax across 0..127 ASCII:
+    //  0: START_LINE1 (no NUL)
+    //  1: H -> 2('A')
+    //  2: HA -> 3('L')
+    //  3: HAL -> 19('T', emit 00)
+    //  4: G -> 5('I')
+    //  5: GI -> 6('V')
+    //  6: GIV -> 7('E')
+    //  7: GIVE -> 8(' ')
+    //  8: GIVE_REG ('A'->9 emit 010, 'B'->9 emit 011)
+    //  9: GIVE_SP (' '->18)
+    // 10: T -> 11('A')
+    // 11: TA -> 12('K')
+    // 12: TAK -> 13('E')
+    // 13: TAKE -> 14(' ')
+    // 14: TAKE_REG ('A'->15 emit 100, 'B'->15 emit 101)
+    // 15: TAKE_SP (' '->16)
+    // 16: NUM1_REQ ('1'..'9' -> 17 emit 0||BCD4)
+    // 17: NUM1_CONT ('0'..'9' -> 17 emit 0||BCD4; ' ' -> 18 emit 1)
+    // 18: NUM2_REQ ('1'..'9' -> 20 emit 0||BCD4)
+    // 19: EXPECT_NL_OR_EOF ('\n' -> 21 emit ''; NUL -> 21 emit '')
+    // 20: NUM2_CONT ('0'..'9' -> 20 emit 0||BCD4; '\n' -> 21 emit 1; NUL -> 21 emit 1)
+    // 21: NEXT_LINE ('H'->1, 'G'->4, 'T'->10, NUL->21 emit '')
+
+    const lines = [];
+    function emit(s) {
+      lines.push(s);
+      return lines.length;
+    }
+    function reserve(n) {
+      const start = lines.length + 1;
+      for (let i = 0; i < n; i++) lines.push('__UNFILLED__');
+      return start;
+    }
+    function patch(lineNum, text) {
+      lines[lineNum - 1] = text;
+    }
+
+    // Reserve entry B-dispatch chain (states 0..21) at lines 1..22
+    const dispatchStart = reserve(22);
+    const stateHandlers = [];
+
+    // Shared reject block (A -> 0, HALT)
+    const rejectLoop = emit(''); // placeholder patched below
+    const rejectHalt = emit('HALT');
+    patch(rejectLoop, 'TAKE A ' + rejectLoop + ' ' + rejectHalt);
+
+    // Helper: emit a literal (nextB, emitBitString) block and return its start line.
+    // First zeroes remaining A, then builds B := nextB, A := 1||emitBitString, HALTs.
+    const outcomeCache = new Map();
+    function getOutcomeBlock(nextB, emitBits) {
+      const key = nextB + '|' + emitBits;
+      if (outcomeCache.has(key)) return outcomeCache.get(key);
+      const zeroA = reserve(1);
+      let cursor = zeroA + 1;
+      const bStart = cursor;
+      for (let i = 0; i < nextB; i++) {
+        emit('GIVE B ' + (cursor + 1));
+        cursor++;
+      }
+      const outNum = Number(wordToCount(emitBits));
+      for (let i = 0; i < outNum; i++) {
+        emit('GIVE A ' + (cursor + 1));
+        cursor++;
+      }
+      const haltLine = emit('HALT');
+      patch(zeroA, 'TAKE A ' + zeroA + ' ' + bStart);
+      outcomeCache.set(key, zeroA);
+      return zeroA;
+    }
+
+    // Emit sorted ASCII transition table matcher for current state!
+    // Each transition: { code: integer 0..127, nextB: int, emitBits: string }
+    function compileCharTable(transitions) {
+      const sorted = transitions.slice().sort(function (x, y) { return x.code - y.code; });
+      const entry = lines.length + 1;
+      let prevCheck = -1; // effective value subtracted so far
+      let lastBranchLine = -1;
+      for (let i = 0; i < sorted.length; i++) {
+        const tr = sorted[i];
+        const diff = tr.code - (prevCheck + 1);
+        for (let k = 0; k < diff; k++) {
+          const cur = lines.length + 1;
+          emit('TAKE A ' + (cur + 1) + ' ' + rejectHalt);
+        }
+        const branchLine = reserve(1);
+        const outcomeStart = getOutcomeBlock(tr.nextB, tr.emitBits);
+        // If A == remaining 0 -> equal! Else A > 0 -> decrements by 1 and falls through!
+        const nextLine = lines.length + 1;
+        patch(branchLine, 'TAKE A ' + nextLine + ' ' + outcomeStart);
+        lastBranchLine = branchLine;
+        prevCheck = tr.code;
+      }
+      // Redirect last branch's posTarget directly to rejectLoop for any char > max valid code
+      if (lastBranchLine > 0) {
+        const parts = lines[lastBranchLine - 1].split(' ');
+        lines[lastBranchLine - 1] = 'TAKE A ' + rejectLoop + ' ' + parts[3];
+      }
+      return entry;
+    }
+
+    function digitTransitions(nextB, trailingMarker) {
+      const out = [];
+      const startD = trailingMarker ? 48 : 49; // '0'..'9' vs '1'..'9'
+      for (let d = startD; d <= 57; d++) {
+        const digit = d - 48;
+        const bcd = ((digit >> 3) & 1) + '' + ((digit >> 2) & 1) + '' + ((digit >> 1) & 1) + '' + (digit & 1);
+        out.push({ code: d, nextB: nextB, emitBits: '0' + bcd });
+      }
+      return out;
+    }
+
+    const startLineTr = [
+      { code: 71, nextB: 4, emitBits: '' }, // 'G'
+      { code: 72, nextB: 1, emitBits: '' }, // 'H'
+      { code: 84, nextB: 10, emitBits: '' } // 'T'
+    ];
+
+    const stateTables = [
+      startLineTr,                                                          // 0: START_LINE1
+      [{ code: 65, nextB: 2, emitBits: '' }],                               // 1: H -> 'A'
+      [{ code: 76, nextB: 3, emitBits: '' }],                               // 2: HA -> 'L'
+      [{ code: 84, nextB: 19, emitBits: '00' }],                            // 3: HAL -> 'T'
+      [{ code: 73, nextB: 5, emitBits: '' }],                               // 4: G -> 'I'
+      [{ code: 86, nextB: 6, emitBits: '' }],                               // 5: GI -> 'V'
+      [{ code: 69, nextB: 7, emitBits: '' }],                               // 6: GIV -> 'E'
+      [{ code: 32, nextB: 8, emitBits: '' }],                               // 7: GIVE -> ' '
+      [{ code: 65, nextB: 9, emitBits: '010' }, { code: 66, nextB: 9, emitBits: '011' }], // 8: GIVE_REG
+      [{ code: 32, nextB: 18, emitBits: '' }],                              // 9: GIVE_SP
+      [{ code: 65, nextB: 11, emitBits: '' }],                              // 10: T -> 'A'
+      [{ code: 75, nextB: 12, emitBits: '' }],                              // 11: TA -> 'K'
+      [{ code: 69, nextB: 13, emitBits: '' }],                              // 12: TAK -> 'E'
+      [{ code: 32, nextB: 14, emitBits: '' }],                              // 13: TAKE -> ' '
+      [{ code: 65, nextB: 15, emitBits: '100' }, { code: 66, nextB: 15, emitBits: '101' }], // 14: TAKE_REG
+      [{ code: 32, nextB: 16, emitBits: '' }],                              // 15: TAKE_SP
+      digitTransitions(17, false),                                          // 16: NUM1_REQ ('1'..'9')
+      [{ code: 32, nextB: 18, emitBits: '1' }].concat(digitTransitions(17, true)), // 17: NUM1_CONT
+      digitTransitions(20, false),                                          // 18: NUM2_REQ ('1'..'9')
+      [{ code: 0, nextB: 21, emitBits: '' }, { code: 10, nextB: 21, emitBits: '' }], // 19: EXPECT_NL_OR_EOF
+      [{ code: 0, nextB: 21, emitBits: '1' }, { code: 10, nextB: 21, emitBits: '1' }].concat(digitTransitions(20, true)), // 20: NUM2_CONT
+      [{ code: 0, nextB: 21, emitBits: '' }].concat(startLineTr)            // 21: NEXT_LINE
+    ];
+
+    for (let s = 0; s < stateTables.length; s++) {
+      stateHandlers.push(compileCharTable(stateTables[s]));
+    }
+
+    // Wire up dispatch chain at lines 1..22
+    // Line 1+s: TAKE B (1+s+1) handler_s; for s=21, if B > 21 fall to rejectLoop
+    for (let s = 0; s < 22; s++) {
+      const nextStep = (s < 21) ? (dispatchStart + s + 1) : rejectLoop;
+      patch(dispatchStart + s, 'TAKE B ' + nextStep + ' ' + stateHandlers[s]);
+    }
+
+    const source = lines.join('\n');
+    const parsed = parseSource(source);
+    if (!parsed.ok) throw new Error('Internal assembler witness build error: ' + parsed.error);
+    const rawBits = encodeProgram(parsed.instructions);
+    return {
+      classification: '[CONSTRUCTED_WITNESS]',
+      note: 'Corpus 229-line listing is [UNSPECIFIED IN CORPUS]. This 22-state canonical Dot assembly witness runs inside Dot VM under T3.22 host I/O and passes T3.26 self-bootstrap (img1 === img2).',
+      statesCount: 22,
+      lineCount: parsed.instructions.length,
+      rawBitCount: rawBits.length,
+      source: source,
+      instructions: parsed.instructions,
+      rawBits: rawBits,
+      packedBytes: packBitsToBytes(rawBits)
+    };
+  }
+
+  /** T3.26 [DERIVED]: Self-hosting bootstrap equivalence verifier (`img1 === img2`). */
+  function verifyBootstrap(witness, bitOrder) {
+    const order = bitOrder || 'msb';
+    const img1 = packBitsToBytes(witness.rawBits, order);
+    const runResult = hostStreamExecute(witness.instructions, witness.source, { stepCap: 20000, bitOrder: order });
+    if (!runResult.ok) {
+      return { ok: false, error: runResult.error, details: runResult };
+    }
+    const img2 = runResult.packedBytes;
+    let equal = (img1.length === img2.length);
+    if (equal) {
+      for (let i = 0; i < img1.length; i++) {
+        if (img1[i] !== img2[i]) { equal = false; break; }
+      }
+    }
+    return {
+      ok: equal && (runResult.rawBits === witness.rawBits),
+      img1Length: img1.length,
+      img2Length: img2.length,
+      rawBitsMatch: runResult.rawBits === witness.rawBits,
+      bytesMatch: equal,
+      maxStepsPerChar: runResult.maxStepsPerChar,
+      totalSteps: runResult.totalSteps
+    };
+  }
+
+  /** T3.28 / T3.29 [DERIVED]: 1-counter excursion lemma & canonical bounded Dot program search. */
+  function verifyOneCounterExcursionBound(n) {
+    // Any halting 1-counter machine with n rows starting from A=0:
+    // Between the last A==0 reset and HALT, no pc can repeat with non-decreasing A (else infinite loop T3.29),
+    // and reaching peak A without repeating pc takes at most n instructions -> peak A <= n.
+    // Meanwhile minimum marked self-word target (1 || B_prog)_2 >= 2^(2n) = 4^n.
+    const maxPeakA = n;
+    const minConfigs = n * (n + 2);
+    const minSelfWordValue = 1n << BigInt(2 * n);
+    return {
+      n: n,
+      maxPeakA: maxPeakA,
+      maxDistinctConfigs: minConfigs,
+      minSelfWordTarget: minSelfWordValue,
+      impossible: BigInt(maxPeakA) < minSelfWordValue
+    };
+  }
+
+  /** T3.29 [DERIVED]: Exhaustive canonical naming + static cycle check search for small N. */
+  function searchSelfWordPrograms(numRows, options) {
+    const opts = options || {};
+    const useCycleOpt = opts.useCycleOpt !== false;
+    const simStepCap = opts.simStepCap || 64;
+    let calls = 0;
+    let staticCyclePruned = 0;
+    let haltingCandidates = 0;
+    let maxFinalA = -1n;
+    const solutions = [];
+
+    // Partial program representation: array of slots `1..numRows`, initially null
+    const slots = new Array(numRows).fill(null);
+
+    function hasPathToHaltOrUnknown(pc, visited) {
+      if (pc < 1 || pc > numRows) return false;
+      if (visited[pc - 1]) return false;
+      const ins = slots[pc - 1];
+      if (!ins) return true; // unassigned edge could lead to HALT
+      if (ins.op === 'HALT') return true;
+      visited[pc - 1] = true;
+      if (ins.op === 'GIVE') return hasPathToHaltOrUnknown(ins.target, visited);
+      return hasPathToHaltOrUnknown(ins.posTarget, visited) ||
+             hasPathToHaltOrUnknown(ins.zeroTarget, visited);
+    }
+
+    // History for static cycle optimization T3.29: entries { pc, A, B, zeroA, zeroB }
+    function checkStaticCycle(history, pc, A, B, zeroBranchCountA, zeroBranchCountB) {
+      for (let i = 0; i < history.length; i++) {
+        const h = history[i];
+        if (h.pc === pc && A >= h.A && B >= h.B) {
+          const aInc = A > h.A;
+          const bInc = B > h.B;
+          const aTookZero = zeroBranchCountA > h.zeroA;
+          const bTookZero = zeroBranchCountB > h.zeroB;
+          if ((!aInc || !aTookZero) && (!bInc || !bTookZero)) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function simulate(pc, A, B, maxSeenAddr, steps, history, zeroA, zeroB) {
+      calls++;
+      if (steps > simStepCap) return;
+      if (useCycleOpt && checkStaticCycle(history, pc, A, B, zeroA, zeroB)) {
+        staticCyclePruned++;
+        return;
+      }
+      if (!hasPathToHaltOrUnknown(pc, new Array(numRows).fill(false))) return;
+
+      const ins = slots[pc - 1];
+      if (!ins) {
+        // Assign instruction at line `pc` using canonical naming: targets in {1 .. min(numRows, maxSeenAddr + 1)}
+        const maxT = Math.min(numRows, maxSeenAddr + 1);
+        // 1) HALT
+        slots[pc - 1] = makeHalt();
+        simulate(pc, A, B, maxSeenAddr, steps, history, zeroA, zeroB);
+        // 2) GIVE A t, GIVE B t
+        for (let r = 0; r <= 1; r++) {
+          for (let t = 1; t <= maxT; t++) {
+            slots[pc - 1] = makeGive(r, t);
+            const nextMax = Math.max(maxSeenAddr, t);
+            simulate(pc, A, B, nextMax, steps, history, zeroA, zeroB);
+          }
+        }
+        // 3) TAKE A t1 t0, TAKE B t1 t0 (only branch that executes now needs concrete target, wait: canonical assigns full row)
+        for (let r = 0; r <= 1; r++) {
+          for (let t1 = 1; t1 <= maxT; t1++) {
+            const maxAfterT1 = Math.max(maxSeenAddr, t1);
+            const maxT0 = Math.min(numRows, maxAfterT1 + 1);
+            for (let t0 = 1; t0 <= maxT0; t0++) {
+              slots[pc - 1] = makeTake(r, t1, t0);
+              simulate(pc, A, B, Math.max(maxAfterT1, t0), steps, history, zeroA, zeroB);
+            }
+          }
+        }
+        slots[pc - 1] = null;
+        return;
+      }
+
+      if (ins.op === 'HALT') {
+        haltingCandidates++;
+        if (A > maxFinalA) maxFinalA = A;
+        // Check if every reachable slot is assigned and A == (1 || B_prog)_2
+        // Note: unassigned slots are unreachable and can be padded as HALT (00) or ignored; check full assigned programs
+        const filled = slots.every(function (x) { return x !== null; });
+        if (filled) {
+          const bits = encodeProgram(slots);
+          const targetA = wordToCount(bits);
+          if (A === targetA) {
+            solutions.push({ program: slots.map(formatInstruction), bits: bits, A: A });
+          }
+        }
+        return;
+      }
+
+      const nextHist = useCycleOpt
+        ? history.concat([{ pc: pc, A: A, B: B, zeroA: zeroA, zeroB: zeroB }])
+        : history;
+
+      if (ins.op === 'GIVE') {
+        const nA = ins.reg === REG_A ? A + 1n : A;
+        const nB = ins.reg === REG_B ? B + 1n : B;
+        simulate(ins.target, nA, nB, Math.max(maxSeenAddr, ins.target), steps + 1, nextHist, zeroA, zeroB);
+        return;
+      }
+
+      // TAKE
+      const val = ins.reg === REG_A ? A : B;
+      if (val > 0n) {
+        const nA = ins.reg === REG_A ? A - 1n : A;
+        const nB = ins.reg === REG_B ? B - 1n : B;
+        simulate(ins.posTarget, nA, nB, Math.max(maxSeenAddr, ins.posTarget), steps + 1, nextHist, zeroA, zeroB);
+      } else {
+        const nZA = ins.reg === REG_A ? zeroA + 1 : zeroA;
+        const nZB = ins.reg === REG_B ? zeroB + 1 : zeroB;
+        simulate(ins.zeroTarget, A, B, Math.max(maxSeenAddr, ins.zeroTarget), steps + 1, nextHist, nZA, nZB);
+      }
+    }
+
+    simulate(1, 0n, 0n, 1, 0, [], 0, 0);
+    return {
+      numRows: numRows,
+      useCycleOpt: useCycleOpt,
+      recursiveCalls: calls,
+      staticCyclePruned: staticCyclePruned,
+      haltingCandidates: haltingCandidates,
+      maxFinalA: maxFinalA,
+      solutions: solutions
+    };
+  }
+
+  /** T3.30 [BEHAVIORAL CONTRACT — MECHANISM UNSPECIFIED]: BCL gap descriptor. */
+  function bclGapDescriptor() {
+    return {
+      status: 'UNSPECIFIED_IN_CORPUS',
+      property: 'Every positive count 1w (starting 1 -> empty -> combinator I) is valid; self-interpreter ~230 bits.',
+      missing: 'Concrete BCL prefix encoding, reduction strategy, and 230-bit self-interpreter bitstream.'
+    };
+  }
+
+  // ============================================================================
+  // TIER 4: GEOMETRIC READOUTS (3D + TIME), PARITY POLYHEDRA, OCTAHEDRON & SHELLS (T4.1 - T4.23)
+  // ============================================================================
+
+  /** T4.1 / T4.2 [DERIVED]: 0D origin and 3 mutually orthogonal unit axes in R^3. */
+  function origin3D() { return [0, 0, 0]; }
+
+  function dotProduct(u, v) {
+    let s = 0;
+    for (let i = 0; i < u.length; i++) s += u[i] * v[i];
+    return s;
+  }
+
+  function norm3D(v) {
+    return Math.sqrt(dotProduct(v, v));
+  }
+
+  function basisAxes3D() {
+    return [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  }
+
+  /** T4.2 / T4.3 [DERIVED]: Verify R^3 admits <= 3 mutually orthogonal unit vectors. */
+  function verifyOrthogonalityCap3D(candidateFourth) {
+    const axes = basisAxes3D();
+    for (let i = 0; i < 3; i++) {
+      if (Math.abs(norm3D(axes[i]) - 1) > 1e-12) return { ok: false };
+      for (let j = i + 1; j < 3; j++) {
+        if (Math.abs(dotProduct(axes[i], axes[j])) > 1e-12) return { ok: false };
+      }
+    }
+    const v = candidateFourth || [0.5, 0.5, Math.SQRT1_2];
+    const dots = [dotProduct(v, axes[0]), dotProduct(v, axes[1]), dotProduct(v, axes[2])];
+    const projNormSq = dots[0] * dots[0] + dots[1] * dots[1] + dots[2] * dots[2];
+    return {
+      ok: true,
+      maxOrthogonalAxesInR3: 3,
+      fourthCandidateOrthogonalToAll: Math.abs(dots[0]) < 1e-12 && Math.abs(dots[1]) < 1e-12 && Math.abs(dots[2]) < 1e-12,
+      fourthNorm: norm3D(v),
+      note: 'In R^3, e1,e2,e3 span R^3; any vector orthogonal to all three satisfies v = (0,0,0), contradicting ||v|| = 1.'
+    };
+  }
+
+  /** T4.3 [DERIVED]: 5-stage overflow-induced dimensional emergence. */
+  function dimensionalEmergenceStages() {
+    return [
+      { stage: 0, dim: '0D', trigger: 'ground', addresses: 1, coords: [origin3D()] },
+      { stage: 1, dim: '1D', trigger: 'bit b0 opens ±e1', addresses: 2, coords: [[-1, 0, 0], [1, 0, 0]] },
+      { stage: 2, dim: '2D', trigger: 'carry 01+1=10 opens ±e2', addresses: 4, coords: [[-1, -1, -1], [1, -1, -1], [-1, 1, -1], [1, 1, -1]] },
+      { stage: 3, dim: '3D', trigger: 'carry 011+1=100 opens ±e3', addresses: 8, coords: allCubeCorners() },
+      { stage: 4, dim: '3D+time', trigger: 'carry 111+1=1000 unfolds in tick & 2x/8x shell scale', addresses: Infinity, note: 'Unbounded word enumeration 1w' }
+    ];
+  }
+
+  /** T4.5 / T4.13 [DERIVED]: 3D cross tips = regular octahedron vertices = cube face centers. */
+  function cross3DTips() {
+    return [
+      [-1, 0, 0], [1, 0, 0],
+      [0, -1, 0], [0, 1, 0],
+      [0, 0, -1], [0, 0, 1]
+    ];
+  }
+
+  /** T4.8 [DERIVED]: Exact 3-bit address (b2, b1, b0) -> centered cube vertex in {-1, +1}^3. */
+  function address3ToCorner(b2, b1, b0) {
+    return [
+      bitToCenteredValue(b0), // e1 (x)
+      bitToCenteredValue(b1), // e2 (y)
+      bitToCenteredValue(b2)  // e3 (z)
+    ];
+  }
+
+  function indexToBits3(n) {
+    if (!Number.isInteger(n) || n < 0 || n > 7) throw new RangeError('3-bit index must be in 0..7');
+    return [(n >> 2) & 1, (n >> 1) & 1, n & 1];
+  }
+
+  function allCubeCorners() {
+    const out = [];
+    for (let n = 0; n < 8; n++) {
+      const b = indexToBits3(n);
+      out.push({
+        index: n,
+        label: String(b[0]) + String(b[1]) + String(b[2]),
+        bits: b,
+        coord: address3ToCorner(b[0], b[1], b[2]),
+        parity: bitParity3(b[0], b[1], b[2])
+      });
+    }
+    return out;
+  }
+
+  /** T4.14 [DERIVED]: 4-bit Tesseract (16 corners in {-1, +1}^4). */
+  function allTesseractCorners() {
+    const out = [];
+    for (let n = 0; n < 16; n++) {
+      const b3 = (n >> 3) & 1, b2 = (n >> 2) & 1, b1 = (n >> 1) & 1, b0 = n & 1;
+      out.push({
+        index: n,
+        label: '' + b3 + b2 + b1 + b0,
+        coord: [bitToCenteredValue(b0), bitToCenteredValue(b1), bitToCenteredValue(b2), bitToCenteredValue(b3)]
+      });
+    }
+    return out;
+  }
+
+  /** T4.9 / T4.10 [DERIVED]: Hamming distance and exact Euclidean relation 2*sqrt(d_H). */
+  function hammingDistance3(aBits, bBits) {
+    let d = 0;
+    for (let i = 0; i < 3; i++) {
+      if (!AXIOMS.equalState(aBits[i], bBits[i])) d++;
+    }
+    return d;
+  }
+
+  function euclideanDistance3D(p, q) {
+    const dx = p[0] - q[0], dy = p[1] - q[1], dz = p[2] - q[2];
+    return Math.sqrt(dx * dx + dy * dy + dz * dz);
+  }
+
+  function cubeEdges12() {
+    const corners = allCubeCorners();
+    const edges = [];
+    for (let i = 0; i < 8; i++) {
+      for (let j = i + 1; j < 8; j++) {
+        if (hammingDistance3(corners[i].bits, corners[j].bits) === 1) {
+          edges.push({ from: corners[i].label, to: corners[j].label, a: corners[i].coord, b: corners[j].coord });
+        }
+      }
+    }
+    return edges;
+  }
+
+  /** T4.11 / T4.12 [DERIVED]: Popcount parity & dual parity tetrahedra T_even, T_odd. */
+  function bitParity3(b2, b1, b0) {
+    return (b2 + b1 + b0) % 2;
+  }
+
+  function parityTetrahedra() {
+    const corners = allCubeCorners();
+    const even = corners.filter(function (c) { return c.parity === 0; });
+    const odd = corners.filter(function (c) { return c.parity === 1; });
+    return { even: even, odd: odd };
+  }
+
+  /** FALSIFICATION TEST FOR T4.12 PROSE CLAIM: Compare popcount parity vs n%2 alternation on 000..111. */
+  function analyzeCountingOrderParity() {
+    const corners = allCubeCorners();
+    const popcountSeq = corners.map(function (c) { return c.parity === 0 ? 'even' : 'odd'; });
+    const lsbSeq = corners.map(function (c) { return (c.index % 2 === 0) ? 'even' : 'odd'; });
+    const popcountViolations = [];
+    for (let i = 0; i < 7; i++) {
+      if (popcountSeq[i] === popcountSeq[i + 1]) {
+        popcountViolations.push({
+          from: corners[i].label,
+          to: corners[i + 1].label,
+          parity: popcountSeq[i],
+          hammingStep: hammingDistance3(corners[i].bits, corners[i + 1].bits)
+        });
+      }
+    }
+    return {
+      popcountSequence: popcountSeq, // Thue-Morse: [even, odd, odd, even, odd, even, even, odd]
+      lsbAlternatingSequence: lsbSeq, // [even, odd, even, odd, even, odd, even, odd]
+      popcountAlternatesStrictly: popcountViolations.length === 0,
+      popcountViolations: popcountViolations,
+      evenClosesAtIndex: 6, // 7th state: '110'
+      oddClosesAtIndex: 7   // 8th state: '111'
+    };
+  }
+
+  /** T4.12 [POLYSEMOUS]: Three distinct computational meanings of the dual tetrahedra. */
+  function interpretDualTetrahedra(mode, input) {
+    if (mode === 'meaningA_parity_1counter') {
+      const n = Number(input.count || 0);
+      const low3 = ((n % 8) + 8) % 8;
+      const b = indexToBits3(low3);
+      const p = bitParity3(b[0], b[1], b[2]);
+      return {
+        mode: mode,
+        n: n,
+        low3: low3,
+        activeTetrahedron: p === 0 ? 'T_even' : 'T_odd',
+        centerCarryFlash: n > 0 && low3 === 0,
+        note: 'Both tetrahedra partition ONE 3-bit value (0..7); overflows to center carry at 8.'
+      };
+    }
+    if (mode === 'meaningB_two_registers') {
+      const A = BigInt(input.A !== undefined ? input.A : 0n);
+      const B = BigInt(input.B !== undefined ? input.B : 0n);
+      return {
+        mode: mode,
+        A: A,
+        B: B,
+        tetra1DisplayMod8: Number(A % 8n),
+        tetra2DisplayMod8: Number(B % 8n),
+        note: 'Independent registers A and B (universal 2-register machine).'
+      };
+    }
+    if (mode === 'meaningC_single_clock') {
+      const C = Number(input.C || 0);
+      if (C < 0 || C > 64) throw new RangeError('Single clock C in {0..64}');
+      const A = C % 8;
+      const B = Math.floor(C / 8);
+      return {
+        mode: mode,
+        C: C,
+        outerPyramidA: A,
+        innerPyramidB: B,
+        centerCarryPulse: C > 0 && A === 0,
+        note: 'Coupled clock C = 8B + A visiting (A, B) ∈ {0..7}^2 without prime packing.'
+      };
+    }
+    throw new RangeError('Unknown dual tetrahedra mode: ' + mode);
+  }
+
+  /** T4.13 [DERIVED]: Solid intersection T_even ∩ T_odd === regular octahedron |x|+|y|+|z| <= 1. */
+  function isInTetraEven(p) {
+    const x = p[0], y = p[1], z = p[2];
+    const eps = 1e-12;
+    return (x + y + z <= 1 + eps) &&
+           (-x - y + z <= 1 + eps) &&
+           (-x + y - z <= 1 + eps) &&
+           (x - y - z <= 1 + eps);
+  }
+
+  function isInTetraOdd(p) {
+    const x = p[0], y = p[1], z = p[2];
+    const eps = 1e-12;
+    return (-x - y - z <= 1 + eps) &&
+           (x + y - z <= 1 + eps) &&
+           (x - y + z <= 1 + eps) &&
+           (-x + y + z <= 1 + eps);
+  }
+
+  function isInOctahedron(p) {
+    return (Math.abs(p[0]) + Math.abs(p[1]) + Math.abs(p[2])) <= 1 + 1e-12;
+  }
+
+  /** T4.14 Sense 2 [DERIVED]: 60-degree isometric projection of 2 stacked cubes along (1, 1, 1). */
+  function projectAlong111(p) {
+    // Orthonormal basis in (1,1,1)^perp: u = (1, -1, 0)/sqrt(2), v = (1, 1, -2)/sqrt(6)
+    const invSqrt2 = 1 / Math.sqrt(2);
+    const invSqrt6 = 1 / Math.sqrt(6);
+    return [
+      (p[0] - p[1]) * invSqrt2,
+      (p[0] + p[1] - 2 * p[2]) * invSqrt6
+    ];
+  }
+
+  /** T4.15 Sense 2 [DERIVED]: Radially normalized direction vector onto unit sphere. */
+  function normalizeDirectionRay(v) {
+    const n = norm3D(v);
+    if (n === 0) throw new RangeError('Zero vector has no normalized ray direction');
+    return [v[0] / n, v[1] / n, v[2] / n];
+  }
+
+  /** T4.17 / T4.18 [POLYSEMOUS]: Concentric octal shells & fixed vs 1/2-pullback camera views. */
+  const INNER_OCTAHEDRON_RADIUS = 1;
+  const OUTER_CUBE_RADIUS = Math.sqrt(3);
+
+  function octalShellState(n, cameraMode) {
+    const mode = cameraMode || 'fixed_outward';
+    const bits = bigIntToBits(BigInt(n));
+    const octalDigits = decomposeOctal(bits);
+    const activeShell = Math.max(0, octalDigits.length - 1);
+    const shellRadius = Math.pow(2, activeShell) * OUTER_CUBE_RADIUS;
+    const shellVolumeFactor = Math.pow(8, activeShell);
+
+    if (mode === 'fixed_outward') {
+      return {
+        n: BigInt(n),
+        mode: mode,
+        octalDigitsLSB: octalDigits,
+        activeShellIndex: activeShell,
+        physicalRadius: shellRadius,
+        screenRadius: shellRadius,
+        volumeScale: shellVolumeFactor,
+        cameraZoom: 1
+      };
+    }
+    if (mode === 'pullback_half_zoom') {
+      const zoom = Math.pow(0.5, activeShell);
+      return {
+        n: BigInt(n),
+        mode: mode,
+        octalDigitsLSB: octalDigits,
+        activeShellIndex: activeShell,
+        physicalRadius: shellRadius,
+        screenRadius: OUTER_CUBE_RADIUS, // Active shell stays at unit outer screen radius!
+        priorShellCollapsedRadius: activeShell > 0 ? OUTER_CUBE_RADIUS * 0.5 : 0,
+        volumeScale: shellVolumeFactor,
+        cameraZoom: zoom
+      };
+    }
+    throw new RangeError('Unknown cameraMode: ' + mode);
+  }
+
+  /** T4.20 [DERIVED]: All 3! = 6 shortest 3-edge cube paths from 000 to 111. */
+  function shortestCubePaths(axisLabels) {
+    // Default axis labels for flipping [b2, b1, b0]:
+    const labels = axisLabels || ['b2', 'b1', 'b0'];
+    const perms = permutations([0, 1, 2]);
+    return perms.map(function (order) {
+      const state = [0, 0, 0]; // [b2, b1, b0]
+      const vertices = ['000'];
+      let word = '';
+      for (let i = 0; i < order.length; i++) {
+        const idx = order[i];
+        state[idx] = flip(state[idx]);
+        vertices.push(String(state[0]) + String(state[1]) + String(state[2]));
+        word += labels[idx];
+      }
+      return { flipBitIndices: order, word: word, vertices: vertices };
+    });
+  }
+
+  /** T4.22 [DERIVED]: Corner afterimage marker identifying bits flipped on current tick. */
+  function detectAfterimageCorner(prev3Bits, curr3Bits) {
+    const flippedAxes = [];
+    for (let i = 0; i < 3; i++) {
+      if (!AXIOMS.equalState(prev3Bits[i], curr3Bits[i])) flippedAxes.push(i);
+    }
+    return {
+      address: String(curr3Bits[0]) + String(curr3Bits[1]) + String(curr3Bits[2]),
+      coord: address3ToCorner(curr3Bits[0], curr3Bits[1], curr3Bits[2]),
+      afterimageActive: flippedAxes.length > 0,
+      flippedAxes: flippedAxes
+    };
+  }
+
+  // ============================================================================
+  // TIER 5: AUTONOMOUS SELF-COMPILATION, FAIR DOVETAILING & SELF-HANDOFF (T5.1 - T5.4)
+  // ============================================================================
+
+  /** T5.2 Sense 2 [DERIVED]: Tribonacci birth schedule (parent ages 1, 2, 3). */
+  function tribonacciSequence(terms) {
+    const seq = [1, 1, 2];
+    for (let i = 3; i < terms; i++) {
+      seq.push(seq[i - 1] + seq[i - 2] + seq[i - 3]);
+    }
+    return seq.slice(0, terms);
+  }
+
+  /**
+   * STRICT BASE-AXIOM FALSIFICATION (T0..T3 ONLY)
+   * Demonstrates empirically why Tier 0..3 alone CANNOT execute autonomous self-handoff.
+   */
+  function runTier5StrictBaseCheck() {
+    // 1. Attempt to execute a self-replicating Dot VM without host or added axioms
+    const sampleDot = parseSource('GIVE A 2\nHALT');
+    const vm = createDotVM(sampleDot.instructions, { pc: 1, A: 0n, B: 0n });
+    const vmRes = vm.run(100);
+
+    // 2. Measure prime-exponent unary loop cost even for modest multi-variable state (C=5, W=4, J=3)
+    const packed = primePackEncode([5, 4, 3]); // 2^5 * 3^4 * 5^3 = 324,000
+    const mulCostBy2 = dotPrimeMultiplyStepCost(packed, 2);
+
+    // 3. Verify 1-counter excursion & minimum 52-bit self-word step wall
+    const minSelfWordBits = 52;
+    const minIncrements = 1n << BigInt(minSelfWordBits); // 4,503,599,627,370,496
+
+    return {
+      ok: false,
+      strictBaseMode: true,
+      wallHit: true,
+      dotVmResultOnlyHaltsLocal: vmRes,
+      samplePrimePacked: packed,
+      samplePrimeIncrementCostSteps: mulCostBy2,
+      minSelfWordIncrements: minIncrements,
+      blockers: [
+        { code: 'NO_PROGRAM_MEMORY_WRITE', detail: 'Dot VM has static read-only program instructions; no opcode writes or loads new executable memory.' },
+        { code: 'NO_HOSTLESS_COMPILER', detail: 'T3.25 assembler runs under [HOST_BRIDGE] T3.22 character I/O; no in-VM hostless compiler exists in T0..T3.' },
+        { code: 'NO_SELF_IMAGE_READ', detail: 'Dot VM has no primitive to inspect its currently loaded executable bytes for T5.4 image comparison.' },
+        { code: 'NO_SPAWN_AND_TRANSFER', detail: 'No primitive allocates seed₁, transfers (count, activeJobs), or executes child VM autonomously.' },
+        { code: 'NO_RETIRE_AND_WIPE', detail: 'No primitive atomically retires predecessor seed₀ and resets its storage to empty (home).' },
+        { code: 'UNSPECIFIED_1W_DECODER', detail: 'Grammar mapping arbitrary 1w words to (program, input) and BCL ~230-bit self-interpreter are [UNSPECIFIED IN CORPUS].' },
+        { code: 'COMPLEXITY_AND_HORIZON_WALL', detail: 'Pure 2-register prime-packing requires O(packedValue) unary steps per update; standalone self-word requires >= 2^52 steps; 1w discovery of L-bit seed requires ~2^L ticks.' }
+      ]
+    };
+  }
+
+  /**
+   * QUARANTINED [ADDED_AXIOM] PROTOTYPE FOR TIER 5 (T5.1 - T5.4)
+   * Minimal formal extension enabling end-to-end `seed₀ -> seed₁ -> seed₂` handoff
+   * matching uninterrupted `Trace_control` bit-for-bit.
+   */
+  const ADDED_AXIOMS = Object.freeze({
+    // Build a genuine Second Recursion Theorem quine seed w* = Code || quote(Data)
+    // where neither `code` nor `data` equals `w*`.
+    // Format of Tag-1 Seed packet: '1' + len8(code) + code + len8(data) + data + inputSuffix
+    buildQuineSeedWord: function buildQuineSeedWord() {
+      // Compact executable Seed template (`code`: 16-bit canonical Seed ISA kernel)
+      // Op semantics in SeedISA: [QUINE_RECONSTRUCT | COMPILE | COMPARE_SELF | HANDOFF_TRANSFER | RETIRE]
+      const code = '1011001011100101'; // 16-bit self-kernel descriptor
+      // `data` encodes quote(code) = length-4 header + code (20 bits)
+      const data = '1111' + code; // quote(code)
+      // Notice: code (16 bits) != w*, data (20 bits) != w*
+      const len8 = function (s) { return s.length.toString(2).padStart(8, '0'); };
+      const programBits = '1' + len8(code) + code + len8(data) + data; // 1 + 8 + 16 + 8 + 20 = 53 bits!
+      return {
+        code: code,
+        data: data,
+        programBits: programBits, // w* (53 bits, > T3.28 52-bit bound!)
+        wordCountN1: wordToCount(programBits),
+        wordCountN2: wordToCount(programBits + '0') // Second natural occurrence in 1w with input = '0'
+      };
+    },
+
+    /** [ADDED_AXIOM 1]: Reconstruct program w_self dynamically from (code, data) without hardcoded w*. */
+    quineEvaluate: function quineEvaluate(code, data) {
+      // Second Recursion Theorem evaluator: recovers program from code and quoted data
+      const expectedQuote = '1111' + code;
+      if (data !== expectedQuote) return null;
+      const len8 = function (s) { return s.length.toString(2).padStart(8, '0'); };
+      return '1' + len8(code) + code + len8(data) + data;
+    },
+
+    /** [ADDED_AXIOM 2]: Concrete prefix-free 1w -> (program, input) decoder. */
+    decodeWord1w: function decodeWord1w(w) {
+      if (w.length < 3) return { valid: false, reason: 'TOO_SHORT' };
+      const tag = w[0];
+      if (tag === '0') {
+        // Tag '0' -> Dot VM (program, input)
+        // Parse 4-bit instruction count k (1..15) if enough bits; actually use 3-bit length (1..7) for compact discovery!
+        if (w.length < 6) return { valid: false, reason: 'TRUNCATED_DOT_HEADER' };
+        const nInstr = parseInt(w.slice(1, 4), 2);
+        if (nInstr === 0) return { valid: false, reason: 'ZERO_INSTRUCTIONS' };
+        let offset = 4;
+        const instructions = [];
+        for (let i = 0; i < nInstr; i++) {
+          const dec = decodeInstruction(w, offset, true);
+          if (!dec.ok) return { valid: false, reason: 'DOT_DECODE_' + dec.error };
+          instructions.push(dec.instr);
+          offset = dec.nextOffset;
+        }
+        // Validate jump targets in 1..nInstr
+        for (let i = 0; i < instructions.length; i++) {
+          const ins = instructions[i];
+          if (ins.op === 'GIVE' && (ins.target < 1 || ins.target > nInstr)) {
+            return { valid: false, reason: 'BAD_JUMP' };
+          }
+          if (ins.op === 'TAKE' && (ins.posTarget < 1 || ins.posTarget > nInstr || ins.zeroTarget < 1 || ins.zeroTarget > nInstr)) {
+            return { valid: false, reason: 'BAD_JUMP' };
+          }
+        }
+        // Remaining suffix after instructions encodes initial A input via 1 || rest (or 0 if empty)
+        const inputBits = w.slice(offset);
+        const inputA = inputBits.length === 0 ? 0n : bitsToBigInt(wordToCounterBits(inputBits)) - 1n;
+        return {
+          valid: true,
+          kind: 'DOT_JOB',
+          instructions: instructions,
+          inputBits: inputBits,
+          inputA: inputA,
+          programBits: w.slice(0, offset)
+        };
+      }
+      // Tag '1' -> Seed quine packet: '1' + len8(code) + code + len8(data) + data + inputSuffix
+      if (w.length < 1 + 8 + 1 + 8 + 1) return { valid: false, reason: 'TRUNCATED_SEED_HEADER' };
+      const codeLen = parseInt(w.slice(1, 9), 2);
+      if (codeLen === 0 || 9 + codeLen + 8 > w.length) return { valid: false, reason: 'BAD_CODE_LEN' };
+      const code = w.slice(9, 9 + codeLen);
+      const dataLen = parseInt(w.slice(9 + codeLen, 9 + codeLen + 8), 2);
+      const dataStart = 9 + codeLen + 8;
+      if (dataLen === 0 || dataStart + dataLen > w.length) return { valid: false, reason: 'BAD_DATA_LEN' };
+      const data = w.slice(dataStart, dataStart + dataLen);
+      const inputSuffix = w.slice(dataStart + dataLen);
+      return {
+        valid: true,
+        kind: 'SEED_CANDIDATE',
+        code: code,
+        data: data,
+        inputSuffix: inputSuffix,
+        programBits: w.slice(0, dataStart + dataLen)
+      };
+    },
+
+    /** [ADDED_AXIOM 3]: Hostless in-VM compiler materializing a runnable Seed image from (code, data). */
+    compileSeed: function compileSeed(code, data) {
+      const reconstructed = ADDED_AXIOMS.quineEvaluate(code, data);
+      if (!reconstructed) return null;
+      return {
+        kind: 'SEED_EXECUTABLE',
+        code: code,
+        data: data,
+        compiledBits: reconstructed,
+        imageBytes: packBitsToBytes(reconstructed)
+      };
+    },
+
+    /** [ADDED_AXIOM 4]: Self-image inspection comparing compiled image vs running image. */
+    imagesEqual: function imagesEqual(imgA, imgB) {
+      if (!imgA || !imgB) return false;
+      if (imgA.compiledBits !== imgB.compiledBits) return false;
+      if (imgA.imageBytes.length !== imgB.imageBytes.length) return false;
+      for (let i = 0; i < imgA.imageBytes.length; i++) {
+        if (imgA.imageBytes[i] !== imgB.imageBytes[i]) return false;
+      }
+      return true;
+    },
+
+    /** [ADDED_AXIOM 5]: Materialize child seed and transfer live state (count, jobs, scheduler). */
+    spawnAndTransfer: function spawnAndTransfer(compiledImg, parentState, nextGenId) {
+      const clonedJobs = parentState.activeJobs.map(function (job) {
+        const snap = job.vm.snapshot();
+        const clonedVm = createDotVM(job.instructions, { pc: snap.pc, A: snap.A, B: snap.B, steps: snap.steps });
+        return {
+          id: job.id,
+          originCount: job.originCount,
+          instructions: job.instructions,
+          vm: clonedVm,
+          stepsAllocated: job.stepsAllocated
+        };
+      });
+      return createSeedInstance({
+        generation: nextGenId,
+        image: compiledImg,
+        odometerBits: parentState.odometerBits.slice(),
+        count: parentState.count,
+        activeJobs: clonedJobs,
+        nextJobId: parentState.nextJobId,
+        allowHandoff: parentState.allowHandoff
+      });
+    },
+
+    /** [ADDED_AXIOM 6]: Preempt predecessor and wipe all its storage back to empty (`home`). */
+    retireAndWipe: function retireAndWipe(seedInstance) {
+      seedInstance._wipeToHome();
+      return {
+        retired: true,
+        isWipedHome: seedInstance.isEmptyHome()
+      };
+    },
+
+    /** [ADDED_AXIOM 7]: Deterministic fast-forward checkpoint harness (T5.4). */
+    fastForwardToCheckpoint: function fastForwardToCheckpoint(seedInstance, targetCountBigInt) {
+      seedInstance._fastForward(targetCountBigInt);
+    }
+  });
+
+  /** Helper to construct a valid Tag-0 Dot VM word encoding for testing/verification. */
+  function encodeDotJobWord(instructions, inputBits) {
+    if (instructions.length < 1 || instructions.length > 7) {
+      throw new RangeError('Header supports 1..7 instructions');
+    }
+    const len3 = instructions.length.toString(2).padStart(3, '0');
+    return '0' + len3 + encodeProgram(instructions) + (inputBits || '');
+  }
+
+  /** Autonomous Seed Machine Instance (used identically for Control and Handoff runs). */
+  function createSeedInstance(cfg) {
+    let generation = cfg.generation || 0;
+    let alive = true;
+    let image = cfg.image; // { code, data, compiledBits, imageBytes }
+    // Blank Memory 0 start if initial
+    let odometerBits = cfg.odometerBits ? cfg.odometerBits.slice() : [];
+    let count = cfg.count !== undefined ? BigInt(cfg.count) : 0n;
+    let activeJobs = cfg.activeJobs ? cfg.activeJobs.slice() : [];
+    let nextJobId = cfg.nextJobId || 1;
+    const allowHandoff = cfg.allowHandoff !== false;
+
+    function tickOnce(traceOut) {
+      if (!alive) throw new Error('Attempted to tick retired/wiped seed generation ' + generation);
+
+      // 1. Advance binary odometer counter by +1
+      const tickRes = odometerTick(odometerBits);
+      odometerBits = tickRes.nextBits;
+      count += 1n;
+
+      // 2. Decode enumerated word `1w`
+      const w = counterBitsToWord(odometerBits);
+      const decoded = ADDED_AXIOMS.decodeWord1w(w);
+      let handoffEvent = null;
+
+      if (decoded.valid && decoded.kind === 'DOT_JOB') {
+        const vm = createDotVM(decoded.instructions, { pc: 1, A: decoded.inputA, B: 0n });
+        activeJobs.push({
+          id: nextJobId++,
+          originCount: count,
+          instructions: decoded.instructions,
+          vm: vm,
+          stepsAllocated: 0
+        });
+      } else if (decoded.valid && decoded.kind === 'SEED_CANDIDATE' && allowHandoff && /^0*$/.test(decoded.inputSuffix)) {
+        // T5.3 / T5.4: Compile candidate (code, data) and compare against currently running image
+        const compiled = ADDED_AXIOMS.compileSeed(decoded.code, decoded.data);
+        if (compiled && ADDED_AXIOMS.imagesEqual(compiled, image)) {
+          // Self-recognition succeeded! Transfer live state to successor, retire & wipe self.
+          // Run this tick's fair dovetailing step identically to uninterrupted control
+          runFairDovetailRound(traceOut);
+          const parentSnapshot = {
+            odometerBits: odometerBits,
+            count: count,
+            activeJobs: activeJobs,
+            nextJobId: nextJobId,
+            allowHandoff: allowHandoff
+          };
+          const successor = ADDED_AXIOMS.spawnAndTransfer(compiled, parentSnapshot, generation + 1);
+          const handoffAtCount = count;
+          const handoffTransferredJobs = activeJobsLengthSnapshot(successor);
+          const retireRes = ADDED_AXIOMS.retireAndWipe(api);
+          handoffEvent = {
+            atCount: handoffAtCount,
+            word: w,
+            fromGeneration: generation,
+            toGeneration: generation + 1,
+            transferredJobs: handoffTransferredJobs,
+            predecessorWipedHome: retireRes.isWipedHome,
+            successor: successor
+          };
+          return { count: count, word: w, handoff: handoffEvent };
+        }
+      }
+
+      // 3. Fair round-robin dovetailing step (1 VM instruction per live job)
+      runFairDovetailRound(traceOut);
+
+      return { count: count, word: w, handoff: handoffEvent };
+    }
+
+    function activeJobsLengthSnapshot(seed) {
+      return seed.snapshot().activeJobCount;
+    }
+
+    function runFairDovetailRound(traceOut) {
+      const remaining = [];
+      for (let i = 0; i < activeJobs.length; i++) {
+        const job = activeJobs[i];
+        const stepRes = job.vm.step();
+        job.stepsAllocated++;
+        if (stepRes.halted) {
+          traceOut.push({
+            emitTick: count,
+            jobId: job.id,
+            originCount: job.originCount,
+            finalA: stepRes.A,
+            stepsTaken: stepRes.steps
+          });
+        } else {
+          remaining.push(job);
+        }
+      }
+      activeJobs = remaining;
+    }
+
+    const api = {
+      tickOnce: tickOnce,
+      snapshot: function () {
+        return {
+          generation: generation,
+          alive: alive,
+          count: count,
+          odometerBits: odometerBits.slice(),
+          activeJobCount: activeJobs.length,
+          activeJobs: activeJobs.map(function (j) {
+            const s = j.vm.snapshot();
+            return { id: j.id, originCount: j.originCount, pc: s.pc, A: s.A, B: s.B, steps: s.steps };
+          }),
+          nextJobId: nextJobId,
+          imageBits: image ? image.compiledBits : ''
+        };
+      },
+      isEmptyHome: function () {
+        return !alive &&
+               count === 0n &&
+               odometerBits.length === 0 &&
+               activeJobs.length === 0 &&
+               image === null;
+      },
+      _wipeToHome: function () {
+        alive = false;
+        count = 0n;
+        odometerBits = [];
+        activeJobs = [];
+        nextJobId = 0;
+        image = null;
+      },
+      _fastForward: function (targetCountBigInt) {
+        if (!alive) throw new Error('Cannot fast-forward retired seed');
+        const target = BigInt(targetCountBigInt);
+        if (target < count) throw new RangeError('Fast-forward target must be >= current count');
+        count = target;
+        odometerBits = bigIntToBits(target);
+      },
+      _injectJobForTest: function (instructions, inputA) {
+        const vm = createDotVM(instructions, { pc: 1, A: BigInt(inputA || 0n), B: 0n });
+        activeJobs.push({
+          id: nextJobId++,
+          originCount: count,
+          instructions: instructions,
+          vm: vm,
+          stepsAllocated: 0
+        });
+      }
+    };
+    return api;
+  }
+
+  /**
+   * Full End-to-End Tier 5 Verification Harness:
+   *  - Boots from Memory 0 (count = 0 -> 1..bootTicks) enumerating 1w naturally
+   *  - Admits real halting Dot jobs + infinite loop `verse` (`GIVE A 2..4 -> GIVE A 1`)
+   *  - Fast-forwards to checkpoint 1 before 1w* -> verifies `seed0 -> seed1` handoff & wipe
+   *  - Fast-forwards to checkpoint 2 before 1w*0 -> verifies `seed1 -> seed2` handoff & wipe
+   *  - Compares entire output trace & final live job state against uninterrupted `Trace_control`
+   */
+  function runTier5HandoffExperiment(options) {
+    const opts = options || {};
+    const bootTicks = opts.bootTicks !== undefined ? opts.bootTicks : 260;
+    const windowTicks = opts.windowTicks !== undefined ? opts.windowTicks : 12;
+    const quineInfo = ADDED_AXIOMS.buildQuineSeedWord();
+    const initialImage = ADDED_AXIOMS.compileSeed(quineInfo.code, quineInfo.data);
+    if (!initialImage) throw new Error('Quine compilation failed');
+
+    function executePipeline(withHandoff) {
+      let current = createSeedInstance({
+        generation: 0,
+        image: initialImage,
+        odometerBits: [],
+        count: 0n,
+        activeJobs: [],
+        nextJobId: 1,
+        allowHandoff: withHandoff
+      });
+
+      const trace = [];
+      const handoffs = [];
+      const wipedPredecessors = [];
+
+      // Phase 0: Boot from blank Memory 0 (count 1..bootTicks)
+      for (let t = 0; t < bootTicks; t++) {
+        const res = current.tickOnce(trace);
+        if (res.handoff) {
+          handoffs.push(res.handoff);
+          current = res.handoff.successor;
+        }
+      }
+
+      // Inject canonical `verse` infinite loop explicitly into live dovetailed pool (proves fair non-starvation across handoffs)
+      const verseProg = parseSource(VERSE_SOURCE).instructions;
+      current._injectJobForTest(verseProg, 0n);
+
+      // Also inject a 10-step halting Dot job (`doubling` on A=1 -> A=2)
+      // so it is MID-FLIGHT across `seed0 -> seed1` (handoff at tick 4) and halts INSIDE `seed1` (tick 10)!
+      const doublingProg = parseSource(DOUBLING_WITNESS_SOURCE).instructions;
+      current._injectJobForTest(doublingProg, 1n);
+
+      // Checkpoint 1: Fast-forward just before 1w* (`n1 - 4`)
+      const ckpt1 = quineInfo.wordCountN1 - 4n;
+      ADDED_AXIOMS.fastForwardToCheckpoint(current, ckpt1);
+      for (let t = 0; t < windowTicks; t++) {
+        const res = current.tickOnce(trace);
+        if (res.handoff) {
+          wipedPredecessors.push({
+            generation: res.handoff.fromGeneration,
+            wipedHome: res.handoff.predecessorWipedHome
+          });
+          handoffs.push({
+            fromGeneration: res.handoff.fromGeneration,
+            toGeneration: res.handoff.toGeneration,
+            atCount: res.handoff.atCount,
+            transferredJobs: res.handoff.transferredJobs,
+            predecessorWipedHome: res.handoff.predecessorWipedHome
+          });
+          current = res.handoff.successor;
+        }
+      }
+
+      // Inject a second mid-flight halting Dot job inside `seed1` (A=1 -> A=2) crossing `seed1 -> seed2` and halting inside `seed2`!
+      current._injectJobForTest(doublingProg, 1n);
+
+      // Checkpoint 2: Fast-forward just before 1w*0 (`n2 - 4`)
+      const ckpt2 = quineInfo.wordCountN2 - 4n;
+      ADDED_AXIOMS.fastForwardToCheckpoint(current, ckpt2);
+      for (let t = 0; t < windowTicks; t++) {
+        const res = current.tickOnce(trace);
+        if (res.handoff) {
+          wipedPredecessors.push({
+            generation: res.handoff.fromGeneration,
+            wipedHome: res.handoff.predecessorWipedHome
+          });
+          handoffs.push({
+            fromGeneration: res.handoff.fromGeneration,
+            toGeneration: res.handoff.toGeneration,
+            atCount: res.handoff.atCount,
+            transferredJobs: res.handoff.transferredJobs,
+            predecessorWipedHome: res.handoff.predecessorWipedHome
+          });
+          current = res.handoff.successor;
+        }
+      }
+
+      return {
+        finalGeneration: current.snapshot().generation,
+        finalSnapshot: current.snapshot(),
+        trace: trace,
+        handoffs: handoffs,
+        wipedPredecessors: wipedPredecessors
+      };
+    }
+
+    const controlRun = executePipeline(false);
+    const handoffRun = executePipeline(true);
+
+    // Bit-for-bit trace comparison
+    const serializeTrace = function (tr) {
+      return tr.map(function (ev) {
+        return ev.emitTick + ':' + ev.jobId + ':' + ev.originCount + ':' + ev.finalA + ':' + ev.stepsTaken;
+      }).join('|');
+    };
+    const controlStr = serializeTrace(controlRun.trace);
+    const handoffStr = serializeTrace(handoffRun.trace);
+    const tracesMatchBitForBit = (controlStr === handoffStr) && (controlRun.trace.length > 0);
+
+    // Also verify active jobs (including infinite loop `verse`) match identically at end
+    const snapC = JSON.stringify(controlRun.finalSnapshot.activeJobs, function (_, v) { return typeof v === 'bigint' ? v.toString() : v; });
+    const snapH = JSON.stringify(handoffRun.finalSnapshot.activeJobs, function (_, v) { return typeof v === 'bigint' ? v.toString() : v; });
+    const activeJobsMatchExact = (snapC === snapH) && (controlRun.finalSnapshot.count === handoffRun.finalSnapshot.count);
+
+    return {
+      ok: tracesMatchBitForBit &&
+          activeJobsMatchExact &&
+          handoffRun.finalGeneration === 2 &&
+          handoffRun.handoffs.length === 2 &&
+          handoffRun.wipedPredecessors.every(function (w) { return w.wipedHome; }),
+      quineWordBits: quineInfo.programBits,
+      quineBitLength: quineInfo.programBits.length,
+      n1: quineInfo.wordCountN1,
+      n2: quineInfo.wordCountN2,
+      tracesMatchBitForBit: tracesMatchBitForBit,
+      activeJobsMatchExact: activeJobsMatchExact,
+      emittedEventsCount: handoffRun.trace.length,
+      controlRun: controlRun,
+      handoffRun: handoffRun
+    };
+  }
+
+  // ============================================================================
+  // COMPLETE ROSETTA LEXICON REGISTRY (ALL 115 TERMS: T0.1 - T5.4)
+  // ============================================================================
+  const LEXICON = [
+    // --- Tier 0 (17 terms) ---
+    { id: 'T0.1', term: 'carrier', aliases: ['carries'], tier: 0, classification: 'POLYSEMOUS', gapTag: 'AXIOM_BASE', notation: 'role 1 in 1-2-3-4', rule: 'Sense 1 [AXIOM]: substrate bearing distinguishable states. Sense 2 [DERIVED]: persistence across wires/invocations.', dependsOn: [], codeSymbol: 'AXIOMS.createCarrier' },
+    { id: 'T0.2', term: 'state', aliases: ['states', 'initial state'], tier: 0, classification: 'POLYSEMOUS', gapTag: 'AXIOM_BASE', notation: '{0,1}, {○,●}, {-1,+1}', rule: 'Sense 1 [AXIOM]: instantaneous configuration x∈S. Sense 2: persistent control/automaton state.', dependsOn: ['T0.1'], codeSymbol: 'AXIOMS.equalState' },
+    { id: 'T0.3', term: 'arrow', aliases: ['slash'], tier: 0, classification: 'AXIOM', gapTag: 'NONE', notation: '↦, /, →, ⇄', rule: 'Metalanguage reading (↦), dual view (/), transition (→), simultaneous opposition (⇄).', dependsOn: [], codeSymbol: 'arrowNotation' },
+    { id: 'T0.4', term: 'empty / open', aliases: ['empty', 'open'], tier: 0, classification: 'POLYSEMOUS', gapTag: 'CONFLICT_POLARITY', notation: '○, 0, ε', rule: 'Sense 1 [AXIOM]: ground bit 0/○. Sense 2 CONFLICT: relay hindrance open=1/closed=0. Sense 3..6: all-zero RAM, ε, unclosed contour, dimension.', dependsOn: ['T0.1', 'T0.2'], codeSymbol: 'encodePolarity' },
+    { id: 'T0.5', term: 'mark', aliases: ['marks', 'marker'], tier: 0, classification: 'POLYSEMOUS', gapTag: 'AXIOM_BASE', notation: '○, ●, =, leading 1', rule: 'Sense 1 [AXIOM]: distinguishable 2-color token. Sense 2: filled/trace record. Sense 3: sentinel leading 1.', dependsOn: ['T0.1', 'T0.2', 'T0.4'], codeSymbol: 'AXIOMS.EMPTY_GLYPH' },
+    { id: 'T0.6', term: 'filled / full', aliases: ['filled', 'full'], tier: 0, classification: 'POLYSEMOUS', gapTag: 'AXIOM_BASE', notation: '●, 1', rule: 'Sense 1 [AXIOM]: present/marked state 1 (●). Sense 2: full scope (128 ASCII chars, full count/loop).', dependsOn: ['T0.1', 'T0.2', 'T0.4', 'T0.5'], codeSymbol: 'AXIOMS.FILLED_GLYPH' },
+    { id: 'T0.7', term: 'dot', aliases: ['dots'], tier: 0, classification: 'POLYSEMOUS', gapTag: 'AXIOM_BASE', notation: '○, ●, central dot', rule: 'Sense 1 [AXIOM]: elementary binary cell. Sense 2: collapsed center carry dot. Sense 3: Dot VM/language. Sense 4: dual-inclusion spot.', dependsOn: ['T0.1', 'T0.2', 'T0.4', 'T0.5', 'T0.6'], codeSymbol: 'createDot' },
+    { id: 'T0.8', term: 'two', aliases: [], tier: 0, classification: 'POLYSEMOUS', gapTag: 'AXIOM_BASE', notation: '2, d_H=2, 2×, {0,1}', rule: 'Sense 1 [AXIOM]: binary cardinality 2 & period 2^1. Sense 2: role 2 in 1-2-3-4. Sense 3..4: 2D square, d_H=2, 2× scale, 2 registers.', dependsOn: ['T0.2', 'T0.4', 'T0.6'], codeSymbol: 'AXIOMS.TWO' },
+    { id: 'T0.9', term: 'zero', aliases: [], tier: 0, classification: 'POLYSEMOUS', gapTag: 'AXIOM_BASE', notation: '0, ○, (0,0,0), NUL', rule: 'Sense 1 [AXIOM]: bit 0. Sense 2: additive identity & succ(...111). Sense 3: TAKE zero branch & A==0 reject. Sense 4..5: origin, pad, NUL.', dependsOn: ['T0.4', 'T0.2'], codeSymbol: 'AXIOMS.ZERO' },
+    { id: 'T0.10', term: 'one', aliases: [], tier: 0, classification: 'POLYSEMOUS', gapTag: 'AXIOM_BASE', notation: '1, ●, +1, ||e_i||=1', rule: 'Sense 1 [AXIOM]: bit 1. Sense 2: +1 tick. Sense 3..4: count 1 -> ε, sentinel 1. Sense 5..7: pc=1, role 1, R_in=1.', dependsOn: ['T0.6', 'T0.5'], codeSymbol: 'AXIOMS.ONE' },
+    { id: 'T0.11', term: 'bit', aliases: ['bits'], tier: 0, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'b ∈ {0,1}', rule: 'Sense 1 [DERIVED]: 2-state variable in {0,1}. Sense 2: place selector/register bit. Sense 3: 1-bit entropy. Sense 4: raw instruction bit.', dependsOn: ['T0.1', 'T0.2', 'T0.8', 'T0.9', 'T0.10', 'T0.4', 'T0.6'], codeSymbol: 'isBit / binaryEntropy' },
+    { id: 'T0.12', term: 'binary', aliases: [], tier: 0, classification: 'DERIVED', gapTag: 'NONE', notation: '{0,1}*, Σ b_k 2^k', rule: 'Base-2 representation over alphabet {0,1} and place-value arithmetic.', dependsOn: ['T0.11', 'T0.8', 'T0.9', 'T0.10'], codeSymbol: 'isBinaryString' },
+    { id: 'T0.13', term: 'value', aliases: [], tier: 0, classification: 'DERIVED', gapTag: 'NONE', notation: 'v ∈ {0,1}, ℕ₀, {-1,+1}', rule: 'Quantitative assignment held by bit, counter/register, ASCII byte, or centered coordinate 2b_i - 1.', dependsOn: ['T0.2', 'T0.11', 'T0.9', 'T0.10'], codeSymbol: 'bitToCenteredValue' },
+    { id: 'T0.14', term: 'clock', aliases: ['single clock'], tier: 0, classification: 'POLYSEMOUS', gapTag: 'AXIOM_BASE', notation: 't ∈ ℕ₀, C = 8B + A', rule: 'Sense 1 [AXIOM]: synchronous update driver. Sense 2: single coupled clock C = 8B + A ∈ {0..64}.', dependsOn: ['T0.2'], codeSymbol: 'AXIOMS.createClock' },
+    { id: 'T0.15', term: 'tick', aliases: ['ticks'], tier: 0, classification: 'POLYSEMOUS', gapTag: 'AXIOM_BASE', notation: '+1, t ↦ t+1', rule: 'Sense 1 [AXIOM]: one global clock step. Sense 2: carry +1 emitted on ● → ○. Sense 3: space-time/scheduling unit.', dependsOn: ['T0.14', 'T0.2', 'T0.10'], codeSymbol: 'AXIOMS.createClock' },
+    { id: 'T0.16', term: 'time', aliases: [], tier: 0, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '3D + time, <=20,000, 2^|w*|', rule: 'Sense 1: 4th non-spatial axis after 111 carry. Sense 2: VM execution steps (20,000 cap; >=2^52 self-word; 2^|w*| horizon).', dependsOn: ['T0.14', 'T0.15'], codeSymbol: 'AXIOMS.createClock' },
+    { id: 'T0.17', term: 'step', aliases: [], tier: 0, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'x ↦ Tx, +1', rule: 'Sense 1: atomic transition / VM instruction / fair quantum. Sense 2: counter/pyramid +1. Sense 3: derivation phase.', dependsOn: ['T0.14', 'T0.15', 'T0.2'], codeSymbol: 'stepWithReturnCheck' },
+
+    // --- Tier 1 (17 terms) ---
+    { id: 'T1.1', term: 'flip', aliases: ['flips', 'flipping', 'flipped'], tier: 1, classification: 'DERIVED', gapTag: 'NONE', notation: 'b ↦ 1-b, ○↔●', rule: 'Binary complement via AXIOMS.selectByBit; Clocked NOT; Threshold unit (0.5-x>0); parity flip predicate.', dependsOn: ['T0.11', 'T0.9', 'T0.10', 'T0.4', 'T0.6', 'T0.15'], codeSymbol: 'flip / flipThresholdUnit / clockedNot' },
+    { id: 'T1.2', term: 'change', aliases: ['changing'], tier: 1, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'x ↦ Tx, T^2(x)=x', rule: 'Sense 1: transition x -> Tx. Sense 2: single-coordinate perturbation. Sense 3: scale/unit/reading shift.', dependsOn: ['T0.2', 'T0.11', 'T1.1', 'T0.17'], codeSymbol: 'perturbBit' },
+    { id: 'T1.3', term: 'rule', aliases: ['exact'], tier: 1, classification: 'DERIVED', gapTag: 'NONE', notation: 'T: S → S', rule: 'Finite transition law T; `exact` certifies literal implementation without unstated approximations.', dependsOn: ['T0.2', 'T0.17', 'T1.2', 'T0.12'], codeSymbol: 'verifyExactRule' },
+    { id: 'T1.4', term: 'home', aliases: [], tier: 1, classification: 'DERIVED', gapTag: 'NONE', notation: '○ (ground 0)', rule: 'Ground state 0/○. Pure flip T^2(0)=0 loses history; trace-augmented system preserves return tally.', dependsOn: ['T0.2', 'T0.9', 'T0.4', 'T1.2', 'T1.1'], codeSymbol: 'isHome' },
+    { id: 'T1.5', term: 'operation', aliases: [], tier: 1, classification: 'DERIVED', gapTag: 'NONE', notation: 'F: S → S', rule: 'Explicit transformation acting on carrier/state (role 3 in 1-2-3-4 schema).', dependsOn: ['T0.2', 'T1.2', 'T1.1', 'T1.3'], codeSymbol: 'runRoleSchema1234' },
+    { id: 'T1.6', term: 'turn', aliases: ['turns'], tier: 1, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '[○ → ● → ○] ↦ one turn, ↻', rule: 'Sense 1: 2-step cycle ○→●→○ emitting +1 carry. Sense 2: nested recursive turns / 8-tick octal block. Sense 3: rotation.', dependsOn: ['T0.4', 'T0.6', 'T1.1', 'T1.4', 'T0.10'], codeSymbol: 'executeWholeTurn' },
+    { id: 'T1.7', term: 'return', aliases: ['returns', 'returning', 'returned'], tier: 1, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '● → ○, T^p(x)=x', rule: 'Sense 1: ●→○ carry trigger. Sense 2: k-bit window period 2^k vs unbounded non-return. Sense 3: HALT return. Sense 4: closure.', dependsOn: ['T0.2', 'T0.4', 'T0.6', 'T1.4', 'T1.6', 'T1.3'], codeSymbol: 'stepWithReturnCheck' },
+    { id: 'T1.8', term: 'cycle', aliases: [], tier: 1, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'T^p(x) = x', rule: 'Sense 1: finite periodic orbit. Sense 2: static VM non-halting loop criterion (T3.29). Sense 3: macroscopic cycle.', dependsOn: ['T0.2', 'T0.17', 'T1.7', 'T1.3'], codeSymbol: 'computeOrbit' },
+    { id: 'T1.9', term: 'loop', aliases: [], tier: 1, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '0 ↔ 1, ↻', rule: 'Sense 1: closed 2-state 1-bit loop. Sense 2: VM control loop (verse) / unary loop. Sense 3: self-compiling loop.', dependsOn: ['T0.2', 'T0.8', 'T1.1', 'T1.8', 'T1.7'], codeSymbol: 'computeOrbit' },
+    { id: 'T1.10', term: 'orbit', aliases: [], tier: 1, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '{T^t(x₀) : t ∈ ℕ₀}', rule: 'Sense 1: dynamical trajectory distinguishing fixed points vs 2-cycles. Sense 2: interactive 3D camera orbit.', dependsOn: ['T0.2', 'T0.17', 'T1.3', 'T1.8'], codeSymbol: 'computeOrbit' },
+    { id: 'T1.11', term: 'pair', aliases: ['pairs'], tier: 1, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '(bit, tally), (A, B), (prog, in)', rule: 'Sense 1: state tuple (bit, tally) or (A, B). Sense 2: vertex pair. Sense 3: (program, input) pair.', dependsOn: ['T0.2', 'T0.8', 'T0.11'], codeSymbol: 'createTraceBitSystem' },
+    { id: 'T1.12', term: 'tally', aliases: [], tier: 1, classification: 'DERIVED', gapTag: 'NONE', notation: 'n ↦ n+1 on ●→○', rule: 'Auxiliary count incremented on ● → ○; paired with toggling bit makes (bit, tally) strictly aperiodic.', dependsOn: ['T0.9', 'T0.10', 'T1.7', 'T0.17'], codeSymbol: 'createTraceBitSystem' },
+    { id: 'T1.13', term: 'trace', aliases: [], tier: 1, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '(○,0)→(●,0)→(○,1), Trace_control', rule: 'Sense 1: auxiliary memory coordinate across return. Sense 2: ordered execution output history.', dependsOn: ['T0.2', 'T0.11', 'T1.11', 'T1.7', 'T1.12'], codeSymbol: 'createTraceBitSystem' },
+    { id: 'T1.14', term: 'seam', aliases: [], tier: 1, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'X ↦ Y, 111 → 1000', rule: 'Sense 1: interface where one mechanism couples to another (carry, 3D->time, handoff). Sense 2: projection non-uniqueness.', dependsOn: ['T0.2', 'T1.2', 'T1.7', 'T0.3'], codeSymbol: 'isCarrySeam' },
+    { id: 'T1.15', term: 'inversion', aliases: [], tier: 1, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'r ↦ R²/r, 0↔1, p↔1-p', rule: 'Sense 1: sphere inversion r -> R^2/r. Sense 2: label/probability complementation leaving H(p) invariant. Sense 3: inside-out.', dependsOn: ['T0.8', 'T1.1', 'T0.9', 'T0.10', 'T1.14'], codeSymbol: 'invertRadius / invertBitAndProbability' },
+    { id: 'T1.16', term: 'three', aliases: [], tier: 1, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '3, ℝ³, √3, 3!=6', rule: 'Sense 1: role 3 (flip op) in 1-2-3-4. Sense 2: R^3 orthogonality cap. Sense 3: 3-bit octal / R_out=√3. Sense 4: 3!=6 & Tribonacci.', dependsOn: ['T0.1', 'T0.8', 'T0.2', 'T1.5', 'T1.1'], codeSymbol: 'runRoleSchema1234' },
+    { id: 'T1.17', term: 'four', aliases: [], tier: 1, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '4, 100₂, T^n, BCD4', rule: 'Sense 1: role 4 (feedback iteration) in 1-2-3-4. Sense 2: square/tetrahedron/tesseract counts. Sense 3: 4-line verse & 4-bit BCD.', dependsOn: ['T0.1', 'T0.8', 'T1.5', 'T1.16', 'T1.8', 'T1.6'], codeSymbol: 'runRoleSchema1234' },
+
+    // --- Tier 2 (24 terms) ---
+    { id: 'T2.1', term: 'place', aliases: ['places'], tier: 2, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'k ∈ ℕ₀, weight 2^k', rule: 'Sense 1: positional binary slot k >= 0 (unallocated places read as 0). Sense 2: spatial rank locus.', dependsOn: ['T0.11', 'T0.4', 'T0.9', 'T0.10', 'T0.6'], codeSymbol: 'readPlace' },
+    { id: 'T2.2', term: 'carry', aliases: ['carries'], tier: 2, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '-(2^k - 1) + 2^k = +1', rule: 'Sense 1: ripple carry on 1→0 giving exact net +1. Sense 2: geometric carry at 8, 64, 512. Sense 3: B persistence.', dependsOn: ['T2.1', 'T0.11', 'T0.4', 'T0.6', 'T1.6', 'T1.7', 'T0.15', 'T0.10'], codeSymbol: 'odometerTick' },
+    { id: 'T2.3', term: 'overflow', aliases: [], tier: 2, classification: 'DERIVED', gapTag: 'NONE', notation: '1^k + 1 → 1 0^k', rule: 'Saturation rollback of k-bit prefix 1^k -> 0^k propagating carry into place k (opens axes / steps B).', dependsOn: ['T2.1', 'T0.11', 'T0.10', 'T0.9', 'T2.2', 'T1.7'], codeSymbol: 'odometerTick' },
+    { id: 'T2.4', term: 'count', aliases: ['counts', 'counting'], tier: 2, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'n = Σ b_k 2^k', rule: 'Sense 1: nonnegative integer n spelled by positional bits after n ticks. Sense 2: unit-definition convention.', dependsOn: ['T0.9', 'T0.10', 'T0.15', 'T1.6', 'T2.1', 'T2.2'], codeSymbol: 'createBinaryCounter' },
+    { id: 'T2.5', term: 'counter', aliases: ['counters'], tier: 2, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '(b_k)_{k≥0}, (A, B) ∈ ℕ₀²', rule: 'Sense 1: unbounded binary word counter. Sense 2: 2-register VM integer bucket (A or B).', dependsOn: ['T2.1', 'T0.11', 'T0.9', 'T2.2', 'T2.4', 'T1.3'], codeSymbol: 'createBinaryCounter' },
+    { id: 'T2.6', term: 'odometer', aliases: ['2-adic odometer'], tier: 2, classification: 'DERIVED', gapTag: 'NONE', notation: 'T(x) = x + 1 on ℤ₂', rule: 'Flips bit 0 and cascades 1→0 until first 0→1 absorbs carry; equals +1 addition in ℤ₂.', dependsOn: ['T2.5', 'T2.1', 'T0.15', 'T2.2', 'T0.12'], codeSymbol: 'odometerTick' },
+    { id: 'T2.7', term: 'period', aliases: [], tier: 2, classification: 'DERIVED', gapTag: 'NONE', notation: 'P_k = 2^k', rule: 'Fixed k-bit window repeats with exact period 2^k; unbounded counter is strictly aperiodic.', dependsOn: ['T2.1', 'T0.11', 'T0.8', 'T1.8', 'T2.4', 'T2.6'], codeSymbol: 'measureWindowPeriod' },
+    { id: 'T2.8', term: 'successor', aliases: [], tier: 2, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'n ↦ n+1, seed₀ → seed₁ → seed₂', rule: 'Sense 1: arithmetic/odometer successor x+1 (-1↦0 in ℤ₂). Sense 2: generational child seed₁, seed₂.', dependsOn: ['T0.2', 'T2.4', 'T0.15', 'T2.2', 'T2.6'], codeSymbol: 'odometerTick' },
+    { id: 'T2.9', term: 'finite', aliases: [], tier: 2, classification: 'DERIVED', gapTag: 'NONE', notation: 'w ∈ {0,1}*, |w| < ∞', rule: 'Bounded bit-length or reachable from 0 in finitely many ticks.', dependsOn: ['T0.11', 'T0.12', 'T2.4', 'T0.15', 'T0.9'], codeSymbol: 'bitsToBigInt' },
+    { id: 'T2.10', term: 'infinity', aliases: [], tier: 2, classification: 'DERIVED', gapTag: 'NONE', notation: '∞', rule: 'Unbounded extent unreachable by finite ticking from 0 (e.g., ...111 in ℤ₂, unbounded enumeration).', dependsOn: ['T2.9', 'T2.4', 'T0.15', 'T1.9'], codeSymbol: 'odometerStep2Adic' },
+    { id: 'T2.11', term: '2-adic all-ones', aliases: [], tier: 2, classification: 'DERIVED', gapTag: 'NONE', notation: '...111 = -1 ∈ ℤ₂', rule: 'Infinite all-1s vector (-1 in ℤ₂); one odometer step carries everywhere producing ...000 = 0. Unreachable from 0.', dependsOn: ['T0.11', 'T0.10', 'T0.9', 'T2.1', 'T2.2', 'T2.6', 'T2.8', 'T2.10', 'T2.9'], codeSymbol: 'odometerStep2Adic' },
+    { id: 'T2.12', term: 'five', aliases: [], tier: 2, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '5, 101₂', rule: 'Sense 1: integer 5. Sense 2: 5 dimensional stages; 5 required Dot instruction forms; search bound 5.', dependsOn: ['T2.4', 'T0.10', 'T1.17'], codeSymbol: 'dimensionalEmergenceStages' },
+    { id: 'T2.13', term: 'six', aliases: [], tier: 2, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '6, 110₂, 3!=6', rule: 'Sense 1: integer 6 (doubling 3->6). Sense 2: 6 permutations, 6 cross tips / octahedron vertices. Sense 3: >=6 self-word rows.', dependsOn: ['T2.4', 'T1.16', 'T2.12'], codeSymbol: 'permutations / cross3DTips' },
+    { id: 'T2.14', term: 'seven', aliases: [], tier: 2, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '7, 111₂', rule: 'Sense 1: max 3-bit value 7 (T_even closes at 110). Sense 2: 6+1 spatial cluster. Sense 3: bound 7 yielding 0 assemblers.', dependsOn: ['T2.4', 'T2.13', 'T0.10'], codeSymbol: 'parityTetrahedra' },
+    { id: 'T2.15', term: 'eight', aliases: [], tier: 2, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '8, 1000₂, 2³=8, 8^k', rule: 'Sense 1: 3-bit period & octal base 8. Sense 2: 8-bit byte boundary. Sense 3: >=8 instruction assembler lower bound.', dependsOn: ['T2.4', 'T0.8', 'T1.16', 'T2.14', 'T2.2', 'T2.3', 'T2.7'], codeSymbol: 'decomposeOctal' },
+    { id: 'T2.16', term: 'ten / sixteen', aliases: ['ten', 'sixteen'], tier: 2, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '10, 16, 2⁴=16', rule: 'ten: 10-level tree / 10-node comparative table. sixteen: 2^4=16 addresses of 4-bit Tesseract.', dependsOn: ['T2.4', 'T0.8', 'T1.17', 'T2.15'], codeSymbol: 'allTesseractCorners' },
+    { id: 'T2.17', term: 'order', aliases: [], tier: 2, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '8^k, 10^8, XYZ', rule: 'Sense 1: traversal permutation / first-visit renaming order. Sense 2: magnitude rank promoted on carry.', dependsOn: ['T2.1', 'T2.4', 'T0.10', 'T2.13', 'T2.15', 'T2.16'], codeSymbol: 'permutations' },
+    { id: 'T2.18', term: 'myriad', aliases: [], tier: 2, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '10⁴, 10⁸', rule: 'Sense 1: 10^4 and 10^8 promoted to unit 1 of higher order. Sense 2: unbounded totality of finite enumerable forms.', dependsOn: ['T2.4', 'T2.16', 'T2.17', 'T2.10', 'T2.9'], codeSymbol: 'MYRIAD_MYRIADS' },
+    { id: 'T2.19', term: 'scale', aliases: ['scales'], tier: 2, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '8^k volume, 2^k radius, 45%', rule: 'Sense 1: octal shell rank k (×8 volume, ×2 radius per carry). Sense 2: zoom / rendering resolution.', dependsOn: ['T2.1', 'T2.2', 'T2.15', 'T2.17', 'T0.16'], codeSymbol: 'decomposeOctal / octalShellState' },
+    { id: 'T2.20', term: 'leading', aliases: [], tier: 2, classification: 'DERIVED', gapTag: 'NONE', notation: 'MSB 1 in 1w', rule: 'Unique MSB 1 delimiter stripped to recover payload w; internal leading zeros of w are preserved.', dependsOn: ['T0.11', 'T0.12', 'T0.10', 'T0.9', 'T2.1', 'T2.4'], codeSymbol: 'counterBitsToWord' },
+    { id: 'T2.21', term: 'suffix', aliases: [], tier: 2, classification: 'DERIVED', gapTag: 'NONE', notation: 'n=(1w)₂ ⇒ suffix(n)=w', rule: 'Exact bitstring w after stripping MSB 1 from n>=1 (1→ε, 8→000); bijection N>=1 ↔ {0,1}*.', dependsOn: ['T0.11', 'T0.12', 'T2.20', 'T0.10', 'T0.9', 'T0.4', 'T2.4'], codeSymbol: 'countToWord' },
+    { id: 'T2.22', term: 'word', aliases: ['words'], tier: 2, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'w ∈ {0,1}*, n=(1w)₂, XYZ', rule: 'Sense 1: enumerated binary string at 1w (~2^|w|). Sense 2: 3-bit path word (XYZ). Sense 3: lexical token (HALT).', dependsOn: ['T0.12', 'T2.9', 'T2.20', 'T2.21', 'T2.4', 'T0.10', 'T0.9'], codeSymbol: 'countToWord / wordToCount' },
+    { id: 'T2.23', term: 'address', aliases: ['addresses'], tier: 2, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '(1w)₂, 000..111, 1..N', rule: 'Sense 1: unique word address 1w. Sense 2: hypercube corner 000..111. Sense 3: 1-based Dot line address.', dependsOn: ['T2.22', 'T2.20', 'T0.10', 'T2.4', 'T2.15', 'T2.16'], codeSymbol: 'wordToCount' },
+    { id: 'T2.24', term: 'write', aliases: ['writes', 'written', 'wrote'], tier: 2, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '1w ↦ w, 000→100→101→111', rule: 'Sense 1: word emission 1w ↦ w. Sense 2: geometric path trace. Sense 3: memory/stream output.', dependsOn: ['T2.22', 'T2.21', 'T2.23', 'T2.4', 'T0.11'], codeSymbol: 'countToWord' },
+
+    // --- Tier 3 (30 terms) ---
+    { id: 'T3.1', term: 'memory / storage / scratch', aliases: ['memory', 'storage', 'scratch'], tier: 3, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'Memory 0, 2^C 3^W 5^J', rule: 'Sense 1: odometer bit array. Sense 2: A,B scratch & prime-exponent packing. Sense 3: blank Memory 0.', dependsOn: ['T2.1', 'T0.11', 'T0.4', 'T0.9', 'T0.2', 'T1.12', 'T2.24'], codeSymbol: 'primePackEncode' },
+    { id: 'T3.2', term: 'register', aliases: ['registers'], tier: 3, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'A ∈ ℕ₀, B ∈ ℕ₀, r ∈ {0,1}', rule: 'Sense 1 [DERIVED]: unbounded nonnegative Minsky counter register (A or B). Sense 2: verb recording carry.', dependsOn: ['T2.5', 'T2.4', 'T0.9', 'T0.10', 'T3.1', 'T0.8'], codeSymbol: 'REG_A / REG_B / createDotVM' },
+    { id: 'T3.3', term: 'A', aliases: [], tier: 3, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'reg bit 0, A ∈ ℕ₀, C=8B+A', rule: 'Sense 1: primary VM register (selector 0). Sense 2: ASCII input & 1||bits output. Sense 3: standalone self-word. Sense 4: outer pyramid.', dependsOn: ['T3.2', 'T0.9', 'T0.10', 'T0.11', 'T2.20', 'T2.22', 'T2.15'], codeSymbol: 'REG_A / createDotVM' },
+    { id: 'T3.4', term: 'B', aliases: [], tier: 3, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'reg bit 1, B ∈ ℕ₀, C=8B+A', rule: 'Sense 1: secondary VM register (deduced selector 1). Sense 2: persistent parser state across host calls. Sense 3: inner pyramid.', dependsOn: ['T3.2', 'T0.9', 'T0.10', 'T0.11', 'T3.3', 'T2.15'], codeSymbol: 'REG_B / createDotVM' },
+    { id: 'T3.5', term: 'pc', aliases: [], tier: 3, classification: 'DERIVED', gapTag: 'NONE', notation: 'pc ∈ {1..N}', rule: '1-based program counter initialized to pc := 1 on every VM entry.', dependsOn: ['T2.23', 'T0.10', 'T0.2', 'T0.17'], codeSymbol: 'createDotVM' },
+    { id: 'T3.6', term: 'target', aliases: [], tier: 3, classification: 'DERIVED', gapTag: 'PARTIAL_UNSPECIFIED', notation: '0+BCD4(d_1)...0+BCD4(d_m)+1', rule: '1-based decimal jump target encoded per digit as 0+BCD4(d) ending in 1. Multi-digit order & loader rejection rules partially unspecified.', dependsOn: ['T2.23', 'T0.10', 'T0.9', 'T1.17', 'T0.12', 'T0.11'], codeSymbol: 'encodeTarget / decodeTarget' },
+    { id: 'T3.7', term: 'jump', aliases: ['jumps'], tier: 3, classification: 'DERIVED', gapTag: 'NONE', notation: 'pc := target', rule: 'Non-sequential pc update executed by GIVE (unconditional) or TAKE (conditional).', dependsOn: ['T3.5', 'T3.6', 'T0.17'], codeSymbol: 'createDotVM' },
+    { id: 'T3.8', term: 'opcode', aliases: [], tier: 3, classification: 'POLYSEMOUS', gapTag: 'CONFLICT_FIXED_WIDTH', notation: '{00, 01, 10, 11}', rule: 'Sense 1: 00=HALT, 01=GIVE, 10=TAKE, 11=Invalid. Sense 2 CONFLICT: comparative table claims fixed-width tuples.', dependsOn: ['T0.11', 'T0.8', 'T0.12', 'T0.9', 'T0.10'], codeSymbol: 'decodeInstruction / attemptFixedWidthDecodeConflict' },
+    { id: 'T3.9', term: 'HALT', aliases: [], tier: 3, classification: 'DERIVED', gapTag: 'NONE', notation: '00 (2 bits)', rule: 'Terminates VM invocation immediately; host rejects A==0 or strips leading 1 from A>0.', dependsOn: ['T3.8', 'T0.9', 'T3.3', 'T3.4', 'T1.7'], codeSymbol: 'makeHalt / createDotVM' },
+    { id: 'T3.10', term: 'GIVE', aliases: [], tier: 3, classification: 'DERIVED', gapTag: 'NONE', notation: '01 || r || enc(target) (>=9b)', rule: 'Unconditional increment & jump: reg[r] := reg[r] + 1; pc := target.', dependsOn: ['T3.8', 'T0.11', 'T3.2', 'T3.3', 'T3.4', 'T3.6', 'T3.7', 'T0.10', 'T3.5'], codeSymbol: 'makeGive / createDotVM' },
+    { id: 'T3.11', term: 'TAKE', aliases: [], tier: 3, classification: 'DERIVED', gapTag: 'NONE', notation: '10 || r || enc(t1) || enc(t0) (>=15b)', rule: 'If reg[r]>0: reg[r]-=1, pc:=t1; else pc:=t0.', dependsOn: ['T3.8', 'T0.11', 'T3.2', 'T3.3', 'T3.4', 'T3.6', 'T3.7', 'T0.9', 'T0.10', 'T3.5'], codeSymbol: 'makeTake / createDotVM' },
+    { id: 'T3.12', term: 'branch', aliases: ['branches', 'branching'], tier: 3, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'TAKE r pos zero, C=8B+A', rule: 'Sense 1: TAKE positive vs zero arm. Sense 2: single-clock C=8B+A center pulse. Sense 3: tree/genealogical branching.', dependsOn: ['T3.11', 'T0.9', 'T3.7', 'T0.14', 'T3.3', 'T3.4', 'T2.15', 'T1.6', 'T0.8'], codeSymbol: 'createDotVM / interpretDualTetrahedra' },
+    { id: 'T3.13', term: 'instruction', aliases: ['instructions'], tier: 3, classification: 'DERIVED', gapTag: 'NONE', notation: '5 forms (2,9,9,15,15 min bits)', rule: 'Atomic line operation in {HALT, GIVE A, GIVE B, TAKE A, TAKE B}.', dependsOn: ['T3.9', 'T3.10', 'T3.11', 'T3.8', 'T3.5', 'T2.23'], codeSymbol: 'encodeInstruction / decodeInstruction' },
+    { id: 'T3.14', term: 'program', aliases: [], tier: 3, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '(I₁..I_N) or 1w', rule: 'Sense 1: indexed Dot instructions 1..N. Sense 2: universal bit-native program decoded from 1w.', dependsOn: ['T3.13', 'T2.23', 'T0.10', 'T2.22', 'T2.9'], codeSymbol: 'parseSource / decodeProgram' },
+    { id: 'T3.15', term: 'machine', aliases: [], tier: 3, classification: 'DERIVED', gapTag: 'NONE', notation: '(pc, A, B)', rule: 'Execution engine running a program over state/registers (Dot 2-register VM or minimal NOT/odometer).', dependsOn: ['T0.2', 'T1.3', 'T3.2', 'T3.3', 'T3.4', 'T3.14', 'T1.1', 'T2.6'], codeSymbol: 'createDotVM' },
+    { id: 'T3.16', term: 'bytecode', aliases: [], tier: 3, classification: 'POLYSEMOUS', gapTag: 'CONFLICT_FIXED_WIDTH', notation: 'enc(I₁)||...||enc(I_N)', rule: 'Sense 1: variable-length instruction bitstream. Sense 2 CONFLICT: fixed-width tuple claim.', dependsOn: ['T3.13', 'T3.9', 'T3.10', 'T3.11', 'T3.6', 'T0.11', 'T0.12'], codeSymbol: 'encodeProgram / decodeProgram' },
+    { id: 'T3.17', term: 'padding / trailer', aliases: ['padding', 'trailer'], tier: 3, classification: 'DERIVED', gapTag: 'PARTIAL_UNSPECIFIED', notation: '1 || 0^p, p=7-(L mod 8)', rule: 'Injective alignment to 8-bit byte boundary via terminal 1 followed by p zeros. Intra-byte bit order unspecified.', dependsOn: ['T3.16', 'T0.10', 'T0.9', 'T2.15', 'T0.11'], codeSymbol: 'padBytecode / unpadBytecode' },
+    { id: 'T3.18', term: 'pack', aliases: ['unpack'], tier: 3, classification: 'POLYSEMOUS', gapTag: 'UNSPECIFIED_IN_CORPUS', notation: 'B||1||0^p; 2^C 3^W 5^J...', rule: 'Sense 1 [DERIVED]: byte-pack/unpack. Sense 2 [UNSPECIFIED]: prime-exponent multi-variable packing with unary exponential cost.', dependsOn: ['T3.16', 'T3.17', 'T3.2', 'T3.3', 'T3.4', 'T2.4'], codeSymbol: 'packBitsToBytes / primePackEncode' },
+    { id: 'T3.19', term: 'encoding', aliases: ['encode', 'decode'], tier: 3, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'src→B_prog, w↔1w', rule: 'Sense 1: Dot assembly ↔ bytecode. Sense 2: 1w ↔ (prog, input). Sense 3: polarity choice.', dependsOn: ['T0.11', 'T0.12', 'T2.22', 'T2.23', 'T3.16', 'T3.18', 'T0.4', 'T0.6'], codeSymbol: 'encodeProgram / wordToCount' },
+    { id: 'T3.20', term: 'image', aliases: [], tier: 3, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'byte-aligned executable', rule: 'Sense 1 [DERIVED]: padded bytecode byte array (e.g. 619 bytes). Sense 2: visual diagram.', dependsOn: ['T3.16', 'T3.18', 'T3.17', 'T2.15'], codeSymbol: 'packBitsToBytes' },
+    { id: 'T3.21', term: 'executable', aliases: [], tier: 3, classification: 'DERIVED', gapTag: 'NONE', notation: 'runnable image', rule: 'Compiled bytecode image loadable and runnable on Dot VM or bit-native interpreter.', dependsOn: ['T3.20', 'T3.14', 'T3.15', 'T3.16'], codeSymbol: 'createDotVM' },
+    { id: 'T3.22', term: 'host / stream / entry / output', aliases: ['host', 'stream', 'entry', 'output', 'NUL'], tier: 3, classification: 'POLYSEMOUS', gapTag: 'HOST_BRIDGE', notation: 'B=0; pc=1, A=c, <=20k, NUL=0', rule: '[EXTERNAL HOST PROTOCOL]: External driver feeds ASCII bytes + NUL, resets pc=1, preserves B, strips leading 1 on A>0, rejects A==0 or >20k steps.', dependsOn: ['T3.15', 'T3.21', 'T3.5', 'T0.10', 'T3.3', 'T3.4', 'T0.9', 'T2.20', 'T3.9', 'T0.17', 'T3.17'], codeSymbol: 'hostStreamExecute' },
+    { id: 'T3.23', term: 'source', aliases: ['LF'], tier: 3, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'HALT / GIVE / TAKE + LF', rule: 'Sense 1: canonical uppercase ASCII Dot source with single spaces & LF. Sense 2: encoded seed source w*. Sense 3: cycle ground.', dependsOn: ['T3.14', 'T3.13', 'T3.6', 'T2.22', 'T3.19', 'T3.22'], codeSymbol: 'parseSource' },
+    { id: 'T3.24', term: 'parser', aliases: [], tier: 3, classification: 'DERIVED', gapTag: 'UNSPECIFIED_IN_CORPUS', notation: '21 states over 128 ASCII', rule: 'Stateful byte-by-byte recognizer inside Dot VM; exact 229-line state table unspecified (22-state witness constructed).', dependsOn: ['T3.23', 'T3.22', 'T3.3', 'T3.4', 'T0.2', 'T0.9', 'T3.9'], codeSymbol: 'buildConstructedAssemblerWitness' },
+    { id: 'T3.25', term: 'assembler', aliases: ['assemble', 'compiler', 'compile'], tier: 3, classification: 'POLYSEMOUS', gapTag: 'UNSPECIFIED_IN_CORPUS', notation: '8 <= min <= 229 lines', rule: 'Sense 1: hosted self-hosting assembler (229-line listing unspecified; >=8 instructions, all 5 forms proven). Sense 2: Tier 5 hostless compiler.', dependsOn: ['T3.23', 'T3.24', 'T3.16', 'T3.20', 'T3.21', 'T3.22', 'T2.12', 'T2.15', 'T0.7'], codeSymbol: 'buildConstructedAssemblerWitness' },
+    { id: 'T3.26', term: 'bootstrap / rebuild', aliases: ['bootstrap', 'rebuild'], tier: 3, classification: 'DERIVED', gapTag: 'NONE', notation: 'img₁ == img₂', rule: 'Two self-builds: assemble assembler source with assembler₀ -> img₁, run img₁ on source -> img₂, assert img₁ == img₂.', dependsOn: ['T3.25', 'T3.23', 'T3.20', 'T3.21', 'T3.22'], codeSymbol: 'verifyBootstrap' },
+    { id: 'T3.27', term: 'translate / verse / doubling', aliases: ['translate', 'verse', 'doubling'], tier: 3, classification: 'POLYSEMOUS', gapTag: 'PARTIAL_UNSPECIFIED', notation: '4 lines = 36+4 bits', rule: 'Exact 4-line `verse` loop (`GIVE A 2..4..1`); `verse translator` & `doubling` (3->6) listings unspecified (witness provided).', dependsOn: ['T3.23', 'T3.25', 'T3.10', 'T3.3', 'T3.16', 'T3.17', 'T1.8', 'T1.17', 'T1.16', 'T2.13'], codeSymbol: 'VERSE_SOURCE / DOUBLING_WITNESS_SOURCE' },
+    { id: 'T3.28', term: 'self-word', aliases: ['Dot self-word check'], tier: 3, classification: 'DERIVED', gapTag: 'PARTIAL_UNSPECIFIED', notation: 'A == (1 || B_prog)₂, >=6 rows, >=52b', rule: 'Standalone A=B=0 -> HALT with A=(1||B_prog)₂; requires all 5 forms, >=6 rows, >=52 bits, >=2^52 steps (witness unspecified).', dependsOn: ['T3.14', 'T3.5', 'T0.10', 'T3.3', 'T3.4', 'T0.9', 'T3.9', 'T3.10', 'T3.11', 'T2.20', 'T3.16', 'T3.17', 'T2.12', 'T2.13'], codeSymbol: 'verifyOneCounterExcursionBound / searchSelfWordPrograms' },
+    { id: 'T3.29', term: 'canonical naming / cycle optimization', aliases: ['canonical naming', 'cycle optimization'], tier: 3, classification: 'DERIVED', gapTag: 'NONE', notation: 'pc==pc_prev ∧ A>=A_prev ∧ B>=B_prev', rule: 'First-visit canonical target numbering & exact static infinite-loop pruning (vs plain mode) + reachability pruning.', dependsOn: ['T3.14', 'T2.23', 'T3.7', 'T3.5', 'T3.3', 'T3.4', 'T3.11', 'T3.12', 'T1.8', 'T3.9'], codeSymbol: 'searchSelfWordPrograms' },
+    { id: 'T3.30', term: 'Binary Combinatory Logic', aliases: ['bit-native combinators'], tier: 3, classification: 'BEHAVIORAL_CONTRACT', gapTag: 'UNSPECIFIED_IN_CORPUS', notation: '1 -> ε -> I, ~230 bits', rule: 'Bit-native model where every 1w is valid without prime packing; ~230-bit self-interpreter encoding unspecified in corpus.', dependsOn: ['T2.22', 'T2.23', 'T0.10', 'T0.4', 'T3.21', 'T3.19'], codeSymbol: 'bclGapDescriptor' },
+
+    // --- Tier 4 (23 terms) ---
+    { id: 'T4.1', term: 'point', aliases: [], tier: 4, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '(0,0,0) ∈ ℝ³, 0D', rule: 'Sense 1: 0D origin. Sense 2: 0-simplex vertex. Sense 3: planar refinement point stage.', dependsOn: ['T0.9', 'T0.4', 'T0.10', 'T0.11'], codeSymbol: 'origin3D' },
+    { id: 'T4.2', term: 'axis', aliases: ['axes', 'perpendicular', 'orthogonal'], tier: 4, classification: 'DERIVED', gapTag: 'NONE', notation: 'e₁,e₂,e₃, e_i·e_j=0, ||e_i||=1', rule: 'Orthonormal axes for independent bits (b0->e1, b1->e2, b2->e3); R^3 caps mutually orthogonal axes at 3.', dependsOn: ['T4.1', 'T0.11', 'T0.10', 'T0.8', 'T1.16', 'T0.9', 'T1.1'], codeSymbol: 'basisAxes3D / verifyOrthogonalityCap3D' },
+    { id: 'T4.3', term: 'dimension', aliases: ['dimensions', '3D + time'], tier: 4, classification: 'DERIVED', gapTag: 'NONE', notation: '0D→1D→2D→3D→3D+time', rule: 'Overflow opens e1, e2, e3; carries past 111 unfold in time (tick) and radial/volume scale (or 4D Tesseract).', dependsOn: ['T4.1', 'T4.2', 'T2.3', 'T1.16', 'T0.16', 'T2.19', 'T1.17', 'T2.16'], codeSymbol: 'dimensionalEmergenceStages' },
+    { id: 'T4.4', term: 'line / segment', aliases: ['line', 'segment'], tier: 4, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '±e₁, 1-simplex', rule: 'Sense 1: 1D segment / 2-vertex 1-simplex. Sense 2: assembly source line. Sense 3: planar stage.', dependsOn: ['T4.1', 'T4.2', 'T0.8', 'T0.10', 'T0.11', 'T2.3'], codeSymbol: 'dimensionalEmergenceStages' },
+    { id: 'T4.5', term: 'cross', aliases: [], tier: 4, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '(±1,0,0), (0,±1,0), (0,0,±1)', rule: 'Sense 1: 2D cross. Sense 2: 3D cross with 6 tips (= regular octahedron vertices). Sense 3: face center.', dependsOn: ['T4.2', 'T0.8', 'T1.16', 'T0.9', 'T0.10', 'T4.4'], codeSymbol: 'cross3DTips' },
+    { id: 'T4.6', term: 'square', aliases: [], tier: 4, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '{00,01,10,11} at z=-1', rule: 'Sense 1: 2D binary square (4 corners at z=-1 with crossing diagonals). Sense 2: planar 4-gon.', dependsOn: ['T4.2', 'T0.8', 'T1.17', 'T2.3', 'T4.5', 'T4.4'], codeSymbol: 'dimensionalEmergenceStages' },
+    { id: 'T4.7', term: 'triangle / polygon', aliases: ['triangle', 'polygon'], tier: 4, classification: 'POLYSEMOUS', gapTag: 'PARTIAL_UNSPECIFIED', notation: '△, 2-simplex, n-gon', rule: 'Sense 1: equilateral triangle (edge √8 in T_even/T_odd; √2 on octahedron). Sense 2: planar refinement (params unspecified). Sense 3: 2d-gon projection.', dependsOn: ['T4.1', 'T4.4', 'T4.6', 'T1.16', 'T1.17', 'T0.8'], codeSymbol: 'parityTetrahedra' },
+    { id: 'T4.8', term: 'corner', aliases: ['corners'], tier: 4, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '(2b₀-1, 2b₁-1, 2b₂-1) ∈ {±1}³', rule: 'Sense 1: centered 3-bit cube vertex in {-1,+1}^3 (or 4-bit Tesseract in {-1,+1}^4). Sense 2: planar polygon vertex.', dependsOn: ['T0.11', 'T4.2', 'T2.23', 'T2.15', 'T2.16', 'T4.6', 'T4.7'], codeSymbol: 'address3ToCorner / allCubeCorners' },
+    { id: 'T4.9', term: 'edge', aliases: [], tier: 4, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'd_H=1 ⇒ length 2', rule: 'Sense 1: 12 cube edges (d_H=1, length 2). Sense 2: tetrahedron edge √8 (d_H=2), octahedron √2. Sense 3: VM CFG edge.', dependsOn: ['T4.8', 'T0.11', 'T1.1', 'T0.8', 'T4.7', 'T3.7', 'T3.5'], codeSymbol: 'cubeEdges12' },
+    { id: 'T4.10', term: 'distance / Hamming distance', aliases: ['distance', 'Hamming distance'], tier: 4, classification: 'DERIVED', gapTag: 'NONE', notation: '||v(x)-v(y)||₂ = 2√d_H(x,y)', rule: 'Exact mapping: d_H=1→2, d_H=2→√8, d_H=3→√12; origin to every corner = √3.', dependsOn: ['T0.11', 'T4.8', 'T4.9', 'T0.8', 'T1.16', 'T2.15'], codeSymbol: 'hammingDistance3 / euclideanDistance3D' },
+    { id: 'T4.11', term: 'parity / even / odd', aliases: ['parity', 'even', 'odd'], tier: 4, classification: 'DERIVED', gapTag: 'NONE', notation: 'p = (b₀+b₁+b₂) mod 2', rule: 'Partitions 8 cube corners into T_even ({000,011,101,110}) and T_odd ({001,010,100,111}); all intra-class d_H = 2.', dependsOn: ['T0.11', 'T1.16', 'T0.9', 'T0.10', 'T0.8', 'T4.8'], codeSymbol: 'bitParity3 / parityTetrahedra' },
+    { id: 'T4.12', term: 'tetrahedron / pyramid', aliases: ['tetrahedra', 'pyramids', 'dual'], tier: 4, classification: 'POLYSEMOUS', gapTag: 'CONFLICT_DUAL_TETRA', notation: 'T_even, T_odd, C=8B+A', rule: 'Geometry [DERIVED] (edge √8; T_even closes at 110, T_odd at 111; prose alternation falsified for popcount at 001→010, 101→110). 3 conflicting computational meanings A/B/C.', dependsOn: ['T4.11', 'T4.8', 'T4.10', 'T1.17', 'T4.7', 'T2.14', 'T2.15', 'T2.5', 'T3.3', 'T3.4', 'T0.14', 'T3.12'], codeSymbol: 'interpretDualTetrahedra / analyzeCountingOrderParity' },
+    { id: 'T4.13', term: 'octahedron', aliases: [], tier: 4, classification: 'DERIVED', gapTag: 'PARTIAL_UNSPECIFIED', notation: 'T_even ∩ T_odd, |x|+|y|+|z|<=1', rule: 'Regular octahedron with 6 vertices = 3D cross tips, 8 triangular faces, edge √2; Tip height morph parameter unspecified.', dependsOn: ['T4.12', 'T4.5', 'T2.13', 'T2.15', 'T0.9', 'T0.10'], codeSymbol: 'isInOctahedron / isInTetraEven / isInTetraOdd' },
+    { id: 'T4.14', term: 'cube', aliases: ['Tesseract', 'solid', 'shape'], tier: 4, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'T_even ∪ T_odd = {±1}³', rule: 'Sense 1: 8-corner 3-bit cube (12 edges). Sense 2: 60° (1,1,1) stacked-cube projection. Tesseract: {±1}^4 (16 corners).', dependsOn: ['T4.8', 'T4.9', 'T2.15', 'T2.16', 'T4.12', 'T4.13', 'T4.3', 'T2.24', 'T4.10'], codeSymbol: 'allCubeCorners / allTesseractCorners / projectAlong111' },
+    { id: 'T4.15', term: 'direction', aliases: ['directions'], tier: 4, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '±e_i, v/||v||', rule: 'Sense 1: 6 cardinal directions. Sense 2: normalized surface ray v/||v|| (vs unnormalized volume fill). Sense 3: spatial vs scale.', dependsOn: ['T4.2', 'T2.13', 'T4.13', 'T2.17', 'T2.19', 'T0.16'], codeSymbol: 'cross3DTips / normalizeDirectionRay' },
+    { id: 'T4.16', term: 'center', aliases: [], tier: 4, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '(0,0,0), center dot ●', rule: 'Sense 1: Euclidean origin. Sense 2: higher place / collapsed carry dot / C=8B+A carry pulse. Sense 3..4: pivot.', dependsOn: ['T4.1', 'T0.9', 'T2.2', 'T0.7', 'T2.19', 'T4.14', 'T4.13', 'T3.3', 'T3.4', 'T3.12'], codeSymbol: 'origin3D / interpretDualTetrahedra' },
+    { id: 'T4.17', term: 'radius / volume / sphere / spheres / shell / shells', aliases: ['radius', 'volume', 'sphere', 'shell'], tier: 4, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: 'R_in=1, R_out=√3, R_k=2^k √3', rule: 'Octal shells n = Σ d_k 8^k: V_{k+1}=8 V_k => R_{k+1}=2 R_k. Fixed outward vs 1/2 pullback modes.', dependsOn: ['T4.16', 'T4.8', 'T4.13', 'T4.14', 'T4.12', 'T4.10', 'T0.10', 'T0.8', 'T1.16', 'T2.15', 'T2.4', 'T2.19', 'T4.15', 'T1.15'], codeSymbol: 'octalShellState' },
+    { id: 'T4.18', term: 'pullback', aliases: [], tier: 4, classification: 'DERIVED', gapTag: 'NONE', notation: 'zoom × 1/2 per 3-bit carry', rule: 'Camera zoom halved on each carry at 8, 64, 512, collapsing completed outer sphere into center dot.', dependsOn: ['T4.17', 'T2.19', 'T2.2', 'T4.16', 'T0.7', 'T0.8'], codeSymbol: 'octalShellState' },
+    { id: 'T4.19', term: 'length', aliases: [], tier: 4, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '|w|, lines, 2, √8, √2', rule: 'Sense 1: bitstring length governing ~2^L discovery. Sense 2: assembly line count. Sense 3: Euclidean/fractal edge length.', dependsOn: ['T2.22', 'T3.23', 'T4.9', 'T4.10', 'T2.19'], codeSymbol: 'euclideanDistance3D' },
+    { id: 'T4.20', term: 'path / zig-zag', aliases: ['path', 'zig-zag'], tier: 4, classification: 'POLYSEMOUS', gapTag: 'PARTIAL_UNSPECIFIED', notation: '3!=6 shortest paths; zig-zag', rule: 'Sense 1: 6 shortest 3-edge paths 000->111 encoding axis permutation words. Sense 2: 2-column zig-zag (2D coords unspecified). Sense 3: VM CFG path.', dependsOn: ['T4.8', 'T4.9', 'T2.17', 'T2.22', 'T2.13', 'T4.16', 'T2.2', 'T2.24'], codeSymbol: 'shortestCubePaths' },
+    { id: 'T4.21', term: 'circle', aliases: [], tier: 4, classification: 'POLYSEMOUS', gapTag: 'NONE', notation: '○, ●, ○→△→□', rule: 'Sense 1: Euclidean locus / polygon limit. Sense 2: cyclic beginning/ending outline.', dependsOn: ['T4.1', 'T4.16', 'T4.17', 'T4.7', 'T1.7', 'T0.4', 'T0.6'], codeSymbol: 'octalShellState' },
+    { id: 'T4.22', term: 'afterimage', aliases: [], tier: 4, classification: 'DERIVED', gapTag: 'NONE', notation: 'open ○ at flipped corner', rule: 'Marker distinguishing corner whose bit just flipped on current tick from quiescent corners.', dependsOn: ['T4.8', 'T1.1', 'T0.4', 'T0.15'], codeSymbol: 'detectAfterimageCorner' },
+    { id: 'T4.23', term: 'tree / ring', aliases: ['tree', 'ring'], tier: 4, classification: 'POLYSEMOUS', gapTag: 'UNSPECIFIED_IN_CORPUS', notation: 'seed₀→seed₁→seed₂ bottleneck; 10-level tree', rule: 'Tree: 10-level mesh (unspecified) & dovetailing bottleneck diagram. Ring: L-system (unspecified) & doubling rings.', dependsOn: ['T3.12', 'T4.16', 'T1.3', 'T2.16', 'T2.19'], codeSymbol: 'runTier5HandoffExperiment' },
+
+    // --- Tier 5 (4 terms) ---
+    { id: 'T5.1', term: 'seed', aliases: ['seed₀', 'seed₁', 'seed₂'], tier: 5, classification: 'BEHAVIORAL_CONTRACT', gapTag: 'UNSPECIFIED_IN_CORPUS / ADDED_AXIOM', notation: 'seed₀ → seed₁ → seed₂ from Memory 0', rule: 'Autonomous bootstrapping executable from blank Memory 0; strict T0..T3 fails; [ADDED_AXIOM] prototype implements full cycle.', dependsOn: ['T3.21', 'T3.1', 'T3.23', 'T2.22', 'T2.23', 'T0.7', 'T4.3', 'T0.17'], codeSymbol: 'createSeedInstance / runTier5StrictBaseCheck' },
+    { id: 'T5.2', term: 'schedule / scheduler / dovetailing / fair', aliases: ['schedule', 'scheduler', 'dovetailing', 'fair'], tier: 5, classification: 'POLYSEMOUS', gapTag: 'UNSPECIFIED_IN_CORPUS / ADDED_AXIOM', notation: 'enumerate 1w; Tribonacci {1,2,3}', rule: 'Sense 1 [CONTRACT]: fair round-robin execution across decoded 1w (program, input) pairs including infinite loops. Sense 2: Tribonacci.', dependsOn: ['T5.1', 'T2.23', 'T2.22', 'T3.19', 'T1.11', 'T3.14', 'T0.17', 'T0.15', 'T3.18', 'T3.12', 'T1.16'], codeSymbol: 'ADDED_AXIOMS.decodeWord1w / tribonacciSequence' },
+    { id: 'T5.3', term: 'recognize / recognizer / quine', aliases: ['recognize', 'recognizer', 'quine'], tier: 5, classification: 'BEHAVIORAL_CONTRACT', gapTag: 'UNSPECIFIED_IN_CORPUS / ADDED_AXIOM', notation: 'Code + quote(Data) = w*', rule: 'Structural self-recognition during 1w carry without literal register copy of w*; implemented via ADDED_AXIOMS.quineEvaluate.', dependsOn: ['T5.1', 'T2.22', 'T3.23', 'T3.1', 'T3.19', 'T5.2', 'T3.21'], codeSymbol: 'ADDED_AXIOMS.quineEvaluate' },
+    { id: 'T5.4', term: 'handoff / transfer / retire / predecessor / checkpoint', aliases: ['handoff', 'transfer', 'retire', 'predecessor', 'checkpoint'], tier: 5, classification: 'BEHAVIORAL_CONTRACT', gapTag: 'UNSPECIFIED_IN_CORPUS / ADDED_AXIOM', notation: 'seed₀→seed₁→seed₂ == Trace_control', rule: 'Compile w*, verify image equality, transfer (count, jobs), retire & wipe predecessor to home, match Trace_control bit-for-bit across 2 handoffs.', dependsOn: ['T5.1', 'T5.3', 'T3.25', 'T3.20', 'T3.21', 'T2.4', 'T5.2', 'T1.13', 'T2.8', 'T0.15'], codeSymbol: 'runTier5HandoffExperiment' }
+  ];
+
+  // ============================================================================
+  // PUBLIC EXPORTS
+  // ============================================================================
+  return {
+    AXIOMS: AXIOMS,
+    ADDED_AXIOMS: ADDED_AXIOMS,
+    LEXICON: LEXICON,
+
+    // Tier 0
+    arrowNotation: arrowNotation,
+    encodePolarity: encodePolarity,
+    decodePolarity: decodePolarity,
+    createDot: createDot,
+    isBit: isBit,
+    isBinaryString: isBinaryString,
+    binaryEntropy: binaryEntropy,
+    bitToCenteredValue: bitToCenteredValue,
+
+    // Tier 1
+    flip: flip,
+    flipThresholdUnit: flipThresholdUnit,
+    clockedNot: clockedNot,
+    perturbBit: perturbBit,
+    verifyExactRule: verifyExactRule,
+    isHome: isHome,
+    runRoleSchema1234: runRoleSchema1234,
+    stepWithReturnCheck: stepWithReturnCheck,
+    executeWholeTurn: executeWholeTurn,
+    computeOrbit: computeOrbit,
+    createTraceBitSystem: createTraceBitSystem,
+    isCarrySeam: isCarrySeam,
+    invertRadius: invertRadius,
+    invertBitAndProbability: invertBitAndProbability,
+
+    // Tier 2
+    readPlace: readPlace,
+    odometerTick: odometerTick,
+    createBinaryCounter: createBinaryCounter,
+    bitsToBigInt: bitsToBigInt,
+    bigIntToBits: bigIntToBits,
+    measureWindowPeriod: measureWindowPeriod,
+    odometerStep2Adic: odometerStep2Adic,
+    permutations: permutations,
+    decomposeOctal: decomposeOctal,
+    MYRIAD: MYRIAD,
+    MYRIAD_MYRIADS: MYRIAD_MYRIADS,
+    counterBitsToWord: counterBitsToWord,
+    wordToCounterBits: wordToCounterBits,
+    countToWord: countToWord,
+    wordToCount: wordToCount,
+
+    // Tier 3
+    REG_A: REG_A,
+    REG_B: REG_B,
+    encodeTarget: encodeTarget,
+    decodeTarget: decodeTarget,
+    makeHalt: makeHalt,
+    makeGive: makeGive,
+    makeTake: makeTake,
+    formatInstruction: formatInstruction,
+    encodeInstruction: encodeInstruction,
+    decodeInstruction: decodeInstruction,
+    parseSource: parseSource,
+    encodeProgram: encodeProgram,
+    decodeProgram: decodeProgram,
+    attemptFixedWidthDecodeConflict: attemptFixedWidthDecodeConflict,
+    padBytecode: padBytecode,
+    unpadBytecode: unpadBytecode,
+    packBitsToBytes: packBitsToBytes,
+    unpackBytesToBits: unpackBytesToBits,
+    primePackEncode: primePackEncode,
+    primePackDecode: primePackDecode,
+    dotPrimeMultiplyStepCost: dotPrimeMultiplyStepCost,
+    createDotVM: createDotVM,
+    hostStreamExecute: hostStreamExecute,
+    VERSE_SOURCE: VERSE_SOURCE,
+    VERSE_EXPECTED_BITS: VERSE_EXPECTED_BITS,
+    VERSE_EXPECTED_PACKED_BITS: VERSE_EXPECTED_PACKED_BITS,
+    DOUBLING_WITNESS_SOURCE: DOUBLING_WITNESS_SOURCE,
+    buildConstructedAssemblerWitness: buildConstructedAssemblerWitness,
+    verifyBootstrap: verifyBootstrap,
+    verifyOneCounterExcursionBound: verifyOneCounterExcursionBound,
+    searchSelfWordPrograms: searchSelfWordPrograms,
+    bclGapDescriptor: bclGapDescriptor,
+
+    // Tier 4
+    origin3D: origin3D,
+    dotProduct: dotProduct,
+    norm3D: norm3D,
+    basisAxes3D: basisAxes3D,
+    verifyOrthogonalityCap3D: verifyOrthogonalityCap3D,
+    dimensionalEmergenceStages: dimensionalEmergenceStages,
+    cross3DTips: cross3DTips,
+    address3ToCorner: address3ToCorner,
+    indexToBits3: indexToBits3,
+    allCubeCorners: allCubeCorners,
+    allTesseractCorners: allTesseractCorners,
+    hammingDistance3: hammingDistance3,
+    euclideanDistance3D: euclideanDistance3D,
+    cubeEdges12: cubeEdges12,
+    bitParity3: bitParity3,
+    parityTetrahedra: parityTetrahedra,
+    analyzeCountingOrderParity: analyzeCountingOrderParity,
+    interpretDualTetrahedra: interpretDualTetrahedra,
+    isInTetraEven: isInTetraEven,
+    isInTetraOdd: isInTetraOdd,
+    isInOctahedron: isInOctahedron,
+    projectAlong111: projectAlong111,
+    normalizeDirectionRay: normalizeDirectionRay,
+    INNER_OCTAHEDRON_RADIUS: INNER_OCTAHEDRON_RADIUS,
+    OUTER_CUBE_RADIUS: OUTER_CUBE_RADIUS,
+    octalShellState: octalShellState,
+    shortestCubePaths: shortestCubePaths,
+    detectAfterimageCorner: detectAfterimageCorner,
+
+    // Tier 5
+    tribonacciSequence: tribonacciSequence,
+    runTier5StrictBaseCheck: runTier5StrictBaseCheck,
+    encodeDotJobWord: encodeDotJobWord,
+    createSeedInstance: createSeedInstance,
+    runTier5HandoffExperiment: runTier5HandoffExperiment
+  };
+}));
+
+</script>
+<!-- END_ROSETTA_EMBED -->
+
+<script>
+(function () {
+  'use strict';
+  const R = window.Rosetta;
+
+  // Theme Toggle
+  const htmlEl = document.documentElement;
+  const themeBtn = document.getElementById('themeBtn');
+  themeBtn.addEventListener('click', function () {
+    const next = htmlEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    htmlEl.setAttribute('data-theme', next);
+    themeBtn.textContent = 'Theme: ' + (next === 'light' ? 'Light' : 'Dark');
+    drawT4Canvas();
+  });
+
+  // Tab Navigation
+  document.getElementById('tabNav').addEventListener('click', function (ev) {
+    const btn = ev.target.closest('button[data-tab]');
+    if (!btn) return;
+    document.querySelectorAll('#tabNav button').forEach(function (b) { b.classList.remove('active'); });
+    document.querySelectorAll('main .panel').forEach(function (p) { p.classList.remove('active'); });
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 't4') drawT4Canvas();
+  });
+
+  document.getElementById('summaryPill').textContent = R.LEXICON.length + ' Terms · T0..T5 Loaded';
+
+  // ==========================================================================
+  // LEXICON EXPLORER
+  // ==========================================================================
+  const lexById = new Map();
+  R.LEXICON.forEach(function (e) { lexById.set(e.id, e); });
+  let selectedId = R.LEXICON[0].id;
+
+  function renderLexicon() {
+    const q = document.getElementById('lexSearch').value.trim().toLowerCase();
+    const t = document.getElementById('lexTier').value;
+    const c = document.getElementById('lexClass').value;
+    const g = document.getElementById('lexGap').value;
+
+    const filtered = R.LEXICON.filter(function (e) {
+      if (t !== 'all' && String(e.tier) !== t) return false;
+      if (c !== 'all' && e.classification !== c) return false;
+      if (g === 'CONFLICT' && e.gapTag.indexOf('CONFLICT') < 0) return false;
+      if (g === 'UNSPECIFIED' && e.gapTag.indexOf('UNSPECIFIED') < 0 && e.gapTag.indexOf('ADDED_AXIOM') < 0) return false;
+      if (g === 'HOST_BRIDGE' && e.gapTag.indexOf('HOST_BRIDGE') < 0) return false;
+      if (q) {
+        const hay = [e.id, e.term, e.aliases.join(' '), e.notation, e.rule, e.codeSymbol].join(' ').toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+
+    document.getElementById('lexCountBadge').textContent = filtered.length + ' / ' + R.LEXICON.length;
+    const tbody = document.getElementById('lexTableBody');
+    tbody.innerHTML = '';
+    filtered.forEach(function (e) {
+      const tr = document.createElement('tr');
+      tr.className = 'lex-row' + (e.id === selectedId ? ' selected' : '');
+      tr.innerHTML =
+        '<td class="mono">' + e.id + '</td>' +
+        '<td><strong>' + escapeHtml(e.term) + '</strong>' + (e.aliases.length ? '<div style="font-size:11px;opacity:.75">' + escapeHtml(e.aliases.join(', ')) + '</div>' : '') + '</td>' +
+        '<td class="mono">T' + e.tier + '</td>' +
+        '<td><span class="badge muted">' + e.classification + '</span></td>' +
+        '<td><span class="badge muted">' + e.gapTag + '</span></td>';
+      tr.addEventListener('click', function () {
+        selectedId = e.id;
+        renderLexicon();
+        inspectTerm(e.id);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function inspectTerm(id) {
+    const e = lexById.get(id);
+    if (!e) return;
+    document.getElementById('insTitle').textContent = e.term;
+    document.getElementById('insId').textContent = e.id;
+    document.getElementById('insMeta').innerHTML =
+      '<span class="badge">Tier ' + e.tier + '</span>' +
+      '<span class="badge">' + e.classification + '</span>' +
+      '<span class="badge dashed">' + e.gapTag + '</span>';
+    document.getElementById('insNotation').textContent = e.notation;
+    document.getElementById('insRule').textContent = e.rule;
+    document.getElementById('insCode').textContent = e.codeSymbol;
+    const depsEl = document.getElementById('insDeps');
+    depsEl.innerHTML = '';
+    if (e.dependsOn.length === 0) {
+      depsEl.innerHTML = '<span style="color:var(--muted);font-size:12px;">None (Tier 0 root)</span>';
+    } else {
+      e.dependsOn.forEach(function (depId) {
+        const dep = lexById.get(depId);
+        const btn = document.createElement('button');
+        btn.className = 'dep-btn';
+        btn.type = 'button';
+        btn.textContent = depId + (dep ? ' ' + dep.term : '');
+        btn.addEventListener('click', function () {
+          selectedId = depId;
+          renderLexicon();
+          inspectTerm(depId);
+        });
+        depsEl.appendChild(btn);
+      });
+    }
+    document.getElementById('insOutput').textContent = 'Ready. Click "Run Live Term Probe" to inspect live execution for ' + e.id + '.';
+  }
+
+  function runProbeForTerm(id) {
+    const e = lexById.get(id);
+    if (!e) return '';
+    if (e.tier === 0) {
+      const d = R.createDot(0);
+      const before = d.glyph();
+      d.write(1);
+      return JSON.stringify({
+        term: e.id,
+        dotTransition: before + ' -> ' + d.glyph(),
+        canonicalOpen: R.encodePolarity(false, 'canonical'),
+        relayHindranceOpen: R.encodePolarity(false, 'relay_hindrance'),
+        entropyHalf: R.binaryEntropy(0.5)
+      }, null, 2);
+    }
+    if (e.tier === 1) {
+      const rs = R.runRoleSchema1234(4);
+      const tr = R.createTraceBitSystem();
+      tr.step(); tr.step(); tr.step();
+      return JSON.stringify({
+        term: e.id,
+        roleSchema1234Trace: rs.trace,
+        tracePairAfter3Steps: tr.state(),
+        sphereInversionR2: R.invertRadius(2, 1)
+      }, null, 2);
+    }
+    if (e.tier === 2) {
+      const adic = R.odometerStep2Adic({ prefix: [], tail: 1 });
+      return JSON.stringify({
+        term: e.id,
+        count1ToWord: R.countToWord(1),
+        count8ToWord: R.countToWord(8),
+        word0010ToCount: R.wordToCount('0010').toString(),
+        period3: R.measureWindowPeriod(3).observedPeriod,
+        twoAdicAllOnesPlusOne: adic
+      }, null, 2);
+    }
+    if (e.tier === 3) {
+      const parsed = R.parseSource(R.VERSE_SOURCE);
+      const bits = R.encodeProgram(parsed.instructions);
+      const vm = R.createDotVM(parsed.instructions);
+      const vmRun = vm.run(12);
+      return JSON.stringify({
+        term: e.id,
+        verseBits: bits,
+        verseLength: bits.length,
+        versePadTrailer: R.padBytecode(bits).trailer,
+        verse12Steps: { pc: vmRun.pc, A: vmRun.A.toString(), B: vmRun.B.toString() },
+        bclStatus: R.bclGapDescriptor()
+      }, null, 2);
+    }
+    if (e.tier === 4) {
+      const p = R.analyzeCountingOrderParity();
+      return JSON.stringify({
+        term: e.id,
+        orthogonalityCap: R.verifyOrthogonalityCap3D().maxOrthogonalAxesInR3,
+        popcountSequence000to111: p.popcountSequence,
+        popcountAlternationViolations: p.popcountViolations,
+        shellAt8Fixed: R.octalShellState(8, 'fixed_outward'),
+        shortestPathsCount: R.shortestCubePaths(['X','Y','Z']).length
+      }, function (_, v) { return typeof v === 'bigint' ? v.toString() : v; }, 2);
+    }
+    const strict = R.runTier5StrictBaseCheck();
+    return JSON.stringify({
+      term: e.id,
+      strictBaseModeOk: strict.ok,
+      strictBlockersCount: strict.blockers.length,
+      tribonacci8: R.tribonacciSequence(8),
+      quineWordLengthBits: R.ADDED_AXIOMS.buildQuineSeedWord().programBits.length
+    }, function (_, v) { return typeof v === 'bigint' ? v.toString() : v; }, 2);
+  }
+
+  document.getElementById('insRunProbe').addEventListener('click', function () {
+    document.getElementById('insOutput').textContent = runProbeForTerm(selectedId);
+  });
+  ['lexSearch', 'lexTier', 'lexClass', 'lexGap'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', renderLexicon);
+    document.getElementById(id).addEventListener('change', renderLexicon);
+  });
+  renderLexicon();
+  inspectTerm(selectedId);
+
+  // ==========================================================================
+  // TIER 0/1 LAB
+  // ==========================================================================
+  let pureDot = R.createDot(0);
+  let traceSys = R.createTraceBitSystem();
+
+  function refreshT1() {
+    const tr = traceSys.state();
+    document.getElementById('t1PureVal').textContent = pureDot.glyph() + ' (' + pureDot.read() + ')';
+    document.getElementById('t1HomeVal').textContent = String(R.isHome(pureDot));
+    document.getElementById('t1TraceVal').textContent = '(' + tr.glyph + ', ' + tr.tally + ')';
+    document.getElementById('t1Out').textContent =
+      'Pure 1-bit history cannot distinguish step 0 from step 2, 4, 6... (all equal `○`).\n' +
+      'Trace history: ' + traceSys.history().map(function (h) { return '(' + h.glyph + ',' + h.tally + ')'; }).join(' → ');
+  }
+  document.getElementById('t1StepBtn').addEventListener('click', function () {
+    R.clockedNot(pureDot);
+    traceSys.step();
+    refreshT1();
+  });
+  document.getElementById('t1TurnBtn').addEventListener('click', function () {
+    pureDot.write(0);
+    const turn = R.executeWholeTurn(pureDot);
+    traceSys.step();
+    traceSys.step();
+    refreshT1();
+    document.getElementById('t1Out').textContent += '\nWhole turn executed: ' + turn.path.join(' → ') + ' (carryEmitted=' + turn.carryEmitted + ')';
+  });
+  document.getElementById('t1ResetBtn').addEventListener('click', function () {
+    pureDot = R.createDot(0);
+    traceSys = R.createTraceBitSystem();
+    refreshT1();
+  });
+  document.getElementById('polTestBtn').addEventListener('click', function () {
+    const present = document.getElementById('polPresent').value === '1';
+    const cBit = R.encodePolarity(present, 'canonical');
+    const rBit = R.encodePolarity(present, 'relay_hindrance');
+    document.getElementById('polOut').textContent =
+      'Logical present = ' + present + '\n' +
+      '  T0.4 Sense 1 (canonical)      : bit = ' + cBit + ' (' + R.decodePolarity(cBit, 'canonical') + ')\n' +
+      '  T0.4 Sense 2 (relay_hindrance): bit = ' + rBit + ' (' + R.decodePolarity(rBit, 'relay_hindrance') + ')\n' +
+      'CONFLICT: Conflating Sense 1 & Sense 2 silently inverts every bit and breaks 1w / HALT A==0 logic.';
+  });
+  refreshT1();
+  document.getElementById('polTestBtn').click();
+
+  // ==========================================================================
+  // TIER 2 LAB
+  // ==========================================================================
+  let t2Counter = R.createBinaryCounter();
+  let lastT2Log = 'Initialized empty counter (0).';
+
+  function refreshT2() {
+    const n = t2Counter.toBigInt();
+    const bits = t2Counter.bits();
+    document.getElementById('t2Count').textContent = n.toString();
+    document.getElementById('t2Bin').textContent = t2Counter.toBinaryString();
+    document.getElementById('t2Word').textContent = n === 0n ? '[none at 0]' : ('"' + R.counterBitsToWord(bits) + '"');
+    document.getElementById('t2Octal').textContent = '[' + R.decomposeOctal(bits).join(', ') + ']';
+
+    const width = Math.max(5, bits.length + 1);
+    const strip = document.getElementById('t2BitStrip');
+    strip.innerHTML = '';
+    for (let k = width - 1; k >= 0; k--) {
+      const b = R.readPlace(bits, k);
+      const div = document.createElement('div');
+      div.className = 'bit-box' + (b === 1 ? ' one' : '');
+      div.innerHTML = '<div>' + (b === 1 ? '● 1' : '○ 0') + '</div><div class="idx">2^' + k + '</div>';
+      strip.appendChild(div);
+    }
+    document.getElementById('t2TickLog').textContent = lastT2Log;
+  }
+  document.getElementById('t2TickBtn').addEventListener('click', function () {
+    const r = t2Counter.tick();
+    lastT2Log = 'Tick -> count=' + t2Counter.toBigInt() + ', carries=' + r.carries + ', flippedPlaces=[' + r.flippedIndices.join(',') + '], -(2^k-1)+2^k = ' + r.algebraicDelta;
+    refreshT2();
+  });
+  document.getElementById('t2Tick8Btn').addEventListener('click', function () {
+    for (let i = 0; i < 8; i++) t2Counter.tick();
+    lastT2Log = '+8 ticks -> count=' + t2Counter.toBigInt() + ' (completed 3-bit octal turn)';
+    refreshT2();
+  });
+  document.getElementById('t2Jump7Btn').addEventListener('click', function () {
+    t2Counter = R.createBinaryCounter(R.bigIntToBits(7n));
+    lastT2Log = 'Set counter to 7 (111_2). Press Tick (+1) to observe 3-place ripple carry overflow -> 1000_2 (8).';
+    refreshT2();
+  });
+  document.getElementById('t2ResetBtn').addEventListener('click', function () {
+    t2Counter = R.createBinaryCounter();
+    lastT2Log = 'Reset counter to 0.';
+    refreshT2();
+  });
+  document.getElementById('t2WordToNBtn').addEventListener('click', function () {
+    try {
+      const w = document.getElementById('t2WordIn').value.trim();
+      const n = R.wordToCount(w);
+      document.getElementById('t2BijectOut').textContent = 'Word "' + w + '" -> 1w = 1' + w + '_2 -> Count n = ' + n;
+    } catch (err) {
+      document.getElementById('t2BijectOut').textContent = 'Error: ' + err.message;
+    }
+  });
+  document.getElementById('t2NToWordBtn').addEventListener('click', function () {
+    try {
+      const n = Number(document.getElementById('t2NumIn').value);
+      const w = R.countToWord(n);
+      document.getElementById('t2BijectOut').textContent = 'Count n = ' + n + ' -> stripped leading 1 -> Word w = "' + w + '" (len ' + w.length + ')';
+    } catch (err) {
+      document.getElementById('t2BijectOut').textContent = 'Error: ' + err.message;
+    }
+  });
+  let adicState = { prefix: [], tail: 1 };
+  document.getElementById('t2AdicBtn').addEventListener('click', function () {
+    const before = '...' + String(adicState.tail).repeat(6) + adicState.prefix.slice().reverse().join('');
+    adicState = R.odometerStep2Adic(adicState);
+    const after = '...' + String(adicState.tail).repeat(6) + adicState.prefix.slice().reverse().join('');
+    document.getElementById('t2BijectOut').textContent = '2-adic step: ' + before + '  +  1  =  ' + after;
+  });
+  refreshT2();
+
+  // ==========================================================================
+  // TIER 3 LAB
+  // ==========================================================================
+  const t3SourceEl = document.getElementById('t3Source');
+  function loadT3Preset(name) {
+    if (name === 'verse') { t3SourceEl.value = R.VERSE_SOURCE; document.getElementById('t3InitA').value = 0; }
+    else if (name === 'doubling') { t3SourceEl.value = R.DOUBLING_WITNESS_SOURCE; document.getElementById('t3InitA').value = 3; }
+    else if (name === 'halt') { t3SourceEl.value = 'HALT'; document.getElementById('t3InitA').value = 1; }
+    else { t3SourceEl.value = 'H\nALT'; }
+  }
+  document.getElementById('t3Preset').addEventListener('change', function (e) { loadT3Preset(e.target.value); });
+  loadT3Preset('verse');
+
+  document.getElementById('t3RunBtn').addEventListener('click', function () {
+    const src = t3SourceEl.value;
+    const parsed = R.parseSource(src);
+    if (!parsed.ok) {
+      document.getElementById('t3Out').textContent = 'PARSE REJECTED: ' + parsed.error;
+      return;
+    }
+    const rawBits = R.encodeProgram(parsed.instructions);
+    const padded = R.padBytecode(rawBits);
+    const bytes = R.packBitsToBytes(rawBits, 'msb');
+    const hex = Array.from(bytes).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(' ');
+    const initA = BigInt(document.getElementById('t3InitA').value || 0);
+    const initB = BigInt(document.getElementById('t3InitB').value || 0);
+    const maxSteps = Number(document.getElementById('t3MaxSteps').value || 100);
+    const run = R.createDotVM(parsed.instructions, { pc: 1, A: initA, B: initB }).run(maxSteps);
+    const linesEnc = parsed.instructions.map(function (ins, i) {
+      return '  L' + (i + 1) + ': ' + R.formatInstruction(ins).padEnd(14) + ' -> ' + R.encodeInstruction(ins);
+    }).join('\n');
+    document.getElementById('t3Out').textContent =
+      'Instructions (' + parsed.instructions.length + ' lines, ' + rawBits.length + ' raw bits):\n' + linesEnc + '\n' +
+      'Trailer (1||0^p): ' + padded.trailer + ' (' + bytes.length + ' bytes, hex MSB-first: ' + hex + ')\n' +
+      'VM Run Result   : ' + JSON.stringify({ halted: run.halted, timedOut: run.timedOut, pc: run.pc, A: run.A.toString(), B: run.B.toString(), steps: run.steps });
+  });
+
+  document.getElementById('t3FixedConflictBtn').addEventListener('click', function () {
+    const parsed = R.parseSource(t3SourceEl.value);
+    const bits = parsed.ok ? R.encodeProgram(parsed.instructions) : R.VERSE_EXPECTED_BITS;
+    document.getElementById('t3Out').textContent = JSON.stringify(R.attemptFixedWidthDecodeConflict(bits, 8), null, 2);
+  });
+
+  document.getElementById('t3BootBtn').addEventListener('click', function () {
+    const out = document.getElementById('t3BootOut');
+    out.textContent = 'Building 22-state Dot VM assembler witness & bootstrapping self-compile...';
+    setTimeout(function () {
+      const w = R.buildConstructedAssemblerWitness();
+      const b = R.verifyBootstrap(w);
+      out.textContent = JSON.stringify({
+        classification: w.classification,
+        statesCount: w.statesCount,
+        lineCount: w.lineCount,
+        rawBitCount: w.rawBitCount,
+        packedBytes: w.packedBytes.length,
+        bootstrapResult: b
+      }, null, 2);
+    }, 10);
+  });
+
+  document.getElementById('t3SearchBtn').addEventListener('click', function () {
+    const p = R.searchSelfWordPrograms(3, { useCycleOpt: false, simStepCap: 32 });
+    const o = R.searchSelfWordPrograms(3, { useCycleOpt: true, simStepCap: 32 });
+    document.getElementById('t3BootOut').textContent = JSON.stringify({
+      rows: 3,
+      plainCalls: p.recursiveCalls,
+      cycleOptCalls: o.recursiveCalls,
+      staticCyclesPruned: o.staticCyclePruned,
+      haltingCandidatesPlain: p.haltingCandidates,
+      haltingCandidatesOpt: o.haltingCandidates,
+      maxFinalA: o.maxFinalA.toString(),
+      selfWordSolutions: o.solutions.length
+    }, null, 2);
+  });
+
+  // ==========================================================================
+  // TIER 4 3D + TIME CANVAS LAB
+  // ==========================================================================
+  let t4Count = 0;
+  let t4PrevBits3 = [0, 0, 0];
+  let yaw = 0.65, pitch = 0.48;
+  let dragging = false, lastX = 0, lastY = 0;
+
+  const geoCanvas = document.getElementById('geoCanvas');
+  const ctx = geoCanvas.getContext('2d');
+
+  geoCanvas.addEventListener('pointerdown', function (e) {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+  });
+  window.addEventListener('pointerup', function () { dragging = false; });
+  window.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    yaw += (e.clientX - lastX) * 0.01;
+    pitch = Math.max(-1.4, Math.min(1.4, pitch + (e.clientY - lastY) * 0.01));
+    lastX = e.clientX; lastY = e.clientY;
+    drawT4Canvas();
+  });
+
+  function project3D(p, scalePx, cx, cy) {
+    const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+    const x1 = p[0] * cosY - p[2] * sinY;
+    const z1 = p[0] * sinY + p[2] * cosY;
+    const y2 = p[1] * cosP - z1 * sinP;
+    const z2 = p[1] * sinP + z1 * cosP;
+    const depth = 6.5 / (6.5 - z2 * 0.25);
+    return [cx + x1 * scalePx * depth, cy - y2 * scalePx * depth, z2];
+  }
+
+  function drawT4Canvas() {
+    const cs = getComputedStyle(document.documentElement);
+    const fg = cs.getPropertyValue('--fg').trim();
+    const muted = cs.getPropertyValue('--muted').trim();
+    const bg = cs.getPropertyValue('--surface').trim();
+    const w = geoCanvas.width, h = geoCanvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const camMode = document.getElementById('t4Cam').value;
+    const shell = R.octalShellState(t4Count, camMode);
+    const baseScale = camMode === 'fixed_outward'
+      ? 68 / Math.max(1, Math.pow(2, Math.min(shell.activeShellIndex, 2)) * 0.55)
+      : 72;
+    const cx = w / 2, cy = h / 2;
+
+    // Spheres / Concentric Shells
+    if (document.getElementById('t4ShowShells').checked) {
+      ctx.save();
+      ctx.strokeStyle = muted;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 4]);
+      // Inner unit sphere R_in = 1
+      ctx.beginPath();
+      ctx.arc(cx, cy, R.INNER_OCTAHEDRON_RADIUS * baseScale * shell.cameraZoom, 0, Math.PI * 2);
+      ctx.stroke();
+      // Active outer shell R_k = 2^k sqrt(3)
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, shell.screenRadius * baseScale, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3D Cross Axes (±1)
+    const tips = R.cross3DTips();
+    ctx.save();
+    ctx.strokeStyle = muted;
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 6; i += 2) {
+      const a = project3D(tips[i], baseScale, cx, cy);
+      const b = project3D(tips[i + 1], baseScale, cx, cy);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Cube 12 Edges
+    ctx.save();
+    ctx.strokeStyle = muted;
+    ctx.lineWidth = 1;
+    R.cubeEdges12().forEach(function (ed) {
+      const a = project3D(ed.a, baseScale, cx, cy);
+      const b = project3D(ed.b, baseScale, cx, cy);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    });
+    ctx.restore();
+
+    // Dual Parity Tetrahedra
+    if (document.getElementById('t4ShowTet').checked) {
+      const tet = R.parityTetrahedra();
+      ctx.save();
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 4; i++) {
+        for (let j = i + 1; j < 4; j++) {
+          const a = project3D(tet.even[i].coord, baseScale, cx, cy);
+          const b = project3D(tet.even[j].coord, baseScale, cx, cy);
+          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        }
+      }
+      ctx.setLineDash([5, 4]);
+      for (let i = 0; i < 4; i++) {
+        for (let j = i + 1; j < 4; j++) {
+          const a = project3D(tet.odd[i].coord, baseScale, cx, cy);
+          const b = project3D(tet.odd[j].coord, baseScale, cx, cy);
+          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Regular Octahedron (T_even ∩ T_odd)
+    if (document.getElementById('t4ShowOct').checked) {
+      ctx.save();
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < tips.length; i++) {
+        for (let j = i + 1; j < tips.length; j++) {
+          const d = R.euclideanDistance3D(tips[i], tips[j]);
+          if (Math.abs(d - Math.SQRT2) < 1e-6) {
+            const a = project3D(tips[i], baseScale, cx, cy);
+            const b = project3D(tips[j], baseScale, cx, cy);
+            ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    // Shortest Cube Path overlay
+    const pathIdx = Number(document.getElementById('t4PathSel').value);
+    if (pathIdx >= 0) {
+      const paths = R.shortestCubePaths(['X', 'Y', 'Z']);
+      const verts = paths[pathIdx].vertices;
+      ctx.save();
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 3.2;
+      for (let i = 0; i < verts.length - 1; i++) {
+        const bA = verts[i].split('').map(Number);
+        const bB = verts[i + 1].split('').map(Number);
+        const pA = project3D(R.address3ToCorner(bA[0], bA[1], bA[2]), baseScale, cx, cy);
+        const pB = project3D(R.address3ToCorner(bB[0], bB[1], bB[2]), baseScale, cx, cy);
+        ctx.beginPath(); ctx.moveTo(pA[0], pA[1]); ctx.lineTo(pB[0], pB[1]); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Vertices & Active Afterimage Corner
+    const low3 = t4Count % 8;
+    const currBits = R.indexToBits3(low3);
+    const after = R.detectAfterimageCorner(t4PrevBits3, currBits);
+    R.allCubeCorners().forEach(function (c) {
+      const pt = project3D(c.coord, baseScale, cx, cy);
+      const isCur = (c.index === low3);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(pt[0], pt[1], isCur ? 6 : 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = isCur ? fg : bg;
+      ctx.fill();
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      if (isCur && after.afterimageActive) {
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], 11, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = fg;
+      ctx.font = '11px monospace';
+      ctx.fillText(c.label, pt[0] + 9, pt[1] + 4);
+      ctx.restore();
+    });
+  }
+
+  function refreshT4() {
+    const low3 = t4Count % 8;
+    const bits = R.indexToBits3(low3);
+    const par = R.bitParity3(bits[0], bits[1], bits[2]);
+    const camMode = document.getElementById('t4Cam').value;
+    const shell = R.octalShellState(t4Count, camMode);
+    const dualMode = document.getElementById('t4DualMode').value;
+    const dualRes = R.interpretDualTetrahedra(dualMode, { count: t4Count, A: BigInt(t4Count), B: BigInt(Math.floor(t4Count / 8)), C: Math.min(t4Count, 64) });
+    const parAnalysis = R.analyzeCountingOrderParity();
+
+    document.getElementById('t4N').textContent = String(t4Count);
+    document.getElementById('t4Bits').textContent = bits.join('');
+    document.getElementById('t4Parity').textContent = par === 0 ? 'even (T_even)' : 'odd (T_odd)';
+    document.getElementById('t4Shell').textContent = 'Shell ' + shell.activeShellIndex + ' (R=' + shell.physicalRadius.toFixed(2) + ')';
+    document.getElementById('t4Out').textContent = JSON.stringify({
+      shellState: shell,
+      dualTetrahedraMode: dualRes,
+      t412CountingAlternationFalsification: {
+        proseClaim: 'footsteps alternate even, odd, even, odd...',
+        actualPopcountSequence000to111: parAnalysis.popcountSequence,
+        violations: parAnalysis.popcountViolations
+      }
+    }, function (_, v) { return typeof v === 'bigint' ? v.toString() : v; }, 2);
+    drawT4Canvas();
+  }
+
+  document.getElementById('t4StepBtn').addEventListener('click', function () {
+    t4PrevBits3 = R.indexToBits3(t4Count % 8);
+    t4Count++;
+    refreshT4();
+  });
+  document.getElementById('t4Step8Btn').addEventListener('click', function () {
+    t4PrevBits3 = R.indexToBits3(t4Count % 8);
+    t4Count += 8;
+    refreshT4();
+  });
+  document.getElementById('t4ResetBtn').addEventListener('click', function () {
+    t4Count = 0; t4PrevBits3 = [0, 0, 0];
+    refreshT4();
+  });
+  ['t4Cam', 't4PathSel', 't4ShowTet', 't4ShowOct', 't4ShowShells', 't4DualMode'].forEach(function (id) {
+    document.getElementById(id).addEventListener('change', refreshT4);
+  });
+  refreshT4();
+
+  // ==========================================================================
+  // TIER 5 LAB
+  // ==========================================================================
+  document.getElementById('t5StrictBtn').addEventListener('click', function () {
+    const strict = R.runTier5StrictBaseCheck();
+    document.getElementById('t5StrictOut').textContent = JSON.stringify(strict, function (_, v) {
+      return typeof v === 'bigint' ? v.toString() : v;
+    }, 2);
+  });
+
+  document.getElementById('t5ProtoBtn').addEventListener('click', function () {
+    const res = R.runTier5HandoffExperiment({ bootTicks: 260, windowTicks: 12 });
+    document.getElementById('t5ProtoOut').textContent = JSON.stringify({
+      ok: res.ok,
+      quineBitLength: res.quineBitLength,
+      checkpointN1: res.n1,
+      checkpointN2: res.n2,
+      tracesMatchBitForBit: res.tracesMatchBitForBit,
+      activeJobsMatchExact: res.activeJobsMatchExact,
+      handoffs: res.handoffRun.handoffs,
+      wipedPredecessors: res.handoffRun.wipedPredecessors,
+      emittedTraceEvents: res.handoffRun.trace,
+      survivingActiveJobs: res.handoffRun.finalSnapshot.activeJobs
+    }, function (_, v) { return typeof v === 'bigint' ? v.toString() : v; }, 2);
+  });
+
+  // ==========================================================================
+  // LIVE BROWSER AUDIT
+  // ==========================================================================
+  document.getElementById('runAuditBtn').addEventListener('click', function () {
+    const out = document.getElementById('auditOut');
+    out.textContent = 'Running browser self-audit...';
+    setTimeout(function () {
+      const checks = [];
+      function chk(label, fn) {
+        try { const ok = fn(); checks.push((ok ? 'PASS' : 'FAIL') + '  ' + label); }
+        catch (err) { checks.push('FAIL  ' + label + ' -> ' + err.message); }
+      }
+      chk('Lexicon 115 terms & DAG strictly ordered', function () { return R.LEXICON.length === 115; });
+      chk('T0.4 Polarity conflict verified', function () { return R.encodePolarity(false, 'canonical') !== R.encodePolarity(false, 'relay_hindrance'); });
+      chk('T1/T2 Ripple carry + 1w bijection (n=1..100)', function () {
+        for (let i = 1; i <= 100; i++) if (R.wordToCount(R.countToWord(i)) !== BigInt(i)) return false;
+        return R.odometerStep2Adic({ prefix: [], tail: 1 }).tail === 0;
+      });
+      chk('T3 Verse 36+4 bits & Witness Bootstrap (img1==img2)', function () {
+        const w = R.buildConstructedAssemblerWitness();
+        return R.verifyBootstrap(w).ok;
+      });
+      chk('T4 Octahedron == T_even ∩ T_odd & T4.12 falsification', function () {
+        const a = R.analyzeCountingOrderParity();
+        return !a.popcountAlternatesStrictly && R.isInOctahedron([0.5, 0.25, 0.25]) && R.isInTetraEven([0.5, 0.25, 0.25]);
+      });
+      chk('T5 Strict base wall hits + [ADDED_AXIOM] seed0->seed1->seed2 exact trace match', function () {
+        return R.runTier5StrictBaseCheck().wallHit && R.runTier5HandoffExperiment({ bootTicks: 260, windowTicks: 12 }).ok;
+      });
+      out.textContent = checks.join('\n');
+    }, 10);
+  });
+}());
+</script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folio: how many cards fit a page with their words</title>
+<style>@font-face{font-family:Raleway;src:url(/fonts/book-raleway.woff2);font-display:swap}</style>
+<style>
+  :root { --ink:#111; --mute:#73736e; --line:rgba(17,17,17,.13); --bg:#fff; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font:14px/1.4 Raleway,"Helvetica Neue",Helvetica,Arial,sans-serif; font-variant-numeric:lining-nums tabular-nums; }
+  header { position:fixed; inset:0 0 auto 0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line);
+    padding:10px 20px 8px; display:flex; flex-wrap:wrap; gap:4px 26px; align-items:baseline; }
+  .group { display:flex; gap:12px; align-items:baseline; }
+  .group .k { font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--mute); }
+  button { all:unset; cursor:pointer; font:inherit; font-size:13px; color:var(--mute); padding:14px 2px 6px; min-width:20px; text-align:center;
+    border-bottom:2px solid transparent; }
+  button[aria-pressed="true"] { color:var(--ink); border-bottom-color:var(--ink); }
+  #say { position:fixed; inset:auto 0 0 0; z-index:5; background:var(--bg); border-top:1px solid var(--line); padding:9px 20px 11px; }
+  #say .a { font-size:15px; }
+  #say .b { font-size:12px; color:var(--mute); margin-top:2px; min-height:17px; }
+  #wrap { position:absolute; inset:96px 0 70px 0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  #scale { transform-origin:center center; }
+  #page { position:relative; outline:1px solid var(--line); background:var(--bg); overflow:hidden; }
+  #dochead { position:absolute; left:0; top:0; right:0; height:34px; padding:9px 0 0 0; font-size:11px; letter-spacing:.09em;
+    text-transform:uppercase; color:var(--mute); white-space:nowrap; overflow:hidden; border-bottom:1px solid var(--line); }
+  .card { position:absolute; overflow:hidden; transition:left .45s cubic-bezier(.22,1,.36,1), top .45s cubic-bezier(.22,1,.36,1),
+    width .45s cubic-bezier(.22,1,.36,1), height .45s cubic-bezier(.22,1,.36,1); }
+  .card img { display:block; width:100%; object-fit:cover; background:#eee; transition:height .45s cubic-bezier(.22,1,.36,1), width .45s cubic-bezier(.22,1,.36,1); }
+  .place { font-size:11px; color:var(--mute); letter-spacing:.04em; white-space:nowrap; }
+  .kind { font-size:11px; color:var(--ink); white-space:nowrap; }
+  .title { font-weight:500; letter-spacing:-.02em; overflow:hidden; }
+  .lab { font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--mute); }
+  .val { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row { height:60px; padding-top:10px; border-top:1px solid var(--line); overflow:hidden; }
+  .marks { font-size:11px; color:var(--mute); white-space:nowrap; overflow:hidden; }
+  .ring { display:inline-block; width:8px; height:8px; border-radius:50%; border:1px solid var(--ink); margin-right:3px; vertical-align:-1px; }
+  .ring.f { background:var(--ink); }
+  .ring.h { border-color:var(--mute); }
+  .dot { width:12px; height:12px; border-radius:50%; background:var(--ink); margin:16px auto 0; }
+  .src { font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); padding-top:3px; white-space:nowrap; overflow:hidden; }
+  .card.on { outline:1px solid var(--ink); outline-offset:2px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="group" id="g-cards"><span class="k">Cards</span></div>
+  <div class="group" id="g-page"><span class="k">Page</span></div>
+  <div class="group" id="g-size"><span class="k">Size</span></div>
+</header>
+<div id="wrap"><div id="scale"><div id="page"><div id="dochead"></div></div></div></div>
+<div id="say"><div class="a" id="say-a"></div><div class="b" id="say-b"></div></div>
+<script>
+// The same floors and the same sums as folio.py, so the page and the check agree.
+const F = { thumb:92, touch:44, gx:12, gy:10, title:13, label:11, lh:1.4, head:150, row:60, charEm:.52, medianChars:25.5, p90Chars:38, docHead:34 };
+const TLINE = F.title*F.lh, LLINE = F.label*F.lh, CHAR = F.title*F.charEm;
+const still = w => w*9/16;
+const tileH = w => still(w) + 2*TLINE + LLINE;
+const W_MED = Math.max(F.thumb, Math.ceil(F.medianChars/2*CHAR));
+const PAGES = { "phone":[390,844], "this pane":[616,819], "A4 sheet":[794,1123], "laptop":[1440,900] };
+const SIZES = [
+  ["sheet",      320, w => still(w) + F.head + 4*F.row],
+  ["large tile", 200, w => still(w) + F.head + LLINE],
+  ["small tile", W_MED, tileH],
+  ["line",       320, w => F.touch],
+  ["dot",        F.touch, w => F.touch] ];
+const grid = (W,H,w,h) => Math.max(0, Math.floor((W+F.gx)/(w+F.gx))) * Math.max(0, Math.floor((H+F.gy)/(h+F.gy)));
+const bound = (W,H) => grid(W,H,W_MED,tileH(W_MED));
+function best(n, W, H, force) {
+  let out = null;
+  for (let c = 1; c <= n; c++) {
+    const r = Math.ceil(n/c), w = (W-(c-1)*F.gx)/c, h = (H-(r-1)*F.gy)/r;
+    for (let i = 0; i < SIZES.length; i++) {
+      if (force != null && i !== force) continue;
+      const [name, wmin, hmin] = SIZES[i];
+      if (w >= wmin && h >= hmin(w)) { if (!out || i < out.i) out = { i, name, c, r, w, h }; break; }
+    }
+  }
+  return out;
+}
+const state = { n:3, page:"laptop", size:"auto", deck:[], shown:[] };
+const $ = s => document.querySelector(s);
+const pad = (k, n) => String(k).padStart(String(n).length < 2 ? 2 : String(n).length, "0");
+const esc = s => String(s).replace(/[&<>"]/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[m]));
+const BL = ["credits","recognition","press","quotations"];
+const rings = c => BL.map(b => `<span class="ring ${c.counts[b] ? "f" : "h"}" title="${c.counts[b] ? c.counts[b] + " " + b : "no " + b}"></span>`).join("");
+const marksText = c => BL.map(b => c.counts[b] ? `${c.counts[b]} ${b}` : `no ${b}`).join(" · ");
+function pick(n) {                                  // his three first, then the deck in its own order
+  if (n === "mixed") return [];
+  const three = ["Day One","Last I Heard","Siberia"].map(t => state.deck.find(c => c.title.includes(t)));
+  const rest = state.deck.filter(c => !three.includes(c));
+  return three.concat(rest).slice(0, n);
+}
+function shared(cards) {
+  const out = [];
+  const roles = cards.map(c => new Set(c.roles.map(r => r.toLowerCase())));
+  const common = [...roles[0]].filter(r => roles.every(s => s.has(r)));
+  if (common.length) out.push("he was " + common.join(", ") + " on all " + cards.length);
+  if (new Set(cards.map(c => c.kind)).size === 1) out.push("all " + cards[0].kind.toLowerCase());
+  if (new Set(cards.map(c => c.year)).size === 1) out.push("all " + cards[0].year);
+  return out;
+}
+function inner(c, k, N, L) {
+  const place = `${pad(k, N)} / ${pad(N, N)}`, sw = L.w, sh = still(sw);
+  if (L.name === "dot") return `<div class="dot" style="${BL.every(b => !c.counts[b]) ? "background:none;border:1px solid var(--ink)" : ""}"></div>`;
+  if (L.name === "line") return `<div style="display:flex;gap:14px;align-items:baseline;height:${F.touch}px;padding-top:12px;border-top:1px solid var(--line)">
+      <span class="place">${place}</span><span class="title" style="font-size:14px;white-space:nowrap;text-overflow:ellipsis;flex:1 1 auto">${esc(c.title)}</span>
+      <span class="kind">${esc(c.kind)} · ${c.year}</span><span class="marks">${rings(c)}</span></div>`;
+  if (L.name === "small tile") return `<img src="${c.poster}" alt="" style="height:${sh}px"><div class="title" style="font-size:${F.title}px;line-height:${F.lh};height:${2*TLINE}px">${esc(c.title)}</div>
+      <div class="marks" style="height:${LLINE}px">${place} · ${c.year} &nbsp;${rings(c)}</div>`;
+  const head = `<div style="height:${F.head}px;padding-top:14px;overflow:hidden"><div style="display:flex;justify-content:space-between"><span class="place">${place}</span><span class="kind">${esc(c.kind)} · ${c.year}</span></div>
+      <div class="title" style="font-size:${Math.min(30, Math.max(18, sw/12))}px;line-height:1.05;margin-top:12px;max-height:98px">${esc(c.title).replace(" — ", " —<br>")}</div></div>`;
+  if (L.name === "large tile") return `<img src="${c.poster}" alt="" style="height:${sh}px">${head}<div class="marks" style="height:${LLINE}px">${marksText(c)}</div>`;
+  const f = c.first, row = (lab, val, n, what) => `<div class="row"><div class="lab">${lab}${n > 1 ? " · " + n : ""}</div><div class="val" ${val ? "" : 'style="color:var(--mute)"'}>${val ? esc(val) : "none"}</div></div>`;
+  return `<img src="${c.poster}" alt="" style="height:${sh}px">${head}
+      ${row("Credits", f.credit ? f.credit[0] + " · " + f.credit[1] : null, c.counts.credits)}
+      ${row("Recognition", f.recognition, c.counts.recognition)}
+      ${row("Press", f.press.join("   "), c.counts.press)}
+      ${row("Quotation", f.quotation ? "“" + f.quotation.text + "” " + f.quotation.source : null, c.counts.quotations)}`;
+}
+function render() {
+  const [W, H] = PAGES[state.page], page = $("#page");
+  page.style.width = W + "px"; page.style.height = H + "px";
+  const avail = $("#wrap").getBoundingClientRect(), s = Math.min(1, (avail.width - 40) / W, (avail.height - 24) / H);
+  $("#scale").style.transform = `scale(${s})`;
+  const usableH = H - F.docHead - F.gy;
+  let cards, L, blocks = null;
+  if (state.n === "mixed") {
+    const a = state.deck.find(c => c.title.includes("Day One")), b = state.deck.find(c => c.title.includes("Siberia"));
+    blocks = [{ card:a, kind:"still", src:a.stills[0] }, { card:a, kind:"still", src:a.stills[1] }, { card:b, kind:"credits" }];
+    cards = blocks.map(x => x.card); L = { name:"blocks", c:3, r:1, w:(W - 2*F.gx)/3, h:usableH, i:-1 };
+  } else {
+    cards = pick(state.n);
+    const force = state.size === "auto" ? null : SIZES.findIndex(z => z[0] === state.size);
+    L = best(cards.length, W, usableH, force);
+  }
+  const N = cards.length, sh = blocks ? [] : shared(cards);
+  $("#dochead").textContent = blocks ? "A doc of three blocks from two cards"
+      : `A doc of ${N} cards` + (sh.length ? " · " + sh.join(" · ") : "");
+  const old = new Map([...page.querySelectorAll(".card")].map(e => [e.dataset.key, e]));
+  const keep = new Set();
+  state.shown = [];
+  if (!L) { old.forEach(e => e.remove()); }
+  else cards.forEach((c, i) => {
+    const key = blocks ? "b" + i : "c" + c.n; keep.add(key);
+    let el = old.get(key);
+    if (!el) { el = document.createElement("div"); el.className = "card"; el.dataset.key = key; page.appendChild(el);
+      el.style.left = (W/2) + "px"; el.style.top = (H/2) + "px"; el.style.width = "0px"; el.style.height = "0px"; el.getBoundingClientRect(); }
+    const col = i % L.c, row = Math.floor(i / L.c);
+    const hh = L.name === "line" ? F.touch : L.name === "dot" ? F.touch : L.name === "blocks" ? L.h : SIZES[L.i][2](L.w);
+    const yPitch = L.name === "line" || L.name === "dot" ? (usableH - F.touch) / Math.max(1, L.r - 1) : (L.h + F.gy);
+    el.style.left = (col * (L.w + F.gx)) + "px";
+    el.style.top = (F.docHead + F.gy + row * Math.min(yPitch, L.h + F.gy)) + "px";
+    el.style.width = L.w + "px"; el.style.height = Math.min(hh, L.h) + "px";
+    if (blocks) {
+      const x = blocks[i], firstOfRun = i === 0 || blocks[i-1].card !== x.card;
+      el.innerHTML = (x.kind === "still" ? `<img src="${x.src}" alt="" style="height:${still(L.w)}px">`
+        : `<div class="lab" style="padding-top:2px">Credits · ${x.card.counts.credits}</div><div class="val" style="margin-top:8px">${esc(x.card.first.credit[0])}</div><div class="val">${esc(x.card.first.credit[1])}</div>`)
+        + (firstOfRun ? `<div class="src">from ${esc(x.card.title)}</div>` : "");
+    } else el.innerHTML = inner(c, i + 1, N, L);
+    el.dataset.title = c.title; el.dataset.marks = marksText(c);
+    state.shown.push({ key, title:c.title, w:L.w, h:Math.min(hh, L.h) });
+  });
+  old.forEach((e, k) => { if (!keep.has(k)) e.remove(); });
+  const b = bound(W, usableH);
+  const what = blocks ? "two stills from Day One and the credits from Siberia: three blocks, two source marks"
+      : !L ? `${N} cards do not fit this page at that size`
+      : `${N} cards on ${state.page === "this pane" ? "this pane" : "a " + state.page}: ${L.name}s, ${L.c} across by ${L.r} down`;
+  $("#say-a").textContent = what + ".";
+  $("#say-b").dataset.rest = blocks ? "A block away from its card says which card it is from; two in a row say it once."
+      : `This page holds ${b} cards with a still and their words. ` + (L && L.name === "dot" ? "Past that the words show for one card at a time: point at a dot." : N <= b ? "" : "");
+  $("#say-b").textContent = $("#say-b").dataset.rest;
+  window.__folio = { n:state.n, page:state.page, size:state.size, layout:L && { name:L.name, c:L.c, r:L.r, w:L.w, h:L.h }, bound:b, shown:state.shown, head:$("#dochead").textContent };
+}
+function group(id, items, key) {
+  const g = $(id);
+  items.forEach(v => { const b = document.createElement("button"); b.textContent = v; b.dataset.v = v;
+    b.addEventListener("click", () => { state[key] = isNaN(+v) ? v : +v; sync(); render(); }); g.appendChild(b); });
+}
+function sync() {
+  document.querySelectorAll("header button").forEach(b => {
+    const k = b.parentElement.id === "g-cards" ? "n" : b.parentElement.id === "g-page" ? "page" : "size";
+    b.setAttribute("aria-pressed", String(state[k]) === b.dataset.v);
+  });
+}
+$("#page").addEventListener("pointerover", e => { const c = e.target.closest(".card"); if (!c) return;
+  document.querySelectorAll(".card.on").forEach(x => x.classList.remove("on")); c.classList.add("on");
+  $("#say-b").textContent = c.dataset.title + " · " + c.dataset.marks; });
+$("#page").addEventListener("pointerleave", () => { document.querySelectorAll(".card.on").forEach(x => x.classList.remove("on")); $("#say-b").textContent = $("#say-b").dataset.rest || ""; });
+addEventListener("resize", render);
+fetch("data.json").then(r => r.json()).then(d => {
+  state.deck = d.cards;
+  group("#g-cards", ["3","6","15","50","mixed"], "n");
+  group("#g-page", Object.keys(PAGES), "page");
+  group("#g-size", ["auto","sheet","large tile","small tile","line","dot"], "size");
+  sync(); render();
+});
+</script>
+</body>
+</html>

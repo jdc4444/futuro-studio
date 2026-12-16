@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Geometry of Nothing · 3D Morton Z-Order Curve & Octree Reset vs. Dual Parity Pyramids</title>
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #9ca3af;
+      --placeholder: #6b7280;
+      --card: #16161a;
+      --card-border: #2a2a32;
+      --border: #2a2a32;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --chart-1: #3b82f6;
+      --chart-2: #ec4899;
+      --chart-3: #f59e0b;
+      --chart-4: #a855f7;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      color-scheme: dark light;
+    }
+    html.light {
+      --background: #ffffff;
+      --foreground: #111827;
+      --muted-foreground: #6b7280;
+      --placeholder: #9ca3af;
+      --card: #f4f4f6;
+      --card-border: #dcdce2;
+      --border: #dcdce2;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --chart-1: #2563eb;
+      --chart-2: #db2777;
+      --chart-3: #d97706;
+      --chart-4: #9333ea;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    body > div {
+      max-width: 820px;
+      margin: 20px auto;
+      padding: 14px 18px;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      background: var(--card);
+    }
+    .back-nav {
+      max-width: 820px;
+      margin: 16px auto 0;
+      padding: 0 4px;
+      font-size: 12px;
+    }
+    .back-nav a {
+      color: var(--muted-foreground);
+      text-decoration: none;
+    }
+    .back-nav a:hover { color: var(--foreground); }
+    /* Minimal standalone utility classes matching Tailwind usage */
+    .flex { display: flex; }
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-x-3 { column-gap: 12px; }
+    .gap-x-4 { column-gap: 16px; }
+    .gap-y-1\.5 { row-gap: 6px; }
+    .space-y-1\.5 > * + * { margin-top: 8px; }
+    .space-y-2 > * + * { margin-top: 10px; }
+    .pb-1\.5 { padding-bottom: 8px; }
+    .pb-2 { padding-bottom: 10px; }
+    .pt-1 { padding-top: 6px; }
+    .pt-1\.5 { padding-top: 8px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .border { border: 1px solid var(--card-border); }
+    .border-b { border-bottom: 1px solid var(--card-border); }
+    .border-t { border-top: 1px solid var(--card-border); }
+    .rounded { border-radius: 6px; }
+    .text-xs { font-size: 12px; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+    .w-24 { width: 96px; }
+    .w-28 { width: 112px; }
+    .w-7 { width: 28px; display: inline-block; text-align: right; }
+    .max-w-xs { max-width: 320px; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-grab { cursor: grab; }
+    .cursor-grab:active { cursor: grabbing; }
+    button {
+      font: inherit;
+      font-size: 12px;
+      background: transparent;
+      color: var(--foreground);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    button:hover { background: rgba(128, 128, 128, 0.12); }
+    button.bg-\[var\(--primary\)\] {
+      background: var(--primary) !important;
+      color: var(--primary-foreground) !important;
+      border-color: var(--primary) !important;
+    }
+    input[type="range"], input[type="checkbox"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--placeholder\)\] { color: var(--placeholder); }
+  </style>
+  <script>
+    (function() {
+      const mq = window.matchMedia('(prefers-color-scheme: light)');
+      function applyTheme() {
+        document.documentElement.classList.toggle('light', mq.matches);
+        window.dispatchEvent(new Event('themechange'));
+      }
+      applyTheme();
+      mq.addEventListener('change', applyTheme);
+    })();
+  </script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="back-nav"><a href="/dao/?index=1&amp;plates=models">← All CS Lattice, RGB &amp; Contouring Studies</a></div>
+  <div class="py-2 space-y-2 min-w-0">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1.5">
+        <button id="prevBtn" class="px-2 py-1 rounded border border-[var(--card-border)] hover:bg-[var(--card)] font-mono cursor-pointer">-1</button>
+        <button id="nextBtn" class="px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] font-mono cursor-pointer">+1</button>
+        <button id="playBtn" class="px-2.5 py-1 rounded border border-[var(--card-border)] hover:bg-[var(--card)] cursor-pointer">Play</button>
+      </div>
+
+      <div class="flex items-center gap-2 min-w-0 flex-1 justify-center max-w-xs">
+        <input id="tickSlider" type="range" min="1" max="9" value="4" class="w-full accent-[var(--primary)] cursor-pointer" />
+        <span id="tickReadout" class="font-mono tabular-nums whitespace-nowrap text-[var(--foreground)]">Tick 4 · 011</span>
+      </div>
+
+      <label class="flex items-center gap-1.5 text-[var(--muted-foreground)] cursor-pointer whitespace-nowrap">
+        <input id="overlayChk" type="checkbox" class="accent-[var(--primary)] cursor-pointer" />
+        Overlay Z-wire
+      </label>
+    </div>
+
+    <!-- Side-by-side synced 3D canvas -->
+    <div id="canvasWrap" class="w-full">
+      <canvas id="scene" class="w-full block cursor-grab active:cursor-grabbing"></canvas>
+    </div>
+
+    <!-- Compact status explanation bar -->
+    <div id="captionBar" class="pt-1.5 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
+      <span id="captionText" class="min-w-0"></span>
+      <span class="text-[var(--placeholder)] whitespace-nowrap">Drag to rotate 3D</span>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('canvasWrap');
+    const slider = document.getElementById('tickSlider');
+    const tickReadout = document.getElementById('tickReadout');
+    const captionText = document.getElementById('captionText');
+    const playBtn = document.getElementById('playBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const overlayChk = document.getElementById('overlayChk');
+
+    // 8 vertices of {0,1}^3:
+    // b0 -> X (-1 left .. +1 right)
+    // b1 -> Z (-1 front .. +1 back)
+    // b2 -> Y (-1 bottom .. +1 top)
+    const VERTS = [];
+    for (let n = 0; n < 8; n++) {
+      const b0 = n & 1;
+      const b1 = (n >> 1) & 1;
+      const b2 = (n >> 2) & 1;
+      const bits = `${b2}${b1}${b0}`;
+      const even = ((b0 + b1 + b2) % 2 === 0);
+      VERTS.push({
+        n,
+        bits,
+        even,
+        pos: [b0 ? 1 : -1, b2 ? 1 : -1, b1 ? 1 : -1]
+      });
+    }
+
+    // 12 edges of the bounding cube
+    const CUBE_EDGES = [];
+    for (let i = 0; i < 8; i++) {
+      for (let j = i + 1; j < 8; j++) {
+        const xor = i ^ j;
+        if (xor === 1 || xor === 2 || xor === 4) CUBE_EDGES.push([i, j]);
+      }
+    }
+
+    let tick = 4; // 1..9 (1..8 = 000..111, 9 = 001_000 scale reset)
+    let yaw = -0.52;
+    let pitch = 0.44;
+    let playing = false;
+    let playTimer = null;
+
+    // Smooth scale-reset animation parameter (0 = normal scale, 1 = zoomed out to parent octree cube)
+    let resetBlend = 0;
+    let animRaf = null;
+
+    function getTokens() {
+      const s = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.classList.contains('light');
+      const pick = (name, fallback) => (s.getPropertyValue(name) || '').trim() || fallback;
+      return {
+        isLight,
+        fg: pick('--foreground', isLight ? '#111827' : '#f3f4f6'),
+        muted: pick('--muted-foreground', isLight ? '#6b7280' : '#9ca3af'),
+        border: pick('--card-border', isLight ? 'rgba(0,0,0,0.14)' : 'rgba(255,255,255,0.16)'),
+        morton: pick('--warning', '#f59e0b'),
+        even: pick('--chart-1', '#3b82f6'),
+        odd: pick('--chart-2', '#ec4899'),
+        carry: pick('--success', '#10b981')
+      };
+    }
+
+    function hexOrColorWithAlpha(color, alpha) {
+      // Create temporary canvas style parse via offscreen 1x1 or simple rgb/hex parse
+      if (color.startsWith('#')) {
+        let h = color.slice(1);
+        if (h.length === 3) h = h.split('').map(c => c + c).join('');
+        const r = parseInt(h.slice(0, 2), 16);
+        const g = parseInt(h.slice(2, 4), 16);
+        const b = parseInt(h.slice(4, 6), 16);
+        return `rgba(${r},${g},${b},${alpha})`;
+      }
+      if (color.startsWith('rgb(')) {
+        return color.replace('rgb(', 'rgba(').replace(')', `,${alpha})`);
+      }
+      if (color.startsWith('rgba(')) {
+        return color.replace(/,[^,]+\)$/, `,${alpha})`);
+      }
+      return color;
+    }
+
+    // Transform local vertex [-1,1]^3 during Tick 9 scale-out:
+    // At resetBlend=1, the entire [-1,1]^3 cube shrinks into octant 000 centered at (-0.58, -0.58, -0.58) with half-size 0.30
+    function transformChildPos(p, blend) {
+      const scale = 1 - 0.72 * blend;
+      const shift = -0.62 * blend;
+      return [
+        p[0] * scale + shift,
+        p[1] * scale + shift,
+        p[2] * scale + shift
+      ];
+    }
+
+    function projectPoint(pt, cx, cy, radius) {
+      const [x, y, z] = pt;
+      // Rotate around Y (yaw)
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+      const x1 = x * cosY + z * sinY;
+      const z1 = -x * sinY + z * cosY;
+      // Rotate around X (pitch)
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+      const y2 = y * cosP - z1 * sinP;
+      const z2 = y * sinP + z1 * cosP;
+      // Mild perspective
+      const persp = 4.2 / (4.2 + z2 * 0.55);
+      return {
+        x: cx + x1 * radius * persp,
+        y: cy - y2 * radius * persp,
+        z: z2
+      };
+    }
+
+    function describeShape(count) {
+      if (count <= 0) return 'empty';
+      if (count === 1) return 'Point (0D)';
+      if (count === 2) return 'Line (1D)';
+      if (count === 3) return 'Equilateral △ (2D)';
+      return 'Tetrahedron (3D)';
+    }
+
+    function updateCaption() {
+      if (tick <= 8) {
+        const v = VERTS[tick - 1];
+        tickReadout.textContent = `Tick ${tick}/8 · ${v.bits}`;
+        const active = VERTS.slice(0, tick);
+        const evenCount = active.filter(a => a.even).length;
+        const oddCount = active.filter(a => !a.even).length;
+
+        if (tick === 1) {
+          captionText.textContent = `000 (0): Both start at the same single origin corner.`;
+        } else if (tick === 2) {
+          captionText.textContent = `001 (1): CS steps 0→1 along X; Parity puts 000 in Even and 001 in Odd.`;
+        } else if (tick === 3) {
+          captionText.textContent = `010 (2, 1st carry): CS zigs back to draw a Z; Odd connects 001—010 across the floor diagonal.`;
+        } else if (tick === 4) {
+          captionText.textContent = `011 (3): Same 4 floor corners! CS sees one flat 'Z' (0→1→2→3); Parity sees two crossed diagonals ('X') framing the 2D Square.`;
+        } else if (tick === 5) {
+          captionText.textContent = `100 (4, 2nd carry): Depth opens! CS jumps 3→4 to start a 2nd Z; Odd {001,010,100} lifts into an Equilateral Triangle.`;
+        } else if (tick === 6) {
+          captionText.textContent = `101 (5): CS draws top edge 4→5; Even {000,011,101} lifts into its mirror Equilateral Triangle.`;
+        } else if (tick === 7) {
+          captionText.textContent = `110 (6): CS zigs 5→6 on top; Even closes all 4 corners {000,011,101,110} into a finished Regular Tetrahedron!`;
+        } else if (tick === 8) {
+          captionText.textContent = `111 (7): CS finishes two stacked flat Zs; Parity locks the 2nd Tetrahedron {001,010,100,111} into the 3D Cube (Even: ${describeShape(evenCount)}, Odd: ${describeShape(oddCount)}).`;
+        }
+      } else {
+        tickReadout.textContent = `Tick 9 · 001 000`;
+        captionText.textContent = `Carry to 1000 (Octree / Scale Reset): All 8 corners collapse into Corner 000 of the 8× parent cube, and 001_000 lights up as Corner 001!`;
+      }
+    }
+
+    function drawCubeWireframe(projVerts, color, alpha, dashed = false) {
+      ctx.save();
+      ctx.strokeStyle = hexOrColorWithAlpha(color, alpha);
+      ctx.lineWidth = 1;
+      if (dashed) ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      for (const [i, j] of CUBE_EDGES) {
+        ctx.moveTo(projVerts[i].x, projVerts[i].y);
+        ctx.lineTo(projVerts[j].x, projVerts[j].y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSimplex(indices, projVerts, color, fillAlpha, strokeAlpha) {
+      if (indices.length < 2) return;
+
+      // Faces (triangles) sorted back-to-front
+      if (indices.length >= 3) {
+        const tris = [];
+        for (let a = 0; a < indices.length; a++) {
+          for (let b = a + 1; b < indices.length; b++) {
+            for (let c = b + 1; c < indices.length; c++) {
+              const ia = indices[a], ib = indices[b], ic = indices[c];
+              const zAvg = (projVerts[ia].z + projVerts[ib].z + projVerts[ic].z) / 3;
+              tris.push({ ia, ib, ic, zAvg });
+            }
+          }
+        }
+        tris.sort((t1, t2) => t2.zAvg - t1.zAvg);
+        ctx.save();
+        ctx.fillStyle = hexOrColorWithAlpha(color, fillAlpha);
+        for (const t of tris) {
+          ctx.beginPath();
+          ctx.moveTo(projVerts[t.ia].x, projVerts[t.ia].y);
+          ctx.lineTo(projVerts[t.ib].x, projVerts[t.ib].y);
+          ctx.lineTo(projVerts[t.ic].x, projVerts[t.ic].y);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Pairwise simplex edges (face diagonals of the cube, length sqrt(2))
+      ctx.save();
+      ctx.strokeStyle = hexOrColorWithAlpha(color, strokeAlpha);
+      ctx.lineWidth = 2.1;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let a = 0; a < indices.length; a++) {
+        for (let b = a + 1; b < indices.length; b++) {
+          const pa = projVerts[indices[a]];
+          const pb = projVerts[indices[b]];
+          ctx.moveTo(pa.x, pa.y);
+          ctx.lineTo(pb.x, pb.y);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawMortonWire(maxCount, projVerts, color, alpha, width = 2.4, dashed = false) {
+      if (maxCount < 2) return;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (let i = 0; i < maxCount - 1; i++) {
+        const p0 = projVerts[i];
+        const p1 = projVerts[i + 1];
+        const is3DJump = (i === 3); // 011 -> 100 carry jump
+        ctx.beginPath();
+        ctx.strokeStyle = hexOrColorWithAlpha(color, is3DJump ? alpha * 0.85 : alpha);
+        ctx.lineWidth = is3DJump ? width * 0.85 : width;
+        ctx.setLineDash(dashed || is3DJump ? [4, 3] : []);
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawVertices(activeCount, projVerts, tokens, mode) {
+      // Draw inactive ghost dots first, then active dots sorted back-to-front
+      const order = [0, 1, 2, 3, 4, 5, 6, 7].sort((a, b) => projVerts[b].z - projVerts[a].z);
+      const showLabels = resetBlend < 0.45;
+
+      for (const idx of order) {
+        const p = projVerts[idx];
+        const v = VERTS[idx];
+        const isActive = idx < activeCount;
+        const isLatest = (tick <= 8 && idx === activeCount - 1);
+
+        if (!isActive) {
+          ctx.beginPath();
+          ctx.fillStyle = hexOrColorWithAlpha(tokens.muted, 0.25);
+          ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          continue;
+        }
+
+        const dotColor = mode === 'morton'
+          ? tokens.morton
+          : (v.even ? tokens.even : tokens.odd);
+
+        if (isLatest) {
+          ctx.beginPath();
+          ctx.fillStyle = hexOrColorWithAlpha(dotColor, 0.25);
+          ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.fillStyle = dotColor;
+        ctx.arc(p.x, p.y, isLatest ? 5 : 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (showLabels) {
+          ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = isLatest ? tokens.fg : hexOrColorWithAlpha(tokens.fg, 0.82);
+          const dx = v.pos[0] > 0 ? 7 : -30;
+          const dy = v.pos[1] > 0 ? -6 : 13;
+          ctx.fillText(v.bits, p.x + dx, p.y + dy);
+        }
+      }
+    }
+
+    function drawParentScaleOverlay(cx, cy, radius, tokens, mode) {
+      if (resetBlend <= 0.01) return;
+      const alpha = resetBlend;
+
+      // Parent cube corners at [-0.62, +0.62]^3? Let's draw the parent cube spanning [-0.92, +0.92]^3
+      // Wait: child cube shrunk to scale 0.28 around (-0.62, -0.62, -0.62), which sits neatly inside [-0.92, +0.92]^3!
+      // And parent corner 000 is at (-0.62, -0.62, -0.62), parent corner 001 is at (+0.62, -0.62, -0.62)!
+      const parentHalf = 0.92;
+      const parentBox = VERTS.map(v => projectPoint([
+        v.pos[0] * parentHalf,
+        v.pos[1] * parentHalf,
+        v.pos[2] * parentHalf
+      ], cx, cy, radius));
+
+      drawCubeWireframe(parentBox, tokens.fg, 0.24 * alpha, true);
+
+      // Parent octant centers (the 8 next-scale grid points at +/- 0.62)
+      const p000 = projectPoint([-0.62, -0.62, -0.62], cx, cy, radius);
+      const p001 = projectPoint([+0.62, -0.62, -0.62], cx, cy, radius);
+
+      // Draw next-scale step from Octant 000 -> Octant 001
+      ctx.save();
+      ctx.strokeStyle = hexOrColorWithAlpha(mode === 'morton' ? tokens.morton : tokens.carry, 0.9 * alpha);
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(p000.x, p000.y);
+      ctx.lineTo(p001.x, p001.y);
+      ctx.stroke();
+
+      // Ring around collapsed 000 octant
+      ctx.strokeStyle = hexOrColorWithAlpha(mode === 'morton' ? tokens.morton : tokens.even, 0.85 * alpha);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(p000.x, p000.y, 13, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Lit dot at new 001_000 corner
+      const newColor = mode === 'morton' ? tokens.morton : tokens.odd;
+      ctx.fillStyle = hexOrColorWithAlpha(newColor, 0.25 * alpha);
+      ctx.beginPath();
+      ctx.arc(p001.x, p001.y, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = hexOrColorWithAlpha(newColor, alpha);
+      ctx.beginPath();
+      ctx.arc(p001.x, p001.y, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = hexOrColorWithAlpha(tokens.fg, alpha);
+      ctx.fillText('000 (8→1)', p000.x - 28, p000.y + 26);
+      ctx.fillText('001_000', p001.x - 20, p001.y + 20);
+      ctx.restore();
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = wrap.clientWidth || 640;
+      const isStacked = w < 460;
+      const h = isStacked ? 332 : 258;
+
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.height = `${h}px`;
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const tokens = getTokens();
+      const activeCount = Math.min(tick, 8);
+      const overlayZ = overlayChk.checked;
+
+      const panels = isStacked
+        ? [
+            { cx: w * 0.5, cy: h * 0.27, r: Math.min(w * 0.22, 62), mode: 'morton', title: '1. CS View: Morton Z-Curve & Octree', sub: 'Chains n → n+1 (two flat Zs)' },
+            { cx: w * 0.5, cy: h * 0.76, r: Math.min(w * 0.22, 62), mode: 'parity', title: '2. Parity View: Even & Odd Pyramids', sub: 'Splits by bit-sum (two tetrahedra)' }
+          ]
+        : [
+            { cx: w * 0.25, cy: h * 0.56, r: Math.min(w * 0.145, 76), mode: 'morton', title: '1. CS View: Morton Z-Curve & Octree', sub: 'Chains n → n+1 (two stacked Zs)' },
+            { cx: w * 0.75, cy: h * 0.56, r: Math.min(w * 0.145, 76), mode: 'parity', title: '2. Parity View: Even & Odd Pyramids', sub: 'Even & Odd simplices weave a cube' }
+          ];
+
+      // Divider line between panels
+      ctx.save();
+      ctx.strokeStyle = tokens.border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (isStacked) {
+        ctx.moveTo(0, h * 0.5);
+        ctx.lineTo(w, h * 0.5);
+      } else {
+        ctx.moveTo(w * 0.5, 4);
+        ctx.lineTo(w * 0.5, h - 4);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      for (const panel of panels) {
+        // Panel titles (minimum 12px)
+        const leftX = isStacked ? 6 : (panel.mode === 'morton' ? 6 : w * 0.5 + 12);
+        const topY = isStacked ? (panel.mode === 'morton' ? 14 : h * 0.5 + 16) : 15;
+
+        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tokens.fg;
+        ctx.fillText(panel.title, leftX, topY);
+
+        ctx.font = '400 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tokens.muted;
+        ctx.fillText(panel.sub, leftX, topY + 16);
+
+        // Legend pills for Parity panel
+        if (panel.mode === 'parity') {
+          const active = VERTS.slice(0, activeCount);
+          const eCnt = active.filter(v => v.even).length;
+          const oCnt = active.filter(v => !v.even).length;
+          const legY = isStacked ? h - 8 : h - 8;
+          ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = tokens.even;
+          ctx.fillText(`● Even (${eCnt})`, leftX, legY);
+          ctx.fillStyle = tokens.odd;
+          ctx.fillText(`● Odd (${oCnt})`, leftX + 92, legY);
+        } else {
+          const legY = isStacked ? h * 0.5 - 8 : h - 8;
+          ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = tokens.morton;
+          ctx.fillText(tick === 9 ? '● Octant 0 → Octant 1' : `● Path 0 → ${activeCount - 1}`, leftX, legY);
+        }
+
+        // Project transformed child cube vertices
+        const proj = VERTS.map(v => {
+          const tp = transformChildPos(v.pos, resetBlend);
+          return projectPoint(tp, panel.cx, panel.cy, panel.r);
+        });
+
+        drawCubeWireframe(proj, tokens.fg, 0.16);
+
+        if (panel.mode === 'morton') {
+          drawMortonWire(activeCount, proj, tokens.morton, 0.92, 2.5, false);
+          drawVertices(activeCount, proj, tokens, 'morton');
+        } else {
+          const evenIdx = [];
+          const oddIdx = [];
+          for (let i = 0; i < activeCount; i++) {
+            if (VERTS[i].even) evenIdx.push(i);
+            else oddIdx.push(i);
+          }
+          drawSimplex(evenIdx, proj, tokens.even, 0.17, 0.9);
+          drawSimplex(oddIdx, proj, tokens.odd, 0.17, 0.9);
+          if (overlayZ) {
+            drawMortonWire(activeCount, proj, tokens.morton, 0.75, 1.8, true);
+          }
+          drawVertices(activeCount, proj, tokens, 'parity');
+        }
+
+        drawParentScaleOverlay(panel.cx, panel.cy, panel.r, tokens, panel.mode);
+      }
+    }
+
+    function animateBlendTo(target) {
+      if (animRaf) cancelAnimationFrame(animRaf);
+      function step() {
+        const diff = target - resetBlend;
+        if (Math.abs(diff) < 0.01) {
+          resetBlend = target;
+          draw();
+          animRaf = null;
+          return;
+        }
+        resetBlend += diff * 0.18;
+        draw();
+        animRaf = requestAnimationFrame(step);
+      }
+      animRaf = requestAnimationFrame(step);
+    }
+
+    function setTick(nextTick) {
+      tick = Math.max(1, Math.min(9, nextTick));
+      slider.value = String(tick);
+      updateCaption();
+      animateBlendTo(tick === 9 ? 1 : 0);
+    }
+
+    prevBtn.addEventListener('click', () => {
+      stopPlay();
+      setTick(tick <= 1 ? 9 : tick - 1);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      stopPlay();
+      setTick(tick >= 9 ? 1 : tick + 1);
+    });
+
+    slider.addEventListener('input', () => {
+      stopPlay();
+      setTick(parseInt(slider.value, 10));
+    });
+
+    overlayChk.addEventListener('change', draw);
+
+    function stopPlay() {
+      playing = false;
+      playBtn.textContent = 'Play';
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (playing) {
+        stopPlay();
+      } else {
+        playing = true;
+        playBtn.textContent = 'Pause';
+        playTimer = setInterval(() => {
+          setTick(tick >= 9 ? 1 : tick + 1);
+        }, 1250);
+      }
+    });
+
+    // Pointer drag to rotate 3D camera in sync
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      yaw += dx * 0.011;
+      pitch = Math.max(-1.25, Math.min(1.25, pitch + dy * 0.011));
+      draw();
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+    canvas.addEventListener('pointercancel', () => { dragging = false; });
+
+    window.addEventListener('themechange', draw);
+    new ResizeObserver(draw).observe(wrap);
+
+    updateCaption();
+    draw();
+  </script>
+</body>
+</html>

@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <title>Formal Dictionary — Dao · Studio Futuro</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./studio.css">
+  <script defer src="./frozen-phrases.js"></script>
+  <script defer src="./fold.js"></script>
+  <script defer src="./codec.js"></script>
+  <script defer src="./corpus.js"></script>
+  <script defer src="./archive.js"></script>
+  <script defer src="./glyph-die.js"></script>
+  <script defer src="./board.js"></script>
+  <script type="module" src="./studio.js"></script>
+</head>
+<body>
+  <header class="studio-mast" aria-label="Formal Dictionary Navigation">
+    <div class="mast-left">
+      <a class="back-dao" href="/dao/" aria-label="Return to Dao Figures">← Dao</a>
+      <span class="mast-sep" aria-hidden="true">·</span>
+      <span class="mast-title">Formal Dictionary</span>
+      <a class="mast-figure-link" href="/dao/#formal-dictionary-zigzag">Stage Figure ↗</a>
+    </div>
+    <nav class="studio-tabs" role="tablist" aria-label="Dictionary Instruments" id="studioTabs">
+      <button type="button" role="tab" class="studio-tab" data-studio-view="dictionary" aria-selected="true">Dictionary &amp; Rosetta</button>
+      <button type="button" role="tab" class="studio-tab" data-studio-view="glyphs" aria-selected="false">Glyph Die</button>
+      <button type="button" role="tab" class="studio-tab" data-studio-view="solari" aria-selected="false">4D Solari Board</button>
+      <button type="button" role="tab" class="studio-tab" data-studio-view="hypercube" aria-selected="false">0D ↔ 5D Hyper-Rubik</button>
+    </nav>
+  </header>
+
+  <main class="studio-shell">
+    <!-- ── TAB 1: Dictionary & Rosetta (?view=dictionary) ── -->
+    <section id="panel-dictionary" aria-label="Dictionary and Rosetta Explorer">
+      <div class="dict-layout">
+        <!-- Column 1: Interactive 3D (-2)^k Zigzag + 8 v2 Extension Crown -->
+        <div class="panel dict-zigzag-col">
+          <div class="col-head">
+            <span>3D (−2)ᵏ Jazz Carry Zigzag · 72 Stations</span>
+            <span id="zigzagVerifyBadge" class="badge badge-ok">72/72 DAG PASS</span>
+          </div>
+          <div class="zigzag-stage-wrap">
+            <canvas id="dictZigzagCanvas" tabindex="0" aria-label="Interactive 3D (-2)^k Formal Dictionary Zigzag across 64 frozen v1 stations and 8 v2 extensions. Drag to orbit, scroll to zoom, click any station node to inspect."></canvas>
+            <div class="zigzag-hud-top">
+              <span id="zigzagRegister">○○ ○○ ○○ · #0 way.atom</span>
+              <span id="zigzagDepth">origin ○</span>
+            </div>
+            <div class="zigzag-hud-foot">
+              <span id="zigzagHint">Drag to orbit · click node to inspect</span>
+              <span>● science · ◎ art · ○ wall · ★ v2</span>
+            </div>
+          </div>
+          <div class="zigzag-transport">
+            <button type="button" class="btn-chip" id="zzPlay" aria-pressed="false">▶ Walk</button>
+            <button type="button" class="btn-chip" id="zzPrev" aria-label="Previous station">‹ Prev</button>
+            <button type="button" class="btn-chip" id="zzNext" aria-label="Next station">Next ›</button>
+            <button type="button" class="btn-chip" id="zzCarry4" title="Step to next base-4 carry joint">+4 Carry</button>
+            <button type="button" class="btn-chip" id="zzLineageToggle" aria-pressed="true">Lineage arcs</button>
+            <button type="button" class="btn-chip" id="zzResetCam">Reset angle</button>
+          </div>
+        </div>
+
+        <!-- Column 2: Searchable & Filterable Multi-Register Explorer -->
+        <div class="panel">
+          <div class="col-head">
+            <span>Register Explorer</span>
+            <span id="explorerCount">72 stations</span>
+          </div>
+          <div class="explorer-controls">
+            <input id="dictSearch" class="search-input" type="search" placeholder="Search 72 stations, T0.1–B10 Rosetta, postulates, games, theorems…" autocomplete="off" spellcheck="false">
+            <div class="sub-tabs" id="registerTabs" role="group" aria-label="Dictionary registers">
+              <button type="button" class="btn-chip" data-reg="stations" aria-pressed="true">Stations (72)</button>
+              <button type="button" class="btn-chip" data-reg="rosetta" aria-pressed="false">Rosetta (141)</button>
+              <button type="button" class="btn-chip" data-reg="postulates" aria-pressed="false">Postulates (11+14)</button>
+              <button type="button" class="btn-chip" data-reg="games" aria-pressed="false">Games (28)</button>
+              <button type="button" class="btn-chip" data-reg="theorems" aria-pressed="false">Theorems (19)</button>
+            </div>
+            <div class="filter-row" id="stationFilters">
+              <button type="button" class="btn-chip" data-stfilter="all" aria-pressed="true">All</button>
+              <button type="button" class="btn-chip" data-stfilter="v1" aria-pressed="false">FROZEN v1 (64)</button>
+              <button type="button" class="btn-chip" data-stfilter="v2" aria-pressed="false">EXT v2 (8)</button>
+              <button type="button" class="btn-chip" data-stfilter="science" aria-pressed="false">Science</button>
+              <button type="button" class="btn-chip" data-stfilter="art" aria-pressed="false">Art</button>
+              <button type="button" class="btn-chip" data-stfilter="wall" aria-pressed="false">Walls</button>
+              <select id="postulateFilter" class="filter-select" aria-label="Filter by outside postulate">
+                <option value="">All postulate footprints</option>
+                <option value="ZERO">0 outside postulates</option>
+              </select>
+            </div>
+            <div class="filter-row" id="rosettaFilters" hidden>
+              <button type="button" class="btn-chip" data-rosfilter="" aria-pressed="true">All (141)</button>
+              <button type="button" class="btn-chip" data-rosfilter="Rosetta-115" aria-pressed="false">Rosetta-115</button>
+              <button type="button" class="btn-chip" data-rosfilter="Minimal-16" aria-pressed="false">Minimal-16 (E1–E16)</button>
+              <button type="button" class="btn-chip" data-rosfilter="Minimal-10" aria-pressed="false">Minimal-10 (B1–B10)</button>
+            </div>
+          </div>
+          <div id="explorerList" class="explorer-list" role="list"></div>
+        </div>
+
+        <!-- Column 3: Station Detail Inspector -->
+        <aside class="panel" id="stationInspector" aria-label="Station Detail Inspector">
+          <div class="col-head">
+            <span id="inspStationCode">#0 · way.atom</span>
+            <a id="inspDaoLink" class="btn-primary-link" href="/dao/leap-across/">Open in Dao Viewer →</a>
+          </div>
+          <div class="inspector-body">
+            <div class="insp-header">
+              <div class="insp-badges" id="inspBadges"></div>
+              <div class="insp-title-row">
+                <h2 class="insp-title" id="inspHeadword">Way (○)</h2>
+                <span class="mono" style="font-size:11.5px;color:var(--mute)" id="inspCoords"></span>
+              </div>
+              <p class="insp-plain" id="inspPlain"></p>
+            </div>
+
+            <div id="inspEditionNote" class="edition-note" hidden></div>
+
+            <div class="insp-section">
+              <span class="insp-label">Formal Statement / Witness Formula</span>
+              <div class="insp-formula-box" id="inspFormula"></div>
+            </div>
+
+            <div class="insp-section">
+              <span class="insp-label">Dependency Parents (Earlier Stations)</span>
+              <div class="chip-wrap" id="inspParents"></div>
+            </div>
+
+            <div class="insp-section">
+              <span class="insp-label">Dependent Children (Downstream Stations)</span>
+              <div class="chip-wrap" id="inspChildren"></div>
+            </div>
+
+            <div class="insp-section">
+              <span class="insp-label">Transitive Outside Postulate Footprint</span>
+              <div class="chip-wrap" id="inspPostulates"></div>
+            </div>
+
+            <div class="insp-section" id="inspRosettaSection">
+              <span class="insp-label" id="inspRosettaLabel">Rosetta Appendix F Crosswalk</span>
+              <div class="chip-wrap" id="inspRosetta"></div>
+            </div>
+
+            <div class="insp-section" id="inspTheoremsSection" hidden>
+              <span class="insp-label">Formal Metamath / Lean 4 / Z3 Theorems</span>
+              <div class="chip-wrap" id="inspTheorems"></div>
+            </div>
+
+            <dl class="insp-meta-dl" id="inspMetaDl"></dl>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ── TAB 2: Glyph Die & 4D Solari Compression Board (?view=glyphs & ?view=solari) ── -->
+    <section id="panel-board" aria-label="Glyph Die and 4D Solari Compression Board" hidden>
+      <div class="board-top-bar">
+        <p class="board-lead">
+          Six-face Glyph Die (<code>∆ ↻ ○ ∑ ∂ ⊥</code>, four base-six throws = 1 byte) &amp; 4D Solari Q₄ Hypercube Reader across 4,500 Alignment records.
+        </p>
+        <button class="outline" id="methodButton" type="button">Packet &amp; hex codec</button>
+      </div>
+
+      <div class="console">
+        <section class="instrument panel" aria-label="Packet geometry">
+          <div class="stage-head">
+            <div class="stage-name">
+              <span class="pilot"></span>
+              <h2>Projection</h2>
+            </div>
+            <div class="segments" aria-label="Projection view" id="viewButtons">
+              <button type="button" data-view="5" aria-pressed="true">Glyph die</button>
+              <button type="button" data-view="1" aria-pressed="false">Pips</button>
+              <button type="button" data-view="2" aria-pressed="false">Face</button>
+              <button type="button" data-view="3" aria-pressed="false">3D Cube</button>
+              <button type="button" data-view="4" aria-pressed="false">4D Solari</button>
+            </div>
+          </div>
+
+          <div id="glyphViewer">
+            <div class="glyph-studio">
+              <canvas id="glyphCanvas" tabindex="0" aria-label="Six-sided glyph die. Drag or use the arrow keys to rotate. Home restores the three-quarter view."></canvas>
+              <div class="glyph-stage-label"><span id="glyphViewLabel">Encoded packet</span><span id="glyphPageLabel"></span></div>
+              <div class="glyph-stage-foot"><span>Drag to turn · click a face to read head-on</span><button type="button" id="glyphHome">Reset angle</button></div>
+            </div>
+            <div class="glyph-controls">
+              <label for="glyphMode">Face marks</label>
+              <select id="glyphMode">
+                <option value="packet">Encoded packet (∆ ↻ ○ ∑ ∂ ⊥)</option>
+                <option value="text">Text glyphs (UTF-8 clusters)</option>
+              </select>
+              <div class="glyph-pages">
+                <button type="button" id="glyphPrev" aria-label="Previous glyph die">‹</button>
+                <label for="glyphPage">Die</label>
+                <input id="glyphPage" type="number" value="1" min="1" aria-label="Glyph die number">
+                <span id="glyphTotal"></span>
+                <button type="button" id="glyphNext" aria-label="Next glyph die">›</button>
+              </div>
+            </div>
+            <div class="glyph-tray" id="glyphFaces" aria-label="Turn a face toward you"></div>
+            <div class="glyph-readout"><span id="glyphReadout" aria-live="polite"></span><span id="glyphKey"></span></div>
+          </div>
+
+          <div id="packetViewer" hidden>
+            <div class="stage" id="stage" role="group" tabindex="0" aria-label="Cube projection. Use the arrow keys to orbit and Home to reset the camera.">
+              <div class="stage-meta">
+                <span id="viewName">Solari 4D Tesseract</span><span id="viewCounts">16 vertices / 32 edges</span>
+              </div>
+              <svg id="drawing" aria-hidden="true" viewBox="0 0 700 360"></svg>
+              <div class="stage-foot">
+                <span id="stageHint">Drag to orbit</span><span id="dieLegend" hidden></span><span id="axisLegend"><i></i> W edge</span>
+              </div>
+            </div>
+            <div class="geometry-tools">
+              <div id="throwRow" hidden>
+                <button type="button" id="prevThrow" aria-label="Previous throw">‹</button>
+                <output id="throwState" aria-live="polite"></output>
+                <button type="button" id="nextThrow" aria-label="Next throw">›</button>
+              </div>
+              <div id="angleRow">
+                <label for="angle">XW 4D rotation</label>
+                <input type="range" id="angle" min="-180" max="180" value="0" step="1">
+                <output for="angle" id="angleValue">0°</output>
+              </div>
+              <div id="sliceRow" hidden>
+                <label for="slice">Coordinate slice</label>
+                <select id="slice"></select>
+              </div>
+              <button type="button" id="resetView" class="text-btn">Reset view</button>
+            </div>
+            <div class="move-tools" id="moveTools">
+              <span class="move-title">W-layer quarter turn</span>
+              <label class="sr" for="turnSide">W layer to turn</label>
+              <select id="turnSide">
+                <option value="1">w = 1</option>
+                <option value="0">w = 0</option>
+              </select>
+              <button id="turnLayer" type="button">Turn XY ↺</button>
+              <button type="button" id="undoTurn" disabled>Undo</button>
+              <output id="turnCount" aria-live="polite">Home</output>
+            </div>
+            <div class="bit-board">
+              <div class="board-heading">
+                <h3>Solari Split-Flap Register</h3>
+                <span id="pageRange"></span>
+              </div>
+              <div id="flaps" class="flaps" aria-label="Sixteen bit addresses"></div>
+              <div class="index-line"><span id="address"></span><span id="bitValue"></span></div>
+            </div>
+            <div class="transport">
+              <button id="play" type="button" aria-label="Play pages"><span aria-hidden="true">▶</span> <span id="playLabel">Play</span></button>
+              <button id="prev" type="button" aria-label="Previous page">‹</button>
+              <span class="page-number">Page <output id="pageCount">—</output></span>
+              <button id="next" type="button" aria-label="Next page">›</button>
+              <input id="pageSlider" type="range" min="1" max="1" value="1" aria-label="Packet page">
+            </div>
+          </div>
+
+          <details id="foldInspect" class="fold-inspect" open>
+            <summary>Source Q₄ Invariant-Axis Fold Slider</summary>
+            <div class="fold-content">
+              <p>Compare opposite layers of each 16-bit source page on Q₄. Invariant axes collapse onto their representative vertices with exact bit recovery.</p>
+              <div class="fold-navigation">
+                <label for="sourcePage">Source page</label>
+                <input id="sourcePage" type="number" min="1" step="1" value="1">
+                <span id="sourcePageTotal"></span>
+                <span id="sourceHex"></span>
+              </div>
+              <div class="fold-evidence">
+                <svg aria-hidden="true" id="sourceGraph" viewBox="0 0 260 178"></svg>
+                <dl>
+                  <div><dt>Source bits</dt><dd id="sourceBits"></dd></div>
+                  <div><dt>Mask · WZYX</dt><dd id="sourceMask"></dd></div>
+                  <div><dt>Folding axes</dt><dd id="sourceAxes"></dd></div>
+                  <div><dt>Representatives</dt><dd id="sourceReps"></dd></div>
+                  <div><dt>Recovered bits</dt><dd id="sourceRecovery"></dd></div>
+                </dl>
+              </div>
+              <div class="fold-slider">
+                <label for="foldProgress">Axis-fold slider</label>
+                <input id="foldProgress" type="range" min="0" max="100" step="1" value="0">
+                <output id="foldPercent" for="foldProgress">0%</output>
+              </div>
+              <p id="foldCost"></p>
+            </div>
+          </details>
+        </section>
+
+        <aside class="inspector panel" aria-label="Text and Alignment Corpus">
+          <div class="inspector-head">
+            <button id="textTab" type="button" aria-pressed="true">UTF-8 Text</button>
+            <button id="corpusTab" type="button" aria-pressed="false">Alignment Corpus<span id="corpusSize"></span></button>
+          </div>
+          <section id="textPane">
+            <div class="source-label">
+              <label class="section-label" for="source">Source UTF-8 text</label>
+              <button type="button" class="text-btn" id="openFile">Open UTF-8 file</button>
+              <input type="file" id="textFile" accept="text/*,.md,.csv,.json,.log,.svg,.txt" hidden>
+            </div>
+            <textarea id="source" spellcheck="false" placeholder="Type or paste arbitrary UTF-8 text…"></textarea>
+            <div class="preset-bar">
+              <span class="mono" style="font-size:10.5px;color:var(--dim)">Presets:</span>
+              <button type="button" id="foldExample" class="btn-chip">UU33ff00</button>
+              <button type="button" id="foldPresetAA" class="btn-chip">AA</button>
+              <button type="button" id="foldPresetGlyphs" class="btn-chip">∆↻○∑∂⊥</button>
+            </div>
+            <div id="verification" role="status"></div>
+          </section>
+
+          <section id="corpusPane" hidden>
+            <label class="section-label" for="query">Search 4,500 Alignment records</label>
+            <input type="search" id="query" placeholder="Title, authority ID, or rule…" autocomplete="off">
+            <label class="sr" for="statusFilter">Classification</label>
+            <select id="statusFilter">
+              <option value="">All classifications</option>
+            </select>
+            <div class="payload-choice">
+              <label for="recordPayload">Payload</label>
+              <select id="recordPayload">
+                <option value="title">Title</option>
+                <option value="record">Rule record · JSON</option>
+                <option value="archive">Archive record · JSON</option>
+              </select>
+            </div>
+            <div class="results-head"><span id="resultCount" aria-live="polite"></span></div>
+            <div id="results"></div>
+            <button id="more" type="button" class="text-btn" style="margin-top:6px" hidden>Show more</button>
+            <p id="archiveLoad" role="status" class="mono" style="font-size:11px;color:var(--gold-bright);margin-top:6px"></p>
+            <div id="recordInfo" hidden>
+              <h3 id="recordTitle"></h3>
+              <p id="recordMeta"></p>
+              <p id="recordNote"></p>
+              <p id="recordSecondary"></p>
+              <p id="recordResidual"></p>
+              <a class="text-btn" id="recordLink">Deep link to this record ↗</a>
+              <details id="archiveEvidence" class="sizes">
+                <summary>Archive evidence</summary>
+                <div id="archivePointer"></div>
+                <p id="archiveExcerpt"></p>
+                <p id="archiveSource"></p>
+              </details>
+            </div>
+            <p class="fine" style="margin-top:8px">Rule records carry classification and evidence; Archive loads exact canonical JSON verified against measured byte length.</p>
+          </section>
+
+          <section class="packet-stats">
+            <h3 class="section-label">Packet Measurement</h3>
+            <label class="sr" for="encodingChoice">Packet encoding</label>
+            <select id="encodingChoice">
+              <option value="auto">Shortest packet (auto)</option>
+              <option value="fold">Force Q₄ axis fold</option>
+              <option id="importMode" value="imported" hidden>As imported</option>
+            </select>
+            <div class="numbers">
+              <div><strong id="sourceBytes">—</strong><small>source bytes</small></div>
+              <span aria-hidden="true" style="color:var(--dim)">→</span>
+              <div><strong id="packetBytes">—</strong><small>packet bytes</small></div>
+            </div>
+            <dl>
+              <div><dt>Size change</dt><dd id="delta">—</dd></div>
+              <div><dt>Winning codec</dt><dd id="codecName">—</dd></div>
+            </dl>
+            <details class="sizes" style="margin-top:8px">
+              <summary>Compare all 4 candidate codecs</summary>
+              <dl id="candidateSizes" style="margin-top:6px"></dl>
+            </details>
+          </section>
+        </aside>
+      </div>
+      <p class="caption" id="packetCaption" hidden>◆ Select any split-flap to locate its vertex v = x + 2y + 4z + 8w. W-layer quarter turns permute slots while preserving exact packet recovery.</p>
+    </section>
+
+    <!-- ── TAB 3: 0D <-> 5D Hyper-Jazz Rubik Lab (?view=hypercube) ── -->
+    <section id="panel-hypercube" aria-label="0D to 5D Hyper-Jazz Rubik Lab" hidden>
+      <div class="hyper-layout">
+        <div class="panel">
+          <div class="col-head">
+            <span>d-Dimensional 3ᵈ Puzzle · 0D Way (○) ↔ 5D Penteract (243 Cubies, 810 Stickers)</span>
+            <span id="hyperSelfCheck" class="badge badge-ok">6/6 THEOREMS PASS</span>
+          </div>
+          <div class="hyper-stage-wrap">
+            <canvas id="hyperCanvas" tabindex="0" aria-label="Interactive 0D to 5D Hyper-Jazz Rubik Hypercube. Drag to orbit, scroll to zoom."></canvas>
+            <div class="hyper-hud-top">
+              <div class="chip-wrap">
+                <span class="badge badge-v1" id="hyperDimBadge">3D · X Y Z</span>
+                <span class="badge" id="hyperStickerBadge">54/54 stickers home</span>
+              </div>
+              <a class="btn-primary-link" style="pointer-events:auto" href="/dao/drafts/workshop/#hyper-jazz-rubik">Open on Dao Stage →</a>
+            </div>
+            <div class="hyper-hud-bottom">
+              <span id="hyperLastMove">Ready · drag to orbit, scroll to zoom</span>
+              <span>Blue T_even · Gold T_odd</span>
+            </div>
+          </div>
+          <div class="zigzag-transport">
+            <button type="button" class="btn-chip" id="hyperAutoBreath" aria-pressed="false">▶ Auto-Breath 0D↔5D</button>
+            <button type="button" class="btn-chip" id="hyperXrayToggle" aria-pressed="true">X-Ray Spindle &amp; Parity</button>
+            <button type="button" class="btn-chip" id="hyperUndo" disabled>↶ Undo Turn</button>
+            <button type="button" class="btn-chip" id="hyperResolveTop" disabled>Resolve Top Axis</button>
+            <button type="button" class="btn-chip" id="hyperReset3D">Reset 3D</button>
+            <button type="button" class="btn-chip" id="hyperReset0D">Reset 0D (○)</button>
+          </div>
+        </div>
+
+        <aside class="panel hyper-console" aria-label="Hyper-Rubik Algebra Controls">
+          <div class="dim-controls-grid">
+            <button type="button" class="btn-dim btn-expand" id="btnExpandDim">+ Expand Dim (3D → 4D)</button>
+            <button type="button" class="btn-dim btn-contract-unlocked" id="btnContractDim">− Contract Equator (3D → 2D)</button>
+          </div>
+
+          <div id="contractionGuardBox" class="guard-box unlocked" role="status" aria-live="polite">
+            <div class="guard-head">
+              <strong>Equator Contraction Guard (Cube.lean)</strong>
+              <span id="guardBadge" class="badge badge-ok">UNLOCKED</span>
+            </div>
+            <div id="guardReason">Unlocked: all three Z-layers repeat the Z=0 equator in place and ±Z caps stand outward.</div>
+          </div>
+
+          <div class="insp-section">
+            <span class="insp-label" id="sliceDeckLabel">Slice Quarter-Turns (3D)</span>
+            <div class="chip-wrap" id="hyperSliceButtons"></div>
+          </div>
+
+          <div class="insp-section">
+            <span class="insp-label">Commutators &amp; Reflected Gray-Code Ruler</span>
+            <div class="chip-wrap">
+              <button type="button" class="btn-chip" id="btnCommRU">[R, U] seam (1×)</button>
+              <button type="button" class="btn-chip" id="btnCommRU6">[R, U]⁶ = I return</button>
+              <button type="button" class="btn-chip" id="btnGrayStep">Barrington Gray Step</button>
+              <button type="button" class="btn-chip" id="btnGrayChorus">16-Step Gray Commutator</button>
+            </div>
+          </div>
+
+          <div class="insp-section">
+            <span class="insp-label">Live d-Dimensional Algebraic Invariants</span>
+            <dl>
+              <div><dt>Dimension · Axes</dt><dd id="statDimAxes">3D · ●●●○○ (X, Y, Z)</dd></div>
+              <div><dt>Cubies (3ᵈ)</dt><dd id="statCubies">27 = 1 + 6 + 12 + 8</dd></div>
+              <div><dt>Stickers (2d·3ᵈ⁻¹)</dt><dd id="statStickers">54 (54 home)</dd></div>
+              <div><dt>Fixed Spindle (1+2d)</dt><dd id="statSpindle">1 Way + 6 axles (100% fixed)</dd></div>
+              <div><dt>Corner Parity T_even ↔ T_odd</dt><dd id="statParity">0 / 8 corners swapped</dd></div>
+              <div><dt>State-Space Capacity</dt><dd id="statEntropy">65.23 bits (4.3×10¹⁹)</dd></div>
+            </dl>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="method">
+    <article>
+      <div class="dialog-title">
+        <h2>Packet &amp; Q₄ mapping</h2>
+        <button type="button" id="closeDialog" aria-label="Close" style="font-size:22px;padding:0 6px">×</button>
+      </div>
+      <p>
+        The Glyph Die reads faces 1–6 in canonical order: front (+Z), right (+X), top (+Y), bottom (−Y), left (−X), back (−Z).
+        Text mode places one UTF-8 grapheme cluster on each face; encoded packet mode writes each framed byte as four base-six throws using
+        <code>∆ ↻ ○ ∑ ∂ ⊥</code> for digits 0–5 (6⁴ = 1,296 ≥ 256).
+      </p>
+      <code class="formula">v = x + 2y + 4z + 8w   (16 packet bits per Q₄ Solari page)</code>
+      <p>
+        The Q₄ fold codec inspects each 16-bit source page on the 4-cube graph, stores a 4-bit invariant-axis mask plus one representative bit per surviving quotient vertex, and copies any trailing odd byte literally.
+      </p>
+      <label class="section-label" for="hexPacket" style="display:block;margin:12px 0 6px">Framed Packet Bytes · Hexadecimal</label>
+      <textarea id="hexPacket" spellcheck="false" autocomplete="off" style="min-height:74px"></textarea>
+      <div class="dialog-actions">
+        <button class="outline" id="copyPacket" type="button">Copy hex</button>
+        <button class="primary" id="decodePacket" type="button">Decode hex to text</button>
+      </div>
+      <div id="packetMessage" role="status" class="mono" style="font-size:11px;color:var(--gold-bright)"></div>
+    </article>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Seven lines on one clock: the rule built up from a looped inverter</title>
+<style>
+  :root {
+    --background: #0b0b0c;
+    --foreground: #f2f2f3;
+    --muted-foreground: #8e8e96;
+    --card: #151518;
+    --card-border: #2a2a30;
+    --tier: #f5a524;
+    --ring: #4f8cff;
+    --wire: #17c964;
+    color-scheme: dark light;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --background: #ffffff;
+      --foreground: #111113;
+      --muted-foreground: #66666e;
+      --card: #f5f5f7;
+      --card-border: #dcdce2;
+      --tier: #b45309;
+      --ring: #2563eb;
+      --wire: #047857;
+    }
+  }
+  html, body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    margin: 0;
+  }
+  main { max-width: 780px; margin: 0 auto; padding: 12px 16px 20px; }
+  .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .between { justify-content: space-between; }
+  .bar { padding-bottom: 8px; border-bottom: 1px solid var(--card-border); }
+  button {
+    cursor: pointer; font: inherit; font-size: 12px; padding: 4px 10px;
+    border-radius: 5px; border: 1px solid var(--card-border);
+    background: var(--card); color: var(--foreground);
+  }
+  button[aria-pressed="true"] { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+  button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+  canvas { display: block; width: 100%; height: 380px; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
+  .readout { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted-foreground); }
+  .panel { border-top: 1px solid var(--card-border); padding-top: 10px; }
+  .kind { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted-foreground); }
+  .line { font-size: 18px; margin: 2px 0 8px; text-wrap: balance; }
+  dl { margin: 0; display: grid; grid-template-columns: 7.5rem 1fr; gap: 4px 12px; font-size: 13px; }
+  dt { color: var(--muted-foreground); }
+  dd { margin: 0; }
+  .note { margin-top: 12px; font-size: 12px; color: var(--muted-foreground); }
+  @media (max-width: 520px) { dl { grid-template-columns: 1fr; } canvas { height: 320px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="row between bar">
+    <div class="row" id="steps" role="group" aria-label="Lines of the rule"></div>
+    <div class="row">
+      <button id="play" type="button" aria-pressed="true">Pause</button>
+      <button id="tick" type="button">Tick</button>
+      <button id="speed" type="button">Speed ×1</button>
+      <button id="build" type="button" aria-pressed="true">Build up</button>
+      <button id="cam" type="button">View: 3D</button>
+    </div>
+  </div>
+
+  <canvas id="cv" role="img" aria-label="A seven-tier ziggurat. Each tier is one binary place. A looped inverter at the base flips the first tier on every tick."></canvas>
+  <div class="readout" id="readout" aria-live="off"></div>
+
+  <div class="panel" aria-live="polite">
+    <div class="kind" id="kind"></div>
+    <div class="line" id="line"></div>
+    <dl>
+      <dt>Euclid beside it</dt><dd id="euclid"></dd>
+      <dt>Without it</dt><dd id="without"></dd>
+      <dt>On the monument</dt><dd id="shows"></dd>
+    </dl>
+  </div>
+
+  <p class="note">
+    Draft study, 9 December 2026. The seven lines are a draft of the rule in Euclid's form
+    (definitions and postulates), built from items 1–4 and 10 of the interpretive layer.
+    Each tier is one place; the lowest place is the widest. Tiers as places, the rings and
+    the dashed return wire are drawing choices. Line 7 is drawn and not built here.
+    Euclid is quoted from Heath's translation.
+  </p>
+</main>
+
+<script>
+/* ---- LOGIC START (pure; rerun in Node by cutting between the markers) ---- */
+// Places counted by the rule at each step of the build.
+//   step 0: one place, no tick.            step 4: two places shown, no carry yet.
+//   steps 1-3: one place, ticking.         step 5: two places with carry.
+//   steps 6-7: seven tiers and the apex (eight places).
+function placesShown(step) { return step < 4 ? 1 : step < 6 ? 2 : 8; }
+function carryOn(step) { return step >= 5; }
+function tickOn(step) { return step >= 1; }
+
+// One tick of the rule on an array of places (index 0 is the first place).
+// Returns the new places, which places carried, and whether a carry left the top.
+function tickPlaces(bits, withCarry) {
+  const out = bits.slice();
+  const carried = [];
+  let lost = false;
+  let k = 0;
+  while (true) {
+    if (k >= out.length) { lost = true; break; }
+    if (out[k] === 0) { out[k] = 1; break; }      // empty place fills; the tick stops
+    out[k] = 0; carried.push(k);                  // full place empties: one whole turn
+    if (!withCarry) break;                        // without the carry line it goes nowhere
+    k++;                                          // ...and counts as one tick of the next
+  }
+  return { bits: out, carried, lost };
+}
+function valueOf(bits) { return bits.reduce((s, b, k) => s + b * 2 ** k, 0); }
+/* ---- LOGIC END ---- */
+
+const STEPS = [
+  { tag: 'place', kind: 'Definition', line: 'A place is that which is empty or full.',
+    euclid: 'Elements I, Def. 1: “A point is that which has no part.”',
+    without: 'There is nothing to flip.',
+    shows: 'One empty tier. Nothing moves.' },
+  { tag: 'loop', kind: 'Postulate 1 · the looped inverter', line: 'To tick the first place.',
+    euclid: 'The form of I, Post. 1: “To draw a straight line from any point to any point.” In the project’s source index this is “Clocked NOT with one stored bit”: at each tick, write the opposite of what is stored back to the same place.',
+    without: 'The place stays as it is. A NOT gate alone only relates an input to an output; the loop and the clock make it go.',
+    shows: 'The inverter at lower left feeds its output back to its input. The first tier fills and empties.' },
+  { tag: 'turn', kind: 'Definition', line: 'A turn is a place made full and restored again to empty.',
+    euclid: 'XI, Def. 14: a sphere is a semicircle “carried round and restored again to the same position from which it began to be moved”.',
+    without: 'A flip with no return.',
+    shows: 'A ring round the base. The marker goes half way on the fill and comes home on the emptying.' },
+  { tag: 'one', kind: 'Definition', line: 'One is that by which a whole turn is counted.',
+    euclid: 'VII, Def. 1: “A unit is that by virtue of which each of the things that exist is called one.”',
+    without: 'Turns happen and nothing says so.',
+    shows: 'Each time the marker comes home a 1 is called. There is nowhere to keep it yet: a bare loop forgets how many turns have passed.' },
+  { tag: 'next', kind: 'Postulate 2', line: 'To set a next place beside any place.',
+    euclid: 'I, Post. 2: “To produce a finite straight line continuously in a straight line.”',
+    without: 'The count has nowhere to go.',
+    shows: 'A second tier, one step up. It is there and it never moves.' },
+  { tag: 'carry', kind: 'Postulate 3 · the rule', line: 'One whole turn of a place is one tick of the next.',
+    euclid: 'IX, Props. 35–36: numbers “beginning from a unit … in double proportion”. With ratio two, all the earlier terms together are one short of the next: 1 + 2 = 4 − 1.',
+    without: 'The next place never moves.',
+    shows: 'Two tiers count 0, 1, 2, 3. On the fourth tick both empty and the carry leaves the top with nowhere to land.' },
+  { tag: 'alike', kind: 'Postulate 4', line: 'Every place turns alike.',
+    euclid: 'I, Post. 4: “That all right angles equal one another.”',
+    without: 'Every new place would need a rule of its own.',
+    shows: 'Seven tiers, one rule seven times, each ring at half the pace of the one below. When all seven empty together the apex fills: the whole monument has turned once and counts as one.' },
+  { tag: 'read', kind: 'Postulate 5 · the different one', line: 'What is written can be read and done.',
+    euclid: 'It sits where I, Post. 5 sits: the long one. From Proclus to Legendre it was tried as a consequence of the other four. It was settled in 1868, when Beltrami built a surface on which the four hold and the fifth does not.',
+    without: 'Ticks only travel upward. Nothing above reaches back down.',
+    shows: 'A dashed wire from the apex back to the inverter: the same loop, drawn round the whole monument. Drawn here, not built.' },
+];
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+
+let step = 0, bits = [0], carriedAt = [], lostAt = -1e9, apexAt = -1e9, calledAt = -1e9;
+let playing = true, building = true, speedIdx = 0, camIdx = 0;
+const SPEEDS = [1, 4, 16];
+const CAMS = [['3D', -0.55, 0.42], ['Side', 0, 0.02], ['Top', -0.55, 1.5]];
+let yaw = CAMS[0][1], pitch = CAMS[0][2], tyaw = yaw, tpitch = pitch;
+let lastTick = performance.now(), lastStep = performance.now(), ticks = 0;
+const BEAT = 720, DWELL = [3500, 6000, 7000, 7000, 6000, 9000, 16000, 1e12];
+
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+let C = {};
+function readColors() {
+  C = { fg: css('--foreground'), bg: css('--background'), mute: css('--muted-foreground'),
+        tier: css('--tier'), ring: css('--ring'), wire: css('--wire'), border: css('--card-border') };
+}
+readColors();
+if (window.matchMedia) window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', readColors);
+
+// ---- controls
+STEPS.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = i + ' ' + s.tag; b.dataset.i = i;
+  b.onclick = () => { setBuilding(false); setStep(i); };
+  $('steps').appendChild(b);
+});
+function setStep(i) {
+  step = i;
+  const n = placesShown(step);
+  bits = Array.from({ length: n }, () => 0);
+  carriedAt = Array.from({ length: n }, () => -1e9);
+  lostAt = apexAt = calledAt = -1e9; ticks = 0;
+  lastTick = lastStep = performance.now();
+  [...$('steps').children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+  const s = STEPS[i];
+  $('kind').textContent = 'Line ' + i + ' of 7 · ' + s.kind;
+  $('line').textContent = s.line;
+  $('euclid').textContent = s.euclid;
+  $('without').textContent = s.without;
+  $('shows').textContent = s.shows;
+}
+function setBuilding(on) { building = on; $('build').setAttribute('aria-pressed', String(on)); }
+function setPlaying(on) { playing = on; $('play').textContent = on ? 'Pause' : 'Play'; $('play').setAttribute('aria-pressed', String(on)); lastTick = performance.now(); }
+$('play').onclick = () => setPlaying(!playing);
+$('tick').onclick = () => { setPlaying(false); doTick(performance.now()); };
+$('speed').onclick = () => { speedIdx = (speedIdx + 1) % SPEEDS.length; $('speed').textContent = 'Speed ×' + SPEEDS[speedIdx]; };
+$('build').onclick = () => { setBuilding(!building); if (building) { setStep(0); setPlaying(true); } };
+$('cam').onclick = () => { camIdx = (camIdx + 1) % CAMS.length; $('cam').textContent = 'View: ' + CAMS[camIdx][0]; tyaw = CAMS[camIdx][1]; tpitch = CAMS[camIdx][2]; };
+window.addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); setPlaying(!playing); } });
+
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => {
+  if (!drag) return;
+  tyaw += (e.clientX - drag[0]) * 0.008;
+  tpitch = Math.max(0.02, Math.min(1.5, tpitch + (e.clientY - drag[1]) * 0.006));
+  drag = [e.clientX, e.clientY];
+});
+cv.addEventListener('pointerup', () => { drag = null; });
+
+function doTick(now) {
+  if (!tickOn(step)) return;
+  const wasApex = bits[7] === 1;
+  const r = tickPlaces(bits, carryOn(step));
+  bits = r.bits; ticks++;
+  r.carried.forEach(k => { carriedAt[k] = now; });
+  if (r.carried.includes(0)) calledAt = now;
+  if (r.lost || (!carryOn(step) && step >= 4 && r.carried.length)) lostAt = now;
+  if (carryOn(step) && r.lost) lostAt = now;
+  if (bits.length === 8 && bits[7] === 1 && !wasApex) apexAt = now;
+  lastTick = now;
+}
+
+// ---- drawing
+const TIERS = 7, W = 1.0, H = 0.2;
+const half = k => W * (1 - k / (TIERS + 0.6));
+let vw = 0, vh = 0, S = 1, cx = 0, cy = 0;
+function resize() {
+  const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  vw = Math.max(240, r.width); vh = Math.max(200, r.height);
+  cv.width = Math.round(vw * d); cv.height = Math.round(vh * d);
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  S = Math.min(vw / 3.6, vh / 2.5); cx = vw * 0.54; cy = vh * 0.72;
+}
+new ResizeObserver(resize).observe(cv); resize();
+
+function proj(x, y, z) {
+  const xr = x * Math.cos(yaw) - y * Math.sin(yaw), yr = x * Math.sin(yaw) + y * Math.cos(yaw);
+  return [cx + S * xr, cy + S * (yr * Math.sin(pitch) - z * Math.cos(pitch)), yr * Math.cos(pitch) + z * Math.sin(pitch)];
+}
+function poly(pts, fill, stroke, alphaFill, alphaStroke, width) {
+  ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+  if (fill) { ctx.globalAlpha = alphaFill; ctx.fillStyle = fill; ctx.fill(); }
+  ctx.globalAlpha = alphaStroke; ctx.strokeStyle = stroke; ctx.lineWidth = width || 1; ctx.stroke(); ctx.globalAlpha = 1;
+}
+function dot(p, r, fill, stroke) {
+  ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7);
+  ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke();
+}
+function text(s, x, y, color, align, size) {
+  ctx.font = (size || 11) + 'px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+  ctx.fillStyle = color; ctx.textAlign = align || 'left'; ctx.fillText(s, x, y);
+}
+function fade(since, now, ms) { return Math.max(0, 1 - (now - since) / ms); }
+
+function drawTier(k, full, now) {
+  const a = half(k), z0 = k * H, z1 = z0 + H;
+  const c = [[-a, -a], [a, -a], [a, a], [-a, a]];
+  const sides = c.map((p, i) => {
+    const q = c[(i + 1) % 4];
+    const pts = [proj(p[0], p[1], z0), proj(q[0], q[1], z0), proj(q[0], q[1], z1), proj(p[0], p[1], z1)];
+    return { pts, near: pts.reduce((s, v) => s + v[2], 0) };
+  }).sort((u, v) => u.near - v.near);
+  const glow = fade(carriedAt[k], now, 500);
+  // Each face is first painted in the background colour so a tier hides what is behind it:
+  // an empty place reads as an outline, a full place as a solid block.
+  const top = c.map(p => proj(p[0], p[1], z1));
+  sides.forEach(s => { poly(s.pts, C.bg, C.bg, 1, 0, 1); poly(s.pts, C.tier, C.tier, full ? 0.62 : 0.35 * glow, full ? 1 : 0.55, 1); });
+  poly(top, C.bg, C.bg, 1, 0, 1);
+  poly(top, C.tier, C.tier, full ? 0.92 : 0.45 * glow, full ? 1 : 0.55, 1);
+}
+function drawRing(k, now, phase) {
+  const r = half(k) * 1.5 + 0.06, z = k * H + 0.01, period = 2 ** (k + 1);
+  ctx.beginPath();
+  for (let i = 0; i <= 72; i++) { const t = i / 72 * 2 * Math.PI, p = proj(r * Math.sin(t), r * Math.cos(t), z); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }
+  ctx.globalAlpha = 0.5; ctx.strokeStyle = C.ring; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+  const pos = ((ticks - 1 + phase) % period + period) % period;
+  const t = (ticks === 0 ? 0 : pos / period) * 2 * Math.PI;
+  dot(proj(r * Math.sin(t), r * Math.cos(t), z), 3.2, C.ring, C.ring);
+  dot(proj(0, r, z), 1.6, C.bg, C.ring);
+}
+function drawInverter(now, phase) {
+  // Screen-space schematic: a NOT gate whose output is wired back to its input.
+  const x = 22, y = vh - 58, full = bits[0] === 1;
+  ctx.strokeStyle = C.wire; ctx.lineWidth = 1.8; ctx.globalAlpha = step >= 1 ? 1 : 0.35;
+  ctx.beginPath(); ctx.moveTo(x + 18, y - 16); ctx.lineTo(x + 18, y + 16); ctx.lineTo(x + 50, y); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x + 55.5, y, 5.5, 0, 7); ctx.stroke();
+  const loop = [[x + 61, y], [x + 86, y], [x + 86, y - 36], [x - 6, y - 36], [x - 6, y], [x + 18, y]];
+  ctx.beginPath(); loop.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+  ctx.globalAlpha = 1;
+  if (step >= 1) {
+    // a pulse runs once round the feedback wire per tick
+    const lens = loop.slice(1).map((p, i) => Math.hypot(p[0] - loop[i][0], p[1] - loop[i][1]));
+    let d = Math.min(1, phase) * lens.reduce((s, v) => s + v, 0), i = 0;
+    while (i < lens.length - 1 && d > lens[i]) { d -= lens[i]; i++; }
+    const f = d / lens[i];
+    dot([loop[i][0] + (loop[i + 1][0] - loop[i][0]) * f, loop[i][1] + (loop[i + 1][1] - loop[i][1]) * f], 2.5, C.wire, C.wire);
+    const base = proj(-half(0), half(0), 0);
+    ctx.setLineDash([2, 4]); ctx.strokeStyle = C.wire; ctx.globalAlpha = 0.7; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x + 86, y - 18); ctx.lineTo(base[0], base[1]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  }
+  dot([x + 4, y + 36], 6, full ? C.fg : C.bg, C.fg);
+  text(step >= 1 ? 'looped inverter' : 'a place', x + 18, y + 40, C.mute, 'left', 12);
+}
+function returnWire(now) {
+  const top = TIERS * H + 0.34, a = half(0);
+  const at = u => proj(-a * u - 0.5 * Math.sin(Math.PI * u), a * u + 0.5 * Math.sin(Math.PI * u), top * (1 - u * u));
+  ctx.setLineDash([5, 5]); ctx.strokeStyle = C.wire; ctx.lineWidth = 1.3; ctx.globalAlpha = 0.9;
+  ctx.beginPath(); for (let i = 0; i <= 40; i++) { const p = at(i / 40); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke();
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
+  const u = (now - apexAt) / 1400; if (u >= 0 && u <= 1) dot(at(u), 3.5, C.wire, C.wire);
+  const m = at(0.82); text('read and done', m[0] - 10, m[1] - 8, C.wire, 'right', 12);
+}
+
+function frame(now) {
+  yaw += (tyaw - yaw) * 0.12; pitch += (tpitch - pitch) * 0.12;
+  const beat = BEAT / SPEEDS[speedIdx];
+  if (playing && tickOn(step) && now - lastTick >= beat) doTick(now);
+  if (building && playing && step < 7 && now - lastStep > DWELL[step]) setStep(step + 1);
+  const phase = tickOn(step) ? Math.min(1, (now - lastTick) / beat) : 0;
+
+  ctx.clearRect(0, 0, vw, vh);
+  // ground cross: the two directions at right angles
+  [[1.9, 0], [0, 1.9]].forEach(([x, y]) => { const p = proj(-x, -y, 0), q = proj(x, y, 0); ctx.strokeStyle = C.border; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); });
+
+  const tiersShown = Math.min(TIERS, placesShown(step));
+  for (let k = 0; k < tiersShown; k++) {
+    if (step >= 2 && (k === 0 || step >= 5)) drawRing(k, now, phase);
+    drawTier(k, bits[k] === 1, now);
+    if (step >= 5) { const p = proj(half(k), half(k), k * H + H / 2); text(String(2 ** k), p[0] + 8, p[1] + 4, C.mute); }
+    // the carry: a short stroke from this tier to the next
+    const g = fade(carriedAt[k], now, 600);
+    if (g > 0 && carryOn(step)) { const p = proj(0, 0, k * H + H), q = proj(0, 0, (k + 1) * H + H); ctx.globalAlpha = g; ctx.strokeStyle = C.fg; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.globalAlpha = 1; }
+  }
+  const topZ = tiersShown * H;
+  if (step >= 6) {                       // the apex: the next place, one scale up
+    const p = proj(0, 0, TIERS * H + 0.34);
+    dot(p, 6 + 6 * fade(apexAt, now, 900), bits[7] ? C.fg : C.bg, C.fg);
+    text(bits[7] ? 'one at the next scale' : 'next place', p[0] + 14, p[1] + 4, C.mute);
+  }
+  if (step === 3 || step === 4) {        // the 1 that is called and not kept
+    const g = fade(calledAt, now, 900);
+    if (g > 0) { const p = proj(0, 0, topZ + 0.15 + 0.5 * (1 - g)); ctx.globalAlpha = g; text('1', p[0], p[1], C.fg, 'center', 16); ctx.globalAlpha = 1; }
+  }
+  if (step === 5) {                      // carry out of the top with nowhere to land
+    const g = fade(lostAt, now, 1100);
+    if (g > 0) { const p = proj(0, 0, topZ + 0.1 + 0.7 * (1 - g)); ctx.globalAlpha = g; text('carry, no place', p[0], p[1], C.fg, 'center', 12); ctx.globalAlpha = 1; }
+  }
+  if (step >= 7) returnWire(now);
+  drawInverter(now, phase);
+
+  const shown = bits.slice().reverse();
+  $('readout').textContent = shown.map(b => b ? '●' : '○').join('') + '  ' + shown.join('') + '  = ' + valueOf(bits) + (tickOn(step) ? '   tick ' + ticks : '   no tick yet');
+  requestAnimationFrame(frame);
+}
+setStep(0);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

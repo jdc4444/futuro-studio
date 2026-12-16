@@ -1,0 +1,135 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>draft-2 · point and line to cloud</title>
+<style>:root{--text-primary:rgba(255,255,255,.93);--text-secondary:rgba(255,255,255,.57);--text-muted:rgba(255,255,255,.45)}
+body{background:#1f1f1f;color:var(--text-primary);font-family:sans-serif;margin:0 auto;padding:16px;width:680px}.sr-only{position:absolute;left:-9999px}button{background:none;color:inherit;border:1px solid #666;border-radius:8px;padding:6px 12px;font-size:14px}</style></head><body>
+<h2 class="sr-only">A sphere whose points multiply step by step, drawn first as separate points and lines, then carried into one cloud when the measured frame time passes the budget.</h2>
+<canvas id="cv2" style="width:100%;height:420px;display:block"></canvas>
+<p id="cap2" style="font-size:14px;color:var(--text-secondary);text-align:center;margin:8px 0 12px;min-height:22px">One point</p>
+<div style="display:flex;gap:8px;justify-content:center;align-items:center">
+<button id="back2"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+<button id="step2">One step <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+<button id="play2"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
+</div>
+<span id="probe2" style="color:var(--text-primary);border-color:var(--text-muted);display:none"></span>
+<script>
+(function(){
+const cv=document.getElementById('cv2'),ctx=cv.getContext('2d'),cap=document.getElementById('cap2'),probe=document.getElementById('probe2'),playBtn=document.getElementById('play2');
+const MAXS=10,CAPN=300000;
+const X=new Float32Array(CAPN),Y=new Float32Array(CAPN),Z=new Float32Array(CAPN),PA=new Int32Array(CAPN).fill(-1),PB=new Int32Array(CAPN).fill(-1),BS=new Uint8Array(CAPN);
+const nV=[0,2],faces=[null,null],edges=[null,{arr:[0,1],n:1}],childMap=[];
+function put(i,x,y,z,a,b,s){X[i]=x;Y[i]=y;Z[i]=z;PA[i]=a;PB[i]=b;BS[i]=s}
+put(0,0,1,0,-1,-1,1);put(1,0,-1,0,-1,-1,1);
+function build(S){
+  while(nV.length<=S){
+    const s=nV.length;
+    if(s===2){
+      [[1,0,0],[0,0,1],[-1,0,0],[0,0,-1]].forEach((p,k)=>put(2+k,p[0],p[1],p[2],0,1,2));
+      nV[2]=6;faces[2]=Uint32Array.from([0,2,3,0,3,4,0,4,5,0,5,2,1,3,2,1,4,3,1,5,4,1,2,5]);
+    }else{
+      const f=faces[s-1],out=new Uint32Array(f.length*4),m=new Map();let n=nV[s-1],o=0;
+      const mid=(a,b)=>{const k=a<b?a*CAPN+b:b*CAPN+a;let c=m.get(k);if(c===undefined){c=n++;let x=X[a]+X[b],y=Y[a]+Y[b],z=Z[a]+Z[b];const l=Math.hypot(x,y,z)||1;put(c,x/l,y/l,z/l,a,b,s);m.set(k,c)}return c};
+      for(let i=0;i<f.length;i+=3){const a=f[i],b=f[i+1],c=f[i+2],ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);
+        out.set([a,ab,ca,b,bc,ab,c,ca,bc,ab,bc,ca],o);o+=12}
+      nV[s]=n;faces[s]=out;childMap[s-1]=m;
+    }
+  }
+}
+function edgesOf(S){
+  if(edges[S])return edges[S];
+  const f=faces[S],seen=new Set(),arr=[];
+  for(let i=0;i<f.length;i+=3)for(let j=0;j<3;j++){const a=f[i+j],b=f[i+(j+1)%3],k=a<b?a*CAPN+b:b*CAPN+a;if(!seen.has(k)){seen.add(k);arr.push(a,b)}}
+  return edges[S]={arr,n:arr.length/2};
+}
+let S=1,u=0,dir=0,t0=0,carryAt=null,playing=false,nextAuto=0,W=0,H=0,dpr=1,img=null,ink=[128,128,128],inkCss='#888',lineCss='#888';
+let dts=[],last=0,base=16.7,baseN=0,msShown=0,busy=false;
+const pc=document.createElement('canvas');pc.width=pc.height=1;const pcx=pc.getContext('2d',{willReadFrequently:true});
+function colors(){
+  probe.style.display='inline';const cs=getComputedStyle(probe);inkCss=cs.color;lineCss=cs.borderTopColor||inkCss;probe.style.display='none';
+  pcx.clearRect(0,0,1,1);pcx.fillStyle='#888';pcx.fillStyle=inkCss;pcx.fillRect(0,0,1,1);const d=pcx.getImageData(0,0,1,1).data;if(d[3]>0)ink=[d[0],d[1],d[2]];
+}
+function size(){
+  const r=cv.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);W=Math.max(1,Math.round(r.width*dpr));H=Math.round(420*dpr);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;img=ctx.createImageData(W,H)}
+}
+const P=[0,0,0];
+function pos(v,st,uu){
+  let x=X[v],y=Y[v],z=Z[v];
+  if(BS[v]===st&&uu<1){const a=PA[v],b=PB[v];let bx=0,by=0,bz=0;if(a>=0){bx=(X[a]+X[b])/2;by=(Y[a]+Y[b])/2;bz=(Z[a]+Z[b])/2}
+    x=bx+(x-bx)*uu;y=by+(y-by)*uu;z=bz+(z-bz)*uu}
+  P[0]=x;P[1]=y;P[2]=z;
+}
+function draw(now){
+  size();
+  const e=u*u*(3-2*u),yaw=now*.00022,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(.42),sp=Math.sin(.42),R=Math.min(W*.3,H*.42),ox=W/2,oy=H/2;
+  const proj=()=>{const x=P[0]*cy-P[2]*sy,z1=P[0]*sy+P[2]*cy,y=P[1]*cp-z1*sp,z=P[1]*sp+z1*cp;P[0]=ox+R*x;P[1]=oy-R*y;P[2]=z};
+  const cloud=carryAt!==null&&S>=carryAt,n=nV[S];
+  ctx.setTransform(1,0,0,1,0,0);
+  if(cloud){
+    const d=img.data;d.fill(0);const b=Math.max(1,Math.round(dpr));
+    for(let v=0;v<n;v++){pos(v,S,e);proj();const px=P[0]|0,py=P[1]|0;if(px<0||py<0||px>=W-b||py>=H-b)continue;const al=P[2]>0?255:95;
+      for(let dy=0;dy<b;dy++)for(let dx=0;dx<b;dx++){const i=((py+dy)*W+px+dx)*4;if(d[i+3]<al){d[i]=ink[0];d[i+1]=ink[1];d[i+2]=ink[2];d[i+3]=al}}}
+    ctx.putImageData(img,0,0);
+    if(S===carryAt&&e<1){
+      const E=edgesOf(S-1).arr,m=childMap[S-1];ctx.strokeStyle=lineCss;ctx.lineWidth=.8*dpr;ctx.beginPath();
+      for(let i=0;i<E.length;i+=2){const a=E[i],bb=E[i+1],c=m.get(a<bb?a*CAPN+bb:bb*CAPN+a);
+        pos(c,S,e);const mx=P[0],my=P[1],mz=P[2];
+        P[0]=X[a]+(mx-X[a])*e;P[1]=Y[a]+(my-Y[a])*e;P[2]=Z[a]+(mz-Z[a])*e;proj();const x1=P[0],y1=P[1];
+        P[0]=X[bb]+(mx-X[bb])*e;P[1]=Y[bb]+(my-Y[bb])*e;P[2]=Z[bb]+(mz-Z[bb])*e;proj();ctx.moveTo(x1,y1);ctx.lineTo(P[0],P[1])}
+      ctx.stroke();
+    }
+  }else{
+    ctx.clearRect(0,0,W,H);
+    const marks=[],E=(S===1?edges[1]:edgesOf(S)).arr;
+    for(let i=0;i<E.length;i+=2){const a=E[i],b=E[i+1];pos(a,S,e);let ax=P[0],ay=P[1],az=P[2];pos(b,S,e);let bx=P[0],by=P[1],bz=P[2];
+      if(e<1&&BS[a]===S&&BS[b]===S&&S>2){const mx=(ax+bx)/2,my=(ay+by)/2,mz=(az+bz)/2;ax=mx+(ax-mx)*e;ay=my+(ay-my)*e;az=mz+(az-mz)*e;bx=mx+(bx-mx)*e;by=my+(by-my)*e;bz=mz+(bz-mz)*e}
+      P[0]=ax;P[1]=ay;P[2]=az;proj();const x1=P[0],y1=P[1],z1=P[2];P[0]=bx;P[1]=by;P[2]=bz;proj();
+      if(Math.hypot(P[0]-x1,P[1]-y1)>.5)marks.push([(z1+P[2])/2,1,x1,y1,P[0],P[1]])}
+    const rad=(S<=2?4:Math.max(1,4-(S-2)*.6))*dpr;
+    for(let v=0;v<n;v++){pos(v,S,e);proj();marks.push([P[2]+.001,0,P[0],P[1],rad,0])}
+    marks.sort((a,b)=>a[0]-b[0]);
+    ctx.lineWidth=.8*dpr;
+    for(const m of marks){ctx.beginPath();
+      if(m[1]){ctx.strokeStyle=lineCss;ctx.moveTo(m[2],m[3]);ctx.lineTo(m[4],m[5]);ctx.stroke()}
+      else{ctx.fillStyle=inkCss;ctx.arc(m[2],m[3],m[4],0,6.2832);ctx.fill()}}
+  }
+}
+function caption(){
+  const k=u>=1?S:S-1,cloud=carryAt!==null&&k>=carryAt,pts=k===0?1:nV[k],f=n=>n.toLocaleString();
+  if(k===0){cap.textContent='One point';return}
+  const ms=msShown?' · '+msShown.toFixed(1)+' ms a frame':'';
+  if(cloud)cap.textContent=f(pts)+' points · one cloud'+ms+(k===carryAt?' · each line became a point':'');
+  else{const ln=k===1?1:edgesOf(k).n;cap.textContent=f(pts)+' points · '+f(ln)+(ln===1?' line':' lines')+' · each drawn by itself'+ms+(carryAt===k+1?' · struggling, so the next step carries':'')}
+}
+function begin(nx){if(carryAt===null&&nV[nx]>5000)carryAt=nx;S=nx;u=0;dir=1;t0=performance.now();dts=[]}
+function go(d){
+  if(dir||busy)return;
+  if(d>0){
+    if(u>=1){if(S>=MAXS)return;const nx=S+1;
+      if(nx>=9&&nV.length<=nx){busy=true;cap.textContent='Building '+(nx===9?'65,538':'262,146')+' points';setTimeout(()=>{build(nx);busy=false;begin(nx)},30);return}
+      build(nx);begin(nx);
+    }else{dir=1;t0=performance.now()-u*1100;dts=[]}
+  }else{
+    if(u<=0){if(S<=1)return;S--;u=1}
+    dir=-1;t0=performance.now()-(1-u)*1100;dts=[];
+  }
+}
+function frame(now){
+  const dt=last?now-last:16.7;last=now;
+  if(dir){const t=Math.min(1,(now-t0)/1100);u=dir>0?t:1-t;if(t>=1){dir=0;dts=[];colors();caption()}}
+  else{
+    if(dts.length<40)dts.push(dt);
+    if(baseN<30&&S===1&&u<=0){baseN++;if(baseN===30){const s=dts.slice(-20).sort((a,b)=>a-b);base=s[10]||16.7}}
+    if(dts.length===24){const s=dts.slice(4).sort((a,b)=>a-b);msShown=s[s.length>>1];
+      const k=u>=1?S:S-1,alive=carryAt===null||k<carryAt;
+      if(alive&&carryAt===null&&k>=3&&msShown>Math.max(20,base*1.6))carryAt=k+1;
+      caption()}
+    if(playing&&now>nextAuto&&dts.length>26){if(u>=1&&S>=MAXS){playing=false;playBtn.lastChild.textContent=' Play'}else{go(1);nextAuto=now+900}}
+  }
+  draw(now);requestAnimationFrame(frame);
+}
+document.getElementById('step2').onclick=()=>go(1);
+document.getElementById('back2').onclick=()=>go(-1);
+playBtn.onclick=function(){playing=!playing;playBtn.lastChild.textContent=playing?' Pause':' Play';nextAuto=0};
+colors();build(2);requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

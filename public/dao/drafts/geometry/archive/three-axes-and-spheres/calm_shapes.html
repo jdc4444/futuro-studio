@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Monochrome Manual Step-Through: Two Pyramids, Binary Tree Bottleneck & Handoff</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-2 space-y-2 min-w-0">
+    <!-- Single minimal control bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1">
+        <button id="tab0" class="px-2.5 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)]">1. Two Pyramids</button>
+        <button id="tab1" class="px-2.5 py-1 rounded font-medium border border-[var(--card-border)] text-[var(--muted-foreground)]">2. The Bottleneck</button>
+        <button id="tab2" class="px-2.5 py-1 rounded font-medium border border-[var(--card-border)] text-[var(--muted-foreground)]">3. The Handoff</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="prevBtn" class="px-2 py-1 rounded border border-[var(--card-border)]">← Back</button>
+        <button id="nextBtn" class="px-3 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)]">Next Step →</button>
+      </div>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+
+    let scene = 0; // 0, 1, 2
+    let step = 0;
+    const maxSteps = [6, 4, 4]; // steps per scene (0..max)
+
+    function css(name, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+    }
+
+    function dot(x, y, r, filled, fg, bg) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      if (filled) {
+        ctx.fillStyle = fg;
+        ctx.fill();
+      } else {
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = fg;
+        ctx.stroke();
+      }
+    }
+
+    function tri(cx, cy, r, up, fg, alpha) {
+      ctx.save();
+      ctx.strokeStyle = fg;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 1.6;
+      const dir = up ? -1 : 1;
+      const pts = [];
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI * 2 + (dir === -1 ? -Math.PI / 2 : Math.PI / 2);
+        pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+      }
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      ctx.lineTo(pts[1][0], pts[1][1]);
+      ctx.lineTo(pts[2][0], pts[2][1]);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+      return pts;
+    }
+
+    function draw() {
+      const W = Math.max(300, wrap.clientWidth);
+      const H = 235;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      canvas.style.height = H + 'px';
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = css('--foreground', '#fff');
+      const muted = css('--muted-foreground', '#888');
+      const bg = css('--background', '#000');
+      const border = css('--card-border', '#333');
+
+      if (scene === 0) {
+        // SCENE 0: Same two triangles — Left = ONE clock (1..6 -> center 7), Right = TWO piles (pebbles move A -> B)
+        const lx = W * 0.26, rx = W * 0.74, cy = 108;
+        const R = Math.min(48, W * 0.11);
+
+        ctx.strokeStyle = border;
+        ctx.beginPath(); ctx.moveTo(W * 0.5, 12); ctx.lineTo(W * 0.5, H - 36); ctx.stroke();
+
+        ctx.font = '600 12px sans-serif';
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'center';
+        ctx.fillText('MEANING 1: ONE CLOCK', lx, 20);
+        ctx.fillText('MEANING 2: TWO SEPARATE PILES', rx, 20);
+
+        // Left: overlapped triangles (6 outer points + 1 center carry)
+        const pUp = tri(lx, cy, R, true, fg, step === 6 ? 0.2 : 0.7);
+        const pDn = tri(lx, cy, R, false, fg, step === 6 ? 0.2 : 0.45);
+        const sixPts = [pUp[0], pDn[2], pUp[1], pDn[0], pUp[2], pDn[1]];
+        const isCarry = step >= 6;
+
+        sixPts.forEach(([px, py], i) => {
+          dot(px, py, (!isCarry && i === step) ? 7.5 : 4.5, !isCarry && i === step, fg, bg);
+        });
+        // Center carry dot
+        dot(lx, cy, isCarry ? 10 : 4, isCarry, fg, bg);
+
+        // Right: two SEPARATE triangles side by side (Pile A and Pile B)
+        const gap = Math.min(54, W * 0.11);
+        const pA = tri(rx - gap, cy, R * 0.72, true, fg, 0.7);
+        const pB = tri(rx + gap, cy, R * 0.72, false, fg, 0.7);
+
+        // As step goes 0..3, pebbles move one by one from Pile A to Pile B
+        const moved = Math.min(3, step);
+        const inA = 3 - moved;
+        const inB = moved;
+        pA.forEach(([px, py], i) => dot(px, py, 6, i < inA, fg, bg));
+        pB.forEach(([px, py], i) => dot(px, py, 6, i < inB, fg, bg));
+
+        // Simple arrow A -> B
+        ctx.strokeStyle = muted;
+        ctx.beginPath(); ctx.moveTo(rx - 14, cy); ctx.lineTo(rx + 14, cy); ctx.stroke();
+        ctx.font = '12px monospace';
+        ctx.fillStyle = muted;
+        ctx.fillText(`A=${inA}`, rx - gap, cy + R + 16);
+        ctx.fillText(`B=${inB}`, rx + gap, cy + R + 16);
+
+        // Plain bottom caption
+        ctx.fillStyle = fg;
+        ctx.font = '12px sans-serif';
+        const msg0 = isCarry
+          ? 'Step 7: Left finished a full turn, so ALL outer dots empty into 1 center dot. Right just moved 3 pebbles from A to B.'
+          : `Step ${step + 1}: Left has ONE dot walking around the star. Right has TWO separate piles pouring pebbles A → B.`;
+        ctx.fillText(msg0, W * 0.5, H - 10);
+
+      } else if (scene === 1) {
+        // SCENE 1: Binary branching tree showing why each extra bit DOUBLES how many dots you must check
+        const levels = step + 1; // 1..5 rows deep
+        const topY = 28, botY = 172;
+        const rowH = (botY - topY) / 4;
+
+        for (let r = 0; r <= levels; r++) {
+          const count = 1 << r; // 1, 2, 4, 8, 16, 32
+          const y = topY + r * rowH;
+          const span = Math.min(W - 44, (W - 44) * (0.22 + r * 0.195));
+          for (let k = 0; k < count; k++) {
+            const x = count === 1 ? W * 0.5 : (W * 0.5 - span / 2) + (k / (count - 1)) * span;
+            // Draw branches to parent
+            if (r > 0) {
+              const pCount = 1 << (r - 1);
+              const pk = Math.floor(k / 2);
+              const pSpan = Math.min(W - 44, (W - 44) * (0.22 + (r - 1) * 0.195));
+              const px = pCount === 1 ? W * 0.5 : (W * 0.5 - pSpan / 2) + (pk / (pCount - 1)) * pSpan;
+              const py = topY + (r - 1) * rowH;
+              ctx.save();
+              ctx.strokeStyle = r === levels ? fg : muted;
+              ctx.globalAlpha = r === levels ? 0.5 : 0.22;
+              ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
+              ctx.restore();
+            }
+            const isGoal = (r === levels && k === count - 2);
+            const dotR = count >= 32 ? (isGoal ? 6 : 2.5) : (isGoal ? 7 : 4);
+            dot(x, y, dotR, isGoal || r === 0, fg, bg);
+          }
+        }
+
+        const spots = 1 << levels;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = fg;
+        ctx.font = '12px sans-serif';
+        const captions = [
+          `1-bit program = row of 2 dots. Instant to reach.`,
+          `2-bit program = row of 4 dots. Doubles every step down.`,
+          `3-bit program = row of 8 dots.`,
+          `4-bit program = row of 16 dots.`,
+          `5-bit program = 32 dots… Your assembler is 4,952 rows deep (more dots than atoms in space!).`
+        ];
+        ctx.fillText(captions[step], W * 0.5, H - 10);
+
+      } else {
+        // SCENE 2: The Relay (SEED 0 -> SEED 1 -> SEED 2) in 5 dead-simple frames
+        const xs = [W * 0.2, W * 0.5, W * 0.8];
+        const cy = 104, R = 34;
+        const titles = ['HOUSE 0', 'HOUSE 1', 'HOUSE 2'];
+
+        // Determine who is alive at each step 0..4:
+        // step 0: House 0 alive, counting (1, 2...)
+        // step 1: House 0 discovers its own triangle blueprint!
+        // step 2: House 0 builds triangle inside House 1 & hands over count
+        // step 3: House 0 empties (○)! House 1 is now alive and counting!
+        // step 4: House 1 builds House 2 and empties itself (○)!
+        const state = [
+          ['live',  'empty', 'empty'],
+          ['found', 'empty', 'empty'],
+          ['copy',  'live',  'empty'],
+          ['dead',  'live',  'empty'],
+          ['dead',  'dead',  'live' ]
+        ][step];
+
+        xs.forEach((cx, i) => {
+          const st = state[i];
+          ctx.font = '600 12px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = (st === 'live' || st === 'found') ? fg : muted;
+          ctx.fillText(titles[i], cx, 26);
+
+          // Circle house
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, 0, Math.PI * 2);
+          ctx.strokeStyle = (st === 'live' || st === 'found') ? fg : muted;
+          ctx.lineWidth = (st === 'live' || st === 'found') ? 2 : 1.3;
+          if (st === 'empty' || st === 'dead') ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.restore();
+
+          // Inside the house: a Triangle = "the living machine"
+          if (st === 'live' || st === 'found' || st === 'copy') {
+            tri(cx, cy + 2, 18, true, fg, st === 'copy' ? 0.35 : 1);
+            dot(cx, cy + 2, 3.5, true, fg, bg);
+          }
+        });
+
+        // Draw transfer arrow during copy steps
+        if (step === 2 || step === 4) {
+          const from = step === 2 ? 0 : 1;
+          const x1 = xs[from] + R + 8, x2 = xs[from + 1] - R - 8;
+          ctx.strokeStyle = fg;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(x1, cy); ctx.lineTo(x2, cy); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x2 - 7, cy - 5); ctx.lineTo(x2, cy); ctx.lineTo(x2 - 7, cy + 5); ctx.stroke();
+        }
+
+        const relayMsgs = [
+          'Step 1: Machine 0 sits in House 0, counting up in binary…',
+          'Step 2: While counting, Machine 0 stumbles onto its OWN triangle blueprint!',
+          'Step 3: Machine 0 builds an exact copy of itself next door in House 1.',
+          'Step 4: House 0 wipes itself empty (○). Machine 1 keeps counting from the exact same spot.',
+          'Step 5: Machine 1 later builds Machine 2 and wipes itself empty too ("what others teach, I too teach").'
+        ];
+        ctx.textAlign = 'center';
+        ctx.fillStyle = fg;
+        ctx.font = '12px sans-serif';
+        ctx.fillText(relayMsgs[step], W * 0.5, H - 10);
+      }
+
+      ctx.restore();
+    }
+
+    function setScene(s) {
+      scene = s;
+      step = 0;
+      [0, 1, 2].forEach(i => {
+        const b = document.getElementById('tab' + i);
+        b.className = i === s
+          ? 'px-2.5 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)]'
+          : 'px-2.5 py-1 rounded font-medium border border-[var(--card-border)] text-[var(--muted-foreground)]';
+      });
+      draw();
+    }
+
+    document.getElementById('tab0').onclick = () => setScene(0);
+    document.getElementById('tab1').onclick = () => setScene(1);
+    document.getElementById('tab2').onclick = () => setScene(2);
+
+    document.getElementById('nextBtn').onclick = () => {
+      if (step < maxSteps[scene]) {
+        step++;
+      } else {
+        // Advance to next tab automatically or wrap
+        setScene((scene + 1) % 3);
+        return;
+      }
+      draw();
+    };
+    document.getElementById('prevBtn').onclick = () => {
+      step = Math.max(0, step - 1);
+      draw();
+    };
+
+    window.addEventListener('resize', draw);
+    window.addEventListener('themechange', draw);
+    draw();
+  </script>
+</body>
+</html>

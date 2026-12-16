@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The nudge from the ground up</title>
+<style>:root{--text-primary:#191919;--text-secondary:#5f5e5a;--border-strong:#b4b2a9;--bg-primary:#ffffff;--bg-neutral:#f1efe8;--radius:8px}body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;padding:0 1rem;color:#191919}.lab{font-size:13px;color:#5f5e5a;line-height:1.6}button{margin-bottom:4px}</style>
+<p class="lab">Review 13.291, with three_body.py (T10 to T13). After Jos: "yes and the three body nudge from ground up". Equal bodies, gravity only, nothing on rails. One body: it is the pearl; nudged, it leaves and nothing brings it back. Two with spin: they circle the pearl and never pass through it; nudged, the circle becomes an oval that still closes. Two with no spin: they fall straight at the pearl and meet there, where the law divides by nothing; nudged sideways they miss, and then they have spin. Three with no spin: each passes through the pearl in turn. The pearl is a disc half black and half white: it turns half a turn each time a body passes through it, and the body changes tone.</p>
+<div style="padding:0.5rem 0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:var(--text-secondary)">
+<span>From the ground up</span>
+<button data-v="1" style="white-space:nowrap">1 · one body</button><button data-v="2" style="white-space:nowrap">2 · two, with spin</button><button data-v="3" style="white-space:nowrap">3 · two, no spin</button><button data-v="4" style="white-space:nowrap">4 · three, no spin</button>
+<button id="gun" style="white-space:nowrap;margin-left:8px">Nudge</button><button id="gur" style="white-space:nowrap">Start again</button>
+</div>
+<svg id="gu" width="100%" viewBox="0 0 680 480" role="img"><title>The nudge from the ground up</title><desc>One, two and three equal bodies under gravity. The pearl in the middle is a disc half black and half white; it turns half a turn each time a body passes through it, and the body changes tone.</desc></svg>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:4px">
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">Spin of them together</div><div style="font-size:20px;font-weight:500" id="gu1"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">At the pearl</div><div style="font-size:20px;font-weight:500" id="gu2"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">The pearl has turned</div><div style="font-size:20px;font-weight:500" id="gu3"></div></div>
+</div>
+</div>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('gu'),CX=340,CY=240,S=120,LV=1,N=1,st=null,bd=[],pt=0,pa=0,passes=0,nud=false,stop='',wait=0,gt=0,T3=6.32591398,C='var(--text-primary)',B='var(--border-strong)',W='var(--bg-primary, #fff)',G0=[-0.97000436,0.24308753,0.97000436,-0.24308753,0,0,0.466203685,0.43236573,0.466203685,0.43236573,-0.93240737,-0.86473146];
+function el(t,o){var e=document.createElementNS(NS,t);for(var k in o)e.setAttribute(k,o[k]);svg.appendChild(e);return e;}
+function der(s){var n=N,o=s.slice(2*n).concat(new Array(2*n).fill(0)),i,j;for(i=0;i<n;i++)for(j=0;j<n;j++)if(i!==j){var dx=s[2*j]-s[2*i],dy=s[2*j+1]-s[2*i+1],r3=Math.pow(dx*dx+dy*dy,1.5);o[2*n+2*i]+=dx/r3;o[2*n+2*i+1]+=dy/r3;}return o;}
+function ad(s,k,h){return s.map(function(v,i){return v+h*k[i];});}
+function rk(s,h){var k1=der(s),k2=der(ad(s,k1,h/2)),k3=der(ad(s,k2,h/2)),k4=der(ad(s,k3,h));return s.map(function(v,i){return v+h/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]);});}
+function pg(x,y){return [CX+S*y,CY-S*x];}
+function setup(){N=LV===1?1:LV===4?3:2;st=LV===1?[0,0,0,0]:LV===2?[1,0,-1,0,0,0.5,0,-0.5]:LV===3?[1,0,-1,0,0,0,0,0]:G0.slice();S=LV===1?120:LV===2?105:LV===3?150:185;bd=[];for(var i=0;i<N;i++)bd.push({tr:[],black:true,near:LV===1||(LV===4&&i===2)});pt=0;pa=0;passes=0;nud=false;stop='';wait=0;gt=0;}
+function minsep(){var m=9,i,j;for(i=0;i<N;i++)for(j=i+1;j<N;j++)m=Math.min(m,Math.sqrt(Math.pow(st[2*i]-st[2*j],2)+Math.pow(st[2*i+1]-st[2*j+1],2)));return m;}
+function step(){if(stop){if(LV===3&&!nud&&++wait>70)setup();return;}var m=minsep(),n=m>0.4?10:m>0.12?40:300,h=0.02/n,i,k;
+ for(k=0;k<n;k++){st=rk(st,h);if(LV===3&&minsep()<0.02){stop='they meet here, and the law has no more to say';break;}
+  for(i=0;i<N;i++){var d=Math.sqrt(st[2*i]*st[2*i]+st[2*i+1]*st[2*i+1]),b=bd[i];if(d<0.02&&!b.near){b.near=true;b.black=!b.black;passes++;pt+=Math.PI;}if(d>0.1)b.near=false;}}
+ gt+=0.02;if(LV===4&&!nud&&gt>=T3){st=G0.slice();gt-=T3;}
+ if(LV===1&&Math.sqrt(st[0]*st[0]+st[1]*st[1])>2.2)stop='gone: nothing brings it back';
+ for(i=0;i<N;i++){bd[i].tr.push([st[2*i],st[2*i+1],bd[i].black]);if(bd[i].tr.length>130)bd[i].tr.shift();}}
+function pearl(){pa+=(pt-pa)*0.18;var r=13,c=Math.cos(pa),s=Math.sin(pa);function P(x,y){return (CX+x*c-y*s).toFixed(1)+' '+(CY+x*s+y*c).toFixed(1);}
+ el('circle',{cx:CX,cy:CY,r:r,fill:W,stroke:C,'stroke-width':1.5});
+ el('path',{d:'M'+P(0,-r)+' A'+r+' '+r+' 0 0 1 '+P(0,r)+' A'+r/2+' '+r/2+' 0 0 1 '+P(0,0)+' A'+r/2+' '+r/2+' 0 0 0 '+P(0,-r)+' Z',fill:C});}
+function draw(){while(svg.lastChild)svg.removeChild(svg.lastChild);var i,j;
+ if(LV===2)el('circle',{cx:CX,cy:CY,r:S,fill:'none',stroke:C,'stroke-width':1,opacity:0.3});
+ for(i=0;i<N;i++)for(j=1;j<bd[i].tr.length;j++){var p=pg(bd[i].tr[j-1][0],bd[i].tr[j-1][1]),q=pg(bd[i].tr[j][0],bd[i].tr[j][1]);el('line',{x1:p[0].toFixed(1),y1:p[1].toFixed(1),x2:q[0].toFixed(1),y2:q[1].toFixed(1),stroke:bd[i].tr[j][2]?C:B,'stroke-width':bd[i].tr[j][2]?3:2.2,opacity:(0.15+0.85*j/bd[i].tr.length).toFixed(2)});}
+ pearl();
+ for(i=0;i<N;i++){var o=pg(st[2*i],st[2*i+1]);el('circle',{cx:o[0].toFixed(1),cy:o[1].toFixed(1),r:7,fill:bd[i].black?C:W,stroke:C,'stroke-width':1.6});}
+ var L=0;for(i=0;i<N;i++)L+=st[2*i]*st[2*N+2*i+1]-st[2*i+1]*st[2*N+2*i];
+ document.getElementById('gu1').textContent=Math.abs(L)<5e-4?'none':L.toFixed(3);
+ document.getElementById('gu2').textContent=stop||(LV===1?(nud?'the body has left it':'the body is the pearl'):LV===2?'they circle it and never pass':LV===3?(nud?'they miss it: now there is spin':'falling straight at it'):'each passes in turn: '+passes+' passes');
+ document.getElementById('gu3').textContent=passes===0?'not at all':(passes/2)+(passes===2?' whole turn':' turns');
+ var bs=document.querySelectorAll('button[data-v]');for(i=0;i<bs.length;i++)bs[i].style.opacity=Number(bs[i].getAttribute('data-v'))===LV?1:0.5;}
+var vb=document.querySelectorAll('button[data-v]');for(var i=0;i<vb.length;i++)vb[i].onclick=function(){LV=Number(this.getAttribute('data-v'));setup();};
+document.getElementById('gur').onclick=setup;
+document.getElementById('gun').onclick=function(){if(stop&&LV!==3)return;if(stop){setup();}nud=true;if(LV===1){st[2]+=0.25;st[3]+=0.12;}else if(LV===2){for(var q=4;q<8;q++)st[q]*=1.25;}else if(LV===3){st[5]+=0.1;st[7]-=0.1;}else{st[0]+=0.02;}};
+setup();setInterval(function(){step();draw();},40);draw();
+})();
+</script>

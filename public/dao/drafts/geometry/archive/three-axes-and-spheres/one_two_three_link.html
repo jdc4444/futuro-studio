@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Three Stages Connected: Ancient Wheel → Binary Counter (1w) → Self-Handoff</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-1.5 min-w-0">
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+    let t = 0;
+
+    function css(name, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+    }
+
+    function poly(x, y, r, sides, rot, stroke, alpha) {
+      ctx.save();
+      ctx.strokeStyle = stroke;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i < sides; i++) {
+        const a = rot + (i / sides) * Math.PI * 2 - Math.PI / 2;
+        const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function dot(x, y, r, filled, fg, bg) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      if (filled) { ctx.fillStyle = fg; ctx.fill(); }
+      else { ctx.fillStyle = bg; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = fg; ctx.stroke(); }
+    }
+
+    function frame() {
+      t += 0.018;
+      const W = Math.max(300, wrap.clientWidth);
+      const stacked = W < 520;
+      const H = stacked ? 470 : 210;
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.height = H + 'px';
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = css('--foreground', '#fff');
+      const muted = css('--muted-foreground', '#888');
+      const bg = css('--background', '#000');
+      const border = css('--card-border', '#333');
+      const accent = css('--chart-2', '#f59e0b');
+
+      const panels = stacked
+        ? [[W * 0.5, 78], [W * 0.5, 235], [W * 0.5, 392]]
+        : [[W * 0.165, 102], [W * 0.50, 102], [W * 0.835, 102]];
+
+      // Dividers
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      if (stacked) {
+        [156, 314].forEach(y => { ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(W - 16, y); ctx.stroke(); });
+      } else {
+        [W * 0.333, W * 0.666].forEach(x => { ctx.beginPath(); ctx.moveTo(x, 12); ctx.lineTo(x, H - 12); ctx.stroke(); });
+      }
+
+      // === PANEL 1: Ancient Wheel (Sefer Yetzirah: 22-spoke wheel + 3D cross, turned from outside) ===
+      {
+        const [cx, cy] = panels[0];
+        ctx.font = '600 12px sans-serif';
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'center';
+        ctx.fillText('1 · ANCIENT WHEEL', cx, cy - 66);
+
+        const R = 36;
+        ctx.save();
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+        // 12/22 tick spokes rotating
+        for (let i = 0; i < 12; i++) {
+          const a = t * 0.4 + (i / 12) * Math.PI * 2;
+          ctx.globalAlpha = 0.45;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * (R - 6), cy + Math.sin(a) * (R - 6));
+          ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+          ctx.stroke();
+        }
+        // Inner 3D cross (6 tips)
+        ctx.globalAlpha = 0.85;
+        ctx.strokeStyle = accent;
+        [[0,-18,0,18],[-18,0,18,0],[-11,-11,11,11]].forEach(([x1,y1,x2,y2]) => {
+          ctx.beginPath(); ctx.moveTo(cx + x1, cy + y1); ctx.lineTo(cx + x2, cy + y2); ctx.stroke();
+        });
+        ctx.restore();
+        dot(cx, cy, 3.5, true, fg, bg);
+
+        ctx.font = '12px sans-serif';
+        ctx.fillStyle = muted;
+        ctx.fillText('22 letters + 3D cross:', cx, cy + 56);
+        ctx.fillText('needs an outside reader', cx, cy + 71);
+      }
+
+      // === PANEL 2: Binary Carry Counter (Star of David / Dual △ printing passive dead words) ===
+      {
+        const [cx, cy] = panels[1];
+        ctx.font = '600 12px sans-serif';
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'center';
+        ctx.fillText('2 · BINARY COUNTER (1w)', cx, cy - 66);
+
+        const sx = cx - 26;
+        // Star of David (dual triangles) + center carry dot
+        poly(sx, cy, 26, 3, 0, fg, 0.85);
+        poly(sx, cy, 26, 3, Math.PI, fg, 0.55);
+        const carryPulse = (Math.floor(t * 2) % 4 === 0);
+        dot(sx, cy, carryPulse ? 6 : 3.5, carryPulse, accent, bg);
+
+        // Emits passive flat rows of dead dots (printed dictionary words, sitting still!)
+        const rx = cx + 24;
+        for (let row = 0; row < 4; row++) {
+          const ry = cy - 21 + row * 14;
+          for (let b = 0; b < 3; b++) {
+            const bitOn = ((row + 1) >> (2 - b)) & 1;
+            ctx.save();
+            ctx.globalAlpha = 0.55;
+            dot(rx + b * 11, ry, 3.2, !!bitOn, muted, bg);
+            ctx.restore();
+          }
+        }
+
+        ctx.font = '12px sans-serif';
+        ctx.fillStyle = muted;
+        ctx.fillText('1 bit builds Star & prints', cx, cy + 56);
+        ctx.fillText('every word—but words sit dead', cx, cy + 71);
+      }
+
+      // === PANEL 3: Interpreter + Self-Handoff (Counted word wakes up & BECOMES the next Star!) ===
+      {
+        const [cx, cy] = panels[2];
+        ctx.font = '600 12px sans-serif';
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'center';
+        ctx.fillText('3 · SELF-HANDOFF (OPEN)', cx, cy - 66);
+
+        const cycle = (t * 0.55) % 1; // 0..1 continuous birth & handoff loop
+        const leftX = cx - 34, rightX = cx + 34;
+
+        // Old Star (fades into dashed ghost as it hands off)
+        const oldAlpha = Math.max(0.18, 1 - cycle * 1.1);
+        poly(leftX, cy, 22, 3, t * 0.6, fg, oldAlpha);
+        poly(leftX, cy, 22, 3, Math.PI + t * 0.6, fg, oldAlpha * 0.7);
+        dot(leftX, cy, 3.5, cycle < 0.5, fg, bg);
+
+        // Word flying across and unfolding into the NEW living Star!
+        const mx = leftX + (rightX - leftX) * Math.min(1, cycle * 1.25);
+        const grow = Math.max(0.25, Math.min(1, cycle * 1.3));
+        poly(mx, cy, 22 * grow, 3, -t * 0.8, accent, 0.95);
+        poly(mx, cy, 22 * grow, 3, Math.PI - t * 0.8, accent, 0.75);
+        dot(mx, cy, 4, true, accent, bg);
+
+        ctx.font = '12px sans-serif';
+        ctx.fillStyle = muted;
+        ctx.fillText('Counted word wakes up &', cx, cy + 56);
+        ctx.fillText('BECOMES the next wheel', cx, cy + 71);
+      }
+
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

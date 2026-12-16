@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Geometry of Nothing · Multi-Cell Diagonal Skew vs. Symmetric Center-Routed Tetrahedra</title>
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #9ca3af;
+      --placeholder: #6b7280;
+      --card: #16161a;
+      --card-border: #2a2a32;
+      --border: #2a2a32;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --chart-1: #3b82f6;
+      --chart-2: #ec4899;
+      --chart-3: #f59e0b;
+      --chart-4: #a855f7;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      color-scheme: dark light;
+    }
+    html.light {
+      --background: #ffffff;
+      --foreground: #111827;
+      --muted-foreground: #6b7280;
+      --placeholder: #9ca3af;
+      --card: #f4f4f6;
+      --card-border: #dcdce2;
+      --border: #dcdce2;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --chart-1: #2563eb;
+      --chart-2: #db2777;
+      --chart-3: #d97706;
+      --chart-4: #9333ea;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    body > div {
+      max-width: 820px;
+      margin: 20px auto;
+      padding: 14px 18px;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      background: var(--card);
+    }
+    .back-nav {
+      max-width: 820px;
+      margin: 16px auto 0;
+      padding: 0 4px;
+      font-size: 12px;
+    }
+    .back-nav a {
+      color: var(--muted-foreground);
+      text-decoration: none;
+    }
+    .back-nav a:hover { color: var(--foreground); }
+    /* Minimal standalone utility classes matching Tailwind usage */
+    .flex { display: flex; }
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-x-3 { column-gap: 12px; }
+    .gap-x-4 { column-gap: 16px; }
+    .gap-y-1\.5 { row-gap: 6px; }
+    .space-y-1\.5 > * + * { margin-top: 8px; }
+    .space-y-2 > * + * { margin-top: 10px; }
+    .pb-1\.5 { padding-bottom: 8px; }
+    .pb-2 { padding-bottom: 10px; }
+    .pt-1 { padding-top: 6px; }
+    .pt-1\.5 { padding-top: 8px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .border { border: 1px solid var(--card-border); }
+    .border-b { border-bottom: 1px solid var(--card-border); }
+    .border-t { border-top: 1px solid var(--card-border); }
+    .rounded { border-radius: 6px; }
+    .text-xs { font-size: 12px; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+    .w-24 { width: 96px; }
+    .w-28 { width: 112px; }
+    .w-7 { width: 28px; display: inline-block; text-align: right; }
+    .max-w-xs { max-width: 320px; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-grab { cursor: grab; }
+    .cursor-grab:active { cursor: grabbing; }
+    button {
+      font: inherit;
+      font-size: 12px;
+      background: transparent;
+      color: var(--foreground);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    button:hover { background: rgba(128, 128, 128, 0.12); }
+    button.bg-\[var\(--primary\)\] {
+      background: var(--primary) !important;
+      color: var(--primary-foreground) !important;
+      border-color: var(--primary) !important;
+    }
+    input[type="range"], input[type="checkbox"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--placeholder\)\] { color: var(--placeholder); }
+  </style>
+  <script>
+    (function() {
+      const mq = window.matchMedia('(prefers-color-scheme: light)');
+      function applyTheme() {
+        document.documentElement.classList.toggle('light', mq.matches);
+        window.dispatchEvent(new Event('themechange'));
+      }
+      applyTheme();
+      mq.addEventListener('change', applyTheme);
+    })();
+  </script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="back-nav"><a href="/dao/?index=1&amp;plates=models">← All CS Lattice, RGB &amp; Contouring Studies</a></div>
+  <div class="py-1.5 space-y-1.5 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <button id="flipBtn" class="px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Flip Forced Diagonal ( / ↔ \ )</button>
+      <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
+        True Circle Radius
+        <input id="radSlider" type="range" min="28" max="86" value="56" class="w-28 accent-[var(--primary)] cursor-pointer" />
+      </label>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block"></canvas>
+    </div>
+
+    <div class="pt-1 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+      <span id="cap">Dashed ring = true round shape. Left: picking / or \ warps the extracted contour (red skew!). Right: routing through (½,½,½) keeps every cell 4-way symmetric.</span>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+    const flipBtn = document.getElementById('flipBtn');
+    const radSlider = document.getElementById('radSlider');
+
+    // 2x2 grid of voxel cells around origin (0,0), contouring an exact circle f(x,y) = sqrt(x^2 + y^2) - R = 0!
+    // Linear interpolation along triangle edges:
+    // - Left: each cell [x0,x1]x[y0,y1] is split by ONE arbitrary corner diagonal (/ or \) -> 2 triangles per cell.
+    //   Watch how a perfectly symmetric circle becomes a LOPSIDED, SKEWED oval leaning along / or \!
+    // - Right: each cell has a (1/2, 1/2) center vertex -> 4 symmetric triangles per cell!
+    //   The extracted polygon is 100% 8-fold symmetric — zero / vs \ wobble!
+    let slashDir = 1; // +1 = '/', -1 = '\'
+
+    function tokens() {
+      const s = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.classList.contains('light');
+      const pick = (k, fb) => (s.getPropertyValue(k) || '').trim() || fb;
+      return {
+        fg: pick('--foreground', isLight ? '#111827' : '#f3f4f6'),
+        muted: pick('--muted-foreground', isLight ? '#6b7280' : '#9ca3af'),
+        border: pick('--card-border', isLight ? 'rgba(0,0,0,0.15)' : 'rgba(255,255,255,0.16)'),
+        bad: pick('--error', '#ef4844'),
+        good: pick('--success', '#10b981'),
+        corner: pick('--chart-1', '#3b82f6')
+      };
+    }
+
+    function alpha(col, a) {
+      if (col.startsWith('#')) {
+        let h = col.slice(1);
+        if (h.length === 3) h = h.split('').map(c => c + c).join('');
+        return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`;
+      }
+      if (col.startsWith('rgb(')) return col.replace('rgb(', 'rgba(').replace(')', `,${a})`);
+      if (col.startsWith('rgba(')) return col.replace(/,[^,]+\)$/, `,${a})`);
+      return col;
+    }
+
+    // March a single triangle (p0, p1, p2) with signed distance field f(x,y) = hypot(x,y) - R
+    function marchTriangle(p0, p1, p2, R) {
+      const f = p => Math.hypot(p[0], p[1]) - R;
+      const pts = [p0, p1, p2];
+      const vals = [f(p0), f(p1), f(p2)];
+      const hits = [];
+      for (let e = 0; e < 3; e++) {
+        const a = e, b = (e + 1) % 3;
+        const va = vals[a], vb = vals[b];
+        if ((va <= 0 && vb > 0) || (vb <= 0 && va > 0)) {
+          const t = va / (va - vb);
+          hits.push([
+            pts[a][0] + t * (pts[b][0] - pts[a][0]),
+            pts[a][1] + t * (pts[b][1] - pts[a][1])
+          ]);
+        }
+      }
+      return hits.length === 2 ? hits : null;
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = wrap.clientWidth || 640;
+      const stacked = w < 460;
+      const h = stacked ? 316 : 216;
+
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.height = `${h}px`;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const tk = tokens();
+      const R = parseInt(radSlider.value, 10) / 100; // in grid units (grid spans [-1, +1]^2, cell size = 1.0)
+
+      // Divider
+      ctx.save();
+      ctx.strokeStyle = tk.border;
+      ctx.beginPath();
+      if (stacked) { ctx.moveTo(0, h * 0.5); ctx.lineTo(w, h * 0.5); }
+      else { ctx.moveTo(w * 0.5, 4); ctx.lineTo(w * 0.5, h - 4); }
+      ctx.stroke();
+      ctx.restore();
+
+      const cellPx = stacked ? 54 : 66;
+      const panels = stacked
+        ? [
+            { cx: w * 0.5, cy: h * 0.28, lx: 6, ty: 14, side: 'left' },
+            { cx: w * 0.5, cy: h * 0.78, lx: 6, ty: h * 0.5 + 15, side: 'right' }
+          ]
+        : [
+            { cx: w * 0.25, cy: h * 0.57, lx: 6, ty: 15, side: 'left' },
+            { cx: w * 0.75, cy: h * 0.57, lx: w * 0.5 + 12, ty: 15, side: 'right' }
+          ];
+
+      for (const p of panels) {
+        const isLeft = p.side === 'left';
+        const toScr = pt => [p.cx + pt[0] * cellPx, p.cy - pt[1] * cellPx];
+
+        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tk.fg;
+        ctx.fillText(
+          isLeft
+            ? `Corners Only · Forced '${slashDir > 0 ? '/' : '\\'}' Diagonal`
+            : '+ (½,½,½) Center · Symmetric Tetrahedra',
+          p.lx, p.ty
+        );
+        ctx.font = '400 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tk.muted;
+        ctx.fillText(
+          isLeft ? 'Lopsided oval! Warps along chosen diagonal' : 'Zero diagonal bias · symmetric in all directions',
+          p.lx, p.ty + 15
+        );
+
+        const tris = [];
+        // 2x2 cells: [-1,0]x[-1,0], [0,1]x[-1,0], [-1,0]x[0,1], [0,1]x[0,1]
+        for (let gx of [-1, 0]) {
+          for (let gy of [-1, 0]) {
+            const c00 = [gx, gy], c10 = [gx + 1, gy], c01 = [gx, gy + 1], c11 = [gx + 1, gy + 1];
+            if (isLeft) {
+              if (slashDir > 0) {
+                // '/' diagonal from c00 to c11
+                tris.push([c00, c10, c11], [c00, c11, c01]);
+              } else {
+                // '\' diagonal from c01 to c10
+                tris.push([c00, c10, c01], [c10, c11, c01]);
+              }
+            } else {
+              const ctr = [gx + 0.5, gy + 0.5];
+              tris.push([c00, c10, ctr], [c10, c11, ctr], [c11, c01, ctr], [c01, c00, ctr]);
+            }
+          }
+        }
+
+        // Draw mesh edges
+        ctx.save();
+        ctx.strokeStyle = alpha(tk.fg, 0.16);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (const [a, b, c] of tris) {
+          const sa = toScr(a), sb = toScr(b), sc = toScr(c);
+          ctx.moveTo(sa[0], sa[1]); ctx.lineTo(sb[0], sb[1]); ctx.lineTo(sc[0], sc[1]); ctx.closePath();
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw true ideal circle (dashed reference)
+        ctx.save();
+        ctx.strokeStyle = alpha(tk.fg, 0.42);
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(p.cx, p.cy, R * cellPx, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // March all triangles & draw extracted contour!
+        const col = isLeft ? tk.bad : tk.good;
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (const [a, b, c] of tris) {
+          const seg = marchTriangle(a, b, c, R);
+          if (seg) {
+            const s0 = toScr(seg[0]), s1 = toScr(seg[1]);
+            ctx.moveTo(s0[0], s0[1]);
+            ctx.lineTo(s1[0], s1[1]);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw grid vertices (9 primal corners + 4 green (1/2,1/2) centers on right)
+        for (let x of [-1, 0, 1]) {
+          for (let y of [-1, 0, 1]) {
+            const s = toScr([x, y]);
+            const inside = Math.hypot(x, y) <= R;
+            ctx.beginPath();
+            ctx.fillStyle = inside ? tk.corner : alpha(tk.muted, 0.45);
+            ctx.arc(s[0], s[1], 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        if (!isLeft) {
+          for (let gx of [-0.5, 0.5]) {
+            for (let gy of [-0.5, 0.5]) {
+              const s = toScr([gx, gy]);
+              ctx.beginPath();
+              ctx.fillStyle = tk.good;
+              ctx.arc(s[0], s[1], 4.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+    }
+
+    flipBtn.addEventListener('click', () => {
+      slashDir = -slashDir;
+      draw();
+    });
+    radSlider.addEventListener('input', draw);
+    window.addEventListener('themechange', draw);
+    new ResizeObserver(draw).observe(wrap);
+    draw();
+  </script>
+</body>
+</html>

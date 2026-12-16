@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rock · Paper · Scissors · Tetrahedral Gears</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      color: #f3f3f4;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    canvas#world {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas#world:active { cursor: grabbing; }
+
+    .hud-tl {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.74);
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .dots { display: inline-flex; align-items: center; gap: 4px; }
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: transparent;
+      transition: background 180ms ease, border-color 180ms ease;
+    }
+    .dot.on    { background: #ffffff; border-color: #ffffff; }
+    .dot.blue  { background: #5389c7; border-color: #5389c7; }
+    .dot.amber { background: #d99342; border-color: #d99342; }
+
+    .hud-tr {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.46);
+      letter-spacing: 0.03em;
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bottom-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 13px;
+      pointer-events: none;
+    }
+    .caption {
+      text-align: center;
+      padding: 0 20px;
+      min-height: 38px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+    .cap-main {
+      font-size: 15px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.92);
+      letter-spacing: 0.02em;
+    }
+    .cap-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.48);
+      letter-spacing: 0.02em;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .pill {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-family: inherit;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.74);
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+    }
+    .pill:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.72); }
+    .pill.on {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+    .pill.picked {
+      color: #ffffff;
+      border-color: #5389c7;
+      background: rgba(83, 137, 199, 0.16);
+    }
+    .pill.play {
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.5);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="world" aria-label="Two meshing counter-rotating Rock-Paper-Scissors tetrahedral gears"></canvas>
+
+  <div class="hud-tl">
+    <span id="hud-dots" class="dots">
+      <span class="dot on"></span><span class="dot"></span><span class="dot"></span>
+    </span>
+    <span id="hud-dir">Top ↻ CW · Bot ↺ CCW</span>
+  </div>
+  <div id="hud-tr" class="hud-tr">You 0 · Tie 0 · CPU 0</div>
+
+  <div class="bottom-wrap">
+    <div class="caption">
+      <div id="cap-main" class="cap-main">Bevel gears · Top ↻ CW drives Bottom ↺ CCW through 0</div>
+      <div id="cap-sub" class="cap-sub">continuous counter-spin · press G for side-by-side Spur mesh · press R to shift 120°</div>
+    </div>
+    <div class="controls" role="group" aria-label="Gear and throw controls">
+      <button id="btn-play" class="pill play" title="Play / Pause gears (Space)">Pause</button>
+      <button id="btn-gear" class="pill on" title="Switch Bevel (Tip-to-Tip) vs Spur (Side-by-Side interlocking) (Key G)">Bevel · Tip-to-Tip</button>
+      <button id="btn-circles" class="pill on" title="Show / hide circle rings (Key C)">Circles</button>
+      <button id="btn-shift" class="pill" title="Shift tooth engagement +120° (Key R)">Shift +120°</button>
+      <button class="pill" data-move="0" title="Throw Rock (Key 1)">Rock</button>
+      <button class="pill" data-move="1" title="Throw Scissors (Key 2)">Scissors</button>
+      <button class="pill" data-move="2" title="Throw Paper (Key 3)">Paper</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ROCK · PAPER · SCISSORS — TWO MESHING TETRAHEDRAL GEARS
+    //
+    //   Gear A (blue):        ALWAYS spins clockwise (+ω, ↻)
+    //   Gear B (white/amber): ALWAYS spins counterclockwise (−ω, ↺)
+    //
+    // Two mechanical gear couplings (Key G to switch):
+    //   1) BEVEL (Tip-to-Tip): Coaxial differential around vertical tip axis 0
+    //      with a rotating bevel pinion at 0 coupling Top CW ↻ -> Bottom CCW ↺.
+    //   2) SPUR (Side-by-Side): Two 3-tooth tetrahedral gears in the horizontal
+    //      plane whose corners literally mesh tooth-into-gap through 0!
+    // =========================================================================
+
+    const MOVES = [
+      { id: 0, name: 'Rock',     verb: 'crushes' },
+      { id: 1, name: 'Scissors', verb: 'cuts'    },
+      { id: 2, name: 'Paper',    verb: 'wraps'   },
+    ];
+
+    const L = 1.08;
+    const H = L * Math.sqrt(2 / 3);  // ~0.882
+    const R = L / Math.sqrt(3);      // ~0.624
+    const A0 = 0, A1 = (2 * Math.PI) / 3, A2 = (4 * Math.PI) / 3;
+    const BASE_A = [A0, A1, A2];
+    const SPUR_DX = R * 0.86;        // tooth-into-gap center offset for side-by-side meshing!
+
+    // Gear layout builders:
+    //   Bevel: Top (+y) rotates +th (CW), Bottom (-y) rotates -th (CCW), apexes touch at (0,0,0)
+    function buildBevelA(th) {
+      return [
+        [R * Math.cos(A0 + th), H, R * Math.sin(A0 + th)],
+        [R * Math.cos(A1 + th), H, R * Math.sin(A1 + th)],
+        [R * Math.cos(A2 + th), H, R * Math.sin(A2 + th)],
+        [0, 0, 0],
+      ];
+    }
+    function buildBevelB(th) {
+      return [
+        [R * Math.cos(A0 - th), -H, R * Math.sin(A0 - th)],
+        [R * Math.cos(A1 - th), -H, R * Math.sin(A1 - th)],
+        [R * Math.cos(A2 - th), -H, R * Math.sin(A2 - th)],
+        [0, 0, 0],
+      ];
+    }
+
+    //   Spur: Left (-SPUR_DX) rotates +th (CW), Right (+SPUR_DX) rotates -(th + phaseOffset) (CCW)
+    //   Tooth-into-gap invariant: when Left has a tooth at 0°, Right has teeth at 120° & 240° (empty gap at 180°)!
+    function buildSpurA(th) {
+      return [
+        [-SPUR_DX + R * Math.cos(A0 + th), 0, R * Math.sin(A0 + th)],
+        [-SPUR_DX + R * Math.cos(A1 + th), 0, R * Math.sin(A1 + th)],
+        [-SPUR_DX + R * Math.cos(A2 + th), 0, R * Math.sin(A2 + th)],
+        [-SPUR_DX, H * 0.85, 0],
+      ];
+    }
+    function buildSpurB(th, phaseShift) {
+      // Shift right-gear tooth labels by phaseShift * 120° while keeping tooth-into-gap geometry locked!
+      const p = phaseShift * ((2 * Math.PI) / 3);
+      return [
+        [SPUR_DX + R * Math.cos(A0 - th + p), 0, R * Math.sin(A0 - th + p)],
+        [SPUR_DX + R * Math.cos(A1 - th + p), 0, R * Math.sin(A1 - th + p)],
+        [SPUR_DX + R * Math.cos(A2 - th + p), 0, R * Math.sin(A2 - th + p)],
+        [SPUR_DX, -H * 0.85, 0],
+      ];
+    }
+
+    let gearMode = 'bevel';   // 'bevel' | 'spur'
+    let showCircles = true;   // togglable smooth circle guides (Key C)
+    let playing = true;
+    let spinTheta = 0;        // continuous mechanical gear rotation angle (always increasing -> A CW, B CCW!)
+    let phaseStep = 1;        // 0 = Tie, 1 = A beats B (+120°), 2 = B beats A (−120°)
+    let curPhaseAngle = 0;    // smooth interpolation of phase shift in Spur mode
+
+    let youMove = -1, cpuMove = -1;
+    let lockHold = 0;         // brief mechanical clutch-hold when user throws a specific move
+    const score = { you: 0, tie: 0, cpu: 0 };
+
+    // Camera angles (bevel likes slight side angle; spur likes higher top-down angle to see tooth meshing!)
+    let rotY = 0.42, rotX = 0.36;
+    let tgtRotX = 0.36;
+    let dragging = false, dragStart = null, moved = 0;
+
+    function activeDelta() {
+      if (gearMode === 'bevel') {
+        const s = Math.round(spinTheta / (Math.PI / 3));
+        return ((s % 3) + 3) % 3;
+      }
+      return ((phaseStep % 3) + 3) % 3;
+    }
+
+    function playMove(m) {
+      youMove = m;
+      cpuMove = Math.floor(Math.random() * 3);
+      const wantD = (cpuMove - youMove + 3) % 3;
+      phaseStep = wantD;
+      if (wantD === 1) score.you++;
+      else if (wantD === 2) score.cpu++;
+      else score.tie++;
+
+      if (gearMode === 'bevel') {
+        // Snap smoothly forward (CW/CCW!) onto the exact alignment tooth for (youMove, cpuMove)
+        const baseSteps = Math.floor(spinTheta / (Math.PI / 3)) + 3;
+        const curMod = ((baseSteps % 3) + 3) % 3;
+        const add = (wantD - curMod + 3) % 3;
+        spinTheta = (baseSteps + add) * (Math.PI / 3) - 0.001;
+        lockHold = 1.8;
+      } else {
+        lockHold = 1.6;
+      }
+      updateHud();
+    }
+
+    function shiftPhase() {
+      youMove = -1; cpuMove = -1;
+      phaseStep = (phaseStep + 1) % 3;
+      if (gearMode === 'bevel') {
+        const nextStep = Math.floor(spinTheta / (Math.PI / 3)) + 1;
+        spinTheta = nextStep * (Math.PI / 3);
+      }
+      updateHud();
+    }
+
+    function toggleGearMode() {
+      gearMode = gearMode === 'bevel' ? 'spur' : 'bevel';
+      youMove = -1; cpuMove = -1; lockHold = 0;
+      tgtRotX = gearMode === 'spur' ? 0.82 : 0.36;
+      document.getElementById('btn-gear').textContent =
+        gearMode === 'bevel' ? 'Bevel · Tip-to-Tip' : 'Spur · Side-by-Side';
+      updateHud();
+    }
+
+    function updateHud() {
+      const d = activeDelta();
+      document.getElementById('hud-tr').textContent =
+        `You ${score.you} · Tie ${score.tie} · CPU ${score.cpu}`;
+      document.getElementById('hud-dir').textContent =
+        gearMode === 'bevel' ? 'Top ↻ CW · Bot ↺ CCW' : 'Left ↻ CW · Right ↺ CCW';
+
+      const dots = document.querySelectorAll('#hud-dots .dot');
+      dots.forEach((dot, i) => {
+        dot.className = 'dot';
+        if (i === d) dot.classList.add(d === 0 ? 'on' : (d === 1 ? 'blue' : 'amber'));
+      });
+      document.querySelectorAll('.pill[data-move]').forEach(btn => {
+        btn.classList.toggle('picked', Number(btn.dataset.move) === youMove);
+      });
+      document.getElementById('btn-play').textContent = playing ? 'Pause' : 'Play';
+      document.getElementById('btn-circles').classList.toggle('on', showCircles);
+
+      if (youMove >= 0 && cpuMove >= 0) {
+        const A = MOVES[youMove], B = MOVES[cpuMove];
+        if (d === 0) {
+          document.getElementById('cap-main').textContent = `${A.name} = ${B.name} · Tie (0°)`;
+          document.getElementById('cap-sub').textContent = 'gears locked on matching teeth · draw';
+        } else if (d === 1) {
+          document.getElementById('cap-main').textContent = `${A.name} beats ${B.name} (${A.verb}) · You win (+120°)`;
+          document.getElementById('cap-sub').textContent = `Gear A (blue, CW ↻): ${A.name} · Gear B (amber, CCW ↺): ${B.name}`;
+        } else {
+          document.getElementById('cap-main').textContent = `${B.name} beats ${A.name} (${B.verb}) · CPU wins (−120°)`;
+          document.getElementById('cap-sub').textContent = `Gear A (blue, CW ↻): ${A.name} · Gear B (amber, CCW ↺): ${B.name}`;
+        }
+        return;
+      }
+
+      if (gearMode === 'bevel') {
+        const txt = d === 0
+          ? '0° · Tie · Rock = Rock · Scissors = Scissors · Paper = Paper'
+          : (d === 1
+            ? '+120° · Top beats Bottom · Rock ▾ Scissors · Scissors ▾ Paper · Paper ▾ Rock'
+            : '−120° · Bottom beats Top · Scissors ▴ Rock · Paper ▴ Scissors · Rock ▴ Paper');
+        document.getElementById('cap-main').textContent = txt;
+        document.getElementById('cap-sub').textContent =
+          'Bevel differential · Top ↻ CW coupled to Bottom ↺ CCW through pinion at 0 · press G for Spur mesh';
+      } else {
+        const txt = d === 0
+          ? 'Spur mesh · 0° Tie phase · matching teeth bite through 0'
+          : (d === 1
+            ? 'Spur mesh · +120° · Left ↻ CW beats Right ↺ CCW at the 0 bite point'
+            : 'Spur mesh · −120° · Right ↺ CCW beats Left ↻ CW at the 0 bite point');
+        document.getElementById('cap-main').textContent = txt;
+        document.getElementById('cap-sub').textContent =
+          '3-tooth tetrahedral gears interlocking tooth-into-gap at 0 · press R to shift tooth phase +120°';
+      }
+    }
+
+    const cv = document.getElementById('world');
+    const ctx = cv.getContext('2d');
+
+    function proj(p, w, h) {
+      const [x, y, z] = p;
+      const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+      const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+      const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+      const fov = 4.6;
+      const base = Math.min(w, h) * 0.30;
+      const sc = base * (fov / (fov - z2));
+      return { sx: w / 2 + x1 * sc, sy: h / 2 - y2 * sc, z: z2 };
+    }
+
+    function drawArrow(ax, ay, bx, by, t, color, width, size) {
+      const mx = ax + (bx - ax) * t, my = ay + (by - ay) * t;
+      const ang = Math.atan2(by - ay, bx - ax);
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(mx - Math.cos(ang - 0.52) * size, my - Math.sin(ang - 0.52) * size);
+      ctx.lineTo(mx + Math.cos(ang) * 2.5, my + Math.sin(ang) * 2.5);
+      ctx.lineTo(mx - Math.cos(ang + 0.52) * size, my - Math.sin(ang + 0.52) * size);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Clean smooth circle in a horizontal plane (cx, yPlane, cz)
+    function drawHorizontalCircle(cx, yPlane, cz, radius, color, alpha, w, h) {
+      const segs = 64;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.0;
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const p = proj([cx + radius * Math.cos(a), yPlane, cz + radius * Math.sin(a)], w, h);
+        if (i === 0) ctx.moveTo(p.sx, p.sy);
+        else ctx.lineTo(p.sx, p.sy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Clean smooth coupling circle centered at 0 in the xy-plane with 3 rotating radial spokes
+    function drawPinionCircleAtZero(rot, w, h) {
+      const rad = 0.22;
+      const segs = 48;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const p = proj([rad * Math.cos(a), rad * Math.sin(a), 0], w, h);
+        if (i === 0) ctx.moveTo(p.sx, p.sy);
+        else ctx.lineTo(p.sx, p.sy);
+      }
+      ctx.stroke();
+      for (let s = 0; s < 3; s++) {
+        const a = rot + (s * Math.PI * 2) / 3;
+        const p0 = proj([0, 0, 0], w, h);
+        const p1 = proj([rad * Math.cos(a), rad * Math.sin(a), 0], w, h);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawTetra(verts, color, alpha, w, h, boldApexIdx = -1) {
+      const pts = verts.map(p => proj(p, w, h));
+      ctx.save();
+      for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+        const isBase = i < 3 && j < 3;
+        const isBold = boldApexIdx >= 0 && j === 3 && i === boldApexIdx;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = isBold ? 2.2 : (isBase ? 1.35 : 1.0);
+        ctx.globalAlpha = isBold ? 1.0 : alpha * (isBase ? 1.0 : 0.72);
+        ctx.beginPath(); ctx.moveTo(pts[i].sx, pts[i].sy); ctx.lineTo(pts[j].sx, pts[j].sy); ctx.stroke();
+      }
+      ctx.restore();
+      return pts;
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = window.innerWidth, h = window.innerHeight;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, w, h);
+
+      const d = activeDelta();
+      const oPt = proj([0, 0, 0], w, h);
+
+      if (gearMode === 'bevel') {
+        // Vertical tip axis
+        const axTop = proj([0,  H * 1.24, 0], w, h);
+        const axBot = proj([0, -H * 1.24, 0], w, h);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath(); ctx.moveTo(axTop.sx, axTop.sy); ctx.lineTo(axBot.sx, axBot.sy); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Optional clean smooth circles on top, bottom, and coupling hub at 0
+        if (showCircles) {
+          drawHorizontalCircle(0,  H, 0, R, '#5389c7', 0.38, w, h);
+          drawHorizontalCircle(0, -H, 0, R, d === 2 ? '#d99342' : '#ffffff', 0.34, w, h);
+          drawPinionCircleAtZero(spinTheta * 1.8, w, h);
+        }
+
+        const pA = drawTetra(buildBevelA(spinTheta), '#5389c7', 0.92, w, h, youMove);
+        const pB = drawTetra(buildBevelB(spinTheta), d === 2 ? '#d99342' : '#ffffff', 0.88, w, h, cpuMove);
+
+        // Pulse vertical chords smoothly whenever teeth cross alignment (every 60° of spinTheta!)
+        const frac = Math.abs((spinTheta / (Math.PI / 3)) - Math.round(spinTheta / (Math.PI / 3)));
+        const alignStrength = Math.max(0, 1 - frac * 4.4);
+        if (alignStrength > 0.04) {
+          for (let i = 0; i < 3; i++) {
+            const j = (i + d) % 3;
+            const isMain = (youMove < 0) || (i === youMove && j === cpuMove);
+            const top = pA[i], bot = pB[j];
+            ctx.save();
+            ctx.globalAlpha = (isMain ? 0.95 : 0.16) * alignStrength;
+            if (d === 0) {
+              ctx.strokeStyle = '#ffffff'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
+            } else if (d === 1) {
+              ctx.strokeStyle = '#5389c7'; ctx.lineWidth = 2.0;
+            } else {
+              ctx.strokeStyle = '#d99342'; ctx.lineWidth = 2.0;
+            }
+            ctx.beginPath(); ctx.moveTo(top.sx, top.sy); ctx.lineTo(bot.sx, bot.sy); ctx.stroke();
+            ctx.setLineDash([]);
+            if (isMain) {
+              const mx = (top.sx + bot.sx) * 0.5, my = (top.sy + bot.sy) * 0.5;
+              if (d === 1) drawArrow(top.sx, top.sy, bot.sx, bot.sy, 0.52, '#5389c7', 2.0, 8.5);
+              else if (d === 2) drawArrow(bot.sx, bot.sy, top.sx, top.sy, 0.52, '#d99342', 2.0, 8.5);
+              else {
+                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(mx - 5, my - 2.3); ctx.lineTo(mx + 5, my - 2.3);
+                ctx.moveTo(mx - 5, my + 2.3); ctx.lineTo(mx + 5, my + 2.3);
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+          }
+        }
+
+        // Center 0 pinion hub
+        ctx.save();
+        ctx.beginPath(); ctx.arc(oPt.sx, oPt.sy, 4.4, 0, Math.PI * 2);
+        ctx.fillStyle = '#000000'; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.restore();
+
+        // Corner dots + labels
+        for (let i = 0; i < 3; i++) {
+          ctx.save();
+          ctx.beginPath(); ctx.arc(pA[i].sx, pA[i].sy, i === youMove ? 5.2 : 3.8, 0, Math.PI * 2);
+          ctx.fillStyle = '#5389c7'; ctx.fill();
+          ctx.font = '400 12px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.fillStyle = 'rgba(138, 184, 236, 0.94)';
+          ctx.fillText(MOVES[i].name, pA[i].sx + 8, pA[i].sy + 4);
+
+          ctx.beginPath(); ctx.arc(pB[i].sx, pB[i].sy, i === cpuMove ? 5.2 : 3.8, 0, Math.PI * 2);
+          ctx.fillStyle = (i === cpuMove || d === 2) ? '#e6a252' : '#ffffff'; ctx.fill();
+          ctx.fillStyle = (i === cpuMove || d === 2) ? '#f0ba7a' : 'rgba(255, 255, 255, 0.92)';
+          ctx.fillText(MOVES[i].name, pB[i].sx + 8, pB[i].sy + 4);
+          ctx.restore();
+        }
+      } else {
+        // --- SPUR GEAR MODE: SIDE-BY-SIDE INTERLOCKING TETRAHEDRAL GEARS! ---
+        // Left gear spins CW (+spinTheta), Right gear spins CCW (-spinTheta + phase)
+        // Teeth literally interleave tooth-into-gap right through 0 = (0,0,0)!
+        // Optional clean smooth circles framing the two meshing spur tetrahedra
+        if (showCircles) {
+          drawHorizontalCircle(-SPUR_DX, 0, 0, R, '#5389c7', 0.38, w, h);
+          drawHorizontalCircle( SPUR_DX, 0, 0, R, d === 2 ? '#d99342' : '#ffffff', 0.34, w, h);
+        }
+
+        // Two vertical spin axles at -SPUR_DX and +SPUR_DX
+        [-SPUR_DX, SPUR_DX].forEach(axX => {
+          const p0 = proj([axX,  0.95, 0], w, h), p1 = proj([axX, -0.95, 0], w, h);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)'; ctx.setLineDash([3, 4]);
+          ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        });
+
+        const vA = buildSpurA(spinTheta);
+        const vB = buildSpurB(spinTheta, curPhaseAngle);
+        const pA = drawTetra(vA, '#5389c7', 0.92, w, h, youMove);
+        const pB = drawTetra(vB, d === 2 ? '#d99342' : '#ffffff', 0.88, w, h, cpuMove);
+
+        // Highlight the active meshing bite zone at 0 and resolve the ACTUAL RPS rule between the two biting teeth!
+        let bestA = 0, bestB = 0, minDA = 99, minDB = 99;
+        for (let i = 0; i < 3; i++) {
+          const da = Math.hypot(vA[i][0], vA[i][2]);
+          const db = Math.hypot(vB[i][0], vB[i][2]);
+          if (da < minDA) { minDA = da; bestA = i; }
+          if (db < minDB) { minDB = db; bestB = i; }
+        }
+        const biteRes = (bestB - bestA + 3) % 3; // 0 = Tie, 1 = Left (bestA) beats Right (bestB), 2 = Right beats Left
+        ctx.save();
+        ctx.strokeStyle = biteRes === 0 ? '#ffffff' : (biteRes === 1 ? '#5389c7' : '#d99342');
+        if (biteRes === 0) ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.9;
+        ctx.beginPath(); ctx.moveTo(pA[bestA].sx, pA[bestA].sy); ctx.lineTo(pB[bestB].sx, pB[bestB].sy); ctx.stroke();
+        ctx.setLineDash([]);
+        if (biteRes === 1) drawArrow(pA[bestA].sx, pA[bestA].sy, pB[bestB].sx, pB[bestB].sy, 0.52, '#5389c7', 2.0, 8);
+        else if (biteRes === 2) drawArrow(pB[bestB].sx, pB[bestB].sy, pA[bestA].sx, pA[bestA].sy, 0.52, '#d99342', 2.0, 8);
+        ctx.restore();
+
+        // Center 0 bite-point ring
+        ctx.save();
+        ctx.beginPath(); ctx.arc(oPt.sx, oPt.sy, 4.4, 0, Math.PI * 2);
+        ctx.fillStyle = '#000000'; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.restore();
+
+        // Corner dots + labels
+        for (let i = 0; i < 3; i++) {
+          ctx.save();
+          ctx.beginPath(); ctx.arc(pA[i].sx, pA[i].sy, i === bestA ? 5.2 : 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = '#5389c7'; ctx.fill();
+          ctx.font = `${i === bestA ? '500' : '400'} 12px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.fillStyle = 'rgba(138, 184, 236, 0.95)';
+          ctx.fillText(MOVES[i].name, pA[i].sx + 8, pA[i].sy + 4);
+
+          ctx.beginPath(); ctx.arc(pB[i].sx, pB[i].sy, i === bestB ? 5.2 : 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = (i === bestB && d === 2) ? '#e6a252' : '#ffffff'; ctx.fill();
+          ctx.fillStyle = d === 2 ? '#f0ba7a' : 'rgba(255, 255, 255, 0.92)';
+          ctx.fillText(MOVES[i].name, pB[i].sx + 8, pB[i].sy + 4);
+          ctx.restore();
+        }
+      }
+    }
+
+    let lastTs = null;
+    let lastShownDelta = -1;
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+
+      if (!dragging) rotX += (tgtRotX - rotX) * 0.08;
+      curPhaseAngle += (phaseStep - curPhaseAngle) * 0.14;
+
+      if (lockHold > 0) {
+        lockHold = Math.max(0, lockHold - dt);
+        if (lockHold === 0) { youMove = -1; cpuMove = -1; updateHud(); }
+      } else if (playing) {
+        // Steady mechanical gear speed: A spins CW (+0.95 rad/s), B spins CCW (−0.95 rad/s)
+        spinTheta += dt * 0.95;
+        const d = activeDelta();
+        if (d !== lastShownDelta && youMove < 0) { lastShownDelta = d; updateHud(); }
+      }
+
+      draw();
+      requestAnimationFrame(tick);
+    }
+
+    cv.addEventListener('pointerdown', e => {
+      dragging = true; moved = 0; dragStart = { x: e.clientX, y: e.clientY };
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (dragging && dragStart) {
+        const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
+        moved += Math.hypot(dx, dy);
+        rotY += dx * 0.006;
+        rotX = Math.max(-1.35, Math.min(1.45, rotX + dy * 0.006));
+        tgtRotX = rotX;
+        dragStart = { x: e.clientX, y: e.clientY };
+      }
+    });
+    cv.addEventListener('pointerup', () => { dragging = false; });
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      playing = !playing; lockHold = 0; updateHud();
+    });
+    document.getElementById('btn-gear').addEventListener('click', toggleGearMode);
+    document.getElementById('btn-circles').addEventListener('click', () => { showCircles = !showCircles; updateHud(); });
+    document.getElementById('btn-shift').addEventListener('click', shiftPhase);
+    document.querySelectorAll('.pill[data-move]').forEach(btn => {
+      btn.addEventListener('click', () => playMove(Number(btn.dataset.move)));
+    });
+
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space') { e.preventDefault(); playing = !playing; lockHold = 0; updateHud(); }
+      else if (e.key === 'g' || e.key === 'G') toggleGearMode();
+      else if (e.key === 'c' || e.key === 'C') { showCircles = !showCircles; updateHud(); }
+      else if (e.key === 'r' || e.key === 'R') shiftPhase();
+      else if (e.key === '1') playMove(0);
+      else if (e.key === '2') playMove(1);
+      else if (e.key === '3') playMove(2);
+    });
+
+    updateHud();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Built back up to the eights</title>
+<style>:root{--text-primary:#191919;--text-secondary:#5f5e5a;--border-strong:#b4b2a9;--bg-primary:#ffffff;--bg-neutral:#f1efe8;--radius:8px}body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;padding:0 1rem;color:#191919}.lab{font-size:13px;color:#5f5e5a;line-height:1.6}button{margin-bottom:4px}</style>
+<p class="lab">Review 13.289. An alt of build-up.html, after Jos: "build back up to here … eights.html" and "when a bit flips at the funnel it should flip white/black pls". Six steps, from one 8 to eights round three crossed axes, which is where eights.html stood. Every bead goes straight through the pearl, and each time it passes it changes from black to white or white to black; its trail is dark while it is black and pale while it is white. Loops can be the hourglass kind or the round 8 of eights.html. With round loops a bead at the pearl can stay on its ring or cross to the other. The choices are made by chance from a fixed list.</p>
+<div style="padding:0.5rem 0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;font-size:14px;color:var(--text-secondary)">
+<span>Build up</span>
+<button data-v="1" style="white-space:nowrap">1 · one 8</button><button data-v="2" style="white-space:nowrap">2 · wider loops</button><button data-v="3" style="white-space:nowrap">3 · two 8s crossed</button><button data-v="4" style="white-space:nowrap">4 · three sheets</button><button data-v="5" style="white-space:nowrap">5 · two spheres</button><button data-v="6" style="white-space:nowrap">6 · sphere 8 cross</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:var(--text-secondary)">
+<span>Loops</span><button data-s="h" style="white-space:nowrap">Hourglass</button><button data-s="8" style="white-space:nowrap">Round 8</button>
+<span style="font-size:12px;margin-left:8px">from step 4, drag to turn</span>
+</div>
+<svg id="b2" width="100%" viewBox="0 0 680 500" role="img" style="touch-action:none"><title>Built back up to the eights</title><desc>Loops through one pearl, built up in six steps to eights round three crossed axes. Beads go straight through the pearl and change from black to white, or white to black, each time they pass it.</desc></svg>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:4px">
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">Loops through the pearl</div><div style="font-size:20px;font-weight:500" id="b21"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">After the funnel a bead can</div><div style="font-size:20px;font-weight:500" id="b22"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">The first bead has flipped</div><div style="font-size:20px;font-weight:500" id="b23"></div></div>
+</div>
+</div>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('b2'),CX=340,CY=250,S=64,SC=[1,1.3,1.6],LV=1,SH='h',K=1,M=1,RG=1,a=0,TL=0,seed=9,drag=null,lobes=[],beads=[],C='var(--text-primary)',B='var(--border-strong)',W='var(--bg-primary, #fff)',X=[1,0,0],Y=[0,1,0],Z=[0,0,1],AX=[[Z,X,Y],[X,Z,Y],[Y,X,Z]],STEP={1:[1,1,1],2:[1,1,3],3:[1,2,2],4:[2,3,2],5:[8,1,1],6:[8,3,1]};
+function el(t,o){var e=document.createElementNS(NS,t);for(var k in o)e.setAttribute(k,o[k]);svg.appendChild(e);return e;}
+function rng(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+function neg(v){return [-v[0],-v[1],-v[2]];}
+function pj(p){var x=p[0]*Math.cos(a)-p[1]*Math.sin(a),y=p[0]*Math.sin(a)+p[1]*Math.cos(a);return [CX+S*x,CY-S*(-y*Math.sin(TL)+p[2]*Math.cos(TL)),y*Math.cos(TL)+p[2]*Math.sin(TL)>=-1e-9];}
+function at(L,u,w){var q0,q1;if(SH==='8'){q0=w*(1-Math.cos(2*Math.PI*u));q1=w*Math.sin(2*Math.PI*u);}else{var t=-Math.PI/2+Math.PI*u,d=1+Math.sin(t)*Math.sin(t);q0=w*2*Math.cos(t)/d;q1=w*2*Math.sin(t)*Math.cos(t)/d;}var A=L[0],P=L[1];return [A[0]*q0+P[0]*q1,A[1]*q0+P[1]*q1,A[2]*q0+P[2]*q1];}
+function ray(L,e){var A=L[0],P=L[1];if(SH==='8'){var g=e?-1:1;return [g*P[0],g*P[1],g*P[2]];}var s=e?1:-1;return [A[0]+s*P[0],A[1]+s*P[1],A[2]+s*P[2]];}
+function same(p,q){return Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])+Math.abs(p[2]-q[2])<1e-9;}
+function setup(){var c=STEP[LV];K=c[0];M=c[1];RG=c[2];lobes=[];for(var m=0;m<M;m++)for(var j=0;j<K;j++){var g=Math.PI*j/K,e1=AX[m][1],e2=AX[m][2],P=[Math.cos(g)*e1[0]+Math.sin(g)*e2[0],Math.cos(g)*e1[1]+Math.sin(g)*e2[1],Math.cos(g)*e1[2]+Math.sin(g)*e2[2]];lobes.push([AX[m][0],P]);lobes.push([neg(AX[m][0]),neg(P)]);}
+ TL=LV>=4?0.42:0;a=LV>=4?0.5:0;S=LV<=3?62:LV===4?80:105;var n=Math.min(lobes.length/2,6);beads=[];for(var i=0;i<n;i++)beads.push({L:2*Math.floor(i*(lobes.length/2)/n),dir:1,r:0,u:0.02+0.11*i,tr:[],black:true,flips:0});}
+function adv(b){b.u+=b.dir*0.009/SC[b.r];if(b.u<1&&b.u>0)return;var out=neg(ray(lobes[b.L],b.dir>0?1:0)),c=[],i,e;
+ for(i=0;i<lobes.length;i++)for(e=0;e<2;e++)if(same(ray(lobes[i],e),out))c.push([i,e]);
+ var k=c[Math.floor(rng()*c.length)];b.L=k[0];b.dir=k[1]?-1:1;b.u=k[1]?1:0;b.r=Math.floor(rng()*RG);b.black=!b.black;b.flips++;}
+function curve(L,w){var f='',bk='',q=pj(at(L,0,w)),i,p;for(i=1;i<=48;i++){p=pj(at(L,i/48,w));var d='M'+q[0].toFixed(1)+' '+q[1].toFixed(1)+'L'+p[0].toFixed(1)+' '+p[1].toFixed(1);if(q[2]&&p[2])f+=d;else bk+=d;q=p;}
+ if(bk)el('path',{d:bk,fill:'none',stroke:C,'stroke-width':1,opacity:0.13});if(f)el('path',{d:f,fill:'none',stroke:C,'stroke-width':1,opacity:0.42});}
+function draw(){while(svg.lastChild)svg.removeChild(svg.lastChild);var i,k,j;
+ lobes.forEach(function(L){for(k=0;k<RG;k++)curve(L,SC[k]);});
+ beads.forEach(function(b){b.tr.push([at(lobes[b.L],b.u,SC[b.r]),b.black]);if(b.tr.length>150)b.tr.shift();
+  for(j=1;j<b.tr.length;j++){var p=pj(b.tr[j-1][0]),q=pj(b.tr[j][0]);if(Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])>40)continue;el('line',{x1:p[0].toFixed(1),y1:p[1].toFixed(1),x2:q[0].toFixed(1),y2:q[1].toFixed(1),stroke:b.tr[j][1]?C:B,'stroke-width':b.tr[j][1]?3:2.2,opacity:(0.15+0.85*j/b.tr.length).toFixed(2)});}});
+ var o=pj([0,0,0]);el('circle',{cx:o[0],cy:o[1],r:7,fill:W,stroke:C,'stroke-width':1.5});
+ beads.forEach(function(b){var q=pj(at(lobes[b.L],b.u,SC[b.r]));el('circle',{cx:q[0].toFixed(1),cy:q[1].toFixed(1),r:6.5,fill:b.black?C:W,stroke:C,'stroke-width':1.6});});
+ document.getElementById('b21').textContent=lobes.length*RG;
+ document.getElementById('b22').textContent=SH==='8'?'stay on its ring or cross to the other':LV===1||LV>=5?'only go on':LV===2?'choose a width':LV===3?'go left or right, wide or short':'go left or right in its sheet';
+ document.getElementById('b23').textContent=beads[0].flips+' times: now '+(beads[0].black?'black':'white');
+ var bs=document.querySelectorAll('button[data-v]');for(i=0;i<bs.length;i++)bs[i].style.opacity=Number(bs[i].getAttribute('data-v'))===LV?1:0.5;
+ var ss=document.querySelectorAll('button[data-s]');for(i=0;i<ss.length;i++)ss[i].style.opacity=ss[i].getAttribute('data-s')===SH?1:0.5;}
+var vb=document.querySelectorAll('button[data-v]');for(var i=0;i<vb.length;i++)vb[i].onclick=function(){LV=Number(this.getAttribute('data-v'));setup();};
+var sb=document.querySelectorAll('button[data-s]');for(var j=0;j<sb.length;j++)sb[j].onclick=function(){SH=this.getAttribute('data-s');setup();};
+svg.onpointerdown=function(e){drag=e.clientX;};svg.onpointermove=function(e){if(drag!==null&&LV>=4){a+=(e.clientX-drag)*0.01;drag=e.clientX;}};svg.onpointerup=svg.onpointerleave=function(){drag=null;};
+setup();setInterval(function(){beads.forEach(function(b){adv(b);adv(b);});if(LV>=4&&drag===null)a+=0.004;draw();},40);draw();
+})();
+</script>

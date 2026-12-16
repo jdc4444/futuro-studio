@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One corner per tick</title>
+<style>:root{--foreground:#151515;--background:#fff;--muted-foreground:#737373;--font-size-base:16px;color-scheme:light}*{box-sizing:border-box}body{max-width:48rem;margin:2rem auto;padding:0 1rem;background:var(--background);color:var(--foreground);font:1rem/1.45 system-ui,sans-serif}.viz-row,.viz-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}.form-label{display:inline-flex;align-items:center;gap:.4em}.form-range{max-width:8rem;accent-color:var(--foreground)}button{font:inherit;color:inherit;background:white;border:1px solid #999;border-radius:.3rem;padding:.25rem .65rem;cursor:pointer}button[disabled]{opacity:.4}button[aria-pressed=true],.btn-primary{background:#151515;color:#fff}.tabular-nums,output{font-variant-numeric:tabular-nums}[hidden]{display:none!important}</style>
+</head>
+<body>
+<div id="sphere-carry-reveal">
+  <h3>Tetrahedra, one corner per tick</h3>
+  <svg class="world" role="img" aria-label="Orbiting view of tetrahedra. A filled sphere marks each active corner. A ring marks a child's birth at that same point."></svg>
+  <div class="read text-small tabular-nums" aria-live="polite"></div>
+  <div class="viz-controls">
+    <button class="btn btn-primary play" type="button">Play</button>
+    <button class="btn step" type="button">One tick</button>
+    <label class="form-label">Tick <output class="tick tabular-nums"></output><input class="form-range time" type="range" min="0" max="7" value="0"></label>
+    <label class="form-label">Orbit <input class="form-range angle" type="range" min="-180" max="180" value="24" aria-label="Orbit in degrees"></label>
+  </div>
+</div>
+<style>
+#sphere-carry-reveal .world{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+#sphere-carry-reveal .world:active{cursor:grabbing}
+#sphere-carry-reveal .read{margin-block:.5em}
+</style>
+<script>
+(()=>{
+  const root=document.getElementById('sphere-carry-reveal');
+  const scene=root.querySelector('.world'),status=root.querySelector('.read');
+  const slider=root.querySelector('.time'),angle=root.querySelector('.angle');
+  const play=root.querySelector('.play'),step=root.querySelector('.step'),tickLabel=root.querySelector('.tick');
+  const ink='var(--foreground)',paper='var(--background)',soft='var(--muted-foreground)';
+  const limit=Number(slider.max),factor=0.45;
+  const phases=Array.from({length:4},(_,i)=>{
+    const x=i>>1,y=i&1,sum=x+y+1;
+    return {bits:[x,y,sum&1],carry:sum>>1};
+  });
+  const words=phases.map(p=>p.bits.map(b=>b?'●':'○').join(''));
+  const vertices=phases.map(p=>p.bits.map(b=>2*b-1));
+  function childAt(parent,phase,born,id){
+    const anchor=parent.v[phase];
+    const v=[anchor];
+    for(let j=1;j<4;j++){
+      const other=parent.v[(phase+j)%4];
+      v.push(anchor.map((coord,k)=>coord+factor*(coord-other[k])));
+    }
+    return {v,born,id,parent:parent.id,depth:parent.depth+1,phaseAtBirth:phase};
+  }
+  const lineages=[{v:vertices,born:0,id:0,parent:null,depth:0}];
+  for(let t=1;t<=limit;t++){
+    const previous=lineages.length;
+    for(let i=0;i<previous;i++){
+      const parent=lineages[i],phase=t-parent.born;
+      if(phase<=3 && phases[phase].carry)lineages.push(childAt(parent,phase,t,lineages.length));
+    }
+  }
+  const allPoints=lineages.flatMap(node=>node.v);
+  const defs='<defs><radialGradient id="scr-on" cx=".31" cy=".25" r=".8"><stop stop-color="'+paper+'"/><stop offset=".22" stop-color="'+soft+'"/><stop offset=".72" stop-color="'+ink+'"/><stop offset="1" stop-color="'+ink+'"/></radialGradient><radialGradient id="scr-off" cx=".32" cy=".23" r=".92"><stop offset=".35" stop-color="'+paper+'"/><stop offset=".88" stop-color="'+paper+'"/><stop offset="1" stop-color="'+soft+'"/></radialGradient></defs>';
+  let clock=0,yaw=24,pitch=-16,timer=null,drag=null;
+  function project(v){
+    const a=yaw*Math.PI/180,e=pitch*Math.PI/180;
+    const u=v[0]*Math.cos(a)-v[2]*Math.sin(a),d=v[0]*Math.sin(a)+v[2]*Math.cos(a);
+    return [u,-v[1]*Math.cos(e)+d*Math.sin(e),d*Math.cos(e)+v[1]*Math.sin(e)];
+  }
+  function draw(){
+    const w=Math.max(200,scene.getBoundingClientRect().width),h=Math.min(420,w*.88);
+    scene.setAttribute('viewBox','0 0 '+w+' '+h);
+    const projected=allPoints.map(project);
+    const xs=projected.map(p=>p[0]),ys=projected.map(p=>p[1]);
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const scale=Math.min((w-32)/(x1-x0),(h-32)/(y1-y0));
+    function screen(v){const p=project(v);return [(p[0]-(x0+x1)/2)*scale+w/2,(p[1]-(y0+y1)/2)*scale+h/2,p[2]]}
+    const marks=[],dots=new Map();
+    let births=0;
+    for(const node of lineages){
+      const phase=clock-node.born;
+      if(phase<0)break;
+      const pts=node.v.slice(0,Math.min(phase+1,4)).map(screen),alive=phase<4;
+      const r=Math.max(1.7,Math.min(8,scale*.16)*Math.pow(.76,node.depth));
+      if(phase===0 && node.parent!==null)births++;
+      for(let j=0;j<pts.length;j++){
+        const p=pts[j],current=alive&&j===phase,birth=node.parent!==null&&phase===0&&j===0;
+        const k=node.v[j].map(n=>n.toFixed(8)).join(',');
+        const old=dots.get(k);
+        if(old){old.active||=current;old.birth||=birth;old.r=Math.max(old.r,r)}
+        else dots.set(k,{p,r,active:current,birth});
+        for(let i=0;i<j;i++){
+          const q=pts[i],opacity=alive?.56:.28;
+          marks.push({z:(p[2]+q[2])/2,s:'<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="'+ink+'" opacity="'+opacity+'" stroke-width="'+(node.depth===0?1.35:.85)+'"/>'});
+        }
+      }
+    }
+    for(const d of dots.values()){
+      const [x,y,z]=d.p,r=d.active?d.r*1.1:d.r*.8;
+      const dot='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#scr-'+(d.active?'on':'off')+')" stroke="'+ink+'" stroke-width="'+(d.active?1:.7)+'"/>';
+      const ring=d.birth?'<circle cx="'+x+'" cy="'+y+'" r="'+(r+2.8)+'" fill="none" stroke="'+ink+'" stroke-width="1.2"/>':'';
+      marks.push({z:z+.00001,s:dot+ring});
+    }
+    scene.innerHTML=defs+marks.sort((a,b)=>a.z-b.z).map(m=>m.s).join('');
+    slider.value=clock;angle.value=Math.round(yaw);tickLabel.textContent=clock+' / '+limit;
+    const parent=clock<=3?words[clock]:'complete';
+    const read='Parent '+parent+' · '+births+' new '+(births===1?'tetrahedron':'tetrahedra')+' this tick';
+    if(status.textContent!==read)status.textContent=read;
+    step.disabled=clock===limit;
+  }
+  function stop(){if(timer!==null)clearInterval(timer);timer=null;play.textContent=clock===limit?'Replay':'Play'}
+  function setTick(t){clock=t;draw();if(clock===limit)stop()}
+  play.onclick=()=>{
+    if(timer!==null){stop();return}
+    if(clock===limit)setTick(0);
+    play.textContent='Pause';timer=setInterval(()=>setTick(clock+1),1050);
+  };
+  step.onclick=()=>{stop();setTick(Math.min(limit,clock+1))};
+  slider.oninput=()=>{clock=Number(slider.value);stop();draw()};
+  angle.oninput=()=>{yaw=Number(angle.value);draw()};
+  scene.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,pitch];scene.setPointerCapture(e.pointerId)};
+  scene.onpointermove=e=>{
+    if(!drag)return;
+    yaw=((drag[2]+(e.clientX-drag[0])*.55+540)%360)-180;
+    pitch=Math.max(-85,Math.min(85,drag[3]+(e.clientY-drag[1])*.4));draw();
+  };
+  scene.onpointerup=scene.onpointercancel=()=>{drag=null};
+  new ResizeObserver(draw).observe(scene);draw();
+})();
+</script>
+</body>
+</html>

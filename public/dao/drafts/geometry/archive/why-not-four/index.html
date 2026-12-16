@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why 2.83 and not 4?</title>
+<style>
+@font-face{font-family:Raleway;src:url(raleway.woff2) format("woff2");font-display:swap}
+body{font-family:Raleway,system-ui,sans-serif;margin:0;background:#fff;color:#191919;display:flex;flex-direction:column;align-items:center}
+main{width:min(720px,94vw);padding:2rem 0}
+h1{font-weight:500;font-size:22px;margin:0 0 .25rem}
+.sub{font-size:13px;color:#5f5e5a;margin:0 0 1.5rem}
+svg{width:100%;height:auto;display:block}
+#cap{min-height:5.5em;font-size:17px;line-height:1.6;margin:1rem 0}
+.bar{display:flex;gap:12px;align-items:center}
+button{font-family:inherit;font-size:16px;padding:6px 16px;border:1px solid #b4b2a9;background:#fff;border-radius:8px;cursor:pointer}
+#n{font-size:13px;color:#5f5e5a}
+</style>
+<main>
+<h1>Why 2.83 and not 4?</h1>
+<p class="sub">Steps for the eye. Every number below is computed by this page; the same numbers come from why_not_four.py and check.mjs.</p>
+<svg id="r" viewBox="0 0 680 200" role="img" aria-label="A ruler from 0 to 4 with marks for what each kind of account can score"></svg>
+<p id="cap"></p>
+<div class="bar"><button id="prev" aria-label="Previous step">&lt;</button><button id="next" aria-label="Next step">&gt;</button><span id="n"></span></div>
+</main>
+<script>
+(function(){
+var SET=[[0,0],[0,1],[1,0],[1,1]],sg=function(x,y){return x&&y?-1:1;};
+var best=-9;for(var m=0;m<16;m++){var a=[(m&1)?1:-1,(m&2)?1:-1],b=[(m&4)?1:-1,(m&8)?1:-1],S=0;SET.forEach(function(s){S+=sg(s[0],s[1])*a[s[0]]*b[s[1]];});best=Math.max(best,S);}
+var al=[0,Math.PI/4],be=[Math.PI/8,-Math.PI/8],Q=0;SET.forEach(function(s){Q+=sg(s[0],s[1])*Math.cos(2*(al[s[0]]-be[s[1]]));});
+var BOX=0;SET.forEach(function(s){BOX+=sg(s[0],s[1])*sg(s[0],s[1]);});
+var q=Q.toFixed(2);
+var steps=[
+ ["0","Two ends, two switch settings each. Each end flashes +1 or −1. The score adds three of the four averages of (one end) × (the other) and takes away the fourth. Every score lies between −4 and 4."],
+ [best,"Answers written in advance, one sheet for each pair: all 16 sheets score "+best+" or −"+best+". No mix of them beats "+best+"."],
+ [Q,"The entangled pair, polarisers at 0° and 45° on one side, 22.5° and −22.5° on the other: "+q+". Past every sheet."],
+ [BOX,"Let the hidden state depend on the settings, through a shared past: a mix of sheets chosen for each setting pair scores "+BOX+", the most the test allows. Each end still sees +1 half the time, so no message is sent."],
+ [Q,"So "+q+" is not a wall for a shared past. About "+Math.round(100*(Q-2)/2)+"% of that model mixed with sheets lands on "+q+". Nothing in a shared past says why it should stop there."],
+ [Q,"Information causality (2009): one bit sent should give at most one bit of access. The box at "+BOX+" gives two. The paper derives the stop at "+q+" from this rule over many levels; one level alone is not enough."]
+];
+var svg=document.getElementById('r'),NS='http://www.w3.org/2000/svg';
+function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;svg.appendChild(e);return e;}
+var X=function(v){return 40+v*150;};
+el('line',{x1:X(0),y1:110,x2:X(4),y2:110,stroke:'#191919','stroke-width':1});
+for(var v=0;v<=4;v++){el('line',{x1:X(v),y1:104,x2:X(v),y2:116,stroke:'#191919'});el('text',{x:X(v),y:140,'text-anchor':'middle','font-size':13,fill:'#5f5e5a','class':'lab'},String(v));}
+var marks=[[best,'sheets',1,56],[Q,'the pair',2,22],[BOX,'shared past',3,56]],shown=[];
+marks.forEach(function(mk,i){var g=document.createElementNS(NS,'g');g.setAttribute('opacity',0);svg.appendChild(g);
+ var l=document.createElementNS(NS,'line');l.setAttribute('x1',X(mk[0]));l.setAttribute('x2',X(mk[0]));l.setAttribute('y1',mk[3]+6);l.setAttribute('y2',110);l.setAttribute('stroke','#b4b2a9');g.appendChild(l);
+ var t=document.createElementNS(NS,'text');t.setAttribute('x',X(mk[0]));t.setAttribute('y',mk[3]);t.setAttribute('class','lab');t.setAttribute('text-anchor',mk[0]>=3.9?'end':'middle');t.setAttribute('font-size',13);t.setAttribute('fill','#191919');t.textContent=mk[1]+' '+(+mk[0]).toFixed(2);g.appendChild(t);shown[i]=g;});
+var dot=el('circle',{cx:X(0),cy:110,r:7,fill:'#191919'});
+var gap=el('rect',{x:X(Q),y:150,width:X(BOX)-X(Q),height:10,fill:'#191919',opacity:0});
+el('text',{x:(X(Q)+X(BOX))/2,y:186,'text-anchor':'middle','font-size':13,fill:'#5f5e5a',id:'gt',opacity:0,'class':'lab'},'what picks this gap?');
+function fit(){var k=svg.getBoundingClientRect().width/680;var fs=Math.max(13,12/k);[].forEach.call(svg.querySelectorAll('.lab'),function(e){e.setAttribute('font-size',fs.toFixed(1));});}
+window.addEventListener('resize',fit);
+var i=0,cap=document.getElementById('cap'),nn=document.getElementById('n');
+function go(k){i=(k+steps.length)%steps.length;var s=steps[i];dot.setAttribute('cx',X(+s[0]));cap.textContent=s[1];nn.textContent='step '+(i+1)+' of '+steps.length;
+ marks.forEach(function(mk,j){shown[j].setAttribute('opacity',i>=mk[2]?1:0);});
+ var g=i>=4?1:0;gap.setAttribute('opacity',g*0.15);document.getElementById('gt').setAttribute('opacity',g);
+ window.__steps={i:i,best:best,Q:Q,BOX:BOX,cap:s[1]};}
+document.getElementById('next').onclick=function(){go(i+1);};
+document.getElementById('prev').onclick=function(){go(i-1);};
+document.addEventListener('keydown',function(e){if(e.key==='>'||e.key==='ArrowRight')go(i+1);if(e.key==='<'||e.key==='ArrowLeft')go(i-1);});
+fit();go(0);
+})();
+</script>
+</html>

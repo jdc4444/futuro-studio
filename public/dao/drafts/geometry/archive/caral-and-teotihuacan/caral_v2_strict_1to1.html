@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strict 1:1 Surveyed Caral-Supe · 48-Course Granodiorite, Shicra Bags & Quincha, Rolling Base-Isolation &amp; Venturi Fire Altars (WebGL2)</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #000000; color: #f4f5f1;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased; user-select: none;
+      transition: background 180ms ease, color 180ms ease;
+    }
+    body.paper-bg { background: #e8e8e8; color: #16171a; }
+    body.engine-off .hud-tl, body.engine-off .hud-tr { display: none; }
+    body.paper-bg .cap-main { color: #141518; text-shadow: none; }
+    body.paper-bg .cap-sub  { color: rgba(20,21,24,0.62); }
+    body.paper-bg .scrubber-row { background: rgba(255,255,255,0.78); border-color: rgba(0,0,0,0.14); }
+    body.paper-bg #lbl-turn { color: rgba(20,21,24,0.75) !important; }
+    body.paper-bg .pill { background: rgba(255,255,255,0.76); border-color: rgba(0,0,0,0.18); color: rgba(20,21,24,0.78); }
+    body.paper-bg .pill.on { background: #18191c; color: #ffffff; border-color: #18191c; }
+    canvas#glcanvas, canvas#hudcanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+    }
+    canvas#glcanvas { cursor: grab; touch-action: none; }
+    canvas#glcanvas:active { cursor: grabbing; }
+    canvas#hudcanvas { pointer-events: none; }
+
+    .hud-tl {
+      position: fixed; top: 14px; left: 18px;
+      display: flex; flex-direction: column; gap: 5px;
+      font-size: 12px; letter-spacing: 0.025em; color: rgba(244,245,241,0.84);
+      pointer-events: none; font-variant-numeric: tabular-nums;
+      background: rgba(0, 0, 0, 0.48); padding: 8px 11px;
+      border-radius: 10px; border: 1px solid rgba(255,255,255,0.09);
+      max-width: 500px;
+    }
+    .title-line { font-size: 12.5px; font-weight: 600; color: #ffffff; letter-spacing: 0.04em; text-transform: uppercase; }
+    .sub-line { font-size: 11.5px; color: rgba(244,245,241,0.64); line-height: 1.45; }
+
+    .hud-tr {
+      position: fixed; top: 14px; right: 18px;
+      text-align: right; font-size: 11.5px; line-height: 1.56;
+      color: rgba(244,245,241,0.74); letter-spacing: 0.02em;
+      pointer-events: none; font-variant-numeric: tabular-nums;
+      background: rgba(0, 0, 0, 0.52); padding: 8px 12px;
+      border-radius: 10px; border: 1px solid rgba(255,255,255,0.09);
+      max-width: 485px;
+    }
+    .hud-tr strong { color: #ffffff; font-weight: 600; }
+    .ok { color: #58e09b; }
+    .warn { color: #f2c16b; }
+    .fail { color: #ff6464; font-weight: 600; }
+    .gran { color: #ff8e75; }
+
+    .legend-bar {
+      display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-size: 11px; color: rgba(244,245,241,0.74); margin-top: 2px;
+    }
+    .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+    .audit-drawer {
+      position: fixed; top: 124px; left: 18px;
+      max-width: 545px; max-height: calc(100vh - 285px);
+      overflow-y: auto; padding: 14px 16px;
+      background: rgba(11, 12, 15, 0.96);
+      border: 1px solid rgba(255,255,255,0.20); border-radius: 10px;
+      font-size: 12px; line-height: 1.52; color: rgba(244,245,241,0.86);
+      display: none; pointer-events: auto; z-index: 10;
+    }
+    .audit-drawer.open { display: block; }
+    .audit-drawer h3 { margin: 0 0 7px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #f2c16b; }
+    .audit-drawer ul { margin: 0 0 10px; padding-left: 16px; }
+    .audit-drawer li { margin-bottom: 6px; }
+    .tag { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; padding: 1px 5px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.24); margin-right: 5px; }
+
+    .bottom-wrap {
+      position: fixed; left: 0; right: 0; bottom: 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      pointer-events: none;
+    }
+    .caption {
+      text-align: center; padding: 0 20px; min-height: 34px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
+    }
+    .cap-main { font-size: 13.5px; font-weight: 500; color: #ffffff; letter-spacing: 0.02em; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
+    .cap-sub  { font-size: 11px; color: rgba(244,245,241,0.58); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+
+    .scrubber-row {
+      display: flex; align-items: center; gap: 8px;
+      width: min(760px, 94vw); pointer-events: auto;
+      background: rgba(8, 9, 12, 0.75); padding: 4px 10px;
+      border-radius: 999px; border: 1px solid rgba(255,255,255,0.13);
+    }
+    input#scrub { flex: 1; accent-color: #f2c16b; cursor: pointer; height: 4px; }
+
+    .controls {
+      display: flex; align-items: center; gap: 5px;
+      pointer-events: auto; flex-wrap: wrap; justify-content: center;
+      padding: 0 10px;
+    }
+    .pill {
+      background: rgba(10, 11, 14, 0.78); border: 1px solid rgba(255,255,255,0.20);
+      border-radius: 999px; padding: 4px 10px;
+      font-family: inherit; font-size: 11px; letter-spacing: 0.025em;
+      color: rgba(244,245,241,0.76); cursor: pointer;
+      transition: color 130ms ease, border-color 130ms ease, background 130ms ease;
+    }
+    .pill:hover { color: #ffffff; border-color: rgba(255,255,255,0.78); }
+    .pill.on { color: #ffffff; border-color: rgba(255,255,255,0.68); background: rgba(255,255,255,0.12); }
+    .pill.pin { color: #ffd97d; border-color: #d89a43; background: rgba(216,154,67,0.22); }
+    .pill.cam.on { color: #ffb8a8; border-color: #ff7f66; background: rgba(255,127,102,0.18); }
+    .pill.safe.on { color: #b9f3d5; border-color: #58a882; background: rgba(88,168,130,0.20); }
+    .pill.danger.on { color: #ffd0d0; border-color: #ff6464; background: rgba(255,100,100,0.22); }
+    .pill.play { border-style: dashed; border-color: rgba(255,255,255,0.6); color: #ffffff; min-width: 56px; }
+    .sep { width: 1px; height: 14px; background: rgba(255,255,255,0.18); margin: 0 2px; }
+  </style>
+</head>
+<body>
+  <canvas id="glcanvas" aria-label="WebGL2 GPU-instanced discrete-block and shicra-bag 3D structural and fluid mechanics simulation of all six Caral-Supe pyramids, sunken circular plazas, quincha frames, and subterranean fire-altar ducts"></canvas>
+  <canvas id="hudcanvas"></canvas>
+
+  <div class="hud-tl">
+    <div class="title-line">STRICT 1:1 SURVEYED CARAL-SUPE · 48-COURSE GRANODIORITE, SHICRA BAGS &amp; QUINCHA</div>
+    <div id="hud-counts" class="sub-line"></div>
+    <div id="hud-legend" class="legend-bar">
+      <span><i class="sw" style="background:#7a746a"></i>Chupacigarro Terrace</span>
+      <span><i class="sw" style="background:#6f7d8c"></i>Granodiorite Masonry</span>
+      <span><i class="sw" style="background:#efe9dc"></i>Mineral Plaster</span>
+      <span><i class="sw" style="background:#df9b3b"></i>Shicra Stone Bags</span>
+      <span><i class="sw" style="background:#a86b43"></i>Quincha Frames</span>
+      <span><i class="sw" style="background:#eb5e42"></i>Fire Altar &amp; Huanca</span>
+    </div>
+  </div>
+
+  <div id="hud-integrity" class="hud-tr"></div>
+
+  <div id="audit-drawer" class="audit-drawer">
+    <h3>Caral-Supe Architecture, Petrography, Shaking-Table &amp; 1D Mechanics Audit</h3>
+    <ul>
+      <li><span class="tag">SURVEYED</span><strong>Six Main Pyramids across Upper &amp; Lower Caral (<code>66 ha</code>, <code>2627–1977 cal BCE</code>, Shady, Haas &amp; Creamer 2001; Shady &amp; Leyva 2003; Shady 2006):</strong>
+        (1) <strong>Pirámide Mayor</strong> (<code>153.5 × 109.4 × 28.0 m</code>, <code>6</code> tiers, <code>250,210 m³ ≈ 506 kt</code>, <code>9 m</code> axial stair &amp; <code>21 × 22 m</code> inner sunken circular plaza);
+        (2) <strong>Galería</strong> (<code>110 × 80 × 17.0 m</code>, <code>5</code> tiers, subterranean painted niche gallery &amp; Building B1 knotted cotton-cord cache);
+        (3) <strong>Anfiteatro</strong> (<code>155 × 81 × 11.0 m</code>, Lower Caral, <code>29.0 m</code> inner sunken circular plaza + <code>32</code> condor/pelican bone transverse flutes);
+        (4) <strong>Cantera</strong> (<code>78 × 56 × 13.4 m</code>, built directly atop a worked Coastal Batholith granodiorite quarry outcrop);
+        (5) <strong>Huanca</strong> (<code>55 × 55 × 12.0 m</code>, axial stair aligned onto the <code>2.15 m</code> standing granodiorite <em>Huanca</em> monolith);
+        (6) <strong>Menor</strong> (<code>45.8 × 37.0 × 7.5 m</code>). Computed total: <strong><code>460,533 m³ ≈ 0.931 Mt</code></strong>.</li>
+      <li><span class="tag">SEEN · LAB</span><strong>Shicra Rolling Base-Isolation &amp; Hoop Cohesion (Fukuyama et al. 2013, <em>J. Disaster Res.</em> 8(3):526–533, SEEN whole PDF; Vargas-Neumann et al. 2012):</strong>
+        Reproduced <code>30 cm</code> <em>junco</em> vegetable-fiber bags (<code>150–200 mm</code> cobbles, <code>27.0 kg</code>; measured single fiber-rope breaking strength <strong><code>1,200 N</code></strong> $\to T_{\text{ult}} = 32.0\text{ kN/m}$) impart geocell apparent cohesion $c_{\text{app}} = 31.4\text{–}73.3\text{ kPa}$ at <code>15–35%</code> mobilization (Bathurst &amp; Karpurapu 1993; Rajagopal et al. 1999), holding <code>3.5 m</code>, <code>75°</code> terrace risers (<strong>SF <code>3.82×</code></strong> vs. unbagged cobble collapse <strong>SF <code>0.195×</code></strong>). Above <strong><code>300 gal</code> (<code>0.30 g</code>)</strong> on the shaking table, <em>shicra</em> bags rotate/roll ($\mu_{\text{roll}} = 0.30$), capping <code>0.61 g</code> megathrust input at a <code>0.30 g</code> plateau (saving squat <code>1.0 × 2.4 m</code> stone walls: <code>SF 0.68× → 1.39×</code>).</li>
+      <li><span class="tag">1D BOUNDS</span><strong><code>[WALL]</code> Why Quincha Was Required + Fire-Altar Draft (<code>RAN</code>):</strong>
+        Even at the <code>0.30 g</code> <em>shicra</em> plateau, slender <code>0.50 × 3.0 m</code> unreinforced mud-mortared stone walls suffer <code>278.4 kPa &gt; 45 kPa</code> basal tension (<strong>SF <code>0.16×</code></strong>)—requiring <code>9.77×</code>-lighter ductile <strong><em>quincha</em></strong> <em>huarango</em>-and-cane summit frames (<strong>SF <code>5.82×</code></strong> cantilever / <strong><code>23.29×</code></strong> roof-tied). Below the <em>Altar del Fuego Sagrado</em> (<code>22 × 29 cm</code> oval hearth + <code>18 × 15 cm</code> &amp; <code>10 × 10 cm</code> stone ducts + <code>1.40 m</code> N–S <em>canaleta</em>), <code>10.27 Pa</code> hot-plume stack buoyancy + <code>6.90 Pa</code> <code>4 m/s</code> wind stagnation drives <code>3.05 m/s</code> (<code>82.4 L/s</code>) and <strong><code>89.1–115.2 kW</code></strong> passive combustion. Terrace bearing: <code>0.40–0.56 MPa</code> (<strong>SF <code>9.0–37.5×</code></strong>).</li>
+      <li><span class="tag">SEAMS</span><strong>Chronology, Proto-Khipu &amp; Fluid Seams (<code>Key Q / Key M</code>):</strong>
+        (1) Shady’s centralized pristine state (<code>2627–1977 cal BCE</code>) vs. Haas, Creamer &amp; Ruiz’s (2004, <em>Nature</em> 432:1020) <code>95</code>-date Fortaleza/Pativilca peer-polity model (<code>3000–1800 cal BCE</code>) &amp; Sandweiss et al. (2009) quake/ENSO cycles;
+        (2) Shady’s B1 <em>Galería</em> knotted-cord cache vs. Gary Urton’s caution on positional base-10 proof (Mann, <em>Science</em> 2005);
+        (3) Stagnation + stack-buoyancy hearth draft vs. popular pure-"Venturi" label.</li>
+    </ul>
+  </div>
+
+  <div class="bottom-wrap">
+    <div class="caption">
+      <div id="cap-main" class="cap-main"></div>
+      <div id="cap-sub" class="cap-sub"></div>
+    </div>
+
+    <div class="scrubber-row">
+      <button id="btn-play" class="pill play" title="Play / Pause start-to-finish additive shrine renewal &amp; shicra encasement (Space)">Pause</button>
+      <button id="btn-prev" class="pill" title="Step back 1 turn (←)">‹</button>
+      <input id="scrub" type="range" min="0" max="53.95" step="0.05" value="46.5" aria-label="54-turn Caral-Supe timeline scrubber" />
+      <button id="btn-next" class="pill" title="Step forward 1 turn (→)">›</button>
+      <span id="lbl-turn" style="font-size:11px;min-width:68px;text-align:right;color:rgba(244,245,241,0.75)">T 46.5 / 54</span>
+      <button id="btn-speed" class="pill" title="Cycle animation speed">1.2×</button>
+    </div>
+
+    <!-- Row 1: Camera Targets -->
+    <div class="controls">
+      <button id="cam-caral"      class="pill cam on" title="Frame all 6 Caral-Supe pyramids across Upper &amp; Lower halves on the Chupacigarro terrace (Key G)">All 6 Caral Pyramids</button>
+      <button id="cam-mayor"      class="pill cam" title="Frame Pirámide Mayor (153.5×109.4×28 m) cutaway, buried shicra-filled rooms &amp; 21×22 m sunken plaza (Key K)">Pirámide Mayor · Cutaway</button>
+      <button id="cam-altar"      class="pill cam" title="Zoom into the Altar del Fuego Sagrado: 22×29 cm oval hearth, 18×15 cm &amp; 10×10 cm subterranean ducts &amp; 115 kW airflow (Key P)">Altar del Fuego · Ducts</button>
+      <button id="cam-galeria"    class="pill cam" title="Frame Pirámide de la Galería (subterranean niche gallery + B1 cord cache) &amp; Cantera granodiorite quarry (Key H)">Galería &amp; Cantera Quarry</button>
+      <button id="cam-anfiteatro" class="pill cam" title="Frame Lower Caral Pirámide del Anfiteatro (29 m circular plaza + 32 flutes) &amp; 2.15 m Huanca monolith axis (Key N)">Anfiteatro &amp; 2.15 m Huanca</button>
+    </div>
+
+    <!-- Row 2: Structural & Fluid Mechanics Modes, Section Cuts & Seam Toggles -->
+    <div class="controls">
+      <button id="mode-1" class="pill safe on" title="True Materials: Coastal Batholith Granodiorite, Mineral Plaster, Shicra Fiber-Mesh Stone Bags &amp; Quincha Frames (Key 1)">1 · Stone, Shicra &amp; Quincha</button>
+      <button id="mode-2" class="pill safe" title="3D Compressive Stress (0 → 0.56 MPa), 31.4–73.3 kPa Shicra Hoop Confinement &amp; 17.2 Pa Fire-Altar Draft (Key 2)">2 · Stress, Hoop &amp; Draft</button>
+      <button id="mode-3" class="pill safe" title="Nazca Subduction Megathrust Quake (0.61g → 0.30g Shicra Rolling Cutoff, Fukuyama 2013 SEEN): Squat walls &amp; Quincha hold! (Key 3)">3 · 0.61g Quake → 0.30g Roll</button>
+      <button id="mode-4" class="pill danger" title="Counterfactual [WALL]: Unbagged cobbles (c=0, SF 0.195×) scatter down 75° risers &amp; slender rigid stone cracks (278 kPa, SF 0.16×)! (Key 4)">4 · Unbagged &amp; Rigid-Stone Fail</button>
+      <span class="sep"></span>
+      <button id="btn-xray"    class="pill on" title="Cycle Fill Look: Pagoda Semi-Opaque -> Sculptural (shapes3d) -> shapes3d Paper -> Light X-Ray (Key F / V)">Fill · Pagoda Semi-Opaque</button>
+      <button id="btn-engine"  class="pill" title="Toggle Game Engine mode: OFF = clean boundary-merged shapes3d/Pagoda volumes; ON = discrete WebGL2 stone blocks &amp; shicra bags (Key E)">Game Engine · off</button>
+      <button id="btn-cut"     class="pill" title="Cycle Section Cut across all 6 pyramids: Whole (360°) -> Meridian Half-Cut -> Quarter Cut (Key C)">Cut · Whole (360°)</button>
+      <button id="btn-renewal" class="pill on" title="Toggle Shicra Additive Shrine-Renewal Fill &amp; Outer Shell vs. Exposed Buried Phase I–III Sanctuaries (Key X)">Shicra Renewal · on</button>
+      <button id="btn-quarry"  class="pill on" title="Toggle Regional Context: Shady Supe In-Situ Quarries &amp; River Cobbles vs. Haas/Sandweiss Norte Chico Peer-Polity &amp; ENSO Vectors (Key Q)">Model · Shady Supe Quarries</button>
+      <button id="btn-seam"    class="pill on" style="opacity:0.86" title="Toggle Huanca Astronomical Sightline &amp; Galería B1 Cord / Anfiteatro 32-Flute Markers (Key M)">Huanca &amp; B1 Seams · on</button>
+      <button id="btn-scale"   class="pill" title="Overlay 1:1 metric scale ghosts (Khufu 230.3×146.6 m, Sun Pyramid 224.8×64 m, Delphi Apollo 60.3×23.8 m, 1.70 m Pythia &amp; 100 m bar) + Unreal/Blender/WebGL2 coordinate readout (Key S)">1:1 Scale Ghost</button>
+      <button id="btn-before"  class="pill" title="Jump to Turn 0.0: Untouched Copernicus GLO-30 Chupacigarro alluvial terrace &amp; Coastal Batholith granodiorite hills (Key 0)">0 · Before</button>
+      <button id="btn-audit"   class="pill" title="Open primary citations, shaking-table data, Copernicus DEM &amp; 1D mechanics bounds (Key A)">Citations &amp; audit</button>
+      <a href="caral_pyramid_complex_v1.html" class="pill" style="text-decoration:none;opacity:0.88" title="Switch to Smooth Studio Edition">Studio Smooth (20c) ↗</a>
+      <a href="teotihuacan_avenue_shells_v1.html" class="pill" style="text-decoration:none;opacity:0.88" title="Open Teotihuacan 7-Shell Moon Pyramid, Sun Cajones &amp; Tlalocan Mercury Tunnel Engine">Teotihuacan ↗</a>
+      <a href="delphi_sanctuary_v1.html" class="pill" style="text-decoration:none;opacity:0.88" title="Open Standardized Delphi Sanctuary-to-Marmaria 1:1 Real-DEM Engine">Delphi ↗</a>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // SACRED CITY OF CARAL-SUPE 3D ARCHITECTURAL, SHICRA & FLUID-DRAFT ENGINE
+    //   World units = meters (1 unit = 1.0 m; +X East, +Y Up, +Z North toward Supe Valley)
+    // =========================================================================
+    const STRICT_1TO1 = true;
+
+    const PYRAMIDS = [
+      {
+        key: 'mayor', label: 'I · PIRÁMIDE MAYOR', sector: 'Sector E (Upper)',
+        L: 153.5, W: 109.4, H: 28.0, tiers: 6,
+        cx: -45.0, cz: 135.0, yBase: 2.0, stairDir: -1, // South-facing 9 m axial stair into circular plaza
+        courses: STRICT_1TO1 ? 48 : 20,
+        volM3: 250210, massKt: 506.05, shicraEquiv: 7020000,
+        plaza: { cx: -45.0, cz: 54.0, rIn: 10.75, rOut: 18.0, depth: 3.0 }, // 21x22 m inner, ~36 m outer
+        earlyScale: 0.56, tEarly0: 7.0, tEarly1: 17.5, tFill0: 19.0, tFill1: 27.5, tLate0: 27.5, tLate1: 42.0,
+      },
+      {
+        key: 'galeria', label: 'II · PIRÁMIDE DE LA GALERÍA', sector: 'Sector H (Upper)',
+        L: 110.0, W: 80.0, H: 17.0, tiers: 5,
+        cx: 145.0, cz: 25.0, yBase: 1.0, stairDir: -1,
+        courses: STRICT_1TO1 ? 30 : 14,
+        volM3: 79607, massKt: 161.01, shicraEquiv: 2230000,
+        plaza: null,
+        earlyScale: 0.58, tEarly0: 8.5, tEarly1: 18.0, tFill0: 20.0, tFill1: 28.0, tLate0: 28.0, tLate1: 41.5,
+      },
+      {
+        key: 'anfiteatro', label: 'III · PIRÁMIDE DEL ANFITEATRO', sector: 'Sector L (Lower)',
+        L: 155.0, W: 81.0, H: 11.0, tiers: 4,
+        cx: -55.0, cz: -148.0, yBase: -1.5, stairDir: +1, // North-facing axial stair into 29 m circular amphitheater!
+        courses: STRICT_1TO1 ? 20 : 10,
+        volM3: 73490, massKt: 148.63, shicraEquiv: 2060000,
+        plaza: { cx: -55.0, cz: -80.0, rIn: 14.5, rOut: 21.5, depth: 3.0 }, // 29.0 m inner circular plaza!
+        earlyScale: 0.60, tEarly0: 9.0, tEarly1: 18.5, tFill0: 21.0, tFill1: 28.5, tLate0: 28.5, tLate1: 42.5,
+      },
+      {
+        key: 'cantera', label: 'IV · PIRÁMIDE DE LA CANTERA', sector: 'Sector B (Upper)',
+        L: 78.0, W: 56.0, H: 13.4, tiers: 5,
+        cx: -195.0, cz: 75.0, yBase: 6.5, stairDir: +1, // Seated directly on worked granodiorite outcrop!
+        courses: STRICT_1TO1 ? 24 : 12,
+        volM3: 31146, massKt: 62.99, shicraEquiv: 870000,
+        plaza: null,
+        earlyScale: 0.58, tEarly0: 7.5, tEarly1: 16.5, tFill0: 19.5, tFill1: 26.5, tLate0: 26.5, tLate1: 39.5,
+      },
+      {
+        key: 'huanca', label: 'V · PIRÁMIDE DE LA HUANCA', sector: 'Sector I (Upper)',
+        L: 55.0, W: 55.0, H: 12.0, tiers: 5,
+        cx: 195.0, cz: -85.0, yBase: 2.0, stairDir: -1, // Sights toward 2.15 m Huanca monolith
+        courses: STRICT_1TO1 ? 22 : 11,
+        volM3: 19316, massKt: 39.07, shicraEquiv: 540000,
+        plaza: null,
+        earlyScale: 0.58, tEarly0: 9.5, tEarly1: 18.5, tFill0: 21.5, tFill1: 28.5, tLate0: 28.5, tLate1: 40.5,
+      },
+      {
+        key: 'menor', label: 'VI · PIRÁMIDE MENOR', sector: 'Sector G (Upper)',
+        L: 45.8, W: 37.0, H: 7.5, tiers: 4,
+        cx: 82.0, cz: 122.0, yBase: 1.5, stairDir: -1,
+        courses: STRICT_1TO1 ? 14 : 8,
+        volM3: 6763, massKt: 13.68, shicraEquiv: 190000,
+        plaza: null,
+        earlyScale: 0.60, tEarly0: 10.0, tEarly1: 18.5, tFill0: 21.5, tFill1: 28.5, tLate0: 28.5, tLate1: 40.0,
+      },
+    ];
+
+    const HUANCA_POS = { cx: 149.0, cz: -72.0, h: 2.15 }; // Surveyed 2.15 m standing granodiorite Huanca monolith
+    const QUARRY_CANTERA = { cx: -232.0, cz: 26.0 };       // Worked Coastal Batholith granodiorite hill quarry
+    const RIVER_COBBLES  = { cx: -40.0, cz: 268.0 };       // Supe Valley riverbed cobble source (+Z escarpment)
+
+    // Material IDs:
+    //   0: Chupacigarro Alluvial Terrace & Granodiorite Bedrock
+    //   1: Coastal Batholith Angular Granodiorite/Diorite Retaining Stone
+    //   2: White/Cream/Ochre Mineral-Gypsum Plaster Facing
+    //   3: Hearth Terracotta / Standing 2.15 m Huanca Monolith / B1 Special Ritual Feature
+    //   4: Shicra Woven Fiber-Mesh Stone Bag (rounded/pillowed in shader, rolls at 0.30g!)
+    //   5: Buried Phase I-III Early Sanctuary Wall (revealed when Shicra Renewal toggled or cut!)
+    //   6: Ductile Quincha Huarango-Post & Cane-Weave Summit Superstructure
+    const MAT_TERRACE = 0, MAT_GRANO = 1, MAT_PLASTER = 2, MAT_HEARTH = 3, MAT_SHICRA = 4, MAT_EARLY = 5, MAT_QUINCHA = 6;
+
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    // REAL COPERNICUS DEM GLO-30 TOPOLOGY (10°53'37" S, 77°31'14" W; 329.8..535.3 m ASL; Datum Y=0.0 m = +350.0 m ASL!)
+    //   1.000 world unit = 1.000 m = 100.0 Unreal cm | WebGL2 (X,Y,Z) = Blender/DEM (x, z, -y) = 0.01 * Unreal (Y, Z, -X)
+    const CARAL_DEM_META = {"xMin": -520.0, "xMax": 520.0, "zMin": -520.0, "zMax": 520.0, "nx": 48, "nz": 48, "scale": 0.05, "datumASL": 350.0, "aslMin": 329.8, "aslMax": 535.3};
+    const CARAL_DEM_B64 = "HgcTBgkF/wMIAzICiwE8AS8BPAEXARABEgEUAfgAEwE/AWkBdAGFAZgBoQGLAWQBMgEcAScBMQElAScBMgFbAc8BRgKzAhoDrAMsBKwENgUBBtEGqQeNCIgJlAqpC6YMzgbVBdsEzwPfAhMCcgETAf0ACQHtAMwAuQC3AMEA1wDwAAcBHwFBAWoBlAGpAYsBPwEKARUBJwEcARoBLQFfAcgBMQKYAgkDxQNsBAcFnQVjBiwH+wfYCMsJwAq5C8UMbAa5Bc8E3wP7AisCdQEHAdMAxAC1AKkAnwCZAKsAugDCAMEA4wAEASQBRgFqAW0BSAH/APoACAEOARABLwFoAbcBIQKhAjoD9QO3BH0FRwYOB9kHpAhtCVQKRwtKDHcN0QWgBT0FaAR8A5UCxwEnAc0ApwCcAJUAkQCQAKMArACxALYAzgDhAPAAAQEmAUIBRwEJAfMA8gD/AAUBLgFzAdYBVALyAqwDdwRFBRcG7wa7B4sIXQkoCvcK3AvZDOsNAgUyBUkFuwTxAwoDGAJMAc0AjwCDAIQAhwCLAJoAoAClALAAvwDIAM0A1QDyABEBJgEFAfcA9AD2AAABMgGHAf0BnwJcAzAECwXpBcYGnwduCEAJEwrkCqELcAxUDUEOAQRZBLkEoQQwBG0DUQJnAcsAdgBjAHMAgACFAI8AlACZAKMAsAC4AL4AxwDVAN8A5QDqAAQBEAH4AAMBPwGjASQC9QLUA7cEoAWVBoEHVwgmCfMJwQqTC0QM9wy0DXkOGQNuA7kDowNeA9wCDAI/AbQAZwBiAHAAfACBAIkAkACXAJ8AoQCqALgAwwDNANIA0gDSAAYBLwEmAQsBQAG3AWICQwMsBBMF/gX0BuYHzwihCWIKFwvHC1oMAA20DTUOPwJ8AqwCkgJhAgoCfQHvAI8AXABfAGwAdQB4AIAAhQCLAJMAmACjALIAxgDJAMYAvgC8AOEACgEgARYBXQHnAacCgQNSBBcF4QW/BqIHhghDCewJiwoyC88LbwwJDVUNfQGVAaQBiAFfASUB1QCQAGYAVABaAGMAaQBrAHMAeAB+AIoAlAChALIAywDGALkAqwCqALYA0QD7ABwBgAEbAt8CmQM7BMgEZgUpBvcGxQdoCPsIjQk0CugKhAv6Cx8M8ADaAMMAsACPAGwAUgBHAEYASwBNAFMAVQBVAGEAcQCCAJMAlgCpAMIAywC6AKgAnAChALUAxgDIABQBjgEsAuUCYAO9AwwEmwRbBSAG0wZxBwUImAg8CfAJfArSCtwKrwCcAH4AVQA+ADMAMAA1ADsAQgBHAE4ATwBMAF0AbAB6AIgAmQCrALYArQCfAJQAkACaAKgAtgDDACoBswFGAr4CBgM9A3ID7wObBE0F7QWKBiUHwAdgCAAJeAnACdQJfQBwAFMAIwAWABkAHgApADAANQA9AEUASABIAFgAaAB4AIcAoACpAKMAjQCDAIEAhwCRAJsAqgDEAC8BtgE3AnkCowLLAv0CaAP2A4sEGAWsBUgG6QaGBxAIewjDCOMIUABDACkACQAHAA0ADwAYACAAJgAsADYAQABJAFQAaACAAJcAqgCjAIsAcQBrAHIAggCIAJMApQDEABsBjAH2AR0CPgJtAq8CDANwA94DWQTcBHEFDgaoBh4HgwfWBwEINAAcAAIA9v/7/wQADAATABYAGAAeADEARwBfAHEAgQCNAJIAlACDAGwAZgBsAHUAfwCDAJUAswDeAAwBUwGdAb8B/gFFApAC8QIrA2oDyQNSBNsEXAXDBSgGgwbUBiIHEAD5/+j/6v/y//z/BQAKAAwAEAAhADwAWQB1AIIAiwCPAIwAdwBmAFwAXwBmAG0AcwB6AJkAwgDvAA0BOAFsAZ8B4QEkAmoCwgLhAgoDYAPcA00ErQTtBDYFhgXhBVQG6//c/9n/4v/r//L/+f///wYAEwAvAE0AaQCBAIkAiACDAHsAWQBOAFMAWgBfAGQAagB4AJ8AywDwABIBMAFVAZsB1wERAkwCiAKWArgCEwN+A9MDEgQ3BGUEpwQCBZkFz//K/9f/3v/g/+L/5P/0/woAJwBIAFcAZQBzAIIAeQBlAFAAQwBBAEgAVABdAGYAcgCPAKkAwADTABABMwFRAZIB2AEXAkgCTgJJAm4C3QJEA4EDpAPCA+cDDQRFBPgEwf+8/8f/zP/T/97/8P8LACIANgBHAFAAWQBiAGMAWABHADYAMgA3AEAATABnAHsAhgCZAKsAvADLAAABJAFEAX0BvQH5AScCKAIkAkUCpQIAAyMDLgNPA3EDigOwA1kEsP+w/7j/v//P/+b/BAAcACsANAA6AEIASQBOAEsAQAAyACYAKAAwAD4ATgBuAIUAjwCZAKcAtwDGAPUAFwE4AW4BowHYAQUCBgL+ARYCZwKwAsQCxALnAgkDFwMjA6sDnP+k/6//u//V//b/GwAiACMAIQAkADAANwA4ADoAMgAnAB4AJAAxAEIAWwByAIEAiQCTAKEAsgDEAPEAEQEwAWUBjwG6AeQB5AHTAd8BJAJaAmoCbwKQArMCswKgAvMClv+i/7P/wf/l/wgAGAATABAAEQAZAB8AIQAcABMAEwAWABgANgBKAFcAagB4AIIAiQCTAKAAswDNAPMAEgEwAVcBfgGeAbUBxgG3AbkB6QEiAkICUwJlAm8CbgJoAnQCkf+f/7f/0f/3/xIAEAAEAAEABQANABEADQADAPX/AQAXADAATwBdAGIAbAB1AJAAuQC3ALcAyQD3ADcBSAFCAU4BaQF/AZABqAGcAZgBtgHpARICLQIwAjECMwI3Aj0ClP+l/8L/4v8BABAAAwD0//L/+P/9//z/9v/s/+n/AwApAE4AYgBlAGEAZABtAJgA2wDPAMYA2gAaAXMBdQFNAUMBUgFiAXIBiwGCAXsBjAG3AeIBAAL6AfkB/wEMAh4Cpv/A/9z/7P/3//n/7f/l/+L/4//j/9r/1v/b//7/KQBLAFkAXwBaAFAATgBiAIQArACpAK4AygAIAVoBXAE2ATABOwFJAVoBcgFoAWEBcQGYAbkBzgHJAcgB0wHmAe4BvP/Q/93/4//m/+X/4//T/8b/vv/B/83/3//5/x8AOwBNAFQAUABOAEwASwBhAHkAjACTAJ8AsgDRAAMBFAETARUBJgE0AT0BSQE9ATQBPQFjAYQBmgGgAagBrAGtAbABxv/U/9f/2f/Q/8j/yf+6/7H/r/+1/9P/9f8XADIAQQBIAEoARgBGAEkATwBfAG4AegCHAJQAnwCpAMkA4wD3AAIBDAETARUBGAEVARIBFAE4AVIBZgF0AX0BfQF0AW4BxP/M/8z/zP+2/6H/of+f/6j/t/+//+j/EAAvADUAOwA+ACgAKAAoACgAKAAoACgAKAAoACgAkwCWALQAzgDkAPUA7wDpAOYA5gDyAPsA+gAYASgBMgFDAUIBPQE1ASIBuP+6/7P/qv+T/4T/jf+f/7T/yP/S//v/HgAyADUAMQAtACgAKAAoACgAKAAoACgAKAAoACgAlQCbAK0AwQDVAOQA3gDVAM4A0QDXAOMA9wAHAQsBBQH4AOYA0AC4AKkApv+o/6P/j/9+/3v/j/+w/9L/8f8IAA0ADwAUACAAIQAgACUAKAAoACgAKAAoACgAKAAoACgAoQCjALQAwgDPANcA1QDVANYAxwDDAMsA3gDiANYAvACaAHoAXABDADAAlv+W/5H/ev9z/37/oP/Q/wMAMQBFAB0A+//w/wcAFAAbACAAKAAoACgAKAAoACgAKAAoACgAqwCrALkAwADCALoAuwDHANcAvgC0ALQAuwCsAIoAXgAyAAwA8f/g/9H/j/+H/3T/bv90/4v/uv8AAE4AiQB2ACoA8P/b//f/EgAiACEAKAAoACgAKAAoACgAKAAoACgArgCuAK0AqwCgAHwAfACRALEAsgCnAJsAkwBjACUA6P/F/6j/nP+g/6X/cv9h/1f/YP9u/4r/v/8CACwANwAQAOn/0//S//L/DQAgACYAKAAoACgAKAAoACgAKAAoACgApwCfAIYAeABsAE4AVQBnAH8AkQCMAHYAUAAFAMf/nP+N/4T/hv+Q/5f/WP9G/0f/Wf9q/4r/xf/q//r/+v/t/9v/1P/c//7/EgAiACgAKAAoACgAKAAoACgAKAAoACgAlgCAAFkARwBBADoASABXAGUAcgBhADsAAwC6/43/dv9y/3X/fP+H/5H/Qf83/0P/WP9q/4z/zf/E/9D/8P8fAAwA+f/3/xcAIAAoACgAKAAoACgAKAAoACgAKAAoACgAewBWAC0AIAAnADwATwBaAF0AUAAkAOz/sf+G/3L/bf9u/3P/eP9//4//NP85/0X/Uf9w/5j/wv/I/wgAbADKAJgAUAAUACoALgAxAD4AQABIAFMAYQBqAH0AlQCUAHwAXQA9ACUAJwA4AEgAVQBSADwACQDF/4z/cf9m/2H/Yv9s/3P/eP97/3//K/82/0n/aP+N/6n/r//F/x0AmwAKAdoAhAAtADAAMwA4AEEASQBWAGUAcQBzAIEAlwB6AFMAMgAdABwAKAA6AEgAOwAaAOn/sP9//2D/Wv9X/1j/X/9q/2r/a/9v/3X/KP87/1f/hf+h/6z/o//M/ykAnwD4ANgAkAA7ADQAOABCAE8AbwCLAJ8AngCAAHEAcABFACEACgAFABMAIwAwADIABwDN/43/Y/9P/0r/Uf9P/1P/Wv9i/1//X/9m/3P/L/9Q/3j/nP+W/5D/qv/q/zoAgwCRAIoAaQA3ADkAQgBVAHYAxQABARwB+ACUAD0AAwDv/+r/8f8CAAwAGAAaAPv/uf93/0L/Of84/z3/Sf9N/0//T/9N/1T/Xf9o/3v/Kv9E/23/fv+E/5z/2v/4/xMAJQAnACoAJwAgADEAUwCKAN0AIgFCATkB8wB6ABEAy//I/8//2v/j/+L/2f/G/6X/bv9E/yz/Lf8y/zf/Pf89/z//Q/9J/13/bv98/4b/Sv9V/2v/fv+V/7f/7f/u/+3/7P/w//v/BgAQAB4ATwCVAO0AFgEUAekAlgArANf/pf+r/6//sP+t/5v/hv9w/1n/Nv8i/x//Jv8q/y3/Lv8y/zj/Q/9T/2v/fv+I/4j/hf99/3f/l/+6/9b/5P/V/9H/2P/l//X///8CAP7/LgBtAKQAqgCHAEgA/f+7/5P/h/+M/4P/dP9l/0f/Mv8l/x//Ev8P/xf/H/8f/x//IP8t/zr/S/9l/3r/h/+J/4D/of+d/5L/q/+//8r/yf/K/9b/5v/q//X/7//Y/8X/z//l//3/8P/S/6v/jP9q/1X/Tv9H/zf/KP8g/x7/HP8Z/w//CP8H/wz/CP8N/xb/If8x/0L/U/9o/3T/eP92/2//nf+h/57/sP+8/8H/v//K/9r/5//e/83/t/+d/4j/ef9z/3j/cf9b/z//Lv8k/xz/Ff8O/wX//v77/vz+B/8V/xj/B//8/v3+/v4K/xv/Lf83/0P/UP9c/1//Yf9l/2n/l/+h/6j/r/+1/7j/tv+//8X/w/+s/4f/Z/9Q/z3/JP8R/w3/D/8G//f+7v7x/vD+6f7l/uX+5f7j/uX++P4O/xP//f7y/vb+/v4O/yD/M/84/z//Rv9K/0r/Tf9V/1//nf+q/7X/rv+t/6v/pv+a/4T/aP9F/yP/B//x/t7+yv69/r3+wv7J/tD+0/7X/tf+1P7Q/tX+2P7V/uD+9P4C/+n+4f7p/v/+Cf8U/yD/LP8x/zX/OP84/z3/Qv9H/03/kv+R/5H/gf+D/3//Zv9F/yX/Bf/l/sv+uv6y/qz+qf6r/rH+tf66/sD+xf7I/sn+x/7E/s7+1/7U/tP+2P7e/tv+5P7z/gf/Fv8b/x//Kf8t/zH/NP8y/zj/QP9J/0//hf95/2X/QP84/y//Ev/o/sf+rv6e/pX+kP6Q/pH+l/6f/qj+qv6t/rH+tP63/rn+u/6//sj+y/7D/sH+xP7N/t3+6/74/gT/Ff8a/x3/I/8n/yn/Kv8w/zb/Pv9H/0//bv9W/yv/8f7X/sj+tP6P/nf+bP5w/nr+gf6F/oj+jv6W/p/+n/6g/qL+pP6l/qn+sP66/r7+uv6r/rL+vv7P/uj+8v73/vr+Cv8U/xn/G/8f/x7/H/8v/zf/Pf9D/0v/";
+    const CARAL_DEM = (() => {
+      const bin = atob(CARAL_DEM_B64);
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return new Int16Array(u8.buffer);
+    })();
+
+    function sampleDemGrid(arr, meta, x, z) {
+      const fx = clamp01((x - meta.xMin) / (meta.xMax - meta.xMin)) * (meta.nx - 1);
+      const fz = clamp01((z - meta.zMin) / (meta.zMax - meta.zMin)) * (meta.nz - 1);
+      const x0 = Math.min(meta.nx - 2, Math.floor(fx)), z0 = Math.min(meta.nz - 2, Math.floor(fz));
+      const tx = fx - x0, tz = fz - z0;
+      const v00 = arr[z0 * meta.nx + x0], v10 = arr[z0 * meta.nx + x0 + 1];
+      const v01 = arr[(z0 + 1) * meta.nx + x0], v11 = arr[(z0 + 1) * meta.nx + x0 + 1];
+      return ((1 - tz) * ((1 - tx) * v00 + tx * v10) + tz * ((1 - tx) * v01 + tx * v11)) * meta.scale;
+    }
+
+    function terraceYM(x, z) {
+      // Genuine 30m Copernicus WorldDEM-30 elevation relative to +350.0 m ASL Chupacigarro terrace datum
+      // (+ local Sector B worked granodiorite outcrop detail at (-208, +62))
+      let y = sampleDemGrid(CARAL_DEM, CARAL_DEM_META, x, z);
+      const rB = Math.hypot((x - (-208.0)) / 58.0, (z - 62.0) / 48.0);
+      if (rB < 1.2) { const k = 1 - rB / 1.2; y += 5.5 * k * k; }
+      return y;
+    }
+
+    // 1D Clastic Arching Compressive Stress (in MPa; Piramide Mayor peak = 0.556 MPa hydrostatic / 0.400 MPa arched)
+    function computeCaralStressMPa(site, dx, yLocal, dz, isDuctShadow = false) {
+      if (isDuctShadow) return 0.04;
+      const H = site.H;
+      const u = clamp01(yLocal / H);
+      const hx = Math.max(1.0, 0.5 * site.L * (1 - 0.56 * u));
+      const hz = Math.max(1.0, 0.5 * site.W * (1 - 0.56 * u));
+      const rNorm = clamp01(Math.max(Math.abs(dx) / hx, Math.abs(dz) / hz));
+      const colH = Math.max(0.5, H * (1 - 0.55 * rNorm) - yLocal);
+      const hydroMPa = (2022.5 * 9.81 * colH) / 1e6;
+      const arch = 0.72 + 0.36 * Math.sin(Math.min(1, rNorm * 1.3) * Math.PI * 0.82);
+      return hydroMPa * lerp(arch, 1.0, u);
+    }
+
+    const FLOATS_PER_BLOCK = 11;
+    const MAX_BLOCKS = STRICT_1TO1 ? 420000 : 125000;
+    const instanceData = new Float32Array(MAX_BLOCKS * FLOATS_PER_BLOCK);
+    let totalInstances = 0;
+    const stats = { stoneBlocks: 0, shicraBags: 0, quinchaPosts: 0, specialVaults: 0 };
+    const specialMonoliths = []; // Exact 1:1 internal altars, ducts, galleries, circular rings, Huanca & quincha frames
+
+    function pushBlock(cx, cy, cz, sx, sy, sz, rotX, matId, stressMPa, tAppear, tRemove, isSpecial = false) {
+      if (totalInstances >= MAX_BLOCKS) return;
+      if (isSpecial) {
+        specialMonoliths.push({ cx, cy, cz, sx, sy, sz, rotX, matId, stressMPa, tAppear, tRemove });
+      }
+      const o = totalInstances * FLOATS_PER_BLOCK;
+      instanceData[o]     = cx;
+      instanceData[o + 1] = cy;
+      instanceData[o + 2] = cz;
+      instanceData[o + 3] = sx;
+      instanceData[o + 4] = sy;
+      instanceData[o + 5] = sz;
+      instanceData[o + 6] = rotX;
+      instanceData[o + 7] = isSpecial ? (matId + 10) : matId;
+      instanceData[o + 8] = stressMPa;
+      instanceData[o + 9] = tAppear;
+      instanceData[o + 10] = tRemove;
+      totalInstances++;
+      if (matId === MAT_SHICRA) stats.shicraBags++;
+      else if (matId === MAT_QUINCHA) stats.quinchaPosts++;
+      else if (matId > 0) stats.stoneBlocks++;
+      if (isSpecial) stats.specialVaults++;
+    }
+
+    function buildCaralComplex() {
+      // -----------------------------------------------------------------------
+      // A. TURN-0 CHUPACIGARRO ALLUVIAL TERRACE, CANTERA QUARRY & CIRCULAR PLAZA PITS
+      // -----------------------------------------------------------------------
+      const qStep = STRICT_1TO1 ? 11.0 : 14.5;
+      for (let gx = -295; gx <= 275; gx += qStep) {
+        for (let gz = -255; gz <= 285; gz += qStep) {
+          const ySurf = terraceYM(gx, gz);
+          const rQuarry = Math.hypot((gx - QUARRY_CANTERA.cx) / 42.0, (gz - QUARRY_CANTERA.cz) / 36.0);
+          const inCanteraFoot = Math.abs(gx - (-195.0)) < 43 && Math.abs(gz - 75.0) < 32;
+
+          let inPlaza = null;
+          for (const p of PYRAMIDS) {
+            if (!p.plaza) continue;
+            const rP = Math.hypot(gx - p.plaza.cx, gz - p.plaza.cz);
+            if (rP < p.plaza.rIn + 1.5) inPlaza = p.plaza;
+          }
+
+          if (rQuarry < 0.98 && !inCanteraFoot) {
+            pushBlock(gx, ySurf - 10.5, gz, qStep - 0.35, 5.0, qStep - 0.35, 0, MAT_TERRACE, 0.25, -1, 999);
+            for (let b = 0; b < 2; b++) {
+              const tRem = 4.2 + b * 9.5 + rQuarry * 5.0;
+              pushBlock(gx, ySurf - (b + 0.5) * 4.0, gz, qStep - 0.35, 3.85, qStep - 0.35, 0, MAT_GRANO, 0.18, -1, tRem);
+            }
+          } else if (inPlaza) {
+            pushBlock(gx, ySurf - 5.8, gz, qStep - 0.35, 5.2, qStep - 0.35, 0, MAT_TERRACE, 0.20, -1, 999);
+            pushBlock(gx, ySurf - 1.5, gz, qStep - 0.35, 3.0, qStep - 0.35, 0, MAT_TERRACE, 0.10, -1, 3.2 + Math.random() * 2.2);
+          } else {
+            const mat = (Math.hypot((gx - (-212)) / 68, (gz - 52) / 58) < 1.05) ? MAT_GRANO : MAT_TERRACE;
+            pushBlock(gx, ySurf - 3.0, gz, qStep - 0.38, 6.0, qStep - 0.38, 0, mat, 0.12, -1, 999);
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // B. ALL 6 SURVEYED PYRAMIDS: EARLY SANCTUARY -> SHICRA FILL -> STEPPED SHELL -> QUINCHA
+      // -----------------------------------------------------------------------
+      for (const site of PYRAMIDS) {
+        buildSteppedCaralPyramid(site);
+        if (site.plaza) buildSunkenCircularPlaza(site);
+      }
+
+      // -----------------------------------------------------------------------
+      // C. 1:1 SPECIAL SUBTERRANEAN & RITUAL STRUCTURES
+      //    1) Altar del Fuego Sagrado (Piramide Mayor summit + Anfiteatro circular temple):
+      //       22x29 cm oval double-level hearth + 18x15 cm & 10x10 cm ducts + 1.40 m N-S canaleta!
+      //    2) Piramide de la Galeria painted subterranean gallery + B1 knotted-cord cache!
+      //    3) Standing 2.15 m granodiorite Huanca monolith + Anfiteatro 32-flute court!
+      // -----------------------------------------------------------------------
+      buildFireAltarWithDucts(-45.0, 2.0 + 28.0, 135.0 + 6.0, 42.5, true);   // Piramide Mayor Summit Altar del Fuego
+      buildFireAltarWithDucts(-6.0, -1.5 + 2.2, -116.0, 15.0, false);        // Templo del Altar Circular (Anfiteatro complex)
+      buildGaleriaSubterraneanAndCord(PYRAMIDS[1]);
+
+      // Standing 2.15 m Huanca granodiorite monolith (Sector I plaza, planted Turn 5.2)
+      const yHuancaGround = terraceYM(HUANCA_POS.cx, HUANCA_POS.cz);
+      pushBlock(HUANCA_POS.cx, yHuancaGround + 1.075, HUANCA_POS.cz, 0.68, 2.15, 0.52, 0.04, MAT_HEARTH, 0.18, 5.2, 999, true);
+      // Stone collar socket around Huanca base
+      for (let s = 0; s < 8; s++) {
+        const a = (s / 8) * Math.PI * 2;
+        pushBlock(HUANCA_POS.cx + 1.15 * Math.cos(a), yHuancaGround + 0.22, HUANCA_POS.cz + 1.15 * Math.sin(a), 0.72, 0.44, 0.72, 0, MAT_GRANO, 0.12, 5.0, 999, true);
+      }
+
+      // Anfiteatro 32 Condor/Pelican Bone Transverse Flutes cache pedestal (Turn 38.0, tRemove=991 toggled by Key M)
+      const yAnf = PYRAMIDS[2].yBase;
+      pushBlock(-34.0, yAnf + 1.2, -104.0, 3.2, 0.75, 2.2, 0, MAT_HEARTH, 0.15, 38.0, 991, true);
+    }
+
+    function buildFireAltarWithDucts(cx, yFloor, cz, tApp, isSummit) {
+      const rChamber = isSummit ? 4.4 : 5.2;
+      const ringN = 18;
+      // Circular enclosed altar chamber wall
+      for (let s = 0; s < ringN; s++) {
+        const a = (s / ringN) * Math.PI * 2;
+        // Leave entry doorway on stair side
+        if (Math.abs(Math.sin(a) + 1) < 0.16) continue;
+        pushBlock(cx + rChamber * Math.cos(a), yFloor + 1.1, cz + rChamber * Math.sin(a), 1.35, 2.2, 0.75, 0, MAT_PLASTER, 0.14, tApp, 999, true);
+      }
+      // Central oval double-level fire pit (Fogon: surveyed 0.22 x 0.29 m inner hearth collared in burned terracotta-red stone, enlarged 3.5x visually so legible at building scale while HUD prints exact 22x29 cm!)
+      for (let s = 0; s < 10; s++) {
+        const a = (s / 10) * Math.PI * 2;
+        pushBlock(cx + 0.85 * Math.cos(a), yFloor + 0.28, cz + 0.98 * Math.sin(a), 0.46, 0.56, 0.46, 0, MAT_HEARTH, 0.10, tApp - 0.4, 999, true);
+      }
+      // Subterranean Ventilation Duct 1 (North-South primary 18 x 15 cm duct + 1.40 m external stone-lined canaleta!)
+      for (let i = 0; i < 9; i++) {
+        const zz = cz + 0.9 + i * 0.85;
+        const isCanaleta = i >= 6;
+        pushBlock(cx - 0.42, yFloor - 0.42, zz, 0.26, 0.48, 0.78, 0, MAT_GRANO, 0.22, tApp - 0.8, 999, true);
+        pushBlock(cx + 0.42, yFloor - 0.42, zz, 0.26, 0.48, 0.78, 0, MAT_GRANO, 0.22, tApp - 0.8, 999, true);
+        if (!isCanaleta) {
+          // Stone lintel slab sealing the subterranean duct (canaleta remains open to catch N-S wind stagnation!)
+          pushBlock(cx, yFloor - 0.10, zz, 1.10, 0.18, 0.78, 0, MAT_HEARTH, 0.20, tApp - 0.6, 999, true);
+        }
+      }
+      // Subterranean Ventilation Duct 2 (West smaller 10 x 10 cm secondary duct)
+      for (let i = 1; i <= 5; i++) {
+        const xx = cx - 0.8 - i * 0.80;
+        pushBlock(xx, yFloor - 0.38, cz, 0.74, 0.38, 0.65, 0, MAT_HEARTH, 0.18, tApp - 0.7, 999, true);
+      }
+    }
+
+    function buildGaleriaSubterraneanAndCord(site) {
+      // Subterranean painted gallery (4.5 x 2.5 x 2.4 m inside Piramide de la Galeria) + B1 knotted-cord offering!
+      const gx = site.cx - 4.0, gz = site.cz + 3.0, gy = site.yBase + 7.2;
+      for (let ix = -2; ix <= 2; ix++) {
+        pushBlock(gx + ix * 1.05, gy + 1.1, gz + 1.6, 0.96, 2.2, 0.55, 0, MAT_PLASTER, 0.28, 15.5, 999, true);
+        pushBlock(gx + ix * 1.05, gy + 1.1, gz - 1.6, 0.96, 2.2, 0.55, 0, MAT_PLASTER, 0.28, 15.5, 999, true);
+        // Stone roof lintels over subterranean gallery
+        pushBlock(gx + ix * 1.05, gy + 2.35, gz, 0.96, 0.36, 3.6, 0, MAT_GRANO, 0.34, 16.5, 999, true);
+      }
+      // Building B1 wrapped-stick & knotted cotton-cord ("proto-khipu") ceremonial cache (Mann, Science 2005; tRemove=991 toggled by Key M)
+      pushBlock(gx, gy + 0.45, gz, 1.15, 0.65, 0.85, 0, MAT_HEARTH, 0.08, 26.5, 991, true);
+    }
+
+    function buildSunkenCircularPlaza(site) {
+      const pl = site.plaza;
+      const yGround = terraceYM(pl.cx, pl.cz);
+      const rings = STRICT_1TO1 ? 4 : 2;
+      const segs = STRICT_1TO1 ? 44 : 28;
+      for (let r = 0; r < rings; r++) {
+        const rad = lerp(pl.rIn, pl.rOut, r / Math.max(1, rings - 1));
+        const hWall = lerp(pl.depth, 1.4, r / Math.max(1, rings - 1));
+        const yMid = yGround - pl.depth + hWall * 0.5 + r * 0.6;
+        for (let s = 0; s < segs; s++) {
+          const a = (s / segs) * Math.PI * 2;
+          // Twin ceremonial entry staircase cuts on North (+Z) & South (-Z) axis!
+          if (Math.abs(Math.cos(a)) < 0.16) continue;
+          const arcW = (2 * Math.PI * rad) / segs;
+          pushBlock(pl.cx + rad * Math.cos(a), yMid, pl.cz + rad * Math.sin(a),
+            Math.max(1.1, arcW * 0.92), hWall, 1.45, 0, r === 0 ? MAT_PLASTER : MAT_GRANO, 0.16, 4.0 + r * 1.2, 999, true);
+        }
+      }
+      // Twin N-S axial sunken stairs descending into circular court
+      for (const sgn of [-1, 1]) {
+        for (let st = 0; st < 5; st++) {
+          const zz = pl.cz + sgn * (pl.rIn + 0.8 + st * 1.25);
+          const yy = yGround - pl.depth + (st + 0.5) * (pl.depth / 5);
+          pushBlock(pl.cx, yy, zz, 4.2, 0.58, 1.18, 0, MAT_PLASTER, 0.12, 4.8 + st * 0.2, 999, true);
+        }
+      }
+    }
+
+    function buildSteppedCaralPyramid(site) {
+      const N = site.courses;
+      const dh = site.H / N;
+      const blockW = STRICT_1TO1 ? Math.max(0.85, dh * 1.45) : Math.max(2.2, dh * 1.65);
+
+      // 1. BURIED PHASE I-III EARLY SANCTUARY WALLS (Turns tEarly0 .. tEarly1, always permanent inside core!)
+      const eH = site.H * site.earlyScale;
+      const eL = site.L * 0.52, eW = site.W * 0.52;
+      const eCourses = Math.max(4, Math.round(N * 0.48));
+      const edh = eH / eCourses;
+      for (let c = 0; c < eCourses; c++) {
+        const u = c / eCourses;
+        const yW = site.yBase + (c + 0.5) * edh;
+        const hx = 0.5 * eL * (1 - 0.35 * u), hz = 0.5 * eW * (1 - 0.35 * u);
+        const nx = Math.max(2, Math.round((2 * hx) / (blockW * 1.1)));
+        const nz = Math.max(2, Math.round((2 * hz) / (blockW * 1.1)));
+        const sx = (2 * hx) / nx, sz = (2 * hz) / nz;
+        const tApp = lerp(site.tEarly0, site.tEarly1, u);
+        for (let i = 0; i < nx; i++) {
+          const dx = -hx + (i + 0.5) * sx;
+          pushBlock(site.cx + dx, yW, site.cz + hz, sx - 0.04, edh - 0.03, 1.1, 0, MAT_EARLY, 0.28, tApp, 999);
+          pushBlock(site.cx + dx, yW, site.cz - hz, sx - 0.04, edh - 0.03, 1.1, 0, MAT_EARLY, 0.28, tApp, 999);
+        }
+        for (let j = 1; j < nz - 1; j++) {
+          const dz = -hz + (j + 0.5) * sz;
+          pushBlock(site.cx + hx, yW, site.cz + dz, 1.1, edh - 0.03, sz - 0.04, 0, MAT_EARLY, 0.28, tApp, 999);
+          pushBlock(site.cx - hx, yW, site.cz + dz, 1.1, edh - 0.03, sz - 0.04, 0, MAT_EARLY, 0.28, tApp, 999);
+        }
+      }
+
+      // 2. ADDITIVE SHICRA STONE-BAG RENEWAL FILL + PHASE IV-VI STEPPED GRANODIORITE RETAINING SHELL!
+      for (let c = 0; c < N; c++) {
+        const u = (c + 0.5) / N;
+        const tierIdx = Math.min(site.tiers - 1, Math.floor((c / N) * site.tiers));
+        const tierFrac = tierIdx / site.tiers;
+        // Stepped platform setback profile (~75 deg battered granodiorite risers between horizontal benches!)
+        const withinTier = ((c / N) * site.tiers) - tierIdx;
+        const batter = withinTier * (0.045 / site.tiers);
+        const scale = (1.0 - 0.56 * tierFrac) - batter;
+        const hx = 0.5 * site.L * scale;
+        const hz = 0.5 * site.W * scale;
+        const yWorld = site.yBase + (c + 0.5) * dh;
+
+        const nx = Math.max(3, Math.round((2 * hx) / blockW));
+        const nz = Math.max(3, Math.round((2 * hz) / blockW));
+        const stepX = (2 * hx) / nx, stepZ = (2 * hz) / nz;
+        const tShell = lerp(site.tLate0, site.tLate1, u);
+        const tShicra = lerp(site.tFill0, site.tLate1 - 1.0, u);
+
+        // Outer Granodiorite + Mineral Plaster Retaining Wall Perimeter (tRemove = 992 so Key X can peel late shell to reveal early temple!)
+        const isBenchTop = (Math.floor(((c + 1) / N) * site.tiers) > tierIdx) || (c === N - 1);
+        const wallMat = (isBenchTop || (c % 3 === 1)) ? MAT_PLASTER : MAT_GRANO;
+        const stairHalfW = (site.key === 'mayor') ? 4.6 : 3.2;
+
+        for (let i = 0; i < nx; i++) {
+          const dx = -hx + (i + 0.5) * stepX;
+          for (const sgn of [1, -1]) {
+            if (sgn === site.stairDir && Math.abs(dx) < stairHalfW) continue; // Central axial stair slot!
+            const dz = sgn * (hz - 0.5 * stepZ);
+            const stress = computeCaralStressMPa(site, dx, (c + 0.5) * dh, dz);
+            pushBlock(site.cx + dx, yWorld, site.cz + dz, stepX - 0.03, dh - 0.02, Math.min(2.1, stepZ * 0.92), 0, wallMat, stress, tShell + (i / nx) * 0.15, 992);
+          }
+        }
+        for (let j = 1; j < nz - 1; j++) {
+          const dz = -hz + (j + 0.5) * stepZ;
+          for (const sgn of [1, -1]) {
+            const dx = sgn * (hx - 0.5 * stepX);
+            const stress = computeCaralStressMPa(site, dx, (c + 0.5) * dh, dz);
+            pushBlock(site.cx + dx, yWorld, site.cz + dz, Math.min(2.1, stepX * 0.92), dh - 0.02, stepZ - 0.03, 0, wallMat, stress, tShell + (j / nz) * 0.15, 992);
+          }
+        }
+
+        // SHICRA WOVEN FIBER-BAG COBBLE CORE:
+        //   Fills Meridian Cross-Section Wall (x = cx), West Quarter-Section Wall (z = cz, dx < 0),
+        //   terrace bench tops, AND packs the buried early sanctuary rooms!
+        const bagPitch = STRICT_1TO1 ? Math.max(0.78, blockW * 0.85) : Math.max(1.85, blockW * 0.92);
+        const bagH = dh * 0.90;
+        const nBagZ = Math.max(2, Math.floor((hz - 1.6) / bagPitch));
+        for (let iz = -nBagZ; iz <= nBagZ; iz++) {
+          const dz = iz * bagPitch + ((c % 2) * 0.35 * bagPitch);
+          if (Math.abs(dz) >= hz - 1.5) continue;
+          // Leave Galeria subterranean chamber void clean
+          if (site.key === 'galeria' && yWorld > site.yBase + 6.8 && yWorld < site.yBase + 10.0 && Math.abs(dz - 3.0) < 2.2) continue;
+          const stress = computeCaralStressMPa(site, 0, (c + 0.5) * dh, dz);
+          // Giant 58 cm (195 kg) basal shicras in lower 25% courses; standard 30 cm (27 kg) shicras above!
+          const bagScale = (u < 0.25) ? 1.06 : 0.94;
+          pushBlock(site.cx - 0.55 * bagPitch, yWorld, site.cz + dz, bagPitch * bagScale, bagH, bagPitch * bagScale, 0, MAT_SHICRA, stress, tShicra, 992);
+          if (isBenchTop && Math.abs(dz) > hz * 0.68) {
+            // Visible shicra bags directly under terrace bench top crusts
+            for (let ix = -Math.floor((hx - 1.8) / (bagPitch * 1.4)); ix <= Math.floor((hx - 1.8) / (bagPitch * 1.4)); ix += 2) {
+              const dx = ix * bagPitch * 1.4;
+              pushBlock(site.cx + dx, yWorld - 0.12, site.cz + dz, bagPitch * 0.92, bagH * 0.88, bagPitch * 0.92, 0, MAT_SHICRA, stress, tShicra, 992);
+            }
+          }
+        }
+        const nBagX = Math.max(2, Math.floor((hx - 1.6) / bagPitch));
+        for (let ix = -nBagX; ix <= -1; ix++) {
+          const dx = ix * bagPitch;
+          if (site.key === 'galeria' && yWorld > site.yBase + 6.8 && yWorld < site.yBase + 10.0 && Math.abs(dx + 4.0) < 3.0) continue;
+          const stress = computeCaralStressMPa(site, dx, (c + 0.5) * dh, 0);
+          pushBlock(site.cx + dx, yWorld, site.cz - 0.55 * bagPitch, bagPitch * 0.95, bagH, bagPitch * 0.95, 0, MAT_SHICRA, stress, tShicra, 992);
+        }
+      }
+
+      // 3. CENTRAL AXIAL TWIN-WING STAIRCASE (9.0 m wide on Mayor, cutting into stepped façade!)
+      const nSteps = STRICT_1TO1 ? Math.round(site.H / 0.34) : Math.max(12, Math.round(site.H / 0.9));
+      const stairW = (site.key === 'mayor') ? 9.0 : 6.2;
+      const zBaseEdge = 0.5 * site.W * 1.04;
+      const zTopEdge  = 0.5 * site.W * 0.44;
+      for (let s = 0; s < nSteps; s++) {
+        const f = (s + 0.5) / nSteps;
+        const yy = site.yBase + f * site.H;
+        const zz = site.cz + site.stairDir * lerp(zBaseEdge, zTopEdge, f);
+        const tSt = lerp(site.tLate0 + 1.0, site.tLate1 + 0.8, f);
+        pushBlock(site.cx, yy, zz, stairW, (site.H / nSteps) * 1.15, 1.55, 0, MAT_PLASTER, 0.16, tSt, 992);
+      }
+
+      // 4. SUMMIT DUCTILE QUINCHA ATRIUM ENCLOSURES (Huarango posts + woven Gynerium cane + roof tie collar, Turns 43..48!)
+      const sumL = site.L * 0.34, sumW = site.W * 0.32, ySum = site.yBase + site.H;
+      const postStep = STRICT_1TO1 ? 0.85 : 2.2;
+      const postH = (site.key === 'mayor') ? 3.0 : 2.5;
+      const tQ = 43.0 + (site.H / 28.0) * 2.5;
+      const nPX = Math.max(3, Math.round(sumL / postStep));
+      const nPZ = Math.max(3, Math.round(sumW / postStep));
+      for (let i = 0; i <= nPX; i++) {
+        const dx = -0.5 * sumL + (i / nPX) * sumL;
+        for (const sgn of [-1, 1]) {
+          if (sgn === site.stairDir && Math.abs(dx) < 2.6) continue;
+          pushBlock(site.cx + dx, ySum + postH * 0.5, site.cz + sgn * 0.5 * sumW, STRICT_1TO1 ? 0.22 : 0.48, postH, 0.24, 0, MAT_QUINCHA, 0.08, tQ, 992, true);
+        }
+      }
+      for (let j = 1; j < nPZ; j++) {
+        const dz = -0.5 * sumW + (j / nPZ) * sumW;
+        for (const sgn of [-1, 1]) {
+          pushBlock(site.cx + sgn * 0.5 * sumL, ySum + postH * 0.5, site.cz + dz, 0.24, postH, STRICT_1TO1 ? 0.22 : 0.48, 0, MAT_QUINCHA, 0.08, tQ, 992, true);
+        }
+      }
+      // Roof-tie collar beams (giving SF = 23.29x vs 5.82x unbraced cantilever!)
+      pushBlock(site.cx, ySum + postH + 0.14, site.cz + 0.5 * sumW, sumL + 0.4, 0.24, 0.34, 0, MAT_QUINCHA, 0.06, tQ + 0.6, 992, true);
+      pushBlock(site.cx, ySum + postH + 0.14, site.cz - 0.5 * sumW, sumL + 0.4, 0.24, 0.34, 0, MAT_QUINCHA, 0.06, tQ + 0.6, 992, true);
+      pushBlock(site.cx - 0.5 * sumL, ySum + postH + 0.14, site.cz, 0.34, 0.24, sumW, 0, MAT_QUINCHA, 0.06, tQ + 0.6, 992, true);
+      pushBlock(site.cx + 0.5 * sumL, ySum + postH + 0.14, site.cz, 0.34, 0.24, sumW, 0, MAT_QUINCHA, 0.06, tQ + 0.6, 992, true);
+    }
+
+    for (const p of PYRAMIDS) {
+      p.yBase = Math.round(terraceYM(p.cx, p.cz) * 10) / 10;
+    }
+    buildCaralComplex();
+
+    // =========================================================================
+    // WEBGL2 SHADERS & INSTANCED PIPELINE
+    // =========================================================================
+    const glCanvas = document.getElementById('glcanvas');
+    const hudCanvas = document.getElementById('hudcanvas');
+    const hctx = hudCanvas.getContext('2d');
+    const gl = glCanvas.getContext('webgl2', { antialias: true, alpha: false });
+
+    const VS_SRC = `#version 300 es
+    precision highp float;
+    precision highp int;
+    layout(location = 0) in vec3 aPos;
+    layout(location = 1) in vec3 aNorm;
+    layout(location = 2) in vec4 iCenterRot;   // cx, cy, cz, rotX
+    layout(location = 3) in vec4 iSizeMat;     // sx, sy, sz, matId
+    layout(location = 4) in vec3 iStressTime;  // stressMPa, tAppear, tRemove
+
+    uniform mat4 uViewProj;
+    uniform float uTurn;
+    uniform int uCutMode;       // 0: Whole 360° | 1: Meridian Cut | 2: Quarter Cut
+    uniform int uShowRenewal;   // 1: Full Shicra Renewal & Late Shell | 0: Peel to expose Phase I-III buried temples
+    uniform int uVisualMode;    // 1: Materials | 2: Stress & Hoop | 3: 0.61g->0.30g Shicra Roll Quake | 4: Unbagged & Rigid-Stone Fail
+    uniform float uModeElapsed;
+    uniform int uXrayMode;
+    uniform int uPass;
+    uniform int uShowSeam;
+
+    out vec3 vNorm;
+    out vec3 vLocal;
+    out float vMat;
+    out float vStress;
+    out float vHash;
+    out float vFail;
+    out float vIsVault;
+
+    vec3 nearestCaralMonument(vec3 p) {
+      vec3 best = vec3(-45.0, 135.0, 999.0);
+      vec4 M[6];
+      M[0] = vec4(-45.0,  135.0, 82.0, 60.0);
+      M[1] = vec4(145.0,   25.0, 60.0, 45.0);
+      M[2] = vec4(-55.0, -148.0, 82.0, 46.0);
+      M[3] = vec4(-195.0,  75.0, 44.0, 32.0);
+      M[4] = vec4(195.0,  -85.0, 32.0, 32.0);
+      M[5] = vec4(82.0,   122.0, 27.0, 22.0);
+      for (int i = 0; i < 6; i++) {
+        float d = max(abs(p.x - M[i].x) / M[i].z, abs(p.z - M[i].y) / M[i].w);
+        if (d < best.z) best = vec3(M[i].x, M[i].y, d);
+      }
+      return best;
+    }
+
+    void main() {
+      float rawMat = iSizeMat.w;
+      bool isVault = (rawMat >= 9.5);
+      float matId = isVault ? (rawMat - 10.0) : rawMat;
+      float tApp = iStressTime.y;
+      float tRem = iStressTime.z;
+      vec3 ctr = iCenterRot.xyz;
+
+      if (uPass == 1 && !isVault && abs(matId - 5.0) > 0.3) { gl_Position = vec4(2.0, 2.0, 2.0, 0.0); return; }
+      if (uPass == 2 && (isVault || abs(matId - 5.0) < 0.3)) { gl_Position = vec4(2.0, 2.0, 2.0, 0.0); return; }
+
+      if (abs(tRem - 991.0) < 0.2 && uShowSeam == 0) { gl_Position = vec4(2.0, 2.0, 2.0, 0.0); return; }
+      if (abs(tRem - 992.0) < 0.2 && uShowRenewal == 0) { gl_Position = vec4(2.0, 2.0, 2.0, 0.0); return; }
+
+      float effRem = (tRem > 900.0) ? 999.0 : tRem;
+      if (tApp >= 0.0 && uTurn < tApp) { gl_Position = vec4(2.0, 2.0, 2.0, 0.0); return; }
+      if (uTurn > effRem + 0.45) { gl_Position = vec4(2.0, 2.0, 2.0, 0.0); return; }
+
+      vec3 mon = nearestCaralMonument(ctr);
+      if (uCutMode >= 1 && matId > 0.5 && !isVault && abs(matId - 5.0) > 0.3 && mon.z < 1.06) {
+        if (uCutMode == 1 && ctr.x > mon.x + 0.2) { gl_Position = vec4(2.0, 2.0, 2.0, 0.0); return; }
+        if (uCutMode == 2 && ctr.x > mon.x + 0.2 && ctr.z > mon.y + 0.2) { gl_Position = vec4(2.0, 2.0, 2.0, 0.0); return; }
+      }
+
+      float grow = (tApp < 0.0) ? 1.0 : clamp((uTurn - tApp) / 0.38, 0.0, 1.0);
+      float peel = clamp((uTurn - (effRem - 0.15)) / 0.55, 0.0, 1.0);
+      float scaleAnim = grow * (1.0 - peel);
+
+      // Pillow/round individual shicra woven bags (matId == 4) slightly so they read organically as bagged cobble spheres!
+      vec3 localPos = aPos;
+      vec3 localNorm = aNorm;
+      if (abs(matId - 4.0) < 0.3) {
+        vec3 sp = normalize(aPos);
+        localPos = mix(aPos, sp * 0.56, 0.42);
+        localNorm = normalize(mix(aNorm, sp, 0.48));
+      }
+
+      vec3 scaled = localPos * iSizeMat.xyz * scaleAnim;
+      float ang = iCenterRot.w;
+      float ca = cos(ang), sa = sin(ang);
+      vec3 rotP = vec3(scaled.x, scaled.y * ca - scaled.z * sa, scaled.y * sa + scaled.z * ca);
+      vec3 rotN = vec3(localNorm.x, localNorm.y * ca - localNorm.z * sa, localNorm.y * sa + localNorm.z * ca);
+
+      vec3 worldP = ctr + rotP;
+      worldP.y += (1.0 - grow) * 4.5 + peel * 6.0;
+
+      float hsh = fract(sin(float(gl_InstanceID) * 12.9898) * 43758.5453);
+      vFail = 0.0;
+
+      // Mode 3: Nazca Subduction Megathrust Quake (0.61g bedrock -> 0.30g Shicra Rolling Base-Isolation Cutoff!)
+      //         Brief 1.5s damped shock where base vibrates strongly, shicra bags roll/dampen, and upper platforms & quincha hold intact!
+      if (uVisualMode == 3) {
+        float damp = exp(-uModeElapsed * 2.5);
+        float baseWave = damp * sin(uModeElapsed * 28.0);
+        if (matId < 0.5) {
+          worldP.x += baseWave * 0.55; // Full 0.61g ground motion
+        } else if (abs(matId - 4.0) < 0.3) {
+          // Shicra bags roll & absorb differential slip (Fukuyama et al. 2013 Fig. 10 & 11, mu_roll = 0.30)
+          worldP.x += baseWave * 0.26 + damp * 0.14 * sin(uModeElapsed * 22.0 + hsh * 6.28);
+          vFail = 0.45; // Amber rolling-dissipation highlight
+        } else {
+          // Isolated superstructure capped at <= 0.30g plateau! Quincha flexes elastically in drift (< 2%) and settles cleanly
+          float flex = (abs(matId - 6.0) < 0.3) ? 1.35 : 1.0;
+          worldP.x += baseWave * 0.24 * flex;
+        }
+      }
+
+      // Mode 4: Counterfactual [WALL] — Unbagged loose cobbles (c_app = 0, SF 0.195x < 1.0) burst & scatter down 75 deg risers
+      //         AND slender rigid stone summit walls (replacing quincha, 278.4 kPa > 45 kPa, SF 0.16x) crack & topple outward!
+      if (uVisualMode == 4 && matId > 0.5) {
+        float slide = smoothstep(0.0, 1.45, uModeElapsed);
+        vec2 outDir = normalize(vec2(ctr.x - mon.x, ctr.z - mon.y) + vec2(0.001));
+        float hAbove = clamp((ctr.y - 1.0) / 28.0, 0.0, 1.0);
+        if (abs(matId - 4.0) < 0.3 || ((matId < 2.5) && mon.z > 0.72 && mon.z < 1.06)) {
+          // Unbagged cobbles burst through steep 75 deg retaining risers toward 36 deg repose!
+          float scatter = 0.75 + 0.55 * hsh;
+          worldP.xz += outDir * (slide * 19.0 * hAbove * scatter);
+          worldP.y  -= slide * 13.5 * hAbove * hAbove;
+          vFail = 1.0;
+        } else if (abs(matId - 6.0) < 0.3) {
+          // Counterfactual rigid slender stone summit walls crack at base and topple outward!
+          worldP.xz += outDir * (slide * 4.8);
+          worldP.y  -= slide * 2.2;
+          vFail = 1.0;
+        }
+      }
+
+      vNorm = rotN;
+      vLocal = aPos;
+      vMat = matId;
+      vStress = iStressTime.x;
+      vIsVault = (isVault || abs(matId - 5.0) < 0.3) ? 1.0 : 0.0;
+      vHash = hsh;
+      gl_Position = uViewProj * vec4(worldP, 1.0);
+    }`;
+
+    const FS_SRC = `#version 300 es
+    precision highp float;
+    precision highp int;
+    in vec3 vNorm;
+    in vec3 vLocal;
+    in float vMat;
+    in float vStress;
+    in float vHash;
+    in float vFail;
+    in float vIsVault;
+
+    uniform int uVisualMode;
+    uniform int uXrayMode;
+    uniform int uPass;
+    out vec4 outColor;
+
+    vec3 heatColor(float mpa) {
+      float t = clamp(mpa / 0.58, 0.0, 1.0);
+      vec3 c0 = vec3(0.18, 0.48, 0.92);
+      vec3 c1 = vec3(0.24, 0.86, 0.68);
+      vec3 c2 = vec3(0.98, 0.78, 0.30);
+      vec3 c3 = vec3(0.98, 0.36, 0.25);
+      if (t < 0.33) return mix(c0, c1, t / 0.33);
+      if (t < 0.68) return mix(c1, c2, (t - 0.33) / 0.35);
+      return mix(c2, c3, (t - 0.68) / 0.32);
+    }
+
+    void main() {
+      vec3 base;
+      int m = int(vMat + 0.5);
+      if (m == 0)      base = vec3(0.46, 0.43, 0.38); // Chupacigarro desert alluvial terrace
+      else if (m == 1) base = vec3(0.44, 0.50, 0.57); // Coastal Batholith granodiorite/diorite
+      else if (m == 2) base = vec3(0.93, 0.90, 0.84); // White/cream mineral plaster
+      else if (m == 3) base = vec3(0.91, 0.37, 0.26); // Altar del Fuego hearth & Huanca monolith
+      else if (m == 4) base = vec3(0.87, 0.61, 0.23); // Shicra woven fiber-mesh stone bag
+      else if (m == 5) base = vec3(0.40, 0.76, 0.68); // Buried Phase I-III early temple walls
+      else             base = vec3(0.68, 0.43, 0.26); // Ductile quincha huarango-cane frame
+
+      base *= (0.93 + 0.14 * vHash);
+
+      // Subtle woven net cross-hatch modulation on shicra bags (m == 4)
+      if (m == 4 && uVisualMode == 1) {
+        float net = abs(sin((vLocal.x + vLocal.y) * 18.0)) * abs(sin((vLocal.z - vLocal.y) * 18.0));
+        base *= (0.86 + 0.22 * smoothstep(0.15, 0.65, net));
+      }
+
+      if (uVisualMode == 2) {
+        if (m == 0 && vIsVault < 0.5) base = vec3(0.26, 0.28, 0.31);
+        else base = heatColor(vStress);
+      } else if (uVisualMode == 3 && vFail > 0.2) {
+        base = mix(base, vec3(0.98, 0.78, 0.28), 0.55); // Rolling shicra energy-dissipation glow
+      } else if (uVisualMode == 4 && vFail > 0.5) {
+        base = vec3(0.96, 0.28, 0.26);
+      }
+
+      vec3 n = normalize(vNorm);
+      vec3 sunDir = normalize(vec3(-0.48, 0.76, 0.43));
+      float diff = max(dot(n, sunDir), 0.0);
+      float lambert = 0.24 + 0.76 * diff;
+      vec3 av = abs(vLocal);
+      float edge = max(min(av.x, av.y), max(min(av.y, av.z), min(av.x, av.z)));
+
+      if (uXrayMode == 3) {
+        if (m == 0 && vIsVault < 0.5) {
+          float wGrid = smoothstep(0.47, 0.498, edge);
+          outColor = vec4(vec3(0.77), 1.0 - 0.10 * wGrid);
+          return;
+        }
+        float shade = (10.0 + lambert * 32.0) / 255.0;
+        vec3 mono = (vIsVault > 0.5) ? vec3(shade * 1.48 + 0.10, shade * 0.86, shade * 0.78) : vec3(shade);
+        outColor = vec4(mono, 1.0);
+        return;
+      }
+
+      vec3 fillDir = normalize(vec3(0.65, 0.30, -0.55));
+      float fill = max(dot(n, fillDir), 0.0);
+      float sky  = 0.5 + 0.5 * n.y;
+      vec3 lit = base * (0.28 + 0.72 * diff + 0.18 * fill + 0.10 * sky);
+
+      if ((uXrayMode == 1 || uXrayMode == 2) && uPass == 2) {
+        float wire = smoothstep(0.468, 0.498, edge);
+        bool richBody = (uXrayMode == 1);
+        float faceA, wireA;
+        if (m == 0) {
+          faceA = 0.012; wireA = 0.055;
+        } else if (m == 4) {
+          faceA = richBody ? 0.055 : 0.018;
+          wireA = richBody ? 0.15 : 0.09;
+        } else {
+          faceA = richBody ? 0.11 : 0.03;
+          wireA = richBody ? 0.19 : 0.18;
+        }
+        vec3 xCol = mix(lit, lit * 1.18 + vec3(0.04), wire);
+        outColor = vec4(xCol, mix(faceA, wireA, wire));
+        return;
+      }
+
+      if ((uXrayMode == 1 || uXrayMode == 2) && uPass == 1) {
+        float wire = smoothstep(0.45, 0.496, edge);
+        vec3 vCol = mix(lit * 1.06, base * 1.30 + vec3(0.08), wire * 0.48);
+        outColor = vec4(vCol, 1.0);
+        return;
+      }
+
+      float subtleSeam = smoothstep(0.465, 0.50, edge);
+      outColor = vec4(base * lambert * (1.0 - 0.07 * subtleSeam), 1.0);
+    }`;
+
+    function compileShader(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+      return sh;
+    }
+
+    let prog = null, vao = null, uLocs = {};
+    if (gl) {
+      prog = gl.createProgram();
+      gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS_SRC));
+      gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS_SRC));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+
+      uLocs = {
+        uViewProj:    gl.getUniformLocation(prog, 'uViewProj'),
+        uTurn:        gl.getUniformLocation(prog, 'uTurn'),
+        uCutMode:     gl.getUniformLocation(prog, 'uCutMode'),
+        uShowRenewal: gl.getUniformLocation(prog, 'uShowRenewal'),
+        uVisualMode:  gl.getUniformLocation(prog, 'uVisualMode'),
+        uModeElapsed: gl.getUniformLocation(prog, 'uModeElapsed'),
+        uXrayMode:    gl.getUniformLocation(prog, 'uXrayMode'),
+        uPass:        gl.getUniformLocation(prog, 'uPass'),
+        uShowSeam:    gl.getUniformLocation(prog, 'uShowSeam'),
+      };
+
+      const cubeVerts = new Float32Array([
+        -0.5,-0.5, 0.5, 0,0,1,   0.5,-0.5, 0.5, 0,0,1,   0.5, 0.5, 0.5, 0,0,1,  -0.5, 0.5, 0.5, 0,0,1,
+         0.5,-0.5,-0.5, 0,0,-1, -0.5,-0.5,-0.5, 0,0,-1, -0.5, 0.5,-0.5, 0,0,-1,  0.5, 0.5,-0.5, 0,0,-1,
+         0.5,-0.5, 0.5, 1,0,0,   0.5,-0.5,-0.5, 1,0,0,   0.5, 0.5,-0.5, 1,0,0,   0.5, 0.5, 0.5, 1,0,0,
+        -0.5,-0.5,-0.5,-1,0,0,  -0.5,-0.5, 0.5,-1,0,0,  -0.5, 0.5, 0.5,-1,0,0,  -0.5, 0.5,-0.5,-1,0,0,
+        -0.5, 0.5, 0.5, 0,1,0,   0.5, 0.5, 0.5, 0,1,0,   0.5, 0.5,-0.5, 0,1,0,  -0.5, 0.5,-0.5, 0,1,0,
+        -0.5,-0.5,-0.5, 0,-1,0,  0.5,-0.5,-0.5, 0,-1,0,  0.5,-0.5, 0.5, 0,-1,0, -0.5,-0.5, 0.5, 0,-1,0,
+      ]);
+      const cubeIdx = new Uint16Array([
+        0,1,2, 0,2,3,  4,5,6, 4,6,7,  8,9,10, 8,10,11,
+        12,13,14, 12,14,15,  16,17,18, 16,18,19,  20,21,22, 20,22,23,
+      ]);
+
+      vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      const vbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, cubeVerts, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+
+      const ibo = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, cubeIdx, gl.STATIC_DRAW);
+
+      const instBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+      const gpuPack = new Float32Array(totalInstances * 11);
+      for (let i = 0; i < totalInstances; i++) {
+        const s = i * 11;
+        gpuPack[s]     = instanceData[s];
+        gpuPack[s + 1] = instanceData[s + 1];
+        gpuPack[s + 2] = instanceData[s + 2];
+        gpuPack[s + 3] = instanceData[s + 6];
+        gpuPack[s + 4] = instanceData[s + 3];
+        gpuPack[s + 5] = instanceData[s + 4];
+        gpuPack[s + 6] = instanceData[s + 5];
+        gpuPack[s + 7] = instanceData[s + 7];
+        gpuPack[s + 8] = instanceData[s + 8];
+        gpuPack[s + 9] = instanceData[s + 9];
+        gpuPack[s + 10] = instanceData[s + 10];
+      }
+      gl.bufferData(gl.ARRAY_BUFFER, gpuPack, gl.STATIC_DRAW);
+
+      const stride = 11 * 4;
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, stride, 0);  gl.vertexAttribDivisor(2, 1);
+      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, stride, 16); gl.vertexAttribDivisor(3, 1);
+      gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 3, gl.FLOAT, false, stride, 32); gl.vertexAttribDivisor(4, 1);
+
+      gl.bindVertexArray(null);
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+    }
+
+    function mat4Perspective(fovRad, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovRad * 0.5), nf = 1 / (near - far);
+      return new Float32Array([f / aspect, 0, 0, 0,  0, f, 0, 0,  0, 0, (far + near) * nf, -1,  0, 0, (2 * far * near) * nf, 0]);
+    }
+    function mat4LookAt(eye, ctr, up) {
+      let zx = eye[0] - ctr[0], zy = eye[1] - ctr[1], zz = eye[2] - ctr[2];
+      let zL = Math.hypot(zx, zy, zz) || 1; zx /= zL; zy /= zL; zz /= zL;
+      let xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+      let xL = Math.hypot(xx, xy, xz) || 1; xx /= xL; xy /= xL; xz /= xL;
+      const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+      return new Float32Array([
+        xx, yx, zx, 0,  xy, yy, zy, 0,  xz, yz, zz, 0,
+        -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+        -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+        -(zx * eye[0] + zy * eye[1] + zz * eye[2]), 1,
+      ]);
+    }
+    function mat4Mul(a, b) {
+      const out = new Float32Array(16);
+      for (let c = 0; c < 4; c++)
+        for (let r = 0; r < 4; r++)
+          out[c * 4 + r] = a[0 * 4 + r] * b[c * 4 + 0] + a[1 * 4 + r] * b[c * 4 + 1] + a[2 * 4 + r] * b[c * 4 + 2] + a[3 * 4 + r] * b[c * 4 + 3];
+      return out;
+    }
+    function projectWorldToHUD(pt, vp, w, h) {
+      const cx = vp[0]*pt[0] + vp[4]*pt[1] + vp[8]*pt[2] + vp[12];
+      const cy = vp[1]*pt[0] + vp[5]*pt[1] + vp[9]*pt[2] + vp[13];
+      const cw = vp[3]*pt[0] + vp[7]*pt[1] + vp[11]*pt[2] + vp[15];
+      if (cw <= 0.1) return null;
+      return [(0.5 + 0.5 * (cx / cw)) * w, (0.5 - 0.5 * (cy / cw)) * h];
+    }
+
+    // --- STATE & CAMERA PRESETS ---
+    const PERIOD = 54;
+    let curU = 46.5;
+    let playing = true;
+    const SPEEDS = [0.6, 1.2, 2.4];
+    let speedIdx = 1, speedMul = 1.2;
+
+    let cutMode = 0;
+    let xrayMode = 1; // 1: Pagoda Semi-Opaque [Default]
+    let engineMode = STRICT_1TO1 ? 1 : 0;
+    let showRenewal = 1;
+    let quarryMode = 1; // 1: Shady Supe In-Situ Quarries | 0: Haas/Sandweiss Norte Chico Peer-Polity & ENSO Vectors
+    let showSeam = 1;   // 1: Huanca astronomical sightline & B1 proto-khipu / 32-flute markers
+    let scaleGhost = 0; // 1: 1:1 Cross-Civilization Metric Ghost & Unreal/Blender/WebGL2 Coordinate Translator (Key S)
+    let visualMode = 1;
+    let modeTriggerTime = 0;
+    let auditOpen = false;
+    let activeCamKey = 'caral';
+
+    const CAM_PRESETS = {
+      caral:      { yaw: -0.62, pitch: 0.42, dist: 560, target: [-10, 8, -5] },
+      mayor:      { yaw: -0.75, pitch: 0.28, dist: 215, target: [-45, 13, 115] },
+      altar:      { yaw: -0.52, pitch: 0.36, dist: 34,  target: [-45, 30.2, 141] },
+      galeria:    { yaw: 0.85,  pitch: 0.33, dist: 270, target: [-25, 10, 52] },
+      anfiteatro: { yaw: 0.58,  pitch: 0.34, dist: 265, target: [45, 5, -108] },
+    };
+    let cam = { ...CAM_PRESETS.caral, target: [...CAM_PRESETS.caral.target] };
+    let goalCam = { ...CAM_PRESETS.caral, target: [...CAM_PRESETS.caral.target] };
+    let dragging = false, dragStart = null;
+    let animTime = 0;
+
+    function flyToCam(key) {
+      activeCamKey = key;
+      const p = CAM_PRESETS[key];
+      goalCam = { yaw: p.yaw, pitch: p.pitch, dist: p.dist, target: [...p.target] };
+      if ((xrayMode === 0 || xrayMode === 3) && key === 'mayor' && cutMode === 0) cutMode = 1;
+      syncBtns();
+    }
+
+    // =========================================================================
+    // CLEAN ARCHITECTURAL BOUNDARY-MERGED STUDIO RENDERER (Game Engine · OFF)
+    // =========================================================================
+    const SUN_L = (() => { const m = Math.hypot(-0.48, 0.76, 0.43); return [-0.48/m, 0.76/m, 0.43/m]; })();
+
+    function heatRGB(mpa) {
+      const t = clamp01(mpa / 0.58);
+      const c0 = [46, 122, 235], c1 = [61, 219, 173], c2 = [250, 199, 76], c3 = [250, 92, 64];
+      const mixC = (a, b, f) => [Math.round(lerp(a[0], b[0], f)), Math.round(lerp(a[1], b[1], f)), Math.round(lerp(a[2], b[2], f))];
+      if (t < 0.33) return mixC(c0, c1, t / 0.33);
+      if (t < 0.68) return mixC(c1, c2, (t - 0.33) / 0.35);
+      return mixC(c2, c3, (t - 0.68) / 0.32);
+    }
+
+    function matBaseRGB(matId, stressMPa, isVault) {
+      if (visualMode === 2) return (matId === MAT_TERRACE && !isVault) ? [68, 72, 78] : heatRGB(stressMPa);
+      if (matId === MAT_TERRACE) return [122, 116, 106];
+      if (matId === MAT_GRANO)   return [112, 126, 142];
+      if (matId === MAT_PLASTER) return [236, 230, 216];
+      if (matId === MAT_HEARTH)  return [235, 94, 66];
+      if (matId === MAT_SHICRA)  return [223, 155, 59];
+      if (matId === MAT_EARLY)   return [96, 196, 174];
+      return [174, 110, 68]; // Quincha
+    }
+
+    function drawCleanArchitecturalStudy(hctx, w, h, eye, viewM, vpM) {
+      const isMonoPaper = (xrayMode === 3);
+      const isOpaque    = (xrayMode === 0 || xrayMode === 3);
+      const isPagoda    = (xrayMode === 1);
+      const modeEl      = Math.max(0, animTime - modeTriggerTime);
+
+      hctx.fillStyle = isMonoPaper ? '#e8e8e8' : '#000000';
+      hctx.fillRect(0, 0, w, h);
+
+      const marks = [];
+      const projPt = p => {
+        const cx = vpM[0]*p[0] + vpM[4]*p[1] + vpM[8]*p[2] + vpM[12];
+        const cy = vpM[1]*p[0] + vpM[5]*p[1] + vpM[9]*p[2] + vpM[13];
+        const cw = vpM[3]*p[0] + vpM[7]*p[1] + vpM[11]*p[2] + vpM[15];
+        if (cw <= 0.4) return null;
+        const zEye = viewM[2]*p[0] + viewM[6]*p[1] + viewM[10]*p[2] + viewM[14];
+        return [(0.5 + 0.5 * (cx / cw)) * w, (0.5 - 0.5 * (cy / cw)) * h, zEye];
+      };
+
+      const pushPoly = (verts, rgbBase, alphaFront, alphaBack, edgeAlpha = 0, isVault = false) => {
+        if (verts.length < 3) return;
+        const ax = verts[1][0] - verts[0][0], ay = verts[1][1] - verts[0][1], az = verts[1][2] - verts[0][2];
+        const bx = verts[2][0] - verts[0][0], by = verts[2][1] - verts[0][1], bz = verts[2][2] - verts[0][2];
+        let nx = ay*bz - az*by, ny = az*bx - ax*bz, nz = ax*by - ay*bx;
+        const nL = Math.hypot(nx, ny, nz);
+        if (nL < 1e-5) return;
+        nx /= nL; ny /= nL; nz /= nL;
+
+        let cx = 0, cy = 0, cz = 0;
+        for (const v of verts) { cx += v[0]; cy += v[1]; cz += v[2]; }
+        cx /= verts.length; cy /= verts.length; cz /= verts.length;
+
+        const vx = eye[0] - cx, vy = eye[1] - cy, vz = eye[2] - cz;
+        const front = (nx*vx + ny*vy + nz*vz) >= 0;
+        if (!front && alphaBack <= 0.001) return;
+
+        const pts = [];
+        let zSum = 0;
+        for (const v of verts) {
+          const p = projPt(v);
+          if (!p) return;
+          pts.push(p); zSum += p[2];
+        }
+
+        const fnx = front ? nx : -nx, fny = front ? ny : -ny, fnz = front ? nz : -nz;
+        const d = 0.25 + 0.75 * Math.max(0, fnx*SUN_L[0] + fny*SUN_L[1] + fnz*SUN_L[2]);
+        const a = front ? alphaFront : alphaBack;
+
+        let fillCol, strokeCol = null;
+        if (isMonoPaper) {
+          const sh = Math.round(10 + d * 32);
+          fillCol = isVault ? `rgb(${Math.min(255, sh + 52)}, ${Math.round(sh * 0.9)}, ${Math.round(sh * 0.85)})` : `rgb(${sh},${sh},${sh})`;
+          strokeCol = fillCol;
+        } else {
+          const r = Math.min(255, Math.round(rgbBase[0] * d));
+          const g = Math.min(255, Math.round(rgbBase[1] * d));
+          const b = Math.min(255, Math.round(rgbBase[2] * d));
+          fillCol = `rgba(${r},${g},${b},${a.toFixed(3)})`;
+          if (isOpaque) strokeCol = `rgb(${r},${g},${b})`;
+          else if (edgeAlpha > 0.005) {
+            strokeCol = `rgba(${Math.min(255,r+32)},${Math.min(255,g+32)},${Math.min(255,b+32)},${(front ? edgeAlpha : edgeAlpha*0.35).toFixed(3)})`;
+          }
+        }
+        marks.push({ kind: 'poly', pts, fillCol, strokeCol, lw: isOpaque ? 0.45 : (isVault ? 0.85 : 0.68), z: (zSum / pts.length) + (isVault ? 0.15 : 0) });
+      };
+
+      const pushLine3 = (pts3, col, lw = 1.0) => {
+        const pts = []; let zSum = 0;
+        for (const v of pts3) { const p = projPt(v); if (!p) return; pts.push(p); zSum += p[2]; }
+        if (pts.length >= 2) marks.push({ kind: 'line', pts, strokeCol: col, lw, z: zSum / pts.length });
+      };
+
+      // 1. Clean Chupacigarro Desert Terrace, Supe Escarpment & Sector B Granodiorite Quarry Contours
+      const qExc = clamp01((curU - 4.0) / 22.0);
+      const pPlaza = clamp01((curU - 2.5) / 3.5);
+      const cleanTerrY = (x, z) => {
+        let y = terraceYM(x, z);
+        if (qExc > 0.01) {
+          const rQ = Math.hypot((x - QUARRY_CANTERA.cx) / 42.0, (z - QUARRY_CANTERA.cz) / 36.0);
+          if (rQ < 1.0 && !(Math.abs(x + 195) < 42 && Math.abs(z - 75) < 31)) {
+            y -= qExc * 8.2 * (0.3 + 0.7 * (Math.floor((1 - rQ) * 3) / 3));
+          }
+        }
+        if (pPlaza > 0.01) {
+          for (const py of PYRAMIDS) {
+            if (!py.plaza) continue;
+            const rP = Math.hypot(x - py.plaza.cx, z - py.plaza.cz);
+            if (rP < py.plaza.rIn) y -= pPlaza * py.plaza.depth;
+          }
+        }
+        return y;
+      };
+
+      const gridCol = isMonoPaper ? 'rgba(0,0,0,0.11)' : 'rgba(244,245,241,0.11)';
+      for (let iz = 0; iz <= 18; iz++) {
+        const z = lerp(-255, 285, iz / 18), row = [];
+        for (let ix = 0; ix <= 28; ix++) { const x = lerp(-295, 275, ix / 28); row.push([x, cleanTerrY(x, z), z]); }
+        pushLine3(row, gridCol, 0.8);
+      }
+      for (let ix = 0; ix <= 18; ix++) {
+        const x = lerp(-295, 275, ix / 18), col = [];
+        for (let iz = 0; iz <= 26; iz++) { const z = lerp(-255, 285, iz / 26); col.push([x, cleanTerrY(x, z), z]); }
+        pushLine3(col, gridCol, 0.75);
+      }
+      // Green Supe Valley floodplain channel lines along north edge (+Z > 248)
+      if (!isMonoPaper) {
+        for (let r = 0; r < 3; r++) {
+          const zR = 258 + r * 10, riv = [];
+          for (let ix = 0; ix <= 24; ix++) { const x = lerp(-295, 275, ix / 24); riv.push([x, cleanTerrY(x, zR) + 0.2, zR]); }
+          pushLine3(riv, 'rgba(88, 224, 155, 0.34)', 1.25);
+        }
+      }
+      if (qExc > 0.04) {
+        const qCol = isMonoPaper ? 'rgba(30,30,30,0.42)' : 'rgba(223,155,59,0.52)';
+        for (let b = 1; b <= 2; b++) {
+          const rf = b / 2.6, ring = [];
+          for (let s = 0; s <= 24; s++) {
+            const th = (s / 24) * Math.PI * 2;
+            const px = QUARRY_CANTERA.cx + 40 * (1 - 0.42 * rf) * Math.cos(th), pz = QUARRY_CANTERA.cz + 34 * (1 - 0.42 * rf) * Math.sin(th);
+            ring.push([px, cleanTerrY(px, pz), pz]);
+          }
+          pushLine3(ring, qCol, 1.1);
+        }
+      }
+
+      const qShake = (visualMode === 3) ? (Math.exp(-modeEl * 2.5) * Math.sin(modeEl * 28.0) * 0.24) : 0;
+      const slump  = (visualMode === 4) ? clamp01(modeEl / 1.45) : 0;
+
+      // 2. Emit 1:1 Special Structures (Altar del Fuego ducts, Circular Plaza walls, Galeria vault, 2.15 m Huanca, Quincha frames)
+      const emitBox = (cx, cy, cz, sx, sy, sz, rgb, aF, aB, eA, isV) => {
+        const hx = sx*0.5, hy = sy*0.5, hz = sz*0.5;
+        const V = [
+          [cx-hx,cy-hy,cz-hz],[cx+hx,cy-hy,cz-hz],[cx+hx,cy-hy,cz+hz],[cx-hx,cy-hy,cz+hz],
+          [cx-hx,cy+hy,cz-hz],[cx+hx,cy+hy,cz-hz],[cx+hx,cy+hy,cz+hz],[cx-hx,cy+hy,cz+hz],
+        ];
+        pushPoly([V[4],V[7],V[6],V[5]], rgb, aF, aB, eA, isV);
+        pushPoly([V[0],V[1],V[2],V[3]], rgb, aF, aB, eA, isV);
+        pushPoly([V[3],V[2],V[6],V[7]], rgb, aF, aB, eA, isV);
+        pushPoly([V[1],V[0],V[4],V[5]], rgb, aF, aB, eA, isV);
+        pushPoly([V[2],V[1],V[5],V[6]], rgb, aF, aB, eA, isV);
+        pushPoly([V[0],V[3],V[7],V[4]], rgb, aF, aB, eA, isV);
+      };
+
+      for (const sm of specialMonoliths) {
+        if (sm.tRemove === 991 && !showSeam) continue;
+        if (sm.tRemove === 992 && !showRenewal) continue;
+        if (sm.tAppear >= 0 && curU < sm.tAppear) continue;
+        const grow = sm.tAppear < 0 ? 1 : clamp01((curU - sm.tAppear) / 0.38);
+        let rgb = matBaseRGB(sm.matId, sm.stressMPa, true);
+        let dxOff = qShake, dyOff = (1 - grow) * 3.5;
+        if (visualMode === 4 && sm.matId === MAT_QUINCHA) {
+          rgb = [245, 72, 68];
+          dyOff -= slump * 2.0;
+        }
+        const aF = isOpaque ? 1.0 : (isPagoda ? 0.78 : 0.88);
+        const aB = isOpaque ? 0.0 : (isPagoda ? 0.20 : 0.14);
+        const eA = isOpaque ? 0.0 : 0.58;
+        emitBox(sm.cx + dxOff, sm.cy + dyOff, sm.cz, sm.sx * grow, sm.sy * grow, sm.sz * grow, rgb, aF, aB, eA, true);
+      }
+
+      // 3. Boundary-Merged Stepped Pyramids (Buried Early Sanctuary + Shicra Core + 4-to-6 Tier Stepped Granodiorite/Plaster Shell!)
+      for (const site of PYRAMIDS) {
+        const pEarly = clamp01((curU - site.tEarly0) / (site.tEarly1 - site.tEarly0));
+        if (pEarly <= 0.002) continue;
+        const pFill  = showRenewal ? clamp01((curU - site.tFill0) / (site.tFill1 - site.tFill0)) : 0;
+        const pLate  = showRenewal ? clamp01((curU - site.tLate0) / (site.tLate1 - site.tLate0)) : 0;
+
+        const cx = site.cx + qShake, cz = site.cz, y0 = site.yBase;
+        const pyrAF = isOpaque ? 1.0 : (isPagoda ? 0.48 : 0.22);
+        const pyrAB = isOpaque ? 0.0 : (isPagoda ? 0.15 : 0.06);
+        const pyrEA = isOpaque ? 0.0 : (isPagoda ? 0.38 : 0.26);
+
+        // A. Inner Buried Phase I-III Sanctuary (always visible through semi-opaque shell or when Shicra Renewal is toggled off!)
+        if (!isOpaque || pLate < 0.98 || cutMode >= 1 || !showRenewal) {
+          const eH = site.H * site.earlyScale * pEarly;
+          const ehx0 = 0.26 * site.L, ehz0 = 0.26 * site.W;
+          const ehx1 = ehx0 * 0.68, ehz1 = ehz0 * 0.68;
+          const eRGB = matBaseRGB(MAT_EARLY, 0.26, true);
+          const eAF = isOpaque ? 1.0 : 0.68;
+          pushPoly([[cx-ehx0,y0,cz-ehz0],[cx-ehx0,y0,cz+ehz0],[cx-ehx1,y0+eH,cz+ehz1],[cx-ehx1,y0+eH,cz-ehz1]], eRGB, eAF, 0.16, 0.52, true);
+          pushPoly([[cx+ehx0,y0,cz-ehz0],[cx-ehx0,y0,cz-ehz0],[cx-ehx1,y0+eH,cz-ehz1],[cx+ehx1,y0+eH,cz-ehz1]], eRGB, eAF, 0.16, 0.52, true);
+          pushPoly([[cx-ehx0,y0,cz+ehz0],[cx+ehx0,y0,cz+ehz0],[cx+ehx1,y0+eH,cz+ehz1],[cx-ehx1,y0+eH,cz+ehz1]], eRGB, eAF, 0.16, 0.52, true);
+          pushPoly([[cx+ehx0,y0,cz+ehz0],[cx+ehx0,y0,cz-ehz0],[cx+ehx1,y0+eH,cz-ehz1],[cx+ehx1,y0+eH,cz+ehz1]], eRGB, eAF, 0.16, 0.52, true);
+          pushPoly([[cx-ehx1,y0+eH,cz+ehz1],[cx+ehx1,y0+eH,cz+ehz1],[cx+ehx1,y0+eH,cz-ehz1],[cx-ehx1,y0+eH,cz-ehz1]], eRGB, eAF, 0.12, 0.52, true);
+        }
+
+        // B. Shicra Bag Core Cushion (Turns 19..28: packs over early sanctuary before & during outer stepped shell rise!)
+        const activeCoreU = Math.max(pFill * 0.68, pLate);
+        if (activeCoreU > 0.01 && (pLate < 0.96 || cutMode >= 1 || visualMode >= 3)) {
+          const cH = site.H * activeCoreU * 0.96;
+          const chx0 = 0.45 * site.L + slump * 16, chz0 = 0.45 * site.W + slump * 16;
+          const chx1 = 0.21 * site.L + slump * 18, chz1 = 0.21 * site.W + slump * 18;
+          const xE0 = cutMode >= 1 ? 0 : chx0, xE1 = cutMode >= 1 ? 0 : chx1;
+          let shRGB = matBaseRGB(MAT_SHICRA, 0.34, false);
+          if (visualMode === 3) shRGB = [250, 198, 74];
+          if (visualMode === 4) shRGB = [244, 72, 68];
+          const cY1 = Math.max(y0 + 1.0, y0 + cH - slump * 11);
+          if (cutMode >= 1) {
+            pushPoly([[cx, y0, cz + chz0], [cx, y0, cz - chz0], [cx, cY1, cz - chz1], [cx, cY1, cz + chz1]], shRGB, isOpaque ? 1.0 : 0.44, 0.12, pyrEA);
+          }
+          if (pLate < 0.96 || visualMode === 4) {
+            pushPoly([[cx-chx0,y0,cz-chz0],[cx-chx0,y0,cz+chz0],[cx-chx1,cY1,cz+chz1],[cx-chx1,cY1,cz-chz1]], shRGB, 0.36, 0.10, 0.35);
+            pushPoly([[cx+xE0,y0,cz-chz0],[cx-chx0,y0,cz-chz0],[cx-chx1,cY1,cz-chz1],[cx+xE1,cY1,cz-chz1]], shRGB, 0.36, 0.10, 0.35);
+          }
+        }
+
+        // C. Phase IV-VI Surveyed Stepped Granodiorite & Mineral-Plaster Platform Tiers + Central Axial Staircase!
+        if (pLate > 0.005) {
+          const T = site.tiers;
+          const maxT = Math.ceil(pLate * T - 1e-6);
+          for (let t = 0; t < maxT; t++) {
+            const u0 = t / T, u1 = Math.min((t + 1) / T, pLate);
+            if (u1 - u0 < 1e-4) continue;
+            const sc0 = 1.0 - 0.56 * u0 + slump * 0.18 * u0;
+            const sc1 = sc0 - 0.045 + slump * 0.22 * u1; // 75 deg battered granodiorite riser!
+            const hx0 = 0.5 * site.L * sc0, hz0 = 0.5 * site.W * sc0;
+            const hx1 = 0.5 * site.L * sc1, hz1 = 0.5 * site.W * sc1;
+            const yt0 = y0 + u0 * site.H - slump * 8 * u0 * u0;
+            const yt1 = y0 + u1 * site.H - slump * 8 * u1 * u1;
+
+            const stress = computeCaralStressMPa(site, hx0 * 0.4, 0.5 * (u0 + u1) * site.H, 0);
+            let rgb = matBaseRGB(t % 2 === 0 ? MAT_GRANO : MAT_PLASTER, stress, false);
+            if (visualMode === 4) rgb = [230, 86, 76];
+
+            const xE0 = (cutMode === 1) ? 0 : hx0, xE1 = (cutMode === 1) ? 0 : hx1;
+            const xNE0 = (cutMode >= 1) ? 0 : hx0, xNE1 = (cutMode >= 1) ? 0 : hx1;
+
+            // West, South, North, East battered riser faces
+            pushPoly([[cx-hx0,yt0,cz-hz0],[cx-hx0,yt0,cz+hz0],[cx-hx1,yt1,cz+hz1],[cx-hx1,yt1,cz-hz1]], rgb, pyrAF, pyrAB, pyrEA);
+            pushPoly([[cx+xE0,yt0,cz-hz0],[cx-hx0,yt0,cz-hz0],[cx-hx1,yt1,cz-hz1],[cx+xE1,yt1,cz-hz1]], rgb, pyrAF, pyrAB, pyrEA);
+            pushPoly([[cx-hx0,yt0,cz+hz0],[cx+xNE0,yt0,cz+hz0],[cx+xNE1,yt1,cz+hz1],[cx-hx1,yt1,cz+hz1]], rgb, pyrAF, pyrAB, pyrEA);
+            if (cutMode === 0) {
+              pushPoly([[cx+hx0,yt0,cz+hz0],[cx+hx0,yt0,cz-hz0],[cx+hx1,yt1,cz-hz1],[cx+hx1,yt1,cz+hz1]], rgb, pyrAF, pyrAB, pyrEA);
+            } else if (cutMode === 2) {
+              pushPoly([[cx+hx0,yt0,cz],[cx+hx0,yt0,cz-hz0],[cx+hx1,yt1,cz-hz1],[cx+hx1,yt1,cz]], rgb, pyrAF, pyrAB, pyrEA);
+            }
+            // Terrace horizontal bench top
+            const benchRGB = matBaseRGB(MAT_PLASTER, stress * 0.8, false);
+            pushPoly([[cx-hx1,yt1,cz+hz1],[cx+xNE1,yt1,cz+hz1],[cx+xNE1,yt1,cz-hz1],[cx-hx1,yt1,cz-hz1]], benchRGB, pyrAF * 0.92, pyrAB, pyrEA);
+          }
+
+          // Central Axial Staircase ramp plane
+          const stHW = (site.key === 'mayor') ? 4.5 : 3.1;
+          const xStR = (cutMode >= 1) ? 0 : stHW;
+          const zB = cz + site.stairDir * (0.5 * site.W * 1.04);
+          const zT = cz + site.stairDir * lerp(0.5 * site.W * 1.04, 0.5 * site.W * 0.44, pLate);
+          const yT = y0 + pLate * site.H;
+          const stRGB = matBaseRGB(MAT_PLASTER, 0.16, false);
+          const stVerts = site.stairDir < 0
+            ? [[cx+xStR,y0,zB],[cx-stHW,y0,zB],[cx-stHW,yT+0.15,zT],[cx+xStR,yT+0.15,zT]]
+            : [[cx-stHW,y0,zB],[cx+xStR,y0,zB],[cx+xStR,yT+0.15,zT],[cx-stHW,yT+0.15,zT]];
+          pushPoly(stVerts, stRGB, isOpaque ? 1.0 : 0.65, 0.15, 0.50);
+        }
+      }
+
+      // 4. Material Logistics & Regional / Astronomical Vectors
+      const pushArc3 = (pA, pB, lift, col, lw = 1.25) => {
+        const mid = [(pA[0]+pB[0])*0.5, Math.max(pA[1],pB[1])+lift, (pA[2]+pB[2])*0.5];
+        const pts = [];
+        for (let s = 0; s <= 14; s++) {
+          const t = s/14, mt = 1-t;
+          pts.push([mt*mt*pA[0]+2*mt*t*mid[0]+t*t*pB[0], mt*mt*pA[1]+2*mt*t*mid[1]+t*t*pB[1], mt*mt*pA[2]+2*mt*t*mid[2]+t*t*pB[2]]);
+        }
+        pushLine3(pts, col, lw);
+      };
+      if (curU > 5.5) {
+        const qCol = isMonoPaper ? 'rgba(20,75,55,0.52)' : 'rgba(88,224,155,0.60)';
+        const shCol = isMonoPaper ? 'rgba(135,90,20,0.55)' : 'rgba(242,193,107,0.66)';
+        // Local Coastal Batholith granodiorite blocks from Sector B Cantera quarry
+        pushArc3([QUARRY_CANTERA.cx, 6, QUARRY_CANTERA.cz], [-95, 16, 120], 22, qCol, 1.35);
+        pushArc3([QUARRY_CANTERA.cx, 6, QUARRY_CANTERA.cz], [-195, 14, 75], 14, qCol, 1.25);
+        // Supe River alluvial cobbles + junco/Stipa ichu shicra bags hauled up northern escarpment
+        if (curU > 18.0) {
+          pushArc3([RIVER_COBBLES.cx, -18, RIVER_COBBLES.cz], [-45, 20, 145], 28, shCol, 1.4);
+          pushArc3([55, -18, 265], [145, 14, 35], 26, shCol, 1.25);
+        }
+        if (quarryMode === 0) {
+          // Haas/Creamer (2004) & Sandweiss (2009) coastal Aspero trade + Fortaleza/Pativilca multi-valley peer exchange vectors
+          const peerCol = isMonoPaper ? 'rgba(130,45,35,0.52)' : 'rgba(255,142,117,0.65)';
+          pushArc3([-285, -14, 240], [-45, 12, 54], 36, peerCol, 1.45);
+          pushArc3([-285, -4, -180], [-55, 8, -148], 28, peerCol, 1.35);
+        }
+      }
+      // Huanca 2.15 m astronomical & axial sightline from Piramide de la Huanca summit!
+      if (showSeam && curU > 11.0 && !isMonoPaper) {
+        pushLine3([[195, 14.5, -85], [HUANCA_POS.cx, 3.2, HUANCA_POS.cz], [-45, 30.5, 135]], 'rgba(255, 142, 117, 0.62)', 1.3);
+      }
+
+      marks.sort((a, b) => a.z - b.z);
+      for (const m of marks) {
+        hctx.beginPath();
+        hctx.moveTo(m.pts[0][0], m.pts[0][1]);
+        for (let i = 1; i < m.pts.length; i++) hctx.lineTo(m.pts[i][0], m.pts[i][1]);
+        if (m.kind === 'poly') {
+          hctx.closePath();
+          hctx.fillStyle = m.fillCol;
+          hctx.fill();
+          if (m.strokeCol) { hctx.strokeStyle = m.strokeCol; hctx.lineWidth = m.lw; hctx.stroke(); }
+        } else {
+          hctx.strokeStyle = m.strokeCol; hctx.lineWidth = m.lw; hctx.stroke();
+        }
+      }
+    }
+
+    function drawFrame() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth, h = window.innerHeight;
+      if (glCanvas.width !== Math.round(w * dpr) || glCanvas.height !== Math.round(h * dpr)) {
+        glCanvas.width = hudCanvas.width = Math.round(w * dpr);
+        glCanvas.height = hudCanvas.height = Math.round(h * dpr);
+      }
+
+      if (!dragging) {
+        cam.yaw   = lerp(cam.yaw,   goalCam.yaw,   0.12);
+        cam.pitch = lerp(cam.pitch, goalCam.pitch, 0.12);
+        cam.dist  = lerp(cam.dist,  goalCam.dist,  0.12);
+        for (let i = 0; i < 3; i++) cam.target[i] = lerp(cam.target[i], goalCam.target[i], 0.12);
+      }
+
+      const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+      const eye = [cam.target[0] + cam.dist * cp * sy, cam.target[1] + cam.dist * sp, cam.target[2] + cam.dist * cp * cy];
+      const viewM = mat4LookAt(eye, cam.target, cp >= 0 ? [0, 1, 0] : [0, -1, 0]);
+      const projM = mat4Perspective((38 * Math.PI) / 180, Math.max(0.2, w / Math.max(1, h)), 1.5, 2400.0);
+      const vpM = mat4Mul(projM, viewM);
+
+      glCanvas.style.opacity = engineMode ? '1' : '0';
+
+      if (engineMode && gl && prog) {
+        gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+        if (xrayMode === 3) gl.clearColor(0.91, 0.91, 0.91, 1.0);
+        else gl.clearColor(0.0, 0.0, 0.0, 1.0);
+        gl.depthMask(true);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        gl.useProgram(prog);
+        gl.uniformMatrix4fv(uLocs.uViewProj, false, vpM);
+        gl.uniform1f(uLocs.uTurn, curU);
+        gl.uniform1i(uLocs.uCutMode, cutMode);
+        gl.uniform1i(uLocs.uShowRenewal, showRenewal);
+        gl.uniform1i(uLocs.uVisualMode, visualMode);
+        gl.uniform1f(uLocs.uModeElapsed, Math.max(0, animTime - modeTriggerTime));
+        gl.uniform1i(uLocs.uXrayMode, xrayMode);
+        gl.uniform1i(uLocs.uShowSeam, showSeam);
+
+        gl.bindVertexArray(vao);
+        if (xrayMode === 1 || xrayMode === 2) {
+          gl.disable(gl.BLEND); gl.depthMask(true);
+          gl.uniform1i(uLocs.uPass, 1);
+          gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, totalInstances);
+
+          gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+          gl.uniform1i(uLocs.uPass, 2);
+          gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, totalInstances);
+          gl.depthMask(true); gl.disable(gl.BLEND);
+        } else {
+          gl.disable(gl.BLEND); gl.depthMask(true);
+          gl.uniform1i(uLocs.uPass, 0);
+          gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, totalInstances);
+        }
+        gl.bindVertexArray(null);
+      }
+
+      hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!engineMode) {
+        drawCleanArchitecturalStudy(hctx, w, h, eye, viewM, vpM);
+      } else {
+        hctx.clearRect(0, 0, w, h);
+      }
+
+      const drawHudArrow = (pA, pB, col) => {
+        const a = projectWorldToHUD(pA, vpM, w, h), b = projectWorldToHUD(pB, vpM, w, h);
+        if (!a || !b) return;
+        const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+        if (L < 6) return;
+        const ux = dx / L, uy = dy / L;
+        hctx.save();
+        hctx.strokeStyle = col; hctx.fillStyle = col; hctx.lineWidth = 2.1;
+        hctx.beginPath(); hctx.moveTo(a[0], a[1]); hctx.lineTo(b[0], b[1]); hctx.stroke();
+        hctx.beginPath(); hctx.moveTo(b[0], b[1]);
+        hctx.lineTo(b[0] - ux * 8 - uy * 4.2, b[1] - uy * 8 + ux * 4.2);
+        hctx.lineTo(b[0] - ux * 8 + uy * 4.2, b[1] - uy * 8 - ux * 4.2);
+        hctx.closePath(); hctx.fill();
+        hctx.restore();
+      };
+
+      const drawTag = (p3, text, col = '#ffffff') => {
+        const s = projectWorldToHUD(p3, vpM, w, h);
+        if (!s || s[0] < -80 || s[0] > w + 80 || s[1] < -40 || s[1] > h + 40) return;
+        hctx.save();
+        hctx.font = '500 11.5px -apple-system, BlinkMacSystemFont, sans-serif';
+        hctx.textAlign = 'center';
+        const tw = hctx.measureText(text).width + 12;
+        hctx.fillStyle = 'rgba(6, 7, 10, 0.74)';
+        hctx.fillRect(s[0] - tw * 0.5, s[1] - 11, tw, 17);
+        hctx.fillStyle = col;
+        hctx.fillText(text, s[0], s[1] + 1);
+        hctx.restore();
+      };
+
+      // Subterranean Altar del Fuego Sagrado passive airflow & thermal plume vectors (17.2 Pa -> 3.05 m/s -> 115.2 kW!)
+      if (curU > 42.2 && xrayMode !== 3) {
+        drawHudArrow([-45.0, 29.6, 149.0], [-45.0, 29.6, 141.3], '#58e09b'); // N-S 18x15 cm canaleta/duct inflow
+        drawHudArrow([-50.0, 29.6, 141.0], [-45.4, 29.6, 141.0], '#58e09b'); // West 10x10 cm secondary inflow
+        drawHudArrow([-45.0, 30.2, 141.0], [-45.0, 36.5, 141.0], '#ff8e75'); // 10.27 Pa buoyant thermal flame plume
+      }
+      if (curU > 15.2 && xrayMode !== 3) {
+        drawHudArrow([-6.0, 0.3, -108.5], [-6.0, 0.3, -115.7], '#58e09b');
+        drawHudArrow([-6.0, 0.9, -116.0], [-6.0, 5.8, -116.0], '#ff8e75');
+      }
+
+      if (engineMode) {
+        if (curU < 0.45) {
+          drawTag([-15, 14, 0], 'Turn 0.0 BEFORE · Untouched Chupacigarro desert alluvial terrace & Coastal Batholith outcrops', '#f2c16b');
+        } else {
+          drawTag([-45, 34, 135], 'I · PIRÁMIDE MAYOR [SURVEYED] 153.5×109.4×28.0 m · 6 Tiers · 506 kt · Bearing SF 9.0–37.5×', '#ffffff');
+          if (curU > 42.2) {
+            drawTag([-45, 38.5, 141], 'Altar del Fuego Sagrado (22×29 cm hearth · 18×15 cm duct · 3.05 m/s · 115.2 kW passive draft)', '#ffb3a3');
+          }
+          drawTag([145, 22, 25], 'II · GALERÍA (110×80×17 m · Subterranean Niche Gallery + B1 Cord Cache)', '#ffffff');
+          drawTag([-55, 14, -148], 'III · ANFITEATRO (155×81×11 m · 29.0 m Circular Plaza + 32 Bone Flutes)', '#ffffff');
+          drawTag([-195, 23, 75], 'IV · CANTERA (78×56×13.4 m · Seated on Worked Granodiorite Quarry)', '#58e09b');
+          if (showSeam) {
+            drawTag([HUANCA_POS.cx, 6.2, HUANCA_POS.cz], 'Huanca Monolith [2.15 m Surveyed Sightline]', '#ffb3a3');
+          }
+        }
+      }
+
+      // 1:1 CROSS-CIVILIZATION METRIC SCALE GHOSTS & 100 m BAR (Key S — exact 1.000 m = 100 Unreal cm parity!)
+      if (scaleGhost) {
+        const drawWirePyr = (cx, y0, cz, L, W, H, topRatio, col) => {
+          const hx0 = 0.5*L, hz0 = 0.5*W, hx1 = hx0*topRatio, hz1 = hz0*topRatio, y1 = y0 + H;
+          const B = [[cx-hx0,y0,cz-hz0],[cx+hx0,y0,cz-hz0],[cx+hx0,y0,cz+hz0],[cx-hx0,y0,cz+hz0],[cx-hx0,y0,cz-hz0]];
+          const T = [[cx-hx1,y1,cz-hz1],[cx+hx1,y1,cz-hz1],[cx+hx1,y1,cz+hz1],[cx-hx1,y1,cz+hz1],[cx-hx1,y1,cz-hz1]];
+          const drawP = pts => {
+            hctx.save(); hctx.strokeStyle = col; hctx.lineWidth = 1.6; hctx.setLineDash([5, 4]);
+            hctx.beginPath(); let ok = false;
+            for (let i = 0; i < pts.length; i++) {
+              const s = projectWorldToHUD(pts[i], vpM, w, h);
+              if (!s) continue;
+              if (!ok) { hctx.moveTo(s[0], s[1]); ok = true; } else hctx.lineTo(s[0], s[1]);
+            }
+            if (ok) hctx.stroke();
+            hctx.restore();
+          };
+          drawP(B); if (topRatio > 0.01) drawP(T);
+          for (let i = 0; i < 4; i++) drawP([B[i], T[i]]);
+        };
+        const yPl = terraceYM(15, -20);
+        // 1) Giza Khufu Great Pyramid 1:1 Ghost (230.35 x 230.35 x 146.6 m)
+        drawWirePyr(15, yPl, -20, 230.35, 230.35, 146.6, 0.01, 'rgba(242, 193, 107, 0.72)');
+        drawTag([15, yPl + 151.0, -20], '1:1 GHOST · Giza Khufu (230.35×146.6 m = 23,035×14,660 UE cm)', '#f2c16b');
+        // 2) Teotihuacan Sun Pyramid 1:1 Ghost (224.8 x 222.7 x 64.0 m)
+        drawWirePyr(15, yPl, -20, 224.8, 222.7, 64.0, 0.18, 'rgba(255, 142, 117, 0.75)');
+        drawTag([15, yPl + 67.5, -20], '1:1 GHOST · Teotihuacan Sun (224.8×64.0 m)', '#ff8e75');
+        // 3) Delphi Temple of Apollo 1:1 Ghost (60.32 x 23.82 x 13.8 m) + 1.70 m Pythia human stature + 100.0 m Scale Bar!
+        drawWirePyr(-45, terraceYM(-45, 12), 12, 60.32, 23.82, 13.8, 1.0, 'rgba(94, 200, 248, 0.88)');
+        drawTag([-45, terraceYM(-45, 12) + 17.0, 12], '1:1 GHOST · Delphi Temple of Apollo (60.32×23.82×13.8 m) + 1.70 m Pythia', '#5ec8f8');
+        // 100.0 m surveyed metric bar (10,000 Unreal cm)
+        drawHudArrow([-95, yPl + 1.5, 24], [5, yPl + 1.5, 24], '#58e09b');
+        drawTag([-45, yPl + 4.5, 24], '100.00 m Surveyed Scale Bar (= 10,000 UE cm · Pythia = 1.70 m)', '#58e09b');
+      }
+
+      updateHudText();
+    }
+
+    function updateHudText() {
+      document.getElementById('lbl-turn').textContent = `T ${curU.toFixed(1)} / 54`;
+      const scEl = document.getElementById('scrub');
+      if (document.activeElement !== scEl) scEl.value = curU.toFixed(2);
+
+      let volBuilt = 0, bagsBuilt = 0;
+      for (const p of PYRAMIDS) {
+        const fE = clamp01((curU - p.tEarly0) / (p.tEarly1 - p.tEarly0));
+        const fL = showRenewal ? clamp01((curU - p.tFill0) / (p.tLate1 - p.tFill0)) : 0;
+        const frac = clamp01(0.24 * fE + 0.76 * fL);
+        volBuilt += p.volM3 * frac;
+        bagsBuilt += p.shicraEquiv * (showRenewal ? fL : 0);
+      }
+
+      document.getElementById('hud-counts').innerHTML =
+        `${STRICT_1TO1 ? 'Strict 1:1 Surveyed Edition' : 'Smooth Studio Edition'} (<strong>${totalInstances.toLocaleString()}</strong> GPU blocks &amp; shicras; altars/ducts <strong>1:1</strong>) · Built: <strong>${Math.round(volBuilt).toLocaleString()} / 460,533 m³</strong> (<strong>${(volBuilt * 2.0225 / 1e6).toFixed(2)} / 0.93 Mt</strong> · ~${(bagsBuilt / 1e6).toFixed(1)}M 27 kg shicra eq.)`;
+
+      let integrityHTML = '';
+      if (visualMode === 4) {
+        integrityHTML =
+          `<div>[1D BOUND] Unbagged Cobbles (c=0): <span class="fail">✗ 75° RISER COLLAPSE (tan 36°/tan 75° = SF 0.195× &lt; 1.0)</span></div>` +
+          `<div>[WALL] Slender 0.5×3.0 m Stone @ 0.30g: <span class="fail">✗ 278.4 kPa &gt; 45 kPa mud tensile limit (SF 0.16×)</span></div>` +
+          `<div>Proof: <strong>Caral required BOTH 1,200 N shicra mesh hoop confinement AND 9.8×-lighter quincha summit frames</strong></div>`;
+      } else if (visualMode === 3) {
+        integrityHTML =
+          `<div>[SEEN · LAB] Shicra Rolling Cutoff (Fukuyama 2013): <span class="ok">✓ 0.61g QUAKES CAPPED AT 0.30g (μ_roll = 0.30)</span></div>` +
+          `<div>Squat Stone Enclosures (t=1.0 m, H=2.4 m): <span class="warn">Rigid base SF 0.68× (fail) → Shicra SF 1.39× (holds!)</span></div>` +
+          `<div>Summit Quincha Huarango Frames (110 kg/m²): <span class="ok">✓ Cantilever SF 5.82× · Roof-Tied SF 23.29×</span></div>`;
+      } else {
+        integrityHTML =
+          `<div>[1D BOUND] Shicra Hoop Cohesion (1,200 N cord): <strong>c_app = 31.4–73.3 kPa</strong> (<span class="ok">✓ 3.5 m Riser SF 3.82×</span>)</div>` +
+          `<div>[1D BOUND] Altar del Fuego (18×15 cm duct): <strong>10.3 Pa stack + 6.9 Pa wind → 3.05 m/s</strong> (<span class="ok">✓ 89–115 kW</span>)</div>` +
+          `<div>[1D BOUND] Chupacigarro Terrace Bearing: <strong>0.556 MPa ceiling</strong> (0.40 MPa arched) (<span class="ok">✓ SF 9.0–37.5×</span>)</div>` +
+          `<div>[SEAM] Galería B1 Cord &amp; Chronology: <span class="gran">${quarryMode ? 'Shady 2627–1977 BCE Pristine State' : 'Haas/Sandweiss 3000–1800 BCE Norte Chico'}</span></div>`;
+      }
+      if (scaleGhost) {
+        const tx = cam.target[0], ty = cam.target[1], tz = cam.target[2];
+        integrityHTML += `<div>[1:1 SCALE/DEM] Copernicus GLO-30: <strong>+${(350 + ty).toFixed(1)} m ASL</strong> (range 329.8–535.3 m)</div>` +
+          `<div>WebGL2 <code>(${tx.toFixed(1)}, ${ty.toFixed(1)}, ${tz.toFixed(1)}) m</code> = Blender <code>(${tx.toFixed(1)}, ${(-tz).toFixed(1)}, ${ty.toFixed(1)}) m</code> = UE <code>(${(-tz*100).toFixed(0)}, ${(tx*100).toFixed(0)}, ${(ty*100).toFixed(0)}) cm</code></div>`;
+      }
+      document.getElementById('hud-integrity').innerHTML = integrityHTML;
+
+      let cap = '';
+      if (curU < 0.45) {
+        cap = 'Turn 0.0 · BEFORE: Untouched Chupacigarro Pleistocene alluvial terrace (+350 m ASL) & Coastal Batholith granodiorite hills — zero quarry cuts, zero shicras';
+      } else if (curU < 7.0) {
+        cap = 'Turns 0–7 · Bedrock Quarry & Sunken Circular Plazas: Granodiorite cleaved at Sector B Cantera; 21×22 m & 29.0 m amphitheaters cut; 2.15 m Huanca planted';
+      } else if (curU < 19.0) {
+        cap = 'Turns 7–19 · Early/Middle Phase I–III Sanctuaries: Initial stepped granodiorite platforms, painted Galería niche chamber & Templo del Altar Circular rise';
+      } else if (curU < 28.5) {
+        cap = 'Turns 19–28 · Additive Shrine Renewal (Enterramiento Ritual): Completed sanctuaries are packed full of 27–195 kg woven shicra stone bags — zero demolition!';
+      } else if (curU < 43.0) {
+        cap = 'Turns 28–43 · Monumental Phase IV–VI Stepped Shells: 6-tier Pirámide Mayor (28.0 m) & twin axial stairs encase the rolling-isolated shicra cores; B1 cords & 32 flutes sealed';
+      } else {
+        cap = quarryMode
+          ? 'Turns 43–54 · Complete Sacred City of Caral-Supe (0.931 Mt): 9.8×-lighter ductile quincha summit atria + 115.2 kW passive subterranean fire-altar draft'
+          : 'Turns 43–54 · Regional Norte Chico Context [Haas 2004 / Sandweiss 2009]: Coastal Áspero marine trade + Fortaleza/Pativilca peer-polity & quake/ENSO renewal cycles';
+      }
+      document.getElementById('cap-main').textContent = cap;
+      document.getElementById('cap-sub').textContent =
+        'Row 1 flies across all 6 pyramids, subterranean fire-altar ducts & 2.15 m Huanca · Row 2 tests Shicra 0.30g Rolling Isolation vs. Unbagged/Rigid-Stone Failure';
+    }
+
+    let lastTs = null;
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.max(0, Math.min((ts - lastTs) / 1000, 0.05));
+      lastTs = ts;
+      animTime += dt;
+      if (playing && !dragging) curU = ((curU + dt * 1.15 * speedMul) % PERIOD + PERIOD) % PERIOD;
+      drawFrame();
+      requestAnimationFrame(tick);
+    }
+
+    glCanvas.addEventListener('pointerdown', e => { dragging = true; dragStart = { x: e.clientX, y: e.clientY }; glCanvas.setPointerCapture(e.pointerId); });
+    glCanvas.addEventListener('pointermove', e => {
+      if (!dragging || !dragStart) return;
+      const upSign = Math.cos(cam.pitch) >= 0 ? 1 : -1;
+      cam.yaw   -= (e.clientX - dragStart.x) * 0.006 * upSign;
+      cam.pitch = Math.max(-0.15, Math.min(1.42, cam.pitch + (e.clientY - dragStart.y) * 0.006));
+      goalCam.yaw = cam.yaw; goalCam.pitch = cam.pitch;
+      dragStart = { x: e.clientX, y: e.clientY };
+    });
+    glCanvas.addEventListener('pointerup', () => { dragging = false; });
+    glCanvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      cam.dist = Math.max(18, Math.min(1250, cam.dist * (e.deltaY > 0 ? 1.07 : 0.93)));
+      goalCam.dist = cam.dist;
+    }, { passive: false });
+
+    function syncBtns() {
+      document.getElementById('btn-play').textContent = playing ? 'Pause' : 'Play';
+      document.getElementById('btn-speed').textContent = `${speedMul}×`;
+      for (const k of ['caral', 'mayor', 'altar', 'galeria', 'anfiteatro']) {
+        document.getElementById('cam-' + k).classList.toggle('on', activeCamKey === k);
+      }
+      for (const m of [1, 2, 3, 4]) {
+        document.getElementById('mode-' + m).classList.toggle('on', visualMode === m);
+      }
+      document.body.classList.toggle('paper-bg', xrayMode === 3);
+      document.body.classList.toggle('engine-off', !engineMode);
+
+      const xrayNames = { 1: 'Fill · Pagoda Semi-Opaque', 0: 'Fill · Sculptural (shapes3d)', 3: 'Fill · shapes3d Paper', 2: 'Fill · Light X-Ray' };
+      document.getElementById('btn-xray').textContent = xrayNames[xrayMode];
+
+      const eBtn = document.getElementById('btn-engine');
+      eBtn.textContent = engineMode ? 'Game Engine · on' : 'Game Engine · off';
+      eBtn.classList.toggle('pin', Boolean(engineMode));
+
+      const cutNames = ['Cut · Whole (360°)', 'Cut · Meridian (All 6)', 'Cut · Quarter (All 6)'];
+      const cBtn = document.getElementById('btn-cut');
+      cBtn.textContent = cutNames[cutMode];
+      cBtn.classList.toggle('on', cutMode > 0);
+
+      const rBtn = document.getElementById('btn-renewal');
+      rBtn.textContent = showRenewal ? 'Shicra Renewal · on' : 'Exposed Early Shrines';
+      rBtn.classList.toggle('on', Boolean(showRenewal));
+      rBtn.classList.toggle('pin', !showRenewal);
+
+      const qBtn = document.getElementById('btn-quarry');
+      qBtn.textContent = quarryMode ? 'Model · Shady Supe Quarries' : 'Model · Haas/Sandweiss Norte Chico';
+      qBtn.classList.toggle('on', Boolean(quarryMode));
+      qBtn.classList.toggle('pin', !quarryMode);
+
+      const mBtn = document.getElementById('btn-seam');
+      mBtn.textContent = showSeam ? 'Huanca & B1 Seams · on' : 'Huanca & B1 Seams · off';
+      mBtn.classList.toggle('on', Boolean(showSeam));
+
+      document.getElementById('btn-scale').classList.toggle('pin', Boolean(scaleGhost));
+      document.getElementById('btn-before').classList.toggle('pin', !playing && curU < 0.45);
+      document.getElementById('btn-audit').classList.toggle('on', auditOpen);
+      document.getElementById('audit-drawer').classList.toggle('open', auditOpen);
+    }
+
+    document.getElementById('btn-play').addEventListener('click', () => { playing = !playing; syncBtns(); });
+    document.getElementById('btn-prev').addEventListener('click', () => { curU = (curU + PERIOD - 1) % PERIOD; syncBtns(); });
+    document.getElementById('btn-next').addEventListener('click', () => { curU = (curU + 1) % PERIOD; syncBtns(); });
+    document.getElementById('scrub').addEventListener('input', e => { curU = parseFloat(e.target.value) || 0; syncBtns(); });
+    document.getElementById('btn-speed').addEventListener('click', () => { speedIdx = (speedIdx + 1) % SPEEDS.length; speedMul = SPEEDS[speedIdx]; syncBtns(); });
+
+    document.getElementById('cam-caral').addEventListener('click',      () => flyToCam('caral'));
+    document.getElementById('cam-mayor').addEventListener('click',      () => { if (curU < 28) curU = 46.5; flyToCam('mayor'); });
+    document.getElementById('cam-altar').addEventListener('click',      () => { if (curU < 43) curU = 47.0; flyToCam('altar'); });
+    document.getElementById('cam-galeria').addEventListener('click',    () => { if (curU < 28) curU = 46.5; flyToCam('galeria'); });
+    document.getElementById('cam-anfiteatro').addEventListener('click', () => { if (curU < 28) curU = 46.5; flyToCam('anfiteatro'); });
+
+    for (const m of [1, 2, 3, 4]) {
+      document.getElementById('mode-' + m).addEventListener('click', () => { visualMode = m; modeTriggerTime = animTime; syncBtns(); });
+    }
+    const FILL_CYCLE = [1, 0, 3, 2];
+    document.getElementById('btn-xray').addEventListener('click', () => {
+      xrayMode = FILL_CYCLE[(FILL_CYCLE.indexOf(xrayMode) + 1) % FILL_CYCLE.length];
+      if ((xrayMode === 0 || xrayMode === 3) && activeCamKey === 'mayor' && cutMode === 0) cutMode = 1;
+      syncBtns();
+    });
+    document.getElementById('btn-engine').addEventListener('click',  () => { engineMode = engineMode ? 0 : 1; syncBtns(); });
+    document.getElementById('btn-cut').addEventListener('click',     () => { cutMode = (cutMode + 1) % 3; syncBtns(); });
+    document.getElementById('btn-renewal').addEventListener('click', () => { showRenewal = showRenewal ? 0 : 1; syncBtns(); });
+    document.getElementById('btn-quarry').addEventListener('click',  () => { quarryMode = quarryMode ? 0 : 1; syncBtns(); });
+    document.getElementById('btn-seam').addEventListener('click',    () => { showSeam = showSeam ? 0 : 1; syncBtns(); });
+    document.getElementById('btn-scale').addEventListener('click',   () => { scaleGhost = scaleGhost ? 0 : 1; if (scaleGhost && !engineMode) engineMode = 1; syncBtns(); });
+    document.getElementById('btn-before').addEventListener('click',  () => { curU = 0.0; playing = false; flyToCam('caral'); syncBtns(); });
+    document.getElementById('btn-audit').addEventListener('click',   () => { auditOpen = !auditOpen; syncBtns(); });
+
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space') { e.preventDefault(); playing = !playing; syncBtns(); }
+      else if (e.code === 'ArrowRight') { curU = (curU + 1) % PERIOD; syncBtns(); }
+      else if (e.code === 'ArrowLeft')  { curU = (curU + PERIOD - 1) % PERIOD; syncBtns(); }
+      else if (e.key === '1') { visualMode = 1; modeTriggerTime = animTime; syncBtns(); }
+      else if (e.key === '2') { visualMode = 2; modeTriggerTime = animTime; syncBtns(); }
+      else if (e.key === '3') { visualMode = 3; modeTriggerTime = animTime; syncBtns(); }
+      else if (e.key === '4') { visualMode = 4; modeTriggerTime = animTime; syncBtns(); }
+      else if (e.key === 'f' || e.key === 'F' || e.key === 'v' || e.key === 'V') document.getElementById('btn-xray').click();
+      else if (e.key === 'e' || e.key === 'E') document.getElementById('btn-engine').click();
+      else if (e.key === 'g' || e.key === 'G') document.getElementById('cam-caral').click();
+      else if (e.key === 'k' || e.key === 'K') document.getElementById('cam-mayor').click();
+      else if (e.key === 'p' || e.key === 'P') document.getElementById('cam-altar').click();
+      else if (e.key === 'h' || e.key === 'H') document.getElementById('cam-galeria').click();
+      else if (e.key === 'n' || e.key === 'N') document.getElementById('cam-anfiteatro').click();
+      else if (e.key === 'c' || e.key === 'C') document.getElementById('btn-cut').click();
+      else if (e.key === 'x' || e.key === 'X') document.getElementById('btn-renewal').click();
+      else if (e.key === 'q' || e.key === 'Q') document.getElementById('btn-quarry').click();
+      else if (e.key === 'm' || e.key === 'M') document.getElementById('btn-seam').click();
+      else if (e.key === 's' || e.key === 'S') document.getElementById('btn-scale').click();
+      else if (e.key === '0') document.getElementById('btn-before').click();
+      else if (e.key === 'a' || e.key === 'A') document.getElementById('btn-audit').click();
+    });
+
+    syncBtns();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

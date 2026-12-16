@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Minimal Rosetta · 10-Entry Bit-Native Basis (B1–B10)</title>
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --bg-elev: #131316;
+      --bg-panel: #18181c;
+      --fg: #f2f2f2;
+      --fg-muted: #9e9ea6;
+      --border: #2c2c32;
+      --border-strong: #5c5c66;
+      --accent: #ffffff;
+      --accent-inv: #0b0b0c;
+      --even: #e4e4e7;
+      --odd: #8a8a96;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    [data-theme="light"] {
+      --bg: #fafafa;
+      --bg-elev: #ffffff;
+      --bg-panel: #f0f0f2;
+      --fg: #111113;
+      --fg-muted: #5a5a64;
+      --border: #d4d4da;
+      --border-strong: #6c6c76;
+      --accent: #111113;
+      --accent-inv: #fafafa;
+      --even: #111113;
+      --odd: #72727e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .brand .sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--fg-muted);
+      margin-top: 2px;
+    }
+    .nav-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, select, input {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--bg-elev);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 3px;
+    }
+    button {
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    button:hover {
+      border-color: var(--border-strong);
+    }
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-inv);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    button.active {
+      background: var(--accent);
+      color: var(--accent-inv);
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    section {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 18px;
+    }
+    section h2 {
+      margin: 0 0 12px 0;
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .muted { color: var(--fg-muted); }
+    .mono { font-family: var(--mono); }
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-axiom {
+      background: var(--accent);
+      color: var(--accent-inv);
+      font-weight: 700;
+    }
+    .badge-derived {
+      border: 1px solid var(--border-strong);
+      color: var(--fg);
+    }
+    .badge-pass {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-inv);
+      font-weight: 700;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--fg-muted);
+      text-transform: uppercase;
+    }
+    tr.entry-row { cursor: pointer; }
+    tr.entry-row:hover { background: var(--bg-panel); }
+    tr.entry-row.selected {
+      background: var(--bg-panel);
+      outline: 1px solid var(--accent);
+    }
+    tr.entry-row.dep-highlight {
+      background: var(--bg-panel);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 920px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 3px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .bit-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+      font-family: var(--mono);
+      margin: 6px 0;
+    }
+    .bit-cell {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+    }
+    .bit-cell.one {
+      background: var(--accent);
+      color: var(--accent-inv);
+      font-weight: 700;
+    }
+    .bit-cell.lead {
+      border-style: dashed;
+    }
+    pre.log {
+      margin: 0;
+      padding: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      max-height: 230px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    canvas#geomCanvas {
+      width: 100%;
+      height: 390px;
+      display: block;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: grab;
+    }
+    canvas#geomCanvas:active { cursor: grabbing; }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .kv {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .kv .k { color: var(--fg-muted); font-size: 10px; text-transform: uppercase; }
+    .kv .v { font-size: 13px; font-weight: 600; margin-top: 2px; word-break: break-all; }
+    .seed-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 12px 0;
+    }
+    @media (max-width: 820px) {
+      .seed-cards { grid-template-columns: 1fr; }
+    }
+    .seed-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .seed-card.wiped {
+      border-style: dashed;
+      opacity: 0.85;
+    }
+    .seed-card.active {
+      border-color: var(--accent);
+      border-width: 2px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Minimal Rosetta Stone · 10-Entry Bit-Native Basis</h1>
+      <div class="sub">7 Axioms [B1, B2, B3, B6, B7, B9, B10] · 3 Derived [B4, B5, B8] · Zero Registers · Zero Parsers</div>
+    </div>
+    <div class="nav-controls">
+      <a href="#table-sec"><button>B1–B10 Table</button></a>
+      <a href="#comb-sec"><button>1w Combinator</button></a>
+      <a href="#geom-sec"><button>3D Parity Canvas</button></a>
+      <a href="#relay-sec"><button>Handoff Relay</button></a>
+      <button id="themeToggle" class="primary">◐ LIGHT MODE</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. 10-Entry Rosetta Stone Table -->
+    <section id="table-sec">
+      <h2>
+        <span>1. Strict Dependency Table (B1–B10)</span>
+        <span id="depStatus" class="muted mono" style="font-size:11px;">Click any entry to highlight its strict DAG dependencies</span>
+      </h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Entry</th>
+              <th>Class</th>
+              <th>Dependencies</th>
+              <th>Formal Specification</th>
+              <th>Live Witness</th>
+            </tr>
+          </thead>
+          <tbody id="rosettaBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. Live 1w Combinator Stepper & Quine Runner -->
+    <section id="comb-sec">
+      <h2>
+        <span>2. B4–B6 Bit-Chain, 1w Word &amp; Combinator Stepper</span>
+        <span id="densityBadge" class="badge badge-pass">100% SYNTACTIC DENSITY</span>
+      </h2>
+      <div class="row">
+        <label class="mono">Count n &ge; 1:</label>
+        <input id="countInput" type="text" value="60" style="width:240px;" />
+        <button id="btnLoadCount" class="primary">Decode 1w</button>
+        <button id="btnCarryTick">+1 carry</button>
+        <button id="btnStep1">Step (reduce1)</button>
+        <button id="btnRunNF">Normalize</button>
+        <button id="btnResetComb">Reset</button>
+      </div>
+      <div class="row" id="presetBar"></div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="mono muted" style="font-size:11px;">B4 BINARY PLACES (MSB &rarr; LSB) &amp; B5 WORD w</div>
+          <div class="bit-strip" id="bitStrip"></div>
+          <div class="kv-grid">
+            <div class="kv"><div class="k">Decimal Count n</div><div class="v" id="kvCount">-</div></div>
+            <div class="kv"><div class="k">B5 Word w (1w)</div><div class="v" id="kvWord">-</div></div>
+            <div class="kv"><div class="k">Status / Steps</div><div class="v" id="kvSteps">-</div></div>
+            <div class="kv"><div class="k">B6 AST Size</div><div class="v" id="kvSize">-</div></div>
+          </div>
+          <div class="mono muted" style="font-size:11px;margin-top:10px;">CURRENT COMBINATOR TERM (B3.pair TREE OVER {I, K, S})</div>
+          <pre class="log" id="termView" style="max-height:110px;margin-top:4px;"></pre>
+        </div>
+
+        <div class="panel">
+          <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+            <span class="mono muted" style="font-size:11px;">REDUCTION TRACE &amp; PURE SK SELF-QUOTING</span>
+            <div class="row" style="margin:0;">
+              <button id="btnRunQuine">Run Pure SK Quine</button>
+              <button id="btnRunRec">Run Recognizer</button>
+            </div>
+          </div>
+          <pre class="log" id="combTrace" style="height:245px;"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 3D Canvas (B7 orthogonal & B8 parity) -->
+    <section id="geom-sec">
+      <h2>
+        <span>3. B7–B8 Emergent 3D Geometry &amp; Thue-Morse Parity</span>
+        <span id="geomSummary" class="mono muted" style="font-size:11px;">R_in = 1 · R_out = √3 · Octahedral Core |x|+|y|+|z| &le; 1</span>
+      </h2>
+      <div class="row">
+        <button class="geom-mode active" data-mode="cube">3D Cube + Dual Tetrahedra</button>
+        <button class="geom-mode" data-mode="dim0">0D Point</button>
+        <button class="geom-mode" data-mode="dim1">1D Line</button>
+        <button class="geom-mode" data-mode="dim2">2D Square</button>
+        <button class="geom-mode" data-mode="shells">Concentric Shells (8, 64, 512)</button>
+        <label class="mono" style="margin-left:8px;"><input type="checkbox" id="chkCross" checked /> 6-Tip Cross</label>
+        <label class="mono"><input type="checkbox" id="chkOct" checked /> Octahedron</label>
+        <label class="mono"><input type="checkbox" id="chkPullback" /> 1/2&times; Pullback</label>
+        <label class="mono"><input type="checkbox" id="chkAutoSpin" checked /> Spin</label>
+      </div>
+      <div class="grid-2">
+        <div>
+          <canvas id="geomCanvas" width="640" height="390"></canvas>
+        </div>
+        <div class="panel">
+          <div class="row" style="justify-content:space-between;">
+            <span class="mono" style="font-size:11px;">THUE-MORSE CARRY WALKER (n = 0..7)</span>
+            <div>
+              <button id="btnTMPrev">Prev</button>
+              <button id="btnTMNext">carry (+1)</button>
+              <button id="btnTMPlay">Play</button>
+            </div>
+          </div>
+          <div class="kv-grid" id="geomKVs"></div>
+          <pre class="log" id="geomDetails" style="margin-top:10px;height:180px;"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. B9 step & B10 handoff Relay -->
+    <section id="relay-sec">
+      <h2>
+        <span>4. B9 Universal Dovetailer &amp; B10 Autonomous seed₀ &rarr; seed₁ &rarr; seed₂ Relay</span>
+        <span id="relayBadge" class="badge badge-derived">READY</span>
+      </h2>
+      <div class="row">
+        <label class="mono">Ticks:</label>
+        <input id="relayTicks" type="number" value="140" min="90" max="300" style="width:80px;" />
+        <label class="mono"><input type="checkbox" id="chkOmega" checked /> Inject Diverging &Omega; = (S I I)(S I I) at Tick 5</label>
+        <button id="btnRunRelay" class="primary">Execute seed₀ &rarr; seed₁ &rarr; seed₂ Relay</button>
+      </div>
+      <div class="seed-cards" id="seedCards"></div>
+      <pre class="log" id="relayLog" style="max-height:260px;"></pre>
+    </section>
+  </main>
+
+  <script src="./kernel.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const K = window.Rosetta10;
+
+      // -----------------------------------------------------------------------
+      // Theme Toggle (Monochrome Dark / Light)
+      // -----------------------------------------------------------------------
+      const themeBtn = document.getElementById('themeToggle');
+      themeBtn.addEventListener('click', function () {
+        const html = document.documentElement;
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        themeBtn.textContent = next === 'dark' ? '◐ LIGHT MODE' : '◑ DARK MODE';
+        drawGeometry();
+      });
+
+      // -----------------------------------------------------------------------
+      // 1. Rosetta Table (B1-B10)
+      // -----------------------------------------------------------------------
+      const entrySpecs = {
+        B1: { rule: 'Two-state place 0 (○/home) or 1 (●); unallocated reads 0.', witness: 'read(EMPTY)=0, F/home=○' },
+        B2: { rule: 'Single-tick bit exchange F(0)=1, F(1)=0; F(F(b))=b (period 2).', witness: 'F(0)=1, F(1)=0' },
+        B3: { rule: 'Ordered tuple (left, right) chaining bits, AST trees, job tables.', witness: 'frozen (L, R)' },
+        B4: { rule: 'Flip LSB; if 1→0 (home), carry next place. 2-adic …111+1=…000.', witness: '0..512 exact, 2^k period' },
+        B5: { rule: 'For n=(1w)_2 ≥ 1, strip leading 1 giving w ∈ {0,1}*; undef at 0.', witness: '1→ε, 4→00, 60→11100' },
+        B6: { rule: 'Jot decode (ε↦I, 0↦(MS)K, 1↦S(KM)) + normal-order reduce1.', witness: '100% dense; 60→K, 504→S' },
+        B7: { rule: 'Max 3 perpendicular unit axes; 8x volume, 2x radii (1/2x pullback).', witness: 'R_in=1, R_out=√3, 6 tips' },
+        B8: { rule: 'Even/odd partition of {0,1}³; dual tetrahedra & |x|+|y|+|z|≤1.', witness: 'd_H=2, edge √8, Thue-Morse' },
+        B9: { rule: 'Per tick: carry n, admit term(word(n)), step every active job once.', witness: 'Ω never starves n≥1' },
+        B10: { rule: 'Code+quote(Data) computes w*_k; materialize seed_{k+1}, wipe seed_k→0.', witness: 'seed0→seed1→seed2 exact' }
+      };
+
+      const tbody = document.getElementById('rosettaBody');
+      let selectedId = null;
+
+      function renderTable() {
+        tbody.innerHTML = '';
+        K.ENTRIES.forEach(function (entry) {
+          const tr = document.createElement('tr');
+          tr.className = 'entry-row';
+          if (selectedId === entry.id) tr.classList.add('selected');
+          else if (selectedId) {
+            const sel = K[selectedId];
+            if (sel.deps.indexOf(entry.id) !== -1 || entry.deps.indexOf(selectedId) !== -1) {
+              tr.classList.add('dep-highlight');
+            }
+          }
+          const badgeClass = entry.kind === 'AXIOM' ? 'badge-axiom' : 'badge-derived';
+          const depsText = entry.deps.length ? entry.deps.join(', ') : '—';
+          tr.innerHTML =
+            '<td class="mono"><strong>' + entry.id + '</strong></td>' +
+            '<td class="mono">' + entry.name + '</td>' +
+            '<td><span class="badge ' + badgeClass + '">' + entry.kind + '</span></td>' +
+            '<td class="mono">' + depsText + '</td>' +
+            '<td>' + entrySpecs[entry.id].rule + '</td>' +
+            '<td class="mono muted">' + entrySpecs[entry.id].witness + '</td>';
+          tr.addEventListener('click', function () {
+            selectedId = selectedId === entry.id ? null : entry.id;
+            const info = selectedId
+              ? selectedId + ' (' + entry.name + ') ← deps: [' + (entry.deps.join(', ') || 'none') + ']'
+              : 'Click any entry to highlight its strict DAG dependencies';
+            document.getElementById('depStatus').textContent = info;
+            renderTable();
+          });
+          tbody.appendChild(tr);
+        });
+      }
+      renderTable();
+
+      // -----------------------------------------------------------------------
+      // 2. Live 1w Combinator Stepper & Pure SK Quine / Recognizer
+      // -----------------------------------------------------------------------
+      let curCountChain = K.B4.fromBigInt(60n);
+      let curTerm = K.B6.termFromCount(curCountChain);
+      let curSteps = 0;
+      let curTrace = [];
+
+      const presets = [
+        { label: '1: I', count: '1' },
+        { label: '2: FALSE / c0', count: '2' },
+        { label: '3: c1_η', count: '3' },
+        { label: '4: K_min', count: '4' },
+        { label: '8: S_min', count: '8' },
+        { label: '10: I_SK', count: '10' },
+        { label: '60: K', count: '60' },
+        { label: '504: S', count: '504' },
+        { label: '9050: λx.xx / OR', count: '9050' },
+        { label: 'AND', count: K.B6.programs.AND.count.toString() },
+        { label: 'SUCC', count: K.B6.programs.SUCC.count.toString() },
+        { label: 'OMEGA_SII', count: K.B6.programs.OMEGA_SII.count.toString() }
+      ];
+      const presetBar = document.getElementById('presetBar');
+      presets.forEach(function (p) {
+        const b = document.createElement('button');
+        b.textContent = p.label;
+        b.addEventListener('click', function () {
+          document.getElementById('countInput').value = p.count;
+          loadCount(BigInt(p.count));
+        });
+        presetBar.appendChild(b);
+      });
+
+      function loadCount(nBig) {
+        if (nBig < 1n) nBig = 1n;
+        curCountChain = K.B4.fromBigInt(nBig);
+        curTerm = K.B6.termFromCount(curCountChain);
+        curSteps = 0;
+        const wStr = K.B5.wordString(curCountChain);
+        curTrace = ['init n=' + nBig.toString() + ' (1w=' + (wStr ? '1' + wStr : '1') + ') -> ' + K.B6.show(curTerm)];
+        renderCombinator();
+      }
+
+      function renderCombinator() {
+        const nBig = K.B4.toBigInt(curCountChain);
+        const binStr = K.B4.toBinaryString(curCountChain, 1);
+        const wStr = K.B5.wordString(curCountChain);
+        const strip = document.getElementById('bitStrip');
+        strip.innerHTML = '';
+        for (let i = 0; i < binStr.length; i++) {
+          const cell = document.createElement('span');
+          cell.className = 'bit-cell' + (binStr[i] === '1' ? ' one' : '') + (i === 0 ? ' lead' : '');
+          cell.textContent = binStr[i];
+          cell.title = i === 0 ? 'Leading 1 (stripped by B5.word)' : 'Word bit w[' + (i - 1) + ']';
+          strip.appendChild(cell);
+        }
+        document.getElementById('kvCount').textContent = nBig.toString();
+        document.getElementById('kvWord').textContent = wStr === '' ? 'ε (empty)' : wStr;
+        const isNF = K.B6.isNormalForm(curTerm);
+        document.getElementById('kvSteps').textContent = (isNF ? 'NORMAL FORM' : 'ACTIVE') + ' · ' + curSteps + ' steps';
+        document.getElementById('kvSize').textContent = String(K.B6.size(curTerm)) + ' leaves';
+        document.getElementById('termView').textContent = K.B6.show(curTerm);
+        document.getElementById('combTrace').textContent = curTrace.slice(-40).join('\n');
+      }
+
+      document.getElementById('btnLoadCount').addEventListener('click', function () {
+        const raw = document.getElementById('countInput').value.trim();
+        try {
+          const val = raw.startsWith('0b') ? BigInt(raw) : BigInt(raw);
+          loadCount(val);
+        } catch (err) {
+          curTrace.push('Error: invalid integer count (' + err.message + ')');
+          renderCombinator();
+        }
+      });
+
+      document.getElementById('btnCarryTick').addEventListener('click', function () {
+        curCountChain = K.B4.carry(curCountChain);
+        const nBig = K.B4.toBigInt(curCountChain);
+        document.getElementById('countInput').value = nBig.toString();
+        loadCount(nBig);
+      });
+
+      document.getElementById('btnStep1').addEventListener('click', function () {
+        const nxt = K.B6.reduce1(curTerm);
+        if (nxt === null) {
+          curTrace.push('[halted] already in normal form');
+        } else {
+          curTerm = nxt;
+          curSteps += 1;
+          const s = K.B6.show(curTerm);
+          curTrace.push('step ' + curSteps + ': ' + (s.length > 260 ? s.slice(0, 260) + '…' : s));
+        }
+        renderCombinator();
+      });
+
+      document.getElementById('btnRunNF').addEventListener('click', function () {
+        const res = K.B6.normalize(curTerm, 500);
+        curTerm = res.term;
+        curSteps += res.steps;
+        const s = K.B6.show(curTerm);
+        curTrace.push((res.halted ? '[NF halted] +' : '[limit 500] +') + res.steps + ' steps -> ' + (s.length > 260 ? s.slice(0, 260) + '…' : s));
+        renderCombinator();
+      });
+
+      document.getElementById('btnResetComb').addEventListener('click', function () {
+        loadCount(K.B4.toBigInt(curCountChain));
+      });
+
+      document.getElementById('btnRunQuine').addEventListener('click', function () {
+        const t0 = performance.now();
+        const q = K.B6.getQuine();
+        const r = K.B6.normalize(q.term, 300000);
+        const exp = K.B6.normalize(q.cQuote(q.term), 300000);
+        const match = r.halted && exp.halted && K.B6.equalTerms(r.term, exp.term);
+        const dt = (performance.now() - t0).toFixed(1);
+        curTrace = [
+          '=== Pure {K, S} Code + quote(Data) Structural Quine ===',
+          'Code leaves: ' + q.codeSize + ' | Total QUINE leaves: ' + q.totalSize,
+          'Normal-order reduction: halted=' + r.halted + ', steps=' + r.steps + ' (' + dt + ' ms)',
+          'NF(QUINE) === NF(quote(QUINE)): ' + match
+        ];
+        document.getElementById('combTrace').textContent = curTrace.join('\n');
+      });
+
+      document.getElementById('btnRunRec').addEventListener('click', function () {
+        const t0 = performance.now();
+        const rec = K.B6.getRecognizer();
+        const rK = K.B6.normalize(K.B6.app(rec.term, rec.sQuote(K.B6.K)), 50000);
+        const rSelf = K.B6.normalize(K.B6.app(rec.term, rec.sQuote(rec.term)), 3000000);
+        const dt = (performance.now() - t0).toFixed(1);
+        curTrace = [
+          '=== Pure {K, S} Code + quote(Data) Normal-Form Self-Recognizer ===',
+          'REC_CODE leaves: ' + rec.codeSize + ' | REC leaves: ' + rec.totalSize,
+          'REC(quote(K))    -> ' + K.B6.show(rK.term) + ' [FALSE] in ' + rK.steps + ' steps',
+          'REC(quote(REC))  -> ' + K.B6.show(rSelf.term) + ' [TRUE] in ' + rSelf.steps + ' steps (' + dt + ' ms)'
+        ];
+        document.getElementById('combTrace').textContent = curTrace.join('\n');
+      });
+
+      loadCount(60n);
+
+      // -----------------------------------------------------------------------
+      // 3. 3D Canvas (B7 orthogonal & B8 parity)
+      // -----------------------------------------------------------------------
+      const canvas = document.getElementById('geomCanvas');
+      const ctx = canvas.getContext('2d');
+      let geomMode = 'cube';
+      let rotX = 0.45, rotY = -0.6;
+      let dragging = false, lastX = 0, lastY = 0;
+      let tmIndex = 0;
+      let tmTimer = null;
+
+      canvas.addEventListener('mousedown', function (e) {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      window.addEventListener('mouseup', function () { dragging = false; });
+      window.addEventListener('mousemove', function (e) {
+        if (!dragging) return;
+        rotY += (e.clientX - lastX) * 0.01;
+        rotX += (e.clientY - lastY) * 0.01;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        drawGeometry();
+      });
+
+      document.querySelectorAll('.geom-mode').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.geom-mode').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          geomMode = btn.getAttribute('data-mode');
+          updateGeomInfo();
+          drawGeometry();
+        });
+      });
+      ['chkCross', 'chkOct', 'chkPullback'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', drawGeometry);
+      });
+
+      document.getElementById('btnTMPrev').addEventListener('click', function () {
+        tmIndex = (tmIndex + 7) % 8;
+        updateGeomInfo();
+        drawGeometry();
+      });
+      document.getElementById('btnTMNext').addEventListener('click', function () {
+        tmIndex = (tmIndex + 1) % 8;
+        updateGeomInfo();
+        drawGeometry();
+      });
+      document.getElementById('btnTMPlay').addEventListener('click', function () {
+        if (tmTimer) {
+          clearInterval(tmTimer);
+          tmTimer = null;
+          document.getElementById('btnTMPlay').textContent = 'Play';
+        } else {
+          document.getElementById('btnTMPlay').textContent = 'Pause';
+          tmTimer = setInterval(function () {
+            tmIndex = (tmIndex + 1) % 8;
+            updateGeomInfo();
+            drawGeometry();
+          }, 800);
+        }
+      });
+
+      function project3D(p, scale) {
+        const x = p[0] * scale;
+        const y = p[1] * scale;
+        const z = p[2] * scale;
+        const cy = Math.cos(rotY), sy = Math.sin(rotY);
+        const x1 = x * cy - z * sy;
+        const z1 = x * sy + z * cy;
+        const cx = Math.cos(rotX), sx = Math.sin(rotX);
+        const y2 = y * cx - z1 * sx;
+        const z2 = y * sx + z1 * cx;
+        const fov = 5.5;
+        const persp = fov / (fov + z2 + 3.2);
+        return [
+          canvas.width * 0.5 + x1 * persp * 115,
+          canvas.height * 0.5 - y2 * persp * 115,
+          z2
+        ];
+      }
+
+      function updateGeomInfo() {
+        const part = K.B8.partitionCube();
+        const curV = part.visitOrder[tmIndex];
+        const oct = K.B8.octahedralCore();
+        const s1 = K.B7.shellMetrics(1);
+        const s2 = K.B7.shellMetrics(2);
+        const s3 = K.B7.shellMetrics(3);
+        const kv = document.getElementById('geomKVs');
+        kv.innerHTML =
+          '<div class="kv"><div class="k">Walk State n=' + tmIndex + '</div><div class="v">' + curV.bitsStr + ' (' + curV.parityLabel.toUpperCase() + ')</div></div>' +
+          '<div class="kv"><div class="k">3D Triad Point</div><div class="v">(' + curV.point.join(', ') + ')</div></div>' +
+          '<div class="kv"><div class="k">Cube R_in / R_out</div><div class="v">1 / ' + s1.R_out.toFixed(4) + '</div></div>' +
+          '<div class="kv"><div class="k">Tetra Edge / Vol</div><div class="v">' + Math.sqrt(8).toFixed(4) + ' / 2.6667</div></div>' +
+          '<div class="kv"><div class="k">Octa Core Vol</div><div class="v">' + oct.volume.toFixed(4) + ' (1/6 cube)</div></div>' +
+          '<div class="kv"><div class="k">Shell Volumes</div><div class="v">' + s1.volume + ', ' + s2.volume + ', ' + s3.volume + '</div></div>';
+
+        const tmSeq = K.B8.thueMorseSequence(16).join('');
+        document.getElementById('geomDetails').textContent =
+          'Mode: ' + geomMode + '\n' +
+          'T_even = {000, 011, 101, 110} (d_H = 2, edge √8)\n' +
+          'T_odd  = {001, 010, 100, 111} (d_H = 2, edge √8)\n' +
+          'Visit Order (0..7): ' + part.visitOrder.map(function (v) { return v.parity ? 'O' : 'E'; }).join(' → ') + '\n' +
+          'Thue-Morse (0..15): ' + tmSeq + '\n' +
+          'Shells (3m bits): m=1 (R=√3, V=8), m=2 (R=2√3, V=64, pull=1/2x), m=3 (R=4√3, V=512, pull=1/4x)';
+      }
+
+      function drawGeometry() {
+        const style = getComputedStyle(document.documentElement);
+        const bg = style.getPropertyValue('--bg').trim();
+        const fg = style.getPropertyValue('--fg').trim();
+        const muted = style.getPropertyValue('--fg-muted').trim();
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const showCross = document.getElementById('chkCross').checked;
+        const showOct = document.getElementById('chkOct').checked;
+        const pullback = document.getElementById('chkPullback').checked;
+
+        function drawSeg(a, b, stroke, width, dash, scale) {
+          const pa = project3D(a, scale || 1);
+          const pb = project3D(b, scale || 1);
+          ctx.save();
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = width;
+          if (dash) ctx.setLineDash(dash);
+          ctx.beginPath();
+          ctx.moveTo(pa[0], pa[1]);
+          ctx.lineTo(pb[0], pb[1]);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (geomMode === 'dim0') {
+          const p = project3D([0, 0, 0], 1);
+          ctx.fillStyle = fg;
+          ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, Math.PI * 2); ctx.fill();
+          ctx.font = '12px monospace';
+          ctx.fillText('0D Point {0}', p[0] + 10, p[1] + 4);
+          return;
+        }
+        if (geomMode === 'dim1') {
+          drawSeg([-1, 0, 0], [1, 0, 0], fg, 2);
+          [[-1, '0'], [1, '1']].forEach(function (pair) {
+            const p = project3D([pair[0], 0, 0], 1);
+            ctx.fillStyle = fg;
+            ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, Math.PI * 2); ctx.fill();
+            ctx.font = '12px monospace';
+            ctx.fillText(pair[1], p[0] - 4, p[1] - 10);
+          });
+          return;
+        }
+        if (geomMode === 'dim2') {
+          const sq = K.B7.embedDimension(2);
+          sq.edges.forEach(function (e) {
+            const a = sq.vertices[e[0]], b = sq.vertices[e[1]];
+            drawSeg([a[0], a[1], 0], [b[0], b[1], 0], fg, 2);
+          });
+          sq.vertices.forEach(function (v, idx) {
+            const p = project3D([v[0], v[1], 0], 1);
+            ctx.fillStyle = fg;
+            ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, Math.PI * 2); ctx.fill();
+            ctx.font = '11px monospace';
+            ctx.fillText(idx.toString(2).padStart(2, '0'), p[0] + 7, p[1] + 4);
+          });
+          return;
+        }
+
+        const baseScale = geomMode === 'shells' ? (pullback ? 0.95 : 0.32) : 1.0;
+
+        if (geomMode === 'shells') {
+          const cube = K.B7.embedDimension(3);
+          [1, 2, 4].forEach(function (mult, idx) {
+            const sc = pullback ? baseScale : baseScale * mult;
+            const alphaDash = idx === 0 ? null : [4, 4];
+            cube.edges.forEach(function (e) {
+              drawSeg(cube.vertices[e[0]], cube.vertices[e[1]], idx === 2 ? fg : muted, idx === 2 ? 1.5 : 1, alphaDash, sc);
+            });
+          });
+        }
+
+        // Cube wireframe
+        const cube = K.B7.embedDimension(3);
+        cube.edges.forEach(function (e) {
+          drawSeg(cube.vertices[e[0]], cube.vertices[e[1]], muted, 1, [3, 3], baseScale);
+        });
+
+        // 6-tip cross
+        if (showCross) {
+          drawSeg([-1, 0, 0], [1, 0, 0], muted, 1.2, null, baseScale);
+          drawSeg([0, -1, 0], [0, 1, 0], muted, 1.2, null, baseScale);
+          drawSeg([0, 0, -1], [0, 0, 1], muted, 1.2, null, baseScale);
+          K.B7.SIX_TIP_CROSS.forEach(function (tip) {
+            const p = project3D(tip, baseScale);
+            ctx.fillStyle = fg;
+            ctx.beginPath(); ctx.arc(p[0], p[1], 3.5, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+
+        // Dual Tetrahedra (Even solid, Odd dashed)
+        const part = K.B8.partitionCube();
+        const tEven = K.B8.tetrahedronGeometry(part.even);
+        const tOdd = K.B8.tetrahedronGeometry(part.odd);
+        tEven.edges.forEach(function (e) {
+          drawSeg(part.even[e[0]].point, part.even[e[1]].point, fg, 2.0, null, baseScale);
+        });
+        tOdd.edges.forEach(function (e) {
+          drawSeg(part.odd[e[0]].point, part.odd[e[1]].point, muted, 1.8, [6, 4], baseScale);
+        });
+
+        // Octahedral core
+        if (showOct) {
+          const oct = K.B8.octahedralCore();
+          oct.edges.forEach(function (e) {
+            drawSeg(oct.vertices[e[0]], oct.vertices[e[1]], fg, 1.2, null, baseScale);
+          });
+        }
+
+        // Vertices + active Thue-Morse walker highlight
+        part.visitOrder.forEach(function (v) {
+          const p = project3D(v.point, baseScale);
+          const isCur = v.n === tmIndex;
+          ctx.fillStyle = v.parity === 0 ? fg : bg;
+          ctx.strokeStyle = fg;
+          ctx.lineWidth = isCur ? 3 : 1.5;
+          ctx.beginPath();
+          ctx.arc(p[0], p[1], isCur ? 7 : 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = fg;
+          ctx.font = (isCur ? 'bold 12px' : '10px') + ' monospace';
+          ctx.fillText(v.bitsStr + (v.parity ? 'O' : 'E'), p[0] + 7, p[1] + 4);
+        });
+      }
+
+      updateGeomInfo();
+      drawGeometry();
+      setInterval(function () {
+        if (document.getElementById('chkAutoSpin').checked && !dragging) {
+          rotY += 0.012;
+          drawGeometry();
+        }
+      }, 33);
+
+      // -----------------------------------------------------------------------
+      // 4. B9 & B10 Handoff Relay Runner
+      // -----------------------------------------------------------------------
+      document.getElementById('btnRunRelay').addEventListener('click', function () {
+        const ticks = Math.max(90, Math.min(300, Number(document.getElementById('relayTicks').value) || 140));
+        const injectOmega = document.getElementById('chkOmega').checked;
+        const relay = K.B10.runHandoffRelay({
+          totalTicks: ticks,
+          targetHandoffs: 2,
+          extraAdmitAtTick: injectOmega ? undefined : function () { return null; }
+        });
+
+        const badge = document.getElementById('relayBadge');
+        badge.className = 'badge ' + (relay.bitIdentical && relay.retiredAllWiped ? 'badge-pass' : 'badge-derived');
+        badge.textContent = (relay.bitIdentical ? 'TRACE BIT-IDENTICAL (' + ticks + '/' + ticks + ')' : 'MISMATCH') +
+          ' · ' + (relay.retiredAllWiped ? 'RETIRED SEEDS WIPED TO 0' : 'WIPE FAIL');
+
+        const cardsEl = document.getElementById('seedCards');
+        cardsEl.innerHTML = '';
+        relay.seeds.forEach(function (s, idx) {
+          const info = s.inspect();
+          const card = document.createElement('div');
+          card.className = 'seed-card ' + (info.wiped ? 'wiped' : 'active');
+          const hand = relay.handoffs[idx];
+          card.innerHTML =
+            '<div><strong>seed_' + info.generation + '</strong> [' + (info.wiped ? 'WIPED TO 0 (HOME)' : 'LIVE') + ']</div>' +
+            '<div class="muted">Code+quote(Data): ' + s.source.length + ' chars</div>' +
+            '<div>Computed w*: ' + info.selfWord + ' (n*=' + info.selfCount + ')</div>' +
+            '<div>activeBit=' + info.activeBit + ' · count=' + info.countBits + ' · jobs=' + info.jobCount + '</div>' +
+            (hand ? '<div>Handoff &rarr; seed_' + hand.toGen + ' at tick ' + hand.atTick + ' (' + hand.transferredJobs + ' jobs)</div>'
+                  : '<div>Active final tick: ' + info.tick + '</div>');
+          cardsEl.appendChild(card);
+        });
+
+        const omJob = relay.finalState.jobs.find(function (j) { return j.id === 'OMEGA_SII'; });
+        const haltedNorms = relay.finalState.jobs.filter(function (j) { return j.halted; }).length;
+        const lines = [
+          'Control trace ticks: ' + relay.controlTraces.length + ' | Relay trace ticks: ' + relay.relayTraces.length,
+          'Bit-for-bit identical across all ticks: ' + relay.bitIdentical,
+          'All retired seeds wiped back to 0 (home): ' + relay.retiredAllWiped,
+          'Halted normalizing jobs: ' + haltedNorms + ' / ' + relay.finalState.jobs.length +
+            (omJob ? ' | OMEGA_SII: halted=' + omJob.halted + ', steps=' + omJob.steps : ''),
+          ''
+        ];
+        relay.handoffs.forEach(function (h) {
+          lines.push('[HANDOFF] tick=' + h.atTick + ' count=' + h.atCount + ' word=' + h.atWord +
+            ' | seed_' + h.fromGen + ' -> seed_' + h.toGen +
+            ' | transferred=' + h.transferredJobs + ' jobs | prevWipedToHome=' + h.prevWipedToHome);
+        });
+        lines.push('\nSample trace ticks (around handoffs & end):');
+        const showTicks = new Set([1, 2, 5, 35, 36, 37, 83, 84, 85, ticks]);
+        relay.relayTraces.forEach(function (t) {
+          if (showTicks.has(t.tick)) {
+            lines.push('  t=' + String(t.tick).padStart(3, ' ') + ' n=' + t.countDecimal.padStart(3, ' ') +
+              ' 1w=1' + t.word + ' | active=' + t.activeJobs + ' halted=' + t.haltedJobs +
+              ' | newlyHalted=[' + t.newlyHalted.slice(0, 6).join(',') + (t.newlyHalted.length > 6 ? ',…' : '') + ']');
+          }
+        });
+        document.getElementById('relayLog').textContent = lines.join('\n');
+      });
+
+      document.getElementById('btnRunRelay').click();
+    })();
+  </script>
+</body>
+</html>

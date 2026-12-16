@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The path through the cube</title>
+<style>
+:root{--text-primary:#1f1f1e;--text-secondary:#5f5e5a;--text-muted:#888780;--text-accent:#185FA5;--surface-1:#ffffff;--bg-neutral:#f1efe8;--border-stronger:#b4b2a9;--fill-ghost-selected:#e4e2da;--radius:8px;--font-sans:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--text-primary:#efefef;--text-secondary:#b4b2a9;--text-muted:#888780;--text-accent:#85B7EB;--surface-1:#191919;--bg-neutral:#2c2c2a;--border-stronger:#5f5e5a;--fill-ghost-selected:#444441}}
+body{font-family:var(--font-sans);color:var(--text-primary);background:var(--surface-1);max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.6}
+h1{font-size:22px;font-weight:500}
+p{color:var(--text-secondary);font-size:15px}
+button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--border-stronger);border-radius:var(--radius);background:transparent;color:var(--text-primary);cursor:pointer}
+</style>
+</head>
+<body>
+<h1>The path through the cube</h1>
+<p>Eight corners of a cube, one for each three-place count. The counting path visits them in the order 000, 001, 010 … 111 and back. The single-flip path visits the same corners changing one place at a time. Each is drawn in the cube and along the cube's long diagonal.</p>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px">
+  <button id="bCount">Counting path</button>
+  <button id="bGray">Single-flip path</button>
+  <button id="bPlay" style="min-width:64px">Play</button>
+  <input type="range" id="st" min="0" max="8" step="1" value="8" style="flex:1;min-width:120px" aria-label="Step">
+  <span id="stOut" style="font-size:14px;font-weight:500;min-width:44px;text-align:right">8 of 8</span>
+</div>
+<svg id="pv" width="100%" viewBox="0 0 680 350" role="img" aria-label="Two views of a path over the corners of a cube"></svg>
+<div id="say" style="font-size:14px;color:var(--text-secondary);min-height:22px;margin:4px 0 12px"></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
+  <div style="background:var(--bg-neutral);border-radius:var(--radius);padding:1rem"><div style="font-size:13px;color:var(--text-secondary)">Steps through the centre</div><div id="m1" style="font-size:24px;font-weight:500">2</div></div>
+  <div style="background:var(--bg-neutral);border-radius:var(--radius);padding:1rem"><div style="font-size:13px;color:var(--text-secondary)">Area the loop encloses</div><div id="m2" style="font-size:24px;font-weight:500">0</div></div>
+  <div style="background:var(--bg-neutral);border-radius:var(--radius);padding:1rem"><div style="font-size:13px;color:var(--text-secondary)">Places changed per step</div><div id="m3" style="font-size:24px;font-weight:500">1.75</div></div>
+</div>
+<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text-secondary);margin:12px 0 0">
+  <span><span style="display:inline-block;width:18px;height:3px;background:#888780;vertical-align:middle;margin-right:6px"></span>One place changes</span>
+  <span><span style="display:inline-block;width:18px;height:3px;background:#7F77DD;vertical-align:middle;margin-right:6px"></span>Two places</span>
+  <span><span style="display:inline-block;width:18px;height:3px;background:#D85A30;vertical-align:middle;margin-right:6px"></span>Three places</span>
+  <span>Filled corner: even tetrahedron. Open corner: odd tetrahedron.</span>
+</div>
+<p>Checked by <code>path.py</code> in the same folder. Findings are in section 11 of .</p>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('pv');
+const P={count:[0,1,2,3,4,5,6,7],gray:[0,1,3,2,6,7,5,4]};
+const M={count:['2','0','1.75'],gray:['0','4 (one cube face)','1']};
+const col={1:'#888780',2:'#7F77DD',3:'#D85A30'};
+const kind={1:'one place changes, crossing to the other tetrahedron',2:'two places change, staying on the same tetrahedron',3:'three places change, passing through the centre'};
+const bit=(n,i)=>(n>>i)&1,bits=n=>n.toString(2).padStart(3,'0'),pop=n=>bit(n,0)+bit(n,1)+bit(n,2);
+const cube=n=>[180+150*(bit(n,0)-.5)+100*(bit(n,1)-.5),195-150*(bit(n,2)-.5)-40*(bit(n,1)-.5)];
+const star=n=>{const i=2*bit(n,0)-1,j=2*bit(n,1)-1,k=2*bit(n,2)-1;return[500+67.4*(i-j)/Math.SQRT2,195-67.4*(2*k-i-j)/Math.sqrt(6)]};
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+function txt(s,x,y,anchor,p,strong){const e=el('text',{x:x,y:y,'text-anchor':anchor||'middle',style:'font-size:12px;fill:var(--text-'+(strong?'primary':'secondary')+');font-family:var(--font-sans)'},p);e.textContent=s;return e}
+function line(a,b,st,p){return el('line',Object.assign({x1:a[0],y1:a[1],x2:b[0],y2:b[1]},st),p)}
+const faint={stroke:'var(--border-stronger)','stroke-width':0.5};
+txt('In the cube',180,36,'middle',svg,true);txt('Along the diagonal',500,36,'middle',svg,true);
+for(let a=0;a<8;a++)for(let i=0;i<3;i++){const b=a^(1<<i);if(b>a)line(cube(a),cube(b),faint)}
+el('circle',{cx:180,cy:195,r:2.5,fill:'var(--text-muted)'});
+[[1,3],[3,2],[2,6],[6,4],[4,5],[5,1],[1,2],[2,4],[4,1],[3,5],[5,6],[6,3]].forEach(e=>line(star(e[0]),star(e[1]),faint));
+function corner(pt,n,p){el('circle',{cx:pt[0],cy:pt[1],r:4.5,fill:pop(n)%2?'var(--surface-1)':'var(--text-primary)',stroke:'var(--text-primary)','stroke-width':1},p)}
+const dyn=el('g',{}),top=el('g',{});
+for(let n=0;n<8;n++){const c=cube(n);corner(c,n,top);const dx=c[0]-180,dy=c[1]-195,far=Math.abs(dx)>60;txt(bits(n),c[0]+(far?Math.sign(dx)*12:Math.sign(dx)*8),c[1]+(far?(dy>0?14:-4):(dy>0?22:-14)),far?(dx>0?'start':'end'):'middle',top)}
+for(let n=1;n<7;n++){const s=star(n);corner(s,n,top);const dx=s[0]-500,dy=s[1]-195,L=Math.hypot(dx,dy);txt(bits(n),s[0]+dx/L*20,s[1]+dy/L*20+4,dx>1?'start':dx<-1?'end':'middle',top)}
+corner([500,195],0,top);txt('000·111',490,199,'end',top);
+let mode='count',s=8,timer=null;
+const st=document.getElementById('st'),out=document.getElementById('stOut'),say=document.getElementById('say'),bp=document.getElementById('bPlay');
+function render(){
+  while(dyn.firstChild)dyn.removeChild(dyn.firstChild);
+  const o=P[mode];
+  for(let i=0;i<s;i++){const a=o[i],b=o[(i+1)%8],f=pop(a^b),stl={stroke:col[f],'stroke-width':3,'stroke-linecap':'round'};
+    line(cube(a),cube(b),stl,dyn);const sa=star(a),sb=star(b);if(Math.hypot(sa[0]-sb[0],sa[1]-sb[1])>1)line(sa,sb,stl,dyn)}
+  const cur=o[s%8],c=cube(cur),r=star(cur);
+  el('circle',{cx:c[0],cy:c[1],r:8,fill:'var(--text-accent)'},dyn);el('circle',{cx:r[0],cy:r[1],r:8,fill:'var(--text-accent)'},dyn);
+  out.textContent=s+' of 8';st.value=s;
+  if(s===0)say.textContent='Start at 000.';
+  else{const a=o[s-1],b=o[s%8];say.textContent=bits(a)+' → '+bits(b)+': '+kind[pop(a^b)]+'.'}
+  document.getElementById('m1').textContent=M[mode][0];document.getElementById('m2').textContent=M[mode][1];document.getElementById('m3').textContent=M[mode][2];
+  document.getElementById('bCount').style.background=mode==='count'?'var(--fill-ghost-selected)':'transparent';
+  document.getElementById('bGray').style.background=mode==='gray'?'var(--fill-ghost-selected)':'transparent';
+}
+function stop(){if(timer){clearInterval(timer);timer=null;bp.textContent='Play'}}
+document.getElementById('bCount').onclick=()=>{mode='count';render()};
+document.getElementById('bGray').onclick=()=>{mode='gray';render()};
+st.oninput=()=>{stop();s=Math.round(+st.value);render()};
+bp.onclick=()=>{if(timer){stop();return}if(s>=8)s=0;render();bp.textContent='Pause';timer=setInterval(()=>{s++;render();if(s>=8)stop()},800)};
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Interactive Scale Study: 2^L Wait-Time Horizon & 2-Register Prime-Packing Tax</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-2 space-y-3 min-w-0 text-xs">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <label class="flex items-center gap-2 font-medium">
+        <span>Seed length:</span>
+        <input id="presetSlider" type="range" min="0" max="4" value="0" class="w-28 sm:w-36 accent-[var(--primary)]" />
+        <span id="bitsLabel" class="font-mono font-semibold"></span>
+      </label>
+      <div class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+        <span>2-Register tax demo:</span>
+        <button id="bumpBtn" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] font-mono hover:opacity-90">
+          Count +1
+        </button>
+      </div>
+    </div>
+
+    <!-- Top visual: 1w wait-time horizon -->
+    <div class="space-y-1.5">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <span class="font-semibold">Bottleneck A: Counting up to <code class="font-mono">1w*</code> takes <code class="font-mono">2^(bits)</code> ticks</span>
+        <span id="waitBadge" class="font-mono px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)]"></span>
+      </div>
+      <div id="wordPreview" class="font-mono p-2 rounded bg-[var(--card)] border border-[var(--card-border)] truncate"></div>
+
+      <!-- Log scale bar -->
+      <div class="space-y-1 pt-0.5">
+        <div class="w-full h-3 rounded-full bg-[var(--card)] border border-[var(--card-border)] overflow-hidden relative">
+          <div id="horizonBar" class="h-full transition-all duration-300" style="background: var(--chart-1); width: 5%"></div>
+        </div>
+        <div class="flex justify-between text-[var(--muted-foreground)] font-mono">
+          <span>1 tick</span>
+          <span>1 sec (2³⁰)</span>
+          <span>Universe age (2⁹⁰)</span>
+          <span>Atoms (2²⁶⁶)</span>
+          <span>dot-compact (2⁴⁹⁵²)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom visual: Why 2 unary registers explode -->
+    <div class="pt-2.5 border-t border-[var(--card-border)] space-y-1.5">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <span class="font-semibold">Bottleneck B: Packing 3 numbers into 1 unary register (<code class="font-mono">2^C × 3^W × 5^J</code>)</span>
+        <span id="stateLabel" class="font-mono text-[var(--muted-foreground)]"></span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div class="p-2 rounded bg-[var(--card)] border border-[var(--card-border)] space-y-1">
+          <div class="flex justify-between">
+            <span class="text-[var(--muted-foreground)]">Bit-Native memory</span>
+            <span id="bitCost" class="font-mono font-semibold" style="color: var(--success)"></span>
+          </div>
+          <div id="bitDots" class="font-mono tracking-widest truncate"></div>
+        </div>
+
+        <div class="p-2 rounded bg-[var(--card)] border border-[var(--card-border)] space-y-1">
+          <div class="flex justify-between">
+            <span class="text-[var(--muted-foreground)]">2-Register GIVE/TAKE value</span>
+            <span id="primeCost" class="font-mono font-semibold" style="color: var(--warning)"></span>
+          </div>
+          <div id="primeDots" class="font-mono text-[var(--muted-foreground)] truncate"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const presets = [
+      { name: 'Toy 4-bit seed', bits: 4, sample: '0101', ticks: '21 ticks', wait: 'Instant (< 0.001 ms)', pct: 3, ok: true },
+      { name: '20-bit micro-program', bits: 20, sample: '01101001001101010110', ticks: '~1,048,576 ticks', wait: '~1 millisecond on laptop', pct: 14, ok: true },
+      { name: '64-bit mini-seed', bits: 64, sample: '0100110110100101011100101101...', ticks: '1.8 × 10¹⁹ ticks', wait: '~580 years at 1B ticks/sec', pct: 32, ok: false },
+      { name: 'Jot / BLC Universal VM (~230 bits)', bits: 230, sample: '0001110010111010000101011011...', ticks: '1.7 × 10⁶⁹ ticks', wait: 'Needs checkpoint jump to test handoff', pct: 55, ok: false },
+      { name: 'dot-compact compiler.bin (4,952 bits)', bits: 4952, sample: '0100001010100001110100010010...', ticks: '10¹⁴⁹⁰ ticks', wait: 'Impossible by brute-force counting from 0', pct: 100, ok: false }
+    ];
+
+    let cVal = 2, wVal = 1, jVal = 1;
+
+    function render() {
+      const idx = Number(document.getElementById('presetSlider').value);
+      const p = presets[idx];
+      document.getElementById('bitsLabel').textContent = `${p.bits} bits (${p.name})`;
+      document.getElementById('waitBadge').textContent = `${p.ticks} → ${p.wait}`;
+      document.getElementById('wordPreview').innerHTML =
+        `<span style="color: var(--primary); font-weight: 700">1</span><span class="text-[var(--muted-foreground)]">${p.sample}</span> <span class="text-[var(--muted-foreground)]">← leading 1 bookmark + ${p.bits} seed bits</span>`;
+
+      const bar = document.getElementById('horizonBar');
+      bar.style.width = `${p.pct}%`;
+      bar.style.background = p.ok ? 'var(--success)' : (idx === 3 ? 'var(--warning)' : 'var(--error)');
+
+      // Prime packing comparison
+      const bC = cVal.toString(2), bW = wVal.toString(2), bJ = jVal.toString(2);
+      const totalBits = bC.length + bW.length + bJ.length;
+      const packed = (2n ** BigInt(cVal)) * (3n ** BigInt(wVal)) * (5n ** BigInt(jVal));
+
+      document.getElementById('stateLabel').textContent = `Count=${cVal}, Word=${wVal}, Job=${jVal}`;
+      document.getElementById('bitCost').textContent = `${totalBits} bits total`;
+      document.getElementById('bitDots').textContent = `${bC} | ${bW} | ${bJ}`;
+
+      const packedStr = packed.toLocaleString();
+      document.getElementById('primeCost').textContent = `A = ${packedStr} unary steps!`;
+      const dotCount = Number(packed > 42n ? 42n : packed);
+      document.getElementById('primeDots').textContent = '●'.repeat(dotCount) + (packed > 42n ? ` … (${packedStr} GIVE/TAKE steps per move)` : '');
+    }
+
+    document.getElementById('presetSlider').oninput = render;
+    document.getElementById('bumpBtn').onclick = () => {
+      cVal = cVal >= 9 ? 1 : cVal + 1;
+      if (cVal % 2 === 0) wVal = (wVal % 3) + 1;
+      render();
+    };
+    window.addEventListener('themechange', render);
+    render();
+  </script>
+</body>
+</html>

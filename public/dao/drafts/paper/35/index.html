@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,"><title>What comes back? · One clock</title>
+<style>
+@font-face{font-family:Raleway;src:url(./wolfram/raleway.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+:root{--bg:#000;--ink:#f3f3f3;--soft:#b0b0b0;--mute:#939393;--a:#ffffff;--b:#c9c9c9;--line:#3a3a3a;color-scheme:dark}
+:root.light{--bg:#f3f3f3;--ink:#1a1a1a;--soft:#474747;--mute:#5b5b5b;--a:#555555;--b:#565656;--line:#bbbbbb;color-scheme:light}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px Raleway,sans-serif;font-variant-numeric:lining-nums tabular-nums}
+button,input,select,a{color:inherit;font:inherit;font-variant-numeric:inherit}
+button,input,select{background:transparent;border:0;padding:0;cursor:pointer}button{min-height:34px;white-space:nowrap}
+button:hover,a:hover,button:focus-visible,button[aria-pressed=true]{color:var(--ink)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:1px solid var(--a);outline-offset:3px}
+input[type=range]{appearance:none;width:100%;background:var(--line);height:1px;margin:14px 0;accent-color:var(--ink)}
+input[type=range]::-webkit-slider-thumb{appearance:none;border-radius:50%;background:var(--ink);width:10px;height:10px}
+[hidden]{display:none!important}
+svg{height:18px;width:18px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+#world{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#world:active{cursor:grabbing}
+.topbar,.dock,#stage-labels,#tools,#transport,#names,#inspector,#caption,#compact{position:fixed}
+.topbar{inset:10px 22px auto;display:flex;gap:16px;align-items:center;font-size:12px;color:var(--soft);z-index:6}
+#dao-search{width:min(36vw,248px);color:var(--ink);outline:none;font-size:14px;cursor:text}
+#dao-search::placeholder{color:var(--soft)}
+#search{margin-right:-6px}#all-six{margin-left:auto;color:var(--ink)}#guide-open{font-size:16px}
+#stage-labels{inset:0;pointer-events:none;font-size:11px;color:var(--mute)}
+#stage-labels>*{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+#names{top:44%;left:4.4vw;transform:translateY(-50%);display:flex;flex-direction:column;align-items:start}
+#names button{color:var(--mute);position:relative;text-align:left;font-size:14px;min-height:43px;transition:color .2s}
+#names button[aria-pressed=true],#names button:hover{color:var(--ink)}
+#names button::before{content:"";position:absolute;left:-15px;top:calc(50% - 2.5px);width:5px;height:5px;border-radius:100%;background:transparent}
+#names button[aria-pressed=true]::before{background:var(--a)}
+#compact{display:none}
+#inspector{width:min(20vw,248px);right:3.6vw;top:44%;transform:translateY(-50%)}
+#question{font-size:clamp(17px,1.54vw,24px);font-weight:450;line-height:1.24;margin:0;text-wrap:balance}
+#plot{display:block;width:100%;height:115px;margin:20px 0 14px}
+#numbers{line-height:1.65;color:var(--soft);font-size:13px}
+#numbers span{display:flex;justify-content:space-between;gap:6px}
+#numbers strong{font-weight:550}
+#numbers span:first-child strong,.ice{color:var(--a)}#numbers span:nth-child(2) strong,.gold{color:var(--b)}
+#adjust{font-size:13px;margin-top:13px}
+#adjust label{display:flex;gap:14px;align-items:center;white-space:nowrap}
+#adjust button,#sourceLink{color:var(--soft);font-size:12px;border-bottom:1px solid var(--line);min-height:26px}
+#sourceLink{display:inline-block;text-decoration:none;margin-top:13px;color:var(--mute);min-height:20px}
+#sourceLink:hover,#adjust button:hover{color:var(--ink)}
+#tools,#transport,#caption,.dock{left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center}
+#tools{bottom:162px;gap:24px;font-size:13px;color:var(--soft)}
+#tools button{min-width:64px}
+#tools button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:7px;text-decoration-color:var(--a)}
+#tools i{height:12px;width:1px;background:var(--line)}
+#transport{bottom:91px;width:min(44vw,500px);gap:17px;align-items:start;font-size:12px}
+#tick,#event{min-width:54px;line-height:29px}
+#event{text-align:right}
+#timing{flex:1}
+#steps{display:flex;justify-content:space-between;margin:-6px -10px 0;color:var(--mute)}
+#steps button{min-width:26px;min-height:25px;font-size:11px}
+#steps button[aria-pressed=true]{color:var(--ink)}
+#caption{font-size:13px;line-height:1.35;bottom:54px;height:34px;text-align:center;width:min(94%,840px);text-wrap:balance;color:var(--soft)}
+.dock{bottom:6px;gap:16px;color:var(--soft)}
+.dock button{width:36px;height:40px}#play{color:var(--ink)}
+#library,.sheet{position:fixed;inset:0;background:var(--bg);z-index:5}
+#library{padding:74px 8vw 52px;overflow:auto}.grid{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%}
+.entry{display:grid;place-items:center;min-height:100px}.entry canvas{width:min(22vw,32vh);height:min(22vw,32vh)}
+#library-readout{position:fixed;bottom:18px;left:0;width:100%;text-align:center;pointer-events:none}
+.sheet{z-index:8;overflow:auto;line-height:1.65;padding:60px 7vw 80px}
+article{max-width:645px;margin:auto;font-size:16px}article h1{font-weight:450;font-size:34px}article h2{margin:30px 0 7px;font-size:19px;font-weight:500}
+article p{color:var(--soft);margin:6px 0 12px}article a{color:var(--a);text-underline-offset:4px}
+#close{position:fixed;right:20px;top:14px;font-size:25px;width:36px;background:var(--bg)}
+@media(max-width:930px) and (min-height:601px),(max-width:640px) and (orientation:portrait){
+.topbar{inset:5px 14px auto;gap:13px}#dao-search{font-size:13px;min-width:0;flex:1}
+#names{display:none}#compact{display:flex;inset:45px 0 auto;align-items:center;justify-content:center;gap:15px}
+#compact select{text-align:center;appearance:none;min-width:158px;font-size:15px}#compact button{color:var(--soft);min-width:42px;font-size:20px}
+#inspector{top:auto;bottom:168px;left:6%;width:88%;transform:none;display:grid;grid-template-columns:40% 1fr;column-gap:7%;align-items:center}
+#question{grid-column:1/3;text-align:center;font-size:17px;margin:0 0 9px}
+#plot{height:67px;margin:0;grid-row:2/4}
+#numbers{font-size:12px}#numbers span{line-height:1.55}#adjust{margin:0;font-size:11px}#sourceLink{display:none}
+#tools{bottom:131px;font-size:12px;gap:15px}
+#tools button{min-width:50px}
+#transport{bottom:80px;width:88%;gap:10px}#caption{bottom:44px;font-size:12px;height:36px}
+.dock{bottom:3px}.grid{grid-template-columns:repeat(2,1fr)}.entry canvas{width:min(38vw,23vh);height:min(38vw,23vh)}
+}
+@media(max-height:600px) and (orientation:landscape){
+.topbar{inset:2px 12px auto;font-size:11px}.topbar button{min-height:28px}
+#names{left:3.5vw;top:43%}#names button{min-height:29px;font-size:12px}
+#inspector{right:2.2vw;top:43%;width:23vw}
+#question{font-size:14px}#plot{height:56px;margin:7px 0}#numbers{font-size:11px}#adjust{margin-top:2px;font-size:11px}#sourceLink{display:none}
+#tools{bottom:7px;left:2vw;transform:none;font-size:11px;gap:1.2vw}#tools button{min-width:40px}
+.dock{left:auto;right:2vw;bottom:4px;gap:3px;transform:none}.dock button{width:30px}
+#transport{width:38%;bottom:0;gap:4px;font-size:11px}#caption{bottom:48px;font-size:11px;line-height:1.2;height:28px}
+#tick,#event{min-width:43px}
+}
+
+#names button[aria-pressed=true]{font-weight:520}
+#summary{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;padding:8vh 6vw 60px}
+#summary main{max-width:740px;margin:auto}#summary h1{font-size:clamp(22px,3vw,31px);font-weight:440;margin:0 0 12px}
+#summary p{font-size:14px;line-height:1.6;color:var(--soft);text-wrap:pretty}
+#comparisons{margin:26px 0}#comparisons>button,.colhead{width:100%;display:grid;align-items:baseline;grid-template-columns:1.4fr 1fr 1fr .88fr;text-align:right;font-size:15px;gap:8px}
+#comparisons>button{min-height:62px}#comparisons>button:hover{color:var(--a)}
+#comparisons>*>:first-child{text-align:left}#comparisons small{display:block;font-size:12px;color:var(--mute);padding-top:4px}
+#comparisons b{font-weight:520}#comparisons em{font-style:normal;color:var(--soft);font-size:13px}
+#comparisons .colhead{font-size:12px;color:var(--soft);margin-bottom:20px}
+#summary-close{position:fixed;right:20px;top:10px;font-size:23px;width:35px;background:var(--bg)}
+#summary-controls{display:flex;align-items:center;gap:24px;color:var(--soft)}
+#summary-controls button:first-child{color:var(--ink)}
+#summary-controls input{width:38%;margin-left:auto}
+@media(max-width:650px){
+ #summary{padding:58px 4vw 32px}#summary p{font-size:13px}
+ #comparisons>button,.colhead{font-size:12px;gap:3px;grid-template-columns:1.65fr .95fr .95fr .78fr}
+ #comparisons small,#comparisons em,#comparisons .colhead{font-size:10.5px}
+ #summary-controls{gap:14px;font-size:12px}
+ #all-six{font-size:11px}
+ .topbar{gap:11px}#dao-search{font-size:12px}
+}
+@media(max-width:370px){.topbar{gap:8px;left:9px;right:9px}#dao-search{width:29vw}}
+@media(max-height:720px) and (orientation:portrait){#compact{top:40px}#inspector{bottom:166px}#question{margin-bottom:4px;font-size:15px}#plot{height:52px}#tools{bottom:131px}#transport{bottom:78px}#caption{bottom:43px;height:34px}}
+@media(max-width:610px) and (orientation:landscape){
+ #names button{font-size:10.5px;min-height:24px}#names{left:3.7vw}#inspector{width:26vw;right:1.3vw}#numbers{font-size:10px}
+ #question{font-size:12px}#plot{height:38px}#tools{gap:4px;font-size:10px}#tools button{min-width:0}
+ #transport{width:36%;gap:3px}#transport span{min-width:37px;font-size:10px}
+ #steps button{min-width:14px;font-size:9px}#steps{margin-left:-4px;margin-right:-4px}.dock{gap:0}
+ #adjust label{gap:4px}#caption{font-size:10px}
+}
+</style>
+<canvas id="world" aria-label="A rotating flower on a 72-tick dial. Drag the flower to turn it or the rim to move the clock."></canvas>
+<div id="stage-labels" aria-hidden="true"><span>0</span><span>18</span><span>36</span><span>54</span></div>
+<header class="topbar">
+<button id="search" aria-label="Search studies"><svg id="i-search" viewBox="0 0 18 18"><circle cx="7.5" cy="7.5" r="5.4"/><path d="m12 12 4.6 4.6"/></svg></button>
+<input id="dao-search" type="search" placeholder="What comes back?" aria-label="Find a study">
+<button id="all-six">Compare</button><button id="dim" title="Perspective or orthographic projection (D)">3D</button><button id="layer" title="Cycle layers (L)">All</button>
+<button id="inverse" aria-label="Invert colors (I)"><svg id="i-bits" viewBox="0 0 18 18"><circle cx="5.25" cy="9" r="3.1"/><circle cx="13" cy="9" r="3.1" fill="currentColor"/></svg></button>
+<button id="guide-open" aria-label="Read the paper">?</button>
+</header>
+<nav id="names" aria-label="Studies"></nav>
+<div id="compact"><button id="earlier" aria-label="Previous study">‹</button><select id="study" aria-label="Study"></select><button id="later" aria-label="Next study">›</button></div>
+<section id="inspector"><h1 id="question"></h1><canvas id="plot" aria-hidden="true"></canvas><div id="numbers"></div><div id="adjust"></div><a id="sourceLink">Open study ↗</a></section>
+<section id="tools" aria-label="Common settings"><button id="whole">1 × 72</button><button id="split">2 × 36</button><i></i><button id="two">2 cycles</button><button id="three">3 cycles</button></section>
+<div id="transport"><span class="ice" id="tick"></span><div id="timing"><input type="range" aria-label="Elapsed ticks" id="time" min="0" max="72" step="1" value="36"><div id="steps"></div></div><span id="event" class="gold"></span></div>
+<div id="caption"></div>
+<nav class="dock" aria-label="Playback">
+<button id="shelf" aria-label="All six studies"><svg id="i-index" viewBox="0 0 18 18"><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="1.5"/><circle cx="13" cy="5" r="1.5"/><circle cx="5" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></g></svg></button>
+<button id="prev" aria-label="Previous tick"><svg id="i-prev" viewBox="0 0 18 18"><path d="M11.5 3 5.5 9 11.5 15"/></svg></button>
+<button id="play" aria-label="Play"><svg id="i-play" viewBox="0 0 18 18"><path d="M5 3 L14 9 5 15Z" fill="currentColor"/></svg></button>
+<button id="next" aria-label="Next tick"><svg id="i-next" viewBox="0 0 18 18"><path d="M6.5 3 12.5 9 6.5 15"/></svg></button>
+</nav>
+<section id="library" hidden><div class="grid"></div><div id="library-readout"></div></section>
+<section id="summary" aria-label="Comparison" hidden><button id="summary-close" aria-label="Close comparison">×</button>
+<main><h1>What can the clock tell us?</h1>
+<p id="compare-intro"></p>
+<div id="summary-controls"><button id="loops"></button><button id="cycles"></button><input id="compare-time" aria-label="Comparison tick" type="range" min="0" max="72" step="1"></div>
+<div id="comparisons"></div>
+<p>Choose a row to try its experiment. The last column asks whether the address always suffices, even if these two readings happen to agree. Only the signed offset, length, example interval and qubit follow the cycle switch. The feedback experiment keeps its two-cycle driver.</p>
+<p id="stationarity"></p></main></section>
+<section class="sheet" id="study-sheet" hidden><button id="close" aria-label="Close paper">×</button>
+<article><h1>What comes back?</h1>
+<p>Follow pearl 174. At the first tick we have already pushed it by 0.02. The <span class="ice">blue hand</span> counts elapsed ticks. The <span class="gold">gold hand</span> reads the clock’s address. Drag the flower to turn it. Drag its rim to move the hands.</p>
+<p>One loop visits 72 addresses. Exchange two connections and there are two loops of 36. Start at zero and only the first loop is reachable. The flower keeps moving while the address repeats. Can the address alone tell us what we will see?</p>
+<h2>The test</h2><p>Blue and gold are the two readings. The gold ring on the clock traces one of the available routes. At integer ticks, a reading belongs to the shorter clock exactly when every visit to an address gives the same reading. For a 36-step loop this requires f(t + 36) = f(t). A cosine with k cycles gains a factor of (−1)ᵏ at the half-turn.</p>
+<p>Try 2 × 36 at tick 36. Switch from three cycles to two. Then keep the clock still and change the question. Each small diagram takes its input from the same turn. The control below each diagram changes only that observation.</p>
+<div id="chapters"></div>
+<h2>What we chose</h2><p>The flower and the spring laws come from our earlier model. We chose the clock, the probe, the reference, the metric, the two comparison events and the added correction. The agreement is mathematical within these choices. It supplies no experimental evidence for a common physical theory.</p>
+<p>Space plays or pauses. Left and right step. Up and down change the study. D changes projection, L changes detail, I inverts the page and R resets. At layer 6 a tap on the central pearl sounds a 256 Hz tone. Escape closes this page or the shelf.</p>
+
+</article></section>
+<script src="wolfram/model.js"></script><script src="weinstein/metric.js"></script><script src="levin/model.js"></script>
+<script src="tegmark/graph.js"></script><script src="minkowski/lorentz.js"></script><script src="page-wootters/math.js"></script>
+<script src="framework.js"></script>
+<script>
+function projectHomotopy(x,y,z,d){const f=1/(1+d*d*z/5);return [x*f,y*f]}
+</script>
+<script src="clock.js"></script>
+</html>

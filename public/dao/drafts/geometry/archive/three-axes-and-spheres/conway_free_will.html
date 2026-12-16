@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conway &amp; Kochen · The Free Will Theorem (33 Rays)</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      color: #f3f3f4;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    canvas#world {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas#world:active { cursor: grabbing; }
+
+    .hud-tl {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.74);
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .dots { display: inline-flex; align-items: center; gap: 4px; }
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: transparent;
+      transition: background 180ms ease, border-color 180ms ease;
+    }
+    .dot.on    { background: #ffffff; border-color: #ffffff; }
+    .dot.blue  { background: #5389c7; border-color: #5389c7; }
+    .dot.amber { background: #d99342; border-color: #d99342; }
+
+    .hud-tr {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.46);
+      letter-spacing: 0.03em;
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bottom-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      pointer-events: none;
+    }
+    .caption {
+      text-align: center;
+      padding: 0 22px;
+      min-height: 38px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+    .cap-main {
+      font-size: 14px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.93);
+      letter-spacing: 0.02em;
+    }
+    .cap-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.48);
+      letter-spacing: 0.02em;
+    }
+
+    .act-strip {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      pointer-events: auto;
+    }
+    .act-btn {
+      background: none;
+      border: none;
+      padding: 2px 0 5px;
+      font-family: inherit;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.36);
+      cursor: pointer;
+      position: relative;
+      transition: color 160ms ease;
+    }
+    .act-btn:hover { color: rgba(255, 255, 255, 0.80); }
+    .act-btn.on { color: #ffffff; }
+    .act-btn.on::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #ffffff;
+      transform: translateX(-50%);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .pill {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-family: inherit;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      color: rgba(255, 255, 255, 0.76);
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+    }
+    .pill:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.72); }
+    .pill.on { color: #ffffff; border-color: rgba(255, 255, 255, 0.65); }
+    .pill.play {
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.52);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="world" aria-label="Interactive 3D illustration of Conway and Kochen's Free Will Theorem"></canvas>
+
+  <div class="hud-tl">
+    <span id="hud-dots" class="dots">
+      <span class="dot on"></span><span class="dot blue"></span><span class="dot on"></span>
+    </span>
+    <span id="hud-bits">101</span>
+    <span id="hud-act" style="color:rgba(255,255,255,0.46)">· Peres 33-Ray Cube</span>
+  </div>
+  <div id="hud-tr" class="hud-tr">33 rays in RP² · 16 triads · 0 valid tables</div>
+
+  <div class="bottom-wrap">
+    <div class="caption">
+      <div id="cap-main" class="cap-main">Peres–Conway 33-Ray Cube · 0 pre-assigned 1-0-1 tables exist</div>
+      <div id="cap-sub" class="cap-sub">click any ray dot to play Laplace’s Demon (assign 0 or 1), or run the 6-branch Auto-Proof</div>
+    </div>
+
+    <div class="act-strip" role="tablist" aria-label="Three acts of the Free Will Theorem">
+      <button class="act-btn" data-act="0" title="Act 1: SPIN 1-0-1 rule on projective rays through 0 (Key 1)">1 · SPIN (1-0-1)</button>
+      <button class="act-btn on" data-act="1" title="Act 2: Peres-Conway 33-ray cube & Kochen-Specker contradiction (Key 2)">2 · 33-Ray Cube</button>
+      <button class="act-btn" data-act="2" title="Act 3: TWIN + MIN spacelike lightcones (Key 3)">3 · Twin Lightcones</button>
+    </div>
+
+    <div id="ctrl-row" class="controls"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONWAY & KOCHEN'S FREE WILL THEOREM (2006 / 2009)
+    //
+    //   Act 1 — SPIN: Squared spin-1 along any orthogonal triad yields {1, 0, 1}.
+    //           Opposite vectors +v and -v define the SAME projective ray (RP²).
+    //   Act 2 — 33-RAY PERES CUBE: 1 white cube + three 45°-rotated dual cubes
+    //           define 33 projective rays (66 antipodal cube points), 72 ortho
+    //           pairs, and 16 triads. Every 1-0-1 pre-assignment crashes into an
+    //           amber contradiction (exhausted in 6 symmetry-reduced branches!).
+    //   Act 3 — TWIN + MIN: Entangled spin-0 pair split into spacelike-separated
+    //           lightcones. Because Bob's particle cannot know Alice's triad and
+    //           no 33-ray lookup table exists, Bob's bit cannot be a function of
+    //           the entire past of the universe.
+    // =========================================================================
+
+    const S2 = Math.SQRT2;
+    const VALS = [0, 1, -1, S2, -S2];
+    const RAYS = []; // 33 projective rays in RP²
+
+    function fmtCoord(v) {
+      if (Math.abs(v) < 1e-6) return '0';
+      if (Math.abs(Math.abs(v) - 1) < 1e-6) return v > 0 ? '1' : '−1';
+      return v > 0 ? '√2' : '−√2';
+    }
+
+    // Project unit direction onto the surface of the [-1, 1]³ cube: p / max(|x|,|y|,|z|)
+    function onCubeSurface([x, y, z]) {
+      const m = Math.max(Math.abs(x), Math.abs(y), Math.abs(z)) || 1;
+      return [x / m, y / m, z / m];
+    }
+
+    for (const x of VALS) for (const y of VALS) for (const z of VALS) {
+      const n2 = x * x + y * y + z * z;
+      if (n2 < 0.5 || n2 > 4.0001) continue;
+      if (Math.abs(Math.abs(x) - 1) < 1e-6 && Math.abs(Math.abs(y) - 1) < 1e-6 && Math.abs(Math.abs(z) - 1) < 1e-6) continue;
+      const first = Math.abs(x) > 1e-6 ? x : (Math.abs(y) > 1e-6 ? y : z);
+      if (first < 0) continue;
+      const n = Math.sqrt(n2);
+      const u = [x / n, y / n, z / n];
+      if (RAYS.some(r => Math.abs(u[0] * r.u[0] + u[1] * r.u[1] + u[2] * r.u[2]) > 1 - 1e-7)) continue;
+      const pPos = onCubeSurface(u);
+      const pNeg = [-pPos[0], -pPos[1], -pPos[2]];
+      RAYS.push({
+        id: RAYS.length,
+        raw: [x, y, z],
+        lbl: `(${fmtCoord(x)}, ${fmtCoord(y)}, ${fmtCoord(z)})`,
+        u,
+        pPos,
+        pNeg,
+      });
+    }
+
+    const dotZero = (i, j) =>
+      Math.abs(RAYS[i].u[0] * RAYS[j].u[0] + RAYS[i].u[1] * RAYS[j].u[1] + RAYS[i].u[2] * RAYS[j].u[2]) < 1e-7;
+
+    const ADJ = Array.from({ length: 33 }, () => []);
+    const TRIADS = [];
+    for (let i = 0; i < 33; i++) {
+      for (let j = i + 1; j < 33; j++) {
+        if (!dotZero(i, j)) continue;
+        ADJ[i].push(j);
+        ADJ[j].push(i);
+        for (let k = j + 1; k < 33; k++) {
+          if (dotZero(i, k) && dotZero(j, k)) TRIADS.push([i, j, k]);
+        }
+      }
+    }
+
+    // Standard [-1, 1]³ cube + three 45°-rotated dual cubes (Conway & Kochen 2009 figure!)
+    const CUBE_BASE = [];
+    for (let i = 0; i < 8; i++) {
+      CUBE_BASE.push([(i & 4) ? 1 : -1, (i & 2) ? 1 : -1, (i & 1) ? 1 : -1]);
+    }
+    const CUBE_EDGES = [];
+    for (let i = 0; i < 8; i++)
+      for (let j = i + 1; j < 8; j++) {
+        const d = i ^ j;
+        if (d === 1 || d === 2 || d === 4) CUBE_EDGES.push([i, j]);
+      }
+
+    const c45 = Math.SQRT1_2;
+    const DUAL_CUBES = [
+      CUBE_BASE.map(([x, y, z]) => [x, (y - z) * c45, (y + z) * c45]), // 45° about X
+      CUBE_BASE.map(([x, y, z]) => [(x + z) * c45, y, (-x + z) * c45]), // 45° about Y
+      CUBE_BASE.map(([x, y, z]) => [(x - y) * c45, (x + y) * c45, z]), // 45° about Z
+    ];
+
+    // --- 1-0-1 CONSTRAINT PROPAGATOR & EXHAUSTIVE 6-BRANCH PROOF BUILDER ---
+    function propagate(seedAssign) {
+      const a = Int8Array.from(seedAssign);
+      const log = [];
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (let i = 0; i < 33; i++) {
+          if (a[i] !== 0) continue;
+          for (const nb of ADJ[i]) {
+            if (a[nb] === 0) {
+              return { ok: false, a, log, conflict: { type: '0 ⊥ 0', rays: [i, nb] } };
+            }
+            if (a[nb] === -1) {
+              a[nb] = 1;
+              log.push({ ray: nb, val: 1, why: `⊥ ${RAYS[i].lbl} = 0` });
+              changed = true;
+            }
+          }
+        }
+        for (const [i, j, k] of TRIADS) {
+          const vi = a[i], vj = a[j], vk = a[k];
+          if (vi === 1 && vj === 1 && vk === 1) {
+            return { ok: false, a, log, conflict: { type: '1-1-1 triad', rays: [i, j, k] } };
+          }
+          if (vi === 1 && vj === 1 && vk === -1) {
+            a[k] = 0; log.push({ ray: k, val: 0, why: `1-0-1 with ${RAYS[i].lbl}, ${RAYS[j].lbl}` }); changed = true;
+          } else if (vi === 1 && vk === 1 && vj === -1) {
+            a[j] = 0; log.push({ ray: j, val: 0, why: `1-0-1 with ${RAYS[i].lbl}, ${RAYS[k].lbl}` }); changed = true;
+          } else if (vj === 1 && vk === 1 && vi === -1) {
+            a[i] = 0; log.push({ ray: i, val: 0, why: `1-0-1 with ${RAYS[j].lbl}, ${RAYS[k].lbl}` }); changed = true;
+          }
+        }
+      }
+      return { ok: true, a, log, conflict: null };
+    }
+
+    // Build all 6 exhaustive contradiction branches starting WLOG from (0, 0, 1) = 0
+    const PROOF_BRANCHES = [];
+    {
+      const idxZ = RAYS.findIndex(r => r.raw[0] === 0 && r.raw[1] === 0 && Math.abs(r.raw[2] - 1) < 1e-6);
+      function buildBranches(assign, choices) {
+        const res = propagate(assign);
+        if (!res.ok) {
+          PROOF_BRANCHES.push({ choices, finalAssign: res.a, conflict: res.conflict, forcedCount: res.log.length });
+          return;
+        }
+        let bestT = null, open = [];
+        for (const t of TRIADS) {
+          const u = t.filter(x => res.a[x] === -1);
+          if (u.length > 0 && (bestT === null || u.length < open.length)) { bestT = t; open = u; }
+        }
+        if (bestT && open.length === 2) {
+          for (const zRay of open) {
+            const nx = Int8Array.from(res.a); nx[zRay] = 0;
+            buildBranches(nx, [...choices, `${RAYS[zRay].lbl} = 0`]);
+          }
+        } else {
+          const pick = open[0];
+          for (const v of [0, 1]) {
+            const nx = Int8Array.from(res.a); nx[pick] = v;
+            buildBranches(nx, [...choices, `${RAYS[pick].lbl} = ${v}`]);
+          }
+        }
+      }
+      const start = new Int8Array(33).fill(-1);
+      start[idxZ] = 0;
+      buildBranches(start, [`${RAYS[idxZ].lbl} = 0`]);
+    }
+
+    // --- UI & SCENE STATE ---
+    let actIdx = 1; // Open directly on Act 2: the iconic 33-Ray Peres-Conway Cube!
+    let showDualCubes = true;
+    let orbitOn = true;
+
+    // Act 1 state (single rotatable triad + 1-0-1 throw)
+    let spinZeroAxis = 2; // which of X(0), Y(1), Z(2) gets 0; the other two get 1
+    let spinFlash = 1;
+
+    // Act 2 state (Peres 33-ray cube: Demon coloring + 6-branch Auto-Proof)
+    let userSeeds = new Int8Array(33).fill(-1);
+    let activeAssign = new Int8Array(33).fill(-1);
+    let activeConflict = null;
+    let nextClickVal = 0; // toggle whether clicking an empty ray tries 0 (blue) or 1 (white)
+    let autoProofOn = true;
+    let branchIdx = 0;
+    let branchClock = 0;
+    const BRANCH_HOLD = 2.8;
+
+    // Act 3 state (Spacelike Twin Lightcones: Alice triad vs Bob single ray)
+    let aliceTriadIdx = 0;
+    let bobRayIdx = TRIADS[0][2];
+    let twinOutcome = [1, 1, 0]; // live quantum throw generated ON THE SPOT at measurement!
+    let twinPulse = 1;
+
+    let rotY = 0.54, rotX = 0.34;
+    let dragging = false, dragStart = null, moved = 0;
+    let hoverRay = -1;
+
+    function loadProofBranch(bIdx) {
+      branchIdx = (bIdx + PROOF_BRANCHES.length) % PROOF_BRANCHES.length;
+      const br = PROOF_BRANCHES[branchIdx];
+      activeAssign = Int8Array.from(br.finalAssign);
+      activeConflict = br.conflict;
+      updateHud();
+    }
+
+    function applyUserDemonClick(rayId) {
+      autoProofOn = false;
+      if (userSeeds[rayId] !== -1) {
+        userSeeds[rayId] = -1;
+      } else {
+        userSeeds[rayId] = nextClickVal;
+      }
+      const res = propagate(userSeeds);
+      activeAssign = res.a;
+      activeConflict = res.conflict;
+      renderControls();
+      updateHud();
+    }
+
+    function throwTwinRound(matchAlice = true) {
+      aliceTriadIdx = Math.floor(Math.random() * TRIADS.length);
+      const tr = TRIADS[aliceTriadIdx];
+      bobRayIdx = matchAlice ? tr[Math.floor(Math.random() * 3)] : Math.floor(Math.random() * 33);
+      const zPos = Math.floor(Math.random() * 3);
+      twinOutcome = [0, 1, 2].map(k => (k === zPos ? 0 : 1));
+      twinPulse = 0;
+      updateHud();
+    }
+
+    function renderControls() {
+      const row = document.getElementById('ctrl-row');
+      row.innerHTML = '';
+      const mk = (lbl, cls, fn, title = '') => {
+        const b = document.createElement('button');
+        b.className = 'pill ' + cls;
+        b.textContent = lbl;
+        if (title) b.title = title;
+        b.addEventListener('click', fn);
+        row.appendChild(b);
+      };
+
+      if (actIdx === 0) {
+        mk('Measure 1-0-1', 'play', () => {
+          spinZeroAxis = (spinZeroAxis + 1 + Math.floor(Math.random() * 2)) % 3;
+          spinFlash = 0;
+          updateHud();
+        }, 'Measure squared spin along orthogonal triad (Space)');
+        mk(orbitOn ? 'Orbit · on' : 'Orbit · off', orbitOn ? 'on' : '', () => {
+          orbitOn = !orbitOn; renderControls();
+        });
+      } else if (actIdx === 1) {
+        mk(autoProofOn ? 'Pause proof' : 'Auto-proof (6/6)', 'play', () => {
+          autoProofOn = !autoProofOn;
+          if (autoProofOn) { userSeeds.fill(-1); branchClock = 0; loadProofBranch(branchIdx); }
+          renderControls();
+        }, 'Step automatically through all 6 contradiction branches (Space)');
+        mk(`Branch ${branchIdx + 1}/${PROOF_BRANCHES.length}`, '', () => {
+          autoProofOn = false; userSeeds.fill(-1); loadProofBranch(branchIdx + 1); renderControls();
+        }, 'Next proof branch (→)');
+        mk(nextClickVal === 0 ? 'Click assigns: 0 (blue)' : 'Click assigns: 1 (white)', 'on', () => {
+          nextClickVal = nextClickVal === 0 ? 1 : 0; renderControls();
+        }, 'Toggle whether clicking a ray assigns 0 or 1');
+        mk('Clear table', '', () => {
+          autoProofOn = false; userSeeds.fill(-1); activeAssign.fill(-1); activeConflict = null;
+          renderControls(); updateHud();
+        });
+        mk(showDualCubes ? '45° cubes · on' : '45° cubes · off', showDualCubes ? 'on' : '', () => {
+          showDualCubes = !showDualCubes; renderControls();
+        }, 'Toggle the three 45°-rotated dual cubes (Key C)');
+      } else {
+        mk('Throw entangled pair', 'play', () => throwTwinRound(true), 'Generate fresh spacelike TWIN measurement (Space)');
+        mk('Random axes', '', () => throwTwinRound(false));
+      }
+    }
+
+    function updateHud() {
+      document.querySelectorAll('.act-btn').forEach((b, i) => b.classList.toggle('on', i === actIdx));
+      const dots = document.querySelectorAll('#hud-dots .dot');
+
+      if (actIdx === 0) {
+        const bits = [0, 1, 2].map(i => (i === spinZeroAxis ? 0 : 1));
+        dots.forEach((d, i) => { d.className = 'dot ' + (bits[i] ? 'on' : 'blue'); });
+        document.getElementById('hud-bits').textContent = bits.join('');
+        document.getElementById('hud-act').textContent = '· Act 1: SPIN Axiom';
+        document.getElementById('hud-tr').textContent = 'RP² projective rays (v ≡ −v) · sum = 2';
+        document.getElementById('cap-main').textContent =
+          `SPIN · every orthogonal triad yields {1, 0, 1} (current: ${bits.join(' · ')})`;
+        document.getElementById('cap-sub').textContent =
+          'opposite points +v and −v across 0 are the same axis · two perpendicular rays can never both be 0';
+      } else if (actIdx === 1) {
+        const hasConflict = Boolean(activeConflict);
+        dots.forEach((d, i) => {
+          d.className = 'dot ' + (hasConflict ? 'amber' : (i === 1 ? 'blue' : 'on'));
+        });
+        document.getElementById('hud-bits').textContent = hasConflict ? 'ERR' : '101';
+        document.getElementById('hud-act').textContent = '· Act 2: Peres–Conway 33 Rays';
+        document.getElementById('hud-tr').textContent = '33 rays · 72 ortho pairs · 16 triads · 0 solutions';
+
+        if (hoverRay >= 0) {
+          const r = RAYS[hoverRay];
+          const v = activeAssign[hoverRay];
+          const st = v === -1 ? 'unassigned' : (v === 1 ? 'assigned 1 (white)' : 'assigned 0 (blue)');
+          document.getElementById('cap-main').textContent =
+            `Ray #${hoverRay + 1} · ${r.lbl} ≡ −${r.lbl} · ${st}`;
+          document.getElementById('cap-sub').textContent =
+            `${ADJ[hoverRay].length} orthogonal neighbor rays in cube · click to test pre-assigning ${nextClickVal}`;
+          return;
+        }
+
+        if (autoProofOn || userSeeds.every(v => v === -1)) {
+          if (activeConflict) {
+            const br = PROOF_BRANCHES[branchIdx];
+            const cNames = activeConflict.rays.map(id => RAYS[id].lbl).join(' , ');
+            document.getElementById('cap-main').textContent =
+              `Branch ${branchIdx + 1}/${PROOF_BRANCHES.length} (${br.choices.join(' → ')}) ⇒ CONTRADICTION (${activeConflict.type} on ${cNames})`;
+            document.getElementById('cap-sub').textContent =
+              'all 6 branches collide in amber · 0 out of 2³³ pre-written lookup tables survive SPIN';
+          } else {
+            document.getElementById('cap-main').textContent =
+              'Play Laplace’s Demon · click any ray dot to try pre-writing a 1-0-1 table';
+            document.getElementById('cap-sub').textContent =
+              'every 0 forces its orthogonal peers to 1; every two 1s in a triad force the third to 0';
+          }
+        } else {
+          const assignedCount = activeAssign.filter(v => v !== -1).length;
+          if (activeConflict) {
+            const cNames = activeConflict.rays.map(id => RAYS[id].lbl).join(' , ');
+            document.getElementById('cap-main').textContent =
+              `Demon table crashed! Contradiction (${activeConflict.type}) forced on ${cNames}`;
+            document.getElementById('cap-sub').textContent =
+              `${assignedCount}/33 rays forced before collision · click the seeded ray to undo or Clear table`;
+          } else {
+            document.getElementById('cap-main').textContent =
+              `${assignedCount}/33 rays assigned so far · no collision yet — click another open ray!`;
+            document.getElementById('cap-sub').textContent =
+              'keep assigning open gray rays — forced 1-0-1 deductions will inevitably trap the cube';
+          }
+        }
+      } else {
+        const tr = TRIADS[aliceTriadIdx];
+        const matchSlot = tr.indexOf(bobRayIdx);
+        const bobBit = matchSlot >= 0 ? twinOutcome[matchSlot] : (Math.random() < 0.66 ? 1 : 0);
+        dots.forEach((d, i) => { d.className = 'dot ' + (twinOutcome[i] ? 'on' : 'blue'); });
+        document.getElementById('hud-bits').textContent = twinOutcome.join('');
+        document.getElementById('hud-act').textContent = '· Act 3: TWIN + MIN Lightcones';
+        document.getElementById('hud-tr').textContent = 'spacelike separated · outside each other’s lightcones';
+        document.getElementById('cap-main').textContent =
+          matchSlot >= 0
+            ? `TWIN match on ${RAYS[bobRayIdx].lbl}: Alice got (${twinOutcome.join(',')}) · Bob got ${bobBit} — generated live, not from past`
+            : `Spacelike throw: Alice triad #${aliceTriadIdx + 1} (${twinOutcome.join(',')}) · Bob ray ${RAYS[bobRayIdx].lbl} → ${bobBit}`;
+        document.getElementById('cap-sub').textContent =
+          'MIN: Bob cannot see Alice’s triad · Act 2: no 33-ray table exists ⇒ response is not a function of past history';
+      }
+    }
+
+    // --- 3D RENDERING ---
+    const cv = document.getElementById('world');
+    const ctx = cv.getContext('2d');
+    let rayScreenPts = []; // { rayId, sx, sy } for picking in Act 2
+
+    function proj(p, w, h, scaleMul = 0.25) {
+      const [x, y, z] = p;
+      const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+      const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+      const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+      const fov = 4.8;
+      const base = Math.min(w, h) * scaleMul;
+      const sc = base * (fov / (fov - z2));
+      return { sx: w / 2 + x1 * sc, sy: h / 2 - y2 * sc, z: z2 };
+    }
+
+    function drawWireCube(verts, color, alpha, width, w, h) {
+      const pts = verts.map(v => proj(v, w, h));
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = width;
+      CUBE_EDGES.forEach(([a, b]) => {
+        ctx.beginPath();
+        ctx.moveTo(pts[a].sx, pts[a].sy);
+        ctx.lineTo(pts[b].sx, pts[b].sy);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function drawAct1(w, h) {
+      // Faint reference cube + 3 bold orthogonal projective axes passing straight through 0!
+      drawWireCube(CUBE_BASE, '#ffffff', 0.14, 0.9, w, h);
+      const axes = [
+        { lbl: 'X', pos: [ 1.18, 0, 0], neg: [-1.18, 0, 0] },
+        { lbl: 'Y', pos: [0,  1.18, 0], neg: [0, -1.18, 0] },
+        { lbl: 'Z', pos: [0, 0,  1.18], neg: [0, 0, -1.18] },
+      ];
+      const o = proj([0, 0, 0], w, h);
+
+      // 90° right-angle arcs near 0
+      const rArc = 0.24;
+      [[0,1],[1,2],[0,2]].forEach(([i, j]) => {
+        const a = [0,0,0], b = [0,0,0], c = [0,0,0];
+        a[i] = rArc; b[i] = rArc; b[j] = rArc; c[j] = rArc;
+        const pa = proj(a,w,h), pb = proj(b,w,h), pc = proj(c,w,h);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy); ctx.lineTo(pb.sx, pb.sy); ctx.lineTo(pc.sx, pc.sy); ctx.stroke();
+        ctx.restore();
+      });
+
+      axes.forEach((ax, idx) => {
+        const isZero = idx === spinZeroAxis;
+        const p1 = proj(ax.pos, w, h), p2 = proj(ax.neg, w, h);
+        const col = isZero ? '#5389c7' : '#ffffff';
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = isZero ? 1.5 : 2.1;
+        if (isZero) ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+        ctx.setLineDash([]);
+
+        [p1, p2].forEach((pt, endIdx) => {
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, isZero ? 4.5 : 5.2, 0, Math.PI * 2);
+          if (isZero) {
+            ctx.fillStyle = '#000000'; ctx.fill();
+            ctx.strokeStyle = '#5389c7'; ctx.lineWidth = 1.8; ctx.stroke();
+          } else {
+            ctx.fillStyle = '#ffffff'; ctx.fill();
+          }
+          ctx.font = '500 12px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.fillStyle = isZero ? '#86b5e8' : '#ffffff';
+          const sign = endIdx === 0 ? '+' : '−';
+          ctx.fillText(`${sign}${ax.lbl} → ${isZero ? '0' : '1'}`, pt.sx + 9, pt.sy + 4);
+        });
+        ctx.restore();
+      });
+
+      // Origin 0
+      ctx.save();
+      ctx.beginPath(); ctx.arc(o.sx, o.sy, 4.4, 0, Math.PI * 2);
+      ctx.fillStyle = '#000000'; ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawAct2(w, h) {
+      // 1. Standard white Peres cube + optional three 45°-rotated dual cubes
+      drawWireCube(CUBE_BASE, '#ffffff', 0.28, 1.0, w, h);
+      if (showDualCubes) {
+        const dualCols = ['#5389c7', '#d99342', '#9aa6b8'];
+        DUAL_CUBES.forEach((verts, idx) => drawWireCube(verts, dualCols[idx], 0.16, 0.85, w, h));
+      }
+
+      const conflictSet = new Set(activeConflict ? activeConflict.rays : []);
+      const hoverAdj = new Set(hoverRay >= 0 ? ADJ[hoverRay] : []);
+      rayScreenPts = [];
+
+      // 2. All 33 projective rays passing straight through 0 (pPos <-> pNeg)
+      RAYS.forEach((r, i) => {
+        const p1 = proj(r.pPos, w, h), p2 = proj(r.pNeg, w, h);
+        rayScreenPts.push({ rayId: i, sx: p1.sx, sy: p1.sy }, { rayId: i, sx: p2.sx, sy: p2.sy });
+
+        const val = activeAssign[i];
+        const isConf = conflictSet.has(i);
+        const isHov = i === hoverRay;
+        const isNbr = hoverAdj.has(i);
+
+        let col = 'rgba(255,255,255,0.22)';
+        let lw = 0.75;
+        let alpha = 0.35;
+        if (isConf) { col = '#d99342'; lw = 2.4; alpha = 1.0; }
+        else if (isHov) { col = '#ffffff'; lw = 2.0; alpha = 1.0; }
+        else if (val === 0) { col = '#5389c7'; lw = 1.45; alpha = hoverRay >= 0 && !isNbr ? 0.28 : 0.88; }
+        else if (val === 1) { col = '#ffffff'; lw = 0.95; alpha = hoverRay >= 0 && !isNbr ? 0.18 : 0.50; }
+        else if (isNbr) { col = '#86b5e8'; lw = 1.2; alpha = 0.75; }
+
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = lw;
+        ctx.globalAlpha = alpha;
+        if (val === 0 && !isConf) ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Draw both antipodal endpoints (v ≡ −v!)
+        [p1, p2].forEach((pt, endIdx) => {
+          ctx.save();
+          ctx.globalAlpha = isConf || isHov ? 1 : (hoverRay >= 0 && !isNbr ? 0.24 : 0.94);
+          const rad = isConf ? 5.6 : (isHov ? 5.2 : (val === -1 ? 2.6 : 3.7));
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, rad, 0, Math.PI * 2);
+          if (isConf) {
+            ctx.fillStyle = '#d99342'; ctx.fill();
+            ctx.beginPath(); ctx.arc(pt.sx, pt.sy, rad + 4, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(217, 147, 66, 0.55)'; ctx.lineWidth = 1.3; ctx.stroke();
+          } else if (val === 0) {
+            ctx.fillStyle = '#000000'; ctx.fill();
+            ctx.strokeStyle = '#5389c7'; ctx.lineWidth = 1.7; ctx.stroke();
+          } else if (val === 1) {
+            ctx.fillStyle = '#ffffff'; ctx.fill();
+          } else {
+            ctx.fillStyle = 'rgba(255,255,255,0.38)'; ctx.fill();
+          }
+
+          if ((isConf || isHov) && endIdx === 0) {
+            ctx.font = '500 11px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillStyle = isConf ? '#f2b66d' : '#ffffff';
+            ctx.fillText(r.lbl, pt.sx + 8, pt.sy + 4);
+          }
+          ctx.restore();
+        });
+      });
+
+      // Highlight the colliding orthogonal chord(s) in warm amber so the geometric trap is unmistakable!
+      if (activeConflict) {
+        const cr = activeConflict.rays;
+        ctx.save();
+        ctx.strokeStyle = '#d99342';
+        ctx.lineWidth = 1.8;
+        ctx.globalAlpha = 0.92;
+        for (let a = 0; a < cr.length; a++) {
+          for (let b = a + 1; b < cr.length; b++) {
+            const pA = proj(RAYS[cr[a]].pPos, w, h);
+            const pB = proj(RAYS[cr[b]].pPos, w, h);
+            ctx.beginPath(); ctx.moveTo(pA.sx, pA.sy); ctx.lineTo(pB.sx, pB.sy); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // Empty 0 center
+      const o = proj([0, 0, 0], w, h);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(o.sx, o.sy, 4.0, 0, Math.PI * 2);
+      ctx.fillStyle = '#000000'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawLightconeAt(cx2d, cy2d, coneW, coneH, color, label, sub) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.42;
+      ctx.lineWidth = 1.1;
+      // Double cone (past + future lightcone)
+      ctx.beginPath();
+      ctx.moveTo(cx2d - coneW, cy2d - coneH); ctx.lineTo(cx2d + coneW, cy2d + coneH);
+      ctx.moveTo(cx2d + coneW, cy2d - coneH); ctx.lineTo(cx2d - coneW, cy2d + coneH);
+      ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx2d, cy2d - coneH, coneW, coneW * 0.24, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx2d, cy2d + coneH, coneW, coneW * 0.24, 0, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.globalAlpha = 0.88;
+      ctx.font = '500 12px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.fillText(label, cx2d, cy2d - coneH - 18);
+      ctx.font = '400 11px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.52)';
+      ctx.fillText(sub, cx2d, cy2d + coneH + 22);
+      ctx.restore();
+    }
+
+    function drawAct3(w, h) {
+      // Two spacelike-separated Minkowski lightcones (Alice left, Bob right) fed by entangled spin-0 singlet at 0!
+      const cy = h * 0.45;
+      const dx = Math.min(w * 0.27, 260);
+      const ax = w / 2 - dx, bx = w / 2 + dx;
+      const sx = w / 2, sy = cy + 88;
+      const coneW = Math.min(w * 0.11, 96), coneH = Math.min(h * 0.18, 110);
+
+      // Entangled singlet worldlines from 0 source (sx, sy) -> Alice (ax, cy) and Bob (bx, cy)
+      const prog = Math.min(1, twinPulse);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ax, cy); ctx.moveTo(sx, sy); ctx.lineTo(bx, cy); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Traveling entangled particle wavepackets
+      [[ax, '#5389c7'], [bx, '#ffffff']].forEach(([tx, col]) => {
+        const px = sx + (tx - sx) * prog, py = sy + (cy - sy) * prog;
+        ctx.beginPath(); ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = col; ctx.fill();
+      });
+
+      // Spacelike barrier between Alice and Bob ("NO SIGNAL < c")
+      ctx.strokeStyle = 'rgba(217, 147, 66, 0.35)';
+      ctx.setLineDash([2, 5]);
+      ctx.beginPath(); ctx.moveTo(ax + coneW + 14, cy); ctx.lineTo(bx - coneW - 14, cy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillStyle = 'rgba(217, 147, 66, 0.80)';
+      ctx.textAlign = 'center';
+      ctx.fillText('spacelike separated (MIN) · no signal', w / 2, cy - 8);
+
+      // Source 0
+      ctx.beginPath(); ctx.arc(sx, sy, 5.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#000000'; ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.68)';
+      ctx.fillText('0 · spin-0 singlet (TWIN)', sx, sy + 20);
+      ctx.restore();
+
+      drawLightconeAt(ax, cy, coneW, coneH, '#5389c7', 'Alice · chooses 1 of 16 triads', 'past lightcone A');
+      drawLightconeAt(bx, cy, coneW, coneH, '#ffffff', 'Bob · chooses 1 of 33 rays', 'past lightcone B');
+
+      // Mini 3D projected Alice triad at (ax, cy) and Bob ray at (bx, cy)!
+      const tr = TRIADS[aliceTriadIdx];
+      const sc = coneW * 0.58;
+      const rot3D = ([x, y, z]) => {
+        const cY = Math.cos(rotY), sY = Math.sin(rotY), cX = Math.cos(rotX), sX = Math.sin(rotX);
+        const x1 = x * cY - z * sY, z1 = x * sY + z * cY;
+        const y2 = y * cX - z1 * sX;
+        return [x1 * sc, -y2 * sc];
+      };
+
+      tr.forEach((rId, slot) => {
+        const [ox, oy] = rot3D(RAYS[rId].u);
+        const bit = twinOutcome[slot];
+        ctx.save();
+        ctx.strokeStyle = bit ? '#ffffff' : '#5389c7';
+        ctx.lineWidth = rId === bobRayIdx ? 2.4 : 1.5;
+        ctx.beginPath(); ctx.moveTo(ax - ox, cy - oy); ctx.lineTo(ax + ox, cy + oy); ctx.stroke();
+        ctx.beginPath(); ctx.arc(ax + ox, cy + oy, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = bit ? '#ffffff' : '#5389c7'; ctx.fill();
+        ctx.restore();
+      });
+
+      {
+        const [ox, oy] = rot3D(RAYS[bobRayIdx].u);
+        const matchSlot = tr.indexOf(bobRayIdx);
+        const bit = matchSlot >= 0 ? twinOutcome[matchSlot] : 1;
+        ctx.save();
+        ctx.strokeStyle = bit ? '#ffffff' : '#5389c7';
+        ctx.lineWidth = 2.3;
+        ctx.beginPath(); ctx.moveTo(bx - ox, cy - oy); ctx.lineTo(bx + ox, cy + oy); ctx.stroke();
+        ctx.beginPath(); ctx.arc(bx + ox, cy + oy, 4.4, 0, Math.PI * 2);
+        ctx.fillStyle = bit ? '#ffffff' : '#5389c7'; ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = window.innerWidth, h = window.innerHeight;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, w, h);
+
+      if (actIdx === 0) drawAct1(w, h);
+      else if (actIdx === 1) drawAct2(w, h);
+      else drawAct3(w, h);
+    }
+
+    let lastTs = null;
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+
+      if (orbitOn && !dragging) rotY += dt * 0.20;
+      if (spinFlash < 1) spinFlash = Math.min(1, spinFlash + dt * 2.2);
+      if (twinPulse < 1) twinPulse = Math.min(1, twinPulse + dt * 1.6);
+
+      if (actIdx === 1 && autoProofOn) {
+        branchClock += dt;
+        if (branchClock >= BRANCH_HOLD) {
+          branchClock = 0;
+          loadProofBranch(branchIdx + 1);
+          renderControls();
+        }
+      }
+
+      draw();
+      requestAnimationFrame(tick);
+    }
+
+    function pickRay(clientX, clientY) {
+      if (actIdx !== 1) return -1;
+      let best = -1, bestD = 16;
+      for (const pt of rayScreenPts) {
+        const d = Math.hypot(pt.sx - clientX, pt.sy - clientY);
+        if (d < bestD) { bestD = d; best = pt.rayId; }
+      }
+      return best;
+    }
+
+    cv.addEventListener('pointerdown', e => {
+      dragging = true; moved = 0; dragStart = { x: e.clientX, y: e.clientY };
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (dragging && dragStart) {
+        const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
+        moved += Math.hypot(dx, dy);
+        rotY += dx * 0.006;
+        rotX = Math.max(-1.3, Math.min(1.3, rotX + dy * 0.006));
+        dragStart = { x: e.clientX, y: e.clientY };
+      } else {
+        const h = pickRay(e.clientX, e.clientY);
+        if (h !== hoverRay) {
+          hoverRay = h;
+          cv.style.cursor = h >= 0 ? 'pointer' : 'grab';
+          updateHud();
+        }
+      }
+    });
+    cv.addEventListener('pointerup', e => {
+      if (moved < 6 && actIdx === 1) {
+        const hit = pickRay(e.clientX, e.clientY);
+        if (hit >= 0) applyUserDemonClick(hit);
+      }
+      dragging = false;
+    });
+
+    function setAct(idx) {
+      actIdx = (idx + 3) % 3;
+      hoverRay = -1;
+      renderControls();
+      updateHud();
+    }
+
+    document.querySelectorAll('.act-btn').forEach(btn => {
+      btn.addEventListener('click', () => setAct(Number(btn.dataset.act)));
+    });
+
+    window.addEventListener('keydown', e => {
+      if (e.key === '1') setAct(0);
+      else if (e.key === '2') setAct(1);
+      else if (e.key === '3') setAct(2);
+      else if (e.key === 'c' || e.key === 'C') {
+        if (actIdx === 1) { showDualCubes = !showDualCubes; renderControls(); }
+      } else if (e.code === 'ArrowRight' && actIdx === 1) {
+        autoProofOn = false; userSeeds.fill(-1); loadProofBranch(branchIdx + 1); renderControls();
+      } else if (e.code === 'ArrowLeft' && actIdx === 1) {
+        autoProofOn = false; userSeeds.fill(-1); loadProofBranch(branchIdx - 1); renderControls();
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        if (actIdx === 0) { spinZeroAxis = (spinZeroAxis + 1) % 3; updateHud(); }
+        else if (actIdx === 1) { autoProofOn = !autoProofOn; renderControls(); }
+        else throwTwinRound(true);
+      }
+    });
+
+    loadProofBranch(0);
+    renderControls();
+    updateHud();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

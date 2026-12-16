@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animated Lightning Flash · Kabbalistic Tree of Life</title>
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #9696a0;
+      --card: #151518;
+      --card-border: #26262c;
+      --border: #2e2e36;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-2: #f5b942;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #5f5f68;
+        --card: #f5f5f7;
+        --card-border: #e4e4ea;
+        --border: #d4d4dc;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-2: #c27803;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+    .page { max-width: 700px; margin: 28px auto; padding: 0 18px 36px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .topbar h1 { font-size: 18px; font-weight: 600; margin: 0; }
+    .back { font-size: 12px; color: var(--muted-foreground); text-decoration: none; }
+    .back:hover { color: var(--foreground); text-decoration: underline; }
+    .controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--card-border); font-size: 12px;
+    }
+    .btn-row { display: flex; align-items: center; gap: 6px; }
+    .btn {
+      padding: 5px 11px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--card); color: var(--foreground); font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .btn.primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+    .seg {
+      display: inline-flex; align-items: center; gap: 2px;
+      border-radius: 6px; border: 1px solid var(--border); background: var(--card); padding: 2px;
+    }
+    .seg button {
+      border: 0; background: transparent; color: var(--muted-foreground);
+      padding: 4px 9px; border-radius: 4px; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .seg button.active { background: var(--primary); color: var(--primary-foreground); }
+    .layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: center; margin-top: 14px; }
+    @media (min-width: 640px) {
+      .layout { grid-template-columns: minmax(0, 1fr) 235px; }
+      .detail { border-left: 1px solid var(--card-border); padding-left: 16px; }
+    }
+    .svg-wrap { display: flex; justify-content: center; }
+    svg { width: 100%; max-width: 345px; height: auto; user-select: none; }
+    .seph-node { cursor: pointer; outline: none; }
+    .seph-circle { transition: transform 160ms ease, fill 180ms ease, stroke-width 180ms ease; transform-box: fill-box; transform-origin: center; }
+    .seph-node:hover .seph-circle { transform: scale(1.1); }
+    @keyframes pulseRing {
+      0% { r: 15; opacity: 0.85; stroke-width: 2.5; }
+      100% { r: 28; opacity: 0; stroke-width: 0.5; }
+    }
+    .pulse-active { animation: pulseRing 650ms ease-out forwards; }
+    .detail { display: flex; flex-direction: column; gap: 10px; font-size: 12px; }
+    .detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600;
+      background: var(--card); border: 1px solid var(--border);
+    }
+    .muted { color: var(--muted-foreground); }
+    .step-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .step-desc { margin: 0; color: var(--muted-foreground); line-height: 1.5; }
+    .move-box {
+      padding: 7px 10px; border-radius: 6px; background: var(--card); border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+    }
+    .dots { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 4px; }
+    .dots button {
+      height: 25px; border-radius: 4px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted-foreground);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <h1>Lightning Flash · Kabbalistic Tree of Life</h1>
+      <a class="back" href="/dao/?index=1&amp;plates=signs">← Index</a>
+    </div>
+
+    <div class="controls">
+      <div class="btn-row">
+        <button id="btn-play" type="button" class="btn primary">Pause</button>
+        <button id="btn-replay" type="button" class="btn">Replay</button>
+      </div>
+      <div class="seg">
+        <button id="btn-desc" type="button">Descent 1→10</button>
+        <button id="btn-asc" type="button">Ascent 10→1</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="svg-wrap">
+        <svg id="svg-flash" viewBox="0 0 340 318" role="img" aria-label="Animated Lightning Flash on the Kabbalistic Tree of Life"></svg>
+      </div>
+
+      <div class="detail">
+        <div class="detail-head">
+          <span id="step-pill" class="pill">Step 1 / 10</span>
+          <span id="step-pillar" class="muted">Pillar of Balance</span>
+        </div>
+        <div>
+          <div id="step-name" class="step-name">1 · Keter (Crown)</div>
+          <p id="step-desc" class="step-desc"></p>
+        </div>
+        <div id="step-move" class="move-box"></div>
+        <div>
+          <div class="muted">Jump to Sephirah</div>
+          <div id="step-dots" class="dots"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, text = null) {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+
+    const sephirot = [
+      { id: 1, name: 'Keter', en: 'Crown', pillar: 'Balance', x: 170, y: 34,
+        desc: 'The flash ignites at the infinite source above conscious thought—pure potential before division.' },
+      { id: 2, name: 'Chokhmah', en: 'Wisdom', pillar: 'Mercy', x: 252, y: 76,
+        desc: 'Strikes right into raw creative force and sudden insight—the first spark of differentiation.' },
+      { id: 3, name: 'Binah', en: 'Understanding', pillar: 'Severity', x: 88, y: 76,
+        desc: 'Crosses left to give that spark structure, logic, and form—completing the upper intellectual triad.' },
+      { id: 4, name: 'Chesed', en: 'Mercy', pillar: 'Mercy', x: 252, y: 136,
+        desc: 'Leaps diagonally across the Abyss (Da’at) from abstract intellect down into expansive love and flow.' },
+      { id: 5, name: 'Gevurah', en: 'Severity', pillar: 'Severity', x: 88, y: 136,
+        desc: 'Snaps left to introduce boundaries, judgment, and restraint so expansion does not dissolve.' },
+      { id: 6, name: 'Tiferet', en: 'Beauty', pillar: 'Balance', x: 170, y: 168,
+        desc: 'Centers at the heart of the Tree, balancing Mercy and Severity into harmony and compassion.' },
+      { id: 7, name: 'Netzach', en: 'Victory', pillar: 'Mercy', x: 252, y: 208,
+        desc: 'Drops right into active drive, passion, and persistence—pushing intention toward action.' },
+      { id: 8, name: 'Hod', en: 'Splendor', pillar: 'Severity', x: 88, y: 208,
+        desc: 'Cuts left into language, patterns, and concrete method—translating impulse into form.' },
+      { id: 9, name: 'Yesod', en: 'Foundation', pillar: 'Balance', x: 170, y: 246,
+        desc: 'Gathers every preceding force into a single focal funnel right above physical reality.' },
+      { id: 10, name: 'Malkhut', en: 'Kingdom', pillar: 'Balance', x: 170, y: 294,
+        desc: 'Grounds the flash completely into the tangible world—creation fully manifested.' },
+    ];
+
+    const byId = Object.fromEntries(sephirot.map(s => [s.id, s]));
+    const treePaths = [
+      [1,2],[1,3],[1,6],[2,3],[2,4],[2,6],[3,5],[3,6],[4,5],[4,6],[4,7],
+      [5,6],[5,8],[6,7],[6,8],[6,9],[7,8],[7,9],[7,10],[8,9],[8,10],[9,10]
+    ];
+
+    let playing = true, direction = 'desc', progress = 0, holdTimer = 0, lastTs = null, lastTriggeredIndex = -1;
+    const SEG_SPEED = 1.15, END_HOLD = 1.8;
+    const getOrder = () => direction === 'desc' ? [1,2,3,4,5,6,7,8,9,10] : [10,9,8,7,6,5,4,3,2,1];
+
+    const svg = document.getElementById('svg-flash');
+    const defs = el('defs');
+    const filt = el('filter', { id: 'bolt-glow', x: '-30%', y: '-30%', width: '160%', height: '160%' });
+    filt.appendChild(el('feGaussianBlur', { stdDeviation: '2.6', result: 'blur' }));
+    const merge = el('feMerge');
+    merge.appendChild(el('feMergeNode', { in: 'blur' }));
+    merge.appendChild(el('feMergeNode', { in: 'SourceGraphic' }));
+    filt.appendChild(merge);
+    defs.appendChild(filt);
+    svg.appendChild(defs);
+
+    [{ x: 88, label: 'Severity' }, { x: 170, label: 'Balance' }, { x: 252, label: 'Mercy' }].forEach(p => {
+      svg.appendChild(el('line', { x1: p.x, y1: 20, x2: p.x, y2: 304, stroke: 'var(--border)', 'stroke-width': 1, 'stroke-dasharray': '2 4', opacity: 0.45 }));
+      svg.appendChild(el('text', { x: p.x, y: 12, 'text-anchor': 'middle', 'font-size': '12', fill: 'var(--muted-foreground)' }, p.label));
+    });
+
+    const daatGroup = el('g', { opacity: '0.45' });
+    daatGroup.appendChild(el('circle', { cx: 170, cy: 106, r: 12, fill: 'none', stroke: 'var(--muted-foreground)', 'stroke-width': 1.1, 'stroke-dasharray': '3 3' }));
+    daatGroup.appendChild(el('text', { x: 186, y: 104, 'text-anchor': 'start', 'font-size': '12', fill: 'var(--muted-foreground)' }, 'Da’at'));
+    svg.appendChild(daatGroup);
+
+    treePaths.forEach(([a, b]) => {
+      const na = byId[a], nb = byId[b];
+      svg.appendChild(el('line', { x1: na.x, y1: na.y, x2: nb.x, y2: nb.y, stroke: 'var(--muted-foreground)', 'stroke-width': 1.2, opacity: 0.24 }));
+    });
+
+    const boltGlow = el('polyline', { fill: 'none', stroke: 'var(--chart-2)', 'stroke-width': 5.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.45, filter: 'url(#bolt-glow)' });
+    const boltCore = el('polyline', { fill: 'none', stroke: 'var(--chart-2)', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    svg.appendChild(boltGlow);
+    svg.appendChild(boltCore);
+
+    const pulseLayer = el('g');
+    svg.appendChild(pulseLayer);
+
+    const sparkHalo = el('circle', { r: 9, fill: 'var(--chart-2)', opacity: 0.35, filter: 'url(#bolt-glow)' });
+    const sparkCore = el('circle', { r: 4.2, fill: 'var(--foreground)', stroke: 'var(--chart-2)', 'stroke-width': 2 });
+    svg.appendChild(sparkHalo);
+    svg.appendChild(sparkCore);
+
+    const nodeRefs = {};
+    sephirot.forEach(s => {
+      const g = el('g', { class: 'seph-node', tabindex: '0', role: 'button', 'aria-label': `${s.id} ${s.name}` });
+      g.addEventListener('click', () => jumpToSephirah(s.id));
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jumpToSephirah(s.id); } });
+
+      const c = el('circle', { cx: s.x, cy: s.y, r: 15, class: 'seph-circle', fill: 'var(--card)', stroke: 'var(--muted-foreground)', 'stroke-width': 1.4 });
+      const num = el('text', { x: s.x, y: s.y + 4, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: 'var(--foreground)' }, String(s.id));
+      let lx = s.x + 20, anchor = 'start';
+      if (s.x < 110) { lx = s.x - 19; anchor = 'end'; }
+      else if (s.x > 230) { lx = s.x + 19; anchor = 'start'; }
+      const lbl = el('text', { x: lx, y: s.y + 4, 'text-anchor': anchor, 'font-size': '12', fill: 'var(--muted-foreground)' }, s.name);
+
+      g.appendChild(c); g.appendChild(num); g.appendChild(lbl);
+      svg.appendChild(g);
+      nodeRefs[s.id] = { c, num, lbl };
+    });
+
+    const dotsWrap = document.getElementById('step-dots');
+    const dotBtns = {};
+    for (let i = 1; i <= 10; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = String(i);
+      b.addEventListener('click', () => jumpToSephirah(i));
+      dotsWrap.appendChild(b);
+      dotBtns[i] = b;
+    }
+
+    function spawnPulse(x, y) {
+      const ring = el('circle', { cx: x, cy: y, r: 15, fill: 'none', stroke: 'var(--chart-2)', class: 'pulse-active' });
+      pulseLayer.appendChild(ring);
+      setTimeout(() => ring.remove(), 680);
+    }
+
+    function updateFrame() {
+      const order = getOrder();
+      const segIdx = Math.min(Math.floor(progress), 8);
+      const frac = Math.min(Math.max(progress - segIdx, 0), 1);
+      const reachedCount = Math.min(Math.floor(progress) + 1, 10);
+      const currentStepIdx = progress >= 9 ? 9 : Math.floor(progress);
+      const currentId = order[currentStepIdx];
+      const nextId = order[Math.min(currentStepIdx + 1, 9)];
+
+      if (currentStepIdx !== lastTriggeredIndex) {
+        lastTriggeredIndex = currentStepIdx;
+        const n = byId[currentId];
+        spawnPulse(n.x, n.y);
+      }
+
+      const pts = [];
+      for (let i = 0; i <= segIdx; i++) {
+        const n = byId[order[i]];
+        pts.push(`${n.x},${n.y}`);
+      }
+      const fromNode = byId[order[segIdx]], toNode = byId[order[segIdx + 1]];
+      const hx = fromNode.x + (toNode.x - fromNode.x) * frac;
+      const hy = fromNode.y + (toNode.y - fromNode.y) * frac;
+      pts.push(`${hx.toFixed(1)},${hy.toFixed(1)}`);
+
+      const ptStr = pts.join(' ');
+      boltGlow.setAttribute('points', ptStr);
+      boltCore.setAttribute('points', ptStr);
+      sparkHalo.setAttribute('cx', hx.toFixed(1));
+      sparkHalo.setAttribute('cy', hy.toFixed(1));
+      sparkCore.setAttribute('cx', hx.toFixed(1));
+      sparkCore.setAttribute('cy', hy.toFixed(1));
+
+      const crossingAbyss = (fromNode.id === 3 && toNode.id === 4) || (fromNode.id === 4 && toNode.id === 3);
+      daatGroup.setAttribute('opacity', crossingAbyss ? '1' : '0.4');
+
+      const litSet = new Set(order.slice(0, reachedCount));
+      if (progress >= 9) litSet.add(order[9]);
+
+      sephirot.forEach(s => {
+        const ref = nodeRefs[s.id];
+        const isCurrent = s.id === currentId, isLit = litSet.has(s.id);
+        ref.c.setAttribute('fill', isCurrent ? 'var(--chart-2)' : 'var(--card)');
+        ref.c.setAttribute('stroke', isLit ? 'var(--chart-2)' : 'var(--muted-foreground)');
+        ref.c.setAttribute('stroke-width', isCurrent ? '2.6' : (isLit ? '2' : '1.3'));
+        ref.num.setAttribute('fill', isCurrent ? 'var(--background)' : 'var(--foreground)');
+        ref.lbl.setAttribute('fill', isCurrent ? 'var(--foreground)' : 'var(--muted-foreground)');
+        ref.lbl.setAttribute('font-weight', isCurrent ? '600' : '400');
+
+        const db = dotBtns[s.id];
+        db.style.backgroundColor = isCurrent ? 'var(--chart-2)' : (isLit ? 'var(--card)' : 'transparent');
+        db.style.color = isCurrent ? 'var(--background)' : (isLit ? 'var(--foreground)' : 'var(--muted-foreground)');
+        db.style.borderColor = isLit ? 'var(--chart-2)' : 'var(--border)';
+      });
+
+      const cur = byId[currentId];
+      document.getElementById('step-pill').textContent = `Step ${currentStepIdx + 1} / 10`;
+      document.getElementById('step-pillar').textContent = `Pillar of ${cur.pillar}`;
+      document.getElementById('step-name').textContent = `${cur.id} · ${cur.name} (${cur.en})`;
+      document.getElementById('step-desc').textContent = cur.desc;
+
+      const moveEl = document.getElementById('step-move');
+      if (progress >= 9) {
+        moveEl.textContent = direction === 'desc' ? '⚡ Complete: 1 Keter → 10 Malkhut' : '↑ Complete: 10 Malkhut → 1 Keter';
+      } else {
+        const nxt = byId[nextId];
+        const abyssNote = (cur.id === 3 && nxt.id === 4) || (cur.id === 4 && nxt.id === 3) ? ' (across Da’at)' : '';
+        moveEl.textContent = `Next: ${cur.id} ${cur.name} → ${nxt.id} ${nxt.name}${abyssNote}`;
+      }
+    }
+
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+      if (playing) {
+        if (progress < 9) progress = Math.min(progress + dt * SEG_SPEED, 9);
+        else {
+          holdTimer += dt;
+          if (holdTimer >= END_HOLD) { progress = 0; holdTimer = 0; lastTriggeredIndex = -1; }
+        }
+        updateFrame();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function jumpToSephirah(id) {
+      const idx = getOrder().indexOf(id);
+      if (idx >= 0) { playing = false; progress = idx; holdTimer = 0; lastTriggeredIndex = -1; syncButtons(); updateFrame(); }
+    }
+
+    function syncButtons() {
+      document.getElementById('btn-play').textContent = playing ? 'Pause' : 'Play';
+      document.getElementById('btn-desc').classList.toggle('active', direction === 'desc');
+      document.getElementById('btn-asc').classList.toggle('active', direction === 'asc');
+    }
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      if (!playing && progress >= 9) { progress = 0; holdTimer = 0; lastTriggeredIndex = -1; }
+      playing = !playing; syncButtons();
+    });
+    document.getElementById('btn-replay').addEventListener('click', () => {
+      progress = 0; holdTimer = 0; lastTriggeredIndex = -1; playing = true; syncButtons(); updateFrame();
+    });
+    document.getElementById('btn-desc').addEventListener('click', () => {
+      direction = 'desc'; progress = 0; holdTimer = 0; lastTriggeredIndex = -1; playing = true; syncButtons(); updateFrame();
+    });
+    document.getElementById('btn-asc').addEventListener('click', () => {
+      direction = 'asc'; progress = 0; holdTimer = 0; lastTriggeredIndex = -1; playing = true; syncButtons(); updateFrame();
+    });
+
+    syncButtons();
+    updateFrame();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

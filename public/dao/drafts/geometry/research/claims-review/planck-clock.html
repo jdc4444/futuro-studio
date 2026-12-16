@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The counter as a clock: one tick a Planck time</title>
+<style>body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;padding:0 1rem;color:#191919} .lab{font-size:13px;color:#5f5e5a}</style>
+<p class="lab">Review 13.256, with planck_clock.py. A counter of 203 places, one tick a Planck time. Places 143 to 150 flip at their true rates. Nothing here says time comes in such ticks; the tick is a choice of unit.</p>
+<svg id="pc" width="100%" viewBox="0 0 680 190" role="img"><title>The counter as a clock</title></svg>
+<p>Place 144 flips every 1.20 s. Flips since you opened this: <b id="pcn">0</b>. Places needed since the beginning: 203.</p>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('pc'),N=203,W=3,X0=36,Y=70,H=34,cells=[];
+function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;}
+function xOf(k){return X0+(N-1-k)*W;}
+for(var k=0;k<N;k++){var live=k>=143&&k<=150;cells[k]=el('rect',{x:xOf(k),y:Y,width:W-0.6,height:H,fill:k<143?'#b4b2a9':(live?'#191919':'#5f5e5a'),opacity:k<143?0.45:(live?1:0.8)});}
+function lab(k,txt,up){var x=xOf(k)+W/2;el('line',{x1:x,y1:up?Y-4:Y+H+4,x2:x,y2:up?Y-22:Y+H+22,stroke:'#b4b2a9','stroke-width':0.5});var t=el('text',{x:x,y:up?Y-28:Y+H+36,'text-anchor':'middle','font-size':12,fill:'#5f5e5a'});t.textContent=txt;}
+lab(202,'universe',true);lab(169,'year',true);lab(144,'second',true);lab(116,'metre',true);lab(82,'atom',true);lab(0,'Planck',true);
+lab(175,'a life',false);lab(160,'day',false);lab(139,'Earth',false);lab(66,'proton',false);
+var t1=el('text',{x:xOf(71),y:Y+H+62,'text-anchor':'middle','font-size':12,fill:'#5f5e5a'});t1.textContent='places 0 to 142: too fast to watch';
+var t2=el('text',{x:xOf(176),y:Y+H+62,'text-anchor':'middle','font-size':12,fill:'#5f5e5a'});t2.textContent='151 to 202: slower than a minute';
+var TP=5.3912e-44,start=Date.now();
+function tick(){var s=(Date.now()-start)/1000;for(var k=143;k<=150;k++){var per=Math.pow(2,k)*TP;cells[k].setAttribute('opacity',Math.floor(s/per)%2===0?1:0.15);}document.getElementById('pcn').textContent=Math.floor(s/(Math.pow(2,144)*TP));}
+setInterval(tick,60);tick();
+})();
+</script>

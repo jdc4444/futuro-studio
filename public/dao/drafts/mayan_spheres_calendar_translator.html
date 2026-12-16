@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mayan Long Count Rosetta · 3D Nested Carry Spheres ↔ Translation Lines ↔ Traditional Bar-and-Dot Stela &amp; Calendar Round Wheels</title>
+<link rel="icon" href="data:," />
+<style>
+  :root {
+    --bg: #06080c;
+    --panel: rgba(12, 15, 22, 0.89);
+    --panel-border: rgba(255, 255, 255, 0.14);
+    --fg: #f3f4f6;
+    --muted: #9ca3af;
+    --gold: #d89a43;
+    --blue: #518bdc;
+    --jade: #4da892;
+    --coral: #e06377;
+    --violet: #9673d4;
+    --pill: rgba(255, 255, 255, 0.07);
+    --pill-hover: rgba(255, 255, 255, 0.15);
+  }
+  body.paper-theme {
+    --bg: #ece7dc;
+    --panel: rgba(248, 244, 236, 0.93);
+    --panel-border: rgba(35, 30, 24, 0.18);
+    --fg: #1c1917;
+    --muted: #57534e;
+    --gold: #9a5b13;
+    --blue: #1d5bbf;
+    --jade: #15735e;
+    --coral: #b91c1c;
+    --violet: #6d28d9;
+    --pill: rgba(28, 25, 23, 0.07);
+    --pill-hover: rgba(28, 25, 23, 0.14);
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    font-size: 12px;
+  }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+  #stage:active { cursor: grabbing; }
+  .hud {
+    position: fixed; z-index: 10; background: var(--panel);
+    border: 1px solid var(--panel-border); border-radius: 10px;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    padding: 10px 12px;
+  }
+  #topBar {
+    top: 12px; left: 12px; right: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .title-block h1 { margin: 0; font-size: 13.5px; font-weight: 600; }
+  .title-block p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  button, select, a.btn-link {
+    font: inherit; font-size: 11.5px; color: var(--fg); text-decoration: none;
+    background: var(--pill); border: 1px solid var(--panel-border);
+    border-radius: 6px; padding: 4px 9px; cursor: pointer; display: inline-block;
+  }
+  button:hover, select:hover, a.btn-link:hover { background: var(--pill-hover); }
+  button.active { background: var(--gold); color: #090a0d; border-color: var(--gold); font-weight: 600; }
+  input[type="range"] { width: 92px; accent-color: var(--gold); cursor: pointer; }
+  #leftReadout { bottom: 12px; left: 12px; width: 335px; max-width: calc(100vw - 24px); line-height: 1.45; }
+  #rightNote { bottom: 12px; right: 12px; width: 345px; max-width: calc(100vw - 24px); line-height: 1.43; }
+  .sec-hdr { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); font-weight: 700; margin-bottom: 4px; }
+  .kv { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+  .kv span:first-child { color: var(--muted); }
+  @media (max-width: 780px) { #rightNote { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div id="topBar" class="hud">
+  <div class="title-block">
+    <h1>Mayan Long Count Translator · 3D Nested Carry Spheres ↔ Lines ↔ Bar-and-Dot Stela &amp; Calendar Wheels</h1>
+    <p>Every 5 sphere dots converge along lines into 1 Mayan Bar (— = 5); remainders project to Dots (• = 1..4); empty carry shells project to the Lobed Zero Shell (𝋠 = 0)</p>
+  </div>
+  <div class="controls">
+    <a class="btn-link" href="/dao/#mayan-yuga-nested-spheres">← /dao/</a>
+    <button id="playBtn" class="active">Pause</button>
+    <button id="step1">+1 K’in (•)</button>
+    <button id="step5">+5 K’in (— Bar)</button>
+    <button id="step20">+20 (1 Winal)</button>
+    <button id="step359">0.0.0.17.19 Seam</button>
+    <button id="step360">+360 (1 Tun Carry)</button>
+    <label style="color:var(--muted);font-size:11px;display:inline-flex;align-items:center;gap:4px;">Unfold Morph <input id="morphSl" type="range" min="0" max="100" value="0" /></label>
+    <select id="lineSel">
+      <option value="all">Lines: 5→Bar Bundles + Dots + Wheel Rays</option>
+      <option value="active">Lines: Active Shell → Tier &amp; Wheel Only</option>
+      <option value="wayeb">Spotlight: 360 Tun Carry vs. 365 Haab’ (−5d Wayeb’ Shear)</option>
+    </select>
+    <button id="themeBtn">Paper</button>
+  </div>
+</div>
+
+<div id="leftReadout" class="hud">
+  <div class="sec-hdr">Bijective GMT Correlation Readout (0.0.0.0.0 = 4 Ajaw 8 Kumk’u)</div>
+  <div class="kv"><span>Elapsed Days (K’in Count):</span><strong id="rdDays">359 d</strong></div>
+  <div class="kv"><span>Long Count (Mixed-Radix):</span><strong id="rdLC">0 . 0 . 0 . 17 . 19</strong></div>
+  <div class="kv"><span>Tun Shell (×360, radix 20):</span><strong id="rdTun">0 → Zero Shell 𝋠</strong></div>
+  <div class="kv"><span>Winal Shell (×20, radix 18):</span><strong id="rdWinal">17 → 3 Bars (—) + 2 Dots (•)</strong></div>
+  <div class="kv"><span>K’in Shell (×1, radix 20):</span><strong id="rdKin">19 → 3 Bars (—) + 4 Dots (•)</strong></div>
+  <div class="kv"><span>Tzolk’in 13 ⚙ 20 Wheels:</span><strong id="rdTz">12 Kawak (260-d CRT)</strong></div>
+  <div class="kv"><span>Haab’ 365 Solar Wheel:</span><strong id="rdHaab">2 Kumk’u (Wayeb’ lag: 0d)</strong></div>
+</div>
+
+<div id="rightNote" class="hud">
+  <div class="sec-hdr">How the Translation Lines Work</div>
+  <div><strong>1 · Bi-quinary 5→1 Bar Bundles:</strong> Each vigesimal sphere partitions its 20 (or 18) sites into quintet rings of 5. Five filled sphere dots send 5 rays that converge onto <strong>one horizontal Mayan bar (— = 5)</strong>; remaining filled dots map 1-to-1 onto <strong>stela dots (• = 1..4)</strong>.</div>
+  <div style="margin-top:4px;"><strong>2 · Zero-Shell Projection:</strong> On carry (e.g. <code>0.0.0.17.19 + 1 → 0.0.1.0.0</code>), clearing an entire sphere projects its empty circle straight onto the <strong>Mayan Zero Shell (𝋠)</strong>.</div>
+  <div style="margin-top:4px;"><strong>3 · The −5d Wayeb’ Shear:</strong> At every 360-day Tun carry, the 20-day wheel returns to <em>Ajaw</em> while the 365-day <em>Haab’</em> rim lags by 5 teeth (<code>8 Kumk’u → 3 Kumk’u</code>).</div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const TAU = Math.PI * 2;
+
+  const TZ_NAMES = ['Imix','Ik’','Ak’b’al','K’an','Chikchan','Kimi','Manik’','Lamat','Muluk','Ok','Chuwen','Eb’','B’en','Ix','Men','Kib’','Kab’an','Etz’nab’','Kawak','Ajaw'];
+  const HAAB_MONTHS = ['Pop','Wo','Sip','Sotz’','Sek','Xul','Yaxk’in','Mol','Ch’en','Yax','Sak','Keh','Mak','K’ank’in','Muwan','Pax','K’ayab','Kumk’u','Wayeb’'];
+
+  let days = 355, frac = 0, playing = true, morph = 0.0, lineMode = 'all';
+  let yaw = -0.24, pitch = 0.18, zoom = 1.0, dragging = false, lx = 0, ly = 0, lastMs = performance.now();
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(window.innerWidth * dpr);
+    canvas.height = Math.round(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    yaw += (e.clientX - lx) * 0.0065;
+    pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - ly) * 0.0065));
+    lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(0.55, Math.min(2.3, zoom * Math.exp(-e.deltaY * 0.001))); }, { passive: false });
+
+  document.getElementById('playBtn').onclick = e => {
+    playing = !playing;
+    e.target.textContent = playing ? 'Pause' : 'Play';
+    e.target.classList.toggle('active', playing);
+  };
+  document.getElementById('step1').onclick = () => { days += 1; frac = 0; };
+  document.getElementById('step5').onclick = () => { days += 5; frac = 0; };
+  document.getElementById('step20').onclick = () => { days += 20; frac = 0; };
+  document.getElementById('step359').onclick = () => { days = 359; frac = 0; playing = false; document.getElementById('playBtn').textContent = 'Play'; document.getElementById('playBtn').classList.remove('active'); };
+  document.getElementById('step360').onclick = () => { days += 360; frac = 0; };
+  document.getElementById('morphSl').oninput = e => { morph = Number(e.target.value) / 100; };
+  document.getElementById('lineSel').onchange = e => { lineMode = e.target.value; };
+  document.getElementById('themeBtn').onclick = () => {
+    document.body.classList.toggle('paper-theme');
+    document.getElementById('themeBtn').textContent = document.body.classList.contains('paper-theme') ? 'Dark' : 'Paper';
+  };
+
+  const lerp3 = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+
+  function project([x, y, z], cx, cy, sc) {
+    const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const x1 = cyw * x - syw * z, z1 = syw * x + cyw * z;
+    return [cx + sc * x1, cy - sc * (cp * y - sp * z1), sp * y + cp * z1];
+  }
+
+  // Quintet-structured points on sphere centered at sphCtr: 4 latitude bands of 5 points (bi-quinary!)
+  function sphereQuintetPoint(ctr, r, idx, radix) {
+    const band = Math.floor(idx / 5), slot = idx % 5;
+    const totalBands = Math.ceil(radix / 5);
+    const lat = ((band + 0.5) / totalBands - 0.5) * Math.PI * 0.76;
+    const lon = (slot / 5) * TAU + band * 0.42;
+    return [
+      ctr[0] + r * Math.cos(lat) * Math.cos(lon),
+      ctr[1] + r * Math.sin(lat),
+      ctr[2] + r * Math.cos(lat) * Math.sin(lon),
+    ];
+  }
+
+  function render(now) {
+    const dt = Math.min(0.05, (now - lastMs) / 1000); lastMs = now;
+    if (playing) {
+      frac += dt * 1.15;
+      while (frac >= 1.0) { frac -= 1.0; days = (days + 1) % 7200; }
+    }
+
+    const kin = days % 20;
+    const winal = Math.floor(days / 20) % 18;
+    const tun = Math.floor(days / 360) % 20;
+    const katun = Math.floor(days / 7200) % 20;
+    const trecena = ((3 + days) % 13) + 1;
+    const veintena = (19 + days) % 20;
+    const haabPos = (348 + days) % 365;
+    const haabMonth = Math.floor(haabPos / 20), haabDay = haabPos % 20;
+
+    const W = window.innerWidth, H = window.innerHeight;
+    const paper = document.body.classList.contains('paper-theme');
+    ctx.clearRect(0, 0, W, H);
+    const cx = W * 0.5, cy = H * 0.50, sc = Math.min(W, H) * 0.42 * zoom;
+
+    const prims = [];
+    const line3 = (a, b, col, w = 1.1, zBias = 0) => {
+      const p0 = project(a, cx, cy, sc), p1 = project(b, cx, cy, sc);
+      prims.push({ k: 'l', p0, p1, col, w, z: 0.5 * (p0[2] + p1[2]) + zBias });
+    };
+    const dot3 = (p, r, col, hollow = false) => {
+      const q = project(p, cx, cy, sc);
+      prims.push({ k: 'd', q, r, col, hollow, z: q[2] + 0.003 });
+    };
+    const text3 = (p, txt, col, size = 10.5) => {
+      const q = project(p, cx, cy, sc);
+      prims.push({ k: 't', q, txt, col, size, z: q[2] + 0.005 });
+    };
+
+    const sphCtr = [-0.52, 0.04, 0];
+    const stelaX = 0.22;
+
+    const tiers = [
+      { name: 'Tun (×360d)',   r: 0.42, rad: 20, val: tun,   yStela:  0.42, col: '#d89a43' },
+      { name: 'Winal (×20d)',  r: 0.28, rad: 18, val: winal, yStela:  0.05, col: '#518bdc' },
+      { name: 'K’in (×1d)',    r: 0.15, rad: 20, val: kin,   yStela: -0.32, col: '#4da892' },
+    ];
+
+    // Stela carved stone frame
+    const frameCol = paper ? 'rgba(60,50,38,0.28)' : 'rgba(216,154,67,0.22)';
+    line3([stelaX - 0.16, -0.52, 0], [stelaX + 0.16, -0.52, 0], frameCol, 1.5);
+    line3([stelaX + 0.16, -0.52, 0], [stelaX + 0.16,  0.60, 0], frameCol, 1.5);
+    line3([stelaX + 0.16,  0.60, 0], [stelaX - 0.16,  0.60, 0], frameCol, 1.5);
+    line3([stelaX - 0.16,  0.60, 0], [stelaX - 0.16, -0.52, 0], frameCol, 1.5);
+    text3([stelaX, 0.65, 0], 'Traditional Mayan Stela (Bars — = 5 · Dots • = 1 · Shell 𝋠 = 0)', paper ? '#292524' : '#e5e7eb', 10);
+    text3([sphCtr[0], 0.56, 0], 'Mixed-Radix Nested Carry Spheres [20, 18, 20]', paper ? '#292524' : '#e5e7eb', 10);
+
+    // 1. Draw Nested Spheres, Stela Bar-and-Dot Glyphs, and Bijective 3D Translation Lines!
+    for (const [tIdx, tr] of tiers.entries()) {
+      const bars = Math.floor(tr.val / 5), dots = tr.val % 5;
+
+      // Wireframe sphere rings (fade smoothly as Unfold Morph -> 1)
+      if (morph < 0.96) {
+        const wAlpha = Math.round((1 - morph) * 75).toString(16).padStart(2, '0');
+        for (let plane = 0; plane < 2; plane++) {
+          for (let i = 0; i < 32; i++) {
+            const a0 = (i / 32) * TAU, a1 = ((i + 1) / 32) * TAU;
+            const p0 = plane ? [sphCtr[0] + tr.r * Math.cos(a0), sphCtr[1], tr.r * Math.sin(a0)]
+                             : [sphCtr[0] + tr.r * Math.cos(a0), sphCtr[1] + tr.r * Math.sin(a0), 0];
+            const p1 = plane ? [sphCtr[0] + tr.r * Math.cos(a1), sphCtr[1], tr.r * Math.sin(a1)]
+                             : [sphCtr[0] + tr.r * Math.cos(a1), sphCtr[1] + tr.r * Math.sin(a1), 0];
+            line3(p0, p1, tr.col + wAlpha, 1.0);
+          }
+        }
+      }
+
+      // Traditional Mayan Stela Glyph Target Coordinates at (stelaX, tr.yStela, 0)
+      text3([stelaX, tr.yStela + 0.125, 0], `${tr.name}: ${tr.val}`, tr.col, 10);
+
+      if (tr.val === 0) {
+        // Draw Traditional Mayan Lobed Zero-Shell Glyph (𝋠)
+        const shPts = Array.from({ length: 24 }, (_, i) => {
+          const a = (i / 24) * TAU;
+          return [stelaX + 0.082 * Math.cos(a), tr.yStela + 0.046 * Math.sin(a), 0];
+        });
+        for (let i = 0; i < 24; i++) line3(shPts[i], shPts[(i + 1) % 24], tr.col, 2.2);
+        // Internal vertical shell lobes
+        for (const lxOff of [-0.035, 0, 0.035]) {
+          line3([stelaX + lxOff, tr.yStela - 0.04, 0], [stelaX + lxOff, tr.yStela + 0.04, 0], tr.col, 1.2);
+        }
+        // Translation lines: empty sphere silhouette projects tangent rays straight onto Zero Shell 𝋠!
+        if (lineMode !== 'wayeb' || tIdx < 2) {
+          for (const sgn of [-1, 1]) {
+            const src = [sphCtr[0], sphCtr[1] + sgn * tr.r, 0];
+            const dst = [stelaX, tr.yStela + sgn * 0.046, 0];
+            line3(lerp3(src, dst, morph), dst, tr.col + '66', 1.15);
+          }
+        }
+      } else {
+        // Draw Horizontal Mayan Bars (each bar = 5) stacked from bottom up
+        for (let b = 0; b < bars; b++) {
+          const by = tr.yStela - 0.055 + b * 0.034;
+          line3([stelaX - 0.105, by, 0], [stelaX + 0.105, by, 0], tr.col, 4.6);
+        }
+        // Draw Mayan Dots (1..4) perched above the top bar
+        const dotY = tr.yStela - 0.055 + bars * 0.034 + (bars > 0 ? 0.022 : 0.01);
+        for (let d = 0; d < dots; d++) {
+          const dx = stelaX + (d - (dots - 1) * 0.5) * 0.048;
+          dot3([dx, dotY, 0], 4.6, tr.col);
+        }
+      }
+
+      // Draw all 20 (or 18) sphere sites & their exact bi-quinary translation lines to Stela Bars & Dots!
+      for (let k = 0; k < tr.rad; k++) {
+        const sPt = sphereQuintetPoint(sphCtr, tr.r, k, tr.rad);
+        const filled = k < tr.val;
+        const barIdx = Math.floor(k / 5), slotIdx = k % 5;
+
+        // Target point on Stela for site k:
+        let targetPt;
+        if (!filled) {
+          targetPt = [stelaX + (slotIdx - 2) * 0.04, tr.yStela - 0.07, -0.02];
+        } else if (barIdx < bars) {
+          // Converges onto its 5-dot Mayan Bar!
+          const by = tr.yStela - 0.055 + barIdx * 0.034;
+          targetPt = [stelaX + (slotIdx - 2) * 0.042, by, 0];
+        } else {
+          // Maps 1-to-1 onto its Mayan Dot above the bars!
+          const dotY = tr.yStela - 0.055 + bars * 0.034 + (bars > 0 ? 0.022 : 0.01);
+          targetPt = [stelaX + (slotIdx - (dots - 1) * 0.5) * 0.048, dotY, 0];
+        }
+
+        const curPt = filled ? lerp3(sPt, targetPt, morph) : sPt;
+        if (!filled && morph > 0.85) continue;
+        dot3(curPt, k === tr.val - 1 ? 4.8 : (filled ? 3.1 : 1.7), filled ? tr.col : (paper ? '#9ca3af' : '#475569'), !filled);
+
+        // Translation lines connecting filled sphere dots -> exact Mayan Bar or Dot!
+        if (filled) {
+          const isLatest = (k === tr.val - 1);
+          const showLine = lineMode === 'all' || (lineMode === 'active' && isLatest) || (lineMode === 'wayeb' && tIdx <= 1 && isLatest);
+          if (showLine) {
+            const alpha = isLatest ? 'dd' : '48';
+            line3(curPt, targetPt, tr.col + alpha, isLatest ? 1.85 : 0.95);
+          }
+        }
+      }
+    }
+
+    // 2. Traditional Intermeshing Mayan Calendar Round Wheels (Right: Tzolk'in 13 ⚙ 20 + Haab' 365)
+    const tz13Ctr = [0.60, -0.26, 0], r13 = 0.085;
+    const tz20Ctr = [0.74, -0.11, 0], r20 = 0.125;
+    const hbCtr   = [0.76,  0.27, 0], rHb = 0.245;
+
+    const drawWheel = (ctr, r, teeth, activeIdx, col, lbl) => {
+      for (let i = 0; i < Math.min(teeth, 48); i++) {
+        const a0 = (i / Math.min(teeth, 48)) * TAU, a1 = ((i + 1) / Math.min(teeth, 48)) * TAU;
+        line3([ctr[0] + r * Math.cos(a0), ctr[1] + r * Math.sin(a0), 0],
+              [ctr[0] + r * Math.cos(a1), ctr[1] + r * Math.sin(a1), 0], col + '88', 1.3);
+      }
+      const nTicks = teeth <= 20 ? teeth : 19; // 18 Haab' Winals + 1 Wayeb' sector!
+      for (let i = 0; i < nTicks; i++) {
+        const ang = -Math.PI * 0.5 + ((i - activeIdx) / nTicks) * TAU;
+        const p = [ctr[0] + r * Math.cos(ang), ctr[1] + r * Math.sin(ang), 0];
+        const act = (i === (teeth <= 20 ? activeIdx : haabMonth));
+        dot3(p, act ? 4.4 : 1.9, act ? '#fde047' : col);
+      }
+      text3([ctr[0], ctr[1], 0], lbl, col, 9.5);
+    };
+
+    drawWheel(tz13Ctr, r13, 13, trecena - 1, '#e06377', `${trecena} (13)`);
+    drawWheel(tz20Ctr, r20, 20, veintena,    '#4da892', `${TZ_NAMES[veintena]} (20)`);
+    drawWheel(hbCtr,   rHb, 365, haabMonth,  '#518bdc', `${haabDay} ${HAAB_MONTHS[haabMonth]} (365)`);
+
+    // Translation lines from Stela K'in & Winal tiers -> Meshing Calendar Round Wheel Contacts!
+    const kinWheelContact = [tz20Ctr[0] - r20, tz20Ctr[1], 0];
+    const haabContact = [hbCtr[0], hbCtr[1] - rHb, 0];
+    line3([stelaX + 0.11, -0.32, 0], kinWheelContact, '#4da892aa', 1.5);
+    line3([stelaX + 0.11,  0.05, 0], haabContact, lineMode === 'wayeb' ? '#e06377ee' : '#518bdcaa', lineMode === 'wayeb' ? 2.4 : 1.5);
+
+    // Highlight the 5-day Wayeb' drift wedge on the 365-day Haab' wheel!
+    const wayebLag = (tun * 5) % 365;
+    if (lineMode === 'wayeb' || wayebLag > 0) {
+      const lagAng = -Math.PI * 0.5 - (wayebLag / 365) * TAU;
+      const lagPt = [hbCtr[0] + rHb * Math.cos(lagAng), hbCtr[1] + rHb * Math.sin(lagAng), 0];
+      line3([stelaX + 0.11, 0.42, 0], lagPt, '#d89a43cc', 1.65);
+      dot3(lagPt, 4.2, '#e06377');
+    }
+
+    prims.sort((a, b) => a.z - b.z);
+    for (const m of prims) {
+      if (m.k === 'l') {
+        ctx.beginPath(); ctx.moveTo(m.p0[0], m.p0[1]); ctx.lineTo(m.p1[0], m.p1[1]);
+        ctx.strokeStyle = m.col; ctx.lineWidth = m.w; ctx.stroke();
+      } else if (m.k === 'd') {
+        ctx.beginPath(); ctx.arc(m.q[0], m.q[1], m.r, 0, TAU);
+        if (m.hollow) { ctx.strokeStyle = m.col; ctx.lineWidth = 1.1; ctx.stroke(); }
+        else { ctx.fillStyle = m.col; ctx.fill(); }
+      } else {
+        ctx.font = `600 ${m.size}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.fillStyle = m.col; ctx.textAlign = 'center';
+        ctx.fillText(m.txt, m.q[0], m.q[1]);
+      }
+    }
+
+    const fmtTier = v => v === 0 ? '0 → Zero Shell 𝋠' : `${v} → ${Math.floor(v / 5)} Bar${Math.floor(v / 5) === 1 ? '' : 's'} (—) + ${v % 5} Dot${v % 5 === 1 ? '' : 's'} (•)`;
+    document.getElementById('rdDays').textContent = `${days} d`;
+    document.getElementById('rdLC').textContent = `0 . ${katun} . ${tun} . ${winal} . ${kin}`;
+    document.getElementById('rdTun').textContent = fmtTier(tun);
+    document.getElementById('rdWinal').textContent = fmtTier(winal);
+    document.getElementById('rdKin').textContent = fmtTier(kin);
+    document.getElementById('rdTz').textContent = `${trecena} ${TZ_NAMES[veintena]}`;
+    document.getElementById('rdHaab').textContent = `${haabDay} ${HAAB_MONTHS[haabMonth]} (−${wayebLag}d Wayeb’ shear)`;
+
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

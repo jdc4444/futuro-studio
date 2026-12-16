@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Geometry of Nothing · Marching Cubes 33 / Asymptotic Decider: Virtual (½,½) Corner Voting</title>
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #9ca3af;
+      --placeholder: #6b7280;
+      --card: #16161a;
+      --card-border: #2a2a32;
+      --border: #2a2a32;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --chart-1: #3b82f6;
+      --chart-2: #ec4899;
+      --chart-3: #f59e0b;
+      --chart-4: #a855f7;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      color-scheme: dark light;
+    }
+    html.light {
+      --background: #ffffff;
+      --foreground: #111827;
+      --muted-foreground: #6b7280;
+      --placeholder: #9ca3af;
+      --card: #f4f4f6;
+      --card-border: #dcdce2;
+      --border: #dcdce2;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --chart-1: #2563eb;
+      --chart-2: #db2777;
+      --chart-3: #d97706;
+      --chart-4: #9333ea;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    body > div {
+      max-width: 820px;
+      margin: 20px auto;
+      padding: 14px 18px;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      background: var(--card);
+    }
+    .back-nav {
+      max-width: 820px;
+      margin: 16px auto 0;
+      padding: 0 4px;
+      font-size: 12px;
+    }
+    .back-nav a {
+      color: var(--muted-foreground);
+      text-decoration: none;
+    }
+    .back-nav a:hover { color: var(--foreground); }
+    /* Minimal standalone utility classes matching Tailwind usage */
+    .flex { display: flex; }
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-x-3 { column-gap: 12px; }
+    .gap-x-4 { column-gap: 16px; }
+    .gap-y-1\.5 { row-gap: 6px; }
+    .space-y-1\.5 > * + * { margin-top: 8px; }
+    .space-y-2 > * + * { margin-top: 10px; }
+    .pb-1\.5 { padding-bottom: 8px; }
+    .pb-2 { padding-bottom: 10px; }
+    .pt-1 { padding-top: 6px; }
+    .pt-1\.5 { padding-top: 8px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .border { border: 1px solid var(--card-border); }
+    .border-b { border-bottom: 1px solid var(--card-border); }
+    .border-t { border-top: 1px solid var(--card-border); }
+    .rounded { border-radius: 6px; }
+    .text-xs { font-size: 12px; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+    .w-24 { width: 96px; }
+    .w-28 { width: 112px; }
+    .w-7 { width: 28px; display: inline-block; text-align: right; }
+    .max-w-xs { max-width: 320px; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-grab { cursor: grab; }
+    .cursor-grab:active { cursor: grabbing; }
+    button {
+      font: inherit;
+      font-size: 12px;
+      background: transparent;
+      color: var(--foreground);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    button:hover { background: rgba(128, 128, 128, 0.12); }
+    button.bg-\[var\(--primary\)\] {
+      background: var(--primary) !important;
+      color: var(--primary-foreground) !important;
+      border-color: var(--primary) !important;
+    }
+    input[type="range"], input[type="checkbox"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--placeholder\)\] { color: var(--placeholder); }
+  </style>
+  <script>
+    (function() {
+      const mq = window.matchMedia('(prefers-color-scheme: light)');
+      function applyTheme() {
+        document.documentElement.classList.toggle('light', mq.matches);
+        window.dispatchEvent(new Event('themechange'));
+      }
+      applyTheme();
+      mq.addEventListener('change', applyTheme);
+    })();
+  </script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="back-nav"><a href="/dao/?index=1&amp;plates=models">← All CS Lattice, RGB &amp; Contouring Studies</a></div>
+  <div class="py-1.5 space-y-1.5 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <label class="flex items-center gap-2 text-[var(--foreground)]">
+        <span class="font-medium">Earth (+)</span>
+        <input id="earthSl" type="range" min="1" max="10" step="0.5" value="8" class="w-24 accent-[var(--primary)] cursor-pointer" />
+        <span id="earthVal" class="font-mono tabular-nums w-7">+8.0</span>
+      </label>
+
+      <label class="flex items-center gap-2 text-[var(--foreground)]">
+        <span class="font-medium">Sky (−)</span>
+        <input id="skySl" type="range" min="1" max="10" step="0.5" value="2" class="w-24 accent-[var(--primary)] cursor-pointer" />
+        <span id="skyVal" class="font-mono tabular-nums w-7">-2.0</span>
+      </label>
+
+      <span id="verdict" class="font-mono font-semibold tabular-nums"></span>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+    const earthSl = document.getElementById('earthSl');
+    const skySl = document.getElementById('skySl');
+    const earthVal = document.getElementById('earthVal');
+    const skyVal = document.getElementById('skyVal');
+    const verdict = document.getElementById('verdict');
+
+    function tokens() {
+      const s = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.classList.contains('light');
+      const pick = (k, fb) => (s.getPropertyValue(k) || '').trim() || fb;
+      return {
+        isLight,
+        fg: pick('--foreground', isLight ? '#111827' : '#f3f4f6'),
+        muted: pick('--muted-foreground', isLight ? '#6b7280' : '#9ca3af'),
+        border: pick('--card-border', isLight ? 'rgba(0,0,0,0.15)' : 'rgba(255,255,255,0.16)'),
+        earth: pick('--chart-1', '#3b82f6'),
+        sky: pick('--warning', '#f59e0b'),
+        good: pick('--success', '#10b981')
+      };
+    }
+
+    function alpha(col, a) {
+      if (col.startsWith('#')) {
+        let h = col.slice(1);
+        if (h.length === 3) h = h.split('').map(c => c + c).join('');
+        return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`;
+      }
+      if (col.startsWith('rgb(')) return col.replace('rgb(', 'rgba(').replace(')', `,${a})`);
+      if (col.startsWith('rgba(')) return col.replace(/,[^,]+\)$/, `,${a})`);
+      return col;
+    }
+
+    // Bilinear value on [0,1]^2 with BL=+E, TR=+E, TL=-S, BR=-S
+    function evalField(u, v, E, S) {
+      return (1 - u) * (1 - v) * E + u * v * E - u * (1 - v) * S - (1 - u) * v * S;
+    }
+
+    function drawCornerBadge(x, y, label, valStr, isEarth, tk) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = isEarth ? tk.earth : tk.border;
+      ctx.fill();
+      ctx.strokeStyle = isEarth ? tk.fg : tk.muted;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = tk.fg;
+      ctx.textAlign = x < 200 ? 'right' : 'left';
+      const dx = x < 200 ? -11 : 11;
+      ctx.fillText(`${label} (${valStr})`, x + dx, y + 4);
+      ctx.restore();
+    }
+
+    function draw() {
+      const E = parseFloat(earthSl.value);
+      const S = parseFloat(skySl.value);
+      const centerAvg = (E + E - S - S) / 4; // = (E - S) / 2
+
+      earthVal.textContent = `+${E.toFixed(1)}`;
+      skyVal.textContent = `-${S.toFixed(1)}`;
+
+      const tk = tokens();
+      if (centerAvg > 0.01) {
+        verdict.textContent = `Center = +${centerAvg.toFixed(2)} → EARTH BRIDGE`;
+        verdict.style.color = tk.earth;
+      } else if (centerAvg < -0.01) {
+        verdict.textContent = `Center = ${centerAvg.toFixed(2)} → OPEN SKY GAP`;
+        verdict.style.color = tk.sky;
+      } else {
+        verdict.textContent = `Center = 0.00 → EXACT PINCH POINT`;
+        verdict.style.color = tk.good;
+      }
+
+      const dpr = window.devicePixelRatio || 1;
+      const w = wrap.clientWidth || 640;
+      const stacked = w < 460;
+      const h = stacked ? 310 : 210;
+
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.height = `${h}px`;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // Divider
+      ctx.save();
+      ctx.strokeStyle = tk.border;
+      ctx.beginPath();
+      if (stacked) { ctx.moveTo(0, h * 0.5); ctx.lineTo(w, h * 0.5); }
+      else { ctx.moveTo(w * 0.5, 4); ctx.lineTo(w * 0.5, h - 4); }
+      ctx.stroke();
+      ctx.restore();
+
+      const half = stacked ? 48 : 58;
+      const panels = stacked
+        ? [
+            { cx: w * 0.5, cy: h * 0.28, lx: 6, ty: 14, smooth: true },
+            { cx: w * 0.5, cy: h * 0.78, lx: 6, ty: h * 0.5 + 15, smooth: false }
+          ]
+        : [
+            { cx: w * 0.25, cy: h * 0.56, lx: 6, ty: 15, smooth: true },
+            { cx: w * 0.75, cy: h * 0.56, lx: w * 0.5 + 12, ty: 15, smooth: false }
+          ];
+
+      // Wall crossing fraction from each Earth (+E) corner toward each Sky (-S) corner:
+      const t = E / (E + S); // in (0, 1)
+
+      for (const p of panels) {
+        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tk.fg;
+        ctx.fillText(
+          p.smooth ? '1. Smooth 4-Corner Blend Inside Box' : '2. Marching Cubes 33 Straight Mesh',
+          p.lx, p.ty
+        );
+        ctx.font = '400 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tk.muted;
+        ctx.fillText(
+          p.smooth ? 'Stronger corners push the boundary across (½,½)' : 'Reads virtual center sign → picks bridge or gap!',
+          p.lx, p.ty + 15
+        );
+
+        const x0 = p.cx - half, y0 = p.cy - half, size = half * 2;
+        const toScr = (u, v) => [x0 + u * size, p.cy + half - v * size];
+
+        if (p.smooth) {
+          // Render smooth bilinear field grid (40 x 40 mini-tiles)
+          const N = 36;
+          const step = size / N;
+          for (let iu = 0; iu < N; iu++) {
+            for (let iv = 0; iv < N; iv++) {
+              const u = (iu + 0.5) / N;
+              const v = (iv + 0.5) / N;
+              const val = evalField(u, v, E, S);
+              if (val >= 0) {
+                const strength = Math.min(1, 0.14 + Math.abs(val) / 10 * 0.32);
+                ctx.fillStyle = alpha(tk.earth, strength);
+                ctx.fillRect(x0 + iu * step, p.cy + half - (iv + 1) * step, step + 0.5, step + 0.5);
+              }
+            }
+          }
+
+          // Draw exact hyperbolic zero-contour f(u,v) = 0!
+          // For each u in [0,1], solve linear equation in v:
+          // ((1-u)E - uS)*(1-v) + (uE - (1-u)S)*v = 0
+          ctx.save();
+          ctx.strokeStyle = tk.earth;
+          ctx.lineWidth = 2.6;
+          for (const branch of [0, 1]) {
+            ctx.beginPath();
+            let started = false;
+            for (let k = 0; k <= 120; k++) {
+              const u = k / 120;
+              // Split at pole u = (E) / (E + S)? Wait: denominator in v is (2u - 1)*(E + S), pole at u = 0.5!
+              if (branch === 0 && u >= 0.498) continue;
+              if (branch === 1 && u <= 0.502) continue;
+              const A = (1 - u) * E - u * S; // value at v=0
+              const B = u * E - (1 - u) * S; // value at v=1
+              if (Math.abs(B - A) < 1e-5) continue;
+              const v = -A / (B - A);
+              if (v >= 0 && v <= 1) {
+                const [sx, sy] = toScr(u, v);
+                if (!started) { ctx.moveTo(sx, sy); started = true; }
+                else ctx.lineTo(sx, sy);
+              } else {
+                started = false;
+              }
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else {
+          // Right panel: Straight polygon output chosen by Asymptotic Decider!
+          // Wall crossings:
+          // Bottom wall (BL -> BR): u = t, v = 0
+          // Left wall   (BL -> TL): u = 0, v = t
+          // Top wall    (TR -> TL): u = 1 - t, v = 1
+          // Right wall  (TR -> BR): u = 1, v = 1 - t
+          const pBot = toScr(t, 0);
+          const pLeft = toScr(0, t);
+          const pTop = toScr(1 - t, 1);
+          const pRight = toScr(1, 1 - t);
+          const pBL = toScr(0, 0), pTR = toScr(1, 1);
+
+          ctx.save();
+          ctx.fillStyle = alpha(tk.earth, 0.24);
+          if (centerAvg >= 0) {
+            // Single connected Earth hexagon: BL -> pBot -> pRight -> TR -> pTop -> pLeft
+            ctx.beginPath();
+            ctx.moveTo(pBL[0], pBL[1]);
+            ctx.lineTo(pBot[0], pBot[1]);
+            ctx.lineTo(pRight[0], pRight[1]);
+            ctx.lineTo(pTR[0], pTR[1]);
+            ctx.lineTo(pTop[0], pTop[1]);
+            ctx.lineTo(pLeft[0], pLeft[1]);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = tk.earth;
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.moveTo(pLeft[0], pLeft[1]); ctx.lineTo(pTop[0], pTop[1]);
+            ctx.moveTo(pBot[0], pBot[1]); ctx.lineTo(pRight[0], pRight[1]);
+            ctx.stroke();
+          } else {
+            // Two separate Earth corner triangles!
+            ctx.beginPath();
+            ctx.moveTo(pBL[0], pBL[1]); ctx.lineTo(pBot[0], pBot[1]); ctx.lineTo(pLeft[0], pLeft[1]); ctx.closePath();
+            ctx.moveTo(pTR[0], pTR[1]); ctx.lineTo(pTop[0], pTop[1]); ctx.lineTo(pRight[0], pRight[1]); ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = tk.earth;
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.moveTo(pLeft[0], pLeft[1]); ctx.lineTo(pBot[0], pBot[1]);
+            ctx.moveTo(pTop[0], pTop[1]); ctx.lineTo(pRight[0], pRight[1]);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Box outline
+        ctx.save();
+        ctx.strokeStyle = alpha(tk.fg, 0.28);
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(x0, y0, size, size);
+        ctx.restore();
+
+        // Virtual center (1/2, 1/2) marker!
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(p.cx, p.cy, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = centerAvg >= 0 ? tk.earth : tk.sky;
+        ctx.fill();
+        ctx.strokeStyle = tk.fg;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([2, 2]);
+        ctx.stroke();
+        ctx.restore();
+
+        // 4 Corners (use local coordinates relative to panel center for text alignment)
+        const BL = toScr(0, 0), BR = toScr(1, 0), TL = toScr(0, 1), TR = toScr(1, 1);
+        const drawC = (pt, lbl, vStr, isE, alignLeft) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pt[0], pt[1], 6, 0, Math.PI * 2);
+          ctx.fillStyle = isE ? tk.earth : tk.border;
+          ctx.fill();
+          ctx.strokeStyle = isE ? tk.fg : tk.muted;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = tk.fg;
+          ctx.textAlign = alignLeft ? 'right' : 'left';
+          ctx.fillText(`${vStr}`, pt[0] + (alignLeft ? -9 : 9), pt[1] + 4);
+          ctx.restore();
+        };
+        drawC(BL, 'Earth', `+${E}`, true, true);
+        drawC(TR, 'Earth', `+${E}`, true, false);
+        drawC(TL, 'Sky', `-${S}`, false, true);
+        drawC(BR, 'Sky', `-${S}`, false, false);
+      }
+    }
+
+    earthSl.addEventListener('input', draw);
+    skySl.addEventListener('input', draw);
+    window.addEventListener('themechange', draw);
+    new ResizeObserver(draw).observe(wrap);
+    draw();
+  </script>
+</body>
+</html>

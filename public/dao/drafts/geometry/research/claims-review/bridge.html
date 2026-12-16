@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The bead at the bridge</title>
+<style>:root{--text-primary:#191919;--text-secondary:#5f5e5a;--border-strong:#b4b2a9;--bg-primary:#ffffff;--bg-neutral:#f1efe8;--radius:8px}body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;padding:0 1rem;color:#191919}.lab{font-size:13px;color:#5f5e5a;line-height:1.6}</style>
+<p class="lab">Review 13.287, with vajra.py (V13, V14). After Jos: "i think its more like after it crosses the bridge it chooses left or right not at the bridge. the wider loop vs the shorter", and "the abrupt turn against traffic is weird to me". The hourglass kind of 8, flat. Straight through: the bead keeps its line across the pearl, so it runs one loop turning right and the next turning left, and takes a wider or a shorter loop only after it has crossed, since all of them leave the pearl on the same dotted line. Turn the corner: how the earlier figure ran it, a quarter turn at the pearl each time.</p>
+<div style="padding:0.5rem 0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:var(--text-secondary)">
+<span>At the bridge</span>
+<button data-b="s" style="white-space:nowrap">Straight through</button><button data-b="t" style="white-space:nowrap">Turn the corner</button>
+<span style="margin-left:12px">Loops</span>
+<button data-r="1">1</button><button data-r="2">2</button><button data-r="3">3</button>
+</div>
+<svg id="bg" width="100%" viewBox="0 0 680 480" role="img"><title>The bead at the bridge</title><desc>A flat hourglass figure of loops crossing at one pearl. A bead travels round, leaving a trail coloured by which way it is turning.</desc></svg>
+<div style="display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--text-secondary);margin:4px 0 8px">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:4px;background:#1D9E75"></span>turning right</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:4px;background:#7F77DD"></span>turning left</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">At the bridge the bead</div><div style="font-size:20px;font-weight:500" id="bg1"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">Over one 8 its turning adds to</div><div style="font-size:20px;font-weight:500" id="bg2"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">Wider or shorter is chosen</div><div style="font-size:20px;font-weight:500" id="bg3"></div></div>
+</div>
+</div>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('bg'),CX=340,CY=240,S=68,SC=[1,1.3,1.6],RG=2,mode='s',sg=1,dir=1,r=0,u=0,trail=[],C='var(--text-primary)',B='var(--border-strong)',ZAG='#1D9E75',ZIG='#7F77DD';
+function el(t,o){var e=document.createElementNS(NS,t);for(var k in o)e.setAttribute(k,o[k]);svg.appendChild(e);return e;}
+function pt(u,sg,w){var t=-Math.PI/2+Math.PI*u,d=1+Math.sin(t)*Math.sin(t),x=sg*w*2*Math.cos(t)/d,y=sg*w*2*Math.sin(t)*Math.cos(t)/d;return [CX+S*y,CY-S*x];}
+function step(){u+=dir*0.008/SC[r];if(u>=1||u<=0){sg=-sg;if(mode==='s')dir=-dir;r=(r+1)%RG;u=dir>0?0:1;}var p=pt(u,sg,SC[r]);trail.push([p[0],p[1],dir>0]);if(trail.length>260)trail.shift();}
+function draw(){while(svg.lastChild)svg.removeChild(svg.lastChild);var i,k;
+ el('line',{x1:CX-150,y1:CY-150,x2:CX+150,y2:CY+150,stroke:B,'stroke-dasharray':'2 5'});el('line',{x1:CX-150,y1:CY+150,x2:CX+150,y2:CY-150,stroke:B,'stroke-dasharray':'2 5'});
+ for(k=0;k<RG;k++)[1,-1].forEach(function(g){var d='';for(i=0;i<=80;i++){var p=pt(i/80,g,SC[k]);d+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}el('path',{d:d,fill:'none',stroke:C,'stroke-width':1,opacity:0.45});});
+ for(i=1;i<trail.length;i++){var a=trail[i-1],b=trail[i];if(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])>30)continue;el('line',{x1:a[0].toFixed(1),y1:a[1].toFixed(1),x2:b[0].toFixed(1),y2:b[1].toFixed(1),stroke:b[2]?ZAG:ZIG,'stroke-width':3,opacity:(i/trail.length).toFixed(2)});}
+ el('circle',{cx:CX,cy:CY,r:7,fill:'var(--bg-primary, #fff)',stroke:C,'stroke-width':1.5});
+ if(trail.length){var q=trail[trail.length-1];el('circle',{cx:q[0].toFixed(1),cy:q[1].toFixed(1),r:6,fill:C});}
+ document.getElementById('bg1').textContent=mode==='s'?'keeps its line':'turns a quarter turn';
+ document.getElementById('bg2').textContent=mode==='s'?'nothing: right, then left':'one whole turn, all one way';
+ document.getElementById('bg3').textContent=RG>1?'after the bridge':'(one loop only)';
+ var bs=document.querySelectorAll('button[data-b]');for(i=0;i<bs.length;i++)bs[i].style.opacity=bs[i].getAttribute('data-b')===mode?1:0.5;}
+function reset(){sg=1;dir=1;r=0;u=0;trail=[];}
+var bb=document.querySelectorAll('button[data-b]');for(var i=0;i<bb.length;i++)bb[i].onclick=function(){mode=this.getAttribute('data-b');reset();};
+var rb=document.querySelectorAll('button[data-r]');for(var j=0;j<rb.length;j++)rb[j].onclick=function(){RG=Number(this.getAttribute('data-r'));reset();};
+setInterval(function(){step();step();draw();},40);draw();
+})();
+</script>

@@ -9,6 +9,8 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+/* Standalone Dao plates ship their own styles and embedded datasets. */
+@source not '../public/dao/drafts';
 @theme inline {--color-background:#000;--color-foreground:#fff;--font-sans:Arial,Helvetica,sans-serif;}
 :root,.dark{--background:#000;--foreground:#fff}
 *{box-sizing:border-box}body{margin:0;background:#000;color:#fff}.experience{min-height:100svh;display:grid;place-items:center;padding:35px 24px 80px;background:#000}.phrases{width:100%;display:grid;grid-template-rows:repeat(5,minmax(0,1fr));align-items:center;gap:12px;min-height:min(72svh,850px)}.phrase{margin:0;text-align:center;font-family:var(--display-font),sans-serif;font-synthesis:none;font-size:clamp(1.8rem,4.4vw,4.3rem);font-weight:400;line-height:1.6;letter-spacing:0;overflow-wrap:anywhere;max-width:100%}.phrase:lang(ar),.phrase:lang(fa),.phrase:lang(ur){line-height:1.9}@media(max-width:650px){.experience{padding:25px 16px 72px}.phrases{gap:14px;min-height:78svh}.phrase{font-size:clamp(1.5rem,5.8vw,2.4rem)}}

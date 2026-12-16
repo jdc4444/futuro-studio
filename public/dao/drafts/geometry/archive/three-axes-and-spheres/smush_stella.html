@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Solid Geometry Proof: Intersection of Dual Tetrahedra (T₁ ∩ T₂) = 6-Point Octahedron</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-1.5 space-y-1.5 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <label class="flex items-center gap-2.5 flex-1 min-w-[220px]">
+        <span class="text-[var(--muted-foreground)] whitespace-nowrap">6-Point Core (3! = 6)</span>
+        <input id="morph" type="range" min="0" max="100" value="65" class="flex-1 accent-[var(--primary)]" />
+        <span class="text-[var(--foreground)] font-medium whitespace-nowrap">8-Corner Star (2³ = 8)</span>
+      </label>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block cursor-grab"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+
+    // Exact geometry:
+    // Central shared core T1 ∩ T2 is the regular octahedron with 6 vertices at (±1,0,0), (0,±1,0), (0,0,±1).
+    // Its 8 triangular faces correspond to the 8 signs (sx, sy, sz) in {±1}^3:
+    //   face vertices are (sx,0,0), (0,sy,0), (0,0,sz), centroid at (sx/3, sy/3, sz/3).
+    // At morph t = 0: each of the 8 tips sits flat on its octahedron face centroid (pure 6-vertex octahedron!).
+    // At morph t = 1: the 4 even-parity faces grow outward to (±1,±1,±1) forming Tetrahedron 1,
+    //                 and the 4 odd-parity faces grow outward to (±1,±1,±1) forming Tetrahedron 2!
+    const octV = [
+      [ 1, 0, 0], [-1, 0, 0],
+      [ 0, 1, 0], [ 0,-1, 0],
+      [ 0, 0, 1], [ 0, 0,-1]
+    ];
+
+    const octFaces = [];
+    for (let n = 0; n < 8; n++) {
+      const sx = (n & 1) ? 1 : -1;
+      const sy = (n & 2) ? 1 : -1;
+      const sz = (n & 4) ? 1 : -1;
+      const even = (((n & 1) + ((n >> 1) & 1) + ((n >> 2) & 1)) % 2 === 0);
+      const ix = sx > 0 ? 0 : 1;
+      const iy = sy > 0 ? 2 : 3;
+      const iz = sz > 0 ? 4 : 5;
+      octFaces.push({
+        n, even,
+        base: [octV[ix], octV[iy], octV[iz]],
+        centroid: [sx / 3, sy / 3, sz / 3],
+        apexFull: [sx, sy, sz]
+      });
+    }
+
+    let t = 0.65;
+    let yaw = 0.56, pitch = 0.34;
+    let drag = false, lx = 0, ly = 0;
+
+    function css(name, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+    }
+
+    function proj(v, cx, cy, sc) {
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = v[0] * cyw - v[2] * syw;
+      const z1 = v[0] * syw + v[2] * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const y2 = v[1] * cp - z1 * sp;
+      const z2 = v[1] * sp + z1 * cp;
+      return { px: cx + x1 * sc, py: cy - y2 * sc, z: z2 };
+    }
+
+    function lerp3(a, b, u) {
+      return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+    }
+
+    function frame() {
+      if (!drag) yaw += 0.0055;
+
+      const W = Math.max(300, wrap.clientWidth);
+      const H = 225;
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.height = H + 'px';
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = css('--foreground', '#fff');
+      const muted = css('--muted-foreground', '#888');
+      const colCore = css('--chart-2', '#f59e0b'); // Gold 6-vertex octahedron core
+      const colEven = css('--chart-1', '#3b82f6'); // Blue Tetra 1
+      const colOdd  = fg;                          // Contrast Tetra 2
+
+      const cx = W * 0.5, cy = H * 0.47;
+      const sc = Math.min(58, H * 0.255);
+
+      // Build all 3D triangles (8 core faces when t is small + 24 stellated pyramid triangles) sorted back-to-front!
+      const tris = [];
+      octFaces.forEach(f => {
+        const apex = lerp3(f.centroid, f.apexFull, t);
+        const [b0, b1, b2] = f.base;
+        const col = t < 0.06 ? colCore : (f.even ? colEven : colOdd);
+        // 3 side triangles of the cap sitting on this octahedron face
+        [[b0, b1, apex], [b1, b2, apex], [b2, b0, apex]].forEach(tv => {
+          const p0 = proj(tv[0], cx, cy, sc);
+          const p1 = proj(tv[1], cx, cy, sc);
+          const p2 = proj(tv[2], cx, cy, sc);
+          tris.push({ p0, p1, p2, z: (p0.z + p1.z + p2.z) / 3, col, even: f.even });
+        });
+      });
+
+      tris.sort((a, b) => a.z - b.z);
+      tris.forEach(tr => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(tr.p0.px, tr.p0.py);
+        ctx.lineTo(tr.p1.px, tr.p1.py);
+        ctx.lineTo(tr.p2.px, tr.p2.py);
+        ctx.closePath();
+        ctx.fillStyle = tr.col;
+        ctx.globalAlpha = 0.11;
+        ctx.fill();
+        ctx.strokeStyle = tr.col;
+        ctx.globalAlpha = t < 0.06 ? 0.65 : 0.42;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Always highlight the 12 edges & 6 gold vertices of the inner Octahedron Core (T1 ∩ T2)!
+      const oPts = octV.map(v => proj(v, cx, cy, sc));
+      const octEdges = [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];
+      ctx.save();
+      ctx.strokeStyle = colCore;
+      ctx.globalAlpha = 0.85 - t * 0.35;
+      ctx.lineWidth = 1.7;
+      octEdges.forEach(([a, b]) => {
+        ctx.beginPath(); ctx.moveTo(oPts[a].px, oPts[a].py); ctx.lineTo(oPts[b].px, oPts[b].py); ctx.stroke();
+      });
+      ctx.restore();
+
+      oPts.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.px, p.py, t < 0.15 ? 5.5 : 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = colCore;
+        ctx.fill();
+      });
+
+      // Draw the 8 growing tetrahedral corner tips when t > 0.05
+      if (t > 0.05) {
+        octFaces.forEach(f => {
+          const apex = lerp3(f.centroid, f.apexFull, t);
+          const pa = proj(apex, cx, cy, sc);
+          ctx.beginPath();
+          ctx.arc(pa.px, pa.py, 3 + t * 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = f.even ? colEven : fg;
+          ctx.fill();
+        });
+      }
+
+      // Center Temple / Carry dot
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = fg;
+      ctx.fill();
+
+      ctx.font = '12px sans-serif';
+      ctx.fillStyle = muted;
+      ctx.textAlign = 'center';
+      const msg = t < 0.12
+        ? 'Smushed all the way in: the shared inner core IS Sefer Yetzirah’s 6-point octahedron (with 8 triangular faces).'
+        : 'Pulling the 8 faces outward grows the 8-corner dual tetrahedra right out of that 6-point core.';
+      ctx.fillText(msg, cx, H - 8);
+
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+
+    document.getElementById('morph').oninput = (e) => {
+      t = Number(e.target.value) / 100;
+    };
+
+    canvas.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener('pointerup', () => drag = false);
+    canvas.addEventListener('pointermove', e => {
+      if (!drag) return;
+      yaw += (e.clientX - lx) * 0.012;
+      pitch = Math.max(-1.4, Math.min(1.4, pitch + (e.clientY - ly) * 0.012));
+      lx = e.clientX; ly = e.clientY;
+    });
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

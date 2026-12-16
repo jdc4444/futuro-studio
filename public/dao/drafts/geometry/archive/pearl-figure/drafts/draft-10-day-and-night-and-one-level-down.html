@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<!-- Geometry of Nothing additions › pearl-figure (Layer L0..L5; an alt of R0002:B0179, the coin, stepped)
+     The pearl, stepped. An alt of archive/coin-figure (another session's figure of Jos's coin), itself an alt of
+     Carbon's First question study. Kept from it: the stage, the four zones, the keys, the dot, the coin, the click,
+     the walk that never jumps. Changed at Jos's word: the ground is a plane across the coin, not half a ball of sky. Sentences: claims-review/pearl.py, 33 of 33; the figure draws 19 of them.
+     Every change is a movement: solid rgb only, no alpha, no clip, no words on the stage. -->
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#000000" />
+  <title>The pearl · Spinning and flipping — Dao · Futuro</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --stage: #000000;
+      --ink: #f4f5f1;
+      --mute: #8e8f8a;
+      --dim: #5c5d59;
+      --lift: #0d0d0d;
+      --line: rgba(244, 245, 241, 0.11);
+      --dock-h: 54px;
+      --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+      font: 13px/1.42 Raleway, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-variant-numeric: lining-nums tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    html[data-stage="light"] {
+      color-scheme: light;
+      --stage: #f4f5f1;
+      --ink: #171816;
+      --mute: #5f605b;
+      --dim: #8e8f8a;
+      --lift: #ffffff;
+      --line: rgba(23, 24, 22, 0.13);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 540px;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--stage);
+      color: var(--ink);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .symbols {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    main, #world {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #world {
+      touch-action: none;
+      cursor: grab;
+    }
+    #world:active { cursor: grabbing; }
+    button {
+      all: unset;
+      box-sizing: border-box;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      color: var(--mute);
+      font: inherit;
+      font-variant-numeric: lining-nums tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    button:hover,
+    button:focus-visible,
+    button[aria-expanded="true"],
+    button[aria-pressed="true"] {
+      color: var(--ink);
+    }
+    button:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+    button svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    /* ── Single Whisper-Quiet Top Matte Bar (/dao/dao.css) ── */
+    .topbar {
+      position: fixed;
+      z-index: 62;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .title-cluster {
+      pointer-events: auto;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--mute);
+      font-size: 13px;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .search-icon {
+      width: 15px;
+      height: 15px;
+      flex: none;
+      fill: none;
+      stroke: var(--dim);
+      stroke-width: 1.4;
+      stroke-linecap: round;
+    }
+    .triad-cluster {
+      pointer-events: auto;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #7c7d78;
+      font-size: 11.5px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .triad-btn {
+      min-height: 32px;
+      padding: 0 3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: inherit;
+    }
+    .triad-sep {
+      color: var(--dim);
+      pointer-events: none;
+    }
+
+    /* ── Single Floating Centered Caption (zero border/box) ── */
+    #caption {
+      position: fixed;
+      z-index: 20;
+      inset: auto 8% max(13%, calc(var(--dock-h) + 18px + env(safe-area-inset-bottom)));
+      text-align: center;
+      white-space: pre-line;
+      pointer-events: none;
+      color: var(--mute);
+      font-size: clamp(12.5px, 1.25vw, 14.5px);
+      line-height: 1.44;
+    }
+
+    /* ── 4-Icon Matte Bottom Dock ── */
+    .dock {
+      position: fixed;
+      z-index: 60;
+      bottom: max(8px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(56px, 1fr);
+      align-items: center;
+      gap: 12px;
+      width: min(440px, 86vw);
+    }
+    .dock-btn {
+      min-width: 48px;
+      min-height: 44px;
+      color: #b8b9b4;
+    }
+    html[data-stage="light"] .dock-btn {
+      color: var(--mute);
+    }
+
+    /* ── Tucked Matte Study Sheet (opened by :: or title) ── */
+    .sheet {
+      position: fixed;
+      z-index: 75;
+      left: 50%;
+      bottom: calc(var(--dock-h) + 14px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: min(560px, calc(100vw - 28px));
+      background: var(--lift);
+      border: 1px solid var(--line);
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--dim);
+    }
+    .study-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .study-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 0;
+      text-align: left;
+      font-size: 12.5px;
+      color: var(--mute);
+    }
+    .study-item[aria-pressed="true"] {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1.5px;
+    }
+    .study-tag {
+      font-size: 11px;
+      color: var(--dim);
+      white-space: nowrap;
+    }
+    .sheet-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      padding-top: 6px;
+      border-top: 1px solid var(--line);
+      font-size: 11.5px;
+      color: var(--mute);
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+    .pill-btn {
+      font-size: 11.5px;
+      color: var(--mute);
+    }
+    .pill-btn[aria-pressed="true"] {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    /* The top bar can stand on the other tone from the caption: the sphere beyond the coin's rim. */
+    html[data-top="light"] .topbar { --mute: #5f605b; --dim: #8e8f8a; --ink: #171816; }
+    html[data-top="light"] .triad-cluster { color: #5f605b; }
+    html[data-top="dark"] .topbar { --mute: #8e8f8a; --dim: #5c5d59; --ink: #f4f5f1; }
+    html[data-top="dark"] .triad-cluster { color: #7c7d78; }
+    /* Looking straight down the middle of the coin, half of every line of words stands on each tone: one grey for both. */
+    html[data-stage="split"] { --mute: #85867f; --dim: #85867f; --ink: #9a9b95; }
+    html[data-stage="split"] .dock-btn { color: #85867f; }
+    html[data-top="split"] .topbar { --mute: #85867f; --dim: #85867f; --ink: #9a9b95; }
+    html[data-top="split"] .triad-cluster { color: #85867f; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5.2"/><path d="m12.8 12.8 4 4"/></symbol>
+    <symbol id="i-index" viewBox="0 0 20 20"><g fill="currentColor" stroke="none"><circle cx="6" cy="6" r="1.7"/><circle cx="14" cy="6" r="1.7"/><circle cx="6" cy="14" r="1.7"/><circle cx="14" cy="14" r="1.7"/></g></symbol>
+    <symbol id="i-prev" viewBox="0 0 20 20"><path d="m12 5-5 5 5 5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 20 20"><path d="m7 4.5 8.5 5.5-8.5 5.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 20 20"><path d="M7 4.5v11m6-11v11" stroke-width="2.1"/></symbol>
+    <symbol id="i-bits" viewBox="0 0 20 20"><circle cx="6.2" cy="10" r="2.9"/><circle cx="14.5" cy="10" r="2.9" fill="currentColor"/></symbol>
+  </svg>
+
+  <main aria-label="Dao study stage">
+    <canvas id="world" tabindex="0" aria-label="Live figure. Left and right arrows step one stroke, I clicks the coin, L walks the layers, D moves between flat and 3D, drag to look round, wheel or minus and equals to look from nearer or farther."></canvas>
+    <div id="caption"></div>
+  </main>
+
+  <header class="topbar" aria-label="Study and universal triad">
+    <button id="titleTrigger" class="title-cluster" type="button" aria-expanded="false" aria-controls="study-sheet" title="Layers and base">
+      <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-search"/></svg>
+      <span id="studyTitle">The pearl · Spinning and flipping</span>
+    </button>
+    <div class="triad-cluster" role="group" aria-label="Universal Player Triad">
+      <button id="dimBtn" class="triad-btn" type="button" aria-pressed="true" title="Cycle 2D <-> 3D continuous homotopy (D)">3D</button>
+      <span class="triad-sep" aria-hidden="true">·</span>
+      <button id="layerBtn" class="triad-btn" type="button" aria-pressed="false" title="Cycle Layers of Abstraction L0..L5 (L)">L0</button>
+      <button id="inverseBtn" class="triad-btn" type="button" aria-pressed="false" aria-label="Inverse: flat, click the coin; in depth, go round to the other side (I)" title="Inverse ○● · flat: click the coin · in depth: go round to the other side (I)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-bits"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="dock" aria-label="Transport">
+    <button id="indexBtn" class="dock-btn" type="button" aria-label="Layers and base" title="Layers and base" aria-expanded="false" aria-controls="study-sheet">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-index"/></svg>
+    </button>
+    <button id="prevBtn" class="dock-btn" type="button" aria-label="Previous step" title="One step back (Left arrow)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-prev"/></svg>
+    </button>
+    <button id="playBtn" class="dock-btn" type="button" aria-label="Play or pause" title="Play or pause (Space)" aria-pressed="false">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use id="playGlyph" href="#i-play"/></svg>
+    </button>
+    <button id="nextBtn" class="dock-btn" type="button" aria-label="Next step" title="One step on (Right arrow)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-next"/></svg>
+    </button>
+  </nav>
+
+  <section id="study-sheet" class="sheet" role="dialog" aria-modal="false" aria-label="Studies and alts" hidden>
+    <div class="sheet-head">
+      <span>The pearl · alt of The coin</span>
+      <span id="sheetCoord">L0 · alt of R0002:B0179</span>
+    </div>
+    <div class="study-list" id="studyList"></div>
+    <div class="sheet-pills">
+      <div class="pill-group" id="layerPills"></div>
+      <div class="pill-group">
+        <button id="chimeBtn" class="pill-btn" type="button" title="Sauveur C = 256 Hz harmonic pluck">♪ 256 Hz</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const TAU = Math.PI * 2;
+
+      // The checked sentences, verbatim from the output of claims-review/pearl.py (26 of 26).
+      // The figure shows these and adds none.
+      const K = {
+        "K0": "with no coin at all there is one picture and nothing to click: the dot before it has a side",
+        "K1": "one coin gives two pictures and no third: white on black, black on white",
+        "K2": "the click changes dot and ground together, so the picture holds one choice, not two",
+        "K3": "click twice and it is as it was",
+        "P11": "whenever one of three bodies is in the middle, the other two are opposite each other, 0.925 of the way out to the far ends",
+        "P12": "all three follow one curve, a third of a round apart, and the curve is an 8: six passes through the middle in a round, evenly spaced",
+        "P13": "each body goes straight through the middle; the two strokes cross there at 85.7 degrees, a little under a right angle",
+        "P14": "two eights crossed about their long way share three points, the middle and both far ends; let all six bodies pull on one another and they are apart within 0.03 of a round",
+        "P15": "turned about its long way the 8 makes two bulbs tip to tip, a cone of 42.8 degrees each way at the middle: an hourglass",
+        "P16": "three long ways square to one another give six far ends, each with one opposite and four beside it: the six ends of the diamond",
+        "P17": "a twelfth of a round on, one body is out at a far end and the other two stand either side of the long way, mirror images",
+        "P18": "give the 8 a spin of 0.02 about its long way and the bodies no longer pass through the middle but round it, missing by 0.012: six tenths of the spin",
+        "P19": "it turns about its long way, 4.86 degrees a round: a quarter turn in 18.5 rounds",
+        "P20": "but its long way does not hold: it is square to the spin at round 34 and points the other way by round 60: the 8 has gone over end for end",
+        "P21": "and it comes back: square again at round 101, as it began by round 120",
+        "P22": "in a thousand rounds its far ends point in 91% of all directions and no body goes past 1.085: the turning 8 nearly fills the ball whose rim passes through its far ends",
+        "P23": "the pearl as a small sphere: every rosary on it, a loop through the pearl, passes through the opposite pearl, and any two rosaries meet there and nowhere else",
+        "P24": "nudge one body by 0.02 and let gravity alone decide: from each of twelve moments a twelfth of a round apart, the three keep near the 8 for at least 9 rounds; from 8 of the twelve they still hold after 40",
+        "P27": "spun about a line lying in the coin, every point of the pearl but the two poles of the spin crosses the coin twice a turn, as a place on the earth passes into night and back into day; the coin cuts the pearl in a circle, and the crossing is there; spun about the line square to the coin, no point ever crosses"
+      };
+
+      const PAPER = [244, 245, 241], VOID = [0, 0, 0], MID = [142, 143, 138], HALF = [128, 128, 128];
+      const rgb = c => 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')';
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const ease = t => t * t * t * (t * (6 * t - 15) + 10);
+      const root = document.documentElement;
+
+      // ── Three bodies. The same start and the same stepping as claims-review/turning_eight.py,
+      //    computed again here: nothing about the 8 is drawn by hand. ──
+      const T8 = 6.32591398, W1 = 1.3512071919596578, W0 = -1.7024143839193153;
+      const CC = [W1 / 2, (W0 + W1) / 2, (W0 + W1) / 2, W1 / 2], DD = [W1, W0, W1];
+      const NQ = 600;                                   // steps to the round
+      function acc3(r, a) {
+        a.fill(0);
+        for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
+          const dx = r[3 * j] - r[3 * i], dy = r[3 * j + 1] - r[3 * i + 1], dz = r[3 * j + 2] - r[3 * i + 2];
+          const d2 = dx * dx + dy * dy + dz * dz, f = 1 / (d2 * Math.sqrt(d2));
+          a[3 * i] += dx * f; a[3 * i + 1] += dy * f; a[3 * i + 2] += dz * f;
+          a[3 * j] -= dx * f; a[3 * j + 1] -= dy * f; a[3 * j + 2] -= dz * f;
+        }
+      }
+      function step3(r, v, h, a) {                      // one step of a fourth-order leapfrog (Yoshida)
+        for (let k = 0; k < 3; k++) {
+          for (let i = 0; i < 9; i++) r[i] += CC[k] * h * v[i];
+          acc3(r, a);
+          for (let i = 0; i < 9; i++) v[i] += DD[k] * h * a[i];
+        }
+        for (let i = 0; i < 9; i++) r[i] += CC[3] * h * v[i];
+      }
+      function start8() {
+        return [
+          new Float64Array([-0.97000436, 0.24308753, 0, 0.97000436, -0.24308753, 0, 0, 0, 0]),
+          new Float64Array([0.466203685, 0.43236573, 0, 0.466203685, 0.43236573, 0, -0.93240737, -0.86473146, 0])
+        ];
+      }
+      // The plain 8: one body's track over one round. The other two are a third and two thirds of a round on (P12).
+      const Q8 = new Float64Array(2 * NQ), Q8V = new Float64Array(2 * NQ);
+      (function () {
+        const [r, v] = start8(), a = new Float64Array(9);
+        for (let k = 0; k < NQ; k++) { Q8[2 * k] = r[0]; Q8[2 * k + 1] = r[1]; Q8V[2 * k] = v[0]; Q8V[2 * k + 1] = v[1]; step3(r, v, T8 / NQ, a); }
+      })();
+      function fromTable(A, ph) {
+        const f = (ph - Math.floor(ph)) * NQ, i = Math.floor(f) % NQ, t = f - Math.floor(f), j = (i + 1) % NQ;
+        return [A[2 * i] + (A[2 * j] - A[2 * i]) * t, A[2 * i + 1] + (A[2 * j + 1] - A[2 * i + 1]) * t];
+      }
+      const q8 = ph => fromTable(Q8, ph), q8v = ph => fromTable(Q8V, ph);
+      let REACH = 0;
+      for (let k = 0; k < NQ; k++) REACH = Math.max(REACH, Math.abs(Q8[2 * k]));
+
+      function eig3(A) {                                // symmetric 3 by 3, by Jacobi turns; columns of V are the ways
+        const a = [[A[0], A[1], A[2]], [A[1], A[3], A[4]], [A[2], A[4], A[5]]];
+        const V = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+        for (let sweep = 0; sweep < 14; sweep++) {
+          for (let p = 0; p < 2; p++) for (let q = p + 1; q < 3; q++) {
+            if (Math.abs(a[p][q]) < 1e-300) continue;
+            const th = (a[q][q] - a[p][p]) / (2 * a[p][q]);
+            const t = th === 0 ? 1 : Math.sign(th) / (Math.abs(th) + Math.sqrt(th * th + 1));
+            const c = 1 / Math.sqrt(t * t + 1), s = t * c;
+            for (let k = 0; k < 3; k++) { const x = a[k][p], y = a[k][q]; a[k][p] = c * x - s * y; a[k][q] = s * x + c * y; }
+            for (let k = 0; k < 3; k++) { const x = a[p][k], y = a[q][k]; a[p][k] = c * x - s * y; a[q][k] = s * x + c * y; }
+            for (let k = 0; k < 3; k++) { const x = V[k][p], y = V[k][q]; V[k][p] = c * x - s * y; V[k][q] = s * x + c * y; }
+          }
+        }
+        return { vals: [a[0][0], a[1][1], a[2][2]], V };
+      }
+
+      // The 8 given a spin about its long way (P17 to P22): followed for 1100 rounds when the page opens.
+      const SPIN = 0.02, ROUNDS = 1100, SUB = 50, EVERY = NQ / SUB;
+      const SPUN = new Float32Array((ROUNDS * SUB + 1) * 9);
+      const FR = new Float64Array((ROUNDS + 1) * 9);    // the start, then one for each round: long way, short way, square way
+      const MARK_T = [], MARK_P = [];                   // each time a body is out at a far end: when, and where
+      const FACT = {};
+      (function () {
+        const [r, v] = start8(), a = new Float64Array(9), h = T8 / NQ, old = new Float64Array(9);
+        for (let k = 0; k < NQ / 12; k++) step3(r, v, h, a);          // a twelfth of a round on (P17)
+        const turn = new Float64Array(9);
+        for (let b = 0; b < 3; b++) { turn[3 * b + 1] = -r[3 * b + 2]; turn[3 * b + 2] = r[3 * b + 1]; }
+        const spinOf = w => {
+          let x = 0, y = 0, z = 0;
+          for (let b = 0; b < 3; b++) {
+            const px = r[3 * b], py = r[3 * b + 1], pz = r[3 * b + 2], wx = w[3 * b], wy = w[3 * b + 1], wz = w[3 * b + 2];
+            x += py * wz - pz * wy; y += pz * wx - px * wz; z += px * wy - py * wx;
+          }
+          return [x, y, z];
+        };
+        const unit = Math.hypot.apply(null, spinOf(turn));
+        for (let i = 0; i < 9; i++) v[i] += turn[i] * (SPIN / unit);
+        const L = spinOf(v), Ln = Math.hypot(L[0], L[1], L[2]);
+        FR.set([1, 0, 0, 0, 1, 0, 0, 0, 1], 0);
+        let prev = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+        const own = [], shortTurn = [], d1 = [0, 0, 0], d2 = [0, 0, 0], seen = new Set(), inside = [null, null, null], miss = [];
+        let far = 0;
+        for (let n = 0; n < ROUNDS; n++) {
+          const q = [0, 0, 0, 0, 0, 0];
+          for (let s = 0; s < NQ; s++) {
+            if (s % EVERY === 0) SPUN.set(r, (n * SUB + s / EVERY) * 9);
+            old.set(r);
+            step3(r, v, h, a);
+            let bFar = 0, dFar = 0;
+            for (let b = 0; b < 3; b++) {
+              const x = r[3 * b], y = r[3 * b + 1], z = r[3 * b + 2], d = Math.hypot(x, y, z);
+              q[0] += x * x; q[1] += x * y; q[2] += x * z; q[3] += y * y; q[4] += y * z; q[5] += z * z;
+              if (d > dFar) { dFar = d; bFar = b; }
+              if (d1[b] > 1.0 && d1[b] >= d2[b] && d1[b] > d) {
+                MARK_T.push(n + s / NQ);
+                MARK_P.push(old[3 * b], old[3 * b + 1], old[3 * b + 2]);
+              }
+              d2[b] = d1[b]; d1[b] = d;
+              if (n < 6) {                              // how near each pass comes to the middle (P18)
+                const ax = old[3 * b], ay = old[3 * b + 1], az = old[3 * b + 2];
+                if (Math.min(Math.hypot(ax, ay, az), d) < 0.3) {
+                  const ex = x - ax, ey = y - ay, ez = z - az;
+                  const t = clamp(-(ax * ex + ay * ey + az * ez) / (ex * ex + ey * ey + ez * ez), 0, 1);
+                  const m = Math.hypot(ax + t * ex, ay + t * ey, az + t * ez);
+                  inside[b] = inside[b] === null ? m : Math.min(inside[b], m);
+                } else if (inside[b] !== null) { miss.push(inside[b]); inside[b] = null; }
+              }
+            }
+            if (n < 1000) {
+              if (dFar > far) far = dFar;
+              if (dFar > 1.05) {                        // the directions the far ends have pointed in, on 216 equal patches (P22)
+                const p = [r[3 * bFar], r[3 * bFar + 1], r[3 * bFar + 2]];
+                let f = 0;
+                if (Math.abs(p[1]) > Math.abs(p[f])) f = 1;
+                if (Math.abs(p[2]) > Math.abs(p[f])) f = 2;
+                const o = [0, 1, 2].filter(i => i !== f), m = Math.abs(p[f]);
+                const cu = Math.min(5, Math.floor((p[o[0]] / m + 1) / 2 * 6)), cw = Math.min(5, Math.floor((p[o[1]] / m + 1) / 2 * 6));
+                seen.add(f * 1000 + (p[f] > 0 ? 500 : 0) + cu * 10 + cw);
+              }
+            }
+          }
+          if (n === 999) FACT.fill = seen.size / 216;
+          const e = eig3(q), order = [0, 1, 2].sort((i, j) => e.vals[j] - e.vals[i]);
+          const f = order.map((c, i) => {
+            let w = [e.V[0][c], e.V[1][c], e.V[2][c]];
+            if (w[0] * prev[i][0] + w[1] * prev[i][1] + w[2] * prev[i][2] < 0) w = [-w[0], -w[1], -w[2]];
+            return w;
+          });
+          prev = f;
+          FR.set([f[0][0], f[0][1], f[0][2], f[1][0], f[1][1], f[1][2], f[2][0], f[2][1], f[2][2]], (n + 1) * 9);
+          own.push(Math.acos(clamp((f[0][0] * L[0] + f[0][1] * L[1] + f[0][2] * L[2]) / Ln, -1, 1)) * 180 / Math.PI);
+          shortTurn.push(Math.acos(clamp(f[1][1], -1, 1)) * 180 / Math.PI);
+        }
+        SPUN.set(r, ROUNDS * SUB * 9);
+        FACT.square = [];
+        for (let k = 1; k < own.length && FACT.square.length < 2; k++) if ((own[k - 1] - 90) * (own[k] - 90) < 0) FACT.square.push(k + 1);
+        FACT.rate = shortTurn[9] / 10;
+        FACT.at60 = own[59];
+        FACT.at120 = own[119];
+        FACT.far = far;
+        FACT.miss = miss.reduce((x, y) => x + y, 0) / miss.length;
+        FACT.reach = REACH;
+      })();
+      root.dataset.square = FACT.square.join(',');
+      root.dataset.rate = FACT.rate.toFixed(2);
+      root.dataset.at60 = FACT.at60.toFixed(1);
+      root.dataset.at120 = FACT.at120.toFixed(1);
+      root.dataset.fill = Math.round(FACT.fill * 100) + '%';
+      root.dataset.far = FACT.far.toFixed(3);
+      root.dataset.miss = FACT.miss.toFixed(3);
+      root.dataset.reach = FACT.reach.toFixed(4);
+
+      const spunNow = new Float64Array(9);
+      function spunAt(st) {
+        const f = clamp(st, 0, ROUNDS - 1e-6) * SUB, i = Math.floor(f), t = f - i;
+        for (let k = 0; k < 9; k++) spunNow[k] = SPUN[9 * i + k] * (1 - t) + SPUN[9 * (i + 1) + k] * t;
+        return spunNow;
+      }
+      function frameAt(st) {                            // the 8's three ways at this moment: long, short, square
+        let i, w;
+        if (st <= 0.5) { i = 0; w = clamp(st / 0.5, 0, 1); }
+        else { const k = Math.min(Math.floor(st - 0.5), ROUNDS - 2); i = k + 1; w = clamp(st - 0.5 - k, 0, 1); }
+        const g = k => FR[9 * i + k] * (1 - w) + FR[9 * (i + 1) + k] * w;
+        let l = [g(0), g(1), g(2)], s = [g(3), g(4), g(5)];
+        const ln = Math.hypot(l[0], l[1], l[2]); l = [l[0] / ln, l[1] / ln, l[2] / ln];
+        const d = s[0] * l[0] + s[1] * l[1] + s[2] * l[2];
+        s = [s[0] - d * l[0], s[1] - d * l[1], s[2] - d * l[2]];
+        const sn = Math.hypot(s[0], s[1], s[2]); s = [s[0] / sn, s[1] / sn, s[2] / sn];
+        return { l, s, q: [l[1] * s[2] - l[2] * s[1], l[2] * s[0] - l[0] * s[2], l[0] * s[1] - l[1] * s[0]] };
+      }
+
+      // ── The stage. One unit is the pearl's own width from middle to rim. The 8 is drawn with its far
+      //    ends eight units out: that number is a choice of drawing, and the last two steps use it again. ──
+      const SIG = 8 / REACH;
+      const w8 = (X, Y, Z) => [Z * SIG, Y * SIG, X * SIG];           // the 8's own frame onto the stage: its long way runs through the coin, its sheet stands across it
+      const I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+      const rotY = t => { const c = Math.cos(t), s = Math.sin(t); return [c, 0, s, 0, 1, 0, -s, 0, c]; };
+      const rotZ = t => { const c = Math.cos(t), s = Math.sin(t); return [c, -s, 0, s, c, 0, 0, 0, 1]; };
+      const rotX = t => { const c = Math.cos(t), s = Math.sin(t); return [1, 0, 0, 0, c, -s, 0, s, c]; };
+      const mul = (A, B) => { const C = new Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) C[3 * i + j] = A[3 * i] * B[j] + A[3 * i + 1] * B[3 + j] + A[3 * i + 2] * B[6 + j]; return C; };
+      const app = (A, p) => [A[0] * p[0] + A[1] * p[1] + A[2] * p[2], A[3] * p[0] + A[4] * p[1] + A[5] * p[2], A[6] * p[0] + A[7] * p[1] + A[8] * p[2]];
+      const NS = 96;
+      const CURVE = Array.from({ length: NS + 1 }, (_, k) => q8(k / NS));
+      const STROKE = Math.atan2(0.86473146, 0.93240737);             // each stroke's angle to the long way: half of 85.7 degrees
+
+      const H = 0.615;                                               // the coin's two ends, as far apart as in the base
+
+      // ── The steps: one press, one stroke or one move. Each carries the sentence it draws. ──
+      const STAGES = {
+        A: { layer: 'L0', name: 'no coin' },
+        B: { layer: 'L1', name: 'one coin' },
+        E: { layer: 'L2', name: 'three bodies' },
+        F: { layer: 'L3', name: 'the cross' },
+        G: { layer: 'L4', name: 'a little spin' },
+        H: { layer: 'L5', name: 'from far off' }
+      };
+      const STEPS = [];
+      function step(k, stage, kind, say, extra) { STEPS.push(Object.assign({ k, stage, kind, say }, extra || {})); return STEPS.length - 1; }
+      let stNow = 0;
+      const round = () => 'round ' + (stNow < 100 ? stNow.toFixed(1) : String(Math.floor(stNow)));
+
+      const S_DOT   = step('K0', 'A', 'dot',   '1 dot');
+      const S_COIN  = step('K1', 'B', 'coin',  '1 coin · 2 sides · white on black');
+      step('K2', 'B', 'click', 'click 1 · black on white');
+      step('K3', 'B', 'click', 'click 2 · as it was');
+      const S_ZOOM  = step('P23', 'E', 'zoom', 'zoom out, and come round to look straight down the middle of the coin, one eye on each side · the pearl, a small sphere with two rosaries', { dur: 2.6 });
+      const S_PLANE = step('P27', 'E', 'plane', 'the coin is a plane, out to the sphere we are in · it cuts the pearl in a circle, and the pearl\'s spin carries every point across it, day into night', { dur: 2.4 });
+      const S_BODIES = step('P11', 'E', 'bodies', '3 bodies, joined · equal, each pulling on the other 2', { dur: 2.4 });
+      const S_TRACE = step('P12', 'E', 'trace', '3 strokes, a third of the 8 each · the 8 is drawn', { dur: 3.0 });
+      const S_STROKES = step('P13', 'E', 'strokes', 'the 2 strokes through the middle · each body changes tone there');
+      let nudgeAt = null, live = null;
+      const S_NUDGE = step('P24', 'E', 'nudge', () => (live ? 'one body nudged by 0.02 · gravity alone · ' + Math.max(0, ck - nudgeAt).toFixed(1) + ' rounds since'
+        : 'nudge one body by 0.02, at the next twelfth of a round'), { dur: 2.0 });
+      const S_CROSS = step('P14', 'F', 'cross', 'an 8 cross · 2 eights, 6 bodies · each 8 pulls only on its own 3', { dur: 2.2 });
+      const S_BULB  = step('P15', 'F', 'bulb',  '4 eights about one long way · 2 bulbs', { dur: 2.2 });
+      const S_AX2   = step('P16', 'F', 'axis',  'a second long way, square to the first · 8 eights', { dur: 2.2 });
+      const S_AX3   = step('P16', 'F', 'axis',  'a third · 12 eights, 36 bodies, 6 far ends · a sphere 8 cross', { dur: 2.2 });
+      const S_ENDS  = step('P16', 'F', 'ends',  'a pearl at each far end · 7 pearls', { dur: 2.2 });
+      const S_START = step('P17', 'G', 'start', '11 eights and 6 pearls taken back · 1 eight, held at this moment', { dur: 2.6 });
+      const S_SPIN  = step('P18', 'G', 'spin',  () => 'a spin of 0.02 about its long way · ' + round(), { dur: 4.0 });
+      const S_QUART = step('P19', 'G', 'spin',  () => 'a quarter turn · ' + round(), { dur: 5.0 });
+      const S_OVER  = step('P20', 'G', 'spin',  () => 'end for end · ' + round(), { dur: 9.0 });
+      const S_AGAIN = step('P21', 'G', 'spin',  () => 'and back · ' + round(), { dur: 9.0 });
+      const S_FILL  = step('P22', 'G', 'spin',  () => MARKS_SHOWN + ' far ends marked · ' + round(), { dur: 14.0 });
+      const S_RIM2  = step('P22', 'G', 'rim',   'the rim, through the far ends', { dur: 2.2 });
+      const S_Z2    = step('K1', 'H', 'zoom',  'zoom out 8 times · out of the sphere · from here the whole of it is one coin', { dur: 3.4 });
+      const S_Z3    = step('K0', 'H', 'zoom',   'zoom out 64 times more · 1 dot', { dur: 3.4 });
+      const N = STEPS.length;
+      const SPAN = [[S_SPIN, 6], [S_QUART, 12.5], [S_OVER, 41.5], [S_AGAIN, 60], [S_FILL, 880]];   // rounds each press runs
+      let MARKS_SHOWN = 0;
+
+      const canvas = document.getElementById('world');
+      const ctx = canvas.getContext('2d');
+      const captionEl = document.getElementById('caption');
+      const studyTitleEl = document.getElementById('studyTitle');
+      const dimBtn = document.getElementById('dimBtn');
+      const layerBtn = document.getElementById('layerBtn');
+      const inverseBtn = document.getElementById('inverseBtn');
+      const indexBtn = document.getElementById('indexBtn');
+      const titleTrigger = document.getElementById('titleTrigger');
+      const prevBtn = document.getElementById('prevBtn');
+      const playBtn = document.getElementById('playBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const sheet = document.getElementById('study-sheet');
+
+      let target = 1;          // steps done (1 = the dot)
+      let pos = 1;             // where the drawing is, moving toward target; never jumps
+      let flipsUser = 0;       // presses of Inverse
+      let flipPos = 0;
+      let playing = false, hold = 0;
+      let is3D = false, autoDeep = false;
+      let yaw = 0.0, pitch = 0.0;
+      let targetYaw = 0.0, targetPitch = 0.0;
+      let dimBlend = 0.0;
+      let drag = false, lx = 0, ly = 0;
+      let width = 800, height = 600, dpr = 1;
+      let camZoom = 1, lookZoom = 1, lookZoomTo = 1, zoomNow = 1;   // the steps' own zoom, and the reader's (looking only)
+      const ROUND_SECONDS = 6;
+      let ck = 0;              // the bodies' own clock, in rounds; it runs whether or not anything is pressed
+      let holdGoal = null;     // the moment the clock is held at, before the spin is given (P17)
+      let stExtra = 0, stSpeed = 0;
+
+      const u = i => ease(clamp(pos - i, 0, 1));
+      const easeCount = x => Math.floor(x) + ease(x - Math.floor(x));
+
+      function setSheetOpen(open) {
+        sheet.hidden = !open;
+        indexBtn.setAttribute('aria-expanded', String(open));
+        titleTrigger.setAttribute('aria-expanded', String(open));
+      }
+      indexBtn.addEventListener('click', () => setSheetOpen(sheet.hidden));
+      titleTrigger.addEventListener('click', () => setSheetOpen(sheet.hidden));
+
+      const stageKeys = Object.keys(STAGES);
+      const lastOf = key => { let n = 0; STEPS.forEach((s, i) => { if (s.stage === key) n = i + 1; }); return n; };
+      const stageAt = t => STEPS[clamp(t, 1, N) - 1].stage;
+
+      // Sheet: the layers (walks to the end of that layer, through every step between) and the base it is an alt of.
+      const studyListEl = document.getElementById('studyList');
+      stageKeys.forEach(key => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'study-item';
+        b.dataset.stage = key;
+        b.innerHTML = '<span>' + STAGES[key].layer + ' · ' + STAGES[key].name + '</span><span class="study-tag">' +
+          STEPS.filter(s => s.stage === key).map(s => s.k).filter((k, i, a) => a.indexOf(k) === i).join(' ') + '</span>';
+        b.addEventListener('click', () => walkTo(lastOf(key)));
+        studyListEl.appendChild(b);
+      });
+      const layerPillsEl = document.getElementById('layerPills');
+      const baseNote = document.createElement('span');
+      baseNote.textContent = 'Base: The coin, stepped · itself an alt of First question';
+      layerPillsEl.appendChild(baseNote);
+
+      function walkTo(t) {
+        playing = false; held = false; target = clamp(t, 1, N); settleFlips();
+        const deep = target >= S_ZOOM + 1;                // from the zoom on, the figure is in depth
+        if (deep !== autoDeep) { autoDeep = deep; setDim(deep); }
+        syncChrome();
+      }
+      function settleFlips() { if (target <= S_COIN) flipsUser = 0; }   // K0: with no coin there is nothing to click
+      function stepBy(delta) { walkTo(target + delta); }
+
+      prevBtn.addEventListener('click', () => stepBy(-1));
+      nextBtn.addEventListener('click', () => stepBy(1));
+      playBtn.addEventListener('click', () => { playing = !playing && target < N; hold = 0; syncChrome(); });
+
+      function setDim(on) {
+        is3D = on;
+        if (is3D && Math.hypot(targetYaw, targetPitch) < 0.05) { targetYaw = Math.PI / 2; targetPitch = 0; }   // straight down the middle of the coin, one eye on each side
+        else if (!is3D) { targetYaw = 0.0; targetPitch = 0.0; }
+      }
+      function toggleDim() { setDim(!is3D); syncChrome(); }
+      dimBtn.addEventListener('click', toggleDim);
+
+      function cycleLayer() {
+        const i = stageKeys.indexOf(stageAt(target));
+        walkTo(lastOf(stageKeys[(i + 1) % stageKeys.length]));
+      }
+      layerBtn.addEventListener('click', cycleLayer);
+
+      // Inverse is the click itself (K2). With no coin there is nothing to click (K0).
+      // In depth, flipping is going round to the other side of the sphere: left and right change places, and if
+      // you are dead on with the coin you stay dead on, seeing it from the other side (Jos, December 13: "in the
+      // future 'flipping' the camera can mean switching left and right by going to other side of sphere, or if
+      // we're dead on with plane, same thing. just the other perspective from other side"). Flat, the coin turns
+      // over. coin.py K4: clicking, turning the coin over and walking round to look from behind are one and the same.
+      let camFlips = 0;
+      function clickCoin() {
+        if (target <= S_COIN) return;
+        if (is3D) { targetYaw += Math.PI; camFlips += 1; syncChrome(); return; }
+        flipsUser += 1;
+        syncChrome();
+      }
+      inverseBtn.addEventListener('click', clickCoin);
+
+      // Sauveur C = 256 Hz pluck (kept from the base)
+      let ac = null;
+      document.getElementById('chimeBtn').addEventListener('click', () => {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!ac) ac = new AC();
+        if (ac.state === 'suspended') ac.resume();
+        const t0 = ac.currentTime + 0.01;
+        [256, 384, 512, 768].forEach((hz, i) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(hz, t0 + i * 0.07);
+          g.gain.setValueAtTime(0.0001, t0 + i * 0.07);
+          g.gain.exponentialRampToValueAtTime(0.06 / (i + 1), t0 + i * 0.07 + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.07 + 0.95);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(t0 + i * 0.07);
+          osc.stop(t0 + i * 0.07 + 1.0);
+        });
+      });
+
+      let lastCaption = '', lightNow = false;
+      function syncChrome() {
+        const st = STAGES[stageAt(target)];
+        dimBtn.textContent = is3D ? '3D' : '2D';
+        dimBtn.setAttribute('aria-pressed', String(is3D));
+        layerBtn.textContent = st.layer;
+        layerBtn.setAttribute('aria-pressed', 'true');
+        inverseBtn.setAttribute('aria-pressed', String((flipsUser + camFlips) % 2 === 1));
+        playBtn.setAttribute('aria-pressed', String(playing));
+        document.getElementById('playGlyph').setAttribute('href', playing ? '#i-pause' : '#i-play');
+        document.getElementById('sheetCoord').textContent = st.layer + ' · alt of R0002:B0179';
+        document.querySelectorAll('[data-stage]').forEach(b => {
+          if (b !== root) b.setAttribute('aria-pressed', String(b.dataset.stage === stageAt(target)));
+        });
+        syncCaption();          // the count is written at the press itself, not a frame later
+      }
+
+      function syncCaption() {
+        const settled = Math.abs(pos - target) < 1e-4 && Math.abs(flipPos - flipsUser) < 1e-4;
+        const idx = clamp(Math.ceil(pos - 1e-6), 1, N) - 1;      // the step being drawn, or the one just done
+        const s = STEPS[idx];
+        const text = 'Step ' + String(idx + 1).padStart(2, '0') + ' of ' + String(N).padStart(2, '0') + ' · ' +
+          STAGES[s.stage].layer + ' · ' + (typeof s.say === 'function' ? s.say() : s.say) + '\n' + s.k + ' · ' + K[s.k];
+        if (text !== lastCaption) { captionEl.textContent = text; lastCaption = text; }
+        root.dataset.step = String(target);
+        root.dataset.shown = String(idx + 1);
+        root.dataset.k = s.k;
+        root.dataset.settled = settled ? '1' : '0';
+        root.dataset.round = stNow.toFixed(2);
+        studyTitleEl.textContent = 'The pearl · ' + (onGroundNow && eyeInPlane ? 'One eye on each side' : onGroundNow && !viewerPlus ? 'The other side' : 'Spinning and flipping');
+      }
+
+      function resize() {
+        width = window.innerWidth || 800;
+        height = window.innerHeight || 600;
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // Dragging is looking, never counting (kept from the base: a drag lifts the flat picture into 3D).
+      canvas.addEventListener('pointerdown', e => {
+        drag = true; lx = e.clientX; ly = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+        if (!is3D) { is3D = true; syncChrome(); }
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!drag) return;
+        targetYaw += (e.clientX - lx) * 0.0065;
+        targetPitch = Math.max(-1.25, Math.min(1.25, targetPitch + (e.clientY - ly) * 0.0065));
+        yaw = targetYaw;
+        pitch = targetPitch;
+        lx = e.clientX; ly = e.clientY;
+      });
+      canvas.addEventListener('pointerup', () => { drag = false; });
+      // The wheel is looking too: nearer or farther, never counting.
+      const zoomBy = k => { lookZoomTo = clamp(lookZoomTo * k, 1 / 64, 24); };
+      canvas.addEventListener('wheel', e => { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * 0.0016)); }, { passive: false });
+
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !sheet.hidden) setSheetOpen(false);
+        else if (e.key === 'ArrowRight') stepBy(1);
+        else if (e.key === 'ArrowLeft') stepBy(-1);
+        else if (e.key === ' ') { e.preventDefault(); playBtn.click(); }
+        else if (e.key === 'i' || e.key === 'I') clickCoin();
+        else if (e.key === 'l' || e.key === 'L') cycleLayer();
+        else if (e.key === 'd' || e.key === 'D') toggleDim();
+        else if (e.key === '-' || e.key === '_') zoomBy(1 / 1.25);
+        else if (e.key === '=' || e.key === '+') zoomBy(1.25);
+        else if (e.key === '0') lookZoomTo = 1;
+      });
+
+      // ── The click, drawn. One angle for the whole figure (the base's). ──
+      // A half turn about the upright with the height taken through the flat (turnF), or about the
+      // level line with the width taken through the flat (turnG): at the half turn each sends every point
+      // to its other side through the middle. aB is a plain half turn about the upright, nothing taken
+      // through the flat: the ball turned round, and the viewer left where they stand (P8).
+      // aS is a plain half turn in the flat, about the sight line (P6); the ground goes over with it, as with any click (K2).
+      let aF = 0, aG = 0, aB = 0, aS = 0, aGround = 0;
+      let cF = 1, sF = 0, cG = 1, sG = 0, cB = 1, sB = 0, cS = 1, sS = 0, cY = 1, sY = 0, cP = 1, sP = 0;
+      function setAngles() {
+        cF = Math.cos(aF); sF = Math.sin(aF); cG = Math.cos(aG); sG = Math.sin(aG); cB = Math.cos(aB); sB = Math.sin(aB);
+        cS = Math.cos(aS); sS = Math.sin(aS);
+        cY = Math.cos(yaw * dimBlend); sY = Math.sin(yaw * dimBlend); cP = Math.cos(pitch * dimBlend); sP = Math.sin(pitch * dimBlend);
+      }
+      function turn(p) {
+        const xs = p[0] * cS - p[1] * sS, ys = p[0] * sS + p[1] * cS;
+        const xb = xs * cB + p[2] * sB, zb = -xs * sB + p[2] * cB;
+        const x0 = xb * cG, y0 = ys * cG - zb * sG, z0 = ys * sG + zb * cG;
+        return [x0 * cF + z0 * sF, y0 * cF, -x0 * sF + z0 * cF];
+      }
+      function look(v) {       // the reader's own tilt, as in projectHomotopy
+        const x1 = v[0] * cY - v[2] * sY, z1 = v[0] * sY + v[2] * cY;
+        return [x1, v[1] * cP - z1 * sP, v[1] * sP + z1 * cP];
+      }
+
+      // Continuous Super-2D (d=0 orthographic) <-> 3D (d=1 perspective) homotopy P_d(x, y, d*z) (the base's),
+      // with the depth measured at the present zoom, so that the far view keeps the near view's perspective.
+      function projectHomotopy(p, scaleR) {
+        const d = dimBlend;
+        const x0 = p[0], y0 = p[1], z0 = p[2] * d;
+        const x1 = x0 * cY - z0 * sY;
+        const z1 = x0 * sY + z0 * cY;
+        const y2 = y0 * cP - z1 * sP;
+        const z2 = y0 * sP + z1 * cP;
+        const f0 = 4.4;
+        const k = 1 / Math.max(0.35, 1 - (d * z2 * zoomNow) / f0);
+        return [width * 0.5 + x1 * scaleR * k, height * 0.472 - y2 * scaleR * k, z2, k];
+      }
+
+      // ── The world. We are in a sphere, and the coin is a plane across it through the middle, reaching all the
+      //    way out to the sphere (Jos, December 13: "this plane should extend all the way to the threejs sphere
+      //    we're in. its a coin, white on one side black on the other. the same point is white against a dark
+      //    background, black against a white one"). Seen from the side its white end is on, the coin's face is
+      //    black and the sphere on that side white; from the other side, the face is white and the sphere black.
+      //    So you are always on one side: what is beyond the coin is hidden by it, and the line between the coin
+      //    and the sphere is the coin's rim, drawn where it really is, in the same view as everything else.
+      //    The camera is the base's own (projectHomotopy): at the first zoom it stands 4.4 out, then 42, inside a
+      //    sphere of 64, eight times the 8's reach; at the last two zooms it leaves the sphere.
+      //    No colour is ever mixed: black, paper, and the hairlines.
+      const R_W = 64, WMIN = 0.02, IN_PLANE = 0.004;
+      let floorPoly = null, farPoly = null, faceCol = VOID, domeCol = PAPER, viewerPlus = true, camOut = false;
+      let inPlane = false, eyeInPlane = false, NV = [0, 0, 1], NM = 0, FOC = Infinity, RHO = Infinity, RD = R_W;
+      function rt(p) {                                  // the world turns with the click as a rigid half turn about the upright
+        return [p[0] * cF + p[2] * sF, p[1], -p[0] * sF + p[2] * cF];
+      }
+      function projW(q) {                               // projectHomotopy with its depth left unclamped, so that the far
+        const d = dimBlend;                             // rim can be drawn and anything behind the eye cut away
+        const z0 = q[2] * d, x1 = q[0] * cY - z0 * sY, z1 = q[0] * sY + z0 * cY;
+        const y2 = q[1] * cP - z1 * sP, z2 = q[1] * sP + z1 * cP;
+        return [x1, y2, 1 - (d * z2 * zoomNow) / 4.4];
+      }
+      const toScreen = v => [width * 0.5 + v[0] * scaleNow / v[2], height * 0.472 - v[1] * scaleNow / v[2]];
+      function inPoly(P, x, y) {
+        let c = false;
+        for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+          const a = P[i], b = P[j];
+          if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+        }
+        return c;
+      }
+      const onFloor = (x, y) => !!floorPoly && inPoly(floorPoly, x, y);
+      // How far a screen point is toward the coin's +z side, along the coin's normal seen on the screen
+      const along = (x, y) => (NM > 1e-9 ? ((x - width * 0.5) * NV[0] + (height * 0.472 - y) * NV[1]) / NM : 0);
+      // Looking along the coin: rays that go off into its +z half see that half of the sphere, and the rest the other.
+      // The line between them is where the coin's own plane meets the sky, seen on edge.
+      const splitAt = (x, y) => (along(x, y) > (FOC === Infinity ? 0 : FOC * NV[2] / Math.max(1e-9, NM)) ? PAPER : VOID);
+      // Outside the sphere: the colour beyond it, carried on from the side of the coin the eye is nearest
+      function voidAt(x, y) {
+        if (NM < 1e-9) return domeCol;
+        const L = FOC === Infinity ? (NV[2] > 1e-12 ? -Infinity : NV[2] < -1e-12 ? Infinity : 0) : -FOC * NV[2] / NM;
+        return along(x, y) > L ? PAPER : VOID;
+      }
+      function bgAt(x, y) {                             // the colour behind a screen point
+        if (inPlane) return splitAt(x, y);
+        if (onFloor(x, y)) return faceCol;
+        if (!camOut) return domeCol;
+        if (farPoly && inPoly(farPoly, x, y)) return faceCol;
+        if (Math.hypot(x - width * 0.5, y - height * 0.472) < RHO) return domeCol;
+        return voidAt(x, y);
+      }
+      function halfPlane(col, offset) {                 // fill the part of the screen beyond the line at this offset along the normal
+        const cx = width * 0.5, cy = height * 0.472, B = 4 * Math.hypot(width, height);
+        const ex = NV[0] / NM, ey = NV[1] / NM, ux = -ey, uy = ex;
+        const P = (a, b) => [cx + ex * a + ux * b, cy - (ey * a + uy * b)];
+        const o = Math.max(-B, Math.min(B, offset));
+        const q = [P(o, -B), P(o, B), P(B * 2, B), P(B * 2, -B)];
+        ctx.beginPath();
+        q.forEach((v, i) => (i ? ctx.lineTo(v[0], v[1]) : ctx.moveTo(v[0], v[1])));
+        ctx.closePath();
+        ctx.fillStyle = rgb(col);
+        ctx.fill();
+        return [P(o, -B), P(o, B)];
+      }
+      function drawWorld(hasCoin, g) {
+        ctx.fillStyle = rgb(VOID);
+        ctx.fillRect(0, 0, width, height);
+        floorPoly = null; farPoly = null; inPlane = false;
+        if (!hasCoin) return;
+        NV = look(rt([0, 0, 1]));
+        NM = Math.hypot(NV[0], NV[1]);
+        viewerPlus = NV[2] >= 0;                        // which side of the coin you are on
+        faceCol = viewerPlus ? VOID : PAPER;
+        domeCol = viewerPlus ? PAPER : VOID;
+        const C = dimBlend > 1e-6 ? 4.4 / (dimBlend * zoomNow) : Infinity;
+        FOC = C === Infinity ? Infinity : scaleNow * C;
+        // In depth the sphere is 64 across the middle. Flat, it is drawn as the base draws its sky, three stages across,
+        // so that the coin's edge is seen to cross the field during a click; between the two, it moves from one to the other.
+        RD = R_W * dimBlend + (1.5 * Math.hypot(width, height) / Math.max(1e-9, scaleNow)) * (1 - dimBlend);
+        camOut = C > RD * 1.0001;
+        RHO = camOut ? (C === Infinity ? RD * scaleNow : scaleNow * RD / Math.sqrt(1 - (RD / C) * (RD / C))) : Infinity;
+        eyeInPlane = NM > 1e-6 && Math.abs(NV[2]) < IN_PLANE;
+        inPlane = !camOut && eyeInPlane;               // inside the sphere, the eye in the coin itself
+        if (inPlane) {
+          // Straight down the middle, one eye on each side: each eye sees the half of the world on its side.
+          const off = FOC === Infinity ? 0 : FOC * NV[2] / NM;
+          const edge = halfPlane(PAPER, off);
+          if (g > 0) {                                  // the coin itself, on edge, grown from the middle out to the sphere
+            const cx = width * 0.5, cy = height * 0.472, mx = 0.5 * (edge[0][0] + edge[1][0]), my = 0.5 * (edge[0][1] + edge[1][1]);
+            const dx = edge[1][0] - edge[0][0], dy = edge[1][1] - edge[0][1], dl = Math.hypot(dx, dy), reach = g * 1.2 * Math.hypot(width, height);
+            ctx.beginPath();
+            ctx.moveTo(mx - dx / dl * reach, my - dy / dl * reach);
+            ctx.lineTo(mx + dx / dl * reach, my + dy / dl * reach);
+            ctx.strokeStyle = rgb(MID);
+            ctx.lineWidth = 0.75;
+            ctx.stroke();
+          }
+        } else {
+          if (camOut) {                                 // beyond the sphere, then the sphere itself
+            if (NM < 1e-9) { ctx.fillStyle = rgb(domeCol); ctx.fillRect(0, 0, width, height); }
+            else {
+              const L = FOC === Infinity ? (NV[2] > 1e-12 ? -Infinity : NV[2] < -1e-12 ? Infinity : 0) : -FOC * NV[2] / NM;
+              ctx.fillStyle = rgb(VOID); ctx.fillRect(0, 0, width, height);
+              if (L !== Infinity) halfPlane(PAPER, L === -Infinity ? -1e9 : L);
+            }
+            if (RHO < 8 * Math.hypot(width, height)) {
+              ctx.beginPath(); ctx.arc(width * 0.5, height * 0.472, RHO, 0, TAU);
+              ctx.fillStyle = rgb(domeCol); ctx.fill();
+            } else { ctx.fillStyle = rgb(domeCol); ctx.fillRect(0, 0, width, height); }
+          } else {
+            ctx.fillStyle = rgb(domeCol);
+            ctx.fillRect(0, 0, width, height);
+          }
+          // the coin's face: its rim, cut where it passes behind the eye
+          const m = 96, raw = [], out = [];
+          for (let i = 0; i < m; i++) { const t = TAU * i / m; raw.push(projW(rt([RD * Math.cos(t), RD * Math.sin(t), 0]))); }
+          for (let i = 0; i < m; i++) {
+            const a = raw[i], b = raw[(i + 1) % m], ai = a[2] >= WMIN, bi = b[2] >= WMIN;
+            if (ai) out.push(a);
+            if (ai !== bi) { const t = (WMIN - a[2]) / (b[2] - a[2]); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, WMIN]); }
+          }
+          if (out.length >= 3) floorPoly = out.map(toScreen);
+          // from outside, the part of the far side of the sphere that shows beside the coin is the coin's colour
+          if (camOut && floorPoly && NM > 1e-9) {
+            const sv = viewerPlus ? 1 : -1, ex = sv * NV[0] / NM, ey = sv * NV[1] / NM, cx = width * 0.5, cy = height * 0.472;
+            const P = floorPoly.map(q => [q[0] - cx, cy - q[1]]);
+            let i1 = 0, i2 = 0;
+            P.forEach((q, i) => { const v = -q[0] * ey + q[1] * ex; if (v < -P[i1][0] * ey + P[i1][1] * ex) i1 = i; if (v > -P[i2][0] * ey + P[i2][1] * ex) i2 = i; });
+            const arc = (a, b) => { const r = []; for (let i = a; ; i = (i + 1) % P.length) { r.push(P[i]); if (i === b) break; } return r; };
+            const A = arc(i1, i2), Bs = arc(i2, i1), mid = q => q[0] * ex + q[1] * ey;
+            const nearArc = mid(A[A.length >> 1]) > mid(Bs[Bs.length >> 1]) ? A : Bs.slice().reverse();
+            const t1 = Math.atan2(P[i1][1], P[i1][0]), t2 = Math.atan2(P[i2][1], P[i2][0]), te = Math.atan2(-ey, -ex);
+            let a0 = t2, a1 = t1;                       // from tip 2 round through the far side to tip 1
+            const norm = a => ((a % TAU) + TAU) % TAU;
+            const passes = (from, to, th) => norm(th - from) <= norm(to - from);
+            const sweep = passes(a0, a1, te) ? norm(a1 - a0) : -norm(a0 - a1);
+            const poly = nearArc.map(q => [cx + q[0], cy - q[1]]);
+            for (let k = 0; k <= 48; k++) { const a = a0 + sweep * k / 48; poly.push([cx + RHO * Math.cos(a), cy - RHO * Math.sin(a)]); }
+            farPoly = poly;
+            ctx.beginPath(); poly.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath();
+            ctx.fillStyle = rgb(faceCol); ctx.fill();
+          }
+          if (floorPoly) {
+            ctx.beginPath();
+            floorPoly.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])));
+            ctx.closePath();
+            ctx.fillStyle = rgb(faceCol);
+            ctx.fill();
+            ctx.strokeStyle = rgb(MID);
+            ctx.lineWidth = 0.75;
+            ctx.stroke();
+          }
+          // the coin, ruled so that it reads as a plane: lines each way, growing from the middle out to the rim
+          if (g > 0) {
+            const R = RD * g;
+            const L2 = Math.max(RD / 24, Math.pow(2, Math.round(Math.log2(48 / Math.max(1e-6, scaleNow)))));
+            const K = Math.floor(R / L2);
+            ctx.beginPath();
+            for (let k = -K; k <= K; k++) {
+              const c = k * L2, h = Math.sqrt(Math.max(0, R * R - c * c));
+              for (let dir = 0; dir < 2; dir++) {
+                let on = false;
+                for (let i = 0; i <= 24; i++) {
+                  const t = -h + 2 * h * i / 24, v = projW(rt(dir ? [c, t, 0] : [t, c, 0]));
+                  if (v[2] < WMIN) { on = false; continue; }
+                  const q = toScreen(v);
+                  if (on) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]);
+                  on = true;
+                }
+              }
+            }
+            ctx.strokeStyle = rgb(MID);
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        }
+        if (camOut && RHO < 8 * Math.hypot(width, height)) {   // from outside, the sphere's own outline
+          ctx.beginPath();
+          ctx.arc(width * 0.5, height * 0.472, RHO, 0, TAU);
+          ctx.strokeStyle = rgb(MID);
+          ctx.lineWidth = 0.75;
+          ctx.stroke();
+        }
+      }
+
+      // ── Strokes ──
+      let items = [];
+      let scaleNow = 100;
+      function place(p) {
+        const q = turn(p);
+        const s = projectHomotopy(q, scaleNow);
+        s[2] = look(q)[2];       // true depth, kept even when the picture is flat: the near end hides the far end
+        return s;
+      }
+      // Every stroke records which side of the coin it is on. When painting, what is beyond the coin from where
+      // you stand is hidden by it, and the rest takes the tone opposite to what is behind it: white against the
+      // dark face, black against the white sphere, and the other way round from the other side.
+      const sgn = z => (z > 1e-6 ? 1 : z < -1e-6 ? -1 : 0);
+      function stone(p, r, fill, grow, bare) {         // fill null: the tone opposite to what is behind it
+        if (grow <= 0 || r <= 0) return;
+        const s = place(p);
+        items.push({ kind: 'dot', z: s[2] + 1e-4, x: s[0], y: s[1], r: r * grow, fill, bare: !!bare, side: sgn(p[2]) });
+      }
+      function line(a, b, w, grow) {                    // a hairline from a toward b, in pieces, so that each piece has its side
+        if (grow <= 0) return;
+        const g = Math.min(1, grow), n = 10, pts = [];
+        for (let i = 0; i <= n; i++) { const t = g * i / n; pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]); }
+        thread(pts, w);
+      }
+      function thread(pts, w) {                         // a run of hairline pieces through the given points
+        let s0 = place(pts[0]);
+        for (let i = 1; i < pts.length; i++) {
+          const s1 = place(pts[i]);
+          items.push({ kind: 'seg', z: 0.5 * (s0[2] + s1[2]), x0: s0[0], y0: s0[1], x1: s1[0], y1: s1[1], w, side: sgn(0.5 * (pts[i - 1][2] + pts[i][2])) });
+          s0 = s1;
+        }
+      }
+      function ring(p, r, w, grow) {                    // a hollow mark: nothing inside it
+        if (grow <= 0) return;
+        const s = place(p);
+        items.push({ kind: 'ring', z: s[2] + 2e-4, x: s[0], y: s[1], r: r * grow, w, side: sgn(p[2]) });
+      }
+      const farSide = () => (viewerPlus ? -1 : 1);
+      let onGroundNow = false;
+      const other = c => (c === PAPER ? VOID : PAPER);
+      // the line between the two halves when looking along the coin, as canvas normal (nx, ny) and offset
+      function splitLine() {
+        const nx = NV[0] / NM, ny = -NV[1] / NM, off = FOC === Infinity ? 0 : FOC * NV[2] / NM;
+        return { nx, ny, off };
+      }
+      const sideOfLine = (S, x, y) => (x - width * 0.5) * S.nx + (y - height * 0.472) * S.ny - S.off;
+      function paint() {
+        items.sort((a, b) => a.z - b.z);
+        ctx.lineCap = 'round';
+        const far = farSide(), S = inPlane ? splitLine() : null;
+        for (const it of items) {
+          if (it.kind === 'seg') {
+            const mx = 0.5 * (it.x0 + it.x1), my = 0.5 * (it.y0 + it.y1);
+            if (!onGroundNow) { stroke(it.x0, it.y0, it.x1, it.y1, MID, it.w); continue; }
+            if (!inPlane && it.side === far && (onFloor(mx, my) || !camOut)) continue;     // beyond the coin: hidden by it
+            if (S) {
+              const a = sideOfLine(S, it.x0, it.y0), b = sideOfLine(S, it.x1, it.y1);
+              if ((a > 0) !== (b > 0) && Math.abs(a - b) > 1e-9) {
+                const t = a / (a - b), xm = it.x0 + (it.x1 - it.x0) * t, ym = it.y0 + (it.y1 - it.y0) * t;
+                stroke(it.x0, it.y0, xm, ym, a > 0 ? VOID : PAPER, it.w);
+                stroke(xm, ym, it.x1, it.y1, b > 0 ? VOID : PAPER, it.w);
+                continue;
+              }
+            }
+            stroke(it.x0, it.y0, it.x1, it.y1, other(bgAt(mx, my)), it.w);
+            continue;
+          }
+          if (onGroundNow && !inPlane && it.side === far && (onFloor(it.x, it.y) || !camOut)) continue;
+          const d = S ? sideOfLine(S, it.x, it.y) : 0;
+          if (S && Math.abs(d) < it.r && !it.fill) {    // across the line: each half in the tone opposite to its side
+            const phi = Math.atan2(S.ny, S.nx), al = Math.acos(Math.max(-1, Math.min(1, -d / it.r)));
+            [[phi - al, phi + al, VOID], [phi + al, phi - al + TAU, PAPER]].forEach(([a0, a1, col]) => {
+              ctx.beginPath();
+              ctx.arc(it.x, it.y, it.r, a0, a1);
+              if (it.kind === 'dot') { ctx.closePath(); ctx.fillStyle = rgb(col); ctx.fill(); }
+              else { ctx.strokeStyle = rgb(col); ctx.lineWidth = it.w; ctx.stroke(); }
+            });
+            continue;
+          }
+          const tone = !onGroundNow ? MID : other(bgAt(it.x, it.y));
+          if (it.kind === 'dot') {
+            ctx.beginPath();
+            ctx.arc(it.x, it.y, it.r, 0, TAU);
+            ctx.fillStyle = rgb(it.fill || tone);
+            ctx.fill();
+            if (!it.bare) {
+              ctx.strokeStyle = rgb(MID);
+              ctx.lineWidth = Math.min(0.95, it.r * 0.42);
+              ctx.stroke();
+            }
+          } else {
+            ctx.beginPath();
+            ctx.arc(it.x, it.y, it.r, 0, TAU);
+            ctx.strokeStyle = rgb(tone);
+            ctx.lineWidth = it.w;
+            ctx.stroke();
+          }
+        }
+      }
+      function stroke(x0, y0, x1, y1, col, w) {
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.strokeStyle = rgb(col);
+        ctx.lineWidth = w;
+        ctx.stroke();
+      }
+
+      // ── The pearl, as in the rosaries figure (review 13.285): a small sphere; two rosaries, loops through the pearl
+      //    that cross again at the opposite pearl (P23); a ring of light that leaves the pearl, reaches the opposite
+      //    pearl and comes home; and where the ring crosses each rosary, a smaller pearl of the same kind, one level down,
+      //    whose meeting with this one is the ring around it (P25).
+      //    It spins about the line through the pearl and the opposite pearl, and that line lies in the coin: so every
+      //    other point of it crosses the coin twice a turn, as a place on the earth passes into night and back (P27).
+      //    Where the coin cuts it, the circle of that crossing is drawn (Jos: "thats 'the circle' in the pearl").
+      //    It turns on a clock of its own, never held. ──
+      const PEARL = 1.15, ROSARIES = 2;
+      let pk = 0;
+      function sphereOnScreen(c, R) { return R * scaleNow * (place(c)[3] || 1); }
+      function rosaries(c, R, spin, n, w) {             // loops through the poles c ± (0, R, 0), turned by spin about that line
+        for (let j = 0; j < ROSARIES; j++) {
+          const f = spin + Math.PI * j / ROSARIES, pts = [];
+          for (let i = 0; i <= n; i++) { const t = TAU * i / n; pts.push([c[0] + R * Math.sin(t) * Math.cos(f), c[1] + R * Math.cos(t), c[2] + R * Math.sin(t) * Math.sin(f)]); }
+          thread(pts, w);
+        }
+      }
+      function smallPearl(c, r, spin) {                 // one level down: a pearl of its own, with its own rosaries
+        const rs = sphereOnScreen(c, r);
+        if (rs < 1.2) return;
+        ring(c, rs, 0.55, 1);
+        if (rs >= 3) rosaries(c, r, spin, 24, 0.5);
+      }
+      function rosaryPearl(c, g) {
+        if (g <= 0) return;
+        const R = PEARL * g, rs = sphereOnScreen(c, R);
+        if (rs < 3) { ring(c, Math.max(2.6 * g, rs), 0.95, 1); return; }
+        ring(c, rs, 0.8, 1);                            // its outline
+        const spin = TAU * 0.5 * pk, th = Math.PI * (1 - Math.cos(TAU * pk / 2)) / 2;
+        if (Math.abs(c[2]) < R) {                       // the circle where the coin cuts it: the crossing between day and night
+          const h = Math.sqrt(R * R - c[2] * c[2]), pts = [];
+          for (let i = 0; i <= 64; i++) { const t = TAU * i / 64; pts.push([c[0] + h * Math.cos(t), c[1] + h * Math.sin(t), 0]); }
+          thread(pts, 0.6);
+        }
+        rosaries(c, R, spin, 48, 0.8);                  // the rosaries
+        const r2p = 0.12 * R;                           // the pearl and the opposite pearl, each a pearl one level down
+        smallPearl([c[0], c[1] + R, c[2]], r2p, spin * 2);
+        smallPearl([c[0], c[1] - R, c[2]], r2p, spin * 2);
+        if (th > 0.06 && th < Math.PI - 0.06) {
+          const P = (t, f) => [c[0] + R * Math.sin(t) * Math.cos(f), c[1] + R * Math.cos(t), c[2] + R * Math.sin(t) * Math.sin(f)];
+          const pts = [];
+          for (let i = 0; i <= 48; i++) pts.push(P(th, spin + TAU * i / 48));
+          thread(pts, 1.1);                              // the ring of light
+          const rho = 0.22, a = Math.cos(rho), b = Math.sin(rho), r2 = 2 * R * Math.sin(rho / 2);
+          for (let j = 0; j < 2 * ROSARIES; j++) {       // where it crosses each rosary: a smaller pearl, and the ring where the two meet
+            const f = spin + Math.PI * j / ROSARIES;
+            const d = [Math.sin(th) * Math.cos(f), Math.cos(th), Math.sin(th) * Math.sin(f)];
+            const e1 = [Math.cos(th) * Math.cos(f), -Math.sin(th), Math.cos(th) * Math.sin(f)], e2 = [-Math.sin(f), 0, Math.cos(f)], q = [];
+            for (let i = 0; i <= 20; i++) {
+              const s2 = TAU * i / 20, cs = Math.cos(s2), sn = Math.sin(s2);
+              q.push([0, 1, 2].map(m => c[m] + R * (a * d[m] + b * (cs * e1[m] + sn * e2[m]))));
+            }
+            thread(q, 0.6);
+            smallPearl([c[0] + R * d[0], c[1] + R * d[1], c[2] + R * d[2]], r2, spin * 2);
+          }
+        }
+      }
+      function pearl(c, coin, dot, open) {
+        if (dot > 0) stone(c, 3.7, HALF, dot);
+        rosaryPearl(c, open);
+        if (coin <= 0) return;
+        const zc = H * coin;
+        line(c, [c[0], c[1], c[2] + zc], 0.8, 1);
+        line(c, [c[0], c[1], c[2] - zc], 0.8, 1);
+        stone([c[0], c[1], c[2] - zc], 4.8, VOID, coin, true);
+        stone([c[0], c[1], c[2] + zc], 4.8, PAPER, coin, true);
+      }
+
+      // ── The eights. Every 8 after the first parts from one already there, by a turn about the long way
+      //    or by the long way itself turning; taken back, they fold into the first again. ──
+      function eightsNow() {
+        const keep = 1 - u(S_START);
+        const a = u(S_CROSS) * keep, b = u(S_BULB) * keep, c = u(S_AX2) * keep, d = u(S_AX3) * keep;
+        const kinds = [[0, 0, true], [a, 0, a > 0], [0, b, b > 0], [a, b, b > 0]];
+        const list = [];
+        for (let set = 0; set < 3; set++) {
+          if ((set === 1 && c <= 0) || (set === 2 && d <= 0)) continue;
+          const A = set === 0 ? I3 : set === 1 ? rotY(Math.PI / 2 * c) : rotX(-Math.PI / 2 * d);
+          kinds.forEach((kd, k) => {
+            if (!kd[2]) return;
+            list.push({
+              G: mul(A, rotZ(Math.PI / 2 * kd[0] + Math.PI / 4 * kd[1])),
+              off: (6 * kd[0] + 3 * kd[1] + (set === 1 ? c : set === 2 ? 2 * d : 0)) / 72,     // their passes through the middle, spread evenly
+              first: set === 0 && k === 0
+            });
+          });
+        }
+        return list;
+      }
+      const BODY = 3.6;
+      function body(p, shrink) {                        // at the middle it is a point (the funnel), and there it goes to the other side
+        const d = Math.hypot(p[0], p[1], p[2]);
+        stone(p, BODY * Math.min(1, d / 1.0) * shrink, null, 1, true);
+      }
+
+      let marksDrawn = 0;
+      function drawMarks(st) {                          // P22: every place a far end has been
+        let lo = 0, hi = MARK_T.length;
+        while (lo < hi) { const m = (lo + hi) >> 1; if (MARK_T[m] <= st) lo = m + 1; else hi = m; }
+        marksDrawn = lo;
+        const r = clamp(8.6 * scaleNow * 0.006, 0.5, 1.15), far = farSide();
+        const black = [], white = [];
+        for (let i = 0; i < lo; i++) {
+          const q = w8(MARK_P[3 * i], MARK_P[3 * i + 1], MARK_P[3 * i + 2]);
+          const s = place(q);
+          if (!inPlane && sgn(q[2]) === far && (onFloor(s[0], s[1]) || !camOut)) continue;
+          (bgAt(s[0], s[1]) === PAPER ? black : white).push(s);
+        }
+        [[black, VOID], [white, PAPER]].forEach(([list, col]) => {
+          if (!list.length) return;
+          ctx.beginPath();
+          for (const s of list) { ctx.moveTo(s[0] + r, s[1]); ctx.arc(s[0], s[1], r, 0, TAU); }
+          ctx.fillStyle = rgb(col);
+          ctx.fill();
+        });
+      }
+
+      function drawPearl() {
+        items = [];
+        const uc = u(S_COIN), uz = u(S_ZOOM), last = u(S_Z3);
+        const st = stNow, spinning = u(S_SPIN) > 0;
+        const F = spinning ? frameAt(st) : null;
+        // ── the pearl in the middle ──
+        pearl([0, 0, 0], uc * (1 - uz), u(S_DOT) * (1 - uz), uz * (1 - last));
+        const gB = u(S_BODIES);
+        if (gB > 0) {
+          const shrink = clamp(3 / Math.max(3, stSpeed), 0.25, 1);
+          if (!spinning) {
+            const trace = u(S_TRACE), strokes = u(S_STROKES);
+            for (const e of eightsNow()) {
+              const P = [0, 1, 2].map(j => {
+                const q = q8(ck + e.off + j / 3);
+                let X = q[0], Y = q[1];
+                if (e.first && live) { const back = u(S_START); X = live.r[3 * j] + (q[0] - live.r[3 * j]) * back; Y = live.r[3 * j + 1] + (q[1] - live.r[3 * j + 1]) * back; }
+                return app(e.G, w8(X * gB, Y * gB, 0));
+              });
+              P.forEach(b => body(b, 1));
+              if (e.first) {
+                for (let j = 0; j < 3; j++) line(P[j], P[(j + 1) % 3], 0.6, gB);            // the three, joined (P11)
+                if (trace > 0) {
+                  const n = Math.max(1, Math.ceil(NS / 3 * trace));
+                  for (let j = 0; j < 3; j++) {                                        // each draws a third of the 8 behind it (P12)
+                    const pts = [];
+                    for (let i = 0; i <= n; i++) { const q = q8(ck + j / 3 - (trace / 3) * (i / n)); pts.push(app(e.G, w8(q[0], q[1], 0))); }
+                    thread(pts, 0.9);
+                  }
+                }
+                if (strokes > 0) {
+                  const len = 2.5 / SIG;
+                  [1, -1].forEach(sg => [1, -1].forEach(dir => line([0, 0, 0], app(e.G, w8(dir * len * Math.cos(STROKE), dir * sg * len * Math.sin(STROKE), 0)), 0.6, strokes)));
+                }
+              } else {
+                thread(CURVE.map(q => app(e.G, w8(q[0], q[1], 0))), 0.9);
+              }
+            }
+          } else {
+            const r = spunAt(st);
+            const P = [0, 1, 2].map(b => w8(r[3 * b], r[3 * b + 1], r[3 * b + 2]));
+            P.forEach(b => body(b, shrink));
+            for (let j = 0; j < 3; j++) line(P[j], P[(j + 1) % 3], 0.6, 1);
+            thread(CURVE.map(q => w8(q[0] * F.l[0] + q[1] * F.s[0], q[0] * F.l[1] + q[1] * F.s[1], q[0] * F.l[2] + q[1] * F.s[2])), 0.9);
+            const len = 2.5 / SIG, cs = Math.cos(STROKE), sn = Math.sin(STROKE);
+            [1, -1].forEach(sg => [1, -1].forEach(dir => {
+              const a = dir * len * cs, b = dir * sg * len * sn;
+              line([0, 0, 0], w8(a * F.l[0] + b * F.s[0], a * F.l[1] + b * F.s[1], a * F.l[2] + b * F.s[2]), 0.6, 1);
+            }));
+          }
+        }
+        // ── a pearl at each far end (P16): they part from the one in the middle, and go home to it ──
+        const gE = u(S_ENDS) * (1 - u(S_START));
+        if (gE > 0) {
+          [[0, 0, 1], [1, 0, 0], [0, 1, 0]].forEach(ax => [1, -1].forEach(sg =>
+            rosaryPearl([sg * 8 * gE * ax[0], sg * 8 * gE * ax[1], sg * 8 * gE * ax[2]], 1)));
+        }
+        // ── the rim through the far ends: the ball the turning 8 fills (P22) ──
+        const gR = u(S_RIM2);
+        if (gR > 0) {
+          const R = SIG * FACT.far, n = Math.max(2, Math.ceil(120 * gR)), pts = [];
+          for (let i = 0; i <= n; i++) { const a = TAU * gR * i / n; pts.push([0, R * Math.sin(a), R * Math.cos(a)]); }
+          thread(pts, 0.8);
+        }
+        stone([0, 0, 0], 3.7, HALF, last);                // K0 again: from far enough away, the dot
+        if (spinning) drawMarks(st);
+        MARKS_SHOWN = spinning ? marksDrawn : 0;
+        paint();
+      }
+
+      // For looking at one moment of a move (a check or a picture): hold the drawing part way. Any step lets go.
+      let held = false;
+      const holdAt = e => { pos = clamp(Number(e.detail), 1, N); target = clamp(Math.ceil(pos), 1, N); held = true; playing = false; syncChrome(); };
+      document.addEventListener('coin-hold', holdAt);
+      document.addEventListener('pearl-hold', holdAt);
+
+      let last = performance.now();
+      function frame(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - last) * 0.001));
+        last = now;
+
+        // The clock is held at the moment one body is at a far end before the spin is given (P17),
+        // and the spin cannot be given until it is.
+        const needHold = target >= S_START + 1;
+        if (needHold && holdGoal === null) holdGoal = Math.ceil((ck - 1 / 12) * 3 - 1e-9) / 3 + 1 / 12;
+        if (!needHold && pos <= S_START + 1 + 1e-9) holdGoal = null;
+        ck = holdGoal === null ? ck + dt / ROUND_SECONDS : Math.min(holdGoal, ck + dt / ROUND_SECONDS);
+        pk += dt / ROUND_SECONDS;
+        // P24: at the next twelfth of a round after the nudge step is pressed, one body is pushed by 0.02 along the
+        // long way, and from then on the three move by gravity alone, in steps of a six-hundredth of a round.
+        if (target >= S_NUDGE + 1) {
+          if (nudgeAt === null) nudgeAt = Math.ceil(ck * 12 - 1e-9) / 12;
+          if (!live && ck >= nudgeAt) {
+            const r = new Float64Array(9), v = new Float64Array(9);
+            for (let j = 0; j < 3; j++) { const q = q8(nudgeAt + j / 3), w = q8v(nudgeAt + j / 3); r[3 * j] = q[0]; r[3 * j + 1] = q[1]; v[3 * j] = w[0]; v[3 * j + 1] = w[1]; }
+            r[0] += 0.02;
+            live = { r, v, a: new Float64Array(9), t: nudgeAt };
+          }
+          if (live) while (live.t + 1 / NQ <= ck) { step3(live.r, live.v, T8 / NQ, live.a); live.t += 1 / NQ; }
+        } else if (pos <= S_NUDGE + 1e-9) { nudgeAt = null; live = null; }
+
+        // One step is one move: the drawing walks toward the count and never jumps.
+        const diff = held ? 0 : target - pos;
+        if (Math.abs(diff) > 1e-6) {
+          const idx = clamp(Math.floor(diff > 0 ? pos + 1e-9 : pos - 1e-9), 0, N - 1);
+          const rate = Math.max(1 / (STEPS[idx].dur || 1.18), Math.abs(diff) > 1.5 ? Math.abs(diff) / 3.5 : 0);
+          let np = pos + Math.sign(diff) * Math.min(Math.abs(diff), rate * dt);
+          if (np > S_START + 1 && holdGoal !== null && ck < holdGoal - 1e-9) np = Math.max(pos, S_START + 1);
+          pos = np;
+        }
+        const fd = flipsUser - flipPos;
+        if (Math.abs(fd) > 1e-6) flipPos += Math.sign(fd) * Math.min(Math.abs(fd), Math.max(0.85, Math.abs(fd) / 2.5) * dt);
+
+        // The spun 8's own time, in rounds. Each press runs it on; at rest it goes on at the bodies' own pace.
+        let nom = 0;
+        SPAN.forEach(([i, n]) => { nom += n * u(i); });
+        const resting = Math.abs(target - pos) < 1e-6 && !held && target >= S_SPIN + 1;
+        if (resting) stExtra = Math.min(stExtra + dt / ROUND_SECONDS, ROUNDS - 2 - nom);
+        else stExtra = Math.max(0, stExtra - dt * Math.max(6, stExtra * 4));
+        const stNew = clamp(nom + Math.max(0, stExtra), 0, ROUNDS - 2);
+        stSpeed = Math.abs(stNew - stNow) / dt;
+        stNow = stNew;
+
+        if (playing) {
+          if (Math.abs(target - pos) < 1e-4) {
+            hold += dt;
+            if (hold > 0.55) { hold = 0; if (target < N) walkToPlaying(target + 1); else { playing = false; syncChrome(); } }
+          }
+        }
+
+        dimBlend += ((is3D ? 1 : 0) - dimBlend) * Math.min(1, dt * 7.5);
+        yaw += (targetYaw - yaw) * Math.min(1, dt * 7.5);
+        pitch += (targetPitch - pitch) * Math.min(1, dt * 7.5);
+
+        let f = easeCount(flipPos), g = 0, hf = 0;
+        STEPS.forEach((s, i) => { if (s.kind === 'click') f += u(i); else if (s.kind === 'over') g += u(i); else if (s.kind === 'half') hf += u(i); });
+        aF = Math.PI * f;
+        aG = Math.PI * g;
+        aS = Math.PI * hf;
+        aGround = Math.PI * (f + hf);
+        setAngles();
+
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        camZoom = Math.pow(0.105, u(S_ZOOM)) * Math.pow(1 / 8, u(S_Z2)) * Math.pow(1 / 64, u(S_Z3));
+        lookZoom += (lookZoomTo - lookZoom) * Math.min(1, dt * 10);
+        zoomNow = camZoom * lookZoom;
+        scaleNow = Math.min(width * 0.32, height * 0.305) * zoomNow;
+        root.dataset.zoom = zoomNow.toPrecision(4);
+        onGroundNow = u(S_COIN) > 0;
+        drawWorld(onGroundNow, u(S_PLANE));
+        drawPearl();
+        lightNow = onGroundNow && !eyeInPlane && bgAt(width * 0.5, height * 0.86) === PAPER;
+        ctx.restore();
+
+        const want = onGroundNow && eyeInPlane ? 'split' : lightNow ? 'light' : 'dark';
+        if (root.dataset.stage !== want) root.dataset.stage = want;
+        const top = onGroundNow && eyeInPlane ? 'split' : onGroundNow && bgAt(width * 0.5, 22) === PAPER ? 'light' : 'dark';   // the top bar may stand on the other tone
+        if (root.dataset.top !== top) root.dataset.top = top;
+        syncCaption();
+        requestAnimationFrame(frame);
+      }
+      function walkToPlaying(t) { walkTo(t); playing = true; syncChrome(); }
+
+      syncChrome();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

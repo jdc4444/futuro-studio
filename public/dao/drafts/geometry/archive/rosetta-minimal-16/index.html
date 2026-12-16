@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimal Rosetta 16 · Inspector &amp; Live Runner</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --bg-alt: #f0f0f0;
+    --bg-card: #ffffff;
+    --fg: #111111;
+    --fg-muted: #555555;
+    --border: #d0d0d0;
+    --border-strong: #111111;
+    --accent: #111111;
+    --accent-fg: #ffffff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  [data-theme="dark"] {
+    --bg: #0a0a0a;
+    --bg-alt: #141414;
+    --bg-card: #101010;
+    --fg: #f0f0f0;
+    --fg-muted: #999999;
+    --border: #2a2a2a;
+    --border-strong: #e8e8e8;
+    --accent: #f0f0f0;
+    --accent-fg: #0a0a0a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--fg);
+    font-family: var(--sans);
+    font-size: 14px; line-height: 1.5;
+  }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border-strong);
+    padding: 12px 20px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; flex-direction: column; }
+  .brand h1 { margin: 0; font-size: 16px; letter-spacing: 0.04em; text-transform: uppercase; font-family: var(--mono); }
+  .brand small { color: var(--fg-muted); font-family: var(--mono); font-size: 11px; }
+  .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  button, .tab-btn {
+    font-family: var(--mono); font-size: 12px;
+    background: var(--bg-card); color: var(--fg);
+    border: 1px solid var(--border);
+    padding: 5px 10px; cursor: pointer;
+    transition: background 0.1s, color 0.1s, border-color 0.1s;
+  }
+  button:hover, .tab-btn:hover { border-color: var(--border-strong); }
+  button.primary, .tab-btn.active {
+    background: var(--accent); color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  main { max-width: 1320px; margin: 0 auto; padding: 20px; display: grid; gap: 20px; }
+  .panel { display: none; }
+  .panel.active { display: grid; gap: 16px; }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 16px;
+  }
+  .card h2 {
+    margin: 0 0 10px 0; font-size: 13px; text-transform: uppercase;
+    letter-spacing: 0.06em; font-family: var(--mono);
+    border-bottom: 1px solid var(--border); padding-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+  .mono { font-family: var(--mono); }
+  .muted { color: var(--fg-muted); }
+  .badge {
+    display: inline-block; font-family: var(--mono); font-size: 10px;
+    padding: 1px 6px; border: 1px solid var(--border-strong);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .badge.axiom { background: var(--accent); color: var(--accent-fg); }
+  .badge.derived { background: transparent; color: var(--fg); }
+  .badge.protocol { border-style: dashed; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td {
+    text-align: left; padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th { font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--fg-muted); }
+  tr.clickable { cursor: pointer; }
+  tr.clickable:hover, tr.clickable.selected { background: var(--bg-alt); }
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--mono); font-size: 12px;
+    background: var(--bg); color: var(--fg);
+    border: 1px solid var(--border); padding: 8px;
+  }
+  textarea { min-height: 150px; resize: vertical; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+  .kv {
+    display: grid; grid-template-columns: 160px 1fr; gap: 6px 12px;
+    font-family: var(--mono); font-size: 12px;
+  }
+  .kv .k { color: var(--fg-muted); }
+  .bit-strip { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+  .bit-cell {
+    width: 34px; height: 42px;
+    border: 1px solid var(--border-strong);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: var(--mono);
+  }
+  .bit-cell.marked { background: var(--accent); color: var(--accent-fg); }
+  .bit-cell small { font-size: 9px; opacity: 0.7; }
+  pre {
+    margin: 8px 0 0 0; padding: 10px;
+    background: var(--bg-alt); border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 11px; overflow: auto; max-height: 280px;
+    white-space: pre-wrap; word-break: break-all;
+  }
+  canvas {
+    width: 100%; height: 460px; display: block;
+    background: var(--bg); border: 1px solid var(--border);
+    cursor: grab;
+  }
+  canvas:active { cursor: grabbing; }
+  .stat-bar {
+    display: flex; flex-wrap: wrap; gap: 16px;
+    font-family: var(--mono); font-size: 12px; padding: 8px 0;
+  }
+  .stat-item strong { font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Minimal Rosetta · 16-Entry Basis (E1–E16)</h1>
+    <small>8 [AXIOM] · 7 [DERIVED] · 1 [EXTERNAL_PROTOCOL] · Zero-Dependency Kernel</small>
+  </div>
+  <div class="header-controls">
+    <nav id="tabs">
+      <button class="tab-btn active" data-tab="rosetta">1. Rosetta Table</button>
+      <button class="tab-btn" data-tab="carry">2. Carry / Word / 2-adic</button>
+      <button class="tab-btn" data-tab="vm">3. Registers &amp; Bytecode</button>
+      <button class="tab-btn" data-tab="stream">4. E12 Self-Host Stream</button>
+      <button class="tab-btn" data-tab="geom">5. 3D Geometry &amp; Parity</button>
+      <button class="tab-btn" data-tab="handoff">6. Dovetailer &amp; Handoff</button>
+    </nav>
+    <button id="themeToggle" title="Toggle monochrome light/dark">Light / Dark</button>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: ROSETTA TABLE -->
+  <section id="tab-rosetta" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2><span>E1–E16 Topological Basis</span><span class="mono muted" id="basisSummary"></span></h2>
+        <div style="overflow:auto; max-height:560px;">
+          <table id="specTable">
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Class</th><th>Deps</th><th>Summary</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span>Entry Inspector</span><span class="mono muted" id="inspectId">E1</span></h2>
+        <div id="inspectorBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CARRY / WORD / 2-ADIC -->
+  <section id="tab-carry" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2><span>E4–E6 Ripple Carry, Address &amp; Word Bijection</span></h2>
+        <div class="row">
+          <button id="carryStepBtn" class="primary">carry (+1)</button>
+          <button id="carryPlus8Btn">+8 ticks</button>
+          <button id="carryResetBtn">Reset 0 (home)</button>
+          <label class="mono" style="margin-left:auto;">Fixed window k:
+            <select id="fixedWidthSel" style="width:auto;">
+              <option value="0">Unbounded</option>
+              <option value="1">k = 1 (period 2)</option>
+              <option value="2">k = 2 (period 4)</option>
+              <option value="3" selected>k = 3 (period 8)</option>
+              <option value="4">k = 4 (period 16)</option>
+            </select>
+          </label>
+        </div>
+        <div class="kv" style="margin-top:8px;">
+          <div class="k">Unbounded n:</div><div id="carryNat">0</div>
+          <div class="k">address(n) [E5]:</div><div id="carryAddr">(undefined at 0)</div>
+          <div class="k">word(n) [E6]:</div><div id="carryWord">(undefined at 0)</div>
+          <div class="k">Pair bits (LSB→MSB):</div><div id="carryPairBits">[]</div>
+          <div class="k">Fixed-window n:</div><div id="fixedNat">0</div>
+        </div>
+        <div class="bit-strip" id="carryVisualStrip"></div>
+      </div>
+      <div class="card">
+        <h2><span>2-Adic Seam &amp; Word Inverse</span></h2>
+        <div class="row">
+          <button id="adicStepBtn" class="primary">Apply carry2Adic</button>
+          <button id="adicOnesBtn">Reset …111 (-1)</button>
+          <button id="adicMinus3Btn">Reset …11101 (-3)</button>
+        </div>
+        <div class="kv">
+          <div class="k">Symbolic 2-adic:</div><div id="adicView">…111</div>
+          <div class="k">First 16 bits (LSB→):</div><div id="adicBits">1111111111111111</div>
+        </div>
+        <hr style="border:0; border-top:1px solid var(--border); margin:16px 0;">
+        <div class="row">
+          <label class="mono">Word w ∈ {0,1}*:
+            <input id="wordInput" type="text" value="00" style="width:180px;">
+          </label>
+          <button id="wordComputeBtn">addressFromWord(w)</button>
+        </div>
+        <div class="kv">
+          <div class="k">address(w):</div><div id="wordAddrOut">100 (n = 4)</div>
+          <div class="k">Roundtrip word(n):</div><div id="wordRoundOut">"00"</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: REGISTERS & BYTECODE -->
+  <section id="tab-vm" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2><span>E7–E11 Register Machine Runner</span></h2>
+        <div class="row">
+          <select id="vmPreset" style="width:auto;">
+            <option value="add2b">Compute A + 2*B (Turing step)</option>
+            <option value="sub">Subtract max(A - B, 0)</option>
+            <option value="loop">Infinite Loop (GIVE A 1)</option>
+          </select>
+          <label class="mono">A: <input id="vmInitA" type="number" value="5" min="0" style="width:72px;"></label>
+          <label class="mono">B: <input id="vmInitB" type="number" value="4" min="0" style="width:72px;"></label>
+          <button id="vmLoadBtn">Load</button>
+          <button id="vmStepBtn" class="primary">Step</button>
+          <button id="vmRunBtn">Run</button>
+        </div>
+        <textarea id="vmSource">TAKE B 2 4
+GIVE A 3
+GIVE A 1
+HALT</textarea>
+        <div class="kv" style="margin-top:10px;">
+          <div class="k">State (A, B, pc):</div><div id="vmState">-</div>
+          <div class="k">Steps:</div><div id="vmSteps">0</div>
+          <div class="k">HALT output word(A):</div><div id="vmOutput">-</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span>E11 Canonical Bitstream &amp; Byte Container</span></h2>
+        <div class="kv">
+          <div class="k">Instruction count N:</div><div id="bcCount">-</div>
+          <div class="k">Instruction bits:</div><div id="bcBits" style="word-break:break-all;">-</div>
+          <div class="k">Packed bytes (MSB-first):</div><div id="bcBytes" style="word-break:break-all;">-</div>
+          <div class="k">Roundtrip decode == text:</div><div id="bcRound">-</div>
+        </div>
+        <pre id="bcBreakdown"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: E12 SELF-HOST STREAM -->
+  <section id="tab-stream" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2><span>Self-Hosting Assembler Witness (img1 == img2)</span></h2>
+        <p class="muted" style="margin-top:0;">
+          Compiles the pure <code>GIVE/TAKE/HALT</code> assembler via <code>E11</code> (<code>img1</code>), then runs <code>streamTranslate(decodeBytecode(img1), asmText)</code> via <code>E12</code> to produce <code>img2</code>.
+        </p>
+        <div class="row">
+          <button id="runSelfHostBtn" class="primary">Run Self-Hosting Verification</button>
+        </div>
+        <div class="kv" id="selfHostStats">
+          <div class="k">Status:</div><div>Click button to execute self-compilation (~300ms)</div>
+        </div>
+        <pre id="selfHostSample" style="max-height:220px;"></pre>
+      </div>
+      <div class="card">
+        <h2><span>Live E12 Stream Compilation Using Compiled Assembler</span></h2>
+        <p class="muted" style="margin-top:0;">
+          Translates any 7-bit text program using the self-hosted bytecode image <code>img1</code> under <code>E12</code> (<code>20,000</code> step budget/char, persistent <code>B</code>, sentinel <code>c = 0</code>).
+        </p>
+        <textarea id="streamInput">TAKE B 2 4
+GIVE A 3
+GIVE A 1
+HALT</textarea>
+        <div class="row">
+          <button id="streamCompileBtn" class="primary">Stream Compile via img1</button>
+        </div>
+        <div class="kv" id="streamOutStats"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: 3D GEOMETRY & PARITY -->
+  <section id="tab-geom" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2><span>E13–E14 Interactive 3D Canvas</span><span class="mono muted">Drag to orbit</span></h2>
+        <div class="row">
+          <label class="mono">Dim:
+            <select id="geomDim" style="width:auto;">
+              <option value="0">0D Point (1)</option>
+              <option value="1">1D Line (2)</option>
+              <option value="2">2D Square (4)</option>
+              <option value="3" selected>3D Cube + Dual Tetra + Octahedron (8)</option>
+            </select>
+          </label>
+          <label class="mono">Shell:
+            <select id="geomShell" style="width:auto;">
+              <option value="0" selected>Shell 0 (8, 1×, R=√3)</option>
+              <option value="1">Shell 1 (64, 2×, 0.5× pullback)</option>
+              <option value="2">Shell 2 (512, 4×, 0.25× pullback)</option>
+            </select>
+          </label>
+          <label class="mono"><input type="checkbox" id="chkShowTetEven" checked> T_even</label>
+          <label class="mono"><input type="checkbox" id="chkShowTetOdd" checked> T_odd</label>
+          <label class="mono"><input type="checkbox" id="chkShowOct" checked> Octahedron (∩)</label>
+          <label class="mono"><input type="checkbox" id="chkShowSpheres" checked> R=1, √3</label>
+        </div>
+        <canvas id="geomCanvas" width="720" height="460"></canvas>
+        <div class="row">
+          <button id="tmStepBtn" class="primary">Carry Visit Next Corner</button>
+          <button id="tmAutoBtn">Auto Thue-Morse Tour</button>
+          <button id="tmResetBtn">Reset Corner 000</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span>Emergent Geometric Theorems &amp; Thue-Morse Parity</span></h2>
+        <div class="kv" id="geomStats"></div>
+        <pre id="geomDetails"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: DOVETAILER & HANDOFF -->
+  <section id="tab-handoff" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2><span>E15 Fair Universal Dovetailer (n = 1..21,000)</span></h2>
+        <div class="row">
+          <button id="doveRunBtn" class="primary">Run n = 1..21,000</button>
+        </div>
+        <div class="kv" id="doveStats">
+          <div class="k">Status:</div><div>Click to enumerate n = 1..21,000 via carry + prefix-free grammar</div>
+        </div>
+        <pre id="doveLog"></pre>
+      </div>
+      <div class="card">
+        <h2><span>E16 Live Generational Handoff (seed₀ → seed₁ → seed₂)</span></h2>
+        <div class="row">
+          <button id="relayRunBtn" class="primary">Execute Full Relay &amp; Bit-Identity Check</button>
+          <button id="relayStepBtn">Step Single Tick</button>
+          <button id="relayResetBtn">Reset to n₀ - 24</button>
+        </div>
+        <div class="kv" id="relayStats"></div>
+        <pre id="relayTraceLog"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="./kernel.js"></script>
+<script>
+(function () {
+  'use strict';
+  const K = window.Rosetta16;
+  if (!K) {
+    document.body.innerHTML = '<pre style="padding:20px;">Failed to load kernel.cjs (Rosetta16 global missing).</pre>';
+    return;
+  }
+
+  // Theme toggle
+  const themeBtn = document.getElementById('themeToggle');
+  themeBtn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+    renderGeometry();
+  });
+
+  // Tabs
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  tabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach((b) => b.classList.remove('active'));
+      panels.forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'geom') renderGeometry();
+    });
+  });
+
+  // =========================================================================
+  // Tab 1: Rosetta Table & Inspector
+  // =========================================================================
+  const DESCRIPTIONS = {
+    E1: 'Two-state carrier place holding 0 (○, empty / home) or 1 (●, marked). Unallocated places read as 0.',
+    E2: 'Single-tick state exchange F(0) = 1, F(1) = 0. Period 2 return home: F(F(b)) = b.',
+    E3: 'Ordered tuple (left, right) chaining bit places into arbitrary-length registers, records, and tables.',
+    E4: 'Ripple update on bit row: flip LSB; whenever 1 -> 0 (returns home), recursively carry next place.',
+    E5: 'Any positive count n >= 1 reached by carry from 0, written in binary without leading zeros (leading 1).',
+    E6: 'For address n = (1w)_2 >= 1, the exact bitstring w in {0,1}* following the leading 1. Undefined at 0.',
+    E7: 'Machine configuration (A, B, pc) holding nonnegative A, B and 1-based instruction address pc (home pc = 1).',
+    E8: 'Instruction GIVE r next: apply one carry (+1) to register r in {A, B} and set pc <- next.',
+    E9: 'Instruction TAKE r pos zero: if r == 0, pc <- zero; else decrement r <- r - 1 and pc <- pos.',
+    E10: 'Instruction HALT: stop execution. A == 0 signals rejection; A > 0 emits word(A).',
+    E11: 'Canonical text <-> target BCD bits <-> instruction bits <-> MSB-first padded byte container.',
+    E12: 'Hosted 7-bit character stream (c in 1..127, sentinel c = 0), persistent B = 0, 20,000-step budget.',
+    E13: 'Euclidean R^3 readout: 3 perpendicular axes, cube corners {+-1}^3, 6 axis-tips, R_in=1, R_out=sqrt(3), 2x shells.',
+    E14: 'Triad parity (b0+b1+b2) mod 2 -> dual regular tetrahedra T_even, T_odd; intersection |x|+|y|+|z| <= 1; Thue-Morse.',
+    E15: 'Fair universal dovetailer: carry enumerates address n, decodes prefix-free job word(n), steps all active jobs.',
+    E16: 'Autonomous generational relay (seed0 -> seed1 -> seed2): Code + quote(Data), live transfer, wipe to 0, bit-identical trace.'
+  };
+
+  document.getElementById('basisSummary').textContent =
+    Object.keys(K.AXIOMS).length + ' AXIOM · ' +
+    Object.keys(K.DERIVED).length + ' DERIVED · ' +
+    Object.keys(K.EXTERNAL_PROTOCOLS).length + ' PROTOCOL';
+
+  const specBody = document.querySelector('#specTable tbody');
+  function inspectEntry(id) {
+    document.getElementById('inspectId').textContent = id;
+    document.querySelectorAll('#specTable tbody tr').forEach((r) => {
+      r.classList.toggle('selected', r.dataset.id === id);
+    });
+    const meta = K.SPEC_METADATA.find((m) => m.id === id);
+    const entry = K.ENTRIES[id];
+    const exportsList = Object.keys(entry).filter((k) => !['id', 'name', 'kind'].includes(k));
+    const badgeClass = meta.kind === 'AXIOM' ? 'axiom' : (meta.kind === 'DERIVED' ? 'derived' : 'protocol');
+    document.getElementById('inspectorBody').innerHTML =
+      '<div class="kv">' +
+      '<div class="k">Entry:</div><div><strong>' + meta.id + ' · ' + meta.name + '</strong> <span class="badge ' + badgeClass + '">' + meta.kind + '</span></div>' +
+      '<div class="k">Dependencies:</div><div>' + (meta.deps.length ? meta.deps.join(', ') : '(none — root axiom)') + '</div>' +
+      '<div class="k">Frozen?</div><div>' + Object.isFrozen(entry) + '</div>' +
+      '<div class="k">Specification:</div><div>' + DESCRIPTIONS[id] + '</div>' +
+      '<div class="k">Frozen Exports:</div><div>' + exportsList.join(', ') + '</div>' +
+      '</div>' +
+      '<pre>' + getEntryLiveSample(id) + '</pre>';
+  }
+
+  function getEntryLiveSample(id) {
+    if (id === 'E1') return 'HOME=' + K.HOME + ' (' + K.bitSymbol(0) + '), MARKED=' + K.MARKED + ' (' + K.bitSymbol(1) + '), readBit(null)=' + K.readBit(null);
+    if (id === 'E2') return 'flip(0)=' + K.flip(0) + ', flip(1)=' + K.flip(1) + ', flip(flip(0))=' + K.flip(K.flip(0));
+    if (id === 'E3') return 'pair(1, pair(0, null)) => fst=' + K.fst(K.pair(1, 0)) + ', isPair=' + K.isPair(K.pair(1, 0));
+    if (id === 'E4') return 'carry^5(null) = ' + K.natFromRow(K.rowFromNat(5)) + ' (bits LSB: ' + JSON.stringify(K.rowToBitsLSB(K.rowFromNat(5))) + ')\ncarry2Adic(...111).tail = ' + K.carry2Adic(K.ALL_ONES_2ADIC).tail;
+    if (id === 'E5') return '[1..6].map(address) = ' + JSON.stringify([1, 2, 3, 4, 5, 6].map((n) => K.address(n)));
+    if (id === 'E6') return '[1..6].map(word) = ' + JSON.stringify([1, 2, 3, 4, 5, 6].map((n) => K.word(n)));
+    if (id === 'E7') return 'readRegisters(registers(5, 3, 1)) = ' + JSON.stringify({ A: '5', B: '3', pc: 1 });
+    if (id === 'E8') { const s = K.readRegisters(K.GIVE(K.registers(5, 3, 1), 'A', 2)); return 'GIVE(A, 2) on (5,3,1) -> (A=' + s.A + ', B=' + s.B + ', pc=' + s.pc + ')'; }
+    if (id === 'E9') { const s = K.readRegisters(K.TAKE(K.registers(0, 3, 1), 'A', 2, 4)); return 'TAKE(A, 2, 4) on (0,3,1) -> (A=' + s.A + ', B=' + s.B + ', pc=' + s.pc + ')'; }
+    if (id === 'E10') return 'HALT(registers(4,0,1)).outputBits = "' + K.HALT(K.registers(4, 0, 1)).outputBits + '"';
+    if (id === 'E11') return 'encodeBytecode("GIVE A 2\\nHALT") = [' + Array.from(K.encodeBytecode('GIVE A 2\nHALT')).map((b) => '0x' + b.toString(16).padStart(2, '0')).join(', ') + ']';
+    if (id === 'E12') return 'Self-hosting assembler lines = ' + K.buildSelfHostingAssemblerSource().split('\n').length + ' pure GIVE/TAKE/HALT instructions';
+    if (id === 'E13') return '6 tips, R_in=' + K.spheres().R_in + ', R_out=' + K.spheres().R_out.toFixed(6) + ', shell(2).capacity=' + K.concentricShell(2).capacity;
+    if (id === 'E14') return 'Thue-Morse[0..7] = [' + K.dualTetrahedra().thueMorseOrder.join(', ') + ']\nOctahedron: ' + K.octahedralIntersection().inequality;
+    if (id === 'E15') return 'encodeJob("HALT", null) = "' + K.encodeJob('HALT', null) + '" (address ' + K.addressFromWord(K.encodeJob('HALT', null)) + ')';
+    if (id === 'E16') { const s0 = K.createSeed(0); return 'seed_0 selfAddress=' + s0.selfAddress() + ', literal w* inside code/data? ' + (s0.code.includes(s0.computeSelfWord()) || s0.quoteData.includes(s0.computeSelfWord())); }
+    return '';
+  }
+
+  K.SPEC_METADATA.forEach((meta) => {
+    const tr = document.createElement('tr');
+    tr.className = 'clickable';
+    tr.dataset.id = meta.id;
+    const badgeClass = meta.kind === 'AXIOM' ? 'axiom' : (meta.kind === 'DERIVED' ? 'derived' : 'protocol');
+    tr.innerHTML =
+      '<td class="mono"><strong>' + meta.id + '</strong></td>' +
+      '<td class="mono">' + meta.name + '</td>' +
+      '<td><span class="badge ' + badgeClass + '">' + meta.kind + '</span></td>' +
+      '<td class="mono muted">' + (meta.deps.length ? meta.deps.join(',') : '—') + '</td>' +
+      '<td>' + DESCRIPTIONS[meta.id] + '</td>';
+    tr.addEventListener('click', () => inspectEntry(meta.id));
+    specBody.appendChild(tr);
+  });
+  inspectEntry('E1');
+
+  // =========================================================================
+  // Tab 2: Carry, Word, 2-adic
+  // =========================================================================
+  let carryRow = null;
+  let fixedRow = K.makeFixedRow(3, 0);
+  let adicSeq = K.ALL_ONES_2ADIC;
+
+  function updateCarryUI() {
+    const n = K.natFromRow(carryRow);
+    const bitsLSB = K.rowToBitsLSB(carryRow);
+    document.getElementById('carryNat').textContent = String(n);
+    document.getElementById('carryAddr').textContent = n === 0 ? '(undefined at 0)' : K.address(carryRow);
+    document.getElementById('carryWord').textContent = n === 0 ? '(undefined at 0)' : '"' + K.word(carryRow) + '"';
+    document.getElementById('carryPairBits').textContent = '[' + bitsLSB.join(', ') + ']';
+    const w = Number(document.getElementById('fixedWidthSel').value);
+    document.getElementById('fixedNat').textContent = w === 0 ? '(unbounded)' : String(K.natFromRow(fixedRow)) + ' (mod ' + (1 << w) + ')';
+
+    const strip = document.getElementById('carryVisualStrip');
+    strip.innerHTML = '';
+    const displayLen = Math.max(8, bitsLSB.length);
+    for (let i = displayLen - 1; i >= 0; i -= 1) {
+      const b = bitsLSB[i] || 0;
+      const cell = document.createElement('div');
+      cell.className = 'bit-cell' + (b === 1 ? ' marked' : '');
+      cell.innerHTML = '<span>' + K.bitSymbol(b) + '</span><small>2^' + i + '</small>';
+      strip.appendChild(cell);
+    }
+  }
+  function updateAdicUI() {
+    const pref = adicSeq.prefix.slice().reverse().join('');
+    document.getElementById('adicView').textContent = '…' + String(adicSeq.tail).repeat(4) + pref;
+    let first16 = '';
+    for (let i = 0; i < 16; i += 1) first16 += String(adicSeq.bitAt(i));
+    document.getElementById('adicBits').textContent = first16;
+  }
+  document.getElementById('carryStepBtn').addEventListener('click', () => {
+    carryRow = K.carry(carryRow);
+    const w = Number(document.getElementById('fixedWidthSel').value);
+    if (w > 0) fixedRow = K.carryFixed(fixedRow);
+    updateCarryUI();
+  });
+  document.getElementById('carryPlus8Btn').addEventListener('click', () => {
+    const w = Number(document.getElementById('fixedWidthSel').value);
+    for (let i = 0; i < 8; i += 1) {
+      carryRow = K.carry(carryRow);
+      if (w > 0) fixedRow = K.carryFixed(fixedRow);
+    }
+    updateCarryUI();
+  });
+  document.getElementById('carryResetBtn').addEventListener('click', () => {
+    carryRow = null;
+    const w = Number(document.getElementById('fixedWidthSel').value);
+    fixedRow = w > 0 ? K.makeFixedRow(w, 0) : null;
+    updateCarryUI();
+  });
+  document.getElementById('fixedWidthSel').addEventListener('change', () => {
+    const w = Number(document.getElementById('fixedWidthSel').value);
+    fixedRow = w > 0 ? K.makeFixedRow(w, 0) : null;
+    updateCarryUI();
+  });
+  document.getElementById('adicStepBtn').addEventListener('click', () => {
+    adicSeq = K.carry2Adic(adicSeq);
+    updateAdicUI();
+  });
+  document.getElementById('adicOnesBtn').addEventListener('click', () => {
+    adicSeq = K.ALL_ONES_2ADIC;
+    updateAdicUI();
+  });
+  document.getElementById('adicMinus3Btn').addEventListener('click', () => {
+    adicSeq = K.make2Adic([1, 0], 1);
+    updateAdicUI();
+  });
+  document.getElementById('wordComputeBtn').addEventListener('click', () => {
+    const w = document.getElementById('wordInput').value.trim();
+    try {
+      const n = K.addressFromWord(w);
+      document.getElementById('wordAddrOut').textContent = K.address(n) + ' (n = ' + n + ')';
+      document.getElementById('wordRoundOut').textContent = '"' + K.word(n) + '"';
+    } catch (e) {
+      document.getElementById('wordAddrOut').textContent = 'Error: ' + e.message;
+      document.getElementById('wordRoundOut').textContent = '-';
+    }
+  });
+  updateCarryUI();
+  updateAdicUI();
+
+  // =========================================================================
+  // Tab 3: Register Machine & Bytecode
+  // =========================================================================
+  const PRESETS = {
+    add2b: { A: 5, B: 4, text: 'TAKE B 2 4\nGIVE A 3\nGIVE A 1\nHALT' },
+    sub: { A: 11, B: 4, text: 'TAKE B 2 4\nTAKE A 1 3\nGIVE B 4\nHALT' },
+    loop: { A: 0, B: 0, text: 'GIVE A 1' }
+  };
+  let vmProg = null;
+  let vmCfg = null;
+  let vmSteps = 0;
+
+  function renderBytecodePanel(text) {
+    try {
+      const prog = K.parseText(text);
+      const bits = K.encodeInstructions(prog);
+      const bytes = K.packBytes(bits);
+      const decoded = K.decodeBytecode(bytes);
+      const hex = Array.from(bytes).map((b) => '0x' + b.toString(16).padStart(2, '0')).join(' ');
+      document.getElementById('bcCount').textContent = String(prog.length);
+      document.getElementById('bcBits').textContent = bits + ' (' + bits.length + ' bits)';
+      document.getElementById('bcBytes').textContent = '[' + hex + '] (' + bytes.length + ' bytes)';
+      document.getElementById('bcRound').textContent = String(K.formatText(decoded) === K.formatText(prog));
+      document.getElementById('bcBreakdown').textContent = prog.map((ins, idx) => {
+        return String(idx + 1).padStart(2, '0') + ': ' + K.formatText([ins]) + '  ->  ' + K.ENTRIES.E11.encodeInstruction(ins);
+      }).join('\n');
+      return prog;
+    } catch (e) {
+      document.getElementById('bcCount').textContent = 'Syntax Error';
+      document.getElementById('bcBits').textContent = e.message;
+      document.getElementById('bcBytes').textContent = '-';
+      document.getElementById('bcRound').textContent = 'false';
+      document.getElementById('bcBreakdown').textContent = '';
+      return null;
+    }
+  }
+
+  function loadVm() {
+    const text = document.getElementById('vmSource').value;
+    vmProg = renderBytecodePanel(text);
+    const A = Number(document.getElementById('vmInitA').value || 0);
+    const B = Number(document.getElementById('vmInitB').value || 0);
+    vmSteps = 0;
+    if (vmProg) {
+      vmCfg = K.registers(A, B, 1);
+      const s = K.readRegisters(vmCfg);
+      document.getElementById('vmState').textContent = '(A=' + s.A + ', B=' + s.B + ', pc=' + s.pc + ')';
+      document.getElementById('vmSteps').textContent = '0';
+      document.getElementById('vmOutput').textContent = '(running)';
+    }
+  }
+  document.getElementById('vmPreset').addEventListener('change', (e) => {
+    const p = PRESETS[e.target.value];
+    document.getElementById('vmInitA').value = p.A;
+    document.getElementById('vmInitB').value = p.B;
+    document.getElementById('vmSource').value = p.text;
+    loadVm();
+  });
+  document.getElementById('vmLoadBtn').addEventListener('click', loadVm);
+  document.getElementById('vmSource').addEventListener('input', () => renderBytecodePanel(document.getElementById('vmSource').value));
+  document.getElementById('vmStepBtn').addEventListener('click', () => {
+    if (!vmProg || !vmCfg) loadVm();
+    if (!vmProg) return;
+    const res = K.ENTRIES.E11.stepConfig(vmProg, vmCfg);
+    vmSteps += 1;
+    document.getElementById('vmSteps').textContent = String(vmSteps);
+    if (res.halted) {
+      document.getElementById('vmState').textContent = '(A=' + res.A + ', B=' + res.B + ', pc=' + res.pc + ') [HALTED]';
+      document.getElementById('vmOutput').textContent = res.accepted ? '"' + res.outputBits + '"' : '(rejected: A == 0)';
+    } else {
+      vmCfg = res.config;
+      const s = K.readRegisters(vmCfg);
+      document.getElementById('vmState').textContent = '(A=' + s.A + ', B=' + s.B + ', pc=' + s.pc + ')';
+    }
+  });
+  document.getElementById('vmRunBtn').addEventListener('click', () => {
+    loadVm();
+    if (!vmProg) return;
+    const A = Number(document.getElementById('vmInitA').value || 0);
+    const B = Number(document.getElementById('vmInitB').value || 0);
+    const res = K.runRegisters(vmProg, { A, B, pc: 1 }, 20000, { mode: 'fast' });
+    document.getElementById('vmSteps').textContent = String(res.steps);
+    document.getElementById('vmState').textContent =
+      '(A=' + res.A + ', B=' + res.B + ', pc=' + res.pc + ')' + (res.timedOut ? ' [BUDGET 20,000 REACHED]' : ' [HALTED]');
+    document.getElementById('vmOutput').textContent =
+      res.timedOut ? '(non-halting)' : (res.accepted ? '"' + res.outputBits + '"' : '(rejected: A == 0)');
+  });
+  loadVm();
+
+  // =========================================================================
+  // Tab 4: E12 Self-Hosting Stream
+  // =========================================================================
+  let cachedImg1 = null;
+  document.getElementById('runSelfHostBtn').addEventListener('click', () => {
+    const t0 = performance.now();
+    const res = K.verifySelfHostingAssembler();
+    const dt = (performance.now() - t0).toFixed(1);
+    cachedImg1 = res.img1;
+    document.getElementById('selfHostStats').innerHTML =
+      '<div class="k">Assembler Lines:</div><div>' + res.lineCount + ' pure GIVE/TAKE/HALT lines</div>' +
+      '<div class="k">img1 == img2:</div><div><strong>' + res.equal + '</strong> (' + res.img1.length + ' bytes, ' + (res.img1.length * 8) + ' bits)</div>' +
+      '<div class="k">Chars Processed:</div><div>' + res.charsProcessed + ' (incl. c=0 sentinel)</div>' +
+      '<div class="k">Max Steps / Char:</div><div>' + res.maxStepsPerChar + ' / 20,000 budget</div>' +
+      '<div class="k">Total VM Steps:</div><div>' + res.stepsTotal.toLocaleString() + ' (' + dt + ' ms)</div>';
+    document.getElementById('selfHostSample').textContent =
+      '// First 30 lines of self-hosting assembler:\n' +
+      res.asmText.split('\n').slice(0, 30).map((l, i) => String(i + 1).padStart(4, ' ') + ': ' + l).join('\n');
+  });
+
+  document.getElementById('streamCompileBtn').addEventListener('click', () => {
+    if (!cachedImg1) {
+      cachedImg1 = K.encodeBytecode(K.buildSelfHostingAssemblerSource());
+    }
+    const text = document.getElementById('streamInput').value;
+    const res = K.streamTranslate(cachedImg1, text);
+    if (!res.accepted) {
+      document.getElementById('streamOutStats').innerHTML =
+        '<div class="k">Accepted:</div><div><strong>false</strong> (' + res.reason + ')</div>';
+      return;
+    }
+    let refMatch = false;
+    try {
+      refMatch = K.ENTRIES.E12.bytesEqual(res.bytes, K.encodeBytecode(text));
+    } catch (_e) {}
+    const hex = Array.from(res.bytes).map((b) => '0x' + b.toString(16).padStart(2, '0')).join(' ');
+    document.getElementById('streamOutStats').innerHTML =
+      '<div class="k">Accepted:</div><div><strong>true</strong></div>' +
+      '<div class="k">Matches E11 encodeBytecode:</div><div>' + refMatch + '</div>' +
+      '<div class="k">Max Steps / Char:</div><div>' + res.maxStepsPerChar + '</div>' +
+      '<div class="k">Output Bytes:</div><div style="word-break:break-all;">[' + hex + ']</div>';
+  });
+
+  // =========================================================================
+  // Tab 5: 3D Canvas Geometry & Thue-Morse Parity
+  // =========================================================================
+  let rotX = -0.48;
+  let rotY = 0.62;
+  let tmTick = 0;
+  let tmTimer = null;
+  const canvas = document.getElementById('geomCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
+  canvas.addEventListener('mousedown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+  window.addEventListener('mouseup', () => { dragging = false; });
+  window.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    rotY += (e.clientX - lastX) * 0.01;
+    rotX += (e.clientY - lastY) * 0.01;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    renderGeometry();
+  });
+
+  function project3D(p, cx, cy, scale) {
+    const x = p[0];
+    const y = p[1];
+    const z = p[2];
+    const cy1 = Math.cos(rotY) * x + Math.sin(rotY) * z;
+    const cz1 = -Math.sin(rotY) * x + Math.cos(rotY) * z;
+    const ry2 = Math.cos(rotX) * y - Math.sin(rotX) * cz1;
+    const rz2 = Math.sin(rotX) * y + Math.cos(rotX) * cz1;
+    const camDist = 5.2;
+    const persp = camDist / (camDist - rz2);
+    return [cx + cy1 * scale * persp, cy - ry2 * scale * persp, rz2];
+  }
+
+  function renderGeometry() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const fg = isDark ? '#f0f0f0' : '#111111';
+    const muted = isDark ? '#666666' : '#aaaaaa';
+    const soft = isDark ? '#333333' : '#dddddd';
+    const bg = isDark ? '#0a0a0a' : '#fafafa';
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const dim = Number(document.getElementById('geomDim').value);
+    const shellIdx = Number(document.getElementById('geomShell').value);
+    const shell = K.concentricShell(shellIdx);
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    const baseScale = 115 * shell.pullback;
+
+    // Draw concentric shells if shell > 0 (pullback 0.5^shellIdx keeps outer shell normalized)
+    if (shellIdx > 0) {
+      for (let s = 0; s <= shellIdx; s += 1) {
+        const sh = K.concentricShell(s);
+        const rPx = sh.R_out * baseScale * 0.85;
+        ctx.strokeStyle = s === shellIdx ? muted : soft;
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, rPx, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    const shape = K.embedDimension(dim);
+
+    // Spheres R_in=1, R_out=sqrt(3) around inner Shell 0 cube (scaled by pullback)
+    if (dim === 3 && document.getElementById('chkShowSpheres').checked) {
+      ctx.strokeStyle = soft;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, K.spheres().R_in * baseScale * 0.85, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, K.spheres().R_out * baseScale * 0.85, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Axes & 6 axis-tips
+    const tips = K.axisTips();
+    ctx.strokeStyle = soft;
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 6; i += 2) {
+      const a = project3D(tips[i], cx, cy, baseScale * 0.85);
+      const b = project3D(tips[i + 1], cx, cy, baseScale * 0.85);
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
+    }
+
+    // Cube / Lower-dim shape wireframe
+    const projVerts = shape.vertices.map((v) => project3D(v.coords, cx, cy, baseScale * 0.85));
+    ctx.strokeStyle = muted;
+    ctx.lineWidth = 1.2;
+    shape.edges.forEach(([i, j]) => {
+      ctx.beginPath();
+      ctx.moveTo(projVerts[i][0], projVerts[i][1]);
+      ctx.lineTo(projVerts[j][0], projVerts[j][1]);
+      ctx.stroke();
+    });
+
+    if (dim === 3) {
+      const dual = K.dualTetrahedra();
+      const oct = K.octahedralIntersection();
+
+      if (document.getElementById('chkShowTetEven').checked) {
+        const pts = dual.T_even.vertices.map((v) => project3D(v.coords, cx, cy, baseScale * 0.85));
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 1.6;
+        for (let i = 0; i < 4; i += 1) {
+          for (let j = i + 1; j < 4; j += 1) {
+            ctx.beginPath();
+            ctx.moveTo(pts[i][0], pts[i][1]);
+            ctx.lineTo(pts[j][0], pts[j][1]);
+            ctx.stroke();
+          }
+        }
+      }
+
+      if (document.getElementById('chkShowTetOdd').checked) {
+        const pts = dual.T_odd.vertices.map((v) => project3D(v.coords, cx, cy, baseScale * 0.85));
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([6, 4]);
+        for (let i = 0; i < 4; i += 1) {
+          for (let j = i + 1; j < 4; j += 1) {
+            ctx.beginPath();
+            ctx.moveTo(pts[i][0], pts[i][1]);
+            ctx.lineTo(pts[j][0], pts[j][1]);
+            ctx.stroke();
+          }
+        }
+        ctx.setLineDash([]);
+      }
+
+      if (document.getElementById('chkShowOct').checked) {
+        const octPts = oct.vertices.map((v) => project3D(v, cx, cy, baseScale * 0.85));
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 2.4;
+        oct.edges.forEach(([i, j]) => {
+          ctx.beginPath();
+          ctx.moveTo(octPts[i][0], octPts[i][1]);
+          ctx.lineTo(octPts[j][0], octPts[j][1]);
+          ctx.stroke();
+        });
+        octPts.forEach((p) => {
+          ctx.fillStyle = bg;
+          ctx.strokeStyle = fg;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(p[0], p[1], 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+      }
+    }
+
+    // Draw vertices & active Thue-Morse carry highlight
+    const activeCorner = dim === 3 ? (tmTick % 8) : (tmTick % shape.vertexCount);
+    ctx.font = '11px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+    projVerts.forEach((p, idx) => {
+      const isCur = idx === activeCorner;
+      ctx.fillStyle = isCur ? fg : bg;
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = isCur ? 2.5 : 1.2;
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], isCur ? 7 : 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = fg;
+      ctx.fillText(shape.vertices[idx].bits || '·', p[0] + 9, p[1] + 4);
+    });
+
+    // Update stats
+    const curCorner = K.embedTriadIndex(tmTick % 8);
+    const curParity = K.triadParity(curCorner.bits[0], curCorner.bits[1], curCorner.bits[2]);
+    const tmSeq = K.thueMorseSequence(16);
+    document.getElementById('geomStats').innerHTML =
+      '<div class="k">Shape (' + dim + 'D):</div><div>' + shape.name + ' (' + shape.vertexCount + 'V, ' + shape.edgeCount + 'E, ' + shape.faceCount + 'F)</div>' +
+      '<div class="k">Spheres:</div><div>R_in = ' + shell.R_in + ', R_out = ' + shell.R_out.toFixed(4) + ' (pullback ' + shell.pullback + '×)</div>' +
+      '<div class="k">Shell Capacity:</div><div>' + shell.capacity + ' states (volume ' + shell.volume + ')</div>' +
+      '<div class="k">Carry Tick n=' + tmTick + ':</div><div>corner ' + curCorner.label + ' -> parity ' + curParity + ' (' + (curParity === 0 ? 'T_even' : 'T_odd') + ')</div>' +
+      '<div class="k">Thue-Morse [0..15]:</div><div>[' + tmSeq.join(', ') + ']</div>';
+    document.getElementById('geomDetails').textContent =
+      'T_even (xyz = -1): 000 (-1,-1,-1), 011 (+1,+1,-1), 101 (+1,-1,+1), 110 (-1,+1,+1)\n' +
+      'T_odd  (xyz = +1): 001 (+1,-1,-1), 010 (-1,+1,-1), 100 (-1,-1,+1), 111 (+1,+1,+1)\n' +
+      'Edge length = sqrt(8) = ' + Math.sqrt(8).toFixed(6) + ', Hamming = 2\n' +
+      'T_even ∩ T_odd = Regular Octahedron: |x| + |y| + |z| <= 1\n' +
+      '6 vertices = unit axis-tips (+-1,0,0), (0,+-1,0), (0,0,+-1), 12 edges, 8 faces, vol = 4/3';
+  }
+
+  ['geomDim', 'geomShell', 'chkShowTetEven', 'chkShowTetOdd', 'chkShowOct', 'chkShowSpheres'].forEach((id) => {
+    document.getElementById(id).addEventListener('change', renderGeometry);
+  });
+  document.getElementById('tmStepBtn').addEventListener('click', () => { tmTick += 1; renderGeometry(); });
+  document.getElementById('tmResetBtn').addEventListener('click', () => { tmTick = 0; renderGeometry(); });
+  document.getElementById('tmAutoBtn').addEventListener('click', (e) => {
+    if (tmTimer) {
+      clearInterval(tmTimer);
+      tmTimer = null;
+      e.target.textContent = 'Auto Thue-Morse Tour';
+    } else {
+      tmTimer = setInterval(() => { tmTick += 1; renderGeometry(); }, 650);
+      e.target.textContent = 'Stop Tour';
+    }
+  });
+  renderGeometry();
+
+  // =========================================================================
+  // Tab 6: E15 Dovetailer & E16 Generational Handoff
+  // =========================================================================
+  document.getElementById('doveRunBtn').addEventListener('click', () => {
+    const t0 = performance.now();
+    const run = K.runDovetailerTicks(21000, 0n);
+    const dt = (performance.now() - t0).toFixed(1);
+    document.getElementById('doveStats').innerHTML =
+      '<div class="k">Enumerated Addresses:</div><div>1 .. 21,000 (' + dt + ' ms)</div>' +
+      '<div class="k">Halted Jobs:</div><div>' + run.state.haltedJobs.length + '</div>' +
+      '<div class="k">Still-Active Loops:</div><div>' + run.state.activeJobs.length + '</div>';
+    const lines = [];
+    lines.push('Halted jobs:');
+    run.state.haltedJobs.slice(0, 12).forEach((h) => {
+      lines.push('  n=' + h.spawnAddress + ' accepted=' + h.accepted + ' word="' + h.outputBits + '" steps=' + h.steps);
+    });
+    const j20647 = run.state.haltedJobs.find((h) => h.spawnAddress === 20647n);
+    if (j20647) {
+      lines.push('  ...');
+      lines.push('  n=20647 (GIVE A 2 / HALT) accepted=' + j20647.accepted + ' word="' + j20647.outputBits + '" steps=' + j20647.steps);
+    }
+    lines.push('\nNon-halting loops still stepping fairly:');
+    run.state.activeJobs.slice(0, 8).forEach((j) => {
+      lines.push('  n=' + j.spawnAddress + ' ("' + j.programText.replace(/\n/g, '; ') + '") steps=' + j.steps + ' A=' + j.A);
+    });
+    document.getElementById('doveLog').textContent = lines.join('\n');
+  });
+
+  // Live Handoff Stepper + Full Relay
+  let liveRelay = null;
+  function initLiveRelay() {
+    const seed0 = K.createSeed(0);
+    const n0 = seed0.selfAddress();
+    const startAddr = n0 - 24n;
+    const dt = K.createDovetailer(startAddr);
+    seed0.dovetailState = dt;
+    seed0.address = dt.address;
+    seed0.activeJobs = dt.activeJobs;
+    liveRelay = {
+      seed: seed0,
+      seeds: [seed0],
+      dt: dt,
+      ctrl: K.createDovetailer(startAddr),
+      events: [],
+      log: [],
+      allMatch: true
+    };
+    renderLiveRelay();
+  }
+
+  function stepLiveRelayTick() {
+    if (!liveRelay) initLiveRelay();
+    const ev = K.stepDovetailer(liveRelay.dt);
+    const cev = K.stepDovetailer(liveRelay.ctrl);
+    liveRelay.seed.address = liveRelay.dt.address;
+    liveRelay.seed.activeJobs = liveRelay.dt.activeJobs;
+
+    const match = K.ENTRIES.E16.tracesEqual([ev], [cev]);
+    if (!match) liveRelay.allMatch = false;
+
+    let msg = 'tick=' + String(ev.tick).padStart(2, '0') + ' addr=' + ev.address + ' active=' + ev.activeCount;
+    if (ev.spawnedJob) msg += ' SPAWN[' + ev.spawnedJob.programText.replace(/\n/g, '; ') + ']';
+    if (ev.haltedThisTick.length) msg += ' HALT(out="' + ev.haltedThisTick.map((h) => h.outputBits).join(',') + '")';
+
+    if (
+      liveRelay.seed.generation < 2 &&
+      ev.spawnedJob &&
+      ev.spawnedJob.blankInput &&
+      ev.wordBits === liveRelay.seed.computeSelfWord()
+    ) {
+      const nextSeed = liveRelay.seed.compileNext();
+      const prev = liveRelay.seed;
+      const transferred = {
+        tick: liveRelay.dt.tick,
+        address: liveRelay.dt.address,
+        addressRow: liveRelay.dt.addressRow,
+        nextJobId: liveRelay.dt.nextJobId,
+        activeJobs: liveRelay.dt.activeJobs,
+        haltedJobs: liveRelay.dt.haltedJobs
+      };
+      nextSeed.dovetailState = transferred;
+      nextSeed.address = transferred.address;
+      nextSeed.activeJobs = transferred.activeJobs;
+      prev.wipeToHome();
+      liveRelay.seed = nextSeed;
+      liveRelay.dt = transferred;
+      liveRelay.seeds.push(nextSeed);
+      liveRelay.events.push('seed_' + prev.generation + ' -> seed_' + nextSeed.generation + ' @ ' + ev.address + ' (wiped=0)');
+      msg += '  >>> HANDOFF seed_' + prev.generation + ' -> seed_' + nextSeed.generation + ' (prev wiped to 0!)';
+    }
+    liveRelay.log.push(msg);
+    renderLiveRelay();
+  }
+
+  function renderLiveRelay() {
+    const r = liveRelay;
+    const wipedList = r.seeds.map((s) => 'seed_' + s.generation + (s.wiped ? ':WIPED(0)' : ':ACTIVE')).join(' | ');
+    document.getElementById('relayStats').innerHTML =
+      '<div class="k">Active Seed:</div><div>seed_' + r.seed.generation + '</div>' +
+      '<div class="k">Seed Lifecycle:</div><div>' + wipedList + '</div>' +
+      '<div class="k">Current Address:</div><div>' + r.dt.address + ' (tick ' + r.dt.tick + ')</div>' +
+      '<div class="k">Control Bit-Identical:</div><div><strong>' + r.allMatch + '</strong></div>' +
+      '<div class="k">Handoffs:</div><div>' + (r.events.length ? r.events.join(' ; ') : '(none yet — step to n0)') + '</div>';
+    document.getElementById('relayTraceLog').textContent = r.log.slice(-24).join('\n');
+  }
+
+  document.getElementById('relayRunBtn').addEventListener('click', () => {
+    const res = K.runHandoffRelay({ preTicks: 24, postTicks: 24 });
+    const lines = [
+      'selfQuotingClean0 (no literal w* in code/data): ' + res.selfQuotingClean0,
+      'handoffCount: ' + res.handoffCount + ' (seed0 -> seed1 -> seed2)',
+      'traceBitIdentical vs uninterrupted control: ' + res.traceBitIdentical,
+      'seed0 wiped to 0: wiped=' + res.seeds[0].wiped + ', addr=' + res.seeds[0].address + ', jobs=' + res.seeds[0].activeJobs,
+      'seed1 wiped to 0: wiped=' + res.seeds[1].wiped + ', addr=' + res.seeds[1].address + ', jobs=' + res.seeds[1].activeJobs,
+      'seed2 active:     wiped=' + res.seeds[2].wiped + ', gen=' + res.seeds[2].generation,
+      'Surviving infinite loop in activeJobs: n=' + res.finalActiveJobs.map((j) => j.spawnAddress).join(', '),
+      'Halted seeds: ' + res.finalHaltedJobs.map((h) => h.spawnAddress + '->"' + h.outputBits + '"').join(', ')
+    ];
+    res.handoffEvents.forEach((e) => {
+      lines.push('Event: seed_' + e.fromGeneration + ' -> seed_' + e.toGeneration + ' at n=' + e.address + ', resume at ' + e.resumeNextAddress + ', transferred=' + e.transferredActiveCount + ' jobs');
+    });
+    document.getElementById('relayStats').innerHTML =
+      '<div class="k">Trace Bit-Identical:</div><div><strong>' + res.traceBitIdentical + '</strong></div>' +
+      '<div class="k">Handoffs Completed:</div><div>' + res.handoffCount + ' (seed_0 -> seed_1 -> seed_2)</div>' +
+      '<div class="k">Predecessors Wiped:</div><div>seed_0=0, seed_1=0</div>';
+    document.getElementById('relayTraceLog').textContent = lines.join('\n');
+  });
+  document.getElementById('relayStepBtn').addEventListener('click', stepLiveRelayTick);
+  document.getElementById('relayResetBtn').addEventListener('click', initLiveRelay);
+  initLiveRelay();
+})();
+</script>
+</body>
+</html>

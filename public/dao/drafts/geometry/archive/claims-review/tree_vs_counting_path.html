@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lightning Flash and counting path</title>
+<style>
+:root{--text-primary:#1f1f1e;--text-secondary:#5f5e5a;--text-muted:#888780;--surface-1:#ffffff;--border-stronger:#b4b2a9;--font-sans:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--text-primary:#efefef;--text-secondary:#b4b2a9;--text-muted:#888780;--surface-1:#191919;--border-stronger:#5f5e5a}}
+body{font-family:var(--font-sans);color:var(--text-primary);background:var(--surface-1);max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.6}
+h1{font-size:22px;font-weight:500}
+p{color:var(--text-secondary);font-size:15px}
+</style>
+</head>
+<body>
+<h1>Lightning Flash and counting path</h1>
+<p>Left: the Tree of Life, with the ten sefirot joined in counting order, 1 to 10. Right: the eight corners of the cube seen with the line from 000 to 111 upright, joined in counting order, 000 to 111. Both stand on three columns.</p>
+<svg id="tv" width="100%" viewBox="0 0 680 400" role="img" aria-label="The Lightning Flash on the Tree of Life beside the counting path on the cube, both drawn on three columns"></svg>
+<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text-secondary);margin:12px 0 0">
+  <span><span style="display:inline-block;width:18px;height:3px;background:#7F77DD;vertical-align:middle;margin-right:6px"></span>Level stroke, right to left</span>
+  <span><span style="display:inline-block;width:18px;height:3px;background:#D85A30;vertical-align:middle;margin-right:6px"></span>Stroke through a point that is not counted</span>
+  <span><span style="display:inline-block;width:18px;height:3px;background:#888780;vertical-align:middle;margin-right:6px"></span>Other strokes</span>
+  <span>Dotted circle: crossed, not counted.</span>
+</div>
+<p>On the right, each level stroke passes exactly behind the middle point of its row in this view, so it is drawn as an arc to keep the two apart. The dotted circle on the right is the centre of the cube; on the left it is Da'at. The column patterns are computed by <code>tree.py</code>, and the comparison is in section 11.6 of .</p>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('tv');
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+function txt(s,x,y,anchor,strong,size){const e=el('text',{x:x,y:y,'text-anchor':anchor||'middle','dominant-baseline':'central',style:'font-size:'+(size||12)+'px;fill:var(--text-'+(strong?'primary':'secondary')+');font-family:var(--font-sans)'});e.textContent=s;return e}
+const def=el('defs',{});const mk=el('marker',{id:'ah',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:5,markerHeight:5,orient:'auto-start-reverse'},def);
+el('path',{d:'M2 1L8 5L2 9',fill:'none',stroke:'context-stroke','stroke-width':1.5,'stroke-linecap':'round','stroke-linejoin':'round'},mk);
+const G='#888780',PU='#7F77DD',CO='#D85A30',R=15;
+function stroke(a,b,c,ctrl){
+  if(ctrl){const d0=Math.hypot(ctrl[0]-a[0],ctrl[1]-a[1]),d1=Math.hypot(ctrl[0]-b[0],ctrl[1]-b[1]);
+    const s=[a[0]+(ctrl[0]-a[0])*(R+3)/d0,a[1]+(ctrl[1]-a[1])*(R+3)/d0],e=[b[0]+(ctrl[0]-b[0])*(R+5)/d1,b[1]+(ctrl[1]-b[1])*(R+5)/d1];
+    el('path',{d:'M'+s[0]+' '+s[1]+' Q'+ctrl[0]+' '+ctrl[1]+' '+e[0]+' '+e[1],fill:'none',stroke:c,'stroke-width':2.5,'marker-end':'url(#ah)'});return}
+  const d=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/d,uy=(b[1]-a[1])/d;
+  el('line',{x1:a[0]+ux*(R+3),y1:a[1]+uy*(R+3),x2:b[0]-ux*(R+5),y2:b[1]-uy*(R+5),stroke:c,'stroke-width':2.5,'marker-end':'url(#ah)'})}
+function node(p,label,size){el('circle',{cx:p[0],cy:p[1],r:R,fill:'var(--surface-1)',stroke:'var(--text-primary)','stroke-width':0.75});txt(label,p[0],p[1],'middle',true,size||12)}
+function ghost(p){el('circle',{cx:p[0],cy:p[1],r:7,fill:'var(--surface-1)',stroke:'var(--text-muted)','stroke-width':1,'stroke-dasharray':'2 2'})}
+[90,170,250,430,510,590].forEach(x=>el('line',{x1:x,y1:56,x2:x,y2:378,stroke:'var(--border-stronger)','stroke-width':0.5,'stroke-dasharray':'3 5'}));
+txt('Tree of Life, counted 1 to 10',170,28,'middle',true);txt('Cube, counted 000 to 111',510,28,'middle',true);
+const T={1:[170,70],2:[250,110],3:[90,110],4:[250,190],5:[90,190],6:[170,230],7:[250,270],8:[90,270],9:[170,310],10:[170,360]},Da=[170,150];
+const tcol={2:PU,3:CO,4:PU,7:PU};
+for(let i=1;i<10;i++)stroke(T[i],T[i+1],tcol[i]||G);
+ghost(Da);
+for(let i=1;i<=10;i++)node(T[i],String(i));
+[['Keter',148,70,'end'],['Chokmah',272,110,'start'],['Binah',68,110,'end'],["Da'at",186,138,'start'],['Chesed',272,190,'start'],['Gevurah',68,190,'end'],['Tiferet',192,222,'start'],['Netzach',272,270,'start'],['Hod',68,270,'end'],['Yesod',192,310,'start'],['Malkuth',192,360,'start']].forEach(l=>txt(l[0],l[1],l[2],l[3]));
+const C={0:[510,80],1:[590,167],2:[430,167],4:[510,167],3:[510,253],5:[590,253],6:[430,253],7:[510,340]},Ce=[510,210];
+stroke(C[0],C[1],G);stroke(C[1],C[2],PU,[510,112]);stroke(C[2],C[3],G);stroke(C[3],C[4],CO);stroke(C[4],C[5],G);stroke(C[5],C[6],PU,[510,308]);stroke(C[6],C[7],G);
+ghost(Ce);
+for(let n=0;n<8;n++)node(C[n],n.toString(2).padStart(3,'0'),11);
+})();
+</script>
+</body>
+</html>

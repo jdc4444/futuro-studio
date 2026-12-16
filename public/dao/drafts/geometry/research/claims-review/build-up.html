@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Building the figure back up</title>
+<style>:root{--text-primary:#191919;--text-secondary:#5f5e5a;--border-strong:#b4b2a9;--bg-primary:#ffffff;--bg-neutral:#f1efe8;--radius:8px}body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;padding:0 1rem;color:#191919}.lab{font-size:13px;color:#5f5e5a;line-height:1.6}</style>
+<p class="lab">Review 13.288, with vajra.py (V15, V16). After Jos, of the bead going straight through the bridge: "yes this looks can you build it back up?" Four steps. One 8: the bead has one way on. Wider loops: it takes a width after the bridge. Two 8s crossed in one sheet: every line out of the pearl now belongs to two loops, so after the bridge it goes left or right. Three sheets: twelve loops; a bead going straight never leaves its own sheet. The choices are made by chance from a fixed list.</p>
+<div style="padding:0.5rem 0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:var(--text-secondary)">
+<span>Build up</span>
+<button data-v="1" style="white-space:nowrap">1 · one 8</button><button data-v="2" style="white-space:nowrap">2 · wider loops</button><button data-v="3" style="white-space:nowrap">3 · two 8s crossed</button><button data-v="4" style="white-space:nowrap">4 · three sheets</button>
+</div>
+<svg id="bu" width="100%" viewBox="0 0 680 480" role="img"><title>Building the figure back up</title><desc>Loops crossing at one pearl, built up in four steps. Beads go straight through the pearl and take one of the loops on the far side; their trails are coloured by which way they are turning.</desc></svg>
+<div style="display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--text-secondary);margin:4px 0 8px">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:4px;background:#1D9E75"></span>turning right</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:4px;background:#7F77DD"></span>turning left</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">Loops to choose from after the bridge</div><div style="font-size:20px;font-weight:500" id="bu1"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">Last choice</div><div style="font-size:20px;font-weight:500" id="bu2"></div></div>
+</div>
+</div>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('bu'),CX=340,CY=240,S=62,SC=[1,1.3,1.6],LV=1,RG=1,a=0,TL=0,seed=9,lobes=[],beads=[],C='var(--text-primary)',B='var(--border-strong)',ZAG='#1D9E75',ZIG='#7F77DD',X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
+function el(t,o){var e=document.createElementNS(NS,t);for(var k in o)e.setAttribute(k,o[k]);svg.appendChild(e);return e;}
+function rng(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+function neg(v){return [-v[0],-v[1],-v[2]];}
+function pj(p){var x=p[0]*Math.cos(a)-p[1]*Math.sin(a),y=p[0]*Math.sin(a)+p[1]*Math.cos(a);return [CX+S*x,CY-S*(-y*Math.sin(TL)+p[2]*Math.cos(TL))];}
+function at(L,u,w){var t=-Math.PI/2+Math.PI*u,d=1+Math.sin(t)*Math.sin(t),q0=w*2*Math.cos(t)/d,q1=w*2*Math.sin(t)*Math.cos(t)/d,A=L[0],P=L[1];return [A[0]*q0+P[0]*q1,A[1]*q0+P[1]*q1,A[2]*q0+P[2]*q1];}
+function ray(L,e){var A=L[0],P=L[1],s=e?1:-1;return [A[0]+s*P[0],A[1]+s*P[1],A[2]+s*P[2]];}
+function same(p,q){return p[0]===q[0]&&p[1]===q[1]&&p[2]===q[2];}
+function setup(){lobes=[];var pairs=LV<3?[[Z,X]]:LV===3?[[Z,X],[X,Z]]:[[Z,X],[X,Z],[X,Y],[Y,X],[Y,Z],[Z,Y]];pairs.forEach(function(q){lobes.push([q[0],q[1]]);lobes.push([neg(q[0]),neg(q[1])]);});
+ RG=LV===1?1:LV===2?3:2;TL=LV===4?0.45:0;a=LV===4?0.5:0;beads=(LV===4?[0,4,8]:[0]).map(function(i){return {L:i,dir:1,r:0,u:0,tr:[],last:''};});}
+function scr(v){var p=pj(v),o=pj([0,0,0]);return [p[0]-o[0],o[1]-p[1]];}
+function adv(b){b.u+=b.dir*0.009/SC[b.r];if(b.u<1&&b.u>0)return;var out=neg(ray(lobes[b.L],b.dir>0?1:0)),c=[],i,e;
+ for(i=0;i<lobes.length;i++)for(e=0;e<2;e++)if(same(ray(lobes[i],e),out))c.push([i,e]);
+ var k=c[Math.floor(rng()*c.length)],r0=b.r;b.L=k[0];b.dir=k[1]?-1:1;b.u=k[1]?1:0;b.r=Math.floor(rng()*RG);
+ var o=scr(out),m=scr(lobes[b.L][0]),side=c.length>1?(o[0]*m[1]-o[1]*m[0]>0?'left':'right'):'',wd=RG>1?(b.r>r0?'a wider loop':b.r<r0?'a shorter loop':'the same width'):'';
+ b.last=(side?side:'')+(side&&wd?', ':'')+wd||'none to make: one way on';}
+function draw(){while(svg.lastChild)svg.removeChild(svg.lastChild);var i,k,j;
+ lobes.forEach(function(L){for(k=0;k<RG;k++){var d='';for(i=0;i<=48;i++){var p=pj(at(L,i/48,SC[k]));d+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}el('path',{d:d,fill:'none',stroke:C,'stroke-width':1,opacity:0.4});}});
+ beads.forEach(function(b){var L=lobes[b.L],cA=scr(L[0]),cP=scr(L[1]),left=(b.dir>0)===(cA[0]*cP[1]-cA[1]*cP[0]>0);b.tr.push([at(L,b.u,SC[b.r]),left]);if(b.tr.length>220)b.tr.shift();
+  for(j=1;j<b.tr.length;j++){var p=pj(b.tr[j-1][0]),q=pj(b.tr[j][0]);el('line',{x1:p[0].toFixed(1),y1:p[1].toFixed(1),x2:q[0].toFixed(1),y2:q[1].toFixed(1),stroke:b.tr[j][1]?ZIG:ZAG,'stroke-width':3,opacity:(j/b.tr.length).toFixed(2)});}});
+ var o=pj([0,0,0]);el('circle',{cx:o[0],cy:o[1],r:7,fill:'var(--bg-primary, #fff)',stroke:C,'stroke-width':1.5});
+ beads.forEach(function(b){var q=pj(at(lobes[b.L],b.u,SC[b.r]));el('circle',{cx:q[0].toFixed(1),cy:q[1].toFixed(1),r:6,fill:C});});
+ document.getElementById('bu1').textContent=LV===1?'1: no choice':LV===2?'1 of 3 widths':LV===3?'left or right, and 2 widths':'left or right in its own sheet';
+ document.getElementById('bu2').textContent=beads[0].last||'not yet at the bridge';
+ var bs=document.querySelectorAll('button[data-v]');for(i=0;i<bs.length;i++)bs[i].style.opacity=Number(bs[i].getAttribute('data-v'))===LV?1:0.5;}
+var vb=document.querySelectorAll('button[data-v]');for(var i=0;i<vb.length;i++)vb[i].onclick=function(){LV=Number(this.getAttribute('data-v'));setup();};
+setup();setInterval(function(){beads.forEach(function(b){adv(b);adv(b);});if(LV===4)a+=0.004;draw();},40);draw();
+})();
+</script>

@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-stage="light" data-draft="3">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f4f5f1" />
+  <link rel="icon" href="data:," />
+  <title>Cards · Draft 03 (Doors, Way-In Back & 2D Orthogonal Rows) — Dao · Futuro</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --stage: #000000;
+      --ink: #f4f5f1;
+      --mute: #8e8f8a;
+      --dim: #5c5d59;
+      --lift: #0d0d0d;
+      --line: #242522;
+      --dock-h: 54px;
+      --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+      font: 13px/1.42 Raleway, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-variant-numeric: lining-nums tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    html[data-stage="light"] {
+      color-scheme: light;
+      --stage: #f4f5f1;
+      --ink: #171816;
+      --mute: #5f605b;
+      --dim: #8e8f8a;
+      --lift: #ffffff;
+      --line: #d8d9d2;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 540px;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--stage);
+      color: var(--ink);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .symbols {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    main, #world {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #world {
+      touch-action: none;
+      cursor: grab;
+    }
+    #world:active { cursor: grabbing; }
+    button {
+      all: unset;
+      box-sizing: border-box;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      color: var(--mute);
+      font: inherit;
+      font-variant-numeric: lining-nums tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    button:hover,
+    button:focus-visible,
+    button[aria-expanded="true"],
+    button[aria-pressed="true"] {
+      color: var(--ink);
+    }
+    button:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+    button svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    .topbar {
+      position: fixed;
+      z-index: 62;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .title-cluster {
+      pointer-events: auto;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--mute);
+      font-size: 13px;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .search-icon {
+      width: 15px;
+      height: 15px;
+      flex: none;
+      fill: none;
+      stroke: var(--dim);
+      stroke-width: 1.4;
+      stroke-linecap: round;
+    }
+    .triad-cluster {
+      pointer-events: auto;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #7c7d78;
+      font-size: 11.5px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .triad-btn {
+      min-height: 36px;
+      min-width: 30px;
+      padding: 0 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      color: inherit;
+    }
+    .triad-sep {
+      color: var(--dim);
+      pointer-events: none;
+    }
+
+    #caption {
+      position: fixed;
+      z-index: 20;
+      inset: auto 8% max(10%, calc(var(--dock-h) + 12px + env(safe-area-inset-bottom)));
+      text-align: center;
+      white-space: pre-line;
+      pointer-events: none;
+      color: var(--mute);
+      font-size: clamp(12px, 1.2vw, 14px);
+      line-height: 1.44;
+    }
+
+    .dock {
+      position: fixed;
+      z-index: 60;
+      bottom: max(8px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(56px, 1fr);
+      align-items: center;
+      gap: 12px;
+      width: min(440px, 86vw);
+    }
+    .dock-btn {
+      min-width: 48px;
+      min-height: 44px;
+      color: var(--mute);
+    }
+
+    .sheet {
+      position: fixed;
+      z-index: 75;
+      left: 50%;
+      bottom: calc(var(--dock-h) + 14px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: min(600px, calc(100vw - 24px));
+      background: var(--lift);
+      border: 1px solid var(--line);
+      padding: 12px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--dim);
+    }
+    .study-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .study-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 0;
+      text-align: left;
+      font-size: 12.5px;
+      color: var(--mute);
+    }
+    .study-item[aria-pressed="true"] {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1.5px;
+    }
+    .study-tag {
+      font-size: 11px;
+      color: var(--dim);
+      white-space: nowrap;
+    }
+    .sheet-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      padding-top: 6px;
+      border-top: 1px solid var(--line);
+      font-size: 11.5px;
+      color: var(--mute);
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+    .pill-btn {
+      min-height: 32px;
+      font-size: 11.5px;
+      color: var(--mute);
+    }
+    .pill-btn[aria-pressed="true"] {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    
+    /* ── Formula & 8-Slot Harness Whisper Overlay (Zero outer card box) ── */
+    .stage-hud {
+      position: fixed;
+      z-index: 24;
+      left: 50%;
+      top: max(48px, calc(env(safe-area-inset-top) + 40px));
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      max-width: min(680px, 92vw);
+      text-align: center;
+    }
+    .row-place {
+      pointer-events: auto;
+      font-size: 11px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--mute);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .gate-pill {
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--dim);
+    }
+    .harness-ring {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 10px;
+      font-size: 11px;
+      color: var(--mute);
+    }
+    .slot-chip {
+      min-height: 28px;
+      padding: 0 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--mute);
+      border-bottom: 1.5px solid transparent;
+    }
+    .slot-chip[data-filled="false"] {
+      color: var(--dim);
+    }
+    .slot-chip[aria-current="true"] {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+    .formula-readout {
+      position: fixed;
+      z-index: 22;
+      left: 50%;
+      bottom: calc(var(--dock-h) + 64px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      font-size: clamp(14px, 1.7vw, 19px);
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      text-align: center;
+      pointer-events: none;
+      max-width: min(680px, 90vw);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    
+    /* ── Door Chips, Long-Press Two-Verb Popover (Through / Reply), and Flip Trigger ── */
+    .doors-bar {
+      position: fixed;
+      z-index: 30;
+      left: 50%;
+      bottom: calc(var(--dock-h) + 96px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 12px;
+      max-width: min(720px, 92vw);
+    }
+    .door-chip {
+      min-height: 36px;
+      padding: 0 8px;
+      font-size: 12px;
+      color: var(--mute);
+      border-bottom: 1px solid var(--line);
+    }
+    .door-chip:hover,
+    .door-chip:focus-visible,
+    .door-chip[data-selected="true"] {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+    .verb-menu {
+      position: fixed;
+      z-index: 88;
+      background: var(--lift);
+      border: 1px solid var(--ink);
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .verb-btn {
+      min-width: 64px;
+      min-height: 44px;
+      padding: 0 8px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .verb-btn:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .reply-drawer {
+      position: fixed;
+      z-index: 89;
+      left: 50%;
+      bottom: calc(var(--dock-h) + 18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: min(460px, calc(100vw - 28px));
+      background: var(--lift);
+      border: 1px solid var(--ink);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .reply-input {
+      width: 100%;
+      min-height: 58px;
+      background: var(--stage);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 8px;
+      font: inherit;
+      resize: vertical;
+    }
+    
+    
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5.2"/><path d="m12.8 12.8 4 4"/></symbol>
+    <symbol id="i-index" viewBox="0 0 20 20"><g fill="currentColor" stroke="none"><circle cx="6" cy="6" r="1.7"/><circle cx="14" cy="6" r="1.7"/><circle cx="6" cy="14" r="1.7"/><circle cx="14" cy="14" r="1.7"/></g></symbol>
+    <symbol id="i-prev" viewBox="0 0 20 20"><path d="m12 5-5 5 5 5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 20 20"><path d="m7 4.5 8.5 5.5-8.5 5.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 20 20"><path d="M7 4.5v11m6-11v11" stroke-width="2.1"/></symbol>
+    <symbol id="i-bits" viewBox="0 0 20 20"><circle cx="6.2" cy="10" r="2.9"/><circle cx="14.5" cy="10" r="2.9" fill="currentColor"/></symbol>
+  </svg>
+
+  <main aria-label="Dao card stage">
+    <canvas id="world" tabindex="0" aria-label="Live card figure. Swipe left or right along active row, swipe up or down across forms, long press a door for Through or Reply, pinch in past floor to close back out the door, F turns card over."></canvas>
+    
+    <div class="stage-hud" id="stageHud">
+      <div class="row-place">
+        <span id="rowPlaceLabel">Ladder &amp; Record · 01 / 07</span>
+        <span class="gate-pill" id="gateLabel">draft · ticks ○○○</span>
+      </div>
+      <div class="harness-ring" id="harnessRing" role="group" aria-label="Eight-slot card harness"></div>
+    </div>
+    <div class="formula-readout" id="formulaReadout"></div>
+    
+    
+    <div class="doors-bar" id="doorsBar" role="group" aria-label="Ways on and doors"></div>
+    <div class="verb-menu" id="verbMenu" hidden role="dialog" aria-label="Part actions">
+      <button id="verbThroughBtn" class="verb-btn" type="button">Through →</button>
+      <button id="verbReplyBtn" class="verb-btn" type="button">Reply</button>
+      <button id="verbCancelBtn" class="verb-btn" type="button">×</button>
+    </div>
+    <div class="reply-drawer" id="replyDrawer" hidden role="dialog" aria-label="Anchored reply">
+      <div class="sheet-head"><span id="replyTargetLabel">Anchored Reply</span><button id="replyCloseBtn" class="pill-btn" type="button">Close ×</button></div>
+      <textarea id="replyInput" class="reply-input" placeholder="Note anchored to exact card and block revision"></textarea>
+      <div class="sheet-pills">
+        <span id="replySavedCount">0 anchored notes</span>
+        <button id="replySaveBtn" class="pill-btn" type="button">Save note</button>
+      </div>
+    </div>
+    
+    <div id="caption"></div>
+  </main>
+
+  <header class="topbar" aria-label="Card title and universal triad">
+    <button id="titleTrigger" class="title-cluster" type="button" aria-expanded="false" aria-controls="study-sheet" title="Inspect blocks, ways on, and provenance">
+      <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-search"/></svg>
+      <span id="studyTitle">Triangle</span>
+    </button>
+    <div class="triad-cluster" role="group" aria-label="Universal Player Triad">
+      
+      <button id="dimBtn" class="triad-btn" type="button" aria-pressed="false" title="Cycle 2D <-> 3D continuous homotopy (D)">2D</button>
+      <span class="triad-sep" aria-hidden="true">·</span>
+      <button id="layerBtn" class="triad-btn" type="button" aria-pressed="false" title="Cycle Layers of Abstraction L0..L6 (L)">L2</button>
+      
+      <span class="triad-sep" aria-hidden="true">·</span>
+      <button id="flipBtn" class="triad-btn" type="button" aria-pressed="false" aria-label="Turn card to the other side of the door (F)" title="Turn card over: the way in (F)">⇄</button>
+    
+      <button id="inverseBtn" class="triad-btn" type="button" aria-pressed="true" aria-label="Toggle optical ground and figure polarity (I)" title="Toggle Light Paper / Dark Void ○● (I)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-bits"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="dock" aria-label="Transport">
+    <button id="indexBtn" class="dock-btn" type="button" aria-label="Blocks and codices sheet" title="Blocks and codices sheet" aria-expanded="false" aria-controls="study-sheet">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-index"/></svg>
+    </button>
+    <button id="prevBtn" class="dock-btn" type="button" aria-label="Previous card in row" title="Previous card in row (Left arrow)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-prev"/></svg>
+    </button>
+    <button id="playBtn" class="dock-btn" type="button" aria-label="Play or pause figure construction" title="Play or pause (Space)" aria-pressed="false">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use id="playGlyph" href="#i-play"/></svg>
+    </button>
+    <button id="nextBtn" class="dock-btn" type="button" aria-label="Next card in row" title="Next card in row (Right arrow)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-next"/></svg>
+    </button>
+  </nav>
+
+  <section id="study-sheet" class="sheet" data-sheet-state="peek" role="dialog" aria-modal="false" aria-label="Card blocks and codices" hidden>
+    
+    <div class="sheet-head">
+      <span id="sheetHeadLeft">Card Blocks &amp; Provenance</span>
+      <span id="sheetCoord">L2 · id</span>
+    </div>
+    
+    <div class="study-list" id="studyList"></div>
+    <div class="sheet-pills">
+      <div class="pill-group" id="layerPills"></div>
+      <div class="pill-group">
+        <button id="collectFolioBtn" class="pill-btn" type="button" title="Add or remove this card in My Folio">+ Folio</button>
+        <button id="chimeBtn" class="pill-btn" type="button" title="Sauveur C = 256 Hz harmonic pluck">♪ 256 Hz</button>
+      </div>
+    </div>
+  </section>
+
+  
+
+  <script>
+    (function () {
+      const LEVEL = 3;
+      const TAU = Math.PI * 2;
+      const BUNDLE = {"version": 1, "slots": ["word", "id", "shape", "equation", "languages", "ways on", "binary form", "earliest record"], "wikipediaTwelveKeys": ["Triangle", "Right triangle", "Pythagorean theorem", "Hypotenuse", "Square", "Circle", "Pi", "Euclid", "Euclid's Elements", "Tetrahedron", "Binary number", "Coin"], "deck": {"Binary number": {"type": "sheet", "id": "3fbafa36a411", "key": "Binary number", "title": "Binary number", "subtitle": "Number expressed in the base-2 numeral system", "origin": "wikipedia", "qid": "Q3913", "revid": 1390658417, "pageid": 238686, "license": "CC BY-SA 4.0", "layer": "L1", "figure": "binary-counter-rings", "equation": "(aₙ…a₁a₀)₂ = ∑ aₖ · 2ᵏ", "pageimage": "", "languageCount": 103, "languageSamples": [{"lang": "en", "name": "English", "title": "Binary number"}, {"lang": "el", "name": "Greek", "title": "Δυαδικό σύστημα"}, {"lang": "zh", "name": "Chinese", "title": "二进制"}, {"lang": "ar", "name": "Arabic", "title": "نظام عد ثنائي"}, {"lang": "es", "name": "Spanish", "title": "Sistema binario"}, {"lang": "fr", "name": "French", "title": "Système binaire"}, {"lang": "de", "name": "German", "title": "Dualsystem"}, {"lang": "ja", "name": "Japanese", "title": "二進法"}, {"lang": "hi", "name": "Hindi", "title": "द्वयाधारी संख्या पद्धति"}, {"lang": "he", "name": "Hebrew", "title": "בסיס בינארי"}, {"lang": "ko", "name": "Korean", "title": "이진법"}, {"lang": "uk", "name": "Ukrainian", "title": "Двійкова система числення"}], "sectionCount": null, "slots": {"word": true, "id": true, "shape": false, "equation": true, "languages": true, "ways on": true, "binary form": false, "earliest record": false}, "ticks": 0, "faceChosenBy": null, "faceStatus": "wikipedia-snapshot", "doors": ["Coin", "Tetrahedron"], "blocks": [{"type": "block", "id": "8074a8882f02", "kind": "word", "label": "Word & Short Description", "value": "Binary number — Number expressed in the base-2 numeral system", "provenance": {"source": "en.wikipedia.org", "title": "Binary number", "pageid": 238686, "revid": 1390658417, "section": 0, "qid": "Q3913", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "5c021aea487d", "kind": "id", "label": "Cross-Language ID & Revision", "value": "Q3913 · enwiki rev 1390658417", "provenance": {"source": "en.wikipedia.org", "title": "Binary number", "pageid": 238686, "revid": 1390658417, "section": 0, "qid": "Q3913", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "0b54d68c79c1", "kind": "equation", "label": "Displayed Formula", "value": "(aₙ…a₁a₀)₂ = ∑ aₖ · 2ᵏ   [TeX: 1 \\lor 1 = 1]", "provenance": {"source": "en.wikipedia.org", "title": "Binary number", "pageid": 238686, "revid": 1390658417, "section": 0, "qid": "Q3913", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "10cfabd2ea9d", "kind": "prose", "label": "Lead Paragraph (Section 0)", "value": "A binary number is a number expressed in the base-2 numeral system or binary numeral system, a method for representing numbers that uses only two symbols for the natural numbers: typically  (zero) and  (one).", "provenance": {"source": "en.wikipedia.org", "title": "Binary number", "pageid": 238686, "revid": 1390658417, "section": 0, "qid": "Q3913", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "be6794f36aaf", "kind": "languages", "label": "Languages (103 editions)", "value": "EN Binary number · EL Δυαδικό σύστημα · ZH 二进制 · AR نظام عد ثنائي · ES Sistema binario · FR Système binaire · DE Dualsystem · JA 二進法", "provenance": {"source": "en.wikipedia.org", "title": "Binary number", "pageid": 238686, "revid": 1390658417, "section": 0, "qid": "Q3913", "license": "CC0 1.0 (Wikidata sitelinks)", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "560296c4b7b4", "kind": "ways on", "label": "Ways On (2 curated doors · 209 raw wiki links)", "value": "Coin → Tetrahedron", "provenance": {"source": "en.wikipedia.org", "title": "Binary number", "pageid": 238686, "revid": 1390658417, "section": 0, "qid": "Q3913", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}]}, "Circle": {"type": "sheet", "id": "a1f606b76962", "key": "Circle", "title": "Circle", "subtitle": "Simple curve of Euclidean geometry", "origin": "wikipedia", "qid": "Q17278", "revid": 1385036285, "pageid": 6220, "license": "CC BY-SA 4.0", "layer": "L2", "figure": "polygon-circle", "equation": "x² + y² = r²", "pageimage": "Circle-withsegments.svg", "languageCount": 148, "languageSamples": [{"lang": "en", "name": "English", "title": "Circle"}, {"lang": "el", "name": "Greek", "title": "Κύκλος"}, {"lang": "zh", "name": "Chinese", "title": "圆"}, {"lang": "ar", "name": "Arabic", "title": "دائرة"}, {"lang": "es", "name": "Spanish", "title": "Circunferencia"}, {"lang": "fr", "name": "French", "title": "Cercle"}, {"lang": "de", "name": "German", "title": "Kreis"}, {"lang": "ja", "name": "Japanese", "title": "円 (数学)"}, {"lang": "hi", "name": "Hindi", "title": "वृत्त"}, {"lang": "he", "name": "Hebrew", "title": "מעגל"}, {"lang": "ko", "name": "Korean", "title": "원 (기하학)"}, {"lang": "uk", "name": "Ukrainian", "title": "Коло"}], "sectionCount": null, "slots": {"word": true, "id": true, "shape": true, "equation": true, "languages": true, "ways on": true, "binary form": false, "earliest record": false}, "ticks": 0, "faceChosenBy": null, "faceStatus": "wikipedia-snapshot", "doors": ["Pi", "Triangle", "Square"], "blocks": [{"type": "block", "id": "f977da02707c", "kind": "word", "label": "Word & Short Description", "value": "Circle — Simple curve of Euclidean geometry", "provenance": {"source": "en.wikipedia.org", "title": "Circle", "pageid": 6220, "revid": 1385036285, "section": 0, "qid": "Q17278", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "6413c5f642dc", "kind": "id", "label": "Cross-Language ID & Revision", "value": "Q17278 · enwiki rev 1385036285", "provenance": {"source": "en.wikipedia.org", "title": "Circle", "pageid": 6220, "revid": 1385036285, "section": 0, "qid": "Q17278", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "be8da4bb0644", "kind": "shape", "label": "Lead Figure", "value": "Commons figure: Circle-withsegments.svg · constructive L2 stage", "provenance": {"source": "en.wikipedia.org", "title": "Circle", "pageid": 6220, "revid": 1385036285, "section": 0, "qid": "Q17278", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "a3ddc49aa20d", "kind": "equation", "label": "Displayed Formula", "value": "x² + y² = r²   [TeX: r=0]", "provenance": {"source": "en.wikipedia.org", "title": "Circle", "pageid": 6220, "revid": 1385036285, "section": 0, "qid": "Q17278", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "de7be1e6b6a2", "kind": "prose", "label": "Lead Paragraph (Section 0)", "value": "A circle is a shape consisting of all points in a plane that are at a given distance from a given point, the centre.", "provenance": {"source": "en.wikipedia.org", "title": "Circle", "pageid": 6220, "revid": 1385036285, "section": 0, "qid": "Q17278", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "167d6146c535", "kind": "languages", "label": "Languages (148 editions)", "value": "EN Circle · EL Κύκλος · ZH 圆 · AR دائرة · ES Circunferencia · FR Cercle · DE Kreis · JA 円 (数学)", "provenance": {"source": "en.wikipedia.org", "title": "Circle", "pageid": 6220, "revid": 1385036285, "section": 0, "qid": "Q17278", "license": "CC0 1.0 (Wikidata sitelinks)", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "aa35409ad936", "kind": "ways on", "label": "Ways On (3 curated doors · 271 raw wiki links)", "value": "Pi → Triangle → Square", "provenance": {"source": "en.wikipedia.org", "title": "Circle", "pageid": 6220, "revid": 1385036285, "section": 0, "qid": "Q17278", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}]}, "Coin": {"type": "sheet", "id": "09ee4aad9201", "key": "Coin", "title": "Coin", "subtitle": "Small, flat and usually round piece of material used as money", "origin": "wikipedia", "qid": "Q41207", "revid": 1388055614, "pageid": 7558, "license": "CC BY-SA 4.0", "layer": "L1", "figure": "two-sided-coin", "equation": "", "pageimage": "Kiloware.JPG", "languageCount": 118, "languageSamples": [{"lang": "en", "name": "English", "title": "Coin"}, {"lang": "el", "name": "Greek", "title": "Νόμισμα (κέρμα)"}, {"lang": "zh", "name": "Chinese", "title": "硬幣"}, {"lang": "ar", "name": "Arabic", "title": "نقود معدنية"}, {"lang": "es", "name": "Spanish", "title": "Moneda"}, {"lang": "fr", "name": "French", "title": "Pièce de monnaie"}, {"lang": "de", "name": "German", "title": "Münze"}, {"lang": "ja", "name": "Japanese", "title": "硬貨"}, {"lang": "hi", "name": "Hindi", "title": "सिक्का"}, {"lang": "he", "name": "Hebrew", "title": "מטבע"}, {"lang": "ko", "name": "Korean", "title": "주화"}, {"lang": "uk", "name": "Ukrainian", "title": "Монета"}], "sectionCount": null, "slots": {"word": true, "id": true, "shape": true, "equation": false, "languages": true, "ways on": true, "binary form": false, "earliest record": false}, "ticks": 0, "faceChosenBy": null, "faceStatus": "wikipedia-snapshot", "doors": ["Binary number", "Circle"], "blocks": [{"type": "block", "id": "3a870cff18cc", "kind": "word", "label": "Word & Short Description", "value": "Coin — Small, flat and usually round piece of material used as money", "provenance": {"source": "en.wikipedia.org", "title": "Coin", "pageid": 7558, "revid": 1388055614, "section": 0, "qid": "Q41207", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "9dd0ceb449b2", "kind": "id", "label": "Cross-Language ID & Revision", "value": "Q41207 · enwiki rev 1388055614", "provenance": {"source": "en.wikipedia.org", "title": "Coin", "pageid": 7558, "revid": 1388055614, "section": 0, "qid": "Q41207", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "ac23be73eba3", "kind": "shape", "label": "Lead Figure", "value": "Commons figure: Kiloware.JPG · constructive L1 stage", "provenance": {"source": "en.wikipedia.org", "title": "Coin", "pageid": 7558, "revid": 1388055614, "section": 0, "qid": "Q41207", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "d7b55350ee67", "kind": "prose", "label": "Lead Paragraph (Section 0)", "value": "A coin is a small object, usually round and flat, used primarily as a medium of exchange or legal tender.", "provenance": {"source": "en.wikipedia.org", "title": "Coin", "pageid": 7558, "revid": 1388055614, "section": 0, "qid": "Q41207", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "278b3cc45d6c", "kind": "languages", "label": "Languages (118 editions)", "value": "EN Coin · EL Νόμισμα (κέρμα) · ZH 硬幣 · AR نقود معدنية · ES Moneda · FR Pièce de monnaie · DE Münze · JA 硬貨", "provenance": {"source": "en.wikipedia.org", "title": "Coin", "pageid": 7558, "revid": 1388055614, "section": 0, "qid": "Q41207", "license": "CC0 1.0 (Wikidata sitelinks)", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "58d9c2607079", "kind": "ways on", "label": "Ways On (2 curated doors · 505 raw wiki links)", "value": "Binary number → Circle", "provenance": {"source": "en.wikipedia.org", "title": "Coin", "pageid": 7558, "revid": 1388055614, "section": 0, "qid": "Q41207", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}]}, "Euclid": {"type": "sheet", "id": "c82c3b3d1928", "key": "Euclid", "title": "Euclid", "subtitle": "Ancient Greek mathematician (fl. 300 BC)", "origin": "wikipedia", "qid": "Q8747", "revid": 1380811256, "pageid": 9331, "license": "CC BY-SA 4.0", "layer": "L4", "figure": "vesica-compass", "equation": "", "pageimage": "Italian_-_Euclid_-_Google_Art_Project.jpg", "languageCount": 170, "languageSamples": [{"lang": "en", "name": "English", "title": "Euclid"}, {"lang": "el", "name": "Greek", "title": "Ευκλείδης"}, {"lang": "zh", "name": "Chinese", "title": "欧几里得"}, {"lang": "ar", "name": "Arabic", "title": "إقليدس"}, {"lang": "es", "name": "Spanish", "title": "Euclides"}, {"lang": "fr", "name": "French", "title": "Euclide"}, {"lang": "de", "name": "German", "title": "Euklid"}, {"lang": "ja", "name": "Japanese", "title": "エウクレイデス"}, {"lang": "hi", "name": "Hindi", "title": "यूक्लिड"}, {"lang": "he", "name": "Hebrew", "title": "אוקלידס"}, {"lang": "ko", "name": "Korean", "title": "에우클레이데스"}, {"lang": "uk", "name": "Ukrainian", "title": "Евклід"}], "sectionCount": null, "slots": {"word": true, "id": true, "shape": true, "equation": false, "languages": true, "ways on": true, "binary form": false, "earliest record": false}, "ticks": 0, "faceChosenBy": null, "faceStatus": "wikipedia-snapshot", "doors": ["Euclid's Elements", "Pythagorean theorem"], "blocks": [{"type": "block", "id": "af11e20b3861", "kind": "word", "label": "Word & Short Description", "value": "Euclid — Ancient Greek mathematician (fl. 300 BC)", "provenance": {"source": "en.wikipedia.org", "title": "Euclid", "pageid": 9331, "revid": 1380811256, "section": 0, "qid": "Q8747", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "00a2a6434638", "kind": "id", "label": "Cross-Language ID & Revision", "value": "Q8747 · enwiki rev 1380811256", "provenance": {"source": "en.wikipedia.org", "title": "Euclid", "pageid": 9331, "revid": 1380811256, "section": 0, "qid": "Q8747", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "1190cc3f799d", "kind": "shape", "label": "Lead Figure", "value": "Commons figure: Italian_-_Euclid_-_Google_Art_Project.jpg · constructive L4 stage", "provenance": {"source": "en.wikipedia.org", "title": "Euclid", "pageid": 9331, "revid": 1380811256, "section": 0, "qid": "Q8747", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "f309063dd992", "kind": "prose", "label": "Lead Paragraph (Section 0)", "value": "Euclid (; ;  BC) was an ancient Greek mathematician active as a geometer and logician.", "provenance": {"source": "en.wikipedia.org", "title": "Euclid", "pageid": 9331, "revid": 1380811256, "section": 0, "qid": "Q8747", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "eb7ccecffb88", "kind": "languages", "label": "Languages (170 editions)", "value": "EN Euclid · EL Ευκλείδης · ZH 欧几里得 · AR إقليدس · ES Euclides · FR Euclide · DE Euklid · JA エウクレイデス", "provenance": {"source": "en.wikipedia.org", "title": "Euclid", "pageid": 9331, "revid": 1380811256, "section": 0, "qid": "Q8747", "license": "CC0 1.0 (Wikidata sitelinks)", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "6b32357391ed", "kind": "ways on", "label": "Ways On (2 curated doors · 272 raw wiki links)", "value": "Euclid's Elements → Pythagorean theorem", "provenance": {"source": "en.wikipedia.org", "title": "Euclid", "pageid": 9331, "revid": 1380811256, "section": 0, "qid": "Q8747", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}]}, "Euclid's Elements": {"type": "sheet", "id": "37063bfa8ff7", "key": "Euclid's Elements", "title": "Euclid's Elements", "subtitle": "Mathematical treatise by Euclid", "origin": "wikipedia", "qid": "Q172891", "revid": 1389268871, "pageid": 244107, "license": "CC BY-SA 4.0", "layer": "L5", "figure": "elements-tree", "equation": "a² + b² = c²  (Book I, Prop. 47)", "pageimage": "P.Penn._Museum_inv._E02748_Euclid's_Elements_2.5.jpg", "languageCount": 80, "languageSamples": [{"lang": "en", "name": "English", "title": "Euclid's Elements"}, {"lang": "el", "name": "Greek", "title": "Στοιχεία"}, {"lang": "zh", "name": "Chinese", "title": "几何原本"}, {"lang": "ar", "name": "Arabic", "title": "الأصول (كتاب)"}, {"lang": "es", "name": "Spanish", "title": "Elementos de Euclides"}, {"lang": "fr", "name": "French", "title": "Éléments (Euclide)"}, {"lang": "de", "name": "German", "title": "Elemente (Euklid)"}, {"lang": "ja", "name": "Japanese", "title": "ユークリッド原論"}, {"lang": "hi", "name": "Hindi", "title": "एलिमेन्ट्स (यूक्लिड)"}, {"lang": "he", "name": "Hebrew", "title": "יסודות (ספר)"}, {"lang": "ko", "name": "Korean", "title": "에우클레이데스의 원론"}, {"lang": "uk", "name": "Ukrainian", "title": "Начала Евкліда"}], "sectionCount": null, "slots": {"word": true, "id": true, "shape": true, "equation": true, "languages": true, "ways on": true, "binary form": false, "earliest record": false}, "ticks": 0, "faceChosenBy": null, "faceStatus": "wikipedia-snapshot", "doors": ["Pythagorean theorem", "Euclid", "Triangle"], "blocks": [{"type": "block", "id": "4b5bfab0bb7b", "kind": "word", "label": "Word & Short Description", "value": "Euclid's Elements — Mathematical treatise by Euclid", "provenance": {"source": "en.wikipedia.org", "title": "Euclid's Elements", "pageid": 244107, "revid": 1389268871, "section": 0, "qid": "Q172891", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "e01f0cb8fb42", "kind": "id", "label": "Cross-Language ID & Revision", "value": "Q172891 · enwiki rev 1389268871", "provenance": {"source": "en.wikipedia.org", "title": "Euclid's Elements", "pageid": 244107, "revid": 1389268871, "section": 0, "qid": "Q172891", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "f6e175da90b7", "kind": "shape", "label": "Lead Figure", "value": "Commons figure: P.Penn._Museum_inv._E02748_Euclid's_Elements_2.5.jpg · constructive L5 stage", "provenance": {"source": "en.wikipedia.org", "title": "Euclid's Elements", "pageid": 244107, "revid": 1389268871, "section": 0, "qid": "Q172891", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "02453010a418", "kind": "equation", "label": "Displayed Formula", "value": "a² + b² = c²  (Book I, Prop. 47)   [TeX: \\sqrt{\\frac{10}{3(5-\\sqrt{5})}} = \\sqrt{\\frac{5+\\sqrt{5}}{6}}.]", "provenance": {"source": "en.wikipedia.org", "title": "Euclid's Elements", "pageid": 244107, "revid": 1389268871, "section": 0, "qid": "Q172891", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "b32bfa2f58e8", "kind": "prose", "label": "Lead Paragraph (Section 0)", "value": "The Elements ( ) is a mathematical treatise written  by the Ancient Greek mathematician Euclid.", "provenance": {"source": "en.wikipedia.org", "title": "Euclid's Elements", "pageid": 244107, "revid": 1389268871, "section": 0, "qid": "Q172891", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "aed0567d1592", "kind": "languages", "label": "Languages (80 editions)", "value": "EN Euclid's Elements · EL Στοιχεία · ZH 几何原本 · AR الأصول (كتاب) · ES Elementos de Euclides · FR Éléments (Euclide) · DE Elemente (Euklid) · JA ユークリッド原論", "provenance": {"source": "en.wikipedia.org", "title": "Euclid's Elements", "pageid": 244107, "revid": 1389268871, "section": 0, "qid": "Q172891", "license": "CC0 1.0 (Wikidata sitelinks)", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "9bc29a20aa43", "kind": "ways on", "label": "Ways On (3 curated doors · 348 raw wiki links)", "value": "Pythagorean theorem → Euclid → Triangle", "provenance": {"source": "en.wikipedia.org", "title": "Euclid's Elements", "pageid": 244107, "revid": 1389268871, "section": 0, "qid": "Q172891", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}]}, "Hypotenuse": {"type": "sheet", "id": "707e6f5ba7c5", "key": "Hypotenuse", "title": "Hypotenuse", "subtitle": "Longest side of a right-angled triangle, the side opposite of the right angle", "origin": "wikipedia", "qid": "Q104962", "revid": 1388389784, "pageid": 251366, "license": "CC BY-SA 4.0", "layer": "L2", "figure": "thales-hypotenuse", "equation": "c = √(a² + b²)", "pageimage": "Hypotenuse.svg", "languageCount": 77, "languageSamples": [{"lang": "en", "name": "English", "title": "Hypotenuse"}, {"lang": "el", "name": "Greek", "title": "Υποτείνουσα"}, {"lang": "zh", "name": "Chinese", "title": "斜邊"}, {"lang": "ar", "name": "Arabic", "title": "وتر (مثلث)"}, {"lang": "es", "name": "Spanish", "title": "Hipotenusa"}, {"lang": "fr", "name": "French", "title": "Hypoténuse"}, {"lang": "de", "name": "German", "title": "Hypotenuse"}, {"lang": "ja", "name": "Japanese", "title": "斜辺"}, {"lang": "hi", "name": "Hindi", "title": "कर्ण (ज्यामिति)"}, {"lang": "he", "name": "Hebrew", "title": "יתר"}, {"lang": "ko", "name": "Korean", "title": "빗변"}, {"lang": "uk", "name": "Ukrainian", "title": "Гіпотенуза"}], "sectionCount": null, "slots": {"word": true, "id": true, "shape": true, "equation": true, "languages": true, "ways on": true, "binary form": false, "earliest record": false}, "ticks": 0, "faceChosenBy": null, "faceStatus": "wikipedia-snapshot", "doors": ["Right triangle", "Pythagorean theorem"], "blocks": [{"type": "block", "id": "17a5360da7cf", "kind": "word", "label": "Word & Short Description", "value": "Hypotenuse — Longest side of a right-angled triangle, the side opposite of the right angle", "provenance": {"source": "en.wikipedia.org", "title": "Hypotenuse", "pageid": 251366, "revid": 1388389784, "section": 0, "qid": "Q104962", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "feece77bf634", "kind": "id", "label": "Cross-Language ID & Revision", "value": "Q104962 · enwiki rev 1388389784", "provenance": {"source": "en.wikipedia.org", "title": "Hypotenuse", "pageid": 251366, "revid": 1388389784, "section": 0, "qid": "Q104962", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "b728a6a3bfc7", "kind": "shape", "label": "Lead Figure", "value": "Commons figure: Hypotenuse.svg · constructive L2 stage", "provenance": {"source": "en.wikipedia.org", "title": "Hypotenuse", "pageid": 251366, "revid": 1388389784, "section": 0, "qid": "Q104962", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "6b385e1023c4", "kind": "equation", "label": "Displayed Formula", "value": "c = √(a² + b²)   [TeX: a^2 + b^2 = c^2]", "provenance": {"source": "en.wikipedia.org", "title": "Hypotenuse", "pageid": 251366, "revid": 1388389784, "section": 0, "qid": "Q104962", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "7c0028c48bb8", "kind": "prose", "label": "Lead Paragraph (Section 0)", "value": "thumb|right|A right-angled triangle and its hypotenuse", "provenance": {"source": "en.wikipedia.org", "title": "Hypotenuse", "pageid": 251366, "revid": 1388389784, "section": 0, "qid": "Q104962", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "07b9a7617534", "kind": "languages", "label": "Languages (77 editions)", "value": "EN Hypotenuse · EL Υποτείνουσα · ZH 斜邊 · AR وتر (مثلث) · ES Hipotenusa · FR Hypoténuse · DE Hypotenuse · JA 斜辺", "provenance": {"source": "en.wikipedia.org", "title": "Hypotenuse", "pageid": 251366, "revid": 1388389784, "section": 0, "qid": "Q104962", "license": "CC0 1.0 (Wikidata sitelinks)", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "55f7d0dbc808", "kind": "ways on", "label": "Ways On (2 curated doors · 48 raw wiki links)", "value": "Right triangle → Pythagorean theorem", "provenance": {"source": "en.wikipedia.org", "title": "Hypotenuse", "pageid": 251366, "revid": 1388389784, "section": 0, "qid": "Q104962", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}]}, "Pi": {"type": "sheet", "id": "7c18691fc5c5", "key": "Pi", "title": "Pi", "subtitle": "Number, approximately 3.14", "origin": "wikipedia", "qid": "Q167", "revid": 1388340227, "pageid": 23601, "license": "CC BY-SA 4.0", "layer": "L2", "figure": "archimedes-pi", "equation": "π = C / d", "pageimage": "", "languageCount": 170, "languageSamples": [{"lang": "en", "name": "English", "title": "Pi"}, {"lang": "el", "name": "Greek", "title": "Π (μαθηματική σταθερά)"}, {"lang": "zh", "name": "Chinese", "title": "圓周率"}, {"lang": "ar", "name": "Arabic", "title": "ط (رياضيات)"}, {"lang": "es", "name": "Spanish", "title": "Número π"}, {"lang": "fr", "name": "French", "title": "Pi"}, {"lang": "de", "name": "German", "title": "Kreiszahl"}, {"lang": "ja", "name": "Japanese", "title": "円周率"}, {"lang": "hi", "name": "Hindi", "title": "पाई"}, {"lang": "he", "name": "Hebrew", "title": "פאי"}, {"lang": "ko", "name": "Korean", "title": "원주율"}, {"lang": "uk", "name": "Ukrainian", "title": "Число пі"}], "sectionCount": null, "slots": {"word": true, "id": true, "shape": false, "equation": true, "languages": true, "ways on": true, "binary form": false, "earliest record": false}, "ticks": 0, "faceChosenBy": null, "faceStatus": "wikipedia-snapshot", "doors": ["Circle", "Euclid"], "blocks": [{"type": "block", "id": "335c24170f06", "kind": "word", "label": "Word & Short Description", "value": "Pi — Number, approximately 3.14", "provenance": {"source": "en.wikipedia.org", "title": "Pi", "pageid": 23601, "revid": 1388340227, "section": 0, "qid": "Q167", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "6fb78b998fc5", "kind": "id", "label": "Cross-Language ID & Revision", "value": "Q167 · enwiki rev 1388340227", "provenance": {"source": "en.wikipedia.org", "title": "Pi", "pageid": 23601, "revid": 1388340227, "section": 0, "qid": "Q167", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "cab815f5290c", "kind": "equation", "label": "Displayed Formula", "value": "π = C / d   [TeX: \\pi = \\frac{C}{d}.]", "provenance": {"source": "en.wikipedia.org", "title": "Pi", "pageid": 23601, "revid": 1388340227, "section": 0, "qid": "Q167", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "7ba5168a2389", "kind": "prose", "label": "Lead Paragraph (Section 0)", "value": "The number  (; spelled out as pi) is a mathematical constant, approximately equal to 3.14159, that is the ratio of a circle's circumference to its diameter.", "provenance": {"source": "en.wikipedia.org", "title": "Pi", "pageid": 23601, "revid": 1388340227, "section": 0, "qid": "Q167", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "aaff00105633", "kind": "languages", "label": "Languages (170 editions)", "value": "EN Pi · EL Π (μαθηματική σταθερά) · ZH 圓周率 · AR ط (رياضيات) · ES Número π · FR Pi · DE Kreiszahl · JA 円周率", "provenance": {"source": "en.wikipedia.org", "title": "Pi", "pageid": 23601, "revid": 1388340227, "section": 0, "qid": "Q167", "license": "CC0 1.0 (Wikidata sitelinks)", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "f1953b6aadfa", "kind": "ways on", "label": "Ways On (2 curated doors · 659 raw wiki links)", "value": "Circle → Euclid", "provenance": {"source": "en.wikipedia.org", "title": "Pi", "pageid": 23601, "revid": 1388340227, "section": 0, "qid": "Q167", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}]}, "Pythagorean theorem": {"type": "sheet", "id": "00904b71305b", "key": "Pythagorean theorem", "title": "Pythagorean theorem", "subtitle": "Relation between sides of a right triangle", "origin": "wikipedia", "qid": "Q11518", "revid": 1386629982, "pageid": 26513034, "license": "CC BY-SA 4.0", "layer": "L2", "figure": "pythagorean-squares", "equation": "a² + b² = c²", "pageimage": "Pythagorean.svg", "languageCount": 142, "languageSamples": [{"lang": "en", "name": "English", "title": "Pythagorean theorem"}, {"lang": "el", "name": "Greek", "title": "Πυθαγόρειο θεώρημα"}, {"lang": "zh", "name": "Chinese", "title": "勾股定理"}, {"lang": "ar", "name": "Arabic", "title": "مبرهنة فيثاغورس"}, {"lang": "es", "name": "Spanish", "title": "Teorema de Pitágoras"}, {"lang": "fr", "name": "French", "title": "Théorème de Pythagore"}, {"lang": "de", "name": "German", "title": "Satz des Pythagoras"}, {"lang": "ja", "name": "Japanese", "title": "ピタゴラスの定理"}, {"lang": "hi", "name": "Hindi", "title": "पाइथागोरस प्रमेय"}, {"lang": "he", "name": "Hebrew", "title": "משפט פיתגורס"}, {"lang": "ko", "name": "Korean", "title": "피타고라스 정리"}, {"lang": "uk", "name": "Ukrainian", "title": "Теорема Піфагора"}], "sectionCount": 42, "slots": {"word": true, "id": true, "shape": true, "equation": true, "languages": true, "ways on": true, "binary form": false, "earliest record": false}, "ticks": 0, "faceChosenBy": null, "faceStatus": "wikipedia-snapshot", "doors": ["Hypotenuse", "Euclid's Elements", "Right triangle", "Square"], "blocks": [{"type": "block", "id": "642d82854741", "kind": "word", "label": "Word & Short Description", "value": "Pythagorean theorem — Relation between sides of a right triangle", "provenance": {"source": "en.wikipedia.org", "title": "Pythagorean theorem", "pageid": 26513034, "revid": 1386629982, "section": 0, "qid": "Q11518", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "51de5c711c6a", "kind": "id", "label": "Cross-Language ID & Revision", "value": "Q11518 · enwiki rev 1386629982", "provenance": {"source": "en.wikipedia.org", "title": "Pythagorean theorem", "pageid": 26513034, "revid": 1386629982, "section": 0, "qid": "Q11518", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "a320db39db45", "kind": "shape", "label": "Lead Figure", "value": "Commons figure: Pythagorean.svg · constructive L2 stage", "provenance": {"source": "en.wikipedia.org", "title": "Pythagorean theorem", "pageid": 26513034, "revid": 1386629982, "section": 0, "qid": "Q11518", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "8b1073137a6b", "kind": "equation", "label": "Displayed Formula", "value": "a² + b² = c²   [TeX: a^2 + b^2 = c^2 .]", "provenance": {"source": "en.wikipedia.org", "title": "Pythagorean theorem", "pageid": 26513034, "revid": 1386629982, "section": 0, "qid": "Q11518", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "d50fb473527e", "kind": "prose", "label": "Lead Paragraph (Section 0)", "value": "In mathematics, the Pythagorean theorem or Pythagoras's theorem is a fundamental relation in Euclidean geometry between the three sides of a right triangle.", "provenance": {"source": "en.wikipedia.org", "title": "Pythagorean theorem", "pageid": 26513034, "revid": 1386629982, "section": 0, "qid": "Q11518", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "a19f30c4c236", "kind": "languages", "label": "Languages (142 editions)", "value": "EN Pythagorean theorem · EL Πυθαγόρειο θεώρημα · ZH 勾股定理 · AR مبرهنة فيثاغورس · ES Teorema de Pitágoras · FR Théorème de Pythagore · DE Satz des Pythagoras · JA ピタゴラスの定理", "provenance": {"source": "en.wikipedia.org", "title": "Pythagorean theorem", "pageid": 26513034, "revid": 1386629982, "section": 0, "qid": "Q11518", "license": "CC0 1.0 (Wikidata sitelinks)", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "ae52c2832e1f", "kind": "ways on", "label": "Ways On (4 curated doors · 320 raw wiki links)", "value": "Hypotenuse → Euclid's Elements → Right triangle → Square", "provenance": {"source": "en.wikipedia.org", "title": "Pythagorean theorem", "pageid": 26513034, "revid": 1386629982, "section": 0, "qid": "Q11518", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "af19e4483445", "kind": "sections", "label": "Headed Sections (42 under rev 1386629982)", "value": "§1 History, §2 Proofs using constructed squares, §2.1 Rearrangement proofs, §2.2 Algebraic proofs, §3 Other proofs of the theorem, §3.1 Proof using similar triangles …", "provenance": {"source": "en.wikipedia.org", "title": "Pythagorean theorem", "pageid": 26513034, "revid": 1386629982, "section": "1..42", "qid": "Q11518", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}]}, "Right triangle": {"type": "sheet", "id": "0dd837a80df6", "key": "Right triangle", "title": "Right triangle", "subtitle": "Triangle containing a 90-degree angle", "origin": "wikipedia", "qid": "Q158688", "revid": 1386998973, "pageid": 39420, "license": "CC BY-SA 4.0", "layer": "L2", "figure": "right-triangle", "equation": "a² + b² = c²", "pageimage": "Rtriangle.svg", "languageCount": 80, "languageSamples": [{"lang": "en", "name": "English", "title": "Right triangle"}, {"lang": "el", "name": "Greek", "title": "Ορθογώνιο τρίγωνο"}, {"lang": "zh", "name": "Chinese", "title": "直角三角形"}, {"lang": "ar", "name": "Arabic", "title": "مثلث قائم الزاوية"}, {"lang": "es", "name": "Spanish", "title": "Triángulo rectángulo"}, {"lang": "fr", "name": "French", "title": "Triangle rectangle"}, {"lang": "de", "name": "German", "title": "Rechtwinkliges Dreieck"}, {"lang": "ja", "name": "Japanese", "title": "直角三角形"}, {"lang": "hi", "name": "Hindi", "title": "समकोण त्रिभुज"}, {"lang": "he", "name": "Hebrew", "title": "משולש ישר-זווית"}, {"lang": "ko", "name": "Korean", "title": "직각삼각형"}, {"lang": "uk", "name": "Ukrainian", "title": "Прямокутний трикутник"}], "sectionCount": null, "slots": {"word": true, "id": true, "shape": true, "equation": true, "languages": true, "ways on": true, "binary form": false, "earliest record": false}, "ticks": 0, "faceChosenBy": null, "faceStatus": "wikipedia-snapshot", "doors": ["Hypotenuse", "Pythagorean theorem", "Pythagorean theorem (Record)"], "blocks": [{"type": "block", "id": "72f33eaf2f8a", "kind": "word", "label": "Word & Short Description", "value": "Right triangle — Triangle containing a 90-degree angle", "provenance": {"source": "en.wikipedia.org", "title": "Right triangle", "pageid": 39420, "revid": 1386998973, "section": 0, "qid": "Q158688", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "7b328fb73ff5", "kind": "id", "label": "Cross-Language ID & Revision", "value": "Q158688 · enwiki rev 1386998973", "provenance": {"source": "en.wikipedia.org", "title": "Right triangle", "pageid": 39420, "revid": 1386998973, "section": 0, "qid": "Q158688", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "71e9b079d1bd", "kind": "shape", "label": "Lead Figure", "value": "Commons figure: Rtriangle.svg · constructive L2 stage", "provenance": {"source": "en.wikipedia.org", "title": "Right triangle", "pageid": 39420, "revid": 1386998973, "section": 0, "qid": "Q158688", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "31fa354a10d4", "kind": "equation", "label": "Displayed Formula", "value": "a² + b² = c²   [TeX: a^2 + b^2 = c^2.]", "provenance": {"source": "en.wikipedia.org", "title": "Right triangle", "pageid": 39420, "revid": 1386998973, "section": 0, "qid": "Q158688", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "3d9bd04e15d9", "kind": "prose", "label": "Lead Paragraph (Section 0)", "value": "right|thumb|upright=1.25|A right triangle  with its right angle at , hypotenuse , and legs  and ,", "provenance": {"source": "en.wikipedia.org", "title": "Right triangle", "pageid": 39420, "revid": 1386998973, "section": 0, "qid": "Q158688", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "f16d4cb546fd", "kind": "languages", "label": "Languages (80 editions)", "value": "EN Right triangle · EL Ορθογώνιο τρίγωνο · ZH 直角三角形 · AR مثلث قائم الزاوية · ES Triángulo rectángulo · FR Triangle rectangle · DE Rechtwinkliges Dreieck · JA 直角三角形", "provenance": {"source": "en.wikipedia.org", "title": "Right triangle", "pageid": 39420, "revid": 1386998973, "section": 0, "qid": "Q158688", "license": "CC0 1.0 (Wikidata sitelinks)", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "62a0964e4939", "kind": "ways on", "label": "Ways On (3 curated doors · 96 raw wiki links)", "value": "Hypotenuse → Pythagorean theorem → Pythagorean theorem (Record)", "provenance": {"source": "en.wikipedia.org", "title": "Right triangle", "pageid": 39420, "revid": 1386998973, "section": 0, "qid": "Q158688", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}]}, "Square": {"type": "sheet", "id": "b19b5a27f317", "key": "Square", "title": "Square", "subtitle": "Shape with four equal sides and angles", "origin": "wikipedia", "qid": "Q164", "revid": 1390252254, "pageid": 659939, "license": "CC BY-SA 4.0", "layer": "L2", "figure": "four-corner-square", "equation": "A = a²,  d = a√2", "pageimage": "Square_with_offset_tick_marks.svg", "languageCount": 148, "languageSamples": [{"lang": "en", "name": "English", "title": "Square"}, {"lang": "el", "name": "Greek", "title": "Τετράγωνο"}, {"lang": "zh", "name": "Chinese", "title": "正方形"}, {"lang": "ar", "name": "Arabic", "title": "مربع"}, {"lang": "es", "name": "Spanish", "title": "Cuadrado"}, {"lang": "fr", "name": "French", "title": "Carré"}, {"lang": "de", "name": "German", "title": "Quadrat"}, {"lang": "ja", "name": "Japanese", "title": "正方形"}, {"lang": "hi", "name": "Hindi", "title": "वर्गाकार"}, {"lang": "he", "name": "Hebrew", "title": "ריבוע"}, {"lang": "ko", "name": "Korean", "title": "정사각형"}, {"lang": "uk", "name": "Ukrainian", "title": "Квадрат"}], "sectionCount": null, "slots": {"word": true, "id": true, "shape": true, "equation": true, "languages": true, "ways on": true, "binary form": false, "earliest record": false}, "ticks": 0, "faceChosenBy": null, "faceStatus": "wikipedia-snapshot", "doors": ["Pythagorean theorem", "Tetrahedron", "Circle"], "blocks": [{"type": "block", "id": "13fe55a0ed5e", "kind": "word", "label": "Word & Short Description", "value": "Square — Shape with four equal sides and angles", "provenance": {"source": "en.wikipedia.org", "title": "Square", "pageid": 659939, "revid": 1390252254, "section": 0, "qid": "Q164", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "2128bbb19e2e", "kind": "id", "label": "Cross-Language ID & Revision", "value": "Q164 · enwiki rev 1390252254", "provenance": {"source": "en.wikipedia.org", "title": "Square", "pageid": 659939, "revid": 1390252254, "section": 0, "qid": "Q164", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "609af3fac0a1", "kind": "shape", "label": "Lead Figure", "value": "Commons figure: Square_with_offset_tick_marks.svg · constructive L2 stage", "provenance": {"source": "en.wikipedia.org", "title": "Square", "pageid": 659939, "revid": 1390252254, "section": 0, "qid": "Q164", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "53151d6fb5bb", "kind": "equation", "label": "Displayed Formula", "value": "A = a²,  d = a√2   [TeX: A=\\frac14(a^2+b^2+c^2+d^2).]", "provenance": {"source": "en.wikipedia.org", "title": "Square", "pageid": 659939, "revid": 1390252254, "section": 0, "qid": "Q164", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "e52d44c8f352", "kind": "prose", "label": "Lead Paragraph (Section 0)", "value": "In geometry, a square is a regular quadrilateral.", "provenance": {"source": "en.wikipedia.org", "title": "Square", "pageid": 659939, "revid": 1390252254, "section": 0, "qid": "Q164", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "e2151a08923c", "kind": "languages", "label": "Languages (148 editions)", "value": "EN Square · EL Τετράγωνο · ZH 正方形 · AR مربع · ES Cuadrado · FR Carré · DE Quadrat · JA 正方形", "provenance": {"source": "en.wikipedia.org", "title": "Square", "pageid": 659939, "revid": 1390252254, "section": 0, "qid": "Q164", "license": "CC0 1.0 (Wikidata sitelinks)", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "ff47b9b48de4", "kind": "ways on", "label": "Ways On (3 curated doors · 446 raw wiki links)", "value": "Pythagorean theorem → Tetrahedron → Circle", "provenance": {"source": "en.wikipedia.org", "title": "Square", "pageid": 659939, "revid": 1390252254, "section": 0, "qid": "Q164", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}]}, "Tetrahedron": {"type": "sheet", "id": "96af5435f62d", "key": "Tetrahedron", "title": "Tetrahedron", "subtitle": "Polyhedron with four faces", "origin": "wikipedia", "qid": "Q160003", "revid": 1387680485, "pageid": 30606, "license": "CC BY-SA 4.0", "layer": "L3", "figure": "simplex-tetrahedron", "equation": "V = a³ / (6√2)", "pageimage": "Triangular_pyramid1.png", "languageCount": 77, "languageSamples": [{"lang": "en", "name": "English", "title": "Tetrahedron"}, {"lang": "el", "name": "Greek", "title": "Τετράεδρο"}, {"lang": "zh", "name": "Chinese", "title": "四面體"}, {"lang": "ar", "name": "Arabic", "title": "رباعي وجوه"}, {"lang": "es", "name": "Spanish", "title": "Tetraedro"}, {"lang": "fr", "name": "French", "title": "Tétraèdre"}, {"lang": "de", "name": "German", "title": "Tetraeder"}, {"lang": "ja", "name": "Japanese", "title": "三角錐"}, {"lang": "hi", "name": "Hindi", "title": "चतुष्फलकी"}, {"lang": "he", "name": "Hebrew", "title": "ארבעון"}, {"lang": "ko", "name": "Korean", "title": "사면체"}, {"lang": "uk", "name": "Ukrainian", "title": "Чотиригранник"}], "sectionCount": null, "slots": {"word": true, "id": true, "shape": true, "equation": true, "languages": true, "ways on": true, "binary form": false, "earliest record": false}, "ticks": 0, "faceChosenBy": null, "faceStatus": "wikipedia-snapshot", "doors": ["Triangle", "Square", "Coin"], "blocks": [{"type": "block", "id": "f8231bc125d7", "kind": "word", "label": "Word & Short Description", "value": "Tetrahedron — Polyhedron with four faces", "provenance": {"source": "en.wikipedia.org", "title": "Tetrahedron", "pageid": 30606, "revid": 1387680485, "section": 0, "qid": "Q160003", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "7ddddab468c9", "kind": "id", "label": "Cross-Language ID & Revision", "value": "Q160003 · enwiki rev 1387680485", "provenance": {"source": "en.wikipedia.org", "title": "Tetrahedron", "pageid": 30606, "revid": 1387680485, "section": 0, "qid": "Q160003", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "ae8dbffdcc75", "kind": "shape", "label": "Lead Figure", "value": "Commons figure: Triangular_pyramid1.png · constructive L3 stage", "provenance": {"source": "en.wikipedia.org", "title": "Tetrahedron", "pageid": 30606, "revid": 1387680485, "section": 0, "qid": "Q160003", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "de8be4960318", "kind": "equation", "label": "Displayed Formula", "value": "V = a³ / (6√2)   [TeX: V = \\frac{1}{3}Ah.]", "provenance": {"source": "en.wikipedia.org", "title": "Tetrahedron", "pageid": 30606, "revid": 1387680485, "section": 0, "qid": "Q160003", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "94b1d4f87554", "kind": "prose", "label": "Lead Paragraph (Section 0)", "value": "In geometry, a tetrahedron (: tetrahedra or tetrahedrons), also known as a  triangular pyramid, is a polyhedron composed of four triangular faces, six straight edges, and four vertices.", "provenance": {"source": "en.wikipedia.org", "title": "Tetrahedron", "pageid": 30606, "revid": 1387680485, "section": 0, "qid": "Q160003", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "ddf4c6144ac4", "kind": "languages", "label": "Languages (77 editions)", "value": "EN Tetrahedron · EL Τετράεδρο · ZH 四面體 · AR رباعي وجوه · ES Tetraedro · FR Tétraèdre · DE Tetraeder · JA 三角錐", "provenance": {"source": "en.wikipedia.org", "title": "Tetrahedron", "pageid": 30606, "revid": 1387680485, "section": 0, "qid": "Q160003", "license": "CC0 1.0 (Wikidata sitelinks)", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "86173e78387f", "kind": "ways on", "label": "Ways On (3 curated doors · 227 raw wiki links)", "value": "Triangle → Square → Coin", "provenance": {"source": "en.wikipedia.org", "title": "Tetrahedron", "pageid": 30606, "revid": 1387680485, "section": 0, "qid": "Q160003", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}]}, "Triangle": {"type": "sheet", "id": "2ff534fbe027", "key": "Triangle", "title": "Triangle", "subtitle": "Shape with three sides", "origin": "wikipedia", "qid": "Q19821", "revid": 1387683921, "pageid": 30654, "license": "CC BY-SA 4.0", "layer": "L2", "figure": "plain-triangle", "equation": "α + β + γ = 180°", "pageimage": "Triangle_illustration.svg", "languageCount": 170, "languageSamples": [{"lang": "en", "name": "English", "title": "Triangle"}, {"lang": "el", "name": "Greek", "title": "Τρίγωνο"}, {"lang": "zh", "name": "Chinese", "title": "三角形"}, {"lang": "ar", "name": "Arabic", "title": "مثلث"}, {"lang": "es", "name": "Spanish", "title": "Triángulo"}, {"lang": "fr", "name": "French", "title": "Triangle"}, {"lang": "de", "name": "German", "title": "Dreieck"}, {"lang": "ja", "name": "Japanese", "title": "三角形"}, {"lang": "hi", "name": "Hindi", "title": "त्रिभुज"}, {"lang": "he", "name": "Hebrew", "title": "משולש"}, {"lang": "ko", "name": "Korean", "title": "삼각형"}, {"lang": "uk", "name": "Ukrainian", "title": "Трикутник"}], "sectionCount": null, "slots": {"word": true, "id": true, "shape": true, "equation": true, "languages": true, "ways on": true, "binary form": false, "earliest record": false}, "ticks": 0, "faceChosenBy": null, "faceStatus": "wikipedia-snapshot", "doors": ["Right triangle", "Tetrahedron", "Pythagorean theorem", "Pythagorean theorem (Record)"], "blocks": [{"type": "block", "id": "16f506eef5af", "kind": "word", "label": "Word & Short Description", "value": "Triangle — Shape with three sides", "provenance": {"source": "en.wikipedia.org", "title": "Triangle", "pageid": 30654, "revid": 1387683921, "section": 0, "qid": "Q19821", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "8f2bfb7afc79", "kind": "id", "label": "Cross-Language ID & Revision", "value": "Q19821 · enwiki rev 1387683921", "provenance": {"source": "en.wikipedia.org", "title": "Triangle", "pageid": 30654, "revid": 1387683921, "section": 0, "qid": "Q19821", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "c4f79ce79afc", "kind": "shape", "label": "Lead Figure", "value": "Commons figure: Triangle_illustration.svg · constructive L2 stage", "provenance": {"source": "en.wikipedia.org", "title": "Triangle", "pageid": 30654, "revid": 1387683921, "section": 0, "qid": "Q19821", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "7d79e991e0b9", "kind": "equation", "label": "Displayed Formula", "value": "α + β + γ = 180°   [TeX: \\cos^2\\alpha+\\cos^2\\beta+\\cos^2\\gamma+2\\cos(\\alpha)\\cos(\\beta)\\cos(\\gamma) = 1.]", "provenance": {"source": "en.wikipedia.org", "title": "Triangle", "pageid": 30654, "revid": 1387683921, "section": 0, "qid": "Q19821", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "36c8cb2ed4f5", "kind": "prose", "label": "Lead Paragraph (Section 0)", "value": "thumb|Triangle, a polygon with three corners (vertices) and three lines (sides)", "provenance": {"source": "en.wikipedia.org", "title": "Triangle", "pageid": 30654, "revid": 1387683921, "section": 0, "qid": "Q19821", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "d70d3a705414", "kind": "languages", "label": "Languages (170 editions)", "value": "EN Triangle · EL Τρίγωνο · ZH 三角形 · AR مثلث · ES Triángulo · FR Triangle · DE Dreieck · JA 三角形", "provenance": {"source": "en.wikipedia.org", "title": "Triangle", "pageid": 30654, "revid": 1387683921, "section": 0, "qid": "Q19821", "license": "CC0 1.0 (Wikidata sitelinks)", "wikidata_license": "CC0 1.0"}}, {"type": "block", "id": "4ae561056e9a", "kind": "ways on", "label": "Ways On (4 curated doors · 242 raw wiki links)", "value": "Right triangle → Tetrahedron → Pythagorean theorem → Pythagorean theorem (Record)", "provenance": {"source": "en.wikipedia.org", "title": "Triangle", "pageid": 30654, "revid": 1387683921, "section": 0, "qid": "Q19821", "license": "CC BY-SA 4.0", "wikidata_license": "CC0 1.0"}}]}, "Pythagorean theorem (Record)": {"type": "sheet", "id": "b2c5032667be", "key": "Pythagorean theorem (Record)", "title": "Pythagorean theorem", "editionLabel": "Project Record · Station 68", "subtitle": "Two unit squares on the legs and one area-2 square on the diagonal (Station 68)", "origin": "record", "qid": "station.68", "revid": "glyph-ladder#step5", "pageid": 68, "license": "Project Record", "layer": "L2", "figure": "record-ladder-squares", "equation": "a² + b² = c²", "pageimage": "glyph-ladder#step5", "languageCount": 0, "languageSamples": [], "slots": {"word": true, "id": true, "shape": true, "equation": true, "languages": false, "ways on": true, "binary form": false, "earliest record": true}, "ticks": 1, "faceChosenBy": null, "faceStatus": "proposed-draft", "doors": ["Square", "Tetrahedron", "Hypotenuse", "Pythagorean theorem"], "blocks": [{"type": "block", "id": "7235633e3a05", "kind": "word", "label": "Dictionary Station 68 · Plain Sentence", "value": "Continuous vertex-preserving take: 0 → • → I → ∠ → △ → □ (2×2) → 2³ → 2⁴ → 4×4 Punnett → C_ik = sum_j L_ij R_jk → fitted XOR network.", "provenance": {"source": "futuro-studio:public/dao/dictionary.js", "locator": "station 68 (ladder.punnett)", "status": "SEEN"}}, {"type": "block", "id": "25cc3b4b60ca", "kind": "id", "label": "Record Anchor", "value": "Station 68 (ladder.punnett) · glyph-ladder.js step 5", "provenance": {"source": "futuro-studio:public/dao/glyph-ladder.js", "locator": "lines 78-84", "status": "SEEN"}}, {"type": "block", "id": "25bdb113ed79", "kind": "shape", "label": "Ladder Construction", "value": "Right angle at A with squares grown outward on each side: the two smaller squares each have area 1; the square on the diagonal has area 2.", "provenance": {"source": "futuro-studio:public/dao/glyph-ladder.js", "locator": "lines 78-84", "status": "SEEN"}}, {"type": "block", "id": "0aa8a9daf922", "kind": "equation", "label": "Caption Formula", "value": "a² + b² = c²", "provenance": {"source": "futuro-studio:public/dao/glyph-ladder.js", "locator": "line 82", "status": "SEEN"}}, {"type": "block", "id": "bdeddc35c1b9", "kind": "earliest record", "label": "Earliest Record · Rocks & Ticks (1 / 3)", "value": "Zhoubi Suanjing 3, 4, 5 triangle (source index 158, opened · 1 tick); Euclid, Elements I.47 (cited, not opened as that proposition).", "provenance": {"source": "geometry-of-nothing:sources/index", "locator": "entry 158 (SEEN)", "ticks": 1}}, {"type": "block", "id": "08a2ba6280ab", "kind": "mentions", "label": "Mentions & By Whom (Credits / Quotations)", "value": "Dec 9 thread ('0 → I → A [triangle] → pythagorean theorem with abc → square') · Diagram attributed to Bhāskara with 'See' (review 13.18, opened) · Oliver Byrne 1847 coloured Euclid (title page opened; \"'The Elements of Euclid, by Colours' is funny\").", "provenance": {"source": "geometry-of-nothing:conversation & claims-review", "locator": "thread-dictionary-and-glyph-die.md · review 13.18", "status": "SEEN"}}, {"type": "block", "id": "2c6a81f2d3cc", "kind": "ways on", "label": "Way In & Ways On", "value": "Way in: Plain triangle (0 → I → ∠ → △) · Ways on: Square (□ fourth corner); cube count step lengths with squares 1, 2, 3 (review 11.2).", "provenance": {"source": "geometry-of-nothing:research/claims-review", "locator": "section 11.2", "status": "SEEN"}}]}, "About": {"type": "sheet", "kind": "meta-card", "id": "1cd7e2101d2d", "key": "About", "title": "About · Deck & Codices", "subtitle": "One card holding all codices; step through any codex to enter its row", "origin": "meta", "qid": "deck.about", "revid": "r1", "pageid": 0, "license": "Project Record", "layer": "L6", "figure": "about-constellation", "equation": "Codex ⊂ Deck*", "pageimage": "constellation", "languageCount": 1, "languageSamples": [{"lang": "en", "name": "English", "title": "About · Deck & Codices"}], "slots": {"word": true, "id": true, "shape": true, "equation": true, "languages": false, "ways on": true, "binary form": false, "earliest record": false}, "ticks": 0, "faceChosenBy": null, "faceStatus": "proposed-draft", "holdsCodices": ["codex-record", "codex-geometry", "codex-number", "codex-wikipedia"], "doors": ["Triangle", "Circle", "Binary number", "Triangle"], "blocks": [{"type": "block", "id": "caa489297d2b", "kind": "word", "label": "About · One Deck, Several Codices", "value": "A card whose parts are codices drawn from one shared deck. Stepping into any codex lands in a row of cards again.", "provenance": {"source": "cards/02-structure.md", "locator": "sections 9-10 (D1-D6)", "status": "RUN"}}, {"type": "block", "id": "9e20c9d47df3", "kind": "id", "label": "Structural Identity", "value": "4 codices over 13 unique cards", "provenance": {"source": "cards/cards.py", "locator": "D5", "status": "RUN"}}, {"type": "block", "id": "23f140f5324c", "kind": "shape", "label": "Constellation of Rows", "value": " concentric codex rings sharing common card vertices across rows", "provenance": {"source": "cards-deck", "locator": "L6 meta-card", "status": "RUN"}}, {"type": "block", "id": "f6dc74afc25b", "kind": "equation", "label": "Deck / Codex Relation", "value": "Codex_k = (c_{i_1}, …, c_{i_m}),  c_j ∈ Deck", "provenance": {"source": "cards/cards.py", "locator": "U3-U5, D1-D5", "status": "RUN"}}, {"type": "block", "id": "fdcec09f89f8", "kind": "ways on", "label": "Codices Inside This Card", "value": "Ladder & Record (7) · Euclidean Shapes (8) · Number & Treatise (6) · Wikipedia Twelve (12)", "provenance": {"source": "cards-deck", "locator": "codices", "status": "RUN"}}]}}, "codices": [{"type": "sheet", "kind": "codex", "id": "6f0af96a53f8", "key": "codex-record", "title": "Ladder & Record", "role": "From plain triangle through Station 68 to the cube", "cardKeys": ["Triangle", "Right triangle", "Pythagorean theorem (Record)", "Hypotenuse", "Square", "Tetrahedron", "Coin"], "cardIds": ["2ff534fbe027", "0dd837a80df6", "b2c5032667be", "707e6f5ba7c5", "b19b5a27f317", "96af5435f62d", "09ee4aad9201"]}, {"type": "sheet", "kind": "codex", "id": "efa908bc29e4", "key": "codex-geometry", "title": "Euclidean Shapes", "role": "Planar and solid figures drawn from the same deck", "cardKeys": ["Circle", "Triangle", "Right triangle", "Pythagorean theorem", "Hypotenuse", "Square", "Tetrahedron", "Euclid's Elements"], "cardIds": ["a1f606b76962", "2ff534fbe027", "0dd837a80df6", "00904b71305b", "707e6f5ba7c5", "b19b5a27f317", "96af5435f62d", "37063bfa8ff7"]}, {"type": "sheet", "kind": "codex", "id": "db76bf69ad53", "key": "codex-number", "title": "Number & Treatise", "role": "Counting, ratio, coin, and historical treatise", "cardKeys": ["Binary number", "Coin", "Pi", "Pythagorean theorem", "Euclid", "Euclid's Elements"], "cardIds": ["3fbafa36a411", "09ee4aad9201", "7c18691fc5c5", "00904b71305b", "c82c3b3d1928", "37063bfa8ff7"]}, {"type": "sheet", "kind": "codex", "id": "b9cd4e83b27d", "key": "codex-wikipedia", "title": "Wikipedia Twelve", "role": "All twelve benchmark articles fetched from English Wikipedia", "cardKeys": ["Triangle", "Right triangle", "Pythagorean theorem", "Hypotenuse", "Square", "Circle", "Pi", "Euclid", "Euclid's Elements", "Tetrahedron", "Binary number", "Coin"], "cardIds": ["2ff534fbe027", "0dd837a80df6", "00904b71305b", "707e6f5ba7c5", "b19b5a27f317", "a1f606b76962", "7c18691fc5c5", "c82c3b3d1928", "37063bfa8ff7", "96af5435f62d", "3fbafa36a411", "09ee4aad9201"]}]};
+
+      // Pure-JS SHA-256 matching Python hashlib.sha256("\x1f".join(parts).encode()).hexdigest()[:12]
+      const K256 = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      function rotr(n, x) { return (x >>> n) | (x << (32 - n)); }
+      function sha256Hex12(str) {
+        const bytes = Array.from(new TextEncoder().encode(str));
+        const bitLen = bytes.length * 8;
+        bytes.push(0x80);
+        while ((bytes.length % 64) !== 56) bytes.push(0);
+        const hi = Math.floor(bitLen / 0x100000000), lo = bitLen >>> 0;
+        bytes.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+        let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+        const w = new Array(64);
+        for (let i = 0; i < bytes.length; i += 64) {
+          for (let j = 0; j < 16; j++) {
+            const k = i + j * 4;
+            w[j] = ((bytes[k]<<24) | (bytes[k+1]<<16) | (bytes[k+2]<<8) | bytes[k+3]) >>> 0;
+          }
+          for (let j = 16; j < 64; j++) {
+            const s0 = rotr(7,w[j-15]) ^ rotr(18,w[j-15]) ^ (w[j-15]>>>3);
+            const s1 = rotr(17,w[j-2]) ^ rotr(19,w[j-2]) ^ (w[j-2]>>>10);
+            w[j] = (w[j-16] + s0 + w[j-7] + s1) >>> 0;
+          }
+          let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+          for (let j = 0; j < 64; j++) {
+            const S1 = rotr(6,e) ^ rotr(11,e) ^ rotr(25,e);
+            const ch = (e & f) ^ ((~e) & g);
+            const t1 = (h + S1 + ch + K256[j] + w[j]) >>> 0;
+            const S0 = rotr(2,a) ^ rotr(13,a) ^ rotr(22,a);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+          }
+          h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0;
+          h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
+        }
+        const hex = n => (n >>> 0).toString(16).padStart(8, '0');
+        return (hex(h0) + hex(h1)).slice(0, 12);
+      }
+      function contentId(parts) {
+        return sha256Hex12(parts.join('\x1f'));
+      }
+
+      const SPECTRAL_STOPS = [
+        [222, 34, 76],
+        [245, 112, 24],
+        [238, 190, 24],
+        [36, 188, 96],
+        [14, 178, 214],
+        [52, 110, 240],
+        [156, 68, 238]
+      ];
+      const BYRNE = {
+        cobalt: [49, 95, 187],
+        rose: [179, 61, 86],
+        amber: [216, 154, 40],
+        emerald: [45, 148, 90],
+        violet: [128, 72, 196],
+        cyan: [14, 152, 186]
+      };
+      const SLOTS = BUNDLE.slots;
+      const DECK = Object.assign({}, BUNDLE.deck);
+      const CODICES = BUNDLE.codices.map(c => Object.assign({}, c, { cardKeys: c.cardKeys.slice() }));
+
+      // Editable user Solitaire Folio codex
+      const myFolio = {
+        type: 'sheet',
+        kind: 'codex',
+        key: 'codex-folio',
+        title: 'My Folio',
+        role: 'Collected cards in your chosen Solitaire order',
+        cardKeys: ['Triangle', 'Pythagorean theorem (Record)', 'Square'],
+        cardIds: [],
+        id: ''
+      };
+      function recomputeCodex(c) {
+        c.cardIds = c.cardKeys.filter(k => DECK[k]).map(k => DECK[k].id);
+        c.id = contentId([c.title].concat(c.cardIds));
+        return c;
+      }
+      recomputeCodex(myFolio);
+      CODICES.push(myFolio);
+      if (DECK['About']) {
+        DECK['About'].holdsCodices = CODICES.map(c => c.key);
+        DECK['About'].doors = CODICES.map(c => c.cardKeys[0]).filter(Boolean);
+        DECK['About'].id = contentId(['About'].concat(CODICES.map(c => c.id)));
+      }
+
+      const LAYERS = ['All', 'L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6'];
+
+      const canvas = document.getElementById('world');
+      const ctx = canvas.getContext('2d');
+      const captionEl = document.getElementById('caption');
+      const studyTitleEl = document.getElementById('studyTitle');
+      const dimBtn = document.getElementById('dimBtn');
+      const layerBtn = document.getElementById('layerBtn');
+      const inverseBtn = document.getElementById('inverseBtn');
+      const flipBtn = document.getElementById('flipBtn');
+      const tableBtn = document.getElementById('tableBtn');
+      const indexBtn = document.getElementById('indexBtn');
+      const titleTrigger = document.getElementById('titleTrigger');
+      const prevBtn = document.getElementById('prevBtn');
+      const playBtn = document.getElementById('playBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const sheet = document.getElementById('study-sheet');
+
+      // ── Path-Based Place State Machine (cards.py G1..G9 & D1..D5) ──
+      // A place is (path, side) together with the active row stack so pinch restores exact row & index.
+      let activeCodexKey = 'codex-record';
+      let rowFrames = [{
+        rowKind: 'codex',
+        codexKey: 'codex-record',
+        rowTitle: CODICES[0].title,
+        keys: CODICES[0].cardKeys.slice()
+      }];
+      let path = ['Triangle'];
+      let side = 0; // 0 = front (path[-1]), 1 = back / way in (path[-2])
+      let activeFormSlot = 'shape';
+
+      let playing = false;
+      let strokeStep = 1.0;
+      let is3D = false;
+      let layerIdx = 0;
+      let paperLight = true; // DESIGN-SYSTEM.md Rule 1: Light warm paper default; Inverse toggles dark void
+      let yaw = 0.0, pitch = 0.0, targetYaw = 0.0, targetPitch = 0.0;
+      let dimBlend = 0.0, paperBlend = 1.0, flipBlend = 0.0;
+      let doorZoomBlend = 1.0, swipeOffsetBlend = 0.0, pinchScale = 1.0;
+      let thalesAngle = 0.92; // Interactive right-triangle apex angle on Thales semicircle
+      let width = 800, height = 600, dpr = 1;
+      let settled = true;
+
+      let selectedDoorIdx = 0;
+      const anchoredReplies = [];
+      let slotFilter = '';
+      let tableMode = 'grid'; // 'grid' | 'memory' | 'scroll'
+      let memoryFlipped = [];
+      let memoryMatched = new Set();
+
+      function currentFrame() { return rowFrames[rowFrames.length - 1]; }
+      function frontKey() { return path[path.length - 1]; }
+      function wayInKey() { return path.length > 1 ? path[path.length - 2] : null; }
+      function showingKey() { return side === 0 ? frontKey() : (wayInKey() || frontKey()); }
+      function showingCard() { return DECK[showingKey()] || DECK['Triangle']; }
+      function frontCard() { return DECK[frontKey()] || DECK['Triangle']; }
+
+      function populatedForms(card) {
+        const order = ['shape', 'equation', 'word', 'languages', 'ways on', 'earliest record', 'binary form', 'id'];
+        return order.filter(s => card.slots && card.slots[s]);
+      }
+
+      // Solid 100% rgb() helper (One-Shot law: 100% solid rgb strokes)
+      function stageBgRgb(p) {
+        const v = Math.round(244 * p);
+        return [v, Math.round(245 * p), Math.max(0, Math.round(241 * p))];
+      }
+      function solidRgb(rgb, weight) {
+        const bg = stageBgRgb(paperBlend);
+        const w = weight === undefined ? 1.0 : Math.max(0, Math.min(1, weight));
+        // Adjust luminance slightly on warm paper so ink and hues stay crisp without halos
+        let r = rgb[0], g = rgb[1], b = rgb[2];
+        const isNeutral = Math.max(r, g, b) - Math.min(r, g, b) < 18;
+        if (isNeutral) {
+          const ink = paperBlend > 0.5 ? [23, 24, 22] : [244, 245, 241];
+          r = ink[0]; g = ink[1]; b = ink[2];
+        }
+        const mr = Math.round(bg[0] + (r - bg[0]) * w);
+        const mg = Math.round(bg[1] + (g - bg[1]) * w);
+        const mb = Math.round(bg[2] + (b - bg[2]) * w);
+        return 'rgb(' + mr + ',' + mg + ',' + mb + ')';
+      }
+      function spectralRgb(u) {
+        const x = Math.max(0, Math.min(1, u)) * (SPECTRAL_STOPS.length - 1);
+        const i = Math.min(SPECTRAL_STOPS.length - 2, Math.floor(x));
+        const f = x - i;
+        const A = SPECTRAL_STOPS[i], B = SPECTRAL_STOPS[i + 1];
+        return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f];
+      }
+
+      // Continuous Super-2D (d=0 orthographic) <-> 3D (d=1 perspective) homotopy P_d(x, y, d*z)
+      function projectHomotopy(p, scaleR) {
+        const d = dimBlend;
+        // Include 3D doorway flip rotation around vertical crease axis (Y)
+        const flipTheta = flipBlend * Math.PI;
+        const cf = Math.cos(flipTheta), sf = Math.sin(flipTheta);
+        const fx = p[0] * cf + p[2] * sf;
+        const fz = -p[0] * sf + p[2] * cf;
+
+        const cy = Math.cos(yaw * d), sy = Math.sin(yaw * d);
+        const cp = Math.cos(pitch * d), sp = Math.sin(pitch * d);
+        const x0 = fx, y0 = p[1], z0 = fz * Math.max(d, Math.abs(Math.sin(flipTheta)));
+        const x1 = x0 * cy - z0 * sy;
+        const z1 = x0 * sy + z0 * cy;
+        const y2 = y0 * cp - z1 * sp;
+        const z2 = y0 * sp + z1 * cp;
+        const f0 = 4.4;
+        const s = (scaleR * doorZoomBlend * pinchScale) / Math.max(0.35, 1 - (0.65 * z2) / f0);
+        return [width * 0.5 + swipeOffsetBlend * width * 0.22 + x1 * s, height * 0.465 - y2 * s, z2];
+      }
+
+      function strokeLine(a, b, col, lw, w) {
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+        ctx.strokeStyle = solidRgb(col, w === undefined ? 0.92 : w);
+        ctx.lineWidth = Math.min(2.4, lw || 1.15);
+        ctx.stroke();
+      }
+
+      function drawHollowDot(pt, r, col, filled) {
+        const bg = stageBgRgb(paperBlend);
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], r, 0, TAU);
+        if (filled) {
+          ctx.fillStyle = solidRgb(col, 0.96);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = 'rgb(' + bg[0] + ',' + bg[1] + ',' + bg[2] + ')';
+          ctx.fill();
+          ctx.strokeStyle = solidRgb(col, 0.92);
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
+      }
+
+      // ── 14 Constructive Hairline Figures (Zero canvas fillText, Zero opaque solids, < 2.8px) ──
+      function drawCardGeometry(card, scaleR, onBackSide) {
+        const lv = LAYERS[layerIdx];
+        const maxLv = (lv === 'All' || lv === 'L6') ? 6 : Number(lv.slice(1));
+        const prog = Math.max(0.08, Math.min(1.0, strokeStep));
+        const neutral = [244, 245, 241];
+        const accentA = onBackSide ? BYRNE.amber : BYRNE.cobalt;
+        const accentB = onBackSide ? BYRNE.violet : BYRNE.rose;
+        const accentC = onBackSide ? BYRNE.cyan : BYRNE.emerald;
+
+        if (maxLv === 0) {
+          const o = projectHomotopy([0, 0, 0], scaleR);
+          drawHollowDot(o, 4.8, neutral, !onBackSide);
+          return;
+        }
+
+        const fig = card.figure || 'plain-triangle';
+
+        if (fig === 'plain-triangle') {
+          const pts = [[-0.86, -0.58, 0], [0.86, -0.58, 0], [0.0, 0.82, 0]].map(p => projectHomotopy(p, scaleR));
+          const edges = [[0,1,BYRNE.cobalt],[1,2,BYRNE.rose],[2,0,BYRNE.amber]];
+          edges.forEach((e, idx) => {
+            if (prog * 3 > idx) strokeLine(pts[e[0]], pts[e[1]], e[2], 1.75, 0.95);
+          });
+          if (maxLv >= 3) {
+            const cen = projectHomotopy([0, -0.113, 0], scaleR);
+            pts.forEach(p => strokeLine(cen, p, neutral, 0.6, 0.28));
+            drawHollowDot(cen, 2.8, neutral, false);
+          }
+          pts.forEach((p, i) => drawHollowDot(p, 3.8, edges[i][2], i === 2));
+        } else if (fig === 'right-triangle' || fig === 'thales-hypotenuse') {
+          const ang = fig === 'thales-hypotenuse' ? thalesAngle : 0.96;
+          const A = [-0.85, -0.45, 0], B = [0.85, -0.45, 0];
+          const C = [0.85 * Math.cos(ang), -0.45 + 0.85 * Math.sin(ang), 0];
+          const pA = projectHomotopy(A, scaleR), pB = projectHomotopy(B, scaleR), pC = projectHomotopy(C, scaleR);
+          // Thales semicircle in hairline
+          if (fig === 'thales-hypotenuse' || maxLv >= 3) {
+            let prev = null;
+            for (let k = 0; k <= 40; k++) {
+              const th = Math.PI * (k / 40);
+              const q = projectHomotopy([0.85 * Math.cos(th), -0.45 + 0.85 * Math.sin(th), 0], scaleR);
+              if (prev) strokeLine(prev, q, neutral, 0.75, 0.36);
+              prev = q;
+            }
+          }
+          strokeLine(pA, pB, BYRNE.rose, fig === 'thales-hypotenuse' ? 2.15 : 1.65, 0.96);
+          strokeLine(pA, pC, BYRNE.cobalt, 1.55, 0.92);
+          strokeLine(pC, pB, BYRNE.emerald, 1.55, 0.92);
+          // Constructive right-angle marker at C
+          const u1 = [(A[0]-C[0]), (A[1]-C[1])], u2 = [(B[0]-C[0]), (B[1]-C[1])];
+          const l1 = Math.hypot(u1[0],u1[1])||1, l2 = Math.hypot(u2[0],u2[1])||1;
+          const s = 0.13;
+          const r1 = [C[0]+u1[0]/l1*s, C[1]+u1[1]/l1*s, 0];
+          const r2 = [C[0]+u2[0]/l2*s, C[1]+u2[1]/l2*s, 0];
+          const r12 = [r1[0]+u2[0]/l2*s, r1[1]+u2[1]/l2*s, 0];
+          strokeLine(projectHomotopy(r1, scaleR), projectHomotopy(r12, scaleR), BYRNE.amber, 0.95, 0.85);
+          strokeLine(projectHomotopy(r2, scaleR), projectHomotopy(r12, scaleR), BYRNE.amber, 0.95, 0.85);
+          [pA, pB, pC].forEach((p, idx) => drawHollowDot(p, idx === 2 ? 4.4 : 3.5, idx === 2 ? BYRNE.amber : neutral, idx === 2));
+        } else if (fig === 'pythagorean-squares' || fig === 'record-ladder-squares') {
+          // Oliver Byrne & Station 68 outward squares on right triangle (1+1=2 for Record, 3-4-5 / adjustable for Wiki)
+          const isRec = (fig === 'record-ladder-squares');
+          const A = isRec ? [-0.38, -0.32, 0] : [-0.42, -0.34, 0];
+          const B = isRec ? [ 0.26, -0.32, 0] : [ 0.34, -0.34, 0];
+          const C = isRec ? [-0.38,  0.32, 0] : [-0.42,  0.23, 0];
+          function outwardSquare(P, Q, col, subdiv) {
+            const dx = Q[0] - P[0], dy = Q[1] - P[1];
+            // Outward normal (away from triangle centroid)
+            const cx = (A[0]+B[0]+C[0])/3, cy = (A[1]+B[1]+C[1])/3;
+            let nx = dy, ny = -dx;
+            const mx = (P[0]+Q[0])/2, my = (P[1]+Q[1])/2;
+            if (nx*(mx-cx) + ny*(my-cy) < 0) { nx = -nx; ny = -ny; }
+            const Q2 = [Q[0]+nx, Q[1]+ny, 0], P2 = [P[0]+nx, P[1]+ny, 0];
+            const c0 = projectHomotopy(P, scaleR), c1 = projectHomotopy(Q, scaleR);
+            const c2 = projectHomotopy(Q2, scaleR), c3 = projectHomotopy(P2, scaleR);
+            strokeLine(c0, c1, col, 1.85, 0.96);
+            strokeLine(c1, c2, col, 1.35, 0.90);
+            strokeLine(c2, c3, col, 1.35, 0.90);
+            strokeLine(c3, c0, col, 1.35, 0.90);
+            if (maxLv >= 3 && subdiv > 1) {
+              for (let i = 1; i < subdiv; i++) {
+                const t = i / subdiv;
+                const g0 = projectHomotopy([P[0]+dx*t, P[1]+dy*t, 0], scaleR);
+                const g1 = projectHomotopy([P2[0]+dx*t, P2[1]+dy*t, 0], scaleR);
+                const h0 = projectHomotopy([P[0]+nx*t, P[1]+ny*t, 0], scaleR);
+                const h1 = projectHomotopy([Q[0]+nx*t, Q[1]+ny*t, 0], scaleR);
+                strokeLine(g0, g1, col, 0.65, 0.34);
+                strokeLine(h0, h1, col, 0.65, 0.34);
+              }
+            }
+            // Diagonal cross hairlines showing area conservation
+            if (maxLv >= 4) {
+              strokeLine(c0, c2, col, 0.55, 0.28);
+              strokeLine(c1, c3, col, 0.55, 0.28);
+            }
+          }
+          if (prog > 0.15) outwardSquare(A, B, BYRNE.cobalt, isRec ? 2 : 4);
+          if (prog > 0.35) outwardSquare(C, A, BYRNE.amber, isRec ? 2 : 3);
+          if (prog > 0.55) outwardSquare(B, C, BYRNE.rose, isRec ? 2 : 5);
+          // Right-angle small square at A
+          const s = 0.09;
+          strokeLine(projectHomotopy([A[0]+s, A[1], 0], scaleR), projectHomotopy([A[0]+s, A[1]+s, 0], scaleR), neutral, 0.9, 0.75);
+          strokeLine(projectHomotopy([A[0], A[1]+s, 0], scaleR), projectHomotopy([A[0]+s, A[1]+s, 0], scaleR), neutral, 0.9, 0.75);
+          [A, B, C].forEach((pt, idx) => drawHollowDot(projectHomotopy(pt, scaleR), idx === 0 ? 4.3 : 3.5, idx === 0 ? BYRNE.amber : neutral, idx === 0));
+        } else if (fig === 'four-corner-square') {
+          const s = 0.72;
+          const sq = [[-s,-s,0],[s,-s,0],[s,s,0],[-s,s,0]].map(p => projectHomotopy(p, scaleR));
+          for (let i = 0; i < 4; i++) strokeLine(sq[i], sq[(i+1)%4], BYRNE.cobalt, 1.75, 0.95);
+          if (maxLv >= 2) strokeLine(sq[0], sq[2], BYRNE.rose, 1.15, 0.75);
+          if (maxLv >= 3) strokeLine(sq[1], sq[3], BYRNE.amber, 0.85, 0.45);
+          sq.forEach((p, i) => drawHollowDot(p, 3.8, i % 2 === 0 ? BYRNE.rose : BYRNE.cobalt, i === 0));
+        } else if (fig === 'polygon-circle' || fig === 'archimedes-pi') {
+          const N = fig === 'archimedes-pi' ? 12 : 48;
+          const R = 0.84;
+          for (let i = 0; i < N; i++) {
+            const a0 = TAU * i / N, a1 = TAU * (i + 1) / N;
+            const p0 = projectHomotopy([R*Math.cos(a0), R*Math.sin(a0), 0], scaleR);
+            const p1 = projectHomotopy([R*Math.cos(a1), R*Math.sin(a1), 0], scaleR);
+            strokeLine(p0, p1, spectralRgb(i / N), 1.65, 0.94);
+          }
+          if (fig === 'archimedes-pi') {
+            // Inscribed & circumscribed hexagons pinching pi = C / d
+            const M = 6, Rout = R / Math.cos(Math.PI / M);
+            for (let i = 0; i < M; i++) {
+              const a0 = TAU * i / M, a1 = TAU * (i + 1) / M;
+              strokeLine(projectHomotopy([R*Math.cos(a0), R*Math.sin(a0), 0], scaleR), projectHomotopy([R*Math.cos(a1), R*Math.sin(a1), 0], scaleR), BYRNE.cobalt, 1.15, 0.82);
+              strokeLine(projectHomotopy([Rout*Math.cos(a0), Rout*Math.sin(a0), 0], scaleR), projectHomotopy([Rout*Math.cos(a1), Rout*Math.sin(a1), 0], scaleR), BYRNE.amber, 1.05, 0.72);
+            }
+          }
+          // Diameter & radius hairlines
+          strokeLine(projectHomotopy([-R, 0, 0], scaleR), projectHomotopy([R, 0, 0], scaleR), BYRNE.rose, 1.15, 0.78);
+          drawHollowDot(projectHomotopy([0, 0, 0], scaleR), 3.8, neutral, true);
+        } else if (fig === 'vesica-compass') {
+          // Euclid Book I Proposition 1: equilateral triangle born from two intersecting circles
+          const r = 0.56;
+          const cL = [-r * 0.5, -0.15, 0], cR = [r * 0.5, -0.15, 0];
+          const top = [0, -0.15 + r * Math.sqrt(3) * 0.5, 0];
+          for (const center of [cL, cR]) {
+            const col = center === cL ? BYRNE.cobalt : BYRNE.amber;
+            for (let i = 0; i < 40; i++) {
+              const a0 = TAU * i / 40, a1 = TAU * (i + 1) / 40;
+              strokeLine(
+                projectHomotopy([center[0]+r*Math.cos(a0), center[1]+r*Math.sin(a0), 0], scaleR),
+                projectHomotopy([center[0]+r*Math.cos(a1), center[1]+r*Math.sin(a1), 0], scaleR),
+                col, 1.05, 0.65
+              );
+            }
+          }
+          const pL = projectHomotopy([cL[0], cL[1], 0], scaleR);
+          const pR = projectHomotopy([cR[0], cR[1], 0], scaleR);
+          const pT = projectHomotopy(top, scaleR);
+          strokeLine(pL, pR, BYRNE.rose, 1.75, 0.96);
+          strokeLine(pL, pT, BYRNE.rose, 1.75, 0.96);
+          strokeLine(pR, pT, BYRNE.rose, 1.75, 0.96);
+          [pL, pR, pT].forEach((p, idx) => drawHollowDot(p, 3.8, BYRNE.rose, idx === 2));
+        } else if (fig === 'elements-tree') {
+          // 13 Books of Euclid's Elements fanning up to Book I.47 & Book XIII Platonic solids
+          const root = projectHomotopy([0, -0.78, 0], scaleR);
+          const nodes = [];
+          for (let b = 0; b < 13; b++) {
+            const row = b < 4 ? 0 : (b < 9 ? 1 : 2);
+            const idxInRow = row === 0 ? b : (row === 1 ? b - 4 : b - 9);
+            const countInRow = row === 0 ? 4 : (row === 1 ? 5 : 4);
+            const x = (idxInRow - (countInRow - 1) * 0.5) * 0.42;
+            const y = -0.28 + row * 0.48;
+            const pt = projectHomotopy([x, y, (row - 1) * 0.22], scaleR);
+            nodes.push(pt);
+            const parent = row === 0 ? root : nodes[Math.min(b - 1, row === 1 ? idxInRow % 4 : 4 + idxInRow)];
+            strokeLine(parent, pt, spectralRgb(b / 12), 1.05, 0.72);
+          }
+          drawHollowDot(root, 4.4, BYRNE.amber, true);
+          nodes.forEach((pt, b) => drawHollowDot(pt, b === 0 ? 4.2 : 3.2, spectralRgb(b / 12), b === 0));
+        } else if (fig === 'simplex-tetrahedron') {
+          const V = [
+            [ 0.0,  0.86,  0.0 ],
+            [-0.78, -0.46,  0.48],
+            [ 0.78, -0.46,  0.48],
+            [ 0.0, -0.46, -0.82]
+          ].map(p => projectHomotopy(p, scaleR));
+          const E = [[0,1],[0,2],[0,3],[1,2],[2,3],[3,1]];
+          E.forEach((e, i) => strokeLine(V[e[0]], V[e[1]], spectralRgb(i / 5), 1.55, 0.92));
+          V.forEach((p, i) => drawHollowDot(p, 3.8, spectralRgb(i / 3), i === 0));
+        } else if (fig === 'binary-counter-rings') {
+          // 6 concentric binary place rings showing 42 = 101010_2
+          const bits = [0, 1, 0, 1, 0, 1];
+          for (let b = 0; b < 6; b++) {
+            const r = 0.18 + b * 0.135;
+            const on = bits[b] === 1;
+            const col = on ? spectralRgb(b / 5) : neutral;
+            for (let i = 0; i < 36; i++) {
+              const a0 = TAU * i / 36, a1 = TAU * (i + 1) / 36;
+              strokeLine(
+                projectHomotopy([r*Math.cos(a0), r*Math.sin(a0), (b-2.5)*0.08], scaleR),
+                projectHomotopy([r*Math.cos(a1), r*Math.sin(a1), (b-2.5)*0.08], scaleR),
+                col, on ? 1.65 : 0.7, on ? 0.94 : 0.32
+              );
+            }
+            const marker = projectHomotopy([0, r, (b-2.5)*0.08], scaleR);
+            drawHollowDot(marker, 3.4, col, on);
+          }
+        } else if (fig === 'two-sided-coin') {
+          const R = 0.76;
+          for (let i = 0; i < 48; i++) {
+            const a0 = TAU * i / 48, a1 = TAU * (i + 1) / 48;
+            strokeLine(
+              projectHomotopy([R*Math.cos(a0), R*Math.sin(a0), 0], scaleR),
+              projectHomotopy([R*Math.cos(a1), R*Math.sin(a1), 0], scaleR),
+              accentA, 1.85, 0.95
+            );
+          }
+          // Front & back poles separated along sightline
+          const nearP = projectHomotopy([0, 0, 0.34], scaleR);
+          const farP  = projectHomotopy([0, 0, -0.34], scaleR);
+          strokeLine(nearP, farP, neutral, 0.85, 0.52);
+          drawHollowDot(nearP, 4.8, accentA, true);
+          drawHollowDot(farP, 4.2, accentB, false);
+        } else {
+          // About meta-card: concentric codex orbits sharing common card vertices
+          const cardKeys = Object.keys(DECK).filter(k => k !== 'About');
+          const nodePos = {};
+          cardKeys.forEach((k, idx) => {
+            const a = TAU * idx / cardKeys.length - Math.PI * 0.5;
+            nodePos[k] = projectHomotopy([0.86 * Math.cos(a), 0.86 * Math.sin(a), 0], scaleR);
+          });
+          CODICES.forEach((cd, cIdx) => {
+            const col = spectralRgb(cIdx / Math.max(1, CODICES.length - 1));
+            for (let i = 0; i + 1 < cd.cardKeys.length; i++) {
+              const p0 = nodePos[cd.cardKeys[i]], p1 = nodePos[cd.cardKeys[i + 1]];
+              if (p0 && p1) strokeLine(p0, p1, col, 1.05, 0.72);
+            }
+          });
+          cardKeys.forEach((k, idx) => {
+            if (nodePos[k]) drawHollowDot(nodePos[k], 3.5, spectralRgb(idx / cardKeys.length), idx % 3 === 0);
+          });
+          drawHollowDot(projectHomotopy([0, 0, 0], scaleR), 5.0, neutral, true);
+        }
+
+        // If viewing Side 1 (the Back / Way In), draw the doorway aperture ring enclosing the parent shape
+        if (onBackSide) {
+          const R = 1.02;
+          for (let i = 0; i < 48; i += 2) {
+            const a0 = TAU * i / 48, a1 = TAU * (i + 1) / 48;
+            strokeLine(
+              projectHomotopy([R*Math.cos(a0), R*Math.sin(a0), 0], scaleR),
+              projectHomotopy([R*Math.cos(a1), R*Math.sin(a1), 0], scaleR),
+              accentB, 0.9, 0.55
+            );
+          }
+        }
+      }
+
+      // ── Core Path & Gesture Operations (cards.py G1..G9, D1..D5) ──
+      function markUnsettled() {
+        settled = false;
+        document.documentElement.dataset.settled = '0';
+      }
+
+      function pressDoor(doorIdxOrKey) {
+        if (side !== 0) return getState();
+        const cur = frontCard();
+        // Meta-card About: pressing door i enters Codex i directly (Check #15)!
+        if (cur.holdsCodices && cur.holdsCodices.length) {
+          const cKey = typeof doorIdxOrKey === 'string'
+            ? (CODICES.find(c => c.key === doorIdxOrKey || c.title === doorIdxOrKey)?.key || cur.holdsCodices[0])
+            : cur.holdsCodices[Number(doorIdxOrKey) || 0];
+          const targetCodex = CODICES.find(c => c.key === cKey);
+          if (targetCodex && targetCodex.cardKeys.length) {
+            activeCodexKey = targetCodex.key;
+            rowFrames.push({
+              rowKind: 'codex',
+              codexKey: targetCodex.key,
+              rowTitle: targetCodex.title,
+              keys: targetCodex.cardKeys.slice()
+            });
+            path = path.concat([targetCodex.cardKeys[0]]);
+            side = 0;
+            doorZoomBlend = 0.62;
+            markUnsettled();
+            syncChrome();
+          }
+          return getState();
+        }
+
+        const doors = (cur.doors || []).filter(k => DECK[k]);
+        const targetKey = typeof doorIdxOrKey === 'string' ? doorIdxOrKey : doors[Number(doorIdxOrKey) || 0];
+        if (!targetKey || !DECK[targetKey]) return getState();
+        rowFrames.push({
+          rowKind: 'doors',
+          parentKey: cur.key,
+          rowTitle: cur.title + ' › Doors',
+          keys: doors.length ? doors : [targetKey]
+        });
+        path = path.concat([targetKey]);
+        side = 0;
+        activeFormSlot = populatedForms(DECK[targetKey])[0] || 'word';
+        doorZoomBlend = 0.62;
+        markUnsettled();
+        syncChrome();
+        return getState();
+      }
+
+      function pinchOut() {
+        if (path.length <= 1) {
+          pinchScale = 1.0;
+          return getState();
+        }
+        path = path.slice(0, -1);
+        if (rowFrames.length > 1) rowFrames.pop();
+        const fr = currentFrame();
+        if (fr.codexKey) activeCodexKey = fr.codexKey;
+        side = 0;
+        pinchScale = 1.0;
+        doorZoomBlend = 1.32;
+        markUnsettled();
+        syncChrome();
+        return getState();
+      }
+
+      function flipSide() {
+        // G7 & Check #4: the first card has no way in, so it has no other side to turn to
+        if (path.length <= 1) return getState();
+        side = 1 - side;
+        markUnsettled();
+        syncChrome();
+        return getState();
+      }
+
+      function swipeRow(delta) {
+        const d = delta > 0 ? 1 : -1;
+        const fr = currentFrame();
+        const idx = fr.keys.indexOf(frontKey());
+        if (idx < 0) return getState();
+        const nextIdx = idx + d;
+        // G4 & Check #2: at the end of a row a swipe does nothing; it does not wrap round
+        if (nextIdx < 0 || nextIdx >= fr.keys.length) return getState();
+        const nextKey = fr.keys[nextIdx];
+        path = path.slice(0, -1).concat([nextKey]);
+        activeFormSlot = populatedForms(DECK[nextKey])[0] || 'word';
+        swipeOffsetBlend = d * 0.45;
+        markUnsettled();
+        syncChrome();
+        return getState();
+      }
+
+      function swipeForm(delta) {
+        const forms = populatedForms(showingCard());
+        if (!forms.length) return getState();
+        const curIdx = Math.max(0, forms.indexOf(activeFormSlot));
+        const nextIdx = Math.max(0, Math.min(forms.length - 1, curIdx + (delta > 0 ? 1 : -1)));
+        activeFormSlot = forms[nextIdx];
+        syncChrome();
+        return getState();
+      }
+
+      function openCodex(codexKey, startIdx) {
+        const cd = CODICES.find(c => c.key === codexKey || c.title === codexKey);
+        if (!cd || !cd.cardKeys.length) return getState();
+        activeCodexKey = cd.key;
+        const idx = Math.max(0, Math.min(cd.cardKeys.length - 1, Number(startIdx) || 0));
+        rowFrames = [{
+          rowKind: 'codex',
+          codexKey: cd.key,
+          rowTitle: cd.title,
+          keys: cd.cardKeys.slice()
+        }];
+        path = [cd.cardKeys[idx]];
+        side = 0;
+        activeFormSlot = populatedForms(frontCard())[0] || 'word';
+        syncChrome();
+        return getState();
+      }
+
+      function openCardAsRoot(cardKey, inCodexKey) {
+        if (!DECK[cardKey]) return getState();
+        if (inCodexKey) {
+          const cd = CODICES.find(c => c.key === inCodexKey);
+          if (cd && cd.cardKeys.includes(cardKey)) {
+            return openCodex(cd.key, cd.cardKeys.indexOf(cardKey));
+          }
+        }
+        rowFrames = [{
+          rowKind: 'single',
+          rowTitle: 'Deck',
+          keys: Object.keys(DECK)
+        }];
+        path = [cardKey];
+        side = 0;
+        activeFormSlot = populatedForms(DECK[cardKey])[0] || 'word';
+        syncChrome();
+        return getState();
+      }
+
+      function toggleInFolio(cardKey) {
+        const k = cardKey || frontKey();
+        if (!DECK[k] || k === 'About') return getState();
+        const idx = myFolio.cardKeys.indexOf(k);
+        if (idx >= 0) myFolio.cardKeys.splice(idx, 1);
+        else myFolio.cardKeys.push(k);
+        recomputeCodex(myFolio);
+        if (DECK['About']) DECK['About'].id = contentId(['About'].concat(CODICES.map(c => c.id)));
+        if (currentFrame().codexKey === 'codex-folio') {
+          currentFrame().keys = myFolio.cardKeys.slice();
+        }
+        syncChrome();
+        return getState();
+      }
+
+      function reorderFolio(fromIdx, toIdx) {
+        if (fromIdx < 0 || fromIdx >= myFolio.cardKeys.length || toIdx < 0 || toIdx >= myFolio.cardKeys.length) return getState();
+        const [moved] = myFolio.cardKeys.splice(fromIdx, 1);
+        myFolio.cardKeys.splice(toIdx, 0, moved);
+        recomputeCodex(myFolio);
+        if (DECK['About']) DECK['About'].id = contentId(['About'].concat(CODICES.map(c => c.id)));
+        if (currentFrame().codexKey === 'codex-folio') {
+          currentFrame().keys = myFolio.cardKeys.slice();
+        }
+        syncChrome();
+        return getState();
+      }
+
+      function getState() {
+        const fr = currentFrame();
+        const posIdx = fr.keys.indexOf(frontKey());
+        const card = frontCard();
+        const shown = showingCard();
+        return {
+          path: path.slice(),
+          side: side,
+          frontKey: frontKey(),
+          wayInKey: wayInKey(),
+          showingKey: showingKey(),
+          cardId: card.id,
+          showingId: shown.id,
+          rowTitle: fr.rowTitle,
+          placeInRow: posIdx >= 0 ? (posIdx + 1) : 1,
+          rowLength: fr.keys.length,
+          placeText: String(posIdx >= 0 ? posIdx + 1 : 1).padStart(2, '0') + ' / ' + String(fr.keys.length).padStart(2, '0'),
+          activeFormSlot: activeFormSlot,
+          slots: Object.assign({}, shown.slots),
+          folioId: myFolio.id,
+          folioKeys: myFolio.cardKeys.slice()
+        };
+      }
+
+      // ── DOM & Sheet Synchronization ──
+      function setSheetOpen(open) {
+        sheet.hidden = !open;
+        indexBtn.setAttribute('aria-expanded', String(open));
+        titleTrigger.setAttribute('aria-expanded', String(open));
+      }
+      indexBtn.addEventListener('click', () => setSheetOpen(sheet.hidden));
+      titleTrigger.addEventListener('click', () => setSheetOpen(sheet.hidden));
+
+      const layerPillsEl = document.getElementById('layerPills');
+      LAYERS.forEach((lv, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pill-btn';
+        b.dataset.lidx = String(idx);
+        b.textContent = lv;
+        b.addEventListener('click', () => { layerIdx = idx; syncChrome(); });
+        layerPillsEl.appendChild(b);
+      });
+
+      function renderHarnessAndDoors() {
+        const shown = showingCard();
+        const front = frontCard();
+        const fr = currentFrame();
+        const idxInRow = Math.max(0, fr.keys.indexOf(frontKey()));
+        const placeStr = String(idxInRow + 1).padStart(2, '0') + ' / ' + String(fr.keys.length).padStart(2, '0');
+
+        const rowPlaceEl = document.getElementById('rowPlaceLabel');
+        if (rowPlaceEl) {
+          rowPlaceEl.textContent = fr.rowTitle + ' · ' + placeStr;
+        }
+        const gateEl = document.getElementById('gateLabel');
+        if (gateEl) {
+          const t = shown.ticks || 0;
+          const ticksDots = '●'.repeat(t) + '○'.repeat(Math.max(0, 3 - t));
+          const faceTag = shown.faceChosenBy ? ('face: ' + shown.faceChosenBy) : (shown.faceStatus || 'draft');
+          gateEl.textContent = faceTag + ' · ticks ' + ticksDots;
+        }
+
+        const ringEl = document.getElementById('harnessRing');
+        if (ringEl) {
+          ringEl.replaceChildren();
+          SLOTS.forEach(slot => {
+            const filled = Boolean(shown.slots && shown.slots[slot]);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'slot-chip';
+            btn.dataset.slot = slot;
+            btn.dataset.filled = String(filled);
+            btn.setAttribute('aria-current', String(activeFormSlot === slot));
+            btn.textContent = (filled ? '● ' : '○ ') + slot;
+            btn.title = filled ? ('View ' + slot) : (slot + ' is hollow on this card');
+            btn.addEventListener('click', () => {
+              if (filled) { activeFormSlot = slot; syncChrome(); }
+            });
+            ringEl.appendChild(btn);
+          });
+        }
+
+        const eqEl = document.getElementById('formulaReadout');
+        if (eqEl) {
+          if (side === 1) {
+            eqEl.textContent = '↩ Door in from ' + shown.title + ' → ' + front.title;
+          } else if (activeFormSlot === 'languages' && shown.languageSamples && shown.languageSamples.length) {
+            eqEl.textContent = shown.languageSamples.slice(0, 5).map(x => x.lang.toUpperCase() + ' ' + x.title).join(' · ');
+          } else if (activeFormSlot === 'word') {
+            eqEl.textContent = shown.subtitle || shown.title;
+          } else {
+            eqEl.textContent = shown.equation || (shown.slots.equation ? '' : '○ equation slot hollow');
+          }
+        }
+
+        const doorsEl = document.getElementById('doorsBar');
+        if (doorsEl) {
+          doorsEl.replaceChildren();
+          if (side === 1) {
+            const backBtn = document.createElement('button');
+            backBtn.type = 'button';
+            backBtn.className = 'door-chip';
+            backBtn.textContent = '↩ Pinch or step back to ' + shown.title;
+            backBtn.addEventListener('click', () => pinchOut());
+            doorsEl.appendChild(backBtn);
+          } else if (front.holdsCodices && front.holdsCodices.length) {
+            front.holdsCodices.forEach((cKey, cIdx) => {
+              const cd = CODICES.find(c => c.key === cKey);
+              if (!cd) return;
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'door-chip';
+              btn.dataset.doorIdx = String(cIdx);
+              btn.textContent = 'Codex: ' + cd.title + ' (' + cd.cardKeys.length + ') →';
+              attachDoorInteractions(btn, cIdx, cd.title);
+              doorsEl.appendChild(btn);
+            });
+          } else {
+            const doors = (front.doors || []).filter(k => DECK[k]);
+            doors.forEach((dKey, dIdx) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'door-chip';
+              btn.dataset.doorIdx = String(dIdx);
+              btn.dataset.doorKey = dKey;
+              btn.dataset.selected = String(dIdx === selectedDoorIdx);
+              btn.textContent = DECK[dKey].title + (DECK[dKey].editionLabel ? ' (Record)' : '') + ' →';
+              attachDoorInteractions(btn, dIdx, dKey);
+              doorsEl.appendChild(btn);
+            });
+          }
+        }
+      }
+
+      function attachDoorInteractions(el, doorIdx, label) {
+        let pressTimer = null;
+        let longTriggered = false;
+        el.addEventListener('pointerdown', ev => {
+          longTriggered = false;
+          selectedDoorIdx = doorIdx;
+          clearTimeout(pressTimer);
+          pressTimer = setTimeout(() => {
+            longTriggered = true;
+            openVerbMenu(ev.clientX, ev.clientY, doorIdx, label);
+          }, 360);
+        });
+        const clear = () => clearTimeout(pressTimer);
+        el.addEventListener('pointerup', clear);
+        el.addEventListener('pointercancel', clear);
+        el.addEventListener('pointerleave', clear);
+        el.addEventListener('click', () => {
+          if (longTriggered) return;
+          pressDoor(doorIdx);
+        });
+      }
+
+      function openVerbMenu(x, y, doorIdx, label) {
+        const menu = document.getElementById('verbMenu');
+        if (!menu) return;
+        selectedDoorIdx = doorIdx;
+        menu.dataset.doorIdx = String(doorIdx);
+        menu.dataset.label = label;
+        menu.style.left = Math.max(12, Math.min(width - 230, x - 90)) + 'px';
+        menu.style.top = Math.max(52, Math.min(height - 110, y - 54)) + 'px';
+        menu.hidden = false;
+      }
+
+      function renderSheetBlocks() {
+        const shown = showingCard();
+        const ledgerEl = document.getElementById('blocksLedger');
+        if (ledgerEl) {
+          ledgerEl.replaceChildren();
+          (shown.blocks || []).forEach(b => {
+            const row = document.createElement('div');
+            row.className = 'block-row';
+            row.dataset.blockId = b.id;
+            row.dataset.blockKind = b.kind;
+            const head = document.createElement('div');
+            head.className = 'block-label';
+            const p = b.provenance || {};
+            const cite = p.revid
+              ? (p.source + ' · rev ' + p.revid + ' · ' + (p.license || ''))
+              : ((p.source || '') + (p.locator ? ' · ' + p.locator : ''));
+            const leftSpan = document.createElement('span');
+            leftSpan.textContent = b.label + ' · #' + b.id.slice(0, 6);
+            const rightSpan = document.createElement('span');
+            rightSpan.textContent = cite;
+            head.append(leftSpan, rightSpan);
+            const val = document.createElement('div');
+            val.className = 'block-val';
+            val.textContent = b.value;
+            row.append(head, val);
+            ledgerEl.appendChild(row);
+          });
+        }
+
+        const listEl = document.getElementById('studyList');
+        if (listEl) {
+          listEl.replaceChildren();
+          CODICES.forEach(cd => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'study-item';
+            b.setAttribute('aria-pressed', String(currentFrame().codexKey === cd.key));
+            const s1 = document.createElement('span');
+            s1.textContent = 'Codex · ' + cd.title;
+            const s2 = document.createElement('span');
+            s2.className = 'study-tag';
+            s2.textContent = cd.cardKeys.length + ' cards · ' + cd.id.slice(0, 8);
+            b.append(s1, s2);
+            b.addEventListener('click', () => openCodex(cd.key, 0));
+            listEl.appendChild(b);
+          });
+          const aboutBtn = document.createElement('button');
+          aboutBtn.type = 'button';
+          aboutBtn.className = 'study-item';
+          aboutBtn.setAttribute('aria-pressed', String(frontKey() === 'About'));
+          const a1 = document.createElement('span');
+          a1.textContent = 'Meta-Card · About (holds all codices)';
+          const a2 = document.createElement('span');
+          a2.className = 'study-tag';
+          a2.textContent = DECK['About'].id.slice(0, 8);
+          aboutBtn.append(a1, a2);
+          aboutBtn.addEventListener('click', () => openCardAsRoot('About'));
+          listEl.appendChild(aboutBtn);
+        }
+      }
+
+      function renderContactTable() {
+        const overlay = document.getElementById('contactOverlay');
+        if (!overlay || overlay.hidden) return;
+        const tabsEl = document.getElementById('codexTabs');
+        const filterEl = document.getElementById('slotFilterPills');
+        const gridEl = document.getElementById('contactGrid');
+        const scrollEl = document.getElementById('scrollReader');
+        const statusEl = document.getElementById('tableStatus');
+        const q = (document.getElementById('wikiSearchInput')?.value || '').trim().toLowerCase();
+
+        tabsEl.replaceChildren();
+        const allTab = document.createElement('button');
+        allTab.type = 'button';
+        allTab.className = 'pill-btn';
+        allTab.setAttribute('aria-pressed', String(activeCodexKey === 'all-deck'));
+        allTab.textContent = 'Deck (' + Object.keys(DECK).length + ')';
+        allTab.addEventListener('click', () => { activeCodexKey = 'all-deck'; renderContactTable(); });
+        tabsEl.appendChild(allTab);
+
+        CODICES.forEach(cd => {
+          const t = document.createElement('button');
+          t.type = 'button';
+          t.className = 'pill-btn';
+          t.setAttribute('aria-pressed', String(activeCodexKey === cd.key));
+          t.textContent = cd.title + ' (' + cd.cardKeys.length + ')';
+          t.addEventListener('click', () => { activeCodexKey = cd.key; renderContactTable(); });
+          tabsEl.appendChild(t);
+        });
+
+        filterEl.replaceChildren();
+        [['', 'All slots'], ['equation', 'Hollow equation'], ['shape', 'Hollow shape'], ['binary form', 'Hollow binary'], ['earliest record', 'Hollow record']].forEach(([key, lbl]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'pill-btn';
+          b.setAttribute('aria-pressed', String(slotFilter === key));
+          b.textContent = lbl;
+          b.addEventListener('click', () => { slotFilter = key; renderContactTable(); });
+          filterEl.appendChild(b);
+        });
+
+        const activeCodex = CODICES.find(c => c.key === activeCodexKey);
+        const sourceKeys = activeCodex ? activeCodex.cardKeys : Object.keys(DECK);
+        const keys = sourceKeys.filter(k => {
+          const c = DECK[k];
+          if (!c) return false;
+          if (slotFilter && c.slots[slotFilter]) return false;
+          if (q && !(c.title.toLowerCase().includes(q) || (c.subtitle || '').toLowerCase().includes(q))) return false;
+          return true;
+        });
+
+        const hollowTotal = keys.reduce((acc, k) => acc + SLOTS.filter(s => !DECK[k].slots[s]).length, 0);
+        statusEl.textContent = (activeCodex ? (activeCodex.title + ' · codex id ' + activeCodex.id) : 'Unordered Deck')
+          + ' · ' + keys.length + ' cards · ' + hollowTotal + ' hollow slots';
+
+        document.getElementById('modeGridBtn').setAttribute('aria-pressed', String(tableMode === 'grid'));
+        document.getElementById('modeMemoryBtn').setAttribute('aria-pressed', String(tableMode === 'memory'));
+        document.getElementById('modeScrollBtn').setAttribute('aria-pressed', String(tableMode === 'scroll'));
+
+        if (tableMode === 'scroll') {
+          gridEl.hidden = true;
+          scrollEl.hidden = false;
+          scrollEl.replaceChildren();
+          keys.forEach((k, idx) => {
+            const c = DECK[k];
+            const art = document.createElement('article');
+            art.className = 'scroll-entry';
+            const left = document.createElement('div');
+            const kicker = document.createElement('div');
+            kicker.className = 'cell-top';
+            kicker.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(keys.length).padStart(2, '0') + ' · ' + c.layer + ' · id ' + c.id;
+            const h2 = document.createElement('h2');
+            h2.style.margin = '4px 0 8px';
+            h2.style.fontWeight = '500';
+            h2.textContent = c.title + (c.editionLabel ? ' · ' + c.editionLabel : '');
+            left.append(kicker, h2);
+            (c.blocks || []).forEach(b => {
+              const row = document.createElement('div');
+              row.className = 'block-row';
+              const lb = document.createElement('div');
+              lb.className = 'block-label';
+              lb.textContent = b.label;
+              const vl = document.createElement('div');
+              vl.className = 'block-val';
+              vl.textContent = b.value;
+              row.append(lb, vl);
+              left.appendChild(row);
+            });
+            const right = document.createElement('aside');
+            right.className = 'scroll-callout';
+            const callHead = document.createElement('div');
+            callHead.className = 'cell-top';
+            callHead.textContent = 'Textbook Callout · ' + SLOTS.map(s => c.slots[s] ? '●' : '○').join('');
+            const eq = document.createElement('div');
+            eq.style.fontSize = '16px';
+            eq.textContent = c.equation || '○ equation slot hollow';
+            const openBtn = document.createElement('button');
+            openBtn.type = 'button';
+            openBtn.className = 'pill-btn';
+            openBtn.textContent = 'Open on Stage →';
+            openBtn.addEventListener('click', () => {
+              overlay.hidden = true;
+              tableBtn.setAttribute('aria-pressed', 'false');
+              if (activeCodex) openCodex(activeCodex.key, idx);
+              else openCardAsRoot(k);
+            });
+            right.append(callHead, eq, openBtn);
+            art.append(left, right);
+            scrollEl.appendChild(art);
+          });
+          return;
+        }
+
+        gridEl.hidden = false;
+        scrollEl.hidden = true;
+        gridEl.replaceChildren();
+
+        if (tableMode === 'memory') {
+          // Concentration card game: match Title tile with Equation/Subtitle tile
+          const pairs = [];
+          keys.slice(0, 6).forEach(k => {
+            const c = DECK[k];
+            pairs.push({ pairKey: k, sideKind: 'Name', text: c.title, sub: c.layer });
+            pairs.push({ pairKey: k, sideKind: 'Form', text: c.equation || c.subtitle, sub: c.qid });
+          });
+          pairs.forEach((tile, tIdx) => {
+            const isUp = memoryMatched.has(tile.pairKey) || memoryFlipped.includes(tIdx);
+            const cell = document.createElement('div');
+            cell.className = 'contact-cell';
+            cell.setAttribute('role', 'button');
+            cell.tabIndex = 0;
+            cell.dataset.active = String(isUp);
+            const top = document.createElement('div');
+            top.className = 'cell-top';
+            top.textContent = isUp ? tile.sideKind : ('Card ' + String(tIdx + 1).padStart(2, '0'));
+            const mid = document.createElement('div');
+            mid.className = 'cell-title';
+            mid.textContent = isUp ? tile.text : '○ ↔ ●';
+            const foot = document.createElement('div');
+            foot.className = 'cell-foot';
+            foot.textContent = memoryMatched.has(tile.pairKey) ? 'Matched ●' : (isUp ? tile.sub : 'Tap to turn');
+            cell.append(top, mid, foot);
+            cell.addEventListener('click', () => {
+              if (memoryMatched.has(tile.pairKey) || memoryFlipped.includes(tIdx)) return;
+              if (memoryFlipped.length >= 2) memoryFlipped = [];
+              memoryFlipped.push(tIdx);
+              if (memoryFlipped.length === 2) {
+                const a = pairs[memoryFlipped[0]], b = pairs[memoryFlipped[1]];
+                if (a && b && a.pairKey === b.pairKey && memoryFlipped[0] !== memoryFlipped[1]) {
+                  memoryMatched.add(a.pairKey);
+                  memoryFlipped = [];
+                }
+              }
+              renderContactTable();
+            });
+            gridEl.appendChild(cell);
+          });
+          return;
+        }
+
+        keys.forEach((k, idx) => {
+          const c = DECK[k];
+          const cell = document.createElement('div');
+          cell.className = 'contact-cell';
+          cell.setAttribute('role', 'button');
+          cell.tabIndex = 0;
+          cell.dataset.cardKey = k;
+          cell.dataset.active = String(k === frontKey());
+
+          if (activeCodexKey === 'codex-folio') {
+            cell.draggable = true;
+            cell.addEventListener('dragstart', ev => {
+              ev.dataTransfer.setData('text/plain', String(idx));
+            });
+            cell.addEventListener('dragover', ev => {
+              ev.preventDefault();
+              cell.dataset.dropTarget = 'true';
+            });
+            cell.addEventListener('dragleave', () => { delete cell.dataset.dropTarget; });
+            cell.addEventListener('drop', ev => {
+              ev.preventDefault();
+              delete cell.dataset.dropTarget;
+              const from = Number(ev.dataTransfer.getData('text/plain'));
+              if (!Number.isNaN(from) && from !== idx) {
+                reorderFolio(from, idx);
+                renderContactTable();
+              }
+            });
+          }
+
+          const top = document.createElement('div');
+          top.className = 'cell-top';
+          const pSpan = document.createElement('span');
+          pSpan.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(keys.length).padStart(2, '0') + ' · ' + c.layer;
+          const dSpan = document.createElement('span');
+          dSpan.textContent = SLOTS.map(s => c.slots[s] ? '●' : '○').join('');
+          top.append(pSpan, dSpan);
+
+          const mid = document.createElement('div');
+          const tDiv = document.createElement('div');
+          tDiv.className = 'cell-title';
+          tDiv.textContent = c.title + (c.editionLabel ? ' (Record)' : '');
+          const eDiv = document.createElement('div');
+          eDiv.className = 'cell-eq';
+          eDiv.textContent = c.equation || c.subtitle;
+          mid.append(tDiv, eDiv);
+
+          const foot = document.createElement('div');
+          foot.className = 'cell-foot';
+          const idSpan = document.createElement('span');
+          idSpan.textContent = c.id.slice(0, 8);
+          const acts = document.createElement('div');
+          if (activeCodexKey === 'codex-folio') {
+            const upB = document.createElement('button');
+            upB.type = 'button'; upB.className = 'mini-act'; upB.textContent = '←';
+            upB.title = 'Move earlier in Folio';
+            upB.addEventListener('click', ev => { ev.stopPropagation(); reorderFolio(idx, Math.max(0, idx - 1)); renderContactTable(); });
+            const dnB = document.createElement('button');
+            dnB.type = 'button'; dnB.className = 'mini-act'; dnB.textContent = '→';
+            dnB.title = 'Move later in Folio';
+            dnB.addEventListener('click', ev => { ev.stopPropagation(); reorderFolio(idx, Math.min(keys.length - 1, idx + 1)); renderContactTable(); });
+            acts.append(upB, dnB);
+          }
+          const folB = document.createElement('button');
+          folB.type = 'button';
+          folB.className = 'mini-act';
+          const inFol = myFolio.cardKeys.includes(k);
+          folB.textContent = inFol ? '✓ Folio' : '+ Folio';
+          folB.addEventListener('click', ev => { ev.stopPropagation(); toggleInFolio(k); renderContactTable(); });
+          acts.appendChild(folB);
+          foot.append(idSpan, acts);
+
+          cell.append(top, mid, foot);
+          cell.addEventListener('click', () => {
+            overlay.hidden = true;
+            if (tableBtn) tableBtn.setAttribute('aria-pressed', 'false');
+            if (activeCodex) openCodex(activeCodex.key, activeCodex.cardKeys.indexOf(k));
+            else openCardAsRoot(k);
+          });
+          gridEl.appendChild(cell);
+        });
+      }
+
+      function syncChrome() {
+        const shown = showingCard();
+        const front = frontCard();
+        const fr = currentFrame();
+        const idxInRow = Math.max(0, fr.keys.indexOf(frontKey()));
+        const placeStr = String(idxInRow + 1).padStart(2, '0') + ' / ' + String(fr.keys.length).padStart(2, '0');
+        const lv = LAYERS[layerIdx];
+
+        document.documentElement.dataset.stage = paperLight ? 'light' : 'dark';
+        document.documentElement.dataset.cardKey = front.key;
+        document.documentElement.dataset.cardId = front.id;
+        document.documentElement.dataset.showingKey = shown.key;
+        document.documentElement.dataset.showingId = shown.id;
+        document.documentElement.dataset.side = String(side);
+        document.documentElement.dataset.wayIn = wayInKey() || '';
+        document.documentElement.dataset.rowTitle = fr.rowTitle;
+        document.documentElement.dataset.place = placeStr;
+        document.documentElement.dataset.form = activeFormSlot;
+
+        const titlePrefix = side === 1 ? ('Other side (way in): ' + shown.title + ' ← ') : '';
+        studyTitleEl.textContent = titlePrefix + front.title + (front.editionLabel ? ' · Record' : '') + ' · ' + placeStr;
+
+        dimBtn.textContent = is3D ? '3D' : '2D';
+        dimBtn.setAttribute('aria-pressed', String(is3D));
+        layerBtn.textContent = lv === 'All' ? (shown.layer || 'L2') : lv;
+        layerBtn.setAttribute('aria-pressed', String(lv !== 'All'));
+        inverseBtn.setAttribute('aria-pressed', String(paperLight));
+        if (flipBtn) {
+          flipBtn.setAttribute('aria-pressed', String(side === 1));
+          flipBtn.disabled = path.length <= 1;
+        }
+        playBtn.setAttribute('aria-pressed', String(playing));
+        document.getElementById('playGlyph').setAttribute('href', playing ? '#i-pause' : '#i-play');
+        document.getElementById('sheetCoord').textContent = (shown.layer || 'L2') + ' · id ' + shown.id;
+        const headLeft = document.getElementById('sheetHeadLeft');
+        if (headLeft) {
+          headLeft.textContent = (side === 1 ? 'Door In · ' : '') + shown.title + ' · ' + (shown.qid || shown.origin);
+        }
+        const collectBtn = document.getElementById('collectFolioBtn');
+        if (collectBtn) {
+          const inFol = myFolio.cardKeys.includes(frontKey());
+          collectBtn.textContent = inFol ? '✓ In My Folio' : '+ Folio';
+          collectBtn.setAttribute('aria-pressed', String(inFol));
+        }
+
+        document.querySelectorAll('[data-lidx]').forEach(b => {
+          b.setAttribute('aria-pressed', String(Number(b.dataset.lidx) === layerIdx));
+        });
+
+        const filledCount = SLOTS.filter(s => shown.slots && shown.slots[s]).length;
+        const capLine1 = fr.rowTitle + ' · ' + placeStr + ' · '
+          + (side === 1 ? ('Back (way in: ' + shown.title + ')') : ('Front · form: ' + activeFormSlot))
+          + ' · slots ' + filledCount + ' of 8';
+        const capLine2 = shown.subtitle + (shown.revid ? (' · rev ' + shown.revid) : '');
+        captionEl.textContent = capLine1 + '\n' + capLine2;
+
+        if (LEVEL >= 2) renderHarnessAndDoors();
+        if (LEVEL >= 4) {
+          renderSheetBlocks();
+          renderContactTable();
+        }
+      }
+
+      // ── Controls, Touch Gestures, Long-Press, and Two-Finger Pinch ──
+      prevBtn.addEventListener('click', () => { playing = false; swipeRow(-1); });
+      nextBtn.addEventListener('click', () => { playing = false; swipeRow(1); });
+      playBtn.addEventListener('click', () => {
+        playing = !playing;
+        if (playing && strokeStep >= 0.99) strokeStep = 0.08;
+        syncChrome();
+      });
+
+      dimBtn.addEventListener('click', () => {
+        is3D = !is3D;
+        targetYaw = is3D ? 0.48 : 0.0;
+        targetPitch = is3D ? 0.28 : 0.0;
+        markUnsettled();
+        syncChrome();
+      });
+      layerBtn.addEventListener('click', () => {
+        layerIdx = (layerIdx + 1) % LAYERS.length;
+        syncChrome();
+      });
+      inverseBtn.addEventListener('click', () => {
+        paperLight = !paperLight;
+        markUnsettled();
+        syncChrome();
+      });
+      if (flipBtn) {
+        flipBtn.addEventListener('click', () => flipSide());
+      }
+      const collectFolioBtn = document.getElementById('collectFolioBtn');
+      if (collectFolioBtn) {
+        collectFolioBtn.addEventListener('click', () => toggleInFolio(frontKey()));
+      }
+
+      if (LEVEL >= 3) {
+        document.getElementById('verbThroughBtn').addEventListener('click', () => {
+          const menu = document.getElementById('verbMenu');
+          menu.hidden = true;
+          pressDoor(Number(menu.dataset.doorIdx) || 0);
+        });
+        document.getElementById('verbReplyBtn').addEventListener('click', () => {
+          const menu = document.getElementById('verbMenu');
+          menu.hidden = true;
+          const drawer = document.getElementById('replyDrawer');
+          const c = frontCard();
+          const blk = (c.blocks && c.blocks[0]) ? c.blocks[0].id : 'lead';
+          document.getElementById('replyTargetLabel').textContent = 'Reply · ' + c.title + ' @ ' + c.id.slice(0, 6) + '#' + blk.slice(0, 6);
+          drawer.hidden = false;
+          document.getElementById('replyInput').focus();
+        });
+        document.getElementById('verbCancelBtn').addEventListener('click', () => {
+          document.getElementById('verbMenu').hidden = true;
+        });
+        document.getElementById('replyCloseBtn').addEventListener('click', () => {
+          document.getElementById('replyDrawer').hidden = true;
+        });
+        document.getElementById('replySaveBtn').addEventListener('click', () => {
+          const inp = document.getElementById('replyInput');
+          const txt = inp.value.trim();
+          if (!txt) return;
+          const c = frontCard();
+          anchoredReplies.push({
+            cardId: c.id,
+            revid: c.revid,
+            blockId: c.blocks[0]?.id || '',
+            note: txt
+          });
+          inp.value = '';
+          document.getElementById('replySavedCount').textContent = anchoredReplies.length + ' anchored note' + (anchoredReplies.length === 1 ? '' : 's');
+          document.getElementById('replyDrawer').hidden = true;
+        });
+      }
+
+      if (LEVEL >= 4) {
+        const overlay = document.getElementById('contactOverlay');
+        tableBtn.addEventListener('click', () => {
+          const open = overlay.hidden;
+          overlay.hidden = !open;
+          tableBtn.setAttribute('aria-pressed', String(open));
+          if (open) renderContactTable();
+        });
+        document.getElementById('closeTableBtn').addEventListener('click', () => {
+          overlay.hidden = true;
+          tableBtn.setAttribute('aria-pressed', 'false');
+        });
+        document.getElementById('modeGridBtn').addEventListener('click', () => { tableMode = 'grid'; renderContactTable(); });
+        document.getElementById('modeMemoryBtn').addEventListener('click', () => { tableMode = 'memory'; renderContactTable(); });
+        document.getElementById('modeScrollBtn').addEventListener('click', () => { tableMode = 'scroll'; renderContactTable(); });
+
+        const grabber = document.getElementById('sheetGrabber');
+        const cycleStates = ['tab', 'peek', 'full'];
+        grabber.addEventListener('click', () => {
+          const cur = sheet.dataset.sheetState || 'peek';
+          sheet.dataset.sheetState = cycleStates[(cycleStates.indexOf(cur) + 1) % cycleStates.length];
+        });
+
+        document.getElementById('wikiSearchInput').addEventListener('input', () => renderContactTable());
+        document.getElementById('wikiSearchForm').addEventListener('submit', async ev => {
+          ev.preventDefault();
+          const q = document.getElementById('wikiSearchInput').value.trim();
+          if (!q) return;
+          if (DECK[q]) {
+            overlay.hidden = true;
+            tableBtn.setAttribute('aria-pressed', 'false');
+            openCardAsRoot(q);
+            return;
+          }
+          document.getElementById('tableStatus').textContent = 'Choose a matching card in this edition.';
+        });
+      }
+
+      // Pointer & multi-touch gesture recognizer on #world:
+      // - 1 finger short swipe left/right -> swipeRow(-1/+1)
+      // - 1 finger short swipe up/down    -> swipeForm(+1/-1)
+      // - 1 finger drag in 3D             -> orbit
+      // - 1 finger long-press (380ms)     -> open Through / Reply verb menu on primary door
+      // - 2 finger pinch (< 0.72 floor)   -> pinchOut() back out the door
+      const activePointers = new Map();
+      let pStart = null;
+      let stageLongTimer = null;
+      let pinchStartDist = 0;
+      let pinchConsumed = false;
+
+      canvas.addEventListener('pointerdown', e => {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        canvas.setPointerCapture(e.pointerId);
+        const menu = document.getElementById('verbMenu');
+        if (menu && !menu.hidden) menu.hidden = true;
+
+        if (activePointers.size === 2) {
+          clearTimeout(stageLongTimer);
+          const pts = Array.from(activePointers.values());
+          pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+          pinchConsumed = false;
+          return;
+        }
+
+        pStart = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
+        if (LEVEL >= 3 && side === 0) {
+          clearTimeout(stageLongTimer);
+          stageLongTimer = setTimeout(() => {
+            if (pStart && !pStart.moved && activePointers.size === 1) {
+              const doors = (frontCard().doors || []).filter(k => DECK[k]);
+              if (doors.length || (frontCard().holdsCodices && frontCard().holdsCodices.length)) {
+                openVerbMenu(e.clientX, e.clientY, selectedDoorIdx, doors[selectedDoorIdx] || frontCard().title);
+              }
+            }
+          }, 380);
+        }
+      });
+
+      canvas.addEventListener('pointermove', e => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2 && pinchStartDist > 0) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          pinchScale = Math.max(0.55, Math.min(1.65, dist / pinchStartDist));
+          if (LEVEL >= 3 && !pinchConsumed && pinchScale < 0.72) {
+            pinchConsumed = true;
+            if (path.length > 1) pinchOut();
+            else if (LEVEL >= 4) {
+              pinchScale = 1.0;
+              document.getElementById('contactOverlay').hidden = false;
+              tableBtn.setAttribute('aria-pressed', 'true');
+              renderContactTable();
+            }
+          }
+          return;
+        }
+
+        if (!pStart) return;
+        const dx = e.clientX - pStart.x, dy = e.clientY - pStart.y;
+        if (Math.hypot(dx, dy) > 10) {
+          pStart.moved = true;
+          clearTimeout(stageLongTimer);
+        }
+        if (is3D && pStart.moved) {
+          targetYaw += (e.clientX - pStart.x) * 0.004;
+          targetPitch = Math.max(-1.2, Math.min(1.2, targetPitch + (e.clientY - pStart.y) * 0.004));
+          pStart.x = e.clientX;
+          pStart.y = e.clientY;
+        } else if (!is3D && pStart.moved && frontCard().figure === 'thales-hypotenuse') {
+          thalesAngle = Math.max(0.25, Math.min(Math.PI - 0.25, Math.atan2(-(e.clientY - height * 0.5), e.clientX - width * 0.5)));
+        }
+      });
+
+      function endPointer(e) {
+        clearTimeout(stageLongTimer);
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) {
+          pinchStartDist = 0;
+          pinchScale = 1.0;
+        }
+        if (pStart && !is3D && activePointers.size === 0) {
+          const dx = e.clientX - pStart.x, dy = e.clientY - pStart.y;
+          const dt = performance.now() - pStart.t;
+          if (dt < 550 && Math.hypot(dx, dy) > 42) {
+            if (Math.abs(dx) > Math.abs(dy) * 1.25) {
+              swipeRow(dx < 0 ? 1 : -1);
+            } else if (Math.abs(dy) > Math.abs(dx) * 1.25) {
+              swipeForm(dy < 0 ? 1 : -1);
+            }
+          }
+        }
+        if (activePointers.size === 0) pStart = null;
+      }
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      // Trackpad pinch wheel support (ctrlKey wheel in Safari/Chromium)
+      canvas.addEventListener('wheel', e => {
+        if (e.ctrlKey && LEVEL >= 3) {
+          e.preventDefault();
+          pinchScale = Math.max(0.55, Math.min(1.65, pinchScale - e.deltaY * 0.01));
+          if (pinchScale < 0.72) {
+            pinchScale = 1.0;
+            pinchOut();
+          }
+        }
+      }, { passive: false });
+
+      // Sauveur C = 256 Hz pluck
+      let ac = null;
+      document.getElementById('chimeBtn').addEventListener('click', () => {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!ac) ac = new AC();
+        if (ac.state === 'suspended') ac.resume();
+        const t0 = ac.currentTime + 0.01;
+        [256, 384, 512, 768].forEach((hz, i) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(hz, t0 + i * 0.07);
+          g.gain.setValueAtTime(0.0001, t0 + i * 0.07);
+          g.gain.exponentialRampToValueAtTime(0.05 / (i + 1), t0 + i * 0.07 + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.07 + 0.9);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(t0 + i * 0.07);
+          osc.stop(t0 + i * 0.07 + 0.95);
+        });
+      });
+
+      window.addEventListener('keydown', e => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.key === 'Escape') {
+          const menu = document.getElementById('verbMenu');
+          const reply = document.getElementById('replyDrawer');
+          const overlay = document.getElementById('contactOverlay');
+          if (menu && !menu.hidden) { menu.hidden = true; return; }
+          if (reply && !reply.hidden) { reply.hidden = true; return; }
+          if (overlay && !overlay.hidden) { overlay.hidden = true; tableBtn.setAttribute('aria-pressed', 'false'); return; }
+          if (!sheet.hidden) { setSheetOpen(false); return; }
+          if (LEVEL >= 3 && path.length > 1) { pinchOut(); return; }
+        } else if (e.key === 'ArrowRight') { e.preventDefault(); playing = false; swipeRow(1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); playing = false; swipeRow(-1); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); swipeForm(1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); swipeForm(-1); }
+        else if (e.key === 'Enter' && LEVEL >= 3) { e.preventDefault(); pressDoor(selectedDoorIdx); }
+        else if (e.key === 'Backspace' && LEVEL >= 3) { e.preventDefault(); pinchOut(); }
+        else if ((e.key === 'f' || e.key === 'F') && LEVEL >= 3) { e.preventDefault(); flipSide(); }
+        else if ((e.key === 'm' || e.key === 'M') && LEVEL >= 4) { e.preventDefault(); tableBtn.click(); }
+        else if (e.key === ' ') { e.preventDefault(); playBtn.click(); }
+        else if (e.key === 'i' || e.key === 'I') { inverseBtn.click(); }
+        else if (e.key === 'l' || e.key === 'L') { layerBtn.click(); }
+        else if (e.key === 'd' || e.key === 'D') { dimBtn.click(); }
+      });
+
+      function resize() {
+        width = window.innerWidth || 800;
+        height = window.innerHeight || 600;
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      let last = performance.now();
+      function frame(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - last) * 0.001));
+        last = now;
+
+        if (playing) {
+          strokeStep += dt * 0.42;
+          if (strokeStep >= 1.0) {
+            strokeStep = 1.0;
+            playing = false;
+            syncChrome();
+          }
+        }
+
+        const targetDim = is3D ? 1 : 0;
+        const targetPaper = paperLight ? 1 : 0;
+        const targetFlip = side === 1 ? 1 : 0;
+        const rate = Math.min(1, dt * 10.5);
+
+        dimBlend += (targetDim - dimBlend) * rate;
+        paperBlend += (targetPaper - paperBlend) * rate;
+        flipBlend += (targetFlip - flipBlend) * rate;
+        doorZoomBlend += (1.0 - doorZoomBlend) * rate;
+        swipeOffsetBlend += (0.0 - swipeOffsetBlend) * rate;
+        yaw += (targetYaw - yaw) * rate;
+        pitch += (targetPitch - pitch) * rate;
+
+        const err = Math.abs(targetDim - dimBlend)
+          + Math.abs(targetPaper - paperBlend)
+          + Math.abs(targetFlip - flipBlend)
+          + Math.abs(1.0 - doorZoomBlend)
+          + Math.abs(swipeOffsetBlend);
+        if (err < 0.004 && !settled) {
+          dimBlend = targetDim;
+          paperBlend = targetPaper;
+          flipBlend = targetFlip;
+          doorZoomBlend = 1.0;
+          swipeOffsetBlend = 0.0;
+          settled = true;
+          document.documentElement.dataset.settled = '1';
+        }
+
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Continuous sweeping ground edge during Inverse turn (no opacity fade, 100% solid rgb)
+        const darkBg = 'rgb(0,0,0)';
+        const lightBg = 'rgb(244,245,241)';
+        if (paperBlend <= 0.002) {
+          ctx.fillStyle = darkBg;
+          ctx.fillRect(0, 0, width, height);
+        } else if (paperBlend >= 0.998) {
+          ctx.fillStyle = lightBg;
+          ctx.fillRect(0, 0, width, height);
+        } else {
+          const splitX = Math.round(width * paperBlend);
+          ctx.fillStyle = lightBg;
+          ctx.fillRect(0, 0, splitX, height);
+          ctx.fillStyle = darkBg;
+          ctx.fillRect(splitX, 0, width - splitX, height);
+        }
+
+        const scaleR = Math.min(width * 0.27, height * 0.255);
+        // Across the 90-degree midpoint of flipBlend, swap smoothly between front geometry and way-in geometry
+        const drawBack = flipBlend >= 0.5;
+        const geomCard = drawBack ? (DECK[wayInKey()] || frontCard()) : frontCard();
+        drawCardGeometry(geomCard, scaleR, drawBack);
+
+        ctx.restore();
+        requestAnimationFrame(frame);
+      }
+
+      // Programmatic inspection & verification harness (for Fable Checks #1-#15)
+      window.cardsDeck = {
+        level: LEVEL,
+        slots: SLOTS.slice(),
+        wikipediaTwelveKeys: BUNDLE.wikipediaTwelveKeys.slice(),
+        deck: () => DECK,
+        codices: () => CODICES,
+        replies: () => anchoredReplies.slice(),
+        contentId: contentId,
+        state: getState,
+        press: pressDoor,
+        pinch: pinchOut,
+        flip: flipSide,
+        swipe: swipeRow,
+        swipeForm: swipeForm,
+        openCodex: openCodex,
+        openCard: openCardAsRoot,
+        toggleInFolio: toggleInFolio,
+        reorderFolio: reorderFolio
+      };
+
+      document.documentElement.dataset.settled = '1';
+      syncChrome();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

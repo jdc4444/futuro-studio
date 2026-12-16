@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Loops through one pearl: hourglass, 8, ankh</title>
+<style>:root{--text-primary:#191919;--text-secondary:#5f5e5a;--border-strong:#b4b2a9;--bg-primary:#ffffff;--bg-neutral:#f1efe8;--radius:8px}body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;padding:0 1rem;color:#191919}.lab{font-size:13px;color:#5f5e5a;line-height:1.6}</style>
+<p class="lab">Review 13.285, with vajra.py (V9 to V12). An alt of eights.html, after Jos: "and you can make wider loops around middle pearl around the center loop. also i was imagining something more hourglass less 8, or more 'ankh'", and "but yes kind of like this". Hourglass: each loop and its flip cross at the pearl as two straight lines, and every wider loop crosses along the same two lines. 8: two rings that touch at the pearl and do not cross. Ankh: a loop above the pearl, a stem below it, and a bar across when a second axis is crossed. Drag to turn.</p>
+<div style="padding:0.5rem 0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;font-size:14px;color:var(--text-secondary)">
+<span>Shape</span>
+<button data-s="h" style="white-space:nowrap">Hourglass</button><button data-s="8">8</button><button data-s="a" style="white-space:nowrap">Ankh</button>
+<span style="margin-left:12px">Wider loops</span>
+<button data-r="1">1</button><button data-r="2">2</button><button data-r="3">3</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;font-size:14px;color:var(--text-secondary)">
+<span>Round the axis</span>
+<button data-k="1">1</button><button data-k="2">2</button><button data-k="4">4</button><button data-k="8">8</button>
+<span style="margin-left:12px">Axes crossed</span>
+<button data-m="1">1</button><button data-m="2">2</button><button data-m="3">3</button>
+<span style="font-size:12px">drag to turn</span>
+</div>
+<svg id="e9" width="100%" viewBox="0 0 680 500" role="img" style="touch-action:none;cursor:grab"><title>Loops through one pearl: hourglass, 8 or ankh</title><desc>Loops that all cross at one pearl, slowly turning, with wider loops outside the first. A bead travels round one loop and its flip, changing colour each time it passes the pearl.</desc></svg>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:4px">
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">At the pearl the loops</div><div style="font-size:20px;font-weight:500" id="e91"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">Loops through the pearl</div><div style="font-size:20px;font-weight:500" id="e92"></div></div>
+</div>
+</div>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('e9'),CX=340,CY=250,R=74,TL=0.3,K=1,M=1,RG=2,SH='h',a=0.15,s=0,drag=null,C='var(--text-primary)',ZAG='#1D9E75',ZIG='#7F77DD',ct=Math.cos(TL),st=Math.sin(TL),SC=[1,1.3,1.6];
+var AX=[[[0,0,1],[1,0,0],[0,1,0]],[[1,0,0],[0,1,0],[0,0,1]],[[0,1,0],[0,0,1],[1,0,0]]];
+function el(t,o){var e=document.createElementNS(NS,t);for(var k in o)e.setAttribute(k,o[k]);svg.appendChild(e);return e;}
+function pj(p){var x=p[0]*Math.cos(a)-p[1]*Math.sin(a),y=p[0]*Math.sin(a)+p[1]*Math.cos(a);return [CX+R*x,CY-R*(-y*st+p[2]*ct),y*ct+p[2]*st>=0];}
+function lobe(u,sh){if(sh==='8'){var t=2*Math.PI*u;return [1-Math.cos(t),Math.sin(t)];}var t2=-Math.PI/2+Math.PI*u,d=1+Math.sin(t2)*Math.sin(t2);return [2*Math.cos(t2)/d,2*Math.sin(t2)*Math.cos(t2)/d];}
+function at(A,P,sg,u,sc,stem){var q=stem?[2*u,0]:lobe(u,SH==='a'?'h':SH);return [sg*sc*(A[0]*q[0]+P[0]*q[1]),sg*sc*(A[1]*q[0]+P[1]*q[1]),sg*sc*(A[2]*q[0]+P[2]*q[1])];}
+function curve(fn,n,o){var f='',b='',q=pj(fn(0)),i,p;for(i=1;i<=n;i++){p=pj(fn(i/n));var d='M'+q[0].toFixed(1)+' '+q[1].toFixed(1)+'L'+p[0].toFixed(1)+' '+p[1].toFixed(1);if(q[2]&&p[2])f+=d;else b+=d;q=p;}
+ if(b)el('path',{d:b,fill:'none',stroke:o.c,'stroke-width':o.w,opacity:o.o*0.3});if(f)el('path',{d:f,fill:'none',stroke:o.c,'stroke-width':o.w,opacity:o.o});}
+function stemOf(m,sg){return SH==='a'&&(m>0||sg<0);}
+function draw(){while(svg.lastChild)svg.removeChild(svg.lastChild);var m,j,r,n=0;
+ for(m=0;m<M;m++)for(j=0;j<K;j++)for(r=0;r<RG;r++)(function(A,e1,e2,g,sc,m){var P=[Math.cos(g)*e1[0]+Math.sin(g)*e2[0],Math.cos(g)*e1[1]+Math.sin(g)*e2[1],Math.cos(g)*e1[2]+Math.sin(g)*e2[2]];
+  [1,-1].forEach(function(sg){var sm=stemOf(m,sg);if(sm&&(j>0||r>0))return;if(!sm)n++;curve(function(u){return at(A,P,sg,u,sm?(m>0?0.6:1):sc,sm);},sm?2:64,{c:C,w:r===0?1.4:1,o:r===0?0.95:0.6});});})(AX[m][0],AX[m][1],AX[m][2],Math.PI*j/K,SC[r],m);
+ var sg=s<1?1:-1,u=s<1?s:s-1,b=pj(at(AX[0][0],AX[0][1],sg,u,1,stemOf(0,sg))),o=pj([0,0,0]);
+ el('circle',{cx:o[0],cy:o[1],r:7,fill:'var(--bg-primary, #fff)',stroke:C,'stroke-width':1.5});
+ el('circle',{cx:b[0].toFixed(1),cy:b[1].toFixed(1),r:5.5,fill:sg>0?ZAG:ZIG});
+ document.getElementById('e91').textContent=SH==='8'?'touch, and do not cross':SH==='h'?'cross, as two straight lines':'cross above; below is a stem';
+ document.getElementById('e92').textContent=n;
+ var bs=document.querySelectorAll('button[data-s]');for(var i=0;i<bs.length;i++)bs[i].style.opacity=bs[i].getAttribute('data-s')===SH?1:0.5;}
+function tick(){s+=0.006;if(s>=2)s=0;if(drag===null)a+=0.004;draw();}
+function wire(sel,fn){var q=document.querySelectorAll(sel);for(var i=0;i<q.length;i++)q[i].onclick=fn;}
+wire('button[data-s]',function(){SH=this.getAttribute('data-s');draw();});wire('button[data-r]',function(){RG=Number(this.getAttribute('data-r'));draw();});
+wire('button[data-k]',function(){K=Number(this.getAttribute('data-k'));draw();});wire('button[data-m]',function(){M=Number(this.getAttribute('data-m'));draw();});
+svg.onpointerdown=function(e){drag=e.clientX;};svg.onpointermove=function(e){if(drag!==null){a+=(e.clientX-drag)*0.01;drag=e.clientX;draw();}};svg.onpointerup=svg.onpointerleave=function(){drag=null;};
+setInterval(tick,40);draw();
+})();
+</script>

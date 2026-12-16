@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Geometry of Nothing · Direction 2 (Beyond Uniform Grids): OpenVDB, 3D Gaussian Splats & CS-MRI</title>
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #9ca3af;
+      --placeholder: #6b7280;
+      --card: #16161a;
+      --card-border: #2a2a32;
+      --border: #2a2a32;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --chart-1: #3b82f6;
+      --chart-2: #ec4899;
+      --chart-3: #f59e0b;
+      --chart-4: #a855f7;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      color-scheme: dark light;
+    }
+    html.light {
+      --background: #ffffff;
+      --foreground: #111827;
+      --muted-foreground: #6b7280;
+      --placeholder: #9ca3af;
+      --card: #f4f4f6;
+      --card-border: #dcdce2;
+      --border: #dcdce2;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --chart-1: #2563eb;
+      --chart-2: #db2777;
+      --chart-3: #d97706;
+      --chart-4: #9333ea;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    body > div {
+      max-width: 820px;
+      margin: 20px auto;
+      padding: 14px 18px;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      background: var(--card);
+    }
+    .back-nav {
+      max-width: 820px;
+      margin: 16px auto 0;
+      padding: 0 4px;
+      font-size: 12px;
+    }
+    .back-nav a {
+      color: var(--muted-foreground);
+      text-decoration: none;
+    }
+    .back-nav a:hover { color: var(--foreground); }
+    /* Minimal standalone utility classes matching Tailwind usage */
+    .flex { display: flex; }
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-x-3 { column-gap: 12px; }
+    .gap-x-4 { column-gap: 16px; }
+    .gap-y-1\.5 { row-gap: 6px; }
+    .space-y-1\.5 > * + * { margin-top: 8px; }
+    .space-y-2 > * + * { margin-top: 10px; }
+    .pb-1\.5 { padding-bottom: 8px; }
+    .pb-2 { padding-bottom: 10px; }
+    .pt-1 { padding-top: 6px; }
+    .pt-1\.5 { padding-top: 8px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .border { border: 1px solid var(--card-border); }
+    .border-b { border-bottom: 1px solid var(--card-border); }
+    .border-t { border-top: 1px solid var(--card-border); }
+    .rounded { border-radius: 6px; }
+    .text-xs { font-size: 12px; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+    .w-24 { width: 96px; }
+    .w-28 { width: 112px; }
+    .w-7 { width: 28px; display: inline-block; text-align: right; }
+    .max-w-xs { max-width: 320px; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-grab { cursor: grab; }
+    .cursor-grab:active { cursor: grabbing; }
+    button {
+      font: inherit;
+      font-size: 12px;
+      background: transparent;
+      color: var(--foreground);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    button:hover { background: rgba(128, 128, 128, 0.12); }
+    button.bg-\[var\(--primary\)\] {
+      background: var(--primary) !important;
+      color: var(--primary-foreground) !important;
+      border-color: var(--primary) !important;
+    }
+    input[type="range"], input[type="checkbox"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--placeholder\)\] { color: var(--placeholder); }
+  </style>
+  <script>
+    (function() {
+      const mq = window.matchMedia('(prefers-color-scheme: light)');
+      function applyTheme() {
+        document.documentElement.classList.toggle('light', mq.matches);
+        window.dispatchEvent(new Event('themechange'));
+      }
+      applyTheme();
+      mq.addEventListener('change', applyTheme);
+    })();
+  </script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="back-nav"><a href="/dao/?index=1&amp;plates=models">← All CS Lattice, RGB &amp; Contouring Studies</a></div>
+  <div class="py-1.5 space-y-1.5 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnVdb" class="px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">1. OpenVDB Sparse Tree</button>
+        <button id="btnGs" class="px-2.5 py-1 rounded border border-[var(--card-border)] hover:bg-[var(--card)] cursor-pointer">2. 3D Gaussian Splats</button>
+        <button id="btnMri" class="px-2.5 py-1 rounded border border-[var(--card-border)] hover:bg-[var(--card)] cursor-pointer">3. Compressed-Sensing MRI</button>
+      </div>
+      <label id="splatChkWrap" class="hidden items-center gap-1.5 text-[var(--muted-foreground)] cursor-pointer">
+        <input id="splatChk" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
+        Show ellipses
+      </label>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block"></canvas>
+    </div>
+
+    <div class="pt-1 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+      <span id="cap">Left: even an optimal BCC grid (-29%) still blankets empty air with wasted dots! Right (OpenVDB): merges empty air into huge coarse blocks and puts tiny voxels ONLY on the surface (83% fewer nodes).</span>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+    const btnVdb = document.getElementById('btnVdb');
+    const btnGs = document.getElementById('btnGs');
+    const btnMri = document.getElementById('btnMri');
+    const splatChk = document.getElementById('splatChk');
+    const splatChkWrap = document.getElementById('splatChkWrap');
+    const cap = document.getElementById('cap');
+
+    let tab = 'vdb'; // 'vdb' | 'gs' | 'mri'
+
+    // Target 3D-slice object in [-1, +1]^2: tilted sculptural crescent / C-torus ring!
+    // Center (0, 0), major radius R0 = 0.56, half-thickness w = 0.13, gap around angle +35 deg!
+    function ringSDF(x, y) {
+      const r = Math.hypot(x, y);
+      const ang = Math.atan2(y, x);
+      const gapAng = 0.6; // ~34 deg
+      let dAng = ang - gapAng;
+      while (dAng > Math.PI) dAng -= 2 * Math.PI;
+      while (dAng < -Math.PI) dAng += 2 * Math.PI;
+
+      const openHalf = 0.55;
+      if (Math.abs(dAng) < openHalf) {
+        // Distance to the two rounded endcaps of the C-ring
+        const c1 = [0.56 * Math.cos(gapAng + openHalf), 0.56 * Math.sin(gapAng + openHalf)];
+        const c2 = [0.56 * Math.cos(gapAng - openHalf), 0.56 * Math.sin(gapAng - openHalf)];
+        return Math.min(Math.hypot(x - c1[0], y - c1[1]), Math.hypot(x - c2[0], y - c2[1])) - 0.125;
+      }
+      return Math.abs(r - 0.56) - 0.125;
+    }
+
+    // Precompute recursive Quadtree/Octree leaves on [-1, +1]^2 up to depth 4 (16x16 fine equiv = 256 XYZ cells, 181 BCC pts)
+    function buildSparseTree(x0, y0, size, depth) {
+      // Sample SDF across cell to check if completely outside or inside far from surface
+      const cx = x0 + size * 0.5, cy = y0 + size * 0.5;
+      const d = ringSDF(cx, cy);
+      const diag = size * Math.SQRT2 * 0.55;
+      if (Math.abs(d) > diag || depth >= 4) {
+        return [{ x0, y0, size, depth, nearSurface: Math.abs(d) <= diag * 1.15, inside: d <= 0 }];
+      }
+      const h = size * 0.5;
+      return [
+        ...buildSparseTree(x0, y0, h, depth + 1),
+        ...buildSparseTree(x0 + h, y0, h, depth + 1),
+        ...buildSparseTree(x0, y0 + h, h, depth + 1),
+        ...buildSparseTree(x0 + h, y0 + h, h, depth + 1)
+      ];
+    }
+    const SPARSE_LEAVES = buildSparseTree(-1, -1, 2, 0);
+
+    // 11 Anisotropic 3D Gaussian Splats placed cleanly along the C-ring arc!
+    const SPLATS = [];
+    {
+      const gapAng = 0.6, openHalf = 0.55;
+      const startA = gapAng + openHalf;
+      const endA = gapAng + 2 * Math.PI - openHalf;
+      const K = 11;
+      for (let k = 0; k < K; k++) {
+        const t = k / (K - 1);
+        const a = startA + t * (endA - startA);
+        SPLATS.push({
+          cx: 0.56 * Math.cos(a),
+          cy: 0.56 * Math.sin(a),
+          angle: a + Math.PI * 0.5, // tangent along the ring!
+          rx: 0.19,                 // stretched long along the surface tangent!
+          ry: 0.105                 // tight across the thickness!
+        });
+      }
+    }
+
+    function tokens() {
+      const s = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.classList.contains('light');
+      const pick = (k, fb) => (s.getPropertyValue(k) || '').trim() || fb;
+      return {
+        isLight,
+        fg: pick('--foreground', isLight ? '#111827' : '#f3f4f6'),
+        muted: pick('--muted-foreground', isLight ? '#6b7280' : '#9ca3af'),
+        border: pick('--card-border', isLight ? 'rgba(0,0,0,0.15)' : 'rgba(255,255,255,0.16)'),
+        waste: pick('--error', '#ef4444'),
+        good: pick('--success', '#10b981'),
+        hit: pick('--chart-1', '#3b82f6'),
+        splat: pick('--chart-4', '#a855f7')
+      };
+    }
+
+    function alpha(col, a) {
+      if (col.startsWith('#')) {
+        let h = col.slice(1);
+        if (h.length === 3) h = h.split('').map(c => c + c).join('');
+        return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`;
+      }
+      if (col.startsWith('rgb(')) return col.replace('rgb(', 'rgba(').replace(')', `,${a})`);
+      if (col.startsWith('rgba(')) return col.replace(/,[^,]+\)$/, `,${a})`);
+      return col;
+    }
+
+    function drawTrueRingFill(cx, cy, half, tk, opacity = 0.16) {
+      const N = 46;
+      const step = (half * 2) / N;
+      ctx.fillStyle = alpha(tk.hit, opacity);
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+          const x = -1 + (i + 0.5) * (2 / N);
+          const y = 1 - (j + 0.5) * (2 / N);
+          if (ringSDF(x, y) <= 0) {
+            ctx.fillRect(cx - half + i * step, cy - half + j * step, step + 0.4, step + 0.4);
+          }
+        }
+      }
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = wrap.clientWidth || 640;
+      const stacked = w < 460;
+      const h = stacked ? 320 : 218;
+
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.height = `${h}px`;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const tk = tokens();
+
+      // Divider
+      ctx.save();
+      ctx.strokeStyle = tk.border;
+      ctx.beginPath();
+      if (stacked) { ctx.moveTo(0, h * 0.5); ctx.lineTo(w, h * 0.5); }
+      else { ctx.moveTo(w * 0.5, 4); ctx.lineTo(w * 0.5, h - 4); }
+      ctx.stroke();
+      ctx.restore();
+
+      const half = stacked ? 50 : 62;
+      const leftP = stacked
+        ? { cx: w * 0.5, cy: h * 0.28, lx: 6, ty: 14, by: h * 0.5 - 7 }
+        : { cx: w * 0.25, cy: h * 0.56, lx: 6, ty: 15, by: h - 7 };
+      const rightP = stacked
+        ? { cx: w * 0.5, cy: h * 0.78, lx: 6, ty: h * 0.5 + 15, by: h - 7 }
+        : { cx: w * 0.75, cy: h * 0.56, lx: w * 0.5 + 12, ty: 15, by: h - 7 };
+
+      // ---------------- LEFT PANEL ----------------
+      if (tab !== 'mri') {
+        // Uniform BCC Grid (181 points: 10x10 primal + 9x9 dual centers = 181 pts vs 256 XYZ pts)
+        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tk.fg;
+        ctx.fillText('Uniform BCC Grid (181 pts · −29%)', leftP.lx, leftP.ty);
+        ctx.font = '400 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tk.muted;
+        ctx.fillText('Still wastes ~85% of dots sampling empty air!', leftP.lx, leftP.ty + 15);
+
+        drawTrueRingFill(leftP.cx, leftP.cy, half, tk, 0.16);
+        ctx.strokeStyle = tk.border;
+        ctx.strokeRect(leftP.cx - half, leftP.cy - half, half * 2, half * 2);
+
+        let hitCnt = 0, wasteCnt = 0;
+        const M = 9;
+        // Primal corners (10 x 10 = 100) + Dual centers (9 x 9 = 81) = 181 pts!
+        const bccPts = [];
+        for (let i = 0; i <= M; i++) for (let j = 0; j <= M; j++) {
+          bccPts.push([-1 + (2 * i) / M, -1 + (2 * j) / M]);
+        }
+        for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) {
+          bccPts.push([-1 + (2 * (i + 0.5)) / M, -1 + (2 * (j + 0.5)) / M]);
+        }
+        for (const [x, y] of bccPts) {
+          const sx = leftP.cx + x * half;
+          const sy = leftP.cy - y * half;
+          const onObj = ringSDF(x, y) <= 0.04;
+          if (onObj) hitCnt++; else wasteCnt++;
+          ctx.beginPath();
+          ctx.fillStyle = onObj ? tk.hit : alpha(tk.waste, 0.42);
+          ctx.arc(sx, sy, onObj ? 2.6 : 1.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = tk.waste;
+        ctx.fillText(`● ${wasteCnt}/181 dots wasted in empty air`, leftP.lx, leftP.by);
+      } else {
+        // MRI comparison Left: Uniform 4x Sub-Nyquist Undersampling -> Coherent Ghosting Aliasing!
+        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tk.fg;
+        ctx.fillText('Uniform 20% Undersampling (Breaks Nyquist)', leftP.lx, leftP.ty);
+        ctx.font = '400 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tk.muted;
+        ctx.fillText('Skipping regular frequency rows creates ghost copies!', leftP.lx, leftP.ty + 15);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(leftP.cx - half, leftP.cy - half, half * 2, half * 2);
+        ctx.clip();
+        // True signal + 2 coherent wrap-around Nyquist ghost echoes!
+        drawTrueRingFill(leftP.cx, leftP.cy, half, tk, 0.42);
+        drawTrueRingFill(leftP.cx, leftP.cy - half * 0.72, half, { hit: tk.waste }, 0.32);
+        drawTrueRingFill(leftP.cx, leftP.cy + half * 0.72, half, { hit: tk.waste }, 0.32);
+        ctx.restore();
+        ctx.strokeStyle = tk.border;
+        ctx.strokeRect(leftP.cx - half, leftP.cy - half, half * 2, half * 2);
+
+        ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = tk.waste;
+        ctx.fillText('● Coherent Nyquist ghosts ruin scan', leftP.lx, leftP.by);
+      }
+
+      // ---------------- RIGHT PANEL ----------------
+      if (tab === 'vdb') {
+        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tk.fg;
+        ctx.fillText(`OpenVDB / Sparse Octree (${SPARSE_LEAVES.length} cells)`, rightP.lx, rightP.ty);
+        ctx.font = '400 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tk.muted;
+        ctx.fillText('Giant empty air blocks · tiny voxels only on skin', rightP.lx, rightP.ty + 15);
+
+        drawTrueRingFill(rightP.cx, rightP.cy, half, tk, 0.18);
+
+        for (const leaf of SPARSE_LEAVES) {
+          const sx = rightP.cx + leaf.x0 * half;
+          const sy = rightP.cy - (leaf.y0 + leaf.size) * half;
+          const sw = leaf.size * half;
+          ctx.strokeStyle = leaf.nearSurface ? alpha(tk.good, 0.8) : alpha(tk.fg, 0.18);
+          ctx.lineWidth = leaf.nearSurface ? 1.2 : 1;
+          ctx.strokeRect(sx, sy, sw, sw);
+          if (leaf.inside && leaf.depth === 4) {
+            ctx.fillStyle = alpha(tk.good, 0.25);
+            ctx.fillRect(sx, sy, sw, sw);
+          }
+        }
+
+        ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = tk.good;
+        ctx.fillText(`● Only ${SPARSE_LEAVES.length} boxes (5.3× smaller than BCC)`, rightP.lx, rightP.by);
+      } else if (tab === 'gs') {
+        const showEll = splatChk.checked;
+        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tk.fg;
+        ctx.fillText(`3D Gaussian Splatting (${SPLATS.length} splats · −96%)`, rightP.lx, rightP.ty);
+        ctx.font = '400 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tk.muted;
+        ctx.fillText('Zero grid! Stretched Gaussian blobs float on surface', rightP.lx, rightP.ty + 15);
+
+        ctx.strokeStyle = tk.border;
+        ctx.strokeRect(rightP.cx - half, rightP.cy - half, half * 2, half * 2);
+
+        // Render continuous sum of the 11 anisotropic Gaussians!
+        const N = 48;
+        const step = (half * 2) / N;
+        for (let i = 0; i < N; i++) {
+          for (let j = 0; j < N; j++) {
+            const x = -1 + (i + 0.5) * (2 / N);
+            const y = 1 - (j + 0.5) * (2 / N);
+            let density = 0;
+            for (const sp of SPLATS) {
+              const dx = x - sp.cx, dy = y - sp.cy;
+              const ca = Math.cos(-sp.angle), sa = Math.sin(-sp.angle);
+              const ux = (dx * ca - dy * sa) / sp.rx;
+              const uy = (dx * sa + dy * ca) / sp.ry;
+              density += Math.exp(-0.5 * (ux * ux + uy * uy));
+            }
+            if (density > 0.12) {
+              const a = Math.min(0.88, density * 0.52);
+              ctx.fillStyle = alpha(tk.good, a);
+              ctx.fillRect(rightP.cx - half + i * step, rightP.cy - half + j * step, step + 0.5, step + 0.5);
+            }
+          }
+        }
+
+        if (showEll) {
+          ctx.save();
+          for (const sp of SPLATS) {
+            const sx = rightP.cx + sp.cx * half;
+            const sy = rightP.cy - sp.cy * half;
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(-sp.angle);
+            ctx.strokeStyle = tk.fg;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, sp.rx * half, sp.ry * half, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = tk.fg;
+            ctx.beginPath();
+            ctx.arc(0, 0, 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = tk.good;
+        ctx.fillText(`● Just ${SPLATS.length} stretched splats vs 181 BCC dots!`, rightP.lx, rightP.by);
+      } else {
+        // Tab 3: Compressed-Sensing MRI (Random 20% k-space + L1 sparsity -> crisp reconstruction 5x faster!)
+        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tk.fg;
+        ctx.fillText('Compressed-Sensing MRI (Random 20%)', rightP.lx, rightP.ty);
+        ctx.font = '400 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tk.muted;
+        ctx.fillText('Random sub-Nyquist sampling kills ghosts · 5× faster', rightP.lx, rightP.ty + 15);
+
+        drawTrueRingFill(rightP.cx, rightP.cy, half, { hit: tk.good }, 0.55);
+        ctx.strokeStyle = tk.border;
+        ctx.strokeRect(rightP.cx - half, rightP.cy - half, half * 2, half * 2);
+
+        // Mini k-space random sample barcode inset in top-right of box
+        const kw = 32, kh = 32;
+        const kx = rightP.cx + half - kw - 5, ky = rightP.cy - half + 5;
+        ctx.fillStyle = alpha(tk.fg, 0.08);
+        ctx.fillRect(kx, ky, kw, kh);
+        ctx.strokeStyle = tk.good;
+        ctx.lineWidth = 1.1;
+        for (const row of [2, 7, 13, 15, 16, 17, 19, 25, 29]) {
+          ctx.beginPath();
+          ctx.moveTo(kx + 2, ky + row);
+          ctx.lineTo(kx + kw - 2, ky + row);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = tk.border;
+        ctx.strokeRect(kx, ky, kw, kh);
+
+        ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = tk.good;
+        ctx.fillText('● Random k-space + sparsity beats Nyquist!', rightP.lx, rightP.by);
+      }
+    }
+
+    function setTab(t) {
+      tab = t;
+      const on = 'px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
+      const off = 'px-2.5 py-1 rounded border border-[var(--card-border)] hover:bg-[var(--card)] cursor-pointer';
+      btnVdb.className = t === 'vdb' ? on : off;
+      btnGs.className = t === 'gs' ? on : off;
+      btnMri.className = t === 'mri' ? on : off;
+
+      if (t === 'gs') {
+        splatChkWrap.classList.remove('hidden');
+        splatChkWrap.classList.add('flex');
+      } else {
+        splatChkWrap.classList.add('hidden');
+        splatChkWrap.classList.remove('flex');
+      }
+
+      if (t === 'vdb') {
+        cap.textContent = `Left: even an optimal BCC grid (-29%) still blankets empty air with wasted dots! Right (OpenVDB): merges empty air into huge coarse blocks and puts tiny voxels ONLY on the surface (${SPARSE_LEAVES.length} boxes vs 181 dots).`;
+      } else if (t === 'gs') {
+        cap.textContent = '3D Gaussian Splatting drops grids completely: just 11 stretched, rotated 3D Gaussian blobs floated directly along the ring capture the whole smooth surface (16× fewer primitives than BCC).';
+      } else {
+        cap.textContent = 'Compressed-Sensing MRI samples only 20% of frequencies—doing that on a regular grid creates ghost echoes (Left), but sampling RANDOMLY turns ghosts into faint noise that sparsity wipes clean (Right, 5× faster hospital MRI).';
+      }
+      draw();
+    }
+
+    btnVdb.addEventListener('click', () => setTab('vdb'));
+    btnGs.addEventListener('click', () => setTab('gs'));
+    btnMri.addEventListener('click', () => setTab('mri'));
+    splatChk.addEventListener('change', draw);
+
+    window.addEventListener('themechange', draw);
+    new ResizeObserver(draw).observe(wrap);
+    draw();
+  </script>
+</body>
+</html>

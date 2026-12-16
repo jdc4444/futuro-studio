@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Geometry of Nothing · Neuroscience of the Joke: 2→1 Model Compression, Laughter Vent & Spiking Carry</title>
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #9ca3af;
+      --placeholder: #6b7280;
+      --card: #16161a;
+      --card-border: #2a2a32;
+      --border: #2a2a32;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --chart-1: #3b82f6;
+      --chart-2: #ec4899;
+      --chart-3: #f59e0b;
+      --chart-4: #a855f7;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      color-scheme: dark light;
+    }
+    html.light {
+      --background: #ffffff;
+      --foreground: #111827;
+      --muted-foreground: #6b7280;
+      --placeholder: #9ca3af;
+      --card: #f4f4f6;
+      --card-border: #dcdce2;
+      --border: #dcdce2;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --chart-1: #2563eb;
+      --chart-2: #db2777;
+      --chart-3: #d97706;
+      --chart-4: #9333ea;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    body > div {
+      max-width: 820px;
+      margin: 20px auto;
+      padding: 14px 18px;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      background: var(--card);
+    }
+    .back-nav {
+      max-width: 820px;
+      margin: 16px auto 0;
+      padding: 0 4px;
+      font-size: 12px;
+    }
+    .back-nav a {
+      color: var(--muted-foreground);
+      text-decoration: none;
+    }
+    .back-nav a:hover { color: var(--foreground); }
+    /* Minimal standalone utility classes matching Tailwind usage */
+    .flex { display: flex; }
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-x-3 { column-gap: 12px; }
+    .gap-x-4 { column-gap: 16px; }
+    .gap-y-1\.5 { row-gap: 6px; }
+    .space-y-1\.5 > * + * { margin-top: 8px; }
+    .space-y-2 > * + * { margin-top: 10px; }
+    .pb-1\.5 { padding-bottom: 8px; }
+    .pb-2 { padding-bottom: 10px; }
+    .pt-1 { padding-top: 6px; }
+    .pt-1\.5 { padding-top: 8px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .border { border: 1px solid var(--card-border); }
+    .border-b { border-bottom: 1px solid var(--card-border); }
+    .border-t { border-top: 1px solid var(--card-border); }
+    .rounded { border-radius: 6px; }
+    .text-xs { font-size: 12px; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+    .w-24 { width: 96px; }
+    .w-28 { width: 112px; }
+    .w-7 { width: 28px; display: inline-block; text-align: right; }
+    .max-w-xs { max-width: 320px; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-grab { cursor: grab; }
+    .cursor-grab:active { cursor: grabbing; }
+    button {
+      font: inherit;
+      font-size: 12px;
+      background: transparent;
+      color: var(--foreground);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    button:hover { background: rgba(128, 128, 128, 0.12); }
+    button.bg-\[var\(--primary\)\] {
+      background: var(--primary) !important;
+      color: var(--primary-foreground) !important;
+      border-color: var(--primary) !important;
+    }
+    input[type="range"], input[type="checkbox"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--placeholder\)\] { color: var(--placeholder); }
+  </style>
+  <script>
+    (function() {
+      const mq = window.matchMedia('(prefers-color-scheme: light)');
+      function applyTheme() {
+        document.documentElement.classList.toggle('light', mq.matches);
+        window.dispatchEvent(new Event('themechange'));
+      }
+      applyTheme();
+      mq.addEventListener('change', applyTheme);
+    })();
+  </script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="back-nav"><a href="/dao/?index=1&amp;plates=models">← All CS Lattice, RGB, Contouring &amp; Neural Studies</a></div>
+  <div class="py-1.5 space-y-1.5 min-w-0">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnMacro" class="px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">1. Cortical Compression &amp; Laugh</button>
+        <button id="btnMicro" class="px-2.5 py-1 rounded border border-[var(--card-border)] hover:bg-[var(--card)] cursor-pointer">2. Single Spiking Neuron (0→1 Carry)</button>
+      </div>
+
+      <button id="actionBtn" class="px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">⚡ Replay Punchline</button>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block"></canvas>
+    </div>
+
+    <div class="pt-1 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+      <span id="cap">Two heavy, separate brain folders suddenly zip into 1 tiny rule: prediction error drops off a cliff (dopamine spike!), and the leftover tension vents out as laughter.</span>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+    const btnMacro = document.getElementById('btnMacro');
+    const btnMicro = document.getElementById('btnMicro');
+    const actionBtn = document.getElementById('actionBtn');
+    const cap = document.getElementById('cap');
+
+    let mode = 'macro'; // 'macro' | 'micro'
+
+    // ---------------- MACRO STATE (Cortical Compression + Dopamine + Laugh Vent) ----------------
+    // Timeline p in [0, 1] over 4.6 seconds (auto-plays & replays on click)
+    let macroStart = performance.now();
+    const MACRO_DUR = 4800;
+
+    // 6 nodes per distant cortical folder
+    const CLUSTER_OFFSETS = [];
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2;
+      CLUSTER_OFFSETS.push([Math.cos(a), Math.sin(a)]);
+    }
+
+    // Analytic curves for Macro traces over u in [0..1]:
+    // u in [0..0.42]: Setup builds heavy dual-folder tension & energy cost
+    // u = 0.44: Punchline lands! Instantaneous 12 -> 1 compression drop!
+    // u in [0.44..0.68]: Sharp phasic Dopamine burst from compression slope
+    // u in [0.48..0.95]: Excess prepared arousal vents via rhythmic Ha-Ha-Ha laughter bursts back to 0!
+    function macroCurves(u) {
+      let cost, tension, dopamine, laugh, zip;
+      if (u < 0.42) {
+        const s = u / 0.42;
+        cost = 0.25 + 0.68 * (1 - Math.pow(1 - s, 2));
+        tension = 0.15 + 0.78 * s;
+        dopamine = 0.06;
+        laugh = 0;
+        zip = 0;
+      } else {
+        const dt = (u - 0.42) / 0.58; // 0..1 after punchline
+        zip = Math.min(1, dt / 0.16);
+        // Representational cost drops steeply from 0.93 down to 0.12 (12 nodes -> 1 shared bit!)
+        cost = 0.12 + 0.81 * Math.exp(-dt * 11);
+        // Phasic dopamine peaks right on the steep compression drop
+        dopamine = 0.06 + 0.88 * Math.exp(-Math.pow((dt - 0.13) / 0.09, 2));
+        // Built-up tension vents out in rhythmic brainstem laughter pulses ("ha-ha-ha-ha")
+        const env = Math.exp(-dt * 3.4);
+        tension = 0.10 + 0.83 * env;
+        laugh = dt > 0.04 ? Math.max(0, Math.sin((dt - 0.04) * 34)) * env * 0.92 : 0;
+      }
+      return { cost, tension, dopamine, laugh, zip };
+    }
+
+    // ---------------- MICRO STATE (Integrate-and-Fire Neuron = "Nothing Past Measure" Carry) ----------------
+    let vMem = 0.15; // 0 = -70mV resting, 1.0 = -55mV threshold!
+    let spikes = []; // traveling action potentials along axon: { pos: 0..1 }
+    let nextScaleCount = 0; // downstream neuron counter (0..8)
+    let nextScaleFlash = 0;
+    const vHistory = new Array(150).fill(0.05);
+    let lastTickTs = performance.now();
+    let autoPulseAccum = 0;
+
+    function injectPulse(amount = 0.31) {
+      vMem += amount;
+      if (vMem >= 1.0) {
+        // THRESHOLD CROSSED ("Nothing in excess!") -> Flash spike & dump immediately back to 0!
+        vHistory.push(1.38); // action potential peak on scope
+        vHistory.shift();
+        vMem = 0.0;
+        spikes.push({ pos: 0 });
+      }
+    }
+
+    function tokens() {
+      const s = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.classList.contains('light');
+      const pick = (k, fb) => (s.getPropertyValue(k) || '').trim() || fb;
+      return {
+        isLight,
+        fg: pick('--foreground', isLight ? '#111827' : '#f3f4f6'),
+        muted: pick('--muted-foreground', isLight ? '#6b7280' : '#9ca3af'),
+        border: pick('--card-border', isLight ? 'rgba(0,0,0,0.15)' : 'rgba(255,255,255,0.16)'),
+        folderA: pick('--chart-1', '#3b82f6'),
+        folderB: pick('--chart-2', '#ec4899'),
+        dopa: pick('--success', '#10b981'),
+        laugh: pick('--warning', '#f59e0b'),
+        thresh: pick('--error', '#ef4444')
+      };
+    }
+
+    function alpha(col, a) {
+      if (col.startsWith('#')) {
+        let h = col.slice(1);
+        if (h.length === 3) h = h.split('').map(c => c + c).join('');
+        return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`;
+      }
+      if (col.startsWith('rgb(')) return col.replace('rgb(', 'rgba(').replace(')', `,${a})`);
+      if (col.startsWith('rgba(')) return col.replace(/,[^,]+\)$/, `,${a})`);
+      return col;
+    }
+
+    function drawMacro(w, h, tk, now) {
+      const elapsed = (now - macroStart) % (MACRO_DUR + 900);
+      const u = Math.min(1, elapsed / MACRO_DUR);
+      const cur = macroCurves(u);
+
+      // Top section (0 .. 138px): Two distant semantic networks collapsing into 1 shared circuit!
+      const topCy = 70;
+      const spread = Math.min(w * 0.27, 155) * (1 - cur.zip);
+      const leftCx = w * 0.5 - spread;
+      const rightCx = w * 0.5 + spread;
+      const rad = 26 * (1 - 0.72 * cur.zip);
+
+      // Phase label
+      ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = tk.fg;
+      const phaseTitle = u < 0.42
+        ? 'Stage 1 (Setup): Brain holds 2 heavy, separate models + braces for deep solemnity…'
+        : (u < 0.62
+            ? 'Stage 2 (Bisociation!): Both folders collapse into ONE 1-bit circuit → Dopamine burst!'
+            : 'Stage 3 (Overflow Vent): Prepared tension is now in excess → dumped via laughter!');
+      ctx.fillText(phaseTitle, 8, 15);
+
+      // Folder labels fade as they merge into the unified center label
+      if (cur.zip < 0.65) {
+        ctx.save();
+        ctx.globalAlpha = 1 - cur.zip * 1.4;
+        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = tk.folderA;
+        ctx.fillText('Temple Morality', leftCx, topCy - 36);
+        ctx.fillStyle = tk.folderB;
+        ctx.fillText('0 → ∞ Binary Math', rightCx, topCy - 36);
+        ctx.restore();
+      }
+
+      // Draw network edges & nodes for Folder A and Folder B
+      const ptsA = CLUSTER_OFFSETS.map(([ox, oy]) => [leftCx + ox * rad, topCy + 6 + oy * rad]);
+      const ptsB = CLUSTER_OFFSETS.map(([ox, oy]) => [rightCx + ox * rad, topCy + 6 + oy * rad]);
+
+      for (const [pts, col] of [[ptsA, tk.folderA], [ptsB, tk.folderB]]) {
+        ctx.save();
+        ctx.strokeStyle = alpha(col, 0.35 * (1 - 0.6 * cur.zip));
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            ctx.moveTo(pts[i][0], pts[i][1]);
+            ctx.lineTo(pts[j][0], pts[j][1]);
+          }
+        }
+        ctx.stroke();
+
+        for (const [px, py] of pts) {
+          ctx.beginPath();
+          ctx.fillStyle = alpha(col, 0.85 * (1 - 0.5 * cur.zip));
+          ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Unified compressed 1-bit node + radiating laughter ripples!
+      if (cur.zip > 0.1) {
+        const cx = w * 0.5, cy = topCy + 6;
+        if (cur.laugh > 0.05) {
+          ctx.save();
+          const rippleR = 14 + ((u - 0.44) * 190) % 52;
+          ctx.strokeStyle = alpha(tk.laugh, cur.laugh * 0.8);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rippleR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.fillStyle = alpha(tk.dopa, 0.24 * cur.zip);
+        ctx.arc(cx, cy, 17 * cur.zip, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.fillStyle = tk.dopa;
+        ctx.arc(cx, cy, 8.5 * cur.zip, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (cur.zip > 0.7) {
+          ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = tk.dopa;
+          ctx.textAlign = 'center';
+          ctx.fillText('1 Shared Rule (−88% RAM)', cx, cy - 16);
+        }
+        ctx.restore();
+      }
+
+      // Bottom section (142 .. 250px): Live Oscilloscope of Model Cost, Dopamine, and Laughter Dump
+      const gx0 = 12, gx1 = w - 12, gy0 = 150, gy1 = 232;
+      const gw = gx1 - gx0, gh = gy1 - gy0;
+
+      ctx.save();
+      ctx.strokeStyle = tk.border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(gx0, gy0, gw, gh);
+
+      // Punchline dashed vertical marker at u = 0.42
+      const pxPunch = gx0 + 0.42 * gw;
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = alpha(tk.fg, 0.3);
+      ctx.beginPath();
+      ctx.moveTo(pxPunch, gy0);
+      ctx.lineTo(pxPunch, gy1);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = tk.muted;
+      ctx.fillText('Punchline', pxPunch + 5, gy0 + 13);
+
+      // Draw traces up to current u
+      const steps = Math.max(2, Math.floor(u * 160));
+      const drawTrace = (fn, col, width) => {
+        ctx.beginPath();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = width;
+        for (let i = 0; i <= steps; i++) {
+          const uu = (i / 160);
+          if (uu > u) break;
+          const val = fn(macroCurves(uu));
+          const x = gx0 + uu * gw;
+          const y = gy1 - 6 - val * (gh - 14);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      };
+
+      drawTrace(c => c.cost, tk.folderA, 2.1);
+      drawTrace(c => c.dopamine, tk.dopa, 2.5);
+      drawTrace(c => c.laugh, tk.laugh, 2.1);
+
+      // Trace legend below scope
+      const ly = h - 5;
+      ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = tk.folderA;
+      ctx.fillText('━ Model Cost', gx0, ly);
+      ctx.fillStyle = tk.dopa;
+      ctx.fillText('━ Dopamine (Compression)', gx0 + 112, ly);
+      if (w >= 470) {
+        ctx.fillStyle = tk.laugh;
+        ctx.fillText('━ Laugh Valve (Excess Dump)', gx0 + 308, ly);
+      }
+      ctx.restore();
+    }
+
+    function drawMicro(w, h, tk, now) {
+      const dt = Math.min(0.05, (now - lastTickTs) / 1000);
+      lastTickTs = now;
+
+      // Gentle passive leak + periodic synaptic input pulses so user watches it count & carry!
+      vMem = Math.max(0, vMem - dt * 0.06);
+      autoPulseAccum += dt;
+      if (autoPulseAccum >= 0.85) {
+        autoPulseAccum = 0;
+        injectPulse(0.30);
+      }
+
+      // Record membrane history (unless spike peak was just pushed)
+      if (vHistory[vHistory.length - 1] <= 1.05) {
+        vHistory.push(vMem);
+        vHistory.shift();
+      } else {
+        vHistory.push(0.0);
+        vHistory.shift();
+      }
+
+      // Advance traveling spikes along axon
+      const activeSpikes = [];
+      for (const sp of spikes) {
+        sp.pos += dt * 1.65;
+        if (sp.pos >= 1.0) {
+          nextScaleCount = (nextScaleCount + 1) % 9;
+          nextScaleFlash = 1.0;
+        } else {
+          activeSpikes.push(sp);
+        }
+      }
+      spikes = activeSpikes;
+      nextScaleFlash = Math.max(0, nextScaleFlash - dt * 2.4);
+
+      // Top section (0 .. 125px): Soma -> Axon -> Downstream Next-Scale Neuron
+      ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = tk.fg;
+      ctx.fillText('Integrate-and-Fire Neuron: Refuses anything past −55 mV → resets to 0 & carries 1 spike', 8, 15);
+
+      const somaX = Math.max(66, w * 0.16);
+      const nextX = Math.min(w - 72, w * 0.83);
+      const midY = 74;
+      const somaR = 26;
+
+      // Axon cable
+      ctx.save();
+      ctx.strokeStyle = alpha(tk.fg, 0.25);
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(somaX + somaR, midY);
+      ctx.lineTo(nextX - 24, midY);
+      ctx.stroke();
+
+      // Traveling '1' Action Potential Spikes on Axon!
+      for (const sp of spikes) {
+        const sx = (somaX + somaR) + sp.pos * (nextX - 24 - (somaX + somaR));
+        ctx.beginPath();
+        ctx.fillStyle = alpha(tk.dopa, 0.28);
+        ctx.arc(sx, midY, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.fillStyle = tk.dopa;
+        ctx.arc(sx, midY, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = tk.dopa;
+        ctx.textAlign = 'center';
+        ctx.fillText('carry 1', sx, midY - 14);
+      }
+      ctx.restore();
+
+      // Soma (fills up with blue charge from bottom to top up to threshold ring!)
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(somaX, midY, somaR, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = alpha(tk.fg, 0.06);
+      ctx.fillRect(somaX - somaR, midY - somaR, somaR * 2, somaR * 2);
+
+      const fillH = Math.min(1, vMem) * (somaR * 2);
+      ctx.fillStyle = vMem > 0.78 ? alpha(tk.thresh, 0.65) : alpha(tk.folderA, 0.65);
+      ctx.fillRect(somaX - somaR, midY + somaR - fillH, somaR * 2, fillH);
+      ctx.restore();
+
+      // Soma threshold border
+      ctx.save();
+      ctx.strokeStyle = tk.thresh;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 2]);
+      ctx.beginPath();
+      ctx.arc(somaX, midY, somaR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const mv = Math.round(-70 + vMem * 15);
+      ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = tk.fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(`${mv} mV`, somaX, midY + 4);
+      ctx.fillStyle = tk.muted;
+      ctx.fillText('Soma (0..1)', somaX, midY + somaR + 16);
+      ctx.restore();
+
+      // Downstream Next-Scale Neuron
+      ctx.save();
+      if (nextScaleFlash > 0.02) {
+        ctx.beginPath();
+        ctx.fillStyle = alpha(tk.dopa, 0.3 * nextScaleFlash);
+        ctx.arc(nextX, midY, 30, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.fillStyle = alpha(tk.dopa, 0.16);
+      ctx.strokeStyle = tk.dopa;
+      ctx.lineWidth = 2;
+      ctx.arc(nextX, midY, 23, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = '700 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = tk.fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(`×${nextScaleCount}`, nextX, midY + 5);
+      ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = tk.muted;
+      ctx.fillText('Next Scale', nextX, midY + somaR + 16);
+      ctx.restore();
+
+      // Bottom section (136 .. 234px): Live Membrane Voltage Scope showing strict -55mV cap!
+      const gx0 = 12, gx1 = w - 12, gy0 = 138, gy1 = 232;
+      const gw = gx1 - gx0, gh = gy1 - gy0;
+
+      ctx.save();
+      ctx.strokeStyle = tk.border;
+      ctx.strokeRect(gx0, gy0, gw, gh);
+
+      // Threshold dashed red line (-55 mV = "Measure")
+      const yThresh = gy1 - 12 - 1.0 * (gh - 32);
+      const yRest = gy1 - 12;
+      ctx.strokeStyle = alpha(tk.thresh, 0.75);
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(gx0, yThresh);
+      ctx.lineTo(gx1, yThresh);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = tk.thresh;
+      ctx.fillText('−55 mV Bound ("Nothing past measure")', gx0 + 6, yThresh - 5);
+      ctx.fillStyle = tk.muted;
+      ctx.fillText('−70 mV (0)', gx0 + 6, yRest - 4);
+
+      // Voltage waveform
+      ctx.beginPath();
+      ctx.strokeStyle = tk.folderA;
+      ctx.lineWidth = 2.2;
+      for (let i = 0; i < vHistory.length; i++) {
+        const x = gx0 + (i / (vHistory.length - 1)) * gw;
+        const y = gy1 - 12 - vHistory[i] * (gh - 32);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function frame(now) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = wrap.clientWidth || 640;
+      const h = 252;
+
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.height = `${h}px`;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const tk = tokens();
+      if (mode === 'macro') drawMacro(w, h, tk, now);
+      else drawMicro(w, h, tk, now);
+
+      requestAnimationFrame(frame);
+    }
+
+    function setMode(m) {
+      mode = m;
+      const on = 'px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
+      const off = 'px-2.5 py-1 rounded border border-[var(--card-border)] hover:bg-[var(--card)] cursor-pointer';
+      btnMacro.className = m === 'macro' ? on : off;
+      btnMicro.className = m === 'micro' ? on : off;
+      if (m === 'macro') {
+        macroStart = performance.now();
+        actionBtn.textContent = '⚡ Replay Punchline';
+        cap.textContent = 'Two heavy, separate brain folders suddenly zip into 1 tiny rule: prediction error drops off a cliff (dopamine spike!), and the leftover tension vents out as laughter.';
+      } else {
+        lastTickTs = performance.now();
+        actionBtn.textContent = '+1 Synaptic Input';
+        cap.textContent = 'Click "+1 Synaptic Input": membrane voltage climbs toward −55 mV, refuses to store excess locally, dumps straight back to −70 mV (0), and carries one spike (1) to the next scale.';
+      }
+    }
+
+    btnMacro.addEventListener('click', () => setMode('macro'));
+    btnMicro.addEventListener('click', () => setMode('micro'));
+    actionBtn.addEventListener('click', () => {
+      if (mode === 'macro') macroStart = performance.now();
+      else injectPulse(0.36);
+    });
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

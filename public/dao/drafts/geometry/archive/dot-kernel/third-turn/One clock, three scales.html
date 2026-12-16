@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>One clock, three scales</title><style>
+*{box-sizing:border-box}body{margin:0;background:white;color:#191919;font:15px/1.45 system-ui,sans-serif}main{max-width:800px;margin:auto;padding:8px 18px}canvas{width:100%;height:min(60vh,460px);display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}section{text-align:center}output{display:block;white-space:pre;font:22px ui-monospace,monospace}small{color:#686868}p{margin:8px 0}input{width:100%;accent-color:#191919}nav{display:flex;justify-content:center;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}button,select{font:inherit;padding:5px 10px;border:1px solid #aaa;background:white;color:#171717;border-radius:3px}button{cursor:pointer}#step{background:#171717;color:white}</style>
+<main><canvas tabindex="0" aria-label="Drag or use arrow keys to orbit the three tetrahedral loops"></canvas><section><output id="bits"></output><small>carry　 /　 large　 /　 middle　 /　 small</small><p id="status"></p><input aria-label="Tick from zero to 512" id="slider" type="range" min="0" max="512" value="63"><nav><button id="play">Play</button><button id="back">Back</button><button id="step">One tick</button><button id="eight">+8</button><button id="sixtyfour">+64</button><button id="seam">Before 64</button><button id="reset">Restart</button><select id="rate" aria-label="Ticks per second"><option>1</option><option selected>2</option><option>4</option><option>8</option></select> Hz</nav><small>Drag to orbit. Every eight ticks of one loop advance the next loop once.</small></section></main>
+<script>
+
+// A unit-edge regular tetrahedron with its first vertex at the origin.
+// The seed's marked entry face is OAB. The mark orders its two forward branches.
+const origin = [0, 0, 0];
+const seed = [[1, 0, 0], [.5, Math.sqrt(3)/2, 0], [.5, Math.sqrt(3)/6, Math.sqrt(2/3)]];
+const width = 3, period = 2 ** width;
+function flip(corners, opposite) {
+  const a = corners[(opposite+1)%3], b = corners[(opposite+2)%3], c = corners[opposite];
+  const next = corners.slice();
+  // c projects to (a+b)/3 on the plane through O,a,b.
+  next[opposite] = c.map((v,i) => 2*(a[i]+b[i])/3-v);
+  return next;
+}
+function kernel(tick) {
+  const word = tick % period, carry = Math.floor(tick / period);
+  let corners = seed, incoming = 2, inside = word-3, path = '';
+  for (let depth = width-2; depth>0 && inside>0; depth--) {
+    // A forward edge, a complete child tour, and that same edge in reverse.
+    const branchTicks = 2 ** (depth+1)-2;
+    if (inside === branchTicks || inside === 2*branchTicks) break;
+    const bit = Number(inside>branchTicks);
+    inside -= bit*branchTicks+1;
+    incoming = (incoming+1+bit)%3;
+    corners = flip(corners,incoming);
+    path += bit;
+  }
+  return {word,carry,center:carry%2,corners:corners.slice(0,Math.min(3,word)),path};
+}
+function trace() {
+  const points=[],ids=new Map(),states=[];
+  function record(p,t){
+    const key=p.map(v=>Math.round(v*1e9)).join(',');
+    if(!ids.has(key)){ids.set(key,points.length);points.push({p,first:t})}
+    return ids.get(key);
+  }
+  for(let n=0;n<period;n++){
+    const s=kernel(n),corners=s.corners.map(p=>record(p,n));
+    const previous=states[n-1]?.corners||[];
+    const changed=corners.findIndex((id,i)=>id!==previous[i]);
+    states.push({corners,changed,old:previous[changed]??-1,count:points.length});
+  }
+  return {points,states};
+}
+
+
+const cycle = trace();
+const powers = [1, 8, 64];
+const stepNames = ['point','line','triangle','home','first branch out','first branch home','second branch out','second branch home'];
+function scene(t) {
+  const ticks = powers.map(p=>Math.floor(t/p));
+  const states = ticks.map(kernel);
+  const lines=[], dots=[], centers=[];
+  let anchor = origin, length=1;
+  for(let level=2;level>=0;level--){
+    const s=states[level], f=cycle.states[s.word], clock=ticks[level];
+    const put=p=>p.map((v,i)=>anchor[i]+length*v);
+    centers[level]=anchor;
+    const childCorner = s.corners[0] || seed[0];
+    // On a multi-place carry, the completed lower traces clear together.
+    const started = level===0 || t>=powers[level];
+    const cleared = level<2 && t>0 && t%(powers[level]*64)===0;
+    const visible = started && !cleared;
+    if(visible){
+      const vertices=[anchor,...s.corners.map(put)];
+      for(let j=1;j<vertices.length;j++)for(let i=0;i<j;i++){
+        const fixed=i!==f.changed+1&&j!==f.changed+1;
+        lines.push([vertices[i],vertices[j],(fixed?80:132)-level*19,1.05+.36*level]);
+      }
+      if(f.old>=0)dots.push([put(cycle.points[f.old].p),2.6+level*.7,255,138,1]);
+      s.corners.forEach((p,j)=>{
+        if(level>0 && j===0)return;
+        dots.push([put(p),3.2+level*.7+(j===f.changed?.9:0),35,255,1]);
+      });
+      dots.push([anchor,4.9+.9*level,s.center?18:255,22,1.65]);
+    }
+    anchor=put(childCorner);length*=.41;
+  }
+  const words=states.map(s=>s.word);
+  const bits=[Math.floor(t/512),...words.slice().reverse().map(w=>w.toString(2).padStart(3,'0'))].join('  |  ');
+  let status=['Large','Middle','Small'].map((l,j)=>l+' · '+stepNames[words[2-j]]).join('     /     ');
+  if(t===64)status='One middle turn · first large corner';
+  if(t===512)status='Eight large steps · carry';
+  return {t,lines,dots,bits,status,centers};
+}
+
+const frames=Array.from({length:513},(_,t)=>scene(t));
+const $=id=>document.getElementById(id),c=document.querySelector('canvas'),ctx=c.getContext('2d');
+let tick=63,yaw=5.7,elev=-.3,scale=1,ox=0,oy=0,playing=false,start=performance.now(),base=0,drag;
+function project([x,y,z]){const v=z*Math.cos(yaw)-x*Math.sin(yaw);return [x*Math.cos(yaw)+z*Math.sin(yaw),-(y*Math.cos(elev)-v*Math.sin(elev))]}
+function screen(p){const [x,y]=project(p);return [x*scale+ox,y*scale+oy]}
+function layout(){
+ const w=c.clientWidth,h=c.clientHeight,d=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(w*d);c.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);
+ const pts=frames.flatMap(f=>f.dots.map(v=>project(v[0]))),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+ scale=Math.min(w*.79/(right-left),h*.84/(bottom-top));ox=w/2-scale*(right+left)/2;oy=h/2-scale*(top+bottom)/2;draw()
+}
+const gray=g=>'rgb('+[g,g,g].join(',')+')';
+function draw(){const f=frames[tick];ctx.clearRect(0,0,c.clientWidth,c.clientHeight);
+ for(const [p,q,g,w] of f.lines){ctx.beginPath();ctx.moveTo(...screen(p));ctx.lineTo(...screen(q));ctx.strokeStyle=gray(g);ctx.lineWidth=w;ctx.stroke()}
+ for(const [p,r,g,k,w] of f.dots){ctx.beginPath();ctx.arc(...screen(p),r,0,2*Math.PI);ctx.fillStyle=gray(g);ctx.fill();if(k>=0){ctx.strokeStyle=gray(k);ctx.lineWidth=w;ctx.stroke()}}
+ $('bits').textContent=f.bits;$('status').textContent='Tick '+tick+' · '+f.status;$('slider').value=tick;
+}
+function run(on){playing=on;base=tick;start=performance.now();$('play').textContent=on?'Pause':tick===512?'Replay':'Play'}
+function jump(n){tick=Math.max(0,Math.min(512,n));run(false);draw()}
+$('back').onclick=()=>jump(tick-1);$('step').onclick=()=>jump(tick+1);$('reset').onclick=()=>jump(0);$('eight').onclick=()=>jump(tick+8);$('sixtyfour').onclick=()=>jump(tick+64);$('seam').onclick=()=>jump(63);$('slider').oninput=e=>jump(+e.target.value);
+$('play').onclick=()=>{if(!playing&&tick===512){tick=0;draw()}run(!playing)};$('rate').onchange=()=>run(playing);
+function frame(now){if(playing){const t=Math.min(512,base+Math.floor(Math.max(0,now-start)*Number($('rate').value)/1000));if(t!==tick){tick=t;draw();if(t===512)run(false)}}requestAnimationFrame(frame)}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};c.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.008;elev-=(e.clientY-drag[1])*.008;drag=[e.clientX,e.clientY];layout()}};
+c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+c.onkeydown=e=>{const delta={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(delta){e.preventDefault();yaw+=delta[0];elev+=delta[1];layout()}};
+window.addEventListener('resize',layout);layout();requestAnimationFrame(frame);
+</script></html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Fastest Circle Formation: Van der Corput Bit-Reversed Angles vs. 2^k Carry Bisection</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-1.5 space-y-2 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1.5">
+        <button id="prev" class="px-2 py-1 rounded border border-[var(--card-border)] font-mono">-1</button>
+        <button id="next" class="px-2.5 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)] font-mono">+1 Tick</button>
+        <button id="carryBtn" class="px-2.5 py-1 rounded border border-[var(--card-border)] font-mono">×2 (Next Carry)</button>
+        <button id="playBtn" class="px-2 py-1 rounded border border-[var(--card-border)]">Play</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="sl" type="range" min="1" max="32" value="3" class="w-24 sm:w-32 accent-[var(--foreground)]" />
+        <span id="readout" class="font-mono">3 pts</span>
+      </div>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+
+    // Van der Corput base-2 radical inverse: maps n = 0, 1, 2, 3... to 0.b0 b1 b2... in [0, 1)
+    function vdc2(n) {
+      let res = 0, denom = 2;
+      while (n > 0) {
+        res += (n & 1) / denom;
+        n >>= 1;
+        denom *= 2;
+      }
+      return res;
+    }
+
+    let nPts = 3; // start at 3 so user immediately sees 3 ticks uniquely lock in the circle!
+    let playing = false;
+    let lastBeat = performance.now();
+
+    function css(name, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+    }
+
+    function drawPolyOnCircle(angles, cx, cy, R, newestAngle, fg, muted, bg) {
+      // Faint true circle reference (uniquely locked in once angles.length >= 3!)
+      if (angles.length >= 3) {
+        ctx.save();
+        ctx.strokeStyle = muted;
+        ctx.globalAlpha = 0.25;
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Faint + cross when >= 4 points
+      if (angles.length >= 4) {
+        ctx.save();
+        ctx.strokeStyle = muted;
+        ctx.globalAlpha = 0.18;
+        ctx.beginPath();
+        ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy);
+        ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const sorted = [...angles].sort((a, b) => a - b);
+
+      // Draw polygon perimeter connecting points in angular order around the circle
+      if (sorted.length >= 2) {
+        ctx.save();
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        sorted.forEach((ang, idx) => {
+          const px = cx + Math.cos(ang) * R;
+          const py = cy + Math.sin(ang) * R;
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        if (sorted.length >= 3) ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw vertices
+      const dotR = sorted.length >= 24 ? 2.4 : (sorted.length >= 12 ? 3.3 : 4.6);
+      sorted.forEach(ang => {
+        const px = cx + Math.cos(ang) * R;
+        const py = cy + Math.sin(ang) * R;
+        const isNew = newestAngle !== null && Math.abs(ang - newestAngle) < 1e-6;
+        ctx.beginPath();
+        ctx.arc(px, py, isNew ? dotR + 2 : dotR, 0, Math.PI * 2);
+        ctx.fillStyle = fg;
+        ctx.fill();
+        if (isNew && sorted.length < 32) {
+          ctx.save();
+          ctx.strokeStyle = fg;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.arc(px, py, dotR + 5.5, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+      });
+    }
+
+    function frame(now) {
+      if (playing && now - lastBeat > 420) {
+        nPts = (nPts % 32) + 1;
+        document.getElementById('sl').value = nPts;
+        lastBeat = now;
+      }
+
+      const carries = Math.ceil(Math.log2(Math.max(1, nPts))); // 0..5 carries
+      const powPts = 1 << carries; // 1, 2, 4, 8, 16, 32
+      document.getElementById('readout').textContent = `${nPts} ticks (${carries} carries)`;
+
+      const W = Math.max(300, wrap.clientWidth);
+      const stacked = W < 460;
+      const H = stacked ? 360 : 225;
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.height = H + 'px';
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = css('--foreground', '#fff');
+      const muted = css('--muted-foreground', '#888');
+      const bg = css('--background', '#000');
+      const border = css('--card-border', '#333');
+
+      const lx = stacked ? W * 0.5 : W * 0.25, ly = stacked ? 95 : 108;
+      const rx = stacked ? W * 0.5 : W * 0.75, ry = stacked ? 270 : 108;
+      const R = stacked ? 56 : Math.min(66, W * 0.14);
+
+      ctx.strokeStyle = border;
+      ctx.beginPath();
+      if (stacked) { ctx.moveTo(16, 182); ctx.lineTo(W - 16, 182); }
+      else { ctx.moveTo(W * 0.5, 12); ctx.lineTo(W * 0.5, H - 24); }
+      ctx.stroke();
+
+      ctx.font = '600 12px monospace';
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(`1 DOT / TICK (${nPts} ticks)`, lx, stacked ? 18 : 18);
+      ctx.fillText(`DOUBLING / CARRY (Carry ${carries} → ${powPts}-gon)`, rx, stacked ? 200 : 18);
+
+      // Left: Sequential bit-reversed counter 0 .. nPts-1
+      const seqAngles = [];
+      for (let i = 0; i < nPts; i++) {
+        seqAngles.push(vdc2(i) * Math.PI * 2 - Math.PI / 2);
+      }
+      drawPolyOnCircle(seqAngles, lx, ly, R, seqAngles[seqAngles.length - 1], fg, muted, bg);
+
+      // Right: Parallel carry level 2^carries
+      const powAngles = [];
+      for (let i = 0; i < powPts; i++) {
+        powAngles.push((i / powPts) * Math.PI * 2 - Math.PI / 2);
+      }
+      drawPolyOnCircle(powAngles, rx, ry, R, null, fg, muted, bg);
+
+      // Percentage of true circle perimeter 2*pi*R reached by regular powPts-gon: (powPts * sin(pi / powPts)) / pi
+      const pct = powPts < 3 ? 0 : ((powPts * Math.sin(Math.PI / powPts)) / Math.PI * 100);
+      ctx.font = '12px sans-serif';
+      ctx.fillStyle = muted;
+      const note = nPts === 1 ? '1 tick = Point.'
+        : nPts === 2 ? '2 ticks = Diameter line (0°, 180°).'
+        : nPts === 3 ? '3 ticks (1st carry!) = Triangle → uniquely locks in the exact circle!'
+        : nPts === 4 ? '4 ticks (2 carries) = 2D + Cross & Square.'
+        : `Carry ${carries} (${powPts}-gon) reaches ${pct.toFixed(2)}% of a smooth circle.`;
+      ctx.fillText(note, W * 0.5, H - 8);
+
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+
+    function setN(v) {
+      nPts = v;
+      document.getElementById('sl').value = nPts;
+    }
+    document.getElementById('next').onclick = () => {
+      playing = false; document.getElementById('playBtn').textContent = 'Play';
+      setN((nPts % 32) + 1);
+    };
+    document.getElementById('prev').onclick = () => {
+      playing = false; document.getElementById('playBtn').textContent = 'Play';
+      setN(((nPts + 30) % 32) + 1);
+    };
+    document.getElementById('carryBtn').onclick = () => {
+      playing = false; document.getElementById('playBtn').textContent = 'Play';
+      const nextPow = nPts >= 32 ? 1 : Math.min(32, 1 << (Math.floor(Math.log2(nPts)) + 1));
+      setN(nextPow);
+    };
+    document.getElementById('sl').oninput = (e) => {
+      playing = false; document.getElementById('playBtn').textContent = 'Play';
+      setN(Number(e.target.value));
+    };
+    document.getElementById('playBtn').onclick = (e) => {
+      playing = !playing;
+      e.target.textContent = playing ? 'Pause' : 'Play';
+    };
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

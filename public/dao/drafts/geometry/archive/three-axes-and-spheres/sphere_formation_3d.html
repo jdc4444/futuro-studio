@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>3D Geodesic Sphere Formation with Tilted Equatorial Great Circles</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-1.5 space-y-2 min-w-0">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1">
+        <button id="prevBtn" class="px-2 py-1 rounded border border-[var(--card-border)] font-mono">-1</button>
+        <button id="nextBtn" class="px-2.5 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)] font-mono">+1 Step</button>
+        <button id="playBtn" class="px-2 py-1 rounded border border-[var(--card-border)]">Pause</button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <input id="sl" type="range" min="0" max="10" value="0" class="w-20 sm:w-28 accent-[var(--foreground)]" />
+        <button id="camBtn" class="px-2 py-1 rounded border border-[var(--card-border)]">Camera: Fixed (2× Shells)</button>
+      </div>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block cursor-grab"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+
+    function norm(v) {
+      const L = Math.hypot(v[0], v[1], v[2]) || 1;
+      return [v[0] / L, v[1] / L, v[2] / L];
+    }
+
+    // Build geodesic binary bisection levels 0..3 on unit sphere R = 1
+    function buildGeodesic(level) {
+      let verts = [
+        [1,0,0], [-1,0,0], [0,1,0], [0,-1,0], [0,0,1], [0,0,-1]
+      ];
+      let faces = [
+        [0,2,4], [4,2,1], [1,2,5], [5,2,0],
+        [4,3,0], [1,3,4], [5,3,1], [0,3,5]
+      ];
+      for (let l = 0; l < level; l++) {
+        const midCache = new Map();
+        const getMid = (i, j) => {
+          const key = i < j ? `${i}_${j}` : `${j}_${i}`;
+          if (midCache.has(key)) return midCache.get(key);
+          const a = verts[i], b = verts[j];
+          const idx = verts.length;
+          verts.push(norm([(a[0]+b[0])*0.5, (a[1]+b[1])*0.5, (a[2]+b[2])*0.5]));
+          midCache.set(key, idx);
+          return idx;
+        };
+        const nextFaces = [];
+        for (const [a, b, c] of faces) {
+          const ab = getMid(a, b), bc = getMid(b, c), ca = getMid(c, a);
+          nextFaces.push([a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]);
+        }
+        faces = nextFaces;
+      }
+      return { verts, faces };
+    }
+
+    const geoLevels = [0, 1, 2, 3].map(buildGeodesic);
+
+    // Cube / dual-tetrahedra corners normalized onto the SAME unit sphere R = 1!
+    const S3 = 1 / Math.sqrt(3);
+    const evenTet = [[-S3,-S3,-S3],[S3,S3,-S3],[S3,-S3,S3],[-S3,S3,S3]];
+    const oddTet  = [[S3,-S3,-S3],[-S3,S3,-S3],[-S3,-S3,S3],[S3,S3,S3]];
+
+    // 11 clean stages (0..10):
+    // 0: Point (0D)
+    // 1: Line (1D — 2 pts on equator)
+    // 2: Triangle (2D — 3 pts: FASTEST CIRCLE LOCKED IN at 3 ticks!)
+    // 3: 2D + & Square (4 pts on equatorial circle)
+    // 4: 3D + & 1st Pyramid (4 non-flat pts: FASTEST 3D SPHERE LOCKED IN!)
+    // 5: Dual Pyramids + 3D + Core (8 corners + 6 tips on R = 1)
+    // 6: Binary Bisect Carry 1 (32 spherical triangles)
+    // 7: Binary Bisect Carry 2 (128 spherical triangles)
+    // 8: Binary Bisect Carry 3 (512 triangles = Smooth 3D Sphere R = 1!)
+    // 9: Carry Outward → Outer Sphere 2 (R = 2, 8× volume) unfolds around Sphere 1!
+    // 10: Carry Outward → Outer Sphere 3 (R = 4, 64× volume) unfolds around Spheres 1 & 2!
+    const stageLabels = [
+      'Step 1 · Point (0D origin)',
+      'Step 2 · 1D Line (first bit opens X)',
+      'Step 3 · 2D Triangle — Fastest Circle locked in (3 ticks / 1st carry!)',
+      'Step 4 · 2D + Cross & Square on equatorial circle',
+      'Step 5 · 3rd 90° axis opens — 1st Pyramid (4 pts) locks in 3D Sphere!',
+      'Step 6 · Dual Pyramids + 3D + Core (all corners on R = 1 sphere)',
+      'Step 7 · Binary Bisection 1 (32 faces — splitting every arc in half)',
+      'Step 8 · Binary Bisection 2 (128 faces — 98.5% spherical)',
+      'Step 9 · Binary Bisection 3 (512 faces — Smooth 3D Sphere at R = 1!)',
+      'Step 10 · Carry! Completed Sphere 1 spawns Outer Sphere 2 (R = 2, 8× volume)',
+      'Step 11 · Next Carry! Sphere 2 spawns Outer Sphere 3 (R = 4, 64× volume)'
+    ];
+
+    let stage = 0; // 0..10
+    let playing = true;
+    let pullback = false;
+    let curZoom = 1.0;
+    let yaw = 0.55, pitch = 0.32;
+    let drag = false, lx = 0, ly = 0;
+    let lastBeat = performance.now();
+
+    function css(name, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+    }
+
+    function rot3(v) {
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = v[0] * cyw - v[2] * syw;
+      const z1 = v[0] * syw + v[2] * syw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const y2 = v[1] * cp - z1 * sp;
+      const z2 = v[1] * sp + z1 * cp; // +z2 faces viewer
+      return [x1, y2, z2];
+    }
+
+    function proj(v, radius, cx, cy, sc) {
+      const [x, y, z] = rot3(v);
+      return { px: cx + x * radius * sc, py: cy - y * radius * sc, z };
+    }
+
+    function drawGreatCircle(radius, cx, cy, sc, plane, col, alpha, dashed) {
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 1.3;
+      if (dashed) ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      const N = 56;
+      for (let i = 0; i <= N; i++) {
+        const a = (i / N) * Math.PI * 2;
+        const c = Math.cos(a), s = Math.sin(a);
+        const v = plane === 'xz' ? [c, 0, s] : (plane === 'xy' ? [c, s, 0] : [0, c, s]);
+        const p = proj(v, radius, cx, cy, sc);
+        if (i === 0) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawGeodesicSphere(level, radius, cx, cy, sc, strokeCol, fillCol, alphaScale) {
+      const { verts, faces } = geoLevels[level];
+      const rVerts = verts.map(v => {
+        const [x, y, z] = rot3(v);
+        return { px: cx + x * radius * sc, py: cy - y * radius * sc, x, y, z };
+      });
+
+      // Collect front-facing triangles (normal.z > 0 in camera space!)
+      const front = [];
+      for (const [ia, ib, ic] of faces) {
+        const a = rVerts[ia], b = rVerts[ib], c = rVerts[ic];
+        // Cross product in 2D screen space (note py is inverted y)
+        const crossZ = (b.px - a.px) * (c.py - a.py) - (b.py - a.py) * (c.px - a.px);
+        const avgZ = (a.z + b.z + c.z) / 3;
+        if (crossZ < 0 || avgZ > 0) {
+          // Simple directional light from (-0.4, +0.6, +0.7)
+          const nx = (a.x + b.x + c.x) / 3;
+          const ny = (a.y + b.y + c.y) / 3;
+          const nz = avgZ;
+          const light = Math.max(0.15, nx * -0.35 + ny * 0.55 + nz * 0.75);
+          front.push({ a, b, c, avgZ, light });
+        }
+      }
+      front.sort((u, v) => u.avgZ - v.avgZ);
+
+      const wireAlpha = (level === 3 ? 0.22 : (level === 2 ? 0.36 : 0.55)) * alphaScale;
+      front.forEach(({ a, b, c, light }) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(a.px, a.py);
+        ctx.lineTo(b.px, b.py);
+        ctx.lineTo(c.px, c.py);
+        ctx.closePath();
+
+        ctx.fillStyle = fillCol;
+        ctx.globalAlpha = (0.04 + light * 0.14) * alphaScale;
+        ctx.fill();
+
+        ctx.strokeStyle = strokeCol;
+        ctx.globalAlpha = wireAlpha;
+        ctx.lineWidth = level >= 2 ? 0.85 : 1.2;
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Clean outer silhouette rim
+      ctx.save();
+      ctx.strokeStyle = strokeCol;
+      ctx.globalAlpha = 0.55 * alphaScale;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * sc, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawTet(tet, radius, cx, cy, sc, col, dashed, alpha) {
+      const pts = tet.map(v => proj(v, radius, cx, cy, sc));
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 1.7;
+      if (dashed) ctx.setLineDash([4, 3]);
+      for (let i = 0; i < 4; i++) {
+        for (let j = i + 1; j < 4; j++) {
+          ctx.beginPath(); ctx.moveTo(pts[i].px, pts[i].py); ctx.lineTo(pts[j].px, pts[j].py); ctx.stroke();
+        }
+      }
+      ctx.restore();
+      pts.forEach(p => {
+        ctx.beginPath(); ctx.arc(p.px, p.py, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = col; ctx.globalAlpha = alpha; ctx.fill(); ctx.globalAlpha = 1;
+      });
+    }
+
+    function frame(now) {
+      if (playing && now - lastBeat > 1100) {
+        stage = (stage + 1) % 11;
+        document.getElementById('sl').value = stage;
+        lastBeat = now;
+      }
+      if (!drag) yaw += 0.006;
+
+      // Zoom handling: R=1 for stages 0..8, R=2 for stage 9, R=4 for stage 10
+      let targetZoom = 1.0;
+      if (stage === 9) targetZoom = 0.50;
+      else if (stage === 10) targetZoom = 0.25;
+      if (!pullback && stage < 9) targetZoom = 1.0;
+      curZoom += (targetZoom - curZoom) * 0.11;
+
+      const W = Math.max(300, wrap.clientWidth);
+      const H = 255;
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.height = H + 'px';
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = css('--foreground', '#fff');
+      const muted = css('--muted-foreground', '#888');
+      const c1 = css('--chart-1', '#3b82f6');
+      const c2 = css('--chart-2', '#f59e0b');
+
+      const cx = W * 0.5, cy = H * 0.46;
+      const sc = Math.min(82, H * 0.34) * curZoom;
+
+      // Central axes (+): 1 axis at stage 1, 2 axes at stages 2..3, 3 axes at stages >= 4
+      const nAxes = stage === 0 ? 0 : (stage === 1 ? 1 : (stage <= 3 ? 2 : 3));
+      const axes = [
+        [[-1,0,0],[1,0,0]],
+        [[0,0,-1],[0,0,1]], // 2nd axis in horizontal equatorial plane so stages 1..3 clearly form the equatorial circle!
+        [[0,-1,0],[0,1,0]]  // 3rd perpendicular vertical axis opens 3D at stage 4!
+      ];
+      const axisScale = pullback && stage >= 9 ? (stage === 9 ? 2 : 4) : 1;
+      for (let a = 0; a < nAxes; a++) {
+        const p1 = proj(axes[a][0], axisScale, cx, cy, sc);
+        const p2 = proj(axes[a][1], axisScale, cx, cy, sc);
+        ctx.save();
+        ctx.strokeStyle = c2;
+        ctx.globalAlpha = stage >= 6 ? 0.30 : 0.75;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(p1.px, p1.py); ctx.lineTo(p2.px, p2.py); ctx.stroke();
+        ctx.restore();
+      }
+
+      if (stage === 0) {
+        // 0D Point
+        ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = fg; ctx.fill();
+
+      } else if (stage === 1) {
+        // 1D Line
+        const p1 = proj([-1,0,0], 1, cx, cy, sc), p2 = proj([1,0,0], 1, cx, cy, sc);
+        ctx.strokeStyle = fg; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(p1.px, p1.py); ctx.lineTo(p2.px, p2.py); ctx.stroke();
+        [p1, p2].forEach(p => { ctx.beginPath(); ctx.arc(p.px, p.py, 5.5, 0, Math.PI * 2); ctx.fillStyle = fg; ctx.fill(); });
+
+      } else if (stage === 2) {
+        // 2D Triangle -> locks in the exact Equatorial Circle in 3 ticks!
+        drawGreatCircle(1, cx, cy, sc, 'xz', fg, 0.55, true);
+        const tri = [[1,0,0], [-1,0,0], [0,0,1]].map(v => proj(v, 1, cx, cy, sc));
+        ctx.strokeStyle = fg; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(tri[0].px, tri[0].py); ctx.lineTo(tri[1].px, tri[1].py); ctx.lineTo(tri[2].px, tri[2].py); ctx.closePath(); ctx.stroke();
+        tri.forEach(p => { ctx.beginPath(); ctx.arc(p.px, p.py, 5.5, 0, Math.PI * 2); ctx.fillStyle = fg; ctx.fill(); });
+
+      } else if (stage === 3) {
+        // 2D + & Square on Equatorial Circle
+        drawGreatCircle(1, cx, cy, sc, 'xz', fg, 0.65, true);
+        const sq = [[1,0,0], [0,0,1], [-1,0,0], [0,0,-1]].map(v => proj(v, 1, cx, cy, sc));
+        ctx.strokeStyle = fg; ctx.lineWidth = 2;
+        ctx.beginPath(); sq.forEach((p, i) => i === 0 ? ctx.moveTo(p.px, p.py) : ctx.lineTo(p.px, p.py)); ctx.closePath(); ctx.stroke();
+        sq.forEach(p => { ctx.beginPath(); ctx.arc(p.px, p.py, 5.5, 0, Math.PI * 2); ctx.fillStyle = fg; ctx.fill(); });
+
+      } else if (stage === 4) {
+        // 1st Pyramid (4 non-coplanar pts) -> locks in the 3D Sphere!
+        drawGreatCircle(1, cx, cy, sc, 'xz', muted, 0.30, true);
+        drawGreatCircle(1, cx, cy, sc, 'xy', muted, 0.30, true);
+        ctx.save(); ctx.strokeStyle = c1; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, sc, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        drawTet(evenTet, 1, cx, cy, sc, c1, false, 0.95);
+
+      } else if (stage === 5) {
+        // Dual Pyramids on R = 1 Sphere
+        drawGreatCircle(1, cx, cy, sc, 'xz', muted, 0.25, true);
+        ctx.save(); ctx.strokeStyle = c1; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, sc, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        drawTet(evenTet, 1, cx, cy, sc, c1, false, 0.9);
+        drawTet(oddTet, 1, cx, cy, sc, fg, true, 0.8);
+
+      } else if (stage >= 6 && stage <= 8) {
+        // Binary Geodesic Bisection 1, 2, 3 -> Smooth 3D Sphere!
+        drawGeodesicSphere(stage - 5, 1.0, cx, cy, sc, fg, c1, 1.0);
+
+      } else if (stage === 9) {
+        // Carry to Outer Sphere 2 (R = 2, 8× volume)!
+        if (!pullback) {
+          // Inner smooth Sphere 1 remains inside at R = 1!
+          drawGeodesicSphere(3, 1.0, cx, cy, sc, muted, muted, 0.65);
+        } else {
+          // Pullback mode: Sphere 1 has collapsed to the single center dot!
+          ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+          ctx.fillStyle = fg; ctx.fill();
+        }
+        // Outer Sphere 2 (R = 2) unfolds its dual-pyramid shell around Sphere 1!
+        drawGreatCircle(2.0, cx, cy, sc, 'xz', c1, 0.35, true);
+        drawGeodesicSphere(2, 2.0, cx, cy, sc, c1, c1, 0.95);
+
+      } else if (stage === 10) {
+        // Carry to Outer Sphere 3 (R = 4, 64× volume)!
+        if (!pullback) {
+          drawGeodesicSphere(2, 1.0, cx, cy, sc, muted, muted, 0.5);
+          drawGeodesicSphere(2, 2.0, cx, cy, sc, c1, c1, 0.65);
+        } else {
+          ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+          ctx.fillStyle = fg; ctx.fill();
+        }
+        drawGreatCircle(4.0, cx, cy, sc, 'xz', c2, 0.4, true);
+        drawGeodesicSphere(3, 4.0, cx, cy, sc, c2, c2, 0.95);
+      }
+
+      // Bottom caption
+      ctx.font = '12px sans-serif';
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(stageLabels[stage], cx, H - 8);
+
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+
+    function setStage(s) {
+      stage = s;
+      document.getElementById('sl').value = stage;
+    }
+    document.getElementById('nextBtn').onclick = () => {
+      playing = false; document.getElementById('playBtn').textContent = 'Play';
+      setStage((stage + 1) % 11);
+    };
+    document.getElementById('prevBtn').onclick = () => {
+      playing = false; document.getElementById('playBtn').textContent = 'Play';
+      setStage((stage + 10) % 11);
+    };
+    document.getElementById('sl').oninput = (e) => {
+      playing = false; document.getElementById('playBtn').textContent = 'Play';
+      setStage(Number(e.target.value));
+    };
+    document.getElementById('playBtn').onclick = (e) => {
+      playing = !playing;
+      e.target.textContent = playing ? 'Pause' : 'Play';
+    };
+    document.getElementById('camBtn').onclick = (e) => {
+      pullback = !pullback;
+      e.target.textContent = pullback ? 'Camera: Pullback (→ 1 Dot)' : 'Camera: Fixed (2× Shells)';
+    };
+
+    canvas.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener('pointerup', () => drag = false);
+    canvas.addEventListener('pointermove', e => {
+      if (!drag) return;
+      yaw += (e.clientX - lx) * 0.012;
+      pitch = Math.max(-1.45, Math.min(1.45, pitch + (e.clientY - ly) * 0.012));
+      lx = e.clientX; ly = e.clientY;
+    });
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

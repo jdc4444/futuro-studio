@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delphi Sanctuary & Marmaria Tholos — Standardized 1:1 Real-DEM & Tectonic Mechanics Engine</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --ink: #f4f5f1;
+      --muted: rgba(244, 245, 241, 0.64);
+      --accent: #f2c16b;
+      --granite: #ff8e75;
+      --ok: #58e09b;
+      --cyan: #5ec8f8;
+      --danger: #ff5e5b;
+      --glass: rgba(10, 11, 14, 0.80);
+      --border: rgba(255, 255, 255, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #000; color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden; user-select: none; -webkit-font-smoothing: antialiased;
+    }
+    canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+    #gl-canvas { z-index: 1; cursor: grab; transition: opacity 0.18s ease; }
+    #gl-canvas:active { cursor: grabbing; }
+    #hud-canvas { z-index: 2; pointer-events: none; }
+
+    body.paper-bg {
+      background: #e8e8e8;
+      --ink: #141414; --muted: rgba(20, 20, 20, 0.68);
+      --accent: #8c5d0b; --granite: #b03a20; --ok: #0e7a46; --cyan: #0b6e9e;
+      --glass: rgba(245, 245, 244, 0.88); --border: rgba(0, 0, 0, 0.16);
+    }
+    body.paper-bg .pill { background: rgba(0, 0, 0, 0.05); color: rgba(15, 15, 15, 0.82); border-color: rgba(0, 0, 0, 0.16); }
+    body.paper-bg .pill:hover { background: rgba(0, 0, 0, 0.11); color: #000; }
+    body.paper-bg .pill.on { background: rgba(15, 15, 15, 0.16); color: #000; border-color: rgba(0, 0, 0, 0.44); }
+    body.paper-bg .pill.cam.on { background: rgba(11, 110, 158, 0.15); color: #074f73; border-color: rgba(11, 110, 158, 0.50); }
+    body.paper-bg .pill.safe.on { background: rgba(14, 122, 70, 0.15); color: #085830; border-color: rgba(14, 122, 70, 0.45); }
+    body.paper-bg .pill.danger.on { background: rgba(190, 35, 35, 0.15); color: #9c1616; border-color: rgba(190, 35, 35, 0.45); }
+    body.paper-bg .pill.pin { background: rgba(140, 93, 11, 0.18); color: #5c3c04; border-color: rgba(140, 93, 11, 0.5); }
+    body.paper-bg #scrub { background: rgba(0, 0, 0, 0.22); }
+    body.paper-bg #scrub::-webkit-slider-thumb { background: #141414; box-shadow: none; }
+    body.paper-bg #lbl-turn { color: rgba(15, 15, 15, 0.78) !important; }
+
+    body.engine-off #hud-left, body.engine-off #caption-bar { opacity: 0.0; pointer-events: none; }
+    #hud-left, #caption-bar { transition: opacity 0.22s ease; }
+
+    #hud-left {
+      position: fixed; top: 14px; left: 16px; z-index: 10;
+      max-width: 495px; background: var(--glass); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 14px; backdrop-filter: blur(12px);
+      font-size: 12px; line-height: 1.44;
+    }
+    #hud-left .kicker { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+    #hud-left h1 { font-size: 14.5px; font-weight: 600; margin: 2px 0 4px; color: var(--ink); }
+    #hud-counts { color: var(--muted); font-size: 11.4px; font-variant-numeric: tabular-nums; }
+    #hud-counts strong { color: var(--ink); font-weight: 600; }
+    #hud-integrity {
+      margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, 0.10);
+      font-size: 11.3px; display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums;
+    }
+    .ok { color: var(--ok); font-weight: 600; }
+    .fail { color: var(--danger); font-weight: 600; }
+    .warn { color: var(--accent); font-weight: 600; }
+    .gran { color: var(--granite); font-weight: 600; }
+
+    #audit-drawer {
+      position: fixed; top: 14px; right: 16px; z-index: 12; width: min(515px, calc(100vw - 32px));
+      max-height: calc(100vh - 175px); overflow-y: auto; background: rgba(9, 10, 13, 0.94);
+      border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+      backdrop-filter: blur(14px); font-size: 11.8px; line-height: 1.5; color: rgba(244, 245, 241, 0.88); display: none;
+    }
+    #audit-drawer.open { display: block; }
+    #audit-drawer h2 { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; }
+    #audit-drawer h3 { font-size: 11.8px; color: #fff; margin: 10px 0 4px; }
+    #audit-drawer ul { padding-left: 16px; margin-bottom: 6px; }
+    #audit-drawer li { margin-bottom: 4px; }
+    #audit-drawer code { background: rgba(255, 255, 255, 0.09); padding: 1px 4px; border-radius: 3px; font-size: 11px; }
+
+    #caption-bar {
+      text-align: center; pointer-events: none; width: min(980px, 95vw);
+      background: rgba(5, 6, 8, 0.68); border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 5px 14px; border-radius: 999px; backdrop-filter: blur(8px); margin-bottom: 2px;
+    }
+    #cap-main { font-size: 12.5px; font-weight: 500; color: rgba(246, 246, 243, 0.95); letter-spacing: 0.01em; }
+    #cap-sub { font-size: 11px; color: var(--muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
+
+    #dock {
+      position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 11;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; width: min(1240px, calc(100vw - 16px));
+    }
+    .scrubber-row, .controls {
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px;
+      background: var(--glass); border: 1px solid var(--border); border-radius: 999px;
+      padding: 5px 11px; backdrop-filter: blur(12px);
+    }
+    .scrubber-row { width: min(800px, 96vw); gap: 8px; }
+    #scrub { flex: 1; -webkit-appearance: none; appearance: none; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.20); outline: none; cursor: pointer; }
+    #scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: var(--accent); cursor: pointer; box-shadow: 0 0 8px rgba(242, 193, 107, 0.7); }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
+      color: rgba(244, 245, 241, 0.82); border-radius: 999px; padding: 3.5px 9.5px;
+      font-size: 11.2px; cursor: pointer; transition: all 0.14s ease; white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .pill:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+    .pill.on { background: rgba(244, 245, 241, 0.16); color: #fff; border-color: rgba(244, 245, 241, 0.44); }
+    .pill.cam.on { background: rgba(94, 200, 248, 0.22); color: #bfeaff; border-color: rgba(94, 200, 248, 0.55); }
+    .pill.safe.on { background: rgba(88, 224, 155, 0.19); color: #b7f7d5; border-color: rgba(88, 224, 155, 0.48); }
+    .pill.danger.on { background: rgba(255, 94, 91, 0.24); color: #ffc4c2; border-color: rgba(255, 94, 91, 0.56); }
+    .pill.pin { background: rgba(242, 193, 107, 0.22); color: #ffe3a8; border-color: rgba(242, 193, 107, 0.55); }
+    .sep { width: 1px; height: 14px; background: rgba(255, 255, 255, 0.14); margin: 0 2px; }
+    @media (max-width: 860px) { #hud-left { max-width: 310px; font-size: 11px; } #caption-bar { bottom: 152px; } }
+  </style>
+</head>
+<body class="engine-off">
+  <canvas id="gl-canvas"></canvas>
+  <canvas id="hud-canvas"></canvas>
+
+  <div id="hud-left">
+    <div class="kicker">Standardized 1:1 Real-DEM & 1D Tectonic Mechanics · Simplified from delphi-explorer</div>
+    <h1>Delphi · Apollo Sanctuary, Polygonal Wall &amp; Marmaria Tholos</h1>
+    <div id="hud-counts">Initializing 1:1 OpenHeritage3D + Copernicus DEM &amp; 38 surveyed buildings…</div>
+    <div id="hud-integrity"></div>
+  </div>
+
+  <div id="audit-drawer">
+    <h2>Delphi Standardized 1:1 Audit, Seams &amp; 1D Mechanics</h2>
+    <p>Simplified &amp; standardized from <code>jdc4444/delphi-explorer</code> (<code>11.28M</code> tris, <code>185 MB</code> GLB) into our single-file zero-CDN engine at exact <strong><code>1.000 world unit = 1.000 m = 100.0 Unreal cm</code></strong> parity with Giza (<code>7c9d52b</code>), Caral-Supe, and Teotihuacan.</p>
+    <h3>1. Coordinate &amp; Metric Translation (Unreal ↔ Blender/GIS DEM ↔ Three.js/WebGL2)</h3>
+    <ul>
+      <li><strong>Scale &amp; Datum:</strong> <code>1.000 unit = 1.000 m</code> (object scale <code>[1, 1, 1]</code>); Apollo terrace datum <code>Y_GL = 0.00 m = +572.0 m ASL</code>; Marmaria Tholos stylobate <code>Y_GL = −91.66 m = +480.3 m ASL</code>; DEM span <code>+345.4..+907.0 m ASL</code>.</li>
+      <li><strong>Exact Axis Map (<code>export_world.py</code>):</strong> Blender/DEM Z-up <code>(x_B, y_B, z_B) m</code> <code>↔</code> Three.js/WebGL2 Y-up <code>(X, Y, Z) = (x_B, z_B, −y_B) m</code> (so <code>−Z</code> rises <strong>North</strong> up the Phaedriades cliffs, <code>+Z</code> drops <strong>South</strong> into Pleistos/Marmaria) <code>↔</code> Unreal Engine Z-up Left-Handed <code>(X_UE, Y_UE, Z_UE) = 100·(−Z, X, Y) cm</code>.</li>
+    </ul>
+    <h3>2. Surveyed Monuments, Oracle Ensemble &amp; Disclosed Audit Seams</h3>
+    <ul>
+      <li><strong>Temple of Apollo (<code>#38</code>, Amandry &amp; Hansen 2010; Courby 1927):</strong> Lowest foundation course <code>23.82 × 60.32 m</code>; stylobate <code>21.70 × 58.20 m</code>; <code>6 × 15</code> (<code>38</code> exterior) Poros Doric columns + asymmetric <code>8/6</code> inner Ionic rows; lowered western <em>adyton</em> at <code>Y = −3.325 m</code> (<code>~2.3 m</code> descent) with <code>1.70 m</code> Pythia, <code>1.80 m</code> visitor, revised <code>0.473 m × 1.05 m</code> tripod, conical <em>Omphalos</em> (<code>[SEAM]</code> alongside <code>∆∑∂</code>), Hestia hearth, Homer stele (Zenodo <code>21166146</code> CC BY-NC-SA 4.0) &amp; golden <em>pronaos</em> <strong>Delphic <code>E</code></strong> (Plutarch).</li>
+      <li><strong>Marmaria Tholos (<code>#34</code>):</strong> <code>13.50 m</code> circular Pentelic marble stylobate, <code>20</code> Doric columns (<code>5.94 m</code> incl. capitals), <code>8.41 m</code> circular cella at <code>(+378.41, −91.66, +505.98) m</code>; plus <strong><code>185.95 × 9.05 m</code> Xystos</strong> (<code>#37</code>), <code>35</code>-tier Theatre, and all <code>38</code> active buildings &amp; <code>44</code> routes.</li>
+      <li><strong>3 Preserved Audit Seams (<code>Proportion_Audit.md</code>, Key M):</strong> (1) <strong>Stadium</strong> starting-line distance is <code>161.5 m</code> vs. published <code>177.414 m</code> Roman / <code>178.35 m</code> earlier track; (2) <strong>West Stoa</strong> (<code>61.54 × 12.69 m</code>) carries an inherited <code>86.07%</code> horizontal compression; (3) <strong>Lesche</strong> outer envelope <code>18 × 10.55 m</code> vs. Perseus <code>~20 × 10.25 m</code> (and Palaestra <code>27.4 m</code> envelope vs. <code>14.5 m</code> published inner court).</li>
+    </ul>
+    <h3>3. Tectonic Faults &amp; 1D Structural Checks (<code>verify_caral_teotihuacan_mechanics.py</code> — RAN)</h3>
+    <ul>
+      <li><strong>Fault Intersection (Piccardi et al. 2008, <em>J. Geol. Soc.</em> 165:5–18):</strong> E–W <strong>Delphi Normal Fault</strong> &amp; NNW–SSE <strong>Kerna Fault</strong> intersect beneath Apollo's <em>adyton</em>; <code>373 BCE</code> rupture (<code>PGA ~ 0.35 g</code>) + Phaedriades rockfall destroyed the 6th-c. temple, prompting the <code>373–330 BCE</code> rebuild &amp; northern <em>Ischegaon</em> wall.</li>
+      <li><strong>Polygonal Wall Interlock (<code>Courby 1927</code>):</strong> Curved <code>4.1 m</code> Voronoi limestone wall holds <code>31°</code> Parnassus scree backfill (inclined Coulomb/M-O thrust <code>59.5 → 96.5 kN/m</code> @ <code>0.35 g</code>; sliding <code>SF = 3.59×</code> static / <code>1.90×</code> seismic). Without wall (Mode 4): unretained <code>31°</code> scree fails at <code>0.35 g</code> (<code>SF = 0.60× &lt; 1.0</code>)!</li>
+      <li><strong>Multi-Drum Doric Rocking (Housner 1963):</strong> Column base bearing <code>0.28 MPa</code> mean / <code>0.85 MPa</code> rocking toe (<code>SF 41.1–99.9×</code>). At <code>0.35 g</code> (<code>T_p = 0.65 s</code>), dry-stacked <code>1.72 m × 10.55 m</code> multi-drum columns uplift at <code>0.163 g</code> and rock safely (<code>a_overturn = 0.60 g</code>, <code>SF = 1.71×</code>), whereas a rigid cemented monolith develops <code>6.65 MPa &gt; 4.5 MPa</code> base tension (<code>SF = 0.68×</code>) and snaps!</li>
+    </ul>
+    <h3>4. Terrain &amp; Heritage Credits (Noncommercial Terms Retained)</h3>
+    <ul>
+      <li><strong>Near-site Sanctuary DEM (<code>280 × 270 m</code>):</strong> OpenHeritage3D <code>D6RP5D</code> (DOI <code>10.34946/D6RP5D</code>, <strong>CC BY-NC</strong>, Levy, Liritzis, Pavlidis et al. 2015). Retains noncommercial restriction.</li>
+      <li><strong>Regional Parnassus–Pleistos DEM:</strong> Copernicus EMS <code>EMSN128</code> 5 m DSM &amp; Copernicus WorldDEM-30 (© DLR / Airbus / EU-ESA). Greek Ministry of Culture / EfA / Perseus dimensional references.</li>
+    </ul>
+  </div>
+
+  <div id="dock">
+    <div id="caption-bar">
+      <div id="cap-main">Turn 0.0 · Untouched Parnassus Scree &amp; Delphi–Kerna Faults → Polygonal Wall, 38 Buildings, 6×15 Temple of Apollo &amp; 20-Column Tholos</div>
+      <div id="cap-sub">Drag to orbit · Scroll to zoom · Key E toggles Game Engine · Key C lifts roofs off all 38 interiors · Key S overlays 1:1 Khufu/Sun/Caral Scale Ghosts</div>
+    </div>
+    <div class="scrubber-row">
+      <button id="btn-play" class="pill" title="Play / Pause 54-turn Delphi construction &amp; oracle timeline (Space)">Pause</button>
+      <button id="btn-prev" class="pill" title="Step back 1 turn (←)">‹</button>
+      <input id="scrub" type="range" min="0" max="53.95" step="0.05" value="49.5" aria-label="54-turn Delphi timeline scrubber" />
+      <button id="btn-next" class="pill" title="Step forward 1 turn (→)">›</button>
+      <span id="lbl-turn" style="font-size:11px;min-width:68px;text-align:right;color:rgba(244,245,241,0.75)">T 49.5 / 54</span>
+      <button id="btn-speed" class="pill" title="Cycle animation speed">1×</button>
+    </div>
+
+    <!-- Row 1: Camera Targets -->
+    <div class="controls">
+      <button id="cam-world"  class="pill cam on" title="Frame entire 820×860 m Parnassus–Pleistos DEM from Phaedriades &amp; Stadium across Apollo &amp; 185.95m Xystos to Marmaria Tholos (Key G)">Sanctuary to Marmaria</button>
+      <button id="cam-apollo" class="pill cam" title="Frame 6×15 Doric Temple of Apollo (23.82×60.32 m), curved Polygonal Retaining Wall &amp; 25.5 m Athenian Stoa (Key K)">Temple of Apollo (6×15)</button>
+      <button id="cam-adyton" class="pill cam" title="Dive into Apollo's −3.325 m lowered western Adyton: 1.70 m Pythia, 1.05 m Tripod, Omphalos, golden Delphic E &amp; Fault Intersection (Key P)">Adyton (−3.33 m) &amp; Omphalos</button>
+      <button id="cam-sacred" class="pill cam" title="Frame the switchback Sacred Way (44 routes), Siphnian &amp; Athenian Treasuries, 35-tier Theatre &amp; Lesche (Key H)">Sacred Way &amp; Theatre</button>
+      <button id="cam-tholos" class="pill cam" title="Zoom down to Marmaria (−91.66 m = +480.3 m ASL): 20-column Pentelic marble Doric Tholos (13.50 m stylobate) &amp; Athena B (Key N)">Marmaria · 20-Col Tholos</button>
+    </div>
+
+    <!-- Row 2: Structural & Tectonic Modes, Section Cuts, Audit Seams & 1:1 Scale Translator -->
+    <div class="controls">
+      <button id="mode-1" class="pill safe on" title="True Materials: Parnassus Limestone DEM, Stuccoed Poros Doric Drums, Pentelic/Parian Marble, Polygonal Wall &amp; Gold Dedications (Key 1)">1 · Poros, Marble &amp; Real DEM</button>
+      <button id="mode-2" class="pill safe" title="3D Stress &amp; Lateral Scree Thrust (0 → 1.45 MPa): Polygonal Wall Voronoi Interlock (SF 3.59×), 0.85 MPa Column Toe Bearing &amp; Fault Trace (Key 2)">2 · Wall Thrust, Stress &amp; Faults</button>
+      <button id="mode-3" class="pill safe" title="373 BCE Delphi Fault Quake (0.35g, Piccardi 2008): Phaedriades rockfall hits Ischegaon while multi-drum Doric columns rock safely (Housner 1963 SF 1.71×)! (Key 3)">3 · 373 BCE Quake (Drum Rocking)</button>
+      <button id="mode-4" class="pill danger" title="Counterfactual: Without Polygonal Retaining Wall (31° scree @ 0.35g → SF 0.60× landslide!) + Rigid Monolithic Column Base Snap (6.65 &gt; 4.5 MPa, SF 0.68×)! (Key 4)">4 · No-Wall Scree Slide &amp; Snap</button>
+      <span class="sep"></span>
+      <button id="btn-xray"   class="pill on" title="Cycle Fill Look: Pagoda Semi-Opaque -> Sculptural (shapes3d) -> shapes3d Paper -> Light X-Ray (Key F / V)">Fill · Pagoda Semi-Opaque</button>
+      <button id="btn-engine" class="pill" title="Toggle Game Engine mode: OFF = clean boundary-merged shapes3d/Pagoda architectural study; ON = discrete WebGL2 column drums, polygonal masonry &amp; DEM blocks (Key E)">Game Engine · off</button>
+      <button id="btn-cut"    class="pill" title="Cycle Section Cut: Whole -> Roof-Off Interior (peers inside all 38 halls &amp; −3.325 m Adyton!) -> Temple Meridian Cut (Key C)">Cut · Whole (360°)</button>
+      <button id="btn-region" class="pill on" title="Toggle Regional Scope: Full Parnassus-to-Marmaria EMSN128 DEM (820×860 m) vs. Isolated D6RP5D Apollo Sanctuary Scan (280×270 m) (Key X)">DEM · Full Marmaria</button>
+      <button id="btn-faults" class="pill on" title="Toggle Piccardi (2008) E–W Delphi &amp; NNW Kerna Tectonic Fault Intersection + 44 Surveyed Sacred Way Routes (Key Q)">Faults &amp; 44 Routes · on</button>
+      <button id="btn-seams"  class="pill on" style="opacity:0.88" title="Highlight Audited Proportions &amp; Seams: 161.5m vs 177.4m Stadium, 86.07% West Stoa axis, 18×10.55m Lesche &amp; −3.33m Adyton (Key M)">Audit Seams · on</button>
+      <button id="btn-scale"  class="pill" title="Overlay 1:1 metric scale ghosts (Khufu 230.3×146.6 m, Teotihuacan Sun 224.8×64 m, Caral Mayor 153.5×28 m, 1.70 m Pythia &amp; 100 m bar) + Unreal/Blender/WebGL2 translator (Key S)">1:1 Scale Ghost</button>
+      <button id="btn-before" class="pill" title="Jump to Turn 0.0: Un-terraced Mount Parnassus scree apron &amp; active Delphi–Kerna tectonic fault intersection before excavation (Key 0)">0 · Before</button>
+      <button id="btn-audit"  class="pill" title="Open primary citations, coordinate transformation matrices, audit seams &amp; CC BY-NC DEM credits (Key A)">Citations &amp; audit</button>
+      <a href="delphi_v2_strict_1to1.html" class="pill" style="text-decoration:none;opacity:0.88" title="Open Back-Pocket Strict 1:1 Multi-Drum & Polygonal Course Edition">Strict 1:1 (Drums) ↗</a>
+      <a href="caral_pyramid_complex_v1.html" class="pill" style="text-decoration:none;opacity:0.88" title="Open Caral-Supe 6-Pyramid Shicra &amp; Fire-Altar 1:1 Engine">Caral ↗</a>
+      <a href="teotihuacan_avenue_shells_v1.html" class="pill" style="text-decoration:none;opacity:0.88" title="Open Teotihuacan 7-Shell Moon Pyramid, Sun Cajones &amp; Tlalocan Engine">Teotihuacan ↗</a>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DELPHI SANCTUARY-TO-MARMARIA 1:1 METRIC ARCHITECTURAL & TECTONIC ENGINE
+    //   Standardized from jdc4444/delphi-explorer (Unreal / Blender / Three.js)
+    //   1.000 world unit = 1.000 metre = 100.0 Unreal cm (Datum Y=0 = +572.0 m ASL)
+    //   WebGL2 (X,Y,Z) = Blender/DEM (x_B, z_B, -y_B) = 0.01 * Unreal (Y_UE, Z_UE, -X_UE)
+    //   Near DEM: OpenHeritage3D D6RP5D (CC BY-NC, Levy et al. 2015)
+    //   Regional DEM: Copernicus EMSN128 5m DSM & WorldDEM-30 (+345.4..+907.0 m ASL)
+    // =========================================================================
+    const STRICT_1TO1 = false;
+
+    const NEAR_META = {"xMin": -165.0, "xMax": 115.0, "zMin": -135.0, "zMax": 135.0, "nx": 72, "nz": 72, "scale": 0.05, "yMin": -48.28, "yMax": 107.86, "datumASL": 572.0};
+    const NEAR_B64  = "nAShBK0EIgU6BTAFHgUMBfsE8ATwBPUE+wT+BP8E/gT4BO8E5QTZBM4EwgS1BKgEmgSMBIEEeARwBGUEWARKBDwEMQQrBCgEKAQoBCcEJgQkBCIEIQQfBBkEEAQDBPYD6gPlA+oD/QMfBE4EhQTDBAMFQwWABcMFDwZiBrgGDQdaB5gHwwfjBwEIIwhLCG0IfwSFBI0E1AQYBSMFGgUJBfcE6wTpBN0E1ATVBN0E5QTiBNsE1ATLBL8EtgSoBJgEhgR1BGcEWwRRBEYEOgQvBCAEFgQTBA8EEQQPBAoECgQJBAYEBQQEBP0D9gPoA9kDzQPIA80D2QP8AyoEYwShBOMEJAVgBZ8F6gU4BowG4AYwB20HnAe8B9sH/gclCEkIWgRgBGgEcASDBJYEtwTRBOEE4wTlBNgExwS3BKkEowSpBKwEsASzBK8EngSPBIUEbgRcBEoENQQqBCIEGwQQBP0D+AP1A/QD8gPqA+YD5APnA+AD3QPYA9MDzgPFA7UDpgOhA6MDrwPJA/UDMARxBK0E8wQwBWkFrwXzBUIGkAbnBiwHYgeLB6sHxwfvBxUINAQ7BEQEVQRjBGYEbAR3BIwEmASiBLQEugSyBKMEmgSWBIUEdQRwBHYEfAR5BHMETwRBBDMEHQQRBAUE/wPyA+YD4QPTA9gD0APLA8gDwQPKA74DtwO0A7sDsAOmA5IDigOBA3sDhwOhA8YD+AMwBGQEqATpBCgFYwWhBe8FMQaGBtkGEwdIB3EHjQe1B9oHEQQXBCIEPwREBEgERgRRBGQEaQRvBIEEfgSJBJcEmASQBIAEbgRcBEoEPAQ+BD8ELQQeBBkECQT4A+YD2gPaA8wDzgO8A7wDqgOvA68DpgOnA5sDlgOYA5wDhgN+A2oDZgNtA2UDcwOEA5oDuQPjAx8EWwSWBNYEEQVJBYoF2AUoBoIGvgb5BiIHSQdxB5YH7wP6AwYEFgQfBCQEOQRFBE8ETQRMBGMEZARnBGwEfgSABHQEZARaBEcEOAQ1BCcEEgT+A/AD3gPRA78DsQO6A7EDpgOfA6ADjQOVA5QDhwOCA4EDhQN8A3sDZwNWA1EDVANEA0EDVgNjA3UDgwOlA9QDBQQ9BHMEuQTyBDMFdgXCBSAGXgagBssG7QYbBz8HzQPYA+ID8gMABAYEGwQwBDQEPQQ8BEgESQRWBFcEYARwBGYEVgRYBFEEOwQuBB0ECwT3A+IDzwPAA7MDmgORA4kDgwOCA3kDbwNwA2IDdANyA1wDUgNIA0wDTQNAAyADGwMnAyIDMQM8AzwDTANeA4UDtwPuAxwEYgSUBMwEFgVTBZ4F6AUxBmIGjAa8Bt8GqQOxA7sDzgPcA+kD9wMBBAoEGAQiBCkELgQ+BDcEMQRGBEEERgQ/BC4EFgQSBPcD6gPiA9YDyAO+A7kDkwNnA2sDYANeA1cDRwM7AysDOQMsAwcDBwMUAxsDLQMhAwkDCAMHA/8C9wL/Ag0DGgMhAzgDXAOHA8QD9AMbBFYEngTgBC4FaAW0BecFHgZSBnkGhgONA5cDpgPBA84DzwPkA/cDBwQKBBEECAQiBA0EEwQeBCQEGAQQBAQE7gPnA90DxgOzA5QDggOiA64DnANxA0gDNwM2AzoDJQMUA/YC6wLjAuIC8QIAAwkDIgMNAwID5wLbAt8C1QLNAs4CzQLdAvUCCAMtA2EDkgOxA+YDGARmBLkEAQU6BW4FsQXmBRUGZQNsA3wDhgONA6EDswPEA9ADzgPmA/YD8QPrA+MD5APyAwQE/APhA+ID1wPSA8gDpAOUA3sDWwNWA38DjQN9A14DKgMUAwcD7ALYAtQC1ALOAuQC7ALvAu4C7wLmAuoCwgK6Aq4CpgKdApECjgKTAqoCxwLUAgEDLgNEA3ADpAPkAzsEhATNBAIFRwWDBbQFRQNPA1sDYgNvA4EDlQOoA70DtwPLA9sD1QPcA9wD1gPeA98DzwPLA9EDxAOwA5sDiQNuA10DQQMmAyUDVwNuA10DOgP3AusCxwK0AqsCpwKiAroC6ALVAroCuALHAsMCnwKVAowCggJ2AmoCXwJnAmsCgAKVAqkCyQLiAgwDQQNyA7MDCgRQBIsE1AQdBU8FIwMtAzkDPANHA10DeQOFA5gDkgOlA74DuAO7A7wDxAPLA8ADsgOuA7EDqgOSA4UDagNHAzEDHAMIA/gCBAM3A0kDRgMDA6gCmgKLAm0CXwJnAn0CkQKJAocCiwKGAoYCcwJ1AnACVwJLAjwCMAIwAi4CNwJDAlACZAJ6AqgCzgIAA0IDigPRAxUEYQStBOUEAwMMAxYDIAMiAzsDXQNiA20DdAOEA5wDmgOXA5UDrwO2A6QDnAOTA4QDdwNpA1cDNwMcAwQD7gLkAugCAAMcAzcDNgPAAmYCVAI8AicCIAIoAi4COQJKAl4CWAJRAiUCCAIIAv0B8AHuAewB5QHxAfgB9QH8AQoCEgIhAjoCWQKKAsYCAwNGA5ED5gM2BHUE4ALsAvMC/AIKAxkDOANCA0YDWgNvA5EDlwOJA4UDmgORA4QDfQN9A2gDWANCAzYDGAPzAtEC0gLgAuMC8QLkAqICUgI3Ai8CJAIOAvoBAAL7AfcBEQIhAj4CRAIkAt4BxAHEAcQBxAHEAcQBxAHHAcgBvwG9AcwB1QHeAegBAwIiAlkCjQLIAhQDaQPBAwQEvgLJAtEC3wLqAvcCFQMeAzADNQNJA2IDXgNsA2IDZwN6A2sDWQNRA1gDPgMZAwUD2QKwArkCygLSAqACXAIbAvQB6wHyAfUBAALzAdkB2QHKAcoB3AH1AR0CPQIXAtEBxAHEAcMBwwHDAcQBwgGmAZ0BkgGNAZYBpQGwAa8BwgHhAQgCLQJfAqIC/AJZA5oDmwKkAqwCwALQAtsC+QIFAxEDJgMjAzMDOwNiA1ADRQNUA0cDRANJAzkDJwPxAp8CjgKeAq4CnQJDAgMC9gHCAaEBmAGiAboB1AHYAb8BtgG2AbMBwwHIAfgBSwIXAsgBxAHEAcMBwwHDAcMBugGJAXQBagFqAXABhwGVAY0BnQGwAcsB6gENAkgCmAL2AjUDewKDAo0CnwKuAswC2gLjAuYC9gL0AhADFgMqAyQDJgM4AzEDJAMrAyQDDAOyAn4ChAKRAmoCEALZAbYBfAFLATMBLQE0AUwBegGrAbQBsAG0AbEBsQGqAckB/gHXAbIBuAHAAcMBwwHDAcMBrAFuAUkBRgFHAU0BZAF3AYABjQGbAasBvgHXAfwBOAKZAtUCWgJkAmwCbwKFAp0CrQK6AsEC3ALiAvoCCgMNAxYDJgMRAxQDEgMIAwgD6AKwAnQCYgJQAhAC1QGnAVUBHQEKAQIB/gAAAQoBIAFSAZABogGZAZQBkgGRAbQBwAGrAZsBlgGiAcIBxAHEAcQBjwE/ASoBLQEsASEBQgFmAX8BjwGaAaQBuQHLAdYB7QE9AnYCOwJDAk0CUwJdAnoCiAKaAqQCywLQAtoC6gL4AgIDAgP6AvYC6wLhAswCrwKMAk8CNQIVAtEBqAFUAQ8B9gDlANkA1ADWAOEA8gAMAUYBgwF2AXMBcwF2AZgBpQGEAYgBeAFcAWMBhQGIAYMBTAEhARsBFwEUARABMAFZAYIBmwGnAbMBuwHIAcUBwQHsARoCHwIlAi8CNAI9AlECZAJ9AogCnQKtArwCyALcAuQC2QLbAuQC3ALFAo0CPQIVAiMCCALxAa0BbgEVAesA1QDBALMArQCvALoAzQDnAAsBTQFqAWYBYwFdAWUBXQFjAW0BVQFCASwBLQExASMBGAEJAQMBCQEYARIBJQE9AWIBhwGiAaUBmwGeAZ4BnAGsAcgBAgIIAhkCIwIsAjACUQJoAnYCfgKQAq0CtgLLAsgCugK4Ar0CqwKQAlgCBALjAeIB4AHeAaMBOAHnAM0AtwCnAKUApQClAKUArgDJAOoADgE6AT0BQAFGAUIBMwFLAUkBHgEWARcBDAEBAQAB+ADtAO8A/wAQAQYBDwEbAToBZAF1AYEBhgGAAXsBcwFxAX8B6AHvAfoBAgIKAhYCMQJOAmMCZAJyApYClwKyAq0CnQKmApwChwJcAiAC3QG2AbMBzQHQAXUB/gDLALkApgClAKUApQClAKUApQCtAMkA3ADxABQBHAEcARIBGAE0ASQBBwEOAQcB9QDoAPMA8gDxAOkA8AD4APcA+QADARYBKgE6AUIBQQFNAU0BRgE7AUIBzgHWAeAB8AHzAfQBBAImAlMCVgJcAnoCeAKFAogChwKMAn4CagIsAskBmQGQAZkBsAF7ATMB0wC9AKwApQClAKUApQClAKUApQClAKcArgC0AOQA7gDrAOMA8QAWARQBBwH8AOUA2gDZAN0A4ADiANMA1gDiANwA5ADsAPoAAgH+AA4BFQEbARkBGAESARQBtQG9AcUB1gHTAd8BAwISAi8CNwJOAlECZwJ3AnUCcgJuAkEC4QGKAXQBggGNAY4BcQFGAQgBvgCzAKYApQClAKUApQClAKUApQClAKUApQCjALQAvgC5AMwA0QDkAP4A8QDHAK4AwQCwAJYAmgCiALMAxADMANcA4ADjAOgA5ADjAPsAAwEIAQUB+ADwAPIAnAGjAasBuwG9AdQB8QHyAQECGAItAicCQwJaAk4CFQK3AV0BTwFcAWwBegF/AWQBPQEmAd8ApgClAKUApQClAKUApQClAKUApQClAKUApQCiAH0AlACcALoAwQDCAOAA3QCgAJUAlwCKAIkAiQCKAIwAjQCQAJ4AyADMANIAzgDFANYA3ADpAOkA3QDVANUAgAGGAY4BmgGsAbwBzQHVAfIB+AEOAhkCGQLRAWsBOwE8AT4BSQFfAVcBVQFcATYBHwEGAb8AogClAKUApQClAKUApQClAKUApACOAHwAbQBQAF0AjwCcAKoAsQCjAKoAygCuAIoAigCKAIoAigCKAIoAigCKAI4AmgCgAKcArACoAMAAyADMAMcAuwC0ALgAYQFmAXABfAGTAZoBvAG9Ab4BwgG2AWgBJAEVAR8BLAE9AUsBZgFgAS8BLQE/ARwB+QDmAKgAmgCjAJ4AkwCbAKUApQClAKUAnQAoABQAMABJAIoAogCsAKUAkgCLAIQApwCnAIsAiwCKAIwAigCKAIsAiwCKAIsAjwCIAIwAigCNAJgAnQCnAKgAmACQAJYAPgFEAVABWQFkAXUBmwGTAV4BHQEAAQIBAwERATEBWgE7ATwBRgFFARwBBwH8AO0A2gDHAJoAYQBAACIAEgBTAKMApQClAKQAggBGAIMApACpAKoAqQClAKYAgAB/AIQAiQCTAIwAjACMAI0AigCKAI0AjQCJAIsAiwCLAIsAiwCLAIsAiwCLAIkAdgBvAHMAGAEfASoBMgE3ATYBHQHvAOAA6gD1AAcBNAFyAYUBbAE7ATYBOgEcAfsA7QDSAMoAvwCtAJAAPwAnACIAJgA1AG4AjgCOAG0AXAB6AKEAogCnAJoAjgCRAI8AjQCNAIwAjACMAIwAigB+AGkAZQBrAHsAWwBDAIcAiwCLAIsAiwCLAIsAiwCLAHcAWQBRAFMA7wDrAOYA2ADLAMgAxwDOANoA8QAhAVIBQQEnASgBFgEAAfMA+ADfAMEAuQCoAKkAoQCOAIcAYgBPAEcARQApAA0ABAACABcAigCSAI4AhwBpAEcAVABwAIIAgABuAFYAOwA4AF0AgABrAFUARQA5ACgAIQAvAIYAiwCLAI8AiwCLAIsAiwCLAGwAQwA3ADYApgCjAKgAsQC6AMMAxwDWAPsAIgE8AScB6QDOAOgA2wDIALgAzADNAK0ApwCTAH8AcQBwAH8AZAA+ADMAKQAGAAUASgBuAH0AkQB4AB8AEAD8//n/7P/j/+r/5v/b/9f/1v/V/9b/3//f/+X/FgAfABsAIgAvAIMAfgCFAE8AaACFAIsAiwCLAG4AIwAbAB0AngCfAKYAsAC/AMoA1ADkAPAA7wDlAMYAjwCHAJoAqwCoAJYApACnAKEAqACPAGsAWgBkAHwATAAMAAUA+f/o/xAAggCJAIsAkQB8ANj/1v/V/9T/1P/U/9T/1P/U/9T/1P/U/9T/1P/U/9T/5v8CAA8AJQArAFIAYgBzAPz//P///zAAigCKAFoACAAAAAYAkgCWAJ4ApgC4AL0AvADLAMwAtgB4AGUAXABmAHEAfAB5AG4AcgB5AIMAkACHAH0AZABeAF8AKwDb/9n/2//Z/9n/BQBPAG0ASwAQANT/1P/U/9T/1P/U/9T/1P/U/9T/1f/U/9T/1P/U/9T/2f/0/xAAJgAlAEMAcABXAPz//P/8/zQAigCJAHwASwAIAPL/dgB7AIQAjgCWAJ0ApAC0AKYALwAGAAYACwATAB8ALAAzADsARwBTAGMAcABIADAALAAiACAADQDa/9n/3P/a/9T/1P/U/9T/1P/U/9T/1P/U/9X/1f/V/9X/1f/V/9X/1v/X/9T/1P/V/9f/2//f//r/IwAfADkAQAAaAPz//P/8/yUAawCCAHgAaQBRABoAZQBqAHgAewB3AIQAiQCSAFkA2//f/+H/4f/h/+H/4f/h/+L/5f/q/+//8f/n/+P/4f/j/+j/6v/Z/9b/1f/Q/87/1P/U/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/+T/6f/n/9T/1f/V/9X/1v/W/9X/3//m/+7/9//8//z//P/8//z/6//2/0EAXQBQAEQAVQBbAGkAawByAHYAewB1ACMA2v/f/+H/4f/h/+H/4f/h/+H/4f/h/+H/4f/h/+H/4f/h/+D/4P/d/8z/sf+u/8n/0//U/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/+T/5f/h/9X/1f/V/9X/0//T/8r/1//i/+n/7f/x//P/+//9//3/2f+4/7z/AQA/AD4ARABMAFQAYABeAGcAcgBFAPj/2v/f/+L/4//h/+H/4f/h/+H/4f/h/+H/4f/h/+H/4f/h/+H/4f/g/8P/m/+d/8f/0//U/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/0//T/8v/u/+t/6b/r/+3/67/r/+9/9D/t/+3/7f/qf/R//T/LAA0AEIASQBYAGMAWwANAOD/2f/f/+f/6f/h/+H/4f/h/+H/4f/h/+H/4f/h/+H/4f/h/+H/4f/g/8T/lv+w/9L/0//U/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/0//T/9L/zP/E/7T/n/+o/5X/j/+W/53/ov+i/6n/mP+I/4j/DQAWACYALgA+AE0ANADu/9v/2f/f/+X/5P/W/9r/4f/h/+H/4f/h/+H/4f/h/+H/4f/h/+H/4P/f/9L/vv/O/9P/1P/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/0//T/8//yv/D/7j/pf+a/4D/ff+J/4//kv+Q/5T/h/91/3X/6f/z/wMAEQAeACgAFgDt/9H/1P/f/+D/4P/f/97/3//g/+D/4P/g/+D/4P/g/+D/4P/g/+D/3v/a/9f/1P/S/6r/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/1P/T/77/i/+n/6z/nv+N/2//af9p/27/b/9z/4D/b/9k/2T/wf/K/9v/9P/z/+L/wP+v/7v/zP/b/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3v/b/9X/w/+2/9D/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/yv/I/7X/Uf9d/4v/j/+I/1n/LP8p/zL/Of9T/2b/X/9S/1L/mv+f/6L/mv+N/4z/lf+i/7L/sf+a/5T/lv+c/6b/tf+1/6b/qv+w/6b/s//J/8z/zf/P/9H/0P+4/17/Iv9b/8T/rf/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/V/9X/1f/M/7v/q/+a/47/kf+e/4T/S/8//07/e/94/1T/F/8W/yT/Kf88/0T/S/9A/0D/bv9q/23/df9//4j/kv+P/2v/Tv9K/z//N/85/0b/Sf80/yT/MP8q/0r/Tf9F/0H/SP9P/1P/Yv9R/xb//f76/vv+B//T/9X/1f/V/9H/wP+u/5v/if91/2X/Wv9R/0D/MP8p/yz/K/8v/0b/aP90/1D/L/8v/y3/Y/9p/1T/HP8a/yD/IP8k/zD/PP8z/zL/Xv9g/2j/cv98/4v/iP9N/yf/Lf8v/yf/L/87/z7/Pf9J/yL/Ev8g/yX/Ov8z/yj/Kf8o/xn/JP8k/wb/7P7h/tn+5v5M/0D/K/8c/wX/BP8G/wr/Cf8I/wf/Fv8p/yn/Kf8o/yv/KP82/0r/Wf9Y/z3/H/8t/yf/R/9W/03/Iv8h/yf/Hv8c/yD/LP8m/yb/UP9a/13/Yv9n/2j/SP8c/wv/Gf8f/xX/Af8X/yn/If8k/wL///4V/xT/Iv8Z/xr/Gf8X/wj/Df8Q//D+0P6+/r/+xf7O/tP+2/7v/vf+7v72/gj/DP8N/wf/F/8l/yf/IP8d/xT/Gv8r/zT/Jf8z/zP/L/9T/0j/Mv81/zT/G/8U/yP/H/8S/xn/Hv8Z/xn/Hf8n/zH/Nv84/yn/C/8A//b+A/8G//r+6f72/v/+CP8U/wr/6P4E/xP/EP8F/wf/B/8O/w//Gf8K/9f+vf6q/qn+rv61/r3+yv7Q/tj+2v7Z/t/+5P7q/uz+6/7w/vP+8P73/gH/Cv8b/x3/HP8a/yb/K/87/zL/JP8W/xP/Dv8U/yL/HP8T/xT/E/8M/wr//v4F/xH/G/8E/+7+Af/w/uv+C//y/uf+8P7t/vr+AP8C/+7+7P7n/v/+/P7x/vb+8P4E/zD/Lv/2/rv+oP6D/nT+af5q/m3+kv7K/s/+yP7J/sz+w/7H/uL+3/7f/uP+6P7s/ur+5/7r/hT/H/8P/wn/J/8m/yT/GP/3/vL+8f4B/xT/D/8O/xD/Bv/5/vf+5f7q/vX+6P7K/sD+6P7s/uX+6v7a/u/+Ef/l/tn+6P7e/sb+3P7v/gH/GP8E/+P+3f7T/vT+7/7C/pT+dv5s/mz+af5p/mj+cv6V/qr+rf6u/rn+v/7F/s7+0f7a/uL+5/7o/ur+4P7o/gH/Hf/5/u/+Bv8E//7+7/7Z/tP+1f7c/vD+9v7+/vj+7P7f/t3+z/7U/tP+rP6s/sz+u/65/qn+of6Y/nz+jf6c/rT+xf7G/sT+y/7h/gT/Hf/4/sb+xv63/rD+r/6b/nb+XP5n/mn+af5p/mn+c/6L/pX+of6r/rD+t/7A/sL+y/7W/uL+5/7n/u7+3f7S/t3+4P7d/tb+v/7B/sT+xf7F/sT+wP66/rj+z/7t/uX+0/7A/r3+vP67/rL+lv6b/qz+j/6C/pX+l/57/lP+Sf5J/mf+ev6R/pv+g/6H/p7+tv6o/p7+mP6T/pL+hf52/mf+UP5M/mb+j/6T/pb+mf6N/o7+kf6j/q7+tP7A/sL+0P7P/tT+5/7n/ur+5/7X/sj+x/7B/qr+sP7B/sT+xP7C/sL+vv6z/qP+of65/rn+qv6b/pn+qf6h/pz+nP6A/oL+cP5v/oP+cv5M/i3+HP4U/if+UP5g/mb+Yf55/oH+i/6K/nz+bf5t/m7+aP5l/lz+Q/4+/ln+nP6h/qX+oP6M/pH+mv6f/qn+uP7B/sL+1P6v/rX+5v7n/uf+5/7l/sj+wv7C/sD+wP7D/sT+sP6I/pT+qf6q/p3+kP6E/n7+fv5x/nH+mP6Q/oj+Z/43/ln+YP5B/kL+Jv4U/hf+Df4E/gH+H/4y/kH+T/5d/mL+X/5m/l/+Tf5L/i3+L/48/j7+Nf4y/kX+lP6f/pr+iP6E/or+hv6B/pH+vf6+/rX+n/6W/qP+v/7B/sL+wf7E/rb+qv6s/q7+tf68/rf+j/5b/lb+Uf5u/o/+iP57/m/+Yv5U/k7+hf5//mf+N/4X/ib+MP4l/g3+0/3l/QX+/f37/ez96v0I/hv+MP4+/kH+Tf5V/kP+LP4g/gP+/P0M/if+Jf4l/lL+cv5x/mz+cP6G/or+jf6U/ob+m/6U/pf+lv6P/n7+gv6E/or+gf59/nv+gP5+/m/+WP5K/jf+MP41/jT+Mv41/k/+b/50/mv+Xv5R/kj+cf5o/jb+Hv4O/gX++v0M/vv9xf3a/fX96f3s/fD96P33/QT+HP4l/iX+LP4y/jD+Jv4T/vz96v3u/Q/+Iv4p/k3+ZP5l/mf+Zf6C/pj+k/6R/of+Wv54/pP+lf6E/mP+af5v/nT+ff5//m7+Zf5P/kz+Rf4f/hj+EP4T/iX+J/4n/if+Nf5H/kf+RP5E/kT+Wv5a/j3+H/4K/gH+7P31/dr9vP3L/dH9yf3L/db95P33/fL9Av4N/hP+Df4O/hn+Jf4W/vH93/3d/fL9Cv4O/hv+K/40/lb+W/5b/nL+Wv5W/lb+Qf5y/pD+kv5y/lX+Yv5n/mL+bf5x/mn+Vv5E/j/+Nv4U/g3+Cv4C/vn96f3S/cf93f32/f797f3f/ej9P/5F/lT+M/7z/eD90f3P/av9tP2x/b/9wP3E/cH9yv3a/eT91P3U/e/97v0C/hj+FP4K/uX9y/3F/dX9+P37/fv9/f0I/iT+Nf5R/lL+UP5O/kb+Ov4z/jz+Xf5M/jj+S/5N/jv+Pf5J/k/+Sf5H/jr+LP4X/gb++v3Y/a39q/2u/af9r/22/cL9wf22/bX9Jf4q/jf+8v3H/cX9yP21/aD9qf23/cf9zf3G/bH9sf29/c79yf26/cz91f3w/RX+Av7P/aj9r/2t/bf98v35/fv9/v0E/iH+PP5M/k7+TP5K/iz+L/4r/iH+Gv4U/gr+Ff4k/g/+Bf4X/iP+H/4j/hL+C/4A/uj9yv21/Z79nv2i/aj9q/2x/bX9qv2f/Z79Cv4J/vL9x/2+/bL9x/3I/c390f3U/cz9tv2n/aL9sP2p/bP9xf3C/dD91v0A/ib+6v2T/X39j/2c/Y/9k/2d/b795/3t/e39H/5L/k7+Sv4//gn+Bv4P/hX+F/4S/gr+Av78/fz9/P3q/dz92P3Y/dT91/3h/cz9uP2w/aL9pP2h/bD9sP2u/bD9nP2N/Yn97/3u/dv9wv2l/aP9t/3C/dT9y/3G/bH9g/16/Y39v/2X/ab9uv3p/Q/+B/5b/jb+wf1+/XT9dv1z/W79bv1v/Wz9ev2e/bb9zf0U/iL+Bv7z/QD+Av4G/gf+9/3+/QT+AP75/fT97v3l/dz92/3W/cz9y/3L/cH9vf24/bH9sP2r/bX9sv2z/a79mf19/Xb91P3Q/b79n/2L/Yz9oP2n/Z79n/2k/Zz9dP2L/Zf9qf14/Zz9i/3G/f/9Pf5n/g3+nv1j/Vv9Xv1N/UD9QP1F/Vb9av1u/Xv9m/2u/ab9o/2y/c795/38/fD91f3c/eL95f3v/fH97f3n/eD92v3U/dP9zv3K/cb9w/3A/bv9tv2u/an9q/2u/aT9if1r/WL9uf23/aX9lP2E/Yn9h/2K/Z79pP2g/bT9t/2V/aP9mv2L/Y79b/2I/Yz9q/2z/Zz9aP1A/UL9SP1B/T39Nv08/UP9V/1q/W39d/14/Xr9ff2E/Z79pP2x/ar9pP21/c/9zf3N/dP93P3g/eD92/3Y/dT9z/3K/cX9vP27/bn9sv2o/aD9mf2Y/Zf9d/1c/Un9oP2i/ZP9fP14/Zv9xf3U/fj94f26/eP9Gv6z/X79kf2T/Wn9Ov1b/Wv9gP1l/Vv9Q/0s/Sz9L/0o/Tb9Nv0z/UD9U/1Y/Wf9bP1x/XX9eP2E/Y79lf2L/Yj9iP2H/Yz9o/26/b/9vf23/b/9xv3I/cb9v/23/b79sP2k/Zz9o/2j/Zz9kf2J/YH9cv1f/UD9iP2N/Y/9ZP1e/Zv90v3l/eb9xf24/dv9Cf54/UH9Yf19/WT9Tv1z/W/9a/1H/S79Hv0O/fz8A/0K/Sv9Pf0y/UD9R/1E/UH9Q/1V/VP9W/1i/Wv9d/2C/X79dP1z/YD9g/2L/Yz9i/2Q/Zr9ov20/br9tP2z/bL9rf2j/YL9e/1m/Wn9gf2F/X39c/1M/Tb9b/1x/XP9Zv1K/Ub9Yv2B/W/9XP16/XT9X/0s/R/9Qf2S/bz9nv3D/Zz9V/0p/RX9//zy/Oz88vwC/fz8/vwJ/ST9Kv0n/Rj9K/00/SP9Nv03/S39Pf1Y/WP9Xv1m/XH9ef12/WP9T/1P/Vv9af16/Yv9lv2T/Zf9o/2E/W79Y/1E/Sv9Kv1P/XP9bv1W/SH9Wf1e/W39ZP0+/RX9QP1W/T39P/1P/Uj9Nf0m/SX9kf3t/er90v3F/U39Gf39/O788Pzo/Nz84Pzp/Pn8B/3//Ab9Df0O/QX9Fv0d/Rb9Gv0f/Rn9Lf0y/Tf9NP0//Ur9Tf1U/VL9RP1H/U79Uv1W/V39af12/Xf9jv1l/UH9OP0v/SH9E/0M/UT9Zv1f/Ub9Rf1H/Uv9Uv0u/Rv9Sf1d/VT9P/1E/S39LP0n/TH9u/34/eX9yv2I/Sr9D/3m/O389/zf/Nn85Pzi/P38Af3x/Oz8+Pzw/Of89Pz0/Pn8BP38/Aj9IP0d/Rv9IP0l/S79Nf1A/UP9P/1I/Un9Sv1K/VH9Rv0z/TT9Uv05/TH9Lf0g/RX9+/z5/P38Sv1Y/Vb9Mv00/Tj9Qv0u/R39Rf1U/VL9Rv0o/RD9Hv0W/Rz9Vf2x/b39af0N/Q/9D/3p/OP85/zS/NT85Pz1/PL85/zO/M382/zV/Mf80/zL/ML82fzj/PD89/z3/AD9C/0U/RL9D/0i/S39Pf02/S39L/0x/TT9KP0i/R/9NP0u/Sb9IP0D/ef82/zZ/Ob8/Pw4/S79HP0h/ST9KP0p/Sn9Qf1T/UL9K/0Q/QD9Cv0C/Rf9Kv0b/Qz98/za/O389/zi/Mj8xPzK/M380vzo/Nb8yfy8/Mr80fzS/M/8w/y7/Mr8yPzO/Nb80/zP/Nv86/z3/AD9Df0S/Q39Ev0d/R79Lv0q/SP9H/0e/Q/9Df0K/RP95vzl/N/8yvzL/Nr8zPy6/LP8BP0I/Qn9F/0W/ST9Kv0n/Rr9Hf0B/e386fze/PD8B/3i/M381fzb/Nr82fzG/L38ufy2/MH8x/zJ/MP8v/y8/MT8sPyw/Lv8t/y8/MT8wvy7/MH8vvy7/Lz8yfzR/Nr88vz4/Pn8/vz+/AH9Ef0K/fr87fzn/OH83/zR/M380/zb/MX8vPy//MP8sfyf/J/86Pzv/Pf8/fz4/AP9B/0F/f78+vzt/N780vzJ/Mz8zPy+/Lv8v/zH/Lz8ofyf/KT8o/yZ/Jv8pvyf/Kn8qPyi/KP8kPyO/I78l/ye/KP8pfyd/Jz8ofyi/KX8qPyo/Kr8tPy+/MT8z/zO/NL82vzT/Mb8w/zD/L38tvyy/Kv8sPy0/Kb8nPya/Jf8lfyQ/JD8zPzT/Nr83Pzh/OT85fzh/Nn8yPy+/Lj8rfyq/Kz8qfyg/J38l/yT/Ij8evx5/Hj8cvxq/Gf8Z/xh/Gf8Zvxh/Fv8W/xa/Fv8Yfxk/Gf8bfxu/HL8cvxz/Hj8fPyA/IP8h/yK/I78k/yU/Jf8mvyb/Jr8lvyV/I/8i/yM/In8iPyH/H/8efx2/Hf8d/x+/ID8t/y9/ML8xvzK/Mv8yvzG/L38svyn/J38lvyT/JD8jfyI/IL8e/x0/G38Zfxe/Fj8UvxL/Ef8RfxB/ED8P/w9/Dv8Ovw7/Dz8PvxB/ET8SPxM/FD8U/xW/Fn8Xfxh/GX8afxt/HL8dfx3/Hn8evx7/Hv8evx5/Hf8dvx1/HH8bvxq/Gb8Y/xk/Gf8avxw/HP8";
+    const REG_META  = {"xMin": -260.0, "xMax": 560.0, "zMin": -240.0, "zMax": 620.0, "nx": 68, "nz": 68, "scale": 0.05, "yMin": -226.58, "yMax": 334.98, "datumASL": 572.0};
+    const REG_B64   = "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rASZBGwESQRGBEIENAQRBBIEgAQgBAUDBQMFAwUDBQPGA50EzwUMBx8IDAm8CVsK5QogCxQL6QqxClgKAQqxCWEJKgkBCccIkAhtCEcI5gd4B0sH+AaOBlgGOgYuBicGPQaJBtYGIQcZAvUB1wHHAcUB1QHkAfEBCAIIAggCCAIIAggCdgPHBKwEmQRsBEkERgRCBDQEEQQSBCgDzwHPAc8BzwHPAc8BeAJCA3ME4AUuByoI6QidCUsKmApwChwK1wmLCUUJ/QjECIIIHgiuB1UHJAcVB9kGggZPBgQGvQWOBZEFqwXFBe0FhgYTB2oHxQGaAX4BhAGTAaIBpwGlAbMBswGzAbMBswGzAbMBPQOsBJkEbARJBEYEQgQ0BBEEjAIGAQYBBgEGAQYBBgEGAVAB2gEGA5QEBQYzBxMI2Qh4CbwJigkwCfIItAiICGEINQjeB2YH/QavBnkGRQYTBtQFiAUwBfgE/QQzBWQFsAUzBtMGTQclCHABSwE/AVABXQFrAWkBVwFUAVQBVAFUAVQBVAFUAVQBAAOZBGwESQRGBEIENARaAqMAowCjAKMAowCjAKMAowDQAAIBtQEZA4cE3wUfB/0HfgisCIAIMQj8B8oHvgfAB54HSAfbBnoGJQbqBaYFZgUbBcIEegR4BLQE8QRRBfAFjQYMB9gHjQkjAfcA6QDpAOMA8QD3AN8AyQDJAMkAyQDJAMkAyQDJAMkAsQJsBEkERgRCBDgCOwA7ADsAOwA7ADsAOwA7ADsAegCuAPoAygENA2kEyQXkBoQHtgeKB0MHFwf9BgUHDwfzBqgGRQboBZQFVAUGBa8ESQTsAwQERwSNBP8EfgUfBtUGjgcnCX8L3wC1AJMAdgBpAHMAgQB9AHwAfAB8AHwAfAB8AHwAfAB8AHwAdAJJBEYEJwILAAsACwALAAsACwALAAsACwALACYAXQCnABEB1wH2AkUEaQUuBpAGhQZgBlAGSgZTBk8GMQbsBZsFRQXtBKEENAS7A1kDSAPFAzwEwQRoBd8FgAZnB2sIvQr4DIkAVwAjAAIA+v8CABMAHQArACsAKwArACsAKwArACsAKwArADD+NPw9/P79tP+0/7T/tP+0/7T/tP+0/7T/tP/G//j/SACrABoBrQF8AoIDcAQOBT4FUAVgBXAFggV9BWAFHAXDBFYE4AN9A/MCbwJ6AvIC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";
+
+    const BUILDINGS = [{"id": 1, "name": "Treasury of the Boeotians", "fullName": "Treasury of the Boeotians", "type": "votive treasury", "cx": -28.85, "cy": -20.23, "cz": 65.72, "w": 5.2, "d": 5.71, "h": 4.27, "yaw": 1.745}, {"id": 2, "name": "Treasury of the Thebans", "fullName": "Treasury of the Thebans", "type": "votive treasury", "cx": -35.72, "cy": -25.53, "cz": 76.6, "w": 5.9, "d": 9.31, "h": 4.67, "yaw": 0.0}, {"id": 3, "name": "Treasury of the Sikyonians", "fullName": "Treasury of the Sikyonians", "type": "votive treasury", "cx": 4.59, "cy": -25.13, "cz": 84.45, "w": 5.4, "d": 5.71, "h": 4.47, "yaw": 1.187}, {"id": 4, "name": "Treasury of the Megarians", "fullName": "Treasury of the Megarians", "type": "votive treasury", "cx": -12.52, "cy": -17.83, "cz": 67.68, "w": 4.5, "d": 5.91, "h": 4.17, "yaw": -1.257}, {"id": 5, "name": "Treasury of the Knidians", "fullName": "Treasury of the Knidians", "type": "votive treasury", "cx": 11.0, "cy": -17.93, "cz": 65.42, "w": 5.6, "d": 5.31, "h": 4.47, "yaw": 2.915}, {"id": 6, "name": "Earlier Knidian treasury", "fullName": "Earlier Knidian treasury", "type": "votive treasury", "cx": 5.35, "cy": -15.73, "cz": 55.69, "w": 4.2, "d": 3.8, "h": 3.87, "yaw": 1.92}, {"id": 7, "name": "Treasury of the Potidaeans", "fullName": "Treasury of the Potidaeans", "type": "votive treasury", "cx": -27.43, "cy": -17.23, "cz": 54.75, "w": 5.2, "d": 5.21, "h": 3.97, "yaw": 1.745}, {"id": 8, "name": "Bouleuterion", "fullName": "Bouleuterion | restored envelope", "type": "council", "cx": -4.13, "cy": -16.63, "cz": 46.91, "w": 6.0, "d": 8.01, "h": 4.47, "yaw": 0.925}, {"id": 9, "name": "Asklepieion precinct treasury", "fullName": "Asklepieion precinct treasury", "type": "healing", "cx": -37.71, "cy": -20.03, "cz": 42.8, "w": 7.8, "d": 12.21, "h": 4.57, "yaw": 0.0}, {"id": 10, "name": "Corinthian treasury", "fullName": "Corinthian treasury | restored envelope", "type": "votive treasury", "cx": 48.15, "cy": -11.03, "cz": 39.95, "w": 4.9, "d": 9.01, "h": 5.07, "yaw": 0.0}, {"id": 11, "name": "Treasury of Cyrene", "fullName": "Treasury of Cyrene", "type": "votive treasury", "cx": 65.84, "cy": -15.63, "cz": 54.11, "w": 6.0, "d": 6.11, "h": 4.67, "yaw": -0.122}, {"id": 12, "name": "Prytaneion", "fullName": "Prytaneion", "type": "prytaneion", "cx": 63.19, "cy": -10.63, "cz": 38.0, "w": 5.9, "d": 9.11, "h": 4.37, "yaw": -1.571}, {"id": 13, "name": "Northwest small treasury", "fullName": "Northwest small treasury", "type": "votive treasury", "cx": -47.17, "cy": -1.63, "cz": -10.4, "w": 5.6, "d": 5.81, "h": 4.17, "yaw": 1.571}, {"id": 14, "name": "Dionysos precinct building A", "fullName": "Dionysos precinct building A", "type": "dionysos", "cx": -2.71, "cy": 8.87, "cz": -37.3, "w": 3.9, "d": 5.02, "h": 4.47, "yaw": 0.192}, {"id": 15, "name": "Dionysos precinct building B", "fullName": "Dionysos precinct building B", "type": "dionysos", "cx": 3.09, "cy": 8.87, "cz": -38.5, "w": 3.9, "d": 5.02, "h": 4.37, "yaw": 0.192}, {"id": 16, "name": "Akanthian treasury", "fullName": "Akanthian treasury", "type": "votive treasury", "cx": 59.2, "cy": 1.97, "cz": -19.84, "w": 5.3, "d": 5.61, "h": 4.77, "yaw": 0.0}, {"id": 17, "name": "East treasury group", "fullName": "East treasury group | additional museum-model envelope", "type": "votive treasury", "cx": 65.59, "cy": -8.03, "cz": 29.3, "w": 6.2, "d": 7.21, "h": 4.87, "yaw": -0.122}, {"id": 18, "name": "Marmaria", "fullName": "Marmaria | Massaliot treasury", "type": "votive treasury", "cx": 391.19, "cy": -92.23, "cz": 516.98, "w": 5.5, "d": 4.52, "h": 3.97, "yaw": -0.561}, {"id": 19, "name": "Marmaria", "fullName": "Marmaria | Doric treasury", "type": "votive treasury", "cx": 397.91, "cy": -92.23, "cz": 521.33, "w": 5.8, "d": 5.11, "h": 3.97, "yaw": -0.544}, {"id": 20, "name": "Marmaria", "fullName": "Marmaria | Western dining building", "type": "dining", "cx": 356.3, "cy": -92.23, "cz": 481.24, "w": 11.9, "d": 6.01, "h": 3.97, "yaw": -0.736}, {"id": 21, "name": "Marmaria", "fullName": "Marmaria | Hero precinct A", "type": "hero", "cx": 435.49, "cy": -89.73, "cz": 527.02, "w": 2.9, "d": 2.86, "h": 2.97, "yaw": -0.718}, {"id": 22, "name": "Marmaria", "fullName": "Marmaria | Hero precinct B", "type": "hero", "cx": 439.2, "cy": -89.73, "cz": 531.59, "w": 4.5, "d": 5.31, "h": 2.97, "yaw": -0.683}, {"id": 23, "name": "Treasury of the Athenians", "fullName": "Treasury of the Athenians", "type": "votive treasury", "cx": -14.1, "cy": -18.33, "cz": 50.4, "w": 5.57, "d": 6.78, "h": 4.09, "yaw": 1.379}, {"id": 24, "name": "Treasury of the Siphnians", "fullName": "Treasury of the Siphnians", "type": "votive treasury", "cx": -15.16, "cy": -21.53, "cz": 79.7, "w": 5.3, "d": 6.08, "h": 4.06, "yaw": -1.257}, {"id": 25, "name": "West Stoa", "fullName": "West Stoa | double colonnade facing downhill", "type": "open stoa / votive hall", "cx": -118.43, "cy": -1.04, "cz": 3.1, "w": 61.54, "d": 12.69, "h": 6.33, "yaw": 2.908}, {"id": 26, "name": "Stoa of the Athenians", "fullName": "Stoa of the Athenians | seven Ionic columns", "type": "open stoa / votive hall", "cx": 33.84, "cy": -10.44, "cz": 26.29, "w": 25.5, "d": 2.4, "h": 3.88, "yaw": -3.049}, {"id": 27, "name": "Stoa of Attalos I", "fullName": "Stoa of Attalos I | southern frontage", "type": "open stoa / votive hall", "cx": 80.26, "cy": 7.26, "cz": -25.9, "w": 31.6, "d": 9.9, "h": 5.83, "yaw": 2.892}, {"id": 28, "name": "Krateros dedication", "fullName": "Krateros dedication | portico", "type": "open stoa / votive hall", "cx": -29.33, "cy": 7.26, "cz": -15.36, "w": 15.0, "d": 6.3, "h": 4.63, "yaw": -2.967}, {"id": 29, "name": "Entrance portico", "fullName": "Entrance portico | Spartan dedication", "type": "open stoa / votive hall", "cx": 52.15, "cy": -27.88, "cz": 87.58, "w": 19.0, "d": 6.0, "h": 4.73, "yaw": 3.142}, {"id": 30, "name": "Daochos votive enclosure", "fullName": "Daochos votive enclosure", "type": "open stoa / votive hall", "cx": 43.61, "cy": 7.26, "cz": -33.97, "w": 11.0, "d": 7.3, "h": 4.23, "yaw": -3.072}, {"id": 31, "name": "Neoptolemos precinct", "fullName": "Neoptolemos precinct", "type": "open stoa / votive hall", "cx": 57.51, "cy": 7.26, "cz": -33.16, "w": 10.0, "d": 7.3, "h": 4.63, "yaw": -3.107}, {"id": 32, "name": "Athena B", "fullName": "Athena B | measured footprint", "type": "temple cella", "cx": 411.85, "cy": -92.26, "cz": 537.31, "w": 8.51, "d": 18.18, "h": 5.29, "yaw": -0.439}, {"id": 33, "name": "Western limestone building", "fullName": "Western limestone building | measured footprint", "type": "temple cella", "cx": 363.78, "cy": -92.26, "cz": 491.27, "w": 9.66, "d": 15.47, "h": 5.74, "yaw": -0.701}, {"id": 34, "name": "Tholos", "fullName": "Tholos | 20 Doric columns, 13.5m stylobate", "type": "circular cella", "cx": 378.41, "cy": -91.66, "cz": 505.98, "w": 13.5, "d": 13.5, "h": 8.2, "yaw": 2.458}, {"id": 35, "name": "Lesche of the Knidians", "fullName": "Lesche of the Knidians | west entrance", "type": "painted meeting hall", "cx": 31.56, "cy": 22.68, "cz": -77.0, "w": 9.44, "d": 14.12, "h": 5.68, "yaw": 1.571}, {"id": 36, "name": "Gymnasium", "fullName": "Gymnasium | lower terrace palaestra", "type": "palaestra and eight ancillary rooms", "cx": 281.6, "cy": -79.17, "cz": 336.21, "w": 27.44, "d": 27.44, "h": 3.93, "yaw": 1.651}, {"id": 37, "name": "Gymnasium", "fullName": "Gymnasium | 185.95m xystos, upper terrace", "type": "covered running hall", "cx": 324.8, "cy": -65.8, "cz": 278.0, "w": 9.05, "d": 185.95, "h": 5.8, "yaw": -0.094}, {"id": 38, "name": "TEMPLE", "fullName": "TEMPLE • measured 21.70 × 58.20 m stylobate", "type": "Apollo pronaos, cella and lowered adyton", "cx": 2.0, "cy": -0.5, "cz": 0.8, "w": 23.82, "d": 60.32, "h": 13.8, "yaw": 1.24}];
+    const ROUTES    = [{"id": "spine_sanctuary", "name": "sanctuary circulation spine", "region": "sanctuary", "pts": [[102.6, -32.0, 100.2], [86.7, -29.88, 93.0], [70.4, -28.56, 90.2], [53.8, -27.58, 92.0], [37.9, -26.6, 89.2], [21.5, -25.17, 83.1], [6.2, -23.52, 77.0], [-10.6, -21.55, 73.0], [-22.6, -20.47, 67.2], [-15.4, -18.46, 57.0], [-1.1, -16.71, 51.2], [12.5, -15.21, 45.2], [27.2, -13.8, 37.4], [38.0, -11.0, 31.6], [48.1, -7.6, 26.0], [52.2, -3.16, 18.4], [52.2, -2.2, 3.3], [52.2, -1.13, -11.8], [51.0, 2.23, -22.3], [41.9, 5.18, -27.0], [38.7, 7.05, -30.2], [25.4, 7.08, -29.4], [8.4, 7.15, -27.4], [4.0, 8.51, -33.0], [-11.1, 8.62, -31.1], [-12.5, 8.63, -30.8]]}, {"id": "entry_01", "name": "Treasury of the Boeotians", "region": "sanctuary", "pts": [[-21.8, -20.3, 65.6], [-22.0, -20.3, 65.6], [-22.2, -20.3, 65.6], [-22.3, -20.3, 65.6], [-22.5, -20.3, 65.5], [-22.7, -20.3, 65.5], [-22.9, -20.3, 65.5], [-23.0, -20.3, 65.5], [-23.1, -20.3, 65.5], [-23.2, -20.3, 65.5], [-23.2, -20.3, 65.5], [-23.2, -20.3, 65.5], [-23.4, -20.31, 65.4], [-23.6, -20.32, 65.4], [-23.8, -20.33, 65.4], [-23.9, -20.34, 65.3], [-24.1, -20.34, 65.3], [-24.3, -20.35, 65.3], [-24.5, -20.36, 65.2], [-24.7, -20.37, 65.2], [-24.8, -20.38, 65.2], [-25.0, -20.38, 65.2], [-25.2, -20.39, 65.1], [-25.3, -20.4, 65.1], [-25.3, -20.23, 65.1], [-25.4, -20.23, 65.1], [-25.5, -20.23, 65.1], [-25.7, -20.23, 65.2], [-25.9, -20.23, 65.2], [-25.9, -20.23, 65.2], [-25.9, -20.23, 65.2], [-26.1, -20.23, 65.2], [-26.2, -20.23, 65.3], [-26.3, -20.23, 65.3]]}, {"id": "entry_14", "name": "Dionysos precinct building A", "region": "sanctuary", "pts": [[-1.3, 8.53, -32.5], [-1.4, 8.53, -32.5], [-1.5, 8.53, -32.5], [-1.5, 8.53, -32.6], [-1.6, 8.53, -32.8], [-1.7, 8.53, -33.0], [-1.7, 8.53, -33.1], [-1.8, 8.53, -33.3], [-1.9, 8.53, -33.5], [-1.9, 8.53, -33.6], [-1.9, 8.53, -33.6], [-1.9, 8.7, -33.6], [-2.0, 8.7, -33.8], [-2.1, 8.7, -33.9], [-2.1, 8.87, -33.9], [-2.1, 8.87, -34.0], [-2.1, 8.87, -34.1], [-2.1, 8.87, -34.3], [-2.2, 8.87, -34.5], [-2.2, 8.87, -34.5], [-2.2, 8.87, -34.5], [-2.2, 8.87, -34.7], [-2.2, 8.87, -34.9], [-2.2, 8.87, -34.9]]}, {"id": "entry_15", "name": "Dionysos precinct building B", "region": "sanctuary", "pts": [[3.9, 8.51, -33.0], [3.9, 8.51, -33.1], [3.9, 8.51, -33.3], [3.9, 8.51, -33.5], [3.8, 8.51, -33.7], [3.8, 8.51, -33.8], [3.8, 8.51, -34.0], [3.8, 8.51, -34.2], [3.8, 8.51, -34.3], [3.8, 8.7, -34.3], [3.8, 8.7, -34.4], [3.8, 8.7, -34.6], [3.8, 8.7, -34.7], [3.8, 8.7, -34.9], [3.7, 8.7, -35.1], [3.7, 8.87, -35.1], [3.7, 8.87, -35.1], [3.7, 8.87, -35.3], [3.7, 8.87, -35.5], [3.6, 8.87, -35.6], [3.6, 8.87, -35.7], [3.6, 8.87, -35.7], [3.6, 8.87, -35.8], [3.6, 8.87, -36.0], [3.6, 8.87, -36.1]]}, {"id": "entry_30", "name": "Daochos votive enclosure", "region": "sanctuary", "pts": [[40.0, 7.05, -29.8], [40.2, 7.05, -29.9], [40.3, 7.05, -30.0], [40.5, 7.05, -30.0], [40.6, 7.05, -30.1], [40.8, 7.05, -30.2], [41.0, 7.05, -30.3], [41.1, 7.05, -30.3], [41.2, 7.05, -30.4], [41.2, 7.05, -30.4], [41.3, 7.05, -30.4], [41.5, 7.05, -30.5], [41.6, 7.06, -30.6], [41.8, 7.06, -30.7], [41.9, 7.07, -30.7], [42.1, 7.07, -30.8], [42.3, 7.07, -30.9], [42.4, 7.08, -31.0], [42.5, 7.08, -31.0], [42.6, 7.08, -31.0], [42.8, 7.08, -31.1], [42.9, 7.09, -31.2], [43.1, 7.09, -31.2], [43.3, 7.09, -31.3], [43.4, 7.1, -31.4], [43.5, 7.1, -31.4], [43.5, 7.1, -31.4], [43.6, 7.1, -31.4], [43.8, 7.1, -31.5], [43.8, 7.1, -31.5], [43.8, 7.1, -31.7], [43.8, 7.1, -31.8], [43.8, 7.26, -31.8], [43.8, 7.26, -31.8], [43.7, 7.26, -32.0], [43.7, 7.26, -32.1], [43.7, 7.26, -32.1], [43.7, 7.26, -32.2], [43.7, 7.26, -32.4], [43.7, 7.26, -32.5]]}, {"id": "entry_23", "name": "Treasury of the Athenians", "region": "sanctuary", "pts": [[-10.5, -17.81, 54.7], [-10.5, -17.81, 54.5], [-10.5, -17.81, 54.3], [-10.5, -17.81, 54.2], [-10.5, -17.81, 54.0], [-10.5, -17.81, 53.8], [-10.5, -17.81, 53.6], [-10.5, -17.81, 53.4], [-10.5, -17.81, 53.3], [-10.5, -17.81, 53.3], [-10.5, -17.81, 53.3], [-10.5, -17.81, 53.1], [-10.5, -17.81, 52.9], [-10.5, -17.99, 52.9], [-10.5, -17.99, 52.9], [-10.5, -17.99, 52.7], [-10.5, -17.99, 52.5], [-10.5, -17.99, 52.5], [-10.5, -18.16, 52.5], [-10.5, -18.16, 52.4], [-10.5, -18.16, 52.2], [-10.5, -18.16, 52.1], [-10.5, -18.33, 52.1], [-10.5, -18.33, 52.0], [-10.5, -18.33, 51.8], [-10.5, -18.33, 51.7], [-10.5, -18.5, 51.7], [-10.5, -18.5, 51.6], [-10.5, -18.5, 51.5], [-10.5, -18.5, 51.3], [-10.5, -18.5, 51.1], [-10.5, -18.5, 51.1], [-10.6, -18.5, 51.1], [-10.8, -18.5, 51.0], [-10.8, -18.33, 51.0], [-10.8, -18.33, 51.0], [-11.0, -18.33, 51.0], [-11.1, -18.33, 51.0], [-11.1, -18.33, 51.0], [-11.2, -18.33, 51.0], [-11.4, -18.33, 50.9], [-11.4, -18.33, 50.9]]}, {"id": "entry_04", "name": "Treasury of the Megarians", "region": "sanctuary", "pts": [[-19.8, -19.0, 59.0], [-19.1, -19.0, 59.1], [-18.4, -19.0, 59.3], [-18.0, -18.85, 59.4], [-17.7, -18.7, 59.4], [-17.3, -18.7, 59.5], [-16.8, -18.7, 59.6], [-17.0, -18.7, 60.1], [-17.2, -18.52, 60.6], [-17.4, -18.35, 60.9], [-17.7, -18.35, 61.6], [-17.8, -18.18, 61.9], [-18.0, -18.0, 62.3], [-18.3, -18.0, 62.9], [-18.3, -18.0, 63.2], [-18.3, -18.0, 64.0], [-18.3, -18.0, 64.7], [-18.3, -18.0, 65.4], [-18.3, -18.0, 65.8], [-18.1, -18.0, 66.2], [-17.9, -18.0, 66.5], [-17.4, -18.0, 67.1], [-16.9, -18.0, 67.6], [-16.5, -18.0, 68.2], [-16.3, -18.0, 68.4], [-15.9, -18.0, 68.8], [-15.5, -17.83, 68.7], [-15.2, -17.83, 68.6], [-15.0, -17.83, 68.5]]}, {"id": "entry_26", "name": "Stoa of the Athenians | seven Ionic columns", "region": "sanctuary", "pts": [[26.4, -13.8, 37.8], [26.7, -13.8, 37.1], [26.8, -13.6, 36.7], [26.9, -13.41, 36.4], [27.0, -13.22, 36.1], [27.1, -13.03, 35.7], [27.2, -12.84, 35.4], [27.3, -12.64, 35.1], [27.4, -12.45, 34.8], [27.5, -12.26, 34.5], [27.6, -11.88, 34.2], [27.7, -11.68, 33.9], [27.8, -11.49, 33.6], [27.9, -11.3, 33.3], [28.0, -11.3, 33.0], [28.5, -11.18, 32.5], [29.0, -11.03, 32.0], [29.5, -10.9, 31.5], [30.1, -10.8, 30.9], [30.6, -10.7, 30.4], [31.0, -10.6, 30.0], [31.4, -10.6, 29.7], [32.0, -10.6, 29.4], [32.6, -10.6, 29.0], [33.2, -10.6, 28.6], [33.5, -10.6, 28.4], [34.0, -10.6, 28.1], [34.0, -10.44, 27.7], [33.9, -10.44, 27.4], [33.9, -10.44, 27.1]]}, {"id": "entry_06", "name": "Earlier Knidian treasury", "region": "sanctuary", "pts": [[6.2, -15.91, 48.9], [6.0, -15.87, 49.0], [6.2, -15.83, 49.2], [6.2, -15.81, 49.4], [6.3, -15.81, 49.5], [6.4, -15.81, 49.5], [6.6, -15.84, 49.8], [6.7, -15.86, 50.0], [6.8, -15.86, 50.1], [7.0, -15.86, 50.4], [7.0, -15.86, 50.6], [7.0, -15.86, 51.0], [7.0, -15.86, 51.1], [7.0, -15.86, 51.1], [7.2, -15.87, 51.5], [7.3, -15.87, 51.8], [7.4, -15.87, 52.2], [7.5, -15.88, 52.5], [7.6, -15.88, 52.8], [7.8, -15.89, 53.2], [7.9, -15.89, 53.5], [8.0, -15.9, 53.9], [8.1, -15.9, 54.1], [8.1, -15.9, 54.2], [8.2, -15.9, 54.5], [8.2, -15.9, 54.7], [7.9, -15.9, 54.7], [7.8, -15.73, 54.8], [7.7, -15.73, 54.8], [7.5, -15.73, 54.9], [7.3, -15.73, 55.0]]}, {"id": "entry_29", "name": "Entrance portico | Spartan dedication", "region": "sanctuary", "pts": [[51.7, -27.53, 92.0], [51.6, -27.53, 92.0], [51.5, -27.53, 92.0], [51.5, -27.53, 91.9], [51.5, -27.53, 91.7], [51.5, -27.53, 91.5], [51.5, -27.53, 91.5], [51.6, -27.53, 91.4], [51.6, -27.53, 91.2], [51.7, -27.53, 91.0], [51.8, -27.53, 90.8], [51.8, -27.53, 90.7], [51.8, -27.53, 90.7], [51.8, -27.53, 90.7], [51.9, -27.53, 90.5], [51.9, -27.53, 90.4], [51.9, -27.7, 90.4], [52.0, -27.7, 90.3], [52.0, -27.7, 90.2], [52.0, -27.7, 90.1], [52.0, -27.87, 90.1], [52.1, -27.87, 90.0], [52.2, -27.87, 89.9], [52.2, -27.88, 89.9], [52.2, -27.88, 89.8], [52.2, -27.88, 89.7], [52.2, -27.88, 89.5], [52.2, -27.88, 89.3], [52.2, -27.88, 89.3], [52.2, -27.88, 89.3], [52.2, -27.88, 89.1], [52.2, -27.88, 88.9], [52.2, -27.88, 88.9]]}, {"id": "entry_07", "name": "Treasury of the Potidaeans", "region": "sanctuary", "pts": [[-19.8, -19.0, 59.0], [-19.9, -19.0, 58.5], [-20.0, -19.0, 58.0], [-20.3, -19.0, 57.7], [-20.4, -18.98, 57.6], [-20.5, -18.73, 57.4], [-20.8, -18.73, 57.1], [-21.0, -18.54, 56.9], [-21.1, -18.35, 56.7], [-21.3, -18.35, 56.4], [-21.5, -18.16, 56.1], [-21.6, -17.97, 56.0], [-21.8, -17.97, 55.6], [-22.0, -17.78, 55.4], [-22.1, -17.59, 55.2], [-22.4, -17.59, 54.8], [-22.5, -17.4, 54.6], [-22.6, -17.4, 54.5], [-22.9, -17.4, 54.1], [-23.2, -17.4, 54.0], [-23.6, -17.4, 54.1], [-23.9, -17.4, 54.1], [-24.1, -17.23, 54.2], [-24.6, -17.23, 54.2], [-24.8, -17.23, 54.3], [-25.0, -17.23, 54.3]]}, {"id": "entry_16", "name": "Akanthian treasury", "region": "sanctuary", "pts": [[52.3, -0.13, -15.9], [52.7, -0.13, -15.6], [53.1, -0.13, -15.2], [53.2, 0.03, -15.1], [53.4, 0.2, -14.9], [53.6, 0.2, -14.7], [53.9, 0.2, -14.4], [54.2, 0.2, -14.3], [54.6, 0.2, -14.3], [54.9, 0.4, -14.3], [55.1, 0.6, -14.3], [55.4, 0.8, -14.3], [55.8, 0.8, -14.3], [56.0, 1.0, -14.3], [56.2, 1.2, -14.3], [56.6, 1.2, -14.3], [56.9, 1.4, -14.3], [57.1, 1.6, -14.3], [57.4, 1.8, -14.3], [57.8, 1.8, -14.3], [58.0, 1.8, -14.3], [58.5, 1.8, -14.3], [59.0, 1.8, -14.3], [59.2, 1.8, -14.5], [59.2, 1.8, -15.0], [59.2, 1.8, -15.6], [59.2, 1.8, -15.8], [59.2, 1.8, -16.3], [59.2, 1.97, -16.5], [59.2, 1.97, -16.9], [59.2, 1.97, -17.2], [59.2, 1.97, -17.3]]}, {"id": "entry_08", "name": "Bouleuterion | restored envelope", "region": "sanctuary", "pts": [[-1.0, -16.71, 51.2], [-1.0, -16.71, 51.0], [-1.0, -16.71, 50.8], [-1.0, -16.71, 50.7], [-1.0, -16.71, 50.5], [-1.1, -16.71, 50.3], [-1.1, -16.71, 50.1], [-1.1, -16.71, 50.0], [-1.1, -16.71, 49.9], [-1.1, -16.71, 49.9], [-1.1, -16.76, 49.8], [-1.1, -16.8, 49.7], [-1.1, -16.8, 49.7], [-1.1, -16.8, 49.6], [-1.2, -16.8, 49.4], [-1.2, -16.8, 49.2], [-1.2, -16.8, 49.1], [-1.2, -16.8, 49.1], [-1.4, -16.8, 49.0], [-1.5, -16.8, 48.9], [-1.5, -16.63, 48.9], [-1.5, -16.63, 48.9], [-1.7, -16.63, 48.8], [-1.7, -16.63, 48.7], [-1.7, -16.63, 48.7], [-1.8, -16.63, 48.7], [-2.0, -16.63, 48.5], [-2.0, -16.63, 48.5]]}, {"id": "entry_03", "name": "Treasury of the Sikyonians", "region": "sanctuary", "pts": [[11.1, -24.19, 78.8], [11.0, -24.16, 79.3], [11.0, -24.14, 79.8], [11.0, -24.14, 80.0], [10.7, -24.14, 80.3], [10.6, -24.14, 80.4], [10.5, -24.22, 80.5], [10.2, -24.22, 81.0], [10.1, -24.4, 81.3], [9.9, -24.4, 81.7], [9.7, -24.4, 82.1], [9.6, -24.58, 82.3], [9.4, -24.58, 82.8], [9.3, -24.76, 83.0], [9.0, -24.76, 83.5], [8.9, -24.94, 83.7], [8.7, -24.94, 84.1], [8.6, -24.94, 84.5], [8.4, -25.12, 84.7], [8.2, -25.12, 85.2], [8.1, -25.3, 85.4], [7.9, -25.3, 85.8], [7.6, -25.3, 85.7], [7.3, -25.13, 85.6], [7.1, -25.13, 85.5], [7.0, -25.13, 85.4]]}, {"id": "entry_31", "name": "Neoptolemos precinct", "region": "sanctuary", "pts": [[42.5, 6.94, -31.0], [43.2, 6.94, -30.9], [43.9, 6.94, -30.9], [44.3, 6.94, -30.9], [45.0, 6.94, -30.8], [45.7, 6.94, -30.8], [46.4, 6.94, -30.7], [47.2, 6.94, -30.7], [47.9, 6.94, -30.6], [48.6, 6.94, -30.6], [49.3, 6.94, -30.5], [50.0, 6.94, -30.5], [50.8, 6.94, -30.4], [51.5, 6.94, -30.4], [52.2, 6.94, -30.3], [52.9, 6.94, -30.3], [53.6, 6.94, -30.2], [54.3, 6.94, -30.2], [55.1, 6.94, -30.1], [55.8, 6.94, -30.1], [56.1, 6.94, -30.0], [56.7, 6.94, -30.1], [57.0, 7.1, -30.3], [57.3, 7.1, -30.5], [57.6, 7.1, -30.8], [57.6, 7.26, -31.2], [57.6, 7.26, -31.6], [57.6, 7.26, -31.7]]}, {"id": "entry_24", "name": "Treasury of the Siphnians", "region": "sanctuary", "pts": [[-25.0, -23.5, 75.0], [-24.8, -23.5, 75.5], [-24.7, -23.5, 76.0], [-24.6, -23.32, 76.2], [-24.5, -23.14, 76.4], [-24.5, -22.96, 76.6], [-24.4, -22.78, 76.9], [-24.3, -22.78, 77.2], [-24.2, -22.6, 77.4], [-24.1, -22.6, 77.6], [-24.0, -22.6, 78.0], [-23.6, -22.6, 78.2], [-23.5, -22.42, 78.3], [-23.0, -22.42, 78.5], [-22.6, -22.42, 78.7], [-22.3, -22.24, 78.9], [-21.8, -22.24, 79.1], [-21.7, -22.06, 79.2], [-21.2, -22.06, 79.4], [-20.8, -22.06, 79.6], [-20.6, -21.88, 79.8], [-20.1, -21.88, 80.0], [-19.9, -21.7, 80.1], [-19.4, -21.7, 80.3], [-19.1, -21.7, 80.5], [-18.8, -21.7, 80.7], [-18.5, -21.7, 80.8], [-18.2, -21.53, 80.7], [-18.0, -21.53, 80.6], [-17.6, -21.53, 80.5], [-17.6, -21.53, 80.5]]}, {"id": "entry_05", "name": "Treasury of the Knidians", "region": "sanctuary", "pts": [[7.2, -15.91, 48.6], [8.6, -15.91, 48.8], [9.7, -15.77, 48.9], [11.1, -15.59, 49.1], [12.6, -15.41, 49.3], [14.0, -15.23, 49.5], [15.4, -15.06, 49.7], [16.8, -14.88, 49.9], [17.5, -14.87, 50.2], [17.6, -15.07, 51.0], [17.7, -15.46, 51.7], [17.8, -15.85, 52.4], [17.9, -16.24, 53.1], [18.1, -16.63, 53.9], [18.2, -17.02, 54.6], [18.3, -17.41, 55.3], [18.4, -17.8, 56.0], [18.5, -18.0, 57.0], [17.8, -18.01, 57.5], [16.7, -18.03, 58.4], [15.5, -18.06, 59.3], [14.4, -18.09, 60.2], [13.5, -18.1, 60.8], [12.3, -18.1, 61.6], [11.7, -18.1, 62.2], [11.6, -17.93, 63.0], [11.6, -17.93, 63.0]]}, {"id": "entry_02", "name": "Treasury of the Thebans", "region": "sanctuary", "pts": [[-17.8, -21.4, 73.0], [-18.7, -21.4, 73.2], [-19.2, -21.41, 73.4], [-20.1, -21.53, 73.6], [-20.7, -21.62, 73.8], [-21.1, -21.81, 73.9], [-21.6, -22.0, 74.1], [-21.9, -22.37, 74.1], [-22.3, -22.56, 74.3], [-22.8, -22.75, 74.4], [-23.1, -23.12, 74.5], [-23.5, -23.31, 74.6], [-24.0, -23.5, 74.7], [-24.9, -23.5, 75.0], [-25.6, -23.5, 75.1], [-26.4, -23.5, 75.3], [-26.8, -23.68, 75.4], [-27.2, -23.87, 75.5], [-27.7, -24.05, 75.7], [-28.2, -24.23, 75.8], [-28.8, -24.42, 75.9], [-29.3, -24.6, 76.0], [-29.8, -24.78, 76.2], [-30.3, -24.97, 76.3], [-30.8, -25.15, 76.4], [-31.2, -25.52, 76.5], [-31.6, -25.53, 76.6], [-32.3, -25.53, 76.6], [-32.6, -25.53, 76.6]]}, {"id": "entry_12", "name": "Prytaneion", "region": "sanctuary", "pts": [[50.2, -7.4, 24.8], [50.4, -7.4, 25.7], [50.8, -7.4, 26.3], [51.0, -7.43, 26.5], [51.3, -7.62, 26.9], [51.5, -7.81, 27.3], [51.9, -8.0, 27.7], [52.2, -8.19, 28.1], [52.5, -8.37, 28.6], [52.8, -8.56, 29.0], [53.1, -8.75, 29.4], [53.3, -9.13, 29.7], [53.6, -9.32, 30.1], [53.9, -9.51, 30.5], [54.2, -9.7, 30.9], [54.5, -9.88, 31.3], [54.8, -10.07, 31.8], [55.1, -10.26, 32.2], [55.7, -10.26, 32.9], [56.1, -10.26, 33.5], [56.5, -10.26, 34.1], [56.9, -10.35, 34.7], [57.5, -10.47, 35.4], [58.0, -10.58, 36.1], [58.5, -10.7, 36.9], [59.0, -10.8, 37.5], [59.3, -10.8, 38.0], [59.7, -10.63, 38.0], [60.3, -10.63, 38.0], [60.3, -10.63, 38.0]]}, {"id": "entry_10", "name": "Corinthian treasury | restored envelope", "region": "sanctuary", "pts": [[26.4, -13.8, 37.8], [27.4, -13.8, 38.8], [27.9, -13.66, 39.4], [28.7, -13.67, 39.5], [30.2, -13.8, 39.5], [31.2, -13.84, 39.5], [32.5, -13.84, 39.5], [33.6, -13.85, 39.5], [35.0, -13.98, 39.5], [36.0, -14.01, 39.5], [36.7, -14.01, 40.2], [37.7, -13.99, 41.2], [38.7, -13.97, 42.2], [39.8, -13.96, 43.3], [40.5, -13.76, 44.0], [41.6, -13.58, 44.4], [42.5, -13.38, 44.5], [43.3, -12.98, 44.6], [44.1, -12.59, 44.7], [45.0, -12.39, 44.7], [45.9, -11.99, 44.8], [46.6, -11.6, 44.8], [47.5, -11.4, 44.9], [48.4, -11.2, 45.0], [48.5, -11.2, 44.3], [48.4, -11.03, 43.4], [48.4, -11.03, 43.0]]}, {"id": "entry_17", "name": "East treasury group | additional museum-model envelope", "region": "sanctuary", "pts": [[32.0, -13.84, 39.5], [33.4, -13.84, 41.6], [34.8, -14.25, 43.7], [36.3, -14.64, 45.7], [38.8, -14.98, 47.1], [41.3, -15.33, 48.5], [43.5, -15.53, 49.7], [45.6, -15.46, 49.2], [48.2, -14.99, 47.9], [50.8, -14.52, 46.6], [53.3, -14.05, 45.3], [54.9, -13.84, 44.0], [54.6, -13.25, 42.3], [54.2, -12.67, 40.5], [53.9, -12.08, 38.8], [53.6, -11.5, 37.1], [54.1, -11.15, 35.5], [54.8, -10.44, 34.4], [56.1, -10.26, 33.1], [58.3, -10.42, 33.3], [59.9, -10.51, 33.5], [61.3, -9.74, 33.4], [62.7, -8.97, 33.2], [64.2, -8.2, 33.1], [65.2, -8.03, 32.4], [65.3, -8.03, 32.1]]}, {"id": "north_apollo_walk", "name": "North Apollo terrace walk", "region": "sanctuary", "pts": [[52.1, -1.66, -8.8], [49.7, -1.73, -9.5], [47.8, -1.8, -10.6], [47.2, -2.14, -12.9], [46.0, -2.14, -14.5], [43.9, -2.14, -16.6], [42.2, -2.14, -18.0], [39.7, -2.14, -18.0], [36.8, -2.14, -18.0], [33.9, -2.14, -18.0], [31.6, -2.14, -18.0], [29.1, -2.14, -18.3], [26.2, -2.14, -18.5], [23.7, -2.14, -18.4], [20.8, -2.14, -18.1], [18.0, -2.14, -17.7], [15.1, -2.14, -17.3], [12.3, -2.14, -16.9], [9.4, -2.14, -16.6], [6.6, -2.14, -16.2], [3.7, -2.14, -15.8], [0.8, -2.14, -15.4], [-2.0, -2.14, -15.1], [-4.9, -2.14, -14.7], [-7.7, -2.14, -14.3], [-10.0, -2.14, -14.0], [-10.5, -2.14, -13.5]]}, {"id": "entry_28", "name": "Krateros dedication | portico", "region": "sanctuary", "pts": [[-5.4, 8.55, -32.2], [-5.4, 8.55, -30.8], [-5.4, 8.55, -29.3], [-6.1, 8.55, -28.5], [-7.4, 8.36, -27.9], [-8.5, 7.99, -27.5], [-9.7, 7.81, -27.0], [-11.1, 7.62, -26.4], [-12.1, 7.25, -26.0], [-13.8, 7.28, -25.7], [-15.6, 7.32, -25.4], [-17.4, 7.35, -25.2], [-19.2, 7.39, -24.9], [-20.9, 7.42, -24.6], [-22.1, 7.43, -24.3], [-21.8, 7.43, -22.9], [-21.5, 7.43, -21.2], [-21.2, 7.43, -19.4], [-20.9, 7.43, -17.6], [-20.6, 7.43, -15.8], [-20.7, 7.43, -14.8], [-22.1, 7.43, -14.6], [-23.9, 7.43, -14.3], [-25.6, 7.43, -13.9], [-27.4, 7.43, -13.6], [-28.8, 7.43, -13.4], [-29.1, 7.43, -14.0]]}, {"id": "entry_38", "name": "TEMPLE • measured 21.70 × 58.20 m stylobate", "region": "sanctuary", "pts": [[32.0, -2.14, -18.0], [32.0, -2.14, -16.9], [32.0, -2.14, -16.2], [32.0, -2.14, -15.1], [32.0, -2.14, -14.0], [32.0, -2.14, -13.0], [32.0, -2.14, -11.9], [32.0, -2.14, -10.8], [32.0, -2.14, -9.7], [32.0, -2.14, -8.6], [32.0, -2.14, -7.9], [31.6, -2.14, -6.9], [31.4, -2.14, -6.1], [31.0, -2.14, -5.5], [30.3, -1.95, -5.3], [30.0, -1.57, -5.3], [29.4, -1.39, -5.2], [28.9, -1.01, -5.1], [28.2, -1.01, -5.0], [27.1, -1.01, -4.8], [26.1, -1.01, -4.6], [25.0, -1.01, -4.4], [24.0, -1.01, -4.2], [22.9, -1.01, -4.0], [22.0, -1.01, -3.9], [21.7, -1.01, -3.8]]}, {"id": "entry_27", "name": "Stoa of Attalos I | southern frontage", "region": "sanctuary", "pts": [[59.2, 1.8, -14.3], [60.6, 1.8, -14.1], [61.7, 1.8, -13.9], [63.1, 1.8, -13.6], [64.0, 1.8, -13.5], [65.0, 2.0, -13.9], [65.7, 2.4, -14.2], [66.3, 2.8, -14.4], [67.2, 3.0, -14.8], [68.0, 3.4, -15.1], [68.7, 3.8, -15.4], [69.5, 4.0, -15.8], [70.2, 4.4, -16.2], [71.0, 4.8, -16.7], [71.8, 5.0, -17.2], [72.5, 5.4, -17.6], [73.3, 5.6, -18.1], [74.0, 5.99, -18.5], [74.9, 6.17, -18.9], [75.9, 6.36, -19.3], [76.6, 6.73, -19.6], [77.6, 6.91, -20.0], [78.4, 7.1, -20.4], [79.1, 7.1, -21.1], [79.3, 7.1, -22.0], [79.5, 7.26, -22.8], [79.5, 7.26, -23.0]]}, {"id": "entry_09", "name": "Asklepieion precinct treasury", "region": "sanctuary", "pts": [[5.3, -15.91, 49.2], [3.8, -15.93, 46.8], [2.1, -15.99, 44.0], [0.1, -15.81, 42.0], [-2.6, -15.42, 40.2], [-5.3, -15.04, 38.4], [-8.0, -14.65, 36.6], [-10.0, -14.5, 35.8], [-12.5, -14.79, 37.7], [-14.8, -14.86, 38.0], [-17.6, -15.04, 37.9], [-20.6, -15.23, 36.7], [-23.6, -15.41, 35.5], [-26.3, -15.57, 34.5], [-29.5, -15.68, 34.3], [-32.8, -15.8, 34.1], [-36.0, -15.91, 33.9], [-39.2, -16.02, 33.7], [-42.1, -16.11, 33.5], [-42.5, -16.5, 35.1], [-42.4, -17.28, 36.8], [-42.4, -18.25, 38.3], [-42.3, -19.03, 40.1], [-42.2, -19.81, 41.8], [-41.5, -20.03, 42.8], [-41.2, -20.03, 42.8]]}, {"id": "entry_11", "name": "Treasury of Cyrene", "region": "sanctuary", "pts": [[44.0, -15.53, 50.0], [44.4, -15.53, 51.0], [44.7, -15.56, 51.7], [45.1, -15.66, 52.7], [45.5, -15.76, 53.7], [45.8, -15.83, 54.4], [46.2, -15.83, 55.0], [46.9, -15.83, 55.1], [48.0, -15.83, 55.3], [49.0, -15.83, 55.4], [50.1, -15.83, 55.6], [51.2, -15.82, 55.7], [52.3, -15.82, 55.9], [53.3, -15.82, 56.0], [54.4, -15.82, 56.2], [55.5, -15.82, 56.3], [56.5, -15.81, 56.5], [57.6, -15.81, 56.6], [58.7, -15.81, 56.8], [59.7, -15.81, 56.9], [60.8, -15.81, 57.1], [61.9, -15.81, 57.2], [62.9, -15.8, 57.4], [64.0, -15.8, 57.5], [64.8, -15.8, 57.6], [65.4, -15.8, 57.5], [65.5, -15.63, 57.1], [65.5, -15.63, 56.7]]}, {"id": "entry_13", "name": "Northwest small treasury", "region": "sanctuary", "pts": [[-10.5, -2.14, -13.5], [-11.9, -2.14, -13.2], [-13.0, -2.14, -13.0], [-14.4, -2.14, -12.8], [-15.8, -2.14, -12.5], [-17.2, -2.14, -12.3], [-18.6, -2.14, -12.0], [-20.1, -2.14, -11.8], [-21.5, -2.14, -11.5], [-22.9, -2.14, -11.2], [-24.3, -2.14, -11.0], [-25.7, -2.14, -10.7], [-27.0, -2.14, -10.5], [-28.2, -2.14, -10.4], [-29.7, -2.14, -10.4], [-31.1, -2.14, -10.3], [-32.5, -2.14, -10.3], [-34.0, -2.14, -10.2], [-35.4, -2.14, -10.1], [-36.9, -2.14, -10.1], [-38.3, -2.14, -10.0], [-39.0, -2.14, -10.0], [-40.5, -2.03, -10.1], [-41.9, -1.92, -10.3], [-43.3, -1.82, -10.4], [-44.2, -1.63, -10.4], [-44.6, -1.63, -10.4]]}, {"id": "entry_35", "name": "Lesche of the Knidians | west entrance", "region": "sanctuary", "pts": [[31.4, 7.07, -29.6], [32.5, 7.08, -32.5], [32.5, 7.02, -36.2], [32.5, 6.95, -40.0], [31.7, 7.09, -42.5], [30.9, 7.4, -44.4], [32.5, 8.39, -45.8], [34.2, 9.18, -47.4], [35.7, 10.16, -48.9], [37.3, 10.95, -50.4], [37.2, 11.35, -52.4], [36.1, 12.14, -54.5], [35.0, 12.94, -56.5], [33.9, 13.73, -58.6], [32.7, 14.33, -60.8], [31.5, 15.12, -63.0], [29.9, 16.12, -64.1], [28.2, 17.12, -65.3], [26.6, 18.11, -66.5], [24.8, 18.91, -67.7], [23.1, 19.91, -68.9], [21.6, 20.5, -70.2], [22.7, 21.3, -72.3], [23.7, 22.09, -74.4], [24.8, 22.68, -76.5], [26.5, 22.68, -77.0]]}, {"id": "entry_25", "name": "West Stoa | double colonnade facing downhill", "region": "sanctuary", "pts": [[71.0, -28.56, 90.2], [73.7, -29.71, 99.4], [66.0, -31.45, 106.2], [56.8, -33.81, 109.8], [42.3, -34.52, 106.3], [30.8, -33.05, 104.3], [20.8, -31.8, 99.6], [8.0, -31.52, 97.0], [-3.9, -31.36, 97.3], [-15.5, -32.39, 94.5], [-28.6, -32.93, 93.6], [-40.1, -32.9, 84.8], [-50.2, -31.32, 82.2], [-56.9, -28.8, 75.9], [-62.4, -26.06, 67.7], [-69.0, -23.1, 61.5], [-65.7, -19.69, 54.7], [-65.9, -16.59, 47.7], [-71.6, -13.78, 41.2], [-73.5, -11.55, 31.5], [-81.0, -9.13, 24.6], [-90.2, -7.17, 19.0], [-103.3, -5.3, 17.4], [-112.8, -3.01, 11.5], [-119.2, -1.04, 6.7], [-119.2, -1.04, 6.4]]}, {"id": "spine_marmaria", "name": "marmaria circulation spine", "region": "marmaria", "pts": [[450.0, -92.4, 549.0], [444.6, -92.4, 549.7], [439.3, -92.4, 550.4], [434.1, -92.4, 551.1], [428.8, -92.4, 551.8], [423.2, -92.4, 552.0], [417.3, -92.4, 552.0], [411.6, -92.4, 552.0], [408.0, -92.4, 548.3], [404.3, -92.4, 543.7], [401.1, -92.4, 539.8], [397.5, -92.4, 535.6], [393.2, -92.4, 532.0], [389.1, -92.4, 528.7], [385.1, -92.45, 525.4], [380.9, -92.44, 522.0], [376.4, -92.42, 518.2], [372.1, -92.4, 514.6], [368.4, -92.4, 511.4], [364.0, -92.4, 507.4], [359.7, -92.4, 503.4], [355.7, -92.4, 499.7], [352.4, -92.4, 495.5], [348.7, -92.4, 490.8], [345.5, -92.4, 486.9], [344.0, -92.4, 485.0]]}, {"id": "entry_33", "name": "Western limestone building | measured footprint", "region": "marmaria", "pts": [[355.4, -92.4, 499.2], [355.5, -92.4, 499.1], [355.7, -92.4, 499.0], [355.8, -92.4, 499.0], [356.0, -92.4, 498.9], [356.2, -92.4, 498.8], [356.3, -92.4, 498.7], [356.5, -92.4, 498.6], [356.6, -92.4, 498.5], [356.6, -92.4, 498.5], [356.6, -92.4, 498.5], [356.8, -92.43, 498.4], [356.9, -92.45, 498.3], [357.1, -92.47, 498.3], [357.3, -92.49, 498.2], [357.3, -92.49, 498.2], [357.3, -92.49, 498.2], [357.4, -92.49, 498.1], [357.6, -92.49, 498.0], [357.7, -92.49, 497.9], [357.9, -92.49, 497.8], [358.1, -92.49, 497.7], [358.2, -92.49, 497.7], [358.4, -92.49, 497.6], [358.5, -92.49, 497.5], [358.5, -92.49, 497.5], [358.6, -92.49, 497.3], [358.8, -92.49, 497.2], [358.9, -92.49, 497.1], [359.0, -92.49, 496.9], [359.1, -92.49, 496.8], [359.2, -92.49, 496.7], [359.3, -92.49, 496.5], [359.3, -92.49, 496.5], [359.3, -92.49, 496.5], [359.4, -92.4, 496.4], [359.4, -92.26, 496.4], [359.5, -92.26, 496.4], [359.6, -92.26, 496.2], [359.7, -92.26, 496.1], [359.8, -92.26, 496.0], [359.8, -92.26, 495.9], [359.8, -92.26, 495.9], [359.9, -92.26, 495.8], [360.0, -92.26, 495.7], [360.1, -92.26, 495.6]]}, {"id": "entry_32", "name": "Athena B | measured footprint", "region": "marmaria", "pts": [[406.9, -92.4, 545.6], [407.0, -92.4, 545.5], [407.0, -92.4, 545.5], [407.0, -92.4, 545.5], [407.2, -92.41, 545.4], [407.3, -92.41, 545.2], [407.5, -92.42, 545.1], [407.6, -92.42, 545.0], [407.6, -92.42, 545.0], [407.7, -92.43, 544.9], [407.9, -92.43, 544.8], [408.0, -92.44, 544.7], [408.2, -92.45, 544.6], [408.3, -92.45, 544.5], [408.4, -92.46, 544.3], [408.6, -92.46, 544.2], [408.6, -92.47, 544.2], [408.7, -92.47, 544.1], [408.7, -92.26, 544.1], [408.7, -92.26, 544.1], [408.8, -92.26, 543.9], [408.8, -92.26, 543.8], [408.9, -92.26, 543.6], [408.9, -92.26, 543.6], [408.9, -92.26, 543.6], [409.0, -92.26, 543.4], [409.0, -92.26, 543.3]]}, {"id": "entry_34", "name": "Tholos | 20 Doric columns, 13.5m stylobate", "region": "marmaria", "pts": [[372.1, -92.4, 514.6], [372.0, -92.4, 514.5], [372.3, -92.4, 514.2], [372.5, -92.4, 514.0], [372.8, -92.4, 513.7], [373.0, -92.4, 513.5], [373.3, -92.4, 513.2], [373.5, -92.4, 513.0], [373.8, -92.4, 512.8], [373.9, -92.4, 512.6], [374.2, -92.4, 512.3], [374.4, -92.4, 512.1], [374.4, -92.4, 512.1], [374.5, -92.44, 511.9], [374.5, -92.5, 511.6], [374.5, -92.53, 511.4], [374.5, -92.53, 511.4], [374.6, -92.48, 511.0], [374.7, -92.43, 510.7], [374.8, -92.4, 510.5], [374.8, -92.22, 510.4], [375.0, -92.22, 510.1], [375.1, -92.03, 510.1], [375.3, -92.03, 509.8], [375.3, -91.85, 509.8], [375.5, -91.85, 509.5], [375.6, -91.66, 509.5], [375.7, -91.66, 509.2], [375.8, -91.66, 509.1], [376.0, -91.66, 509.0], [376.2, -91.66, 508.7], [376.4, -91.66, 508.4], [376.7, -91.66, 508.1], [376.8, -91.66, 508.0], [376.9, -91.66, 507.9], [377.0, -91.66, 507.7]]}, {"id": "entry_18", "name": "Marmaria | Massaliot treasury", "region": "marmaria", "pts": [[384.3, -92.45, 524.7], [384.5, -92.45, 524.5], [384.8, -92.45, 524.2], [385.0, -92.45, 524.0], [385.2, -92.45, 523.8], [385.4, -92.45, 523.6], [385.7, -92.45, 523.3], [385.9, -92.45, 523.1], [386.0, -92.45, 523.0], [386.2, -92.44, 522.8], [386.5, -92.44, 522.6], [386.7, -92.44, 522.4], [387.0, -92.43, 522.1], [387.3, -92.43, 521.9], [387.5, -92.43, 521.6], [387.8, -92.42, 521.4], [388.0, -92.42, 521.1], [388.3, -92.42, 520.9], [388.6, -92.41, 520.6], [388.8, -92.41, 520.4], [389.1, -92.4, 520.1], [389.3, -92.4, 519.9], [389.4, -92.23, 519.8], [389.6, -92.23, 519.6], [389.7, -92.23, 519.3], [389.8, -92.23, 519.3], [389.9, -92.23, 519.0], [390.0, -92.23, 518.9]]}, {"id": "entry_19", "name": "Marmaria | Doric treasury", "region": "marmaria", "pts": [[390.9, -92.4, 530.2], [391.0, -92.4, 530.0], [391.2, -92.4, 529.8], [391.5, -92.4, 529.5], [391.7, -92.4, 529.2], [391.9, -92.4, 529.0], [391.9, -92.4, 529.0], [392.2, -92.4, 528.7], [392.4, -92.4, 528.4], [392.7, -92.4, 528.2], [392.9, -92.4, 527.9], [393.1, -92.4, 527.6], [393.4, -92.4, 527.4], [393.6, -92.4, 527.1], [393.9, -92.4, 526.8], [394.1, -92.4, 526.6], [394.3, -92.4, 526.3], [394.6, -92.4, 526.0], [394.8, -92.4, 525.7], [395.1, -92.4, 525.5], [395.3, -92.4, 525.2], [395.5, -92.4, 524.9], [395.8, -92.4, 524.7], [396.0, -92.4, 524.4], [396.1, -92.23, 524.3], [396.2, -92.23, 524.1], [396.4, -92.23, 523.8], [396.4, -92.23, 523.8], [396.6, -92.23, 523.5], [396.6, -92.23, 523.5]]}, {"id": "entry_20", "name": "Marmaria | Western dining building", "region": "marmaria", "pts": [[347.8, -92.4, 489.7], [348.0, -92.4, 489.5], [348.3, -92.4, 489.2], [348.6, -92.4, 489.0], [348.8, -92.4, 488.7], [348.8, -92.4, 488.7], [349.1, -92.41, 488.5], [349.3, -92.42, 488.2], [349.6, -92.43, 487.9], [349.8, -92.44, 487.7], [350.1, -92.46, 487.4], [350.3, -92.47, 487.2], [350.6, -92.48, 486.9], [350.8, -92.49, 486.7], [351.0, -92.49, 486.5], [351.1, -92.49, 486.4], [351.3, -92.49, 486.2], [351.6, -92.49, 485.9], [351.8, -92.49, 485.7], [352.0, -92.49, 485.5], [352.0, -92.49, 485.2], [352.0, -92.49, 485.0], [352.3, -92.49, 484.8], [352.6, -92.49, 484.6], [352.9, -92.49, 484.5], [353.2, -92.49, 484.3], [353.3, -92.49, 484.3], [353.6, -92.44, 484.1], [353.9, -92.4, 483.9], [353.9, -92.23, 483.9], [354.1, -92.23, 483.7], [354.3, -92.23, 483.5], [354.4, -92.23, 483.4], [354.5, -92.23, 483.2]]}, {"id": "entry_22", "name": "Marmaria | Hero precinct B", "region": "marmaria", "pts": [[440.0, -92.4, 550.3], [439.9, -92.4, 549.4], [439.8, -92.4, 548.9], [439.7, -92.42, 548.0], [439.5, -92.43, 547.1], [439.4, -92.45, 546.2], [439.3, -92.46, 545.3], [439.2, -92.48, 544.4], [439.1, -92.49, 543.5], [439.0, -92.5, 543.0], [438.9, -92.5, 542.1], [438.8, -92.5, 541.4], [438.7, -92.5, 540.6], [438.6, -92.51, 540.0], [438.5, -92.53, 539.1], [438.4, -92.34, 538.7], [438.3, -91.97, 538.4], [438.1, -91.78, 537.9], [438.0, -91.4, 537.5], [437.9, -91.22, 537.2], [437.7, -91.03, 536.7], [437.6, -90.65, 536.4], [437.5, -90.46, 536.0], [437.4, -90.28, 535.5], [437.3, -89.9, 535.2], [437.1, -89.9, 534.8], [437.1, -89.9, 534.1], [437.4, -89.73, 533.8], [437.6, -89.73, 533.5]]}, {"id": "entry_21", "name": "Marmaria | Hero precinct A", "region": "marmaria", "pts": [[438.9, -92.5, 542.0], [437.8, -92.5, 542.0], [437.1, -92.5, 542.0], [436.1, -92.5, 542.0], [435.5, -92.5, 542.0], [435.5, -92.5, 541.2], [435.5, -92.5, 540.2], [435.5, -92.51, 539.1], [435.5, -92.52, 538.0], [435.5, -92.53, 536.9], [435.5, -92.51, 536.2], [435.5, -92.44, 535.1], [435.5, -92.44, 534.5], [435.0, -92.44, 533.9], [435.0, -92.24, 533.4], [434.9, -91.85, 533.0], [434.7, -91.66, 532.5], [434.5, -91.27, 532.0], [434.4, -90.88, 531.5], [434.2, -90.68, 531.0], [434.1, -90.29, 530.6], [433.9, -90.1, 530.0], [433.8, -89.9, 529.6], [433.9, -89.9, 528.9], [434.2, -89.73, 528.5], [434.3, -89.73, 528.4]]}, {"id": "spine_gymnasium", "name": "gymnasium circulation spine", "region": "gymnasium", "pts": [[307.0, -70.62, 180.0], [303.0, -70.83, 185.0], [303.0, -70.98, 193.8], [303.0, -71.14, 202.7], [303.0, -71.29, 211.1], [304.2, -71.29, 219.9], [305.4, -71.29, 228.6], [306.6, -71.29, 237.3], [307.8, -71.29, 246.1], [309.0, -71.29, 254.8], [309.0, -71.3, 263.3], [309.0, -71.32, 272.1], [309.0, -71.33, 279.8], [306.7, -71.36, 288.0], [304.2, -71.39, 296.4], [302.5, -72.1, 304.7], [300.7, -72.89, 313.3], [300.8, -73.24, 321.1], [302.6, -73.66, 329.8], [304.3, -74.09, 338.4], [306.6, -74.89, 346.5], [309.6, -76.04, 354.8], [312.6, -77.18, 363.1], [315.6, -78.33, 371.4], [318.5, -79.46, 379.7], [319.0, -79.46, 381.0]]}, {"id": "entry_37", "name": "Gymnasium | 185.95m xystos, upper terrace", "region": "gymnasium", "pts": [[309.0, -71.32, 277.4], [309.1, -71.32, 277.5], [309.5, -71.32, 277.5], [309.8, -71.32, 277.5], [310.2, -71.32, 277.5], [310.4, -71.32, 277.5], [310.6, -71.32, 277.5], [310.9, -71.33, 277.5], [311.1, -71.33, 277.6], [311.4, -71.33, 277.7], [311.5, -71.14, 277.8], [311.7, -71.14, 277.9], [312.0, -71.14, 278.1], [312.3, -71.14, 278.3], [312.4, -70.96, 278.3], [312.6, -70.96, 278.5], [313.0, -70.96, 278.7], [313.2, -70.96, 278.8], [313.3, -70.77, 278.8], [313.6, -70.77, 279.0], [313.9, -70.77, 279.2], [314.1, -70.77, 279.3], [314.2, -70.77, 279.4], [314.5, -70.77, 279.6], [314.7, -70.77, 279.6], [315.0, -70.77, 279.6], [315.2, -70.77, 279.6], [315.2, -70.77, 279.6], [315.4, -70.77, 279.6], [315.6, -70.77, 279.5]]}, {"id": "entry_36", "name": "Gymnasium | lower terrace palaestra", "region": "gymnasium", "pts": [[300.0, -73.1, 317.0], [297.9, -73.1, 316.4], [296.2, -73.58, 315.6], [294.4, -73.74, 315.1], [292.2, -74.13, 315.4], [290.4, -74.71, 315.7], [288.3, -75.1, 316.0], [286.5, -75.68, 316.2], [284.4, -76.07, 316.5], [282.6, -76.65, 316.8], [280.6, -77.04, 317.1], [278.7, -77.62, 317.3], [276.6, -78.11, 317.9], [274.5, -78.3, 319.0], [274.5, -78.71, 320.8], [272.4, -78.8, 321.1], [269.5, -78.99, 321.3], [267.0, -79.15, 321.5], [266.0, -79.23, 323.3], [265.6, -79.35, 325.7], [265.9, -79.3, 328.6], [266.3, -79.26, 331.4], [266.6, -79.21, 334.3], [266.9, -79.17, 336.8], [268.0, -79.17, 337.3]]}, {"id": "regional_42", "name": "Sanctuary to gymnasium", "region": "regional", "pts": [[102.6, -32.0, 100.2], [109.3, -33.19, 98.3], [113.7, -36.09, 102.7], [118.0, -39.0, 107.1], [120.5, -40.8, 115.0], [124.1, -42.6, 122.3], [129.6, -44.4, 128.4], [135.2, -46.2, 134.5], [140.8, -48.0, 140.6], [150.3, -49.65, 143.6], [161.6, -51.49, 145.7], [172.9, -53.33, 147.8], [184.0, -54.6, 148.7], [195.5, -55.86, 149.6], [207.0, -57.12, 150.4], [218.1, -58.47, 151.3], [229.6, -60.18, 152.4], [241.1, -61.88, 153.4], [252.6, -63.59, 154.5], [263.5, -65.32, 156.5], [274.6, -67.19, 159.5], [282.9, -68.76, 165.1], [289.7, -70.73, 174.4], [297.8, -71.21, 180.3], [307.0, -70.64, 180.5], [307.0, -70.64, 180.0]]}, {"id": "regional_43", "name": "Gymnasium to Marmaria", "region": "regional", "pts": [[319.0, -79.46, 381.0], [317.8, -82.23, 387.4], [316.4, -85.6, 393.1], [313.3, -88.6, 398.6], [316.8, -89.4, 405.3], [325.6, -88.59, 413.2], [333.0, -88.52, 421.7], [337.3, -90.63, 432.8], [342.0, -91.96, 443.3], [348.3, -91.83, 453.3], [349.6, -92.08, 463.8], [348.4, -92.46, 474.6], [349.9, -92.48, 482.9], [354.0, -92.46, 491.2], [359.8, -92.49, 498.8], [368.2, -92.43, 507.2], [376.0, -92.41, 515.0], [384.1, -92.45, 523.1], [391.8, -92.4, 530.8], [399.8, -92.4, 538.8], [408.0, -92.47, 545.2], [417.9, -92.46, 548.0], [429.4, -92.46, 548.0], [438.5, -92.43, 551.6], [448.4, -92.4, 549.4], [450.0, -92.4, 549.0]]}];
+
+    function decodeInt16(b64) {
+      const bin = atob(b64);
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return new Int16Array(u8.buffer);
+    }
+    const NEAR_DEM = decodeInt16(NEAR_B64);
+    const REG_DEM  = decodeInt16(REG_B64);
+
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    function sampleGrid(arr, meta, x, z) {
+      const fx = clamp01((x - meta.xMin) / (meta.xMax - meta.xMin)) * (meta.nx - 1);
+      const fz = clamp01((z - meta.zMin) / (meta.zMax - meta.zMin)) * (meta.nz - 1);
+      const x0 = Math.min(meta.nx - 2, Math.floor(fx)), z0 = Math.min(meta.nz - 2, Math.floor(fz));
+      const tx = fx - x0, tz = fz - z0;
+      const v00 = arr[z0 * meta.nx + x0], v10 = arr[z0 * meta.nx + x0 + 1];
+      const v01 = arr[(z0 + 1) * meta.nx + x0], v11 = arr[(z0 + 1) * meta.nx + x0 + 1];
+      return ((1 - tz) * ((1 - tx) * v00 + tx * v10) + tz * ((1 - tx) * v01 + tx * v11)) * meta.scale;
+    }
+
+    // Smooth blend between high-res D6RP5D near sanctuary scan and EMSN128 regional Parnassus-Pleistos DSM
+    function delphiDemY(x, z) {
+      const yReg = sampleGrid(REG_DEM, REG_META, x, z);
+      if (x > NEAR_META.xMin && x < NEAR_META.xMax && z > NEAR_META.zMin && z < NEAR_META.zMax) {
+        const mx = Math.min(x - NEAR_META.xMin, NEAR_META.xMax - x);
+        const mz = Math.min(z - NEAR_META.zMin, NEAR_META.zMax - z);
+        const w = clamp01(Math.min(mx, mz) / 18.0);
+        return lerp(yReg, sampleGrid(NEAR_DEM, NEAR_META, x, z), w);
+      }
+      return yReg;
+    }
+
+    // Turn 0.0 (Before): Un-terraced natural Parnassus scree apron before 6th-4th c. BCE terrace excavation
+    function rawScreePadOffset(x, z) {
+      // Natural ~29 deg scree bulge where artificial horizontal benches (Apollo, Xystos, Marmaria) were later cut/filled
+      const rAp = Math.exp(-((x - 4)*(x - 4) / 3800 + (z - 2)*(z - 2) / 1400));
+      const rMa = Math.exp(-((x - 385)*(x - 385) / 2600 + (z - 510)*(z - 510) / 1800));
+      return (-z * 0.14 + 3.8) * rAp + (-(z - 510) * 0.16 + 2.4) * rMa;
+    }
+
+    // Verified right-handed local->WebGL2 building transform matching delphi-explorer navigation.json & Interior_Manifest.json:
+    //   X = cx + xl * cos(yaw) - zl * sin(yaw),  Z = cz + xl * sin(yaw) + zl * cos(yaw)
+    function rotBldg(cx, cz, yaw, xl, zl) {
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      return [cx + xl * cy - zl * sy, cz + xl * sy + zl * cy];
+    }
+
+    // Surveyed Non-Room Outdoor Landmarks from delphi-explorer film & route manifests
+    const APOLLO  = BUILDINGS.find(b => b.id === 38); // (2.0, -0.5, 0.8), 23.82 x 60.32 x 13.8 m, yaw 1.24
+    const THOLOS  = BUILDINGS.find(b => b.id === 34); // (378.41, -91.66, 505.98), 13.50 m stylobate, 20 Doric cols
+    const XYSTOS  = BUILDINGS.find(b => b.id === 37); // (324.8, -65.8, 278.0), 9.05 x 185.95 m
+    const WSTOA   = BUILDINGS.find(b => b.id === 25); // (-118.43, -1.04, 3.1), 61.54 x 12.69 m (86.07% seam)
+    const ASTOA   = BUILDINGS.find(b => b.id === 26); // (33.84, -10.44, 26.29), 25.5 x 2.4 m
+    const LESCHE  = BUILDINGS.find(b => b.id === 35); // (31.56, 22.68, -77.0), 9.44 x 14.12 m (18 x 10.55 m outer)
+    const THEATRE = { cx: -26.8, cy: 13.5, cz: -50.5, rIn: 9.2, rOut: 26.5, tiers: 35, dirYaw: 2.68 }; // Faces SE across Apollo
+    const STADIUM = { cx: -161.1, cy: 74.6, cz: -172.2, trackL: 161.5, romanL: 177.414, trackW: 25.5, yaw: 1.34 }; // Audited 161.5 m seam!
+    const ADYTON  = { cx: -16.08, cy: -3.325, cz: 2.68 }; // Lowered western chamber (-3.325 m) directly over Delphi x Kerna faults!
+
+    // Material IDs:
+    //   0: Parnassus / Pleistos Limestone DEM & Scree
+    //   1: St. Elias / Corinthian Stuccoed Poros Limestone (Apollo krepis, Doric drums, treasuries, stoas)
+    //   2: Pentelic & Parian White Marble (Tholos, Athenian & Siphnian Treasuries, Chian Altar)
+    //   3: Interlocking Polygonal Wall & Ischegaon Voronoi Limestone / Eleusinian Blue-Black Stone
+    //   4: Corinthian Terracotta Roof Tiles & Pediment Gable Roofs (lifted off when Cut == 1 Roof-Off!)
+    //   5: Oracle Bronze, Gold & Sacred Features (Delphic E, 1.05m Tripod, Omphalos, Pythia 1.70m, Restricted Gold Apollo)
+    //   6: Audited Discrepancy Seam / Phaedriades Detaching Rockfall Boulders / Timber Ceiling
+    const MAT_DEM = 0, MAT_POROS = 1, MAT_MARBLE = 2, MAT_POLYGONAL = 3, MAT_ROOF = 4, MAT_ORACLE = 5, MAT_SEAM_ROCK = 6;
+
+    // 11 floats per GPU block:
+    //   [0..2] cx,cy,cz | [3..5] sx,sy,sz | [6] yaw | [7] matFlag (+10 = special/interior, +20 = multi-drum column) |
+    //   [8] stressMPa (0..1.45) | [9] tAppear | [10] groupCode (0=std, 1=roof, 2=polygonalWall, 3=marmaria, 4=rockfall, 5=seam)
+    const FLOATS_PER_BLOCK = 11;
+    const MAX_BLOCKS = STRICT_1TO1 ? 340000 : 120000;
+    const instanceData = new Float32Array(MAX_BLOCKS * FLOATS_PER_BLOCK);
+    let totalInstances = 0;
+    const specialFeatures = [];
+
+    function pushBlock(cx, cy, cz, sx, sy, sz, yaw, matId, stressMPa, tAppear, groupCode = 0, flagOffset = 0) {
+      if (totalInstances >= MAX_BLOCKS) return;
+      if (flagOffset === 10) {
+        specialFeatures.push({ cx, cy, cz, sx, sy, sz, yaw, matId, stressMPa, tAppear, groupCode });
+      }
+      const o = totalInstances * FLOATS_PER_BLOCK;
+      instanceData[o]      = cx;
+      instanceData[o + 1]  = cy;
+      instanceData[o + 2]  = cz;
+      instanceData[o + 3]  = sx;
+      instanceData[o + 4]  = sy;
+      instanceData[o + 5]  = sz;
+      instanceData[o + 6]  = yaw;
+      instanceData[o + 7]  = matId + flagOffset;
+      instanceData[o + 8]  = stressMPa;
+      instanceData[o + 9]  = tAppear;
+      instanceData[o + 10] = groupCode;
+      totalInstances++;
+    }
+
+    function pushColumn(wx, yBase, wz, radius, height, matId, baseStress, tAppear, groupCode = 0) {
+      const drums = STRICT_1TO1 ? Math.max(5, Math.round(height / 0.92)) : 3;
+      const dh = (height * 0.91) / drums;
+      for (let k = 0; k < drums; k++) {
+        const taper = 1.0 - 0.16 * (k / drums); // Classical Doric entasis taper
+        const d = radius * 2.0 * taper;
+        const st = baseStress * (1.0 - 0.65 * (k / drums));
+        // flagOffset = 20 marks dry-stacked multi-drum column segments for Housner (1963) 0.35g seismic rocking!
+        pushBlock(wx, yBase + (k + 0.5) * dh, wz, d, dh * 0.97, d, (k % 2) * 0.39, matId, st, tAppear + (k / drums) * 1.4, groupCode, 20);
+      }
+      // Doric echinus + abacus capital
+      const capH = height * 0.09;
+      pushBlock(wx, yBase + height - capH * 0.5, wz, radius * 2.26, capH, radius * 2.26, 0, matId, baseStress * 0.25, tAppear + 1.45, groupCode, 20);
+    }
+
+    const POLY_WALL_PTS = [];
+    const ISCHEGAON_PTS = [];
+
+    function buildDelphiWorld() {
+      totalInstances = 0;
+      specialFeatures.length = 0;
+
+      // 1. REAL TOPOLOGY DEM BLOCKS: Near Sanctuary D6RP5D scan + Regional EMSN128 Parnassus-to-Marmaria Gorge
+      const nNear = STRICT_1TO1 ? 66 : 44;
+      const dxN = (NEAR_META.xMax - NEAR_META.xMin) / nNear;
+      const dzN = (NEAR_META.zMax - NEAR_META.zMin) / nNear;
+      for (let iz = 0; iz < nNear; iz++) {
+        const z = NEAR_META.zMin + (iz + 0.5) * dzN;
+        for (let ix = 0; ix < nNear; ix++) {
+          const x = NEAR_META.xMin + (ix + 0.5) * dxN;
+          const y = delphiDemY(x, z);
+          // Highlight proximity to E-W Delphi Fault (z ~ 2.7 - 0.18*(x+16)) or NNW Kerna Fault (x ~ -16.1 + 0.42*(z-2.7))
+          const dDelphiF = Math.abs(z - (2.68 - 0.18 * (x + 16.08)));
+          const dKernaF  = Math.abs(x - (-16.08 + 0.42 * (z - 2.68)));
+          const faultStress = (Math.min(dDelphiF, dKernaF) < 6.5) ? 1.18 : 0.08;
+          pushBlock(x, y - 2.2, z, dxN * 0.97, 4.4, dzN * 0.97, 0, MAT_DEM, faultStress, -1.0, 0, 0);
+        }
+      }
+
+      const nReg = STRICT_1TO1 ? 54 : 36;
+      const dxR = (REG_META.xMax - REG_META.xMin) / nReg;
+      const dzR = (REG_META.zMax - REG_META.zMin) / nReg;
+      for (let iz = 0; iz < nReg; iz++) {
+        const z = REG_META.zMin + (iz + 0.5) * dzR;
+        for (let ix = 0; ix < nReg; ix++) {
+          const x = REG_META.xMin + (ix + 0.5) * dxR;
+          if (x > NEAR_META.xMin + 8 && x < NEAR_META.xMax - 8 && z > NEAR_META.zMin + 8 && z < NEAR_META.zMax - 8) continue;
+          const y = delphiDemY(x, z);
+          pushBlock(x, y - 5.5, z, dxR * 0.96, 11.0, dzR * 0.96, 0, MAT_DEM, 0.06, -1.0, 3, 0);
+        }
+      }
+
+      // 2. CURVED INTERLOCKING POLYGONAL RETAINING WALL (Courby 1927, ~83 m long, H=4.1 m) & NORTHERN ISCHEGAON WALL
+      // Runs just behind Athenian Stoa (#26 at 33.8, -10.4, 26.3) supporting Apollo's southern & eastern terrace!
+      const nPoly = STRICT_1TO1 ? 56 : 28;
+      for (let i = 0; i <= nPoly; i++) {
+        const u = i / nPoly;
+        const wx = lerp(-34.0, 49.0, u);
+        const wz = 22.8 - 4.2 * u + 2.4 * Math.sin(u * Math.PI); // Curved polygonal masonry trace facing SE downhill
+        const wy = lerp(-6.2, -9.6, u);
+        POLY_WALL_PTS.push([wx, wy, wz]);
+        if (i < nPoly) {
+          const segL = 84.5 / nPoly;
+          const courses = STRICT_1TO1 ? 5 : 2;
+          const ch = 4.2 / courses;
+          for (let c = 0; c < courses; c++) {
+            const stag = ((c % 2) * 0.35 - 0.17) * segL;
+            // Coulomb/Mononobe-Okabe lateral scree thrust peaks at base of polygonal wall (~1.12 MPa shear interlock!)
+            const st = 1.12 * (1.0 - 0.55 * (c / courses));
+            pushBlock(wx + stag, wy + (c + 0.5) * ch, wz, segL * 0.98, ch * 0.95, 1.45, -0.06 + 0.08 * Math.cos(u * 3.1), MAT_POLYGONAL, st, 2.0 + u * 5.5, 2, 10);
+          }
+        }
+      }
+      // Northern Ischegaon Retaining Wall (built after 373 BCE rockfall behind Apollo's north flank!)
+      const nIsch = STRICT_1TO1 ? 34 : 18;
+      for (let i = 0; i <= nIsch; i++) {
+        const u = i / nIsch;
+        const wx = lerp(-30.0, 36.0, u);
+        const wz = lerp(-11.5, -24.5, u);
+        const wy = lerp(2.2, 3.8, u);
+        ISCHEGAON_PTS.push([wx, wy, wz]);
+        if (i < nIsch) {
+          pushBlock(wx, wy + 1.9, wz, (67.5 / nIsch) * 0.96, 3.8, 1.6, -0.19, MAT_POLYGONAL, 1.05, 5.5 + u * 3.5, 2, 10);
+        }
+      }
+
+      // Phaedriades Cliff Detaching Boulders (for Mode 3: 373 BCE Quake rockfall onto the Ischegaon!)
+      for (let b = 0; b < 16; b++) {
+        const bx = lerp(-26.0, 32.0, (b + 0.5) / 16);
+        const bz = -68.0 - (b % 4) * 9.5;
+        const by = delphiDemY(bx, bz) + 2.2;
+        pushBlock(bx, by, bz, 3.2, 2.8, 3.0, b * 0.5, MAT_SEAM_ROCK, 1.25, 1.0, 4, 0);
+      }
+
+      // 3. ALL 38 SURVEYED BUILDINGS FROM DELPHI-EXPLORER (exact 1:1 meter coordinates, footprints & yaws!)
+      for (const b of BUILDINGS) {
+        const isMarmaria = b.cx > 220 ? 3 : 0;
+
+        // --- A. #38 TEMPLE OF APOLLO (23.82 x 60.32 m foundation, 21.70 x 58.20 m stylobate, 6x15 Doric, -3.325m Adyton) ---
+        if (b.id === 38) {
+          // 1) 3-stepped Krepis (leaving lowered western adyton pit open at zl in [+6.5..+20.5], xl in [-4.8..+4.8]!)
+          const steps = [
+            { w: 23.82, d: 60.32, y0: -0.95, h: 0.55 },
+            { w: 22.76, d: 59.26, y0: -0.40, h: 0.55 },
+            { w: 21.70, d: 58.20, y0:  0.15, h: 0.55 },
+          ];
+          for (let s = 0; s < steps.length; s++) {
+            const st = steps[s];
+            const nxS = STRICT_1TO1 ? 8 : 4, nzS = STRICT_1TO1 ? 20 : 10;
+            const sw = st.w / nxS, sd = st.d / nzS;
+            for (let ix = 0; ix < nxS; ix++) {
+              const xl = -0.5 * st.w + (ix + 0.5) * sw;
+              for (let iz = 0; iz < nzS; iz++) {
+                const zl = -0.5 * st.d + (iz + 0.5) * sd;
+                // Carve out the -3.325 m lowered western Adyton pit inside the cella!
+                if (Math.abs(xl) < 4.9 && zl > 6.5 && zl < 20.5) continue;
+                const [wx, wz] = rotBldg(b.cx, b.cz, b.yaw, xl, zl);
+                pushBlock(wx, st.y0 + 0.5 * st.h, wz, sw * 0.98, st.h, sd * 0.98, b.yaw, MAT_POROS, 0.95 - 0.12 * s, 36.0 + s * 0.6, 0, 0);
+              }
+            }
+          }
+          // Eastern entrance ramp (toward [18.42, -1.01, -3.25], zl = -32.2 m)
+          for (let r = 0; r < 4; r++) {
+            const zl = -30.6 - r * 1.4;
+            const [rx, rz] = rotBldg(b.cx, b.cz, b.yaw, 0, zl);
+            pushBlock(rx, -0.75 + (3 - r) * 0.34, rz, 7.2, 0.55, 1.38, b.yaw, MAT_POROS, 0.45, 37.8, 0, 10);
+          }
+          // Altar of the Chians (black & white marble directly east of ramp)
+          const [ax, az] = rotBldg(b.cx, b.cz, b.yaw, 0.5, -38.5);
+          pushBlock(ax, -0.2, az, 2.4, 2.2, 8.5, b.yaw, MAT_MARBLE, 0.35, 38.2, 0, 10);
+
+          // 2) 6 x 15 (38 exterior) Poros Doric Peripteral Colonnade (stylobate top Y = +0.70 m, col H = 10.55 m, base R = 0.86 m)
+          const yStylo = 0.70, colH = 10.55;
+          for (let ix = 0; ix < 6; ix++) {
+            const xl = lerp(-9.65, 9.65, ix / 5);
+            for (let iz = 0; iz < 15; iz++) {
+              if (ix > 0 && ix < 5 && iz > 0 && iz < 14) continue; // Perimeter 6x15 = 38 columns!
+              const zl = lerp(-27.8, 27.8, iz / 14);
+              const [wx, wz] = rotBldg(b.cx, b.cz, b.yaw, xl, zl);
+              pushColumn(wx, yStylo, wz, 0.86, colH, MAT_POROS, 0.92, 38.4 + (iz / 15) * 3.0, 0);
+            }
+          }
+
+          // 3) Cella Walls (12.54 x 39.2 m, H = 9.8 m), Asymmetric 8 / 6 Inner Ionic Columns & Lowered -3.325 m Adyton!
+          const cw = 12.54, cd = 39.2, wallH = 9.8;
+          const nWallZ = STRICT_1TO1 ? 22 : 10;
+          for (let iz = 0; iz < nWallZ; iz++) {
+            const zl = lerp(-19.6, 19.6, (iz + 0.5) / nWallZ);
+            for (const sgn of [-1, 1]) {
+              const [wx, wz] = rotBldg(b.cx, b.cz, b.yaw, sgn * 6.27, zl);
+              pushBlock(wx, yStylo + wallH * 0.5, wz, 0.92, wallH, (cd / nWallZ) * 0.97, b.yaw, MAT_POROS, 0.68, 41.5 + (iz / nWallZ) * 1.5, 0, 0);
+            }
+          }
+          // Pronaos portal wall (zl = -18.2 m) with doorway & Opisthodomos wall (zl = +19.6 m)
+          for (const sgn of [-1, 1]) {
+            const [px, pz] = rotBldg(b.cx, b.cz, b.yaw, sgn * 4.1, -18.2);
+            pushBlock(px, yStylo + wallH * 0.5, pz, 4.2, wallH, 0.92, b.yaw, MAT_POROS, 0.65, 42.2, 0, 0);
+          }
+          const [ox, oz] = rotBldg(b.cx, b.cz, b.yaw, 0, 19.6);
+          pushBlock(ox, yStylo + wallH * 0.5, oz, 12.5, wallH, 0.92, b.yaw, MAT_POROS, 0.65, 42.4, 0, 0);
+
+          // Asymmetric 8 / 6 Inner Ionic Colonnade (Partida / Interior_Evidence.md)
+          for (let i = 0; i < 8; i++) {
+            const zl = lerp(-14.5, 4.5, i / 7);
+            const [wx, wz] = rotBldg(b.cx, b.cz, b.yaw, -3.7, zl);
+            pushColumn(wx, yStylo, wz, 0.44, 8.8, MAT_MARBLE, 0.74, 42.8, 0);
+          }
+          for (let i = 0; i < 6; i++) {
+            const zl = lerp(-14.5, 1.5, i / 5);
+            const [wx, wz] = rotBldg(b.cx, b.cz, b.yaw, 3.7, zl);
+            pushColumn(wx, yStylo, wz, 0.44, 8.8, MAT_MARBLE, 0.74, 43.0, 0);
+          }
+
+          // Lowered Western Adyton (-3.325 m floor, ~2.3 m descent stairs & retaining liner, zl in [+6.8..+19.2])
+          const [adx, adz] = rotBldg(b.cx, b.cz, b.yaw, 0, 14.5);
+          pushBlock(adx, -3.55, adz, 9.6, 0.45, 12.8, b.yaw, MAT_POLYGONAL, 1.38, 36.5, 0, 10); // Adyton earth/stone floor over fault!
+          for (let st = 0; st < 5; st++) {
+            const [sx, sz] = rotBldg(b.cx, b.cz, b.yaw, -2.2, 7.2 + st * 0.65);
+            pushBlock(sx, lerp(0.4, -3.1, st / 4), sz, 2.4, 0.45, 0.65, b.yaw, MAT_POROS, 0.55, 43.2, 0, 10);
+          }
+
+          // 4) ATTESTED ORACLE ENSEMBLE (Turns 47..51 — Interior_Evidence.md & Proportion_Audit.md):
+          //   a) Golden Delphic E mounted above Pronaos portal (Plutarch)
+          const [ex, ez] = rotBldg(b.cx, b.cz, b.yaw, 0, -18.75);
+          pushBlock(ex, yStylo + 6.4, ez, 1.15, 1.35, 0.24, b.yaw, MAT_ORACLE, 0.20, 47.5, 0, 10);
+          //   b) Homer Bronze Bust on Marble Stele in Pronaos (Zenodo 21166146 CC BY-NC-SA 4.0)
+          const [hx, hz] = rotBldg(b.cx, b.cz, b.yaw, -3.2, -19.5);
+          pushBlock(hx, yStylo + 0.95, hz, 0.65, 1.90, 0.65, b.yaw, MAT_ORACLE, 0.22, 47.8, 0, 10);
+          //   c) Hestia Eternal Hearth & Poseidon Altar in Cella
+          const [fx, fz] = rotBldg(b.cx, b.cz, b.yaw, 0.0, -3.5);
+          pushBlock(fx, yStylo + 0.48, fz, 1.65, 0.96, 1.65, b.yaw, MAT_ORACLE, 0.30, 48.0, 0, 10);
+          //   d) Sculpted Conical OMPHALOS (navel stone with agrenon relief — [SEAM] alongside ∆∑∂) in Adyton
+          const [omx, omz] = rotBldg(b.cx, b.cz, b.yaw, 2.1, 13.8);
+          pushBlock(omx, -3.325 + 0.45, omz, 0.95, 0.90, 0.95, b.yaw, MAT_MARBLE, 0.35, 48.4, 0, 10);
+          pushBlock(omx, -3.325 + 1.02, omz, 0.62, 0.38, 0.62, b.yaw, MAT_ORACLE, 0.35, 48.5, 0, 10);
+          //   e) Revised Narrow Oracle Tripod (0.473 m width, 1.05 m height) + Seated 1.70 m Pythia + 0.28 m Phiale Dish!
+          const [tpx, tpz] = rotBldg(b.cx, b.cz, b.yaw, -0.4, 15.8);
+          pushBlock(tpx, -3.325 + 0.525, tpz, 0.473, 1.05, 0.473, b.yaw, MAT_ORACLE, 0.48, 48.8, 0, 10); // 1.05 m Tripod
+          pushBlock(tpx, -3.325 + 1.42,  tpz, 0.52,  0.76, 0.52,  b.yaw, MAT_MARBLE, 0.22, 49.0, 0, 10); // Seated 1.70 m Pythia torso/head
+          //   f) Standing 1.80 m Male Visitor / Consultant & Restricted 1.70 m Gold Apollo Statue
+          const [vx, vz] = rotBldg(b.cx, b.cz, b.yaw, -1.6, 11.8);
+          pushBlock(vx, -3.325 + 0.90, vz, 0.52, 1.80, 0.46, b.yaw, MAT_POROS, 0.25, 49.2, 0, 10); // 1.80 m standing man
+          const [gx, gz] = rotBldg(b.cx, b.cz, b.yaw, 2.5, 17.2);
+          pushBlock(gx, -3.325 + 0.85, gz, 0.58, 1.70, 0.58, b.yaw, MAT_ORACLE, 0.28, 49.4, 0, 10); // Restricted Gold Apollo
+
+          // 5) Doric Entablature (Architrave + Triglyph/Metope Frieze) & Pitched Marble-Tiled Pediment Roof (groupCode = 1 -> lifted in Roof-Off!)
+          const [entX, entZ] = rotBldg(b.cx, b.cz, b.yaw, 0, 0);
+          pushBlock(entX, yStylo + colH + 0.95, entZ, 21.6, 1.9, 58.1, b.yaw, MAT_POROS, 0.52, 44.5, 1, 0);
+          for (let r = 0; r < 4; r++) {
+            const rf = 1.0 - r * 0.23;
+            pushBlock(entX, yStylo + colH + 2.15 + r * 0.52, entZ, 22.2 * rf, 0.54, 58.6, b.yaw, MAT_ROOF, 0.30, 45.2 + r * 0.3, 1, 0);
+          }
+          continue;
+        }
+
+        // --- B. #34 THOLOS AT MARMARIA (13.50 m circular Pentelic marble stylobate, 20 Doric columns @ 5.94 m, 8.41 m circular cella) ---
+        if (b.id === 34) {
+          const nRing = STRICT_1TO1 ? 24 : 16;
+          for (let i = 0; i < nRing; i++) {
+            const th = (i / nRing) * Math.PI * 2;
+            const segW = (Math.PI * 13.50 / nRing) * 1.04;
+            pushBlock(b.cx + 6.1 * Math.cos(th), b.cy - 0.35, b.cz + 6.1 * Math.sin(th), segW, 0.75, 1.5, -th, MAT_MARBLE, 0.72, 36.5, 3, 0);
+          }
+          pushBlock(b.cx, b.cy - 0.25, b.cz, 9.6, 0.55, 9.6, 0, MAT_POLYGONAL, 0.65, 36.8, 3, 10); // Eleusinian dark stone floor/bench
+          // 20 Exterior Pentelic Marble Doric Columns (H = 5.94 m on R = 6.15 m circle!)
+          for (let c = 0; c < 20; c++) {
+            const th = (c / 20) * Math.PI * 2;
+            pushColumn(b.cx + 6.12 * Math.cos(th), b.cy + 0.02, b.cz + 6.12 * Math.sin(th), 0.42, 5.94, MAT_MARBLE, 0.86, 37.5 + (c / 20) * 2.2, 3);
+          }
+          // Circular Cella Wall (D = 8.41 m -> R = 4.205 m, southern doorway opening toward +Z!)
+          const nCella = 16;
+          for (let c = 0; c < nCella; c++) {
+            const th = (c / nCella) * Math.PI * 2;
+            if (Math.sin(th) > 0.86) continue; // Southern doorway!
+            pushBlock(b.cx + 4.15 * Math.cos(th), b.cy + 2.85, b.cz + 4.15 * Math.sin(th), 1.68, 5.65, 0.62, -th, MAT_MARBLE, 0.58, 39.8, 3, 0);
+          }
+          // Circular Entablature & Conical Marble Roof (groupCode = 1 -> lifted in Roof-Off!)
+          for (let r = 0; r < 3; r++) {
+            const rad = 13.6 * (1.0 - r * 0.31);
+            pushBlock(b.cx, b.cy + 6.35 + r * 0.72, b.cz, rad, 0.72, rad, r * 0.4, r === 0 ? MAT_MARBLE : MAT_ROOF, 0.32, 41.2 + r * 0.3, 1, 0);
+          }
+          continue;
+        }
+
+        // --- C. ALL OTHER 36 SURVEYED BUILDINGS (24 Treasuries/Civic, 7 Stoas, Xystos, Palaestra, Lesche, Athena B) ---
+        const isStoaOrXystos = b.type.includes('stoa') || b.id === 37 || b.id === 36;
+        const isMarble = (b.id === 23 || b.id === 24 || b.id === 18); // Athenian, Siphnian, Massaliot treasuries
+        const isSeamBldg = (b.id === 25 || b.id === 35 || b.id === 36); // West Stoa (86%), Lesche (18x10.55m), Palaestra (27.4m)
+        const baseMat = isMarble ? MAT_MARBLE : MAT_POROS;
+        const t0 = isStoaOrXystos ? (24.0 + (b.id % 10) * 0.9) : (10.5 + (b.id % 14) * 0.85);
+        const grp = isMarmaria ? 3 : (isSeamBldg ? 5 : 0);
+
+        // Foundation podium
+        pushBlock(b.cx, b.cy - 0.3, b.cz, b.w * 1.03, 0.65, b.d * 1.03, b.yaw, baseMat, 0.58, t0, grp, 0);
+
+        const wallH = Math.max(2.6, b.h * 0.76);
+        if (b.id === 37) {
+          // #37 Gymnasium 185.95 m Xystos Covered Running Hall (open colonnade along 185.95 m track + rear retaining wall!)
+          const nCols = STRICT_1TO1 ? 58 : 28;
+          for (let i = 0; i < nCols; i++) {
+            const zl = lerp(-0.48 * b.d, 0.48 * b.d, i / (nCols - 1));
+            const [cx1, cz1] = rotBldg(b.cx, b.cz, b.yaw, -0.42 * b.w, zl);
+            pushColumn(cx1, b.cy, cz1, 0.34, wallH, MAT_POROS, 0.62, t0 + 1.0 + (i / nCols) * 2.5, 3);
+            const [wx1, wz1] = rotBldg(b.cx, b.cz, b.yaw, +0.44 * b.w, zl);
+            pushBlock(wx1, b.cy + wallH * 0.5, wz1, 0.75, wallH, (b.d / nCols) * 0.98, b.yaw, MAT_POROS, 0.54, t0 + 0.8, 3, 0);
+          }
+        } else if (b.id === 36) {
+          // #36 Palaestra (27.44 x 27.44 m peristyle court + open central yard)
+          for (const sgn of [-1, 1]) {
+            const [wx1, wz1] = rotBldg(b.cx, b.cz, b.yaw, sgn * 0.46 * b.w, 0);
+            pushBlock(wx1, b.cy + wallH * 0.5, wz1, 1.8, wallH, b.d * 0.96, b.yaw, MAT_POROS, 0.48, t0 + 0.8, 3, 0);
+            const [wx2, wz2] = rotBldg(b.cx, b.cz, b.yaw, 0, sgn * 0.46 * b.d);
+            pushBlock(wx2, b.cy + wallH * 0.5, wz2, b.w * 0.96, wallH, 1.8, b.yaw, MAT_POROS, 0.48, t0 + 0.9, 3, 0);
+          }
+          for (let i = 0; i < 6; i++) {
+            const u = lerp(-7.5, 7.5, i / 5);
+            for (const s of [-7.5, 7.5]) {
+              const [px1, pz1] = rotBldg(b.cx, b.cz, b.yaw, u, s);
+              pushColumn(px1, b.cy, pz1, 0.28, wallH * 0.92, MAT_POROS, 0.50, t0 + 1.4, 3);
+            }
+          }
+        } else if (isStoaOrXystos) {
+          // Open Stoas (#25 West Stoa double colonnade, #26 Athenian Stoa 7 Ionic cols, #27 Attalos I, etc.)
+          const [rx, rz] = rotBldg(b.cx, b.cz, b.yaw, 0, 0.42 * b.d);
+          pushBlock(rx, b.cy + wallH * 0.5, rz, b.w * 0.98, wallH, 0.72, b.yaw, baseMat, 0.54, t0 + 0.6, grp, 0);
+          const nCols = (b.id === 26) ? 7 : Math.max(4, Math.min(STRICT_1TO1 ? 22 : 12, Math.round(b.w / 2.8)));
+          for (let i = 0; i < nCols; i++) {
+            const xl = lerp(-0.45 * b.w, 0.45 * b.w, i / (nCols - 1));
+            const [fx, fz] = rotBldg(b.cx, b.cz, b.yaw, xl, -0.40 * b.d);
+            pushColumn(fx, b.cy, fz, 0.30, wallH, b.id === 26 ? MAT_MARBLE : baseMat, 0.64, t0 + 1.1, grp);
+            if (b.id === 25 && i % 2 === 0) {
+              // West Stoa inner second colonnade (with audited 86.07% horizontal compression seam!)
+              const [ix2, iz2] = rotBldg(b.cx, b.cz, b.yaw, xl, 0.02 * b.d);
+              pushColumn(ix2, b.cy, iz2, 0.30, wallH, baseMat, 0.60, t0 + 1.3, 5);
+            }
+          }
+        } else {
+          // Votive Treasuries, Lesche, Athena B, Bouleuterion, Prytaneion: hollow 3-wall cella + distyle in antis front columns + interior votive pedestal!
+          for (const sgn of [-1, 1]) {
+            const [sx, sz] = rotBldg(b.cx, b.cz, b.yaw, sgn * 0.44 * b.w, 0.06 * b.d);
+            pushBlock(sx, b.cy + wallH * 0.5, sz, 0.56, wallH, b.d * 0.84, b.yaw, baseMat, 0.50, t0 + 0.5, grp, 0);
+          }
+          const [bx, bz] = rotBldg(b.cx, b.cz, b.yaw, 0, 0.44 * b.d);
+          pushBlock(bx, b.cy + wallH * 0.5, bz, b.w * 0.92, wallH, 0.56, b.yaw, baseMat, 0.50, t0 + 0.6, grp, 0);
+          // Distyle in antis front columns (or Siphnian #24 dual Caryatid supports!)
+          for (const sgn of [-0.24, 0.24]) {
+            const [cx2, cz2] = rotBldg(b.cx, b.cz, b.yaw, sgn * b.w, -0.42 * b.d);
+            if (b.id === 24) {
+              // Siphnian Treasury female Caryatid supports + kalathoi!
+              pushBlock(cx2, b.cy + wallH * 0.48, cz2, 0.52, wallH * 0.95, 0.52, b.yaw, MAT_ORACLE, 0.58, t0 + 1.0, 0, 10);
+            } else {
+              pushColumn(cx2, b.cy, cz2, 0.26, wallH, baseMat, 0.56, t0 + 0.9, grp);
+            }
+          }
+          // Interior votive chest / Gygian gold bowls (#10 Corinthian) / statue base (revealed in Roof-Off Cut!)
+          const [vx, vz] = rotBldg(b.cx, b.cz, b.yaw, 0, 0.16 * b.d);
+          pushBlock(vx, b.cy + 0.55, vz, Math.min(1.6, b.w * 0.32), 0.95, Math.min(1.4, b.d * 0.24), b.yaw, b.id === 10 ? MAT_ORACLE : MAT_MARBLE, 0.25, t0 + 1.4, grp, 10);
+        }
+
+        // Pitched Terracotta / Marble Roof (groupCode = 1 so Key C Roof-Off lifts every roof off cleanly!)
+        if (b.id !== 36) {
+          pushBlock(b.cx, b.cy + wallH + 0.45, b.cz, b.w * 1.04, 0.65, b.d * 1.03, b.yaw, isMarble ? MAT_MARBLE : MAT_ROOF, 0.28, t0 + 1.8, 1, 0);
+          pushBlock(b.cx, b.cy + wallH + 0.98, b.cz, b.w * 0.62, 0.52, b.d * 1.02, b.yaw, isMarble ? MAT_MARBLE : MAT_ROOF, 0.24, t0 + 2.0, 1, 0);
+        }
+      }
+
+      // 4. ANCIENT THEATRE (35-tier limestone cavea & horseshoe orchestra at -26.8, +13.5, -50.5)
+      const nTiers = STRICT_1TO1 ? 18 : 9;
+      for (let t = 0; t < nTiers; t++) {
+        const u = t / (nTiers - 1);
+        const rad = lerp(THEATRE.rIn, THEATRE.rOut, u);
+        const ty = THEATRE.cy + u * 11.2;
+        const nSeg = STRICT_1TO1 ? 18 : 11;
+        for (let s = 0; s < nSeg; s++) {
+          const ang = THEATRE.dirYaw + Math.PI + lerp(-1.68, 1.68, s / (nSeg - 1));
+          const tx = THEATRE.cx + rad * Math.sin(ang);
+          const tz = THEATRE.cz + rad * Math.cos(ang);
+          const segW = (3.36 * rad / nSeg) * 1.04;
+          pushBlock(tx, ty, tz, segW, 0.95, 1.55, ang, MAT_POROS, 0.42, 26.0 + u * 5.0, 0, 0);
+        }
+      }
+      // Orchestra paved disc & skene foundation
+      pushBlock(THEATRE.cx, THEATRE.cy - 0.3, THEATRE.cz, 15.5, 0.45, 15.5, 0.3, MAT_MARBLE, 0.22, 25.5, 0, 10);
+
+      // 5. PYTHIAN STADIUM (at -161.1, +74.6, -172.2 — explicitly encoding the 161.5 m starting-line vs 177.414 m Roman track audit seam!)
+      const nSt = STRICT_1TO1 ? 26 : 12;
+      const segSt = STADIUM.trackL / nSt;
+      for (let i = 0; i < nSt; i++) {
+        const zl = -0.5 * STADIUM.trackL + (i + 0.5) * segSt;
+        for (const sgn of [-1, 1]) {
+          const [sx, sz] = rotBldg(STADIUM.cx, STADIUM.cz, STADIUM.yaw, sgn * 13.8, zl);
+          const sy = delphiDemY(sx, sz) + 1.8;
+          pushBlock(sx, sy, sz, 4.5, 3.2, segSt * 0.96, STADIUM.yaw, MAT_POROS, 0.46, 30.0 + (i / nSt) * 4.0, 5, 0);
+        }
+      }
+      // 15.9 m missing Roman track extension ghost blocks (161.5 m -> 177.414 m audit discrepancy, groupCode = 5!)
+      for (const sgn of [-1, 1]) {
+        const [gx, gz] = rotBldg(STADIUM.cx, STADIUM.cz, STADIUM.yaw, 0, sgn * (0.5 * STADIUM.trackL + 4.0));
+        pushBlock(gx, delphiDemY(gx, gz) + 1.2, gz, 22.0, 0.85, 7.95, STADIUM.yaw, MAT_SEAM_ROCK, 0.35, 34.5, 5, 10);
+      }
+    }
+
+    buildDelphiWorld();
+
+    // =========================================================================
+    // WEBGL2 INSTANCED GPU RENDERER (Game Engine · ON)
+    // =========================================================================
+    const glCanvas  = document.getElementById('gl-canvas');
+    const hudCanvas = document.getElementById('hud-canvas');
+    const gl = glCanvas.getContext('webgl2', { antialias: true, alpha: false });
+    const hctx = hudCanvas.getContext('2d');
+
+    const VS_SRC = `#version 300 es
+    precision highp float;
+    precision highp int;
+
+    layout(location = 0) in vec3 aPos;
+    layout(location = 1) in vec3 aNorm;
+    layout(location = 2) in vec4 iCenterRot;   // cx, cy, cz, yaw
+    layout(location = 3) in vec4 iSizeMat;     // sx, sy, sz, matId + flagOffset (10=special, 20=drum)
+    layout(location = 4) in vec3 iStressTime;  // stressMPa, tAppear, groupCode
+
+    uniform mat4 uViewProj;
+    uniform float uTurn;
+    uniform int uCutMode;       // 0: Whole, 1: Roof-Off Interior (All 38), 2: Apollo Meridian Cut
+    uniform int uFullRegion;    // 1: Full Marmaria DEM, 0: Near D6RP5D Apollo Sanctuary only
+    uniform int uShowSeams;     // 1: Highlight audit seams, 0: standard stone
+    uniform int uVisualMode;    // 1: Materials, 2: Stress/Thrust, 3: 373 BCE 0.35g Quake, 4: No-Wall Scree Landslide
+    uniform float uModeElapsed;
+    uniform int uXrayMode;
+    uniform int uPass;
+
+    out vec3 vNorm;
+    out vec3 vLocal;
+    out float vMat;
+    out float vStress;
+    out float vHash;
+    out float vFail;
+    out float vIsSpecial;
+    out float vGroup;
+    out vec3 vWorld;
+
+    void main() {
+      vec3 ctr = iCenterRot.xyz;
+      float rawMat = iSizeMat.w;
+      bool isDrum = (rawMat >= 19.5);
+      bool isSpec = (!isDrum && rawMat >= 9.5);
+      float matId = isDrum ? (rawMat - 20.0) : (isSpec ? (rawMat - 10.0) : rawMat);
+      float tApp = iStressTime.y;
+      int grp = int(iStressTime.z + 0.5);
+
+      // Regional scope filter
+      if (uFullRegion == 0 && grp == 3) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+      // Timeline filter
+      if (tApp >= 0.0 && uTurn < tApp) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+      // Hide rockfall boulders except in Mode 3 (373 BCE Quake)!
+      if (grp == 4 && uVisualMode != 3) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+
+      // Cut Mode 1: Roof-Off Interior (lifts off all groupCode == 1 roofs & entablatures to expose all 38 interiors!)
+      if (uCutMode == 1 && grp == 1) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+      // Cut Mode 2: Temple of Apollo Meridian Cut (removes southern/eastern half around Apollo/Adyton while keeping specials!)
+      if (uCutMode == 2 && !isSpec && matId > 0.5) {
+        if (grp == 1 || (abs(ctr.x) < 42.0 && ctr.z > 1.2 && ctr.z < 35.0)) {
+          gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return;
+        }
+      }
+
+      if ((uXrayMode == 1 || uXrayMode == 2) && uPass == 1 && !isSpec) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+      if ((uXrayMode == 1 || uXrayMode == 2) && uPass == 2 && isSpec)  { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+
+      // Turn 0.0..8.0: Peel natural Parnassus scree apron down to excavated sanctuary terraces!
+      if (matId < 0.5) {
+        float cutFrac = clamp(uTurn / 8.0, 0.0, 1.0);
+        float rAp = exp(-((ctr.x - 4.0)*(ctr.x - 4.0) / 3800.0 + (ctr.z - 2.0)*(ctr.z - 2.0) / 1400.0));
+        float rMa = exp(-((ctr.x - 385.0)*(ctr.x - 385.0) / 2600.0 + (ctr.z - 510.0)*(ctr.z - 510.0) / 1800.0));
+        float rawBulge = (-ctr.z * 0.14 + 3.8) * rAp + (-(ctr.z - 510.0) * 0.16 + 2.4) * rMa;
+        ctr.y += (1.0 - cutFrac) * rawBulge;
+      }
+
+      float grow = (tApp < 0.0) ? 1.0 : clamp((uTurn - tApp) / 0.42, 0.0, 1.0);
+      vec3 scaled = aPos * iSizeMat.xyz * grow;
+      float yaw = iCenterRot.w;
+      float cy = cos(yaw), sy = sin(yaw);
+      // Verified Formula A right-handed rotation: X = xl*cos - zl*sin, Z = xl*sin + zl*cos
+      vec3 rotP = vec3(scaled.x * cy - scaled.z * sy, scaled.y, scaled.x * sy + scaled.z * cy);
+      vec3 rotN = vec3(aNorm.x * cy - aNorm.z * sy,  aNorm.y,  aNorm.x * sy + aNorm.z * cy);
+
+      vec3 worldP = ctr + rotP;
+      worldP.y += (1.0 - grow) * 4.5;
+      float hsh = fract(sin(float(gl_InstanceID) * 12.9898) * 43758.5453);
+      vFail = 0.0;
+
+      // Mode 3: 373 BCE Delphi Normal Fault Quake (0.35g, Piccardi et al. 2008):
+      //   1) Phaedriades cliff boulders tumble downhill and are arrested by the northern Ischegaon wall!
+      //   2) Multi-drum Doric columns rock elastically on dry drum joints (Housner 1963: uplift 0.165g < 0.35g < 0.58g overturn, SF 1.66x)!
+      if (uVisualMode == 3) {
+        float damp = exp(-uModeElapsed * 1.9);
+        if (grp == 4) {
+          float tFall = clamp(uModeElapsed / 1.55, 0.0, 1.0);
+          worldP.z += tFall * 46.0; // Boulders roll down from z ~ -72 to halt against Ischegaon at z ~ -22!
+          worldP.y -= tFall * 34.0 - abs(sin(tFall * 14.0)) * (1.0 - tFall) * 3.2;
+          vFail = 0.9;
+        } else if (isDrum) {
+          // Multi-drum Housner rocking with joint opening gap — survives without snapping!
+          float hCol = clamp((ctr.y + 1.0) / 11.5, 0.0, 1.0);
+          float rock = damp * sin(uModeElapsed * 15.0 + ctr.x * 0.12) * 0.42 * hCol;
+          worldP.z += rock;
+          worldP.y += abs(rock) * 0.18;
+          vFail = 0.45;
+        } else if (matId > 0.5) {
+          worldP.x += damp * sin(uModeElapsed * 24.0) * 0.12;
+        }
+      }
+
+      // Mode 4: Counterfactual — Without Polygonal Retaining Wall (31 deg scree @ 0.35g -> SF 0.64x landslide!) + Rigid Monolithic Column Snap!
+      if (uVisualMode == 4) {
+        float slide = smoothstep(0.0, 1.5, uModeElapsed);
+        if (grp == 2) {
+          // Polygonal wall & Ischegaon absent in counterfactual!
+          gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return;
+        }
+        // Apollo terrace scree & southern colonnade slide downhill (+Z South toward Pleistos Gorge)!
+        if (abs(ctr.x) < 75.0 && ctr.z > -25.0 && ctr.z < 55.0) {
+          float slF = clamp((ctr.z + 25.0) / 55.0, 0.15, 1.0);
+          worldP.z += slide * 18.0 * slF * (0.8 + 0.4 * hsh);
+          worldP.y -= slide * 11.5 * slF;
+          vFail = 1.0;
+        }
+        if (isDrum) {
+          // Rigid monolithic columns crack at base (7.84 MPa > 4.5 MPa tensile strength) and topple!
+          worldP.z += slide * 7.5 * clamp((ctr.y + 95.0) / 105.0, 0.3, 1.2);
+          worldP.y -= slide * 3.8;
+          vFail = 1.0;
+        }
+      }
+
+      vNorm = rotN;
+      vLocal = aPos;
+      vMat = matId;
+      vStress = iStressTime.x;
+      vIsSpecial = isSpec ? 1.0 : 0.0;
+      vGroup = float(grp);
+      vWorld = ctr;
+      vHash = hsh;
+      gl_Position = uViewProj * vec4(worldP, 1.0);
+    }`;
+
+    const FS_SRC = `#version 300 es
+    precision highp float;
+    precision highp int;
+    in vec3 vNorm;
+    in vec3 vLocal;
+    in float vMat;
+    in float vStress;
+    in float vHash;
+    in float vFail;
+    in float vIsSpecial;
+    in float vGroup;
+    in vec3 vWorld;
+
+    uniform int uVisualMode;
+    uniform int uXrayMode;
+    uniform int uShowSeams;
+    uniform int uPass;
+    out vec4 outColor;
+
+    vec3 heatColor(float mpa) {
+      float t = clamp(mpa / 1.35, 0.0, 1.0);
+      vec3 c0 = vec3(0.18, 0.48, 0.92);
+      vec3 c1 = vec3(0.24, 0.86, 0.68);
+      vec3 c2 = vec3(0.98, 0.78, 0.30);
+      vec3 c3 = vec3(0.98, 0.34, 0.24);
+      if (t < 0.33) return mix(c0, c1, t / 0.33);
+      if (t < 0.68) return mix(c1, c2, (t - 0.33) / 0.35);
+      return mix(c2, c3, (t - 0.68) / 0.32);
+    }
+
+    void main() {
+      vec3 base;
+      int m = int(vMat + 0.5);
+      if (m == 0)      base = vec3(0.42, 0.41, 0.38); // Parnassus / Pleistos limestone DEM
+      else if (m == 1) base = vec3(0.83, 0.79, 0.70); // Stuccoed Poros Doric limestone
+      else if (m == 2) base = vec3(0.95, 0.94, 0.92); // Pentelic / Parian white marble (Tholos, Athenian & Siphnian)
+      else if (m == 3) base = vec3(0.38, 0.45, 0.52); // Interlocking Polygonal Voronoi limestone & Eleusinian dark stone
+      else if (m == 4) base = vec3(0.76, 0.42, 0.27); // Corinthian terracotta roof tiles
+      else if (m == 5) base = vec3(0.95, 0.75, 0.26); // Golden Delphic E, 1.05m Tripod, Omphalos & bronze dedications
+      else             base = vec3(0.92, 0.45, 0.36); // Audited proportion seam / Phaedriades rockfall boulder
+
+      base *= (0.93 + 0.14 * vHash);
+
+      // Highlight 3 audited layout seams (West Stoa 86%, Lesche 18x10.55m, Stadium 161.5m) when uShowSeams == 1
+      if (uShowSeams == 1 && abs(vGroup - 5.0) < 0.3 && uVisualMode == 1) {
+        base = mix(base, vec3(0.98, 0.54, 0.36), 0.42);
+      }
+
+      if (uVisualMode == 2) {
+        if (m == 0 && vStress < 0.5) base = vec3(0.24, 0.26, 0.29);
+        else base = heatColor(vStress);
+      } else if (uVisualMode == 3 && vFail > 0.3) {
+        base = (vFail > 0.7) ? vec3(0.96, 0.34, 0.26) : mix(base, vec3(0.35, 0.90, 0.62), 0.45); // Green safe Housner drum rocking!
+      } else if (uVisualMode == 4 && vFail > 0.5) {
+        base = vec3(0.96, 0.26, 0.24);
+      }
+
+      vec3 n = normalize(vNorm);
+      vec3 sunDir = normalize(vec3(-0.46, 0.78, 0.42));
+      float diff = max(dot(n, sunDir), 0.0);
+      float lambert = 0.25 + 0.75 * diff;
+      vec3 av = abs(vLocal);
+      float edge = max(min(av.x, av.y), max(min(av.y, av.z), min(av.x, av.z)));
+
+      if (uXrayMode == 3) {
+        if (m == 0 && vIsSpecial < 0.5) {
+          float wGrid = smoothstep(0.47, 0.498, edge);
+          outColor = vec4(vec3(0.78), 1.0 - 0.10 * wGrid);
+          return;
+        }
+        float shade = (10.0 + lambert * 34.0) / 255.0;
+        vec3 mono = (vIsSpecial > 0.5) ? vec3(shade * 1.48 + 0.10, shade * 0.86, shade * 0.78) : vec3(shade);
+        outColor = vec4(mono, 1.0);
+        return;
+      }
+
+      vec3 fillDir = normalize(vec3(0.62, 0.32, -0.56));
+      float fill = max(dot(n, fillDir), 0.0);
+      float sky = 0.5 + 0.5 * n.y;
+      vec3 lit = base * (0.28 + 0.72 * diff + 0.18 * fill + 0.10 * sky);
+
+      if ((uXrayMode == 1 || uXrayMode == 2) && uPass == 2) {
+        float wire = smoothstep(0.468, 0.498, edge);
+        bool richBody = (uXrayMode == 1);
+        float faceA = (m == 0) ? 0.012 : (richBody ? 0.10 : 0.03);
+        float wireA = (m == 0) ? 0.052 : (richBody ? 0.20 : 0.17);
+        outColor = vec4(mix(lit, lit * 1.18 + vec3(0.04), wire), mix(faceA, wireA, wire));
+        return;
+      }
+
+      if ((uXrayMode == 1 || uXrayMode == 2) && uPass == 1) {
+        float wire = smoothstep(0.45, 0.496, edge);
+        outColor = vec4(mix(lit * 1.06, base * 1.30 + vec3(0.08), wire * 0.48), 1.0);
+        return;
+      }
+
+      float subtleSeam = smoothstep(0.465, 0.50, edge);
+      outColor = vec4(base * lambert * (1.0 - 0.07 * subtleSeam), 1.0);
+    }`;
+
+    function compileShader(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+      return sh;
+    }
+
+    let prog = null, vao = null, uLocs = {};
+    if (gl) {
+      prog = gl.createProgram();
+      gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS_SRC));
+      gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS_SRC));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+
+      uLocs = {
+        uViewProj:    gl.getUniformLocation(prog, 'uViewProj'),
+        uTurn:        gl.getUniformLocation(prog, 'uTurn'),
+        uCutMode:     gl.getUniformLocation(prog, 'uCutMode'),
+        uFullRegion:  gl.getUniformLocation(prog, 'uFullRegion'),
+        uShowSeams:   gl.getUniformLocation(prog, 'uShowSeams'),
+        uVisualMode:  gl.getUniformLocation(prog, 'uVisualMode'),
+        uModeElapsed: gl.getUniformLocation(prog, 'uModeElapsed'),
+        uXrayMode:    gl.getUniformLocation(prog, 'uXrayMode'),
+        uPass:        gl.getUniformLocation(prog, 'uPass'),
+      };
+
+      const cubeVerts = new Float32Array([
+        -0.5,-0.5, 0.5, 0,0,1,   0.5,-0.5, 0.5, 0,0,1,   0.5, 0.5, 0.5, 0,0,1,  -0.5, 0.5, 0.5, 0,0,1,
+         0.5,-0.5,-0.5, 0,0,-1, -0.5,-0.5,-0.5, 0,0,-1, -0.5, 0.5,-0.5, 0,0,-1,  0.5, 0.5,-0.5, 0,0,-1,
+         0.5,-0.5, 0.5, 1,0,0,   0.5,-0.5,-0.5, 1,0,0,   0.5, 0.5,-0.5, 1,0,0,   0.5, 0.5, 0.5, 1,0,0,
+        -0.5,-0.5,-0.5,-1,0,0,  -0.5,-0.5, 0.5,-1,0,0,  -0.5, 0.5, 0.5,-1,0,0,  -0.5, 0.5,-0.5,-1,0,0,
+        -0.5, 0.5, 0.5, 0,1,0,   0.5, 0.5, 0.5, 0,1,0,   0.5, 0.5,-0.5, 0,1,0,  -0.5, 0.5,-0.5, 0,1,0,
+        -0.5,-0.5,-0.5, 0,-1,0,  0.5,-0.5,-0.5, 0,-1,0,  0.5,-0.5, 0.5, 0,-1,0, -0.5,-0.5, 0.5, 0,-1,0,
+      ]);
+      const cubeIdx = new Uint16Array([
+        0,1,2, 0,2,3,  4,5,6, 4,6,7,  8,9,10, 8,10,11,
+        12,13,14, 12,14,15,  16,17,18, 16,18,19,  20,21,22, 20,22,23,
+      ]);
+
+      vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      const vbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, cubeVerts, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+
+      const ibo = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, cubeIdx, gl.STATIC_DRAW);
+
+      const instBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, instanceData.subarray(0, totalInstances * FLOATS_PER_BLOCK), gl.STATIC_DRAW);
+      const stride = FLOATS_PER_BLOCK * 4;
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, stride, 0);  gl.vertexAttribDivisor(2, 1);
+      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, stride, 16); gl.vertexAttribDivisor(3, 1);
+      gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 3, gl.FLOAT, false, stride, 32); gl.vertexAttribDivisor(4, 1);
+      gl.bindVertexArray(null);
+      gl.enable(gl.DEPTH_TEST);
+    }
+
+    // =========================================================================
+    // CAMERA, MATRIX & TIMELINE STATE
+    // =========================================================================
+    function mat4Perspective(fovy, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovy * 0.5), nf = 1.0 / (near - far);
+      return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, (2 * far * near) * nf, 0]);
+    }
+    function mat4LookAt(eye, target, up) {
+      let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+      let zl = Math.hypot(zx, zy, zz) || 1; zx /= zl; zy /= zl; zz /= zl;
+      let xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+      let xl = Math.hypot(xx, xy, xz) || 1; xx /= xl; xy /= xl; xz /= xl;
+      const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+      return new Float32Array([
+        xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0,
+        -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+        -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+        -(zx * eye[0] + zy * eye[1] + zz * eye[2]), 1,
+      ]);
+    }
+    function mat4Mul(a, b) {
+      const out = new Float32Array(16);
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++)
+        out[j * 4 + i] = a[i] * b[j * 4] + a[i + 4] * b[j * 4 + 1] + a[i + 8] * b[j * 4 + 2] + a[i + 12] * b[j * 4 + 3];
+      return out;
+    }
+    function projectWorldToHUD(p, vp, w, h) {
+      const cx = vp[0]*p[0] + vp[4]*p[1] + vp[8]*p[2] + vp[12];
+      const cy = vp[1]*p[0] + vp[5]*p[1] + vp[9]*p[2] + vp[13];
+      const cw = vp[3]*p[0] + vp[7]*p[1] + vp[11]*p[2] + vp[15];
+      if (cw <= 0.1) return null;
+      return [(0.5 + 0.5 * (cx / cw)) * w, (0.5 - 0.5 * (cy / cw)) * h, cw];
+    }
+
+    const PERIOD = 54.0;
+    let curU = 49.5;
+    let playing = true;
+    const SPEEDS = [0.5, 1.0, 2.0, 4.0];
+    let speedIdx = 1;
+    let speedMul = SPEEDS[speedIdx];
+
+    let visualMode = 1;
+    let modeTriggerTime = 0;
+    let xrayMode = 1;      // 1: Pagoda Semi-Opaque (default), 0: Sculptural, 3: Paper, 2: Light X-Ray
+    let engineMode = 0;    // 0: Clean shapes3d/Pagoda architectural study (default), 1: WebGL2 instanced GPU drums & masonry
+    let cutMode = 0;       // 0: Whole, 1: Roof-Off Interior (All 38), 2: Apollo Meridian Cut
+    let fullRegion = 1;    // 1: Full Marmaria DEM, 0: Apollo Sanctuary only
+    let showFaults = 1;    // 1: Piccardi (2008) Delphi/Kerna faults + 44 Sacred Way routes
+    let showSeams = 1;     // 1: Highlight 3 audited layout seams (Proportion_Audit.md)
+    let scaleGhost = 0;    // 1: Overlay 1:1 Khufu, Sun Pyramid, Caral Mayor, 1.70m Pythia & 100m bar + UE/Blender/WebGL2 coordinates
+    let auditOpen = false;
+    let activeCamKey = 'world';
+
+    const CAM_PRESETS = {
+      world:  { yaw: -0.50, pitch: 0.45, dist: 920, target: [158, -38, 205] },
+      apollo: { yaw:  0.40, pitch: 0.36, dist: 104, target: [3, 3.2, 4] },
+      adyton: { yaw: -0.26, pitch: 0.55, dist:  44, target: [-9.5, -0.8, 1.8] },
+      sacred: { yaw:  0.22, pitch: 0.44, dist: 225, target: [-4, -3, 18] },
+      tholos: { yaw: -0.44, pitch: 0.38, dist:  66, target: [383, -88.5, 509] },
+    };
+    let cam = { ...CAM_PRESETS.world, target: [...CAM_PRESETS.world.target] };
+    let goalCam = { ...CAM_PRESETS.world, target: [...CAM_PRESETS.world.target] };
+    let dragging = false, dragStart = null;
+    let animTime = 0;
+
+    function flyToCam(key) {
+      activeCamKey = key;
+      const p = CAM_PRESETS[key];
+      goalCam = { yaw: p.yaw, pitch: p.pitch, dist: p.dist, target: [...p.target] };
+      if (key === 'tholos' && !fullRegion) fullRegion = 1;
+      if (key === 'adyton' && cutMode === 0) cutMode = 1; // Auto Roof-Off so Adyton, Pythia, Tripod & Omphalos are directly visible!
+      syncBtns();
+    }
+
+    // =========================================================================
+    // CLEAN ARCHITECTURAL BOUNDARY-MERGED STUDIO RENDERER (Game Engine · OFF)
+    // =========================================================================
+    const SUN_L = (() => { const m = Math.hypot(-0.46, 0.78, 0.42); return [-0.46/m, 0.78/m, 0.42/m]; })();
+
+    function heatRGB(mpa) {
+      const t = clamp01(mpa / 1.35);
+      const c0 = [46, 122, 235], c1 = [61, 219, 173], c2 = [250, 199, 76], c3 = [250, 88, 62];
+      const mixC = (a, b, f) => [Math.round(lerp(a[0], b[0], f)), Math.round(lerp(a[1], b[1], f)), Math.round(lerp(a[2], b[2], f))];
+      if (t < 0.33) return mixC(c0, c1, t / 0.33);
+      if (t < 0.68) return mixC(c1, c2, (t - 0.33) / 0.35);
+      return mixC(c2, c3, (t - 0.68) / 0.32);
+    }
+
+    function matRGB(matId, stressMPa, isSeam = false) {
+      if (visualMode === 2) return heatRGB(stressMPa);
+      if (isSeam && showSeams && visualMode === 1) return [242, 134, 96];
+      if (matId === MAT_POROS)     return [214, 202, 178];
+      if (matId === MAT_MARBLE)    return [244, 241, 236];
+      if (matId === MAT_POLYGONAL) return [98, 118, 138];
+      if (matId === MAT_ROOF)      return [196, 108, 70];
+      if (matId === MAT_ORACLE)    return [244, 194, 68];
+      return [235, 114, 90];
+    }
+
+    function drawCleanArchitecturalStudy(hctx, w, h, eye, viewM, vpM) {
+      const isMonoPaper = (xrayMode === 3);
+      const isOpaque    = (xrayMode === 0 || xrayMode === 3);
+      const isPagoda    = (xrayMode === 1);
+      const modeEl      = Math.max(0, animTime - modeTriggerTime);
+
+      hctx.fillStyle = isMonoPaper ? '#e8e8e8' : '#000000';
+      hctx.fillRect(0, 0, w, h);
+
+      const marks = [];
+      const projPt = p => {
+        const cx = vpM[0]*p[0] + vpM[4]*p[1] + vpM[8]*p[2] + vpM[12];
+        const cy = vpM[1]*p[0] + vpM[5]*p[1] + vpM[9]*p[2] + vpM[13];
+        const cw = vpM[3]*p[0] + vpM[7]*p[1] + vpM[11]*p[2] + vpM[15];
+        if (cw <= 0.4) return null;
+        const zEye = viewM[2]*p[0] + viewM[6]*p[1] + viewM[10]*p[2] + viewM[14];
+        return [(0.5 + 0.5 * (cx / cw)) * w, (0.5 - 0.5 * (cy / cw)) * h, zEye];
+      };
+
+      const pushPoly = (verts, rgbBase, alphaFront, alphaBack, edgeAlpha = 0, isSpec = false) => {
+        if (verts.length < 3) return;
+        const ax = verts[1][0] - verts[0][0], ay = verts[1][1] - verts[0][1], az = verts[1][2] - verts[0][2];
+        const bx = verts[2][0] - verts[0][0], by = verts[2][1] - verts[0][1], bz = verts[2][2] - verts[0][2];
+        let nx = ay*bz - az*by, ny = az*bx - ax*bz, nz = ax*by - ay*bx;
+        const nL = Math.hypot(nx, ny, nz);
+        if (nL < 1e-5) return;
+        nx /= nL; ny /= nL; nz /= nL;
+
+        let cx = 0, cy = 0, cz = 0;
+        for (const v of verts) { cx += v[0]; cy += v[1]; cz += v[2]; }
+        cx /= verts.length; cy /= verts.length; cz /= verts.length;
+
+        const vx = eye[0] - cx, vy = eye[1] - cy, vz = eye[2] - cz;
+        const front = (nx*vx + ny*vy + nz*vz) >= 0;
+        if (!front && alphaBack <= 0.001) return;
+
+        const pts = []; let zSum = 0;
+        for (const v of verts) { const p = projPt(v); if (!p) return; pts.push(p); zSum += p[2]; }
+
+        const fnx = front ? nx : -nx, fny = front ? ny : -ny, fnz = front ? nz : -nz;
+        const d = 0.26 + 0.74 * Math.max(0, fnx*SUN_L[0] + fny*SUN_L[1] + fnz*SUN_L[2]);
+        const a = front ? alphaFront : alphaBack;
+
+        let fillCol, strokeCol = null;
+        if (isMonoPaper) {
+          const sh = Math.round(10 + d * 34);
+          fillCol = isSpec ? `rgb(${Math.min(255, sh + 52)}, ${Math.round(sh * 0.9)}, ${Math.round(sh * 0.84)})` : `rgb(${sh},${sh},${sh})`;
+          strokeCol = fillCol;
+        } else {
+          const r = Math.min(255, Math.round(rgbBase[0] * d));
+          const g = Math.min(255, Math.round(rgbBase[1] * d));
+          const b = Math.min(255, Math.round(rgbBase[2] * d));
+          fillCol = `rgba(${r},${g},${b},${a.toFixed(3)})`;
+          if (isOpaque) strokeCol = `rgb(${r},${g},${b})`;
+          else if (edgeAlpha > 0.005) {
+            strokeCol = `rgba(${Math.min(255,r+32)},${Math.min(255,g+32)},${Math.min(255,b+32)},${(front ? edgeAlpha : edgeAlpha*0.35).toFixed(3)})`;
+          }
+        }
+        marks.push({ kind: 'poly', pts, fillCol, strokeCol, lw: isOpaque ? 0.45 : (isSpec ? 0.88 : 0.68), z: (zSum / pts.length) + (isSpec ? 0.16 : 0) });
+      };
+
+      const pushLine3 = (pts3, col, lw = 1.0) => {
+        const pts = []; let zSum = 0;
+        for (const v of pts3) { const p = projPt(v); if (!p) return; pts.push(p); zSum += p[2]; }
+        if (pts.length >= 2) marks.push({ kind: 'line', pts, strokeCol: col, lw, z: zSum / pts.length });
+      };
+
+      const emitOrientedBox = (cx, cy, cz, sx, sy, sz, yaw, rgb, aF, aB, eA, isSpec = false) => {
+        const hx = sx*0.5, hy = sy*0.5, hz = sz*0.5;
+        const corners = [[-hx,-hz],[hx,-hz],[hx,hz],[-hx,hz]].map(([xl,zl]) => rotBldg(cx, cz, yaw, xl, zl));
+        const B = corners.map(([x,z]) => [x, cy - hy, z]);
+        const T = corners.map(([x,z]) => [x, cy + hy, z]);
+        pushPoly([T[0],T[3],T[2],T[1]], rgb, aF, aB, eA, isSpec);
+        pushPoly([B[0],B[1],B[2],B[3]], rgb, aF, aB, eA, isSpec);
+        pushPoly([B[3],B[2],T[2],T[3]], rgb, aF, aB, eA, isSpec);
+        pushPoly([B[1],B[0],T[0],T[1]], rgb, aF, aB, eA, isSpec);
+        pushPoly([B[2],B[1],T[1],T[2]], rgb, aF, aB, eA, isSpec);
+        pushPoly([B[0],B[3],T[3],T[0]], rgb, aF, aB, eA, isSpec);
+      };
+
+      // 1. REAL TOPOLOGY CONTOUR GRID: Near D6RP5D Apollo Sanctuary + Regional EMSN128 Parnassus-to-Marmaria Gorge
+      const cutFrac = clamp01(curU / 8.0);
+      const effDemY = (x, z) => delphiDemY(x, z) + (1.0 - cutFrac) * rawScreePadOffset(x, z);
+
+      const nearCol = isMonoPaper ? 'rgba(0,0,0,0.14)' : 'rgba(244,245,241,0.13)';
+      for (let iz = 0; iz <= 20; iz++) {
+        const z = lerp(NEAR_META.zMin, NEAR_META.zMax, iz / 20), row = [];
+        for (let ix = 0; ix <= 26; ix++) { const x = lerp(NEAR_META.xMin, NEAR_META.xMax, ix / 26); row.push([x, effDemY(x, z), z]); }
+        pushLine3(row, nearCol, 0.82);
+      }
+      for (let ix = 0; ix <= 20; ix++) {
+        const x = lerp(NEAR_META.xMin, NEAR_META.xMax, ix / 20), col = [];
+        for (let iz = 0; iz <= 24; iz++) { const z = lerp(NEAR_META.zMin, NEAR_META.zMax, iz / 24); col.push([x, effDemY(x, z), z]); }
+        pushLine3(col, nearCol, 0.78);
+      }
+
+      if (fullRegion) {
+        const regCol = isMonoPaper ? 'rgba(0,0,0,0.09)' : 'rgba(94,200,248,0.11)';
+        for (let iz = 0; iz <= 18; iz++) {
+          const z = lerp(REG_META.zMin, REG_META.zMax, iz / 18), row = [];
+          for (let ix = 0; ix <= 24; ix++) { const x = lerp(REG_META.xMin, REG_META.xMax, ix / 24); row.push([x, effDemY(x, z), z]); }
+          pushLine3(row, regCol, 0.75);
+        }
+        for (let ix = 0; ix <= 18; ix++) {
+          const x = lerp(REG_META.xMin, REG_META.xMax, ix / 18), col = [];
+          for (let iz = 0; iz <= 24; iz++) { const z = lerp(REG_META.zMin, REG_META.zMax, iz / 24); col.push([x, effDemY(x, z), z]); }
+          pushLine3(col, regCol, 0.72);
+        }
+      }
+
+      // 2. PICCARDI ET AL. (2008) TECTONIC FAULT INTERSECTION & 44 SACRED WAY / MARMARIA ROUTES
+      if (showFaults) {
+        // E-W Delphi Normal Fault + NNW-SSE Kerna Fault intersecting directly at Adyton (-16.08, -3.325, +2.68)!
+        const fCol = isMonoPaper ? 'rgba(165,30,25,0.68)' : 'rgba(255,94,91,0.78)';
+        const delphiFault = [], kernaFault = [];
+        const xMaxF = fullRegion ? 520 : 115;
+        for (let i = 0; i <= 28; i++) {
+          const x = lerp(-165, xMaxF, i / 28);
+          const z = 2.68 - 0.18 * (x + 16.08);
+          if (z >= REG_META.zMin && z <= REG_META.zMax) delphiFault.push([x, effDemY(x, z) + 0.5, z]);
+        }
+        for (let i = 0; i <= 24; i++) {
+          const z = lerp(-135, fullRegion ? 310 : 135, i / 24);
+          const x = -16.08 + 0.42 * (z - 2.68);
+          kernaFault.push([x, effDemY(x, z) + 0.5, z]);
+        }
+        pushLine3(delphiFault, fCol, 1.85);
+        pushLine3(kernaFault,  fCol, 1.75);
+
+        // 44 Surveyed Outdoor Circulation Routes (Sacred Way, Sanctuary, Gymnasium, Marmaria)
+        if (curU > 10.0) {
+          const rProg = clamp01((curU - 10.0) / 14.0);
+          const rCol = isMonoPaper ? 'rgba(130,85,12,0.55)' : 'rgba(242,193,107,0.58)';
+          for (const rt of ROUTES) {
+            if (!fullRegion && rt.region !== 'sanctuary') continue;
+            const nPts = Math.max(2, Math.round(rt.pts.length * rProg));
+            pushLine3(rt.pts.slice(0, nPts), rt.id.includes('spine') ? (isMonoPaper ? 'rgba(140,85,8,0.82)' : 'rgba(242,193,107,0.88)') : rCol, rt.id.includes('spine') ? 1.8 : 1.05);
+          }
+        }
+      }
+
+      const rockShake = (visualMode === 3) ? (Math.exp(-modeEl * 1.9) * Math.sin(modeEl * 15.0) * 0.35) : 0;
+      const slide     = (visualMode === 4) ? clamp01(modeEl / 1.5) : 0;
+
+      // 3. POLYGONAL RETAINING WALL (~83 m curved) & NORTHERN ISCHEGAON WALL
+      if (curU > 2.0 && visualMode !== 4) {
+        const pW = clamp01((curU - 2.0) / 6.0);
+        const nP = Math.max(2, Math.floor(POLY_WALL_PTS.length * pW));
+        const wRGB = matRGB(MAT_POLYGONAL, 1.08);
+        for (let i = 0; i < nP - 1; i++) {
+          const a = POLY_WALL_PTS[i], b = POLY_WALL_PTS[i + 1];
+          pushPoly([[a[0],a[1],a[2]],[b[0],b[1],b[2]],[b[0],b[1]+4.1,b[2]],[a[0],a[1]+4.1,a[2]]], wRGB, isOpaque ? 1.0 : 0.78, 0.25, 0.62, true);
+        }
+        const nI = Math.max(2, Math.floor(ISCHEGAON_PTS.length * clamp01((curU - 5.5) / 4.0)));
+        for (let i = 0; i < nI - 1; i++) {
+          const a = ISCHEGAON_PTS[i], b = ISCHEGAON_PTS[i + 1];
+          pushPoly([[a[0],a[1],a[2]],[b[0],b[1],b[2]],[b[0],b[1]+3.8,b[2]],[a[0],a[1]+3.8,a[2]]], wRGB, isOpaque ? 1.0 : 0.76, 0.25, 0.58, true);
+        }
+      }
+
+      // Mode 3: Phaedriades 373 BCE rockfall boulders arrested by the northern Ischegaon!
+      if (visualMode === 3) {
+        const tFall = clamp01(modeEl / 1.55);
+        for (let b = 0; b < 10; b++) {
+          const bx = lerp(-24, 30, b / 9), bz = -68 + tFall * 46.0;
+          const by = delphiDemY(bx, -68) + 2.2 - tFall * 34.0;
+          emitOrientedBox(bx, by, bz, 3.0, 2.6, 2.8, b * 0.4, [242, 86, 68], 0.92, 0.2, 0.7, true);
+        }
+      }
+
+      // 4. CLEAN BOUNDARY-MERGED 38 SURVEYED BUILDINGS + ORACLE ADYTON + THOLOS + THEATRE + STADIUM
+      const bodyAF = isOpaque ? 1.0 : (isPagoda ? 0.50 : 0.24);
+      const bodyAB = isOpaque ? 0.0 : (isPagoda ? 0.16 : 0.07);
+      const bodyEA = isOpaque ? 0.0 : (isPagoda ? 0.42 : 0.28);
+
+      for (const b of BUILDINGS) {
+        if (!fullRegion && b.cx > 220) continue;
+        const isStoa = b.type.includes('stoa') || b.id === 37 || b.id === 36;
+        const t0 = (b.id === 38 || b.id === 34) ? 36.0 : (isStoa ? (24.0 + (b.id % 10) * 0.9) : (10.5 + (b.id % 14) * 0.85));
+        const grow = clamp01((curU - t0) / 4.5);
+        if (grow <= 0.01) continue;
+
+        const isSeam = (b.id === 25 || b.id === 35 || b.id === 36);
+        const isMarble = (b.id === 34 || b.id === 23 || b.id === 24 || b.id === 18);
+        const slZ = (visualMode === 4 && Math.abs(b.cx) < 75 && b.cz > -25 && b.cz < 55) ? (slide * 15.0) : 0;
+        const slY = (visualMode === 4 && slZ > 0) ? (-slide * 9.5) : 0;
+
+        if (b.id === 38) {
+          // #38 TEMPLE OF APOLLO: 23.82x60.32m foundation, 21.70x58.20m stylobate, 6x15 Doric peripteros, Cella & -3.325m Adyton!
+          emitOrientedBox(b.cx, -0.15 + slY, b.cz + slZ, 23.82, 1.65, 60.32, b.yaw, matRGB(MAT_POROS, 0.92), bodyAF * 0.88, bodyAB, bodyEA);
+          // 6x15 Exterior Doric Column shafts (drawn as clean architectural pillars!)
+          const colGrow = clamp01((curU - 38.2) / 3.8);
+          if (colGrow > 0.02) {
+            const cRGB = visualMode === 3 ? [88, 224, 155] : matRGB(MAT_POROS, 0.88);
+            for (let ix = 0; ix < 6; ix++) {
+              const xl = lerp(-9.65, 9.65, ix / 5);
+              for (let iz = 0; iz < 15; iz++) {
+                if (ix > 0 && ix < 5 && iz > 0 && iz < 14) continue;
+                const zl = lerp(-27.8, 27.8, iz / 14);
+                const [wx, wz] = rotBldg(b.cx, b.cz, b.yaw, xl, zl);
+                emitOrientedBox(wx, 0.70 + 5.25 * colGrow + slY, wz + rockShake + slZ, 1.55, 10.5 * colGrow, 1.55, b.yaw, cRGB, isOpaque ? 1.0 : 0.62, 0.14, 0.45);
+              }
+            }
+          }
+          // Cella envelope (12.54 x 39.2 m) + Sunken Western Adyton (-3.325 m)
+          if (curU > 41.0) {
+            const cW = (cutMode === 2) ? 6.2 : 12.54;
+            const cOff = (cutMode === 2) ? -3.1 : 0;
+            const [cxC, czC] = rotBldg(b.cx, b.cz, b.yaw, cOff, 0);
+            emitOrientedBox(cxC, 0.70 + 4.9 + slY, czC + slZ, cW, 9.8, 39.2, b.yaw, matRGB(MAT_POROS, 0.65), bodyAF * 0.72, bodyAB, bodyEA);
+            // Sunken -3.325 m Western Adyton chamber directly over the fault intersection!
+            const [adx, adz] = rotBldg(b.cx, b.cz, b.yaw, 0, 14.5);
+            emitOrientedBox(adx, -1.6 + slY, adz + slZ, 9.4, 3.45, 12.6, b.yaw, matRGB(MAT_POLYGONAL, 1.32), isOpaque ? 1.0 : 0.82, 0.24, 0.72, true);
+          }
+          // Pitched Marble-Tiled Pediment Roof (hidden in Cut Mode 1 Roof-Off & Mode 2 Meridian Cut!)
+          if (curU > 44.5 && cutMode === 0) {
+            const rGrow = clamp01((curU - 44.5) / 2.5);
+            const hw = 11.1, hd = 29.3, yEave = 12.6 + slY, yRidge = 12.6 + 2.9 * rGrow + slY;
+            const C = [[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([xl,zl]) => rotBldg(b.cx, b.cz + slZ, b.yaw, xl, zl));
+            const R = [[0,-hd],[0,hd]].map(([xl,zl]) => rotBldg(b.cx, b.cz + slZ, b.yaw, xl, zl));
+            const rRGB = matRGB(MAT_ROOF, 0.30);
+            pushPoly([[C[0][0],yEave,C[0][1]],[C[3][0],yEave,C[3][1]],[R[1][0],yRidge,R[1][1]],[R[0][0],yRidge,R[0][1]]], rRGB, bodyAF, bodyAB, bodyEA);
+            pushPoly([[C[2][0],yEave,C[2][1]],[C[1][0],yEave,C[1][1]],[R[0][0],yRidge,R[0][1]],[R[1][0],yRidge,R[1][1]]], rRGB, bodyAF, bodyAB, bodyEA);
+            pushPoly([[C[1][0],yEave,C[1][1]],[C[0][0],yEave,C[0][1]],[R[0][0],yRidge,R[0][1]]], matRGB(MAT_MARBLE, 0.32), bodyAF, bodyAB, bodyEA);
+            pushPoly([[C[3][0],yEave,C[3][1]],[C[2][0],yEave,C[2][1]],[R[1][0],yRidge,R[1][1]]], matRGB(MAT_MARBLE, 0.32), bodyAF, bodyAB, bodyEA);
+          }
+          continue;
+        }
+
+        if (b.id === 34) {
+          // #34 THOLOS AT MARMARIA: 13.50 m circular Pentelic marble rotunda, 20 Doric columns (5.94 m) & 8.41 m circular cella!
+          const nSeg = 20, mRGB = matRGB(MAT_MARBLE, 0.82);
+          for (let i = 0; i < nSeg; i++) {
+            const a0 = (i / nSeg) * Math.PI * 2, a1 = ((i + 1) / nSeg) * Math.PI * 2;
+            const x0 = b.cx + 6.75 * Math.cos(a0), z0 = b.cz + 6.75 * Math.sin(a0);
+            const x1 = b.cx + 6.75 * Math.cos(a1), z1 = b.cz + 6.75 * Math.sin(a1);
+            pushPoly([[x0,b.cy-0.7,z0],[x1,b.cy-0.7,z1],[x1,b.cy,z1],[x0,b.cy,z0]], mRGB, bodyAF, bodyAB, bodyEA);
+            // 20 Doric columns
+            const cxC = b.cx + 6.12 * Math.cos(a0), czC = b.cz + 6.12 * Math.sin(a0) + rockShake * 0.6;
+            emitOrientedBox(cxC, b.cy + 2.97 * grow, czC, 0.78, 5.94 * grow, 0.78, -a0, visualMode === 3 ? [88,224,155] : mRGB, isOpaque ? 1.0 : 0.68, 0.14, 0.45);
+            // Inner 8.41 m cella ring
+            const ix0 = b.cx + 4.20 * Math.cos(a0), iz0 = b.cz + 4.20 * Math.sin(a0);
+            const ix1 = b.cx + 4.20 * Math.cos(a1), iz1 = b.cz + 4.20 * Math.sin(a1);
+            if (Math.sin(a0) < 0.85) {
+              pushPoly([[ix0,b.cy,iz0],[ix1,b.cy,iz1],[ix1,b.cy+5.6*grow,iz1],[ix0,b.cy+5.6*grow,iz0]], mRGB, bodyAF * 0.8, bodyAB, bodyEA);
+            }
+            // Conical Pentelic marble roof (hidden in Roof-Off Cut Mode 1!)
+            if (cutMode !== 1 && curU > 40.5) {
+              pushPoly([[x0,b.cy+6.1,z0],[x1,b.cy+6.1,z1],[b.cx,b.cy+8.4,b.cz]], matRGB(MAT_MARBLE, 0.30), bodyAF, bodyAB, bodyEA);
+            }
+          }
+          continue;
+        }
+
+        // All other 36 buildings (24 Treasuries/Civic, 7 Stoas, 185.95 m Xystos, Palaestra, Lesche, Athena B)
+        const wallH = b.h * 0.76 * grow;
+        emitOrientedBox(b.cx, b.cy + wallH * 0.5 + slY, b.cz + slZ, b.w, wallH, b.d, b.yaw, matRGB(isMarble ? MAT_MARBLE : MAT_POROS, 0.54, isSeam), bodyAF, bodyAB, bodyEA);
+        if (cutMode !== 1 && b.id !== 36 && grow > 0.7) {
+          const hw = b.w * 0.52, hd = b.d * 0.51, yE = b.cy + wallH + slY, yR = yE + b.h * 0.26;
+          const C = [[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([xl,zl]) => rotBldg(b.cx, b.cz + slZ, b.yaw, xl, zl));
+          const R = b.w > b.d * 1.6
+            ? [[-hw,0],[hw,0]].map(([xl,zl]) => rotBldg(b.cx, b.cz + slZ, b.yaw, xl, zl))
+            : [[0,-hd],[0,hd]].map(([xl,zl]) => rotBldg(b.cx, b.cz + slZ, b.yaw, xl, zl));
+          const rRGB = matRGB(isMarble ? MAT_MARBLE : MAT_ROOF, 0.28, isSeam);
+          if (b.w > b.d * 1.6) {
+            pushPoly([[C[0][0],yE,C[0][1]],[C[1][0],yE,C[1][1]],[R[1][0],yR,R[1][1]],[R[0][0],yR,R[0][1]]], rRGB, bodyAF, bodyAB, bodyEA);
+            pushPoly([[C[2][0],yE,C[2][1]],[C[3][0],yE,C[3][1]],[R[0][0],yR,R[0][1]],[R[1][0],yR,R[1][1]]], rRGB, bodyAF, bodyAB, bodyEA);
+          } else {
+            pushPoly([[C[0][0],yE,C[0][1]],[C[3][0],yE,C[3][1]],[R[1][0],yR,R[1][1]],[R[0][0],yR,R[0][1]]], rRGB, bodyAF, bodyAB, bodyEA);
+            pushPoly([[C[2][0],yE,C[2][1]],[C[1][0],yE,C[1][1]],[R[0][0],yR,R[0][1]],[R[1][0],yR,R[1][1]]], rRGB, bodyAF, bodyAB, bodyEA);
+          }
+        }
+      }
+
+      // 5. ANCIENT THEATRE (35-tier semicircular cavea) & PYTHIAN STADIUM (161.5 m vs 177.414 m Roman seam!)
+      if (curU > 25.5) {
+        const thG = clamp01((curU - 25.5) / 5.5);
+        for (let r = 0; r < 5; r++) {
+          const u0 = r / 5, u1 = (r + 1) / 5;
+          const rad0 = lerp(THEATRE.rIn, THEATRE.rOut, u0), rad1 = lerp(THEATRE.rIn, THEATRE.rOut, u1);
+          const y0 = THEATRE.cy + u0 * 11.2 * thG, y1 = THEATRE.cy + u1 * 11.2 * thG;
+          for (let s = 0; s < 10; s++) {
+            const a0 = THEATRE.dirYaw + Math.PI + lerp(-1.68, 1.68, s / 10);
+            const a1 = THEATRE.dirYaw + Math.PI + lerp(-1.68, 1.68, (s + 1) / 10);
+            pushPoly([
+              [THEATRE.cx + rad0*Math.sin(a0), y0, THEATRE.cz + rad0*Math.cos(a0)],
+              [THEATRE.cx + rad0*Math.sin(a1), y0, THEATRE.cz + rad0*Math.cos(a1)],
+              [THEATRE.cx + rad1*Math.sin(a1), y1, THEATRE.cz + rad1*Math.cos(a1)],
+              [THEATRE.cx + rad1*Math.sin(a0), y1, THEATRE.cz + rad1*Math.cos(a0)],
+            ], matRGB(MAT_POROS, 0.40), bodyAF, bodyAB, bodyEA);
+          }
+        }
+      }
+      if (curU > 30.0) {
+        for (const sgn of [-1, 1]) {
+          const [sx, sz] = rotBldg(STADIUM.cx, STADIUM.cz, STADIUM.yaw, sgn * 13.8, 0);
+          emitOrientedBox(sx, delphiDemY(sx, sz) + 1.8, sz, 4.6, 3.2, STADIUM.trackL, STADIUM.yaw, matRGB(MAT_POROS, 0.45, true), bodyAF, bodyAB, bodyEA);
+        }
+        if (showSeams) {
+          // 15.9 m missing Roman track extension (161.5 m -> 177.414 m starting-line discrepancy!)
+          for (const sgn of [-1, 1]) {
+            const [gx, gz] = rotBldg(STADIUM.cx, STADIUM.cz, STADIUM.yaw, 0, sgn * (0.5 * STADIUM.trackL + 4.0));
+            emitOrientedBox(gx, delphiDemY(gx, gz) + 1.1, gz, 22.0, 0.9, 7.95, STADIUM.yaw, [244, 118, 86], 0.65, 0.18, 0.65, true);
+          }
+        }
+      }
+
+      // 6. SPECIAL 1:1 ORACLE & INTERIOR FEATURES (Delphic E, 1.05m Tripod, 1.70m Pythia, Omphalos, Votive Chests)
+      for (const sf of specialFeatures) {
+        if (!fullRegion && sf.groupCode === 3) continue;
+        if (sf.groupCode === 2) continue; // Polygonal wall already drawn smoothly above
+        if (sf.groupCode === 5 && !showSeams) continue;
+        if (sf.tAppear >= 0 && curU < sf.tAppear) continue;
+        emitOrientedBox(sf.cx, sf.cy, sf.cz, sf.sx, sf.sy, sf.sz, sf.yaw, matRGB(sf.matId, sf.stressMPa), isOpaque ? 1.0 : 0.88, 0.22, 0.68, true);
+      }
+
+      marks.sort((a, b) => a.z - b.z);
+      for (const m of marks) {
+        hctx.beginPath();
+        hctx.moveTo(m.pts[0][0], m.pts[0][1]);
+        for (let i = 1; i < m.pts.length; i++) hctx.lineTo(m.pts[i][0], m.pts[i][1]);
+        if (m.kind === 'poly') {
+          hctx.closePath();
+          hctx.fillStyle = m.fillCol;
+          hctx.fill();
+          if (m.strokeCol) { hctx.strokeStyle = m.strokeCol; hctx.lineWidth = m.lw; hctx.stroke(); }
+        } else {
+          hctx.strokeStyle = m.strokeCol; hctx.lineWidth = m.lw; hctx.stroke();
+        }
+      }
+    }
+
+    function drawFrame() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth, h = window.innerHeight;
+      if (glCanvas.width !== Math.round(w * dpr) || glCanvas.height !== Math.round(h * dpr)) {
+        glCanvas.width = hudCanvas.width = Math.round(w * dpr);
+        glCanvas.height = hudCanvas.height = Math.round(h * dpr);
+      }
+
+      if (!dragging) {
+        cam.yaw   = lerp(cam.yaw,   goalCam.yaw,   0.12);
+        cam.pitch = lerp(cam.pitch, goalCam.pitch, 0.12);
+        cam.dist  = lerp(cam.dist,  goalCam.dist,  0.12);
+        for (let i = 0; i < 3; i++) cam.target[i] = lerp(cam.target[i], goalCam.target[i], 0.12);
+      }
+
+      const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+      const eye = [cam.target[0] + cam.dist * cp * sy, cam.target[1] + cam.dist * sp, cam.target[2] + cam.dist * cp * cy];
+      const viewM = mat4LookAt(eye, cam.target, cp >= 0 ? [0, 1, 0] : [0, -1, 0]);
+      const projM = mat4Perspective((38 * Math.PI) / 180, Math.max(0.2, w / Math.max(1, h)), 1.2, 4200.0);
+      const vpM = mat4Mul(projM, viewM);
+
+      glCanvas.style.opacity = engineMode ? '1' : '0';
+
+      if (engineMode && gl && prog) {
+        gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+        if (xrayMode === 3) gl.clearColor(0.91, 0.91, 0.91, 1.0);
+        else gl.clearColor(0.0, 0.0, 0.0, 1.0);
+        gl.depthMask(true);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        gl.useProgram(prog);
+        gl.uniformMatrix4fv(uLocs.uViewProj, false, vpM);
+        gl.uniform1f(uLocs.uTurn, curU);
+        gl.uniform1i(uLocs.uCutMode, cutMode);
+        gl.uniform1i(uLocs.uFullRegion, fullRegion);
+        gl.uniform1i(uLocs.uShowSeams, showSeams);
+        gl.uniform1i(uLocs.uVisualMode, visualMode);
+        gl.uniform1f(uLocs.uModeElapsed, Math.max(0, animTime - modeTriggerTime));
+        gl.uniform1i(uLocs.uXrayMode, xrayMode);
+
+        gl.bindVertexArray(vao);
+        if (xrayMode === 1 || xrayMode === 2) {
+          gl.disable(gl.BLEND); gl.depthMask(true);
+          gl.uniform1i(uLocs.uPass, 1);
+          gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, totalInstances);
+
+          gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+          gl.uniform1i(uLocs.uPass, 2);
+          gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, totalInstances);
+          gl.depthMask(true); gl.disable(gl.BLEND);
+        } else {
+          gl.disable(gl.BLEND); gl.depthMask(true);
+          gl.uniform1i(uLocs.uPass, 0);
+          gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, totalInstances);
+        }
+        gl.bindVertexArray(null);
+      }
+
+      hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!engineMode) drawCleanArchitecturalStudy(hctx, w, h, eye, viewM, vpM);
+      else hctx.clearRect(0, 0, w, h);
+
+      const drawHudArrow = (pA, pB, col) => {
+        const a = projectWorldToHUD(pA, vpM, w, h), b = projectWorldToHUD(pB, vpM, w, h);
+        if (!a || !b) return;
+        const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+        if (L < 6) return;
+        const ux = dx / L, uy = dy / L;
+        hctx.save();
+        hctx.strokeStyle = col; hctx.fillStyle = col; hctx.lineWidth = 2.1;
+        hctx.beginPath(); hctx.moveTo(a[0], a[1]); hctx.lineTo(b[0], b[1]); hctx.stroke();
+        hctx.beginPath(); hctx.moveTo(b[0], b[1]);
+        hctx.lineTo(b[0] - ux * 8 - uy * 4.2, b[1] - uy * 8 + ux * 4.2);
+        hctx.lineTo(b[0] - ux * 8 + uy * 4.2, b[1] - uy * 8 - ux * 4.2);
+        hctx.closePath(); hctx.fill();
+        hctx.restore();
+      };
+
+      const drawTag = (p3, text, col = '#ffffff') => {
+        const s = projectWorldToHUD(p3, vpM, w, h);
+        if (!s || s[0] < -80 || s[0] > w + 80 || s[1] < -40 || s[1] > h + 40) return;
+        hctx.save();
+        hctx.font = '500 11.5px -apple-system, BlinkMacSystemFont, sans-serif';
+        hctx.textAlign = 'center';
+        const tw = hctx.measureText(text).width + 12;
+        hctx.fillStyle = 'rgba(6, 7, 10, 0.76)';
+        hctx.fillRect(s[0] - tw * 0.5, s[1] - 11, tw, 17);
+        hctx.fillStyle = col;
+        hctx.fillText(text, s[0], s[1] + 1);
+        hctx.restore();
+      };
+
+      // Tectonic fault vapour/spring upwelling & Polygonal Wall lateral scree thrust arrows
+      if (showFaults && xrayMode !== 3) {
+        drawHudArrow([ADYTON.cx, -14.0, ADYTON.cz], [ADYTON.cx, -2.5, ADYTON.cz], '#ff5e5b');
+        if (curU > 4.0 && visualMode !== 4) {
+          drawHudArrow([12.0, -3.5, 11.0], [12.0, -5.8, 22.2], '#f2c16b'); // 74.8 kN/m scree thrust resisted by Polygonal Wall!
+        }
+      }
+
+      // 1:1 CROSS-CIVILIZATION METRIC SCALE GHOSTS & COORDINATE TRANSLATOR (Key S — exact 1.000 m = 100 Unreal cm!)
+      if (scaleGhost) {
+        const drawWire = (cx, y0, cz, L, W, H, topR, col) => {
+          const hx0 = 0.5*L, hz0 = 0.5*W, hx1 = hx0*topR, hz1 = hz0*topR, y1 = y0 + H;
+          const B = [[cx-hx0,y0,cz-hz0],[cx+hx0,y0,cz-hz0],[cx+hx0,y0,cz+hz0],[cx-hx0,y0,cz+hz0],[cx-hx0,y0,cz-hz0]];
+          const T = [[cx-hx1,y1,cz-hz1],[cx+hx1,y1,cz-hz1],[cx+hx1,y1,cz+hz1],[cx-hx1,y1,cz+hz1],[cx-hx1,y1,cz-hz1]];
+          const strokeP = pts => {
+            hctx.save(); hctx.strokeStyle = col; hctx.lineWidth = 1.6; hctx.setLineDash([5, 4]);
+            hctx.beginPath(); let ok = false;
+            for (const p of pts) { const s = projectWorldToHUD(p, vpM, w, h); if (!s) continue; if (!ok) { hctx.moveTo(s[0],s[1]); ok=true; } else hctx.lineTo(s[0],s[1]); }
+            if (ok) hctx.stroke(); hctx.restore();
+          };
+          strokeP(B); if (topR > 0.02) strokeP(T);
+          for (let i = 0; i < 4; i++) strokeP([B[i], T[i]]);
+        };
+        // Superimpose Giza Khufu (230.35x146.6 m), Teotihuacan Sun (224.8x64.0 m) & Caral Mayor (153.5x28.0 m) right over Apollo's 60.32x23.82 m terrace!
+        drawWire(2.0, -0.5, 0.8, 230.35, 230.35, 146.6, 0.01, 'rgba(242, 193, 107, 0.76)');
+        drawTag([2.0, 148.5, 0.8], '1:1 GHOST · Giza Khufu (230.35×146.6 m — 3.82× Apollo length, 10.6× Apollo height!)', '#f2c16b');
+        drawWire(2.0, -0.5, 0.8, 224.8, 222.7, 64.0, 0.18, 'rgba(255, 142, 117, 0.78)');
+        drawTag([2.0, 66.5, 0.8], '1:1 GHOST · Teotihuacan Sun Pyramid (224.8×222.7×64.0 m)', '#ff8e75');
+        drawWire(2.0, -0.5, 0.8, 153.5, 109.4, 28.0, 0.42, 'rgba(88, 224, 155, 0.84)');
+        drawTag([2.0, 30.5, 0.8], '1:1 GHOST · Caral Pirámide Mayor (153.5×109.4×28.0 m vs Apollo 60.32×23.82×13.8 m)', '#58e09b');
+        drawHudArrow([-48.0, 0.8, 34.0], [52.0, 0.8, 34.0], '#5ec8f8');
+        drawTag([2.0, 4.2, 34.0], '100.00 m Surveyed Scale Bar (= 10,000 UE cm · Pythia = 1.70 m · Visitor = 1.80 m)', '#5ec8f8');
+      }
+
+      if (engineMode || (curU < 0.45 && xrayMode !== 3)) {
+        if (curU < 0.45) {
+          drawTag([2, 14, 0], 'Turn 0.0 BEFORE · Untouched Parnassus Scree (+345..+907 m ASL) & Delphi × Kerna Tectonic Fault Intersection', '#f2c16b');
+        } else if (engineMode) {
+          drawTag([2.0, 19.5, 0.8], 'TEMPLE OF APOLLO (#38 · 23.82×60.32 m · 6×15 Doric · 0.85 MPa Toe Bearing)', '#ffffff');
+          drawTag([ADYTON.cx, 3.2, ADYTON.cz], '−3.325 m Adyton · 1.70 m Pythia · 1.05 m Tripod · Omphalos [∆∑∂] · Delphi×Kerna Faults', '#f2c16b');
+          drawTag([14.0, -3.0, 24.0], 'Polygonal Wall (83 m Voronoi Interlock · SF 3.59× / 0.35g SF 1.90×) & 25.5 m Athenian Stoa (#26)', '#5ec8f8');
+          drawTag([THEATRE.cx, THEATRE.cy + 14.0, THEATRE.cz], 'Ancient Theatre (35 Tiers) & Lesche (#35)', '#ffffff');
+          if (showSeams) {
+            drawTag([WSTOA.cx, WSTOA.cy + 10.0, WSTOA.cz], 'West Stoa (#25 · 61.54 m · [SEAM] 86.07% Axis Compression)', '#ffb3a3');
+            drawTag([STADIUM.cx, STADIUM.cy + 11.0, STADIUM.cz], 'Pythian Stadium ([SEAM] 161.5 m Starting Lines vs 177.414 m Roman Track)', '#ffb3a3');
+          }
+          if (fullRegion) {
+            drawTag([XYSTOS.cx, XYSTOS.cy + 12.0, XYSTOS.cz], 'Gymnasium Xystos (#37 · 185.95×9.05 m Running Hall)', '#58e09b');
+            drawTag([THOLOS.cx, THOLOS.cy + 13.0, THOLOS.cz], 'MARMARIA THOLOS (#34 · −91.66 m = +480.3 m ASL · 13.50 m Stylobate · 20 Doric Cols)', '#ffffff');
+          }
+        }
+      }
+
+      updateHudText();
+    }
+
+    function updateHudText() {
+      document.getElementById('lbl-turn').textContent = `T ${curU.toFixed(1)} / 54`;
+      const scEl = document.getElementById('scrub');
+      if (document.activeElement !== scEl) scEl.value = curU.toFixed(2);
+
+      const builtBldgs = curU < 10.5 ? 0 : (curU >= 45 ? 38 : Math.min(38, Math.round(38 * clamp01((curU - 10.5) / 34.5))));
+      const builtRoutes = curU < 10.0 ? 0 : Math.round(44 * clamp01((curU - 10.0) / 14.0));
+
+      document.getElementById('hud-counts').innerHTML =
+        `${STRICT_1TO1 ? 'Strict 1:1 Multi-Drum Edition' : 'Smooth Studio Edition'} (<strong>${totalInstances.toLocaleString()}</strong> GPU drums &amp; stones; <code>11.28M → 1 file</code>) · D6RP5D + EMSN128 DEM (<code>+345..+907 m ASL</code>) · Active: <strong>${builtBldgs}/38 halls</strong> · <strong>${builtRoutes}/44 routes</strong>`;
+
+      let integrityHTML = '';
+      if (visualMode === 4) {
+        integrityHTML =
+          `<div>[1D BOUND] Unretained 31° Scree @ 0.35g: <span class="fail">✗ Pseudo-static SF 0.60× &lt; 1.0 LANDSLIDE!</span></div>` +
+          `<div>[COUNTERFACTUAL] Rigid Monolithic Column @ 0.35g: <span class="fail">✗ 6.65 MPa &gt; 4.5 MPa BASE TENSION SNAP (SF 0.68×)!</span></div>` +
+          `<div>Proof: <strong>Delphi's 31° terrace required 3D Polygonal Wall interlock AND dry multi-drum column rocking</strong></div>`;
+      } else if (visualMode === 3) {
+        integrityHTML =
+          `<div>[373 BCE QUAKE · 0.35g] Multi-Drum Doric Rocking (Housner 1963): <span class="ok">✓ Uplift 0.163g &lt; 0.35g &lt; 0.60g Overturn (SF 1.71×)</span></div>` +
+          `<div>Phaedriades Rockfall vs. Northern Ischegaon Wall: <span class="warn">6th-c. temple struck → 373–330 BCE Ischegaon arrests boulders</span></div>` +
+          `<div>Polygonal Wall Dynamic M-O Thrust (96.5 kN/m): <span class="ok">✓ Voronoi 3D Shear Interlock Holds (SF 1.90×)</span></div>`;
+      } else {
+        integrityHTML =
+          `<div>[1D BOUND] Polygonal Wall (4.1 m, 31° Scree): <strong>59.5 kN/m static thrust</strong> (<span class="ok">✓ Sliding SF 3.59× · 0.35g SF 1.90×</span>)</div>` +
+          `<div>[1D BOUND] Apollo 6×15 &amp; Tholos 20 Doric Drums: <strong>0.28 / 0.85 MPa toe bearing</strong> (<span class="ok">✓ SF 41–100× · Rocking SF 1.71×</span>)</div>` +
+          `<div>[TECTONIC] Piccardi (2008) E–W Delphi × NNW Kerna Faults: <strong>Intersect directly beneath −3.325 m Adyton</strong></div>` +
+          `<div>[AUDIT SEAMS] <span class="gran">161.5m Stadium (vs 177.4m) · 86.07% W-Stoa · 18×10.55m Lesche · 0.473m Tripod</span></div>`;
+      }
+      if (scaleGhost) {
+        const tx = cam.target[0], ty = cam.target[1], tz = cam.target[2];
+        integrityHTML += `<div>[1:1 SCALE/DEM] Elevation: <strong>+${(572.0 + ty).toFixed(1)} m ASL</strong> (Apollo = +572.0 m · Tholos = +480.3 m)</div>` +
+          `<div>WebGL2 <code>(${tx.toFixed(1)}, ${ty.toFixed(1)}, ${tz.toFixed(1)}) m</code> = Blender <code>(${tx.toFixed(1)}, ${(-tz).toFixed(1)}, ${ty.toFixed(1)}) m</code> = UE <code>(${(-tz*100).toFixed(0)}, ${(tx*100).toFixed(0)}, ${(ty*100).toFixed(0)}) cm</code></div>`;
+      }
+      document.getElementById('hud-integrity').innerHTML = integrityHTML;
+
+      let cap = '';
+      if (curU < 0.45) {
+        cap = 'Turn 0.0 · BEFORE: Untouched Mount Parnassus scree (+345..+907 m ASL) & intersecting E–W Delphi / NNW Kerna tectonic faults — zero terraces, zero walls';
+      } else if (curU < 10.0) {
+        cap = 'Turns 0–10 · Terrace Excavation & Polygonal Retaining Walls: Bedrock shelves cut; curved 83 m Voronoi Polygonal Wall & northern Ischegaon lock 31° scree (SF 1.92×)';
+      } else if (curU < 24.0) {
+        cap = 'Turns 10–24 · Switchback Sacred Way (44 Routes) & 24 Votive Treasuries: Siphnian Caryatids (#24), Athenian (#23), Corinthian (#10), Bouleuterion (#8) & Marmaria';
+      } else if (curU < 36.0) {
+        cap = 'Turns 24–36 · 7 Stoas, 35-Tier Theatre, Lesche, 185.95 m Xystos (#37) & Pythian Stadium (preserving audited 86.07% West Stoa & 161.5 m Stadium seams)';
+      } else if (curU < 47.0) {
+        cap = 'Turns 36–47 · 6×15 Doric Temple of Apollo (23.82×60.32 m, −3.325 m Adyton over fault intersection) & Marmaria 20-Column Pentelic Marble Tholos (13.50 m stylobate)';
+      } else {
+        cap = `Turns 47–54 · Complete Standardized 1:1 Delphi Sanctuary-to-Marmaria World: 1.70 m Pythia on 1.05 m Tripod, Omphalos [∆∑∂], Hestia Hearth & Golden Pronaos Delphic E`;
+      }
+      document.getElementById('cap-main').textContent = cap;
+      document.getElementById('cap-sub').textContent =
+        'Row 1 flies from full Parnassus–Marmaria DEM into Apollo −3.325 m Adyton & 20-Col Tholos · Row 2 tests 373 BCE Multi-Drum Rocking, Roof-Off Interiors & 1:1 Scale Ghosts';
+    }
+
+    let lastTs = null;
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.max(0, Math.min((ts - lastTs) / 1000, 0.05));
+      lastTs = ts;
+      animTime += dt;
+      if (playing && !dragging) curU = ((curU + dt * 1.15 * speedMul) % PERIOD + PERIOD) % PERIOD;
+      drawFrame();
+      requestAnimationFrame(tick);
+    }
+
+    glCanvas.addEventListener('pointerdown', e => { dragging = true; dragStart = { x: e.clientX, y: e.clientY }; glCanvas.setPointerCapture(e.pointerId); });
+    glCanvas.addEventListener('pointermove', e => {
+      if (!dragging || !dragStart) return;
+      const upSign = Math.cos(cam.pitch) >= 0 ? 1 : -1;
+      cam.yaw   -= (e.clientX - dragStart.x) * 0.006 * upSign;
+      cam.pitch = Math.max(-0.25, Math.min(1.42, cam.pitch + (e.clientY - dragStart.y) * 0.006));
+      goalCam.yaw = cam.yaw; goalCam.pitch = cam.pitch;
+      dragStart = { x: e.clientX, y: e.clientY };
+    });
+    glCanvas.addEventListener('pointerup', () => { dragging = false; });
+    glCanvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      cam.dist = Math.max(14, Math.min(2200, cam.dist * (e.deltaY > 0 ? 1.07 : 0.93)));
+      goalCam.dist = cam.dist;
+    }, { passive: false });
+
+    function syncBtns() {
+      document.getElementById('btn-play').textContent = playing ? 'Pause' : 'Play';
+      document.getElementById('btn-speed').textContent = `${speedMul}×`;
+      for (const k of ['world', 'apollo', 'adyton', 'sacred', 'tholos']) {
+        document.getElementById('cam-' + k).classList.toggle('on', activeCamKey === k);
+      }
+      for (const m of [1, 2, 3, 4]) {
+        document.getElementById('mode-' + m).classList.toggle('on', visualMode === m);
+      }
+      document.body.classList.toggle('paper-bg', xrayMode === 3);
+      document.body.classList.toggle('engine-off', !engineMode);
+
+      const xrayNames = { 1: 'Fill · Pagoda Semi-Opaque', 0: 'Fill · Sculptural (shapes3d)', 3: 'Fill · shapes3d Paper', 2: 'Fill · Light X-Ray' };
+      document.getElementById('btn-xray').textContent = xrayNames[xrayMode];
+
+      const eBtn = document.getElementById('btn-engine');
+      eBtn.textContent = engineMode ? 'Game Engine · on' : 'Game Engine · off';
+      eBtn.classList.toggle('pin', Boolean(engineMode));
+
+      const cutNames = ['Cut · Whole (360°)', 'Cut · Roof-Off (38 Interiors)', 'Cut · Adyton Meridian'];
+      const cBtn = document.getElementById('btn-cut');
+      cBtn.textContent = cutNames[cutMode];
+      cBtn.classList.toggle('on', cutMode > 0);
+      cBtn.classList.toggle('pin', cutMode > 0);
+
+      const rBtn = document.getElementById('btn-region');
+      rBtn.textContent = fullRegion ? 'DEM · Full Marmaria' : 'DEM · Apollo D6RP5D Only';
+      rBtn.classList.toggle('on', Boolean(fullRegion));
+      rBtn.classList.toggle('pin', !fullRegion);
+
+      const fBtn = document.getElementById('btn-faults');
+      fBtn.textContent = showFaults ? 'Faults & 44 Routes · on' : 'Faults & 44 Routes · off';
+      fBtn.classList.toggle('on', Boolean(showFaults));
+
+      const sBtn = document.getElementById('btn-seams');
+      sBtn.textContent = showSeams ? 'Audit Seams · on' : 'Audit Seams · off';
+      sBtn.classList.toggle('on', Boolean(showSeams));
+
+      document.getElementById('btn-scale').classList.toggle('pin', Boolean(scaleGhost));
+      document.getElementById('btn-before').classList.toggle('pin', !playing && curU < 0.45);
+      document.getElementById('btn-audit').classList.toggle('on', auditOpen);
+      document.getElementById('audit-drawer').classList.toggle('open', auditOpen);
+    }
+
+    document.getElementById('btn-play').addEventListener('click', () => { playing = !playing; syncBtns(); });
+    document.getElementById('btn-prev').addEventListener('click', () => { curU = (curU + PERIOD - 1) % PERIOD; syncBtns(); });
+    document.getElementById('btn-next').addEventListener('click', () => { curU = (curU + 1) % PERIOD; syncBtns(); });
+    document.getElementById('scrub').addEventListener('input', e => { curU = parseFloat(e.target.value) || 0; syncBtns(); });
+    document.getElementById('btn-speed').addEventListener('click', () => { speedIdx = (speedIdx + 1) % SPEEDS.length; speedMul = SPEEDS[speedIdx]; syncBtns(); });
+
+    document.getElementById('cam-world').addEventListener('click',  () => flyToCam('world'));
+    document.getElementById('cam-apollo').addEventListener('click', () => { if (curU < 38) curU = 49.5; flyToCam('apollo'); });
+    document.getElementById('cam-adyton').addEventListener('click', () => { if (curU < 48) curU = 50.0; flyToCam('adyton'); });
+    document.getElementById('cam-sacred').addEventListener('click', () => { if (curU < 28) curU = 49.5; flyToCam('sacred'); });
+    document.getElementById('cam-tholos').addEventListener('click', () => { if (curU < 38) curU = 49.5; flyToCam('tholos'); });
+
+    for (const m of [1, 2, 3, 4]) {
+      document.getElementById('mode-' + m).addEventListener('click', () => { visualMode = m; modeTriggerTime = animTime; syncBtns(); });
+    }
+    const FILL_CYCLE = [1, 0, 3, 2];
+    document.getElementById('btn-xray').addEventListener('click', () => {
+      xrayMode = FILL_CYCLE[(FILL_CYCLE.indexOf(xrayMode) + 1) % FILL_CYCLE.length];
+      if ((xrayMode === 0 || xrayMode === 3) && activeCamKey === 'adyton' && cutMode === 0) cutMode = 1;
+      syncBtns();
+    });
+    document.getElementById('btn-engine').addEventListener('click', () => { engineMode = engineMode ? 0 : 1; syncBtns(); });
+    document.getElementById('btn-cut').addEventListener('click',    () => { cutMode = (cutMode + 1) % 3; syncBtns(); });
+    document.getElementById('btn-region').addEventListener('click', () => { fullRegion = fullRegion ? 0 : 1; syncBtns(); });
+    document.getElementById('btn-faults').addEventListener('click', () => { showFaults = showFaults ? 0 : 1; syncBtns(); });
+    document.getElementById('btn-seams').addEventListener('click',  () => { showSeams = showSeams ? 0 : 1; syncBtns(); });
+    document.getElementById('btn-scale').addEventListener('click',  () => { scaleGhost = scaleGhost ? 0 : 1; if (scaleGhost && !engineMode) engineMode = 1; syncBtns(); });
+    document.getElementById('btn-before').addEventListener('click', () => { curU = 0.0; playing = false; flyToCam('world'); syncBtns(); });
+    document.getElementById('btn-audit').addEventListener('click',  () => { auditOpen = !auditOpen; syncBtns(); });
+
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space') { e.preventDefault(); playing = !playing; syncBtns(); }
+      else if (e.code === 'ArrowRight') { curU = (curU + 1) % PERIOD; syncBtns(); }
+      else if (e.code === 'ArrowLeft')  { curU = (curU + PERIOD - 1) % PERIOD; syncBtns(); }
+      else if (e.key === '1') { visualMode = 1; modeTriggerTime = animTime; syncBtns(); }
+      else if (e.key === '2') { visualMode = 2; modeTriggerTime = animTime; syncBtns(); }
+      else if (e.key === '3') { visualMode = 3; modeTriggerTime = animTime; syncBtns(); }
+      else if (e.key === '4') { visualMode = 4; modeTriggerTime = animTime; syncBtns(); }
+      else if (e.key === 'f' || e.key === 'F' || e.key === 'v' || e.key === 'V') document.getElementById('btn-xray').click();
+      else if (e.key === 'e' || e.key === 'E') document.getElementById('btn-engine').click();
+      else if (e.key === 'g' || e.key === 'G') document.getElementById('cam-world').click();
+      else if (e.key === 'k' || e.key === 'K') document.getElementById('cam-apollo').click();
+      else if (e.key === 'p' || e.key === 'P') document.getElementById('cam-adyton').click();
+      else if (e.key === 'h' || e.key === 'H') document.getElementById('cam-sacred').click();
+      else if (e.key === 'n' || e.key === 'N') document.getElementById('cam-tholos').click();
+      else if (e.key === 'c' || e.key === 'C') document.getElementById('btn-cut').click();
+      else if (e.key === 'x' || e.key === 'X') document.getElementById('btn-region').click();
+      else if (e.key === 'q' || e.key === 'Q') document.getElementById('btn-faults').click();
+      else if (e.key === 'm' || e.key === 'M') document.getElementById('btn-seams').click();
+      else if (e.key === 's' || e.key === 'S') document.getElementById('btn-scale').click();
+      else if (e.key === '0') document.getElementById('btn-before').click();
+      else if (e.key === 'a' || e.key === 'A') document.getElementById('btn-audit').click();
+    });
+
+    syncBtns();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

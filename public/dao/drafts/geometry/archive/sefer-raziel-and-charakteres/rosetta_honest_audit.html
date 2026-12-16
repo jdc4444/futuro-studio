@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rosetta Objective Audit · Stripping Subjective Hubs Around 0</title>
+<style>
+    :root {
+      --background: #0b0b0c; --foreground: #f2f2f3; --muted-foreground: #9696a0;
+      --card: #151518; --card-border: #26262c; --border: #2e2e36;
+      --primary: #f2f2f3; --primary-foreground: #0b0b0c;
+      --chart-1: #5ea1ff; --chart-2: #f5b942; --chart-3: #c084fc; --chart-4: #fb7185;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff; --foreground: #111113; --muted-foreground: #5f5f68;
+        --card: #f5f5f7; --card-border: #e4e4ea; --border: #d4d4dc;
+        --primary: #111113; --primary-foreground: #ffffff;
+        --chart-1: #2563eb; --chart-2: #c27803; --chart-3: #7c3aed; --chart-4: #e11d48;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--background) !important; color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased; line-height: 1.45;
+      padding: 20px !important; max-width: 820px; margin-left: auto !important; margin-right: auto !important;
+    }
+    button { font-family: inherit; background: transparent; color: inherit; }
+    .flex { display: flex; } .inline-flex { display: inline-flex; } .block { display: block; }
+    .flex-col { flex-direction: column; } .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; } .justify-between { justify-content: space-between; }
+    .gap-0\.5 { gap: 2px; } .gap-1 { gap: 4px; } .gap-1\.5 { gap: 6px; } .gap-2 { gap: 8px; }
+    .space-y-2 > * + * { margin-top: 8px; } .space-y-2\.5 > * + * { margin-top: 10px; }
+    .p-0 { padding: 0; } .p-0\.5 { padding: 2px; } .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; } .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; } .py-2 { padding-top: 8px; padding-bottom: 8px; }
+    .pb-2 { padding-bottom: 8px; } .pt-2 { padding-top: 8px; } .mx-auto { margin-left: auto; margin-right: auto; }
+    .w-full { width: 100%; } .h-auto { height: auto; } .h-\[306px\] { height: 380px; }
+    .min-w-0 { min-width: 0; } .min-w-\[440px\] { min-width: 440px; } .max-w-\[600px\] { max-width: 600px; }
+    .min-h-\[44px\] { min-height: 44px; } .overflow-x-auto { overflow-x: auto; }
+    .relative { position: relative; } .absolute { position: absolute; }
+    .top-2 { top: 8px; } .left-2\.5 { left: 10px; } .right-2\.5 { right: 10px; }
+    .pointer-events-none { pointer-events: none; } .select-none { user-select: none; }
+    .rounded { border-radius: 4px; } .rounded-md { border-radius: 6px; } .rounded-lg { border-radius: 8px; }
+    .border { border: 1px solid var(--border); } .border-b { border-bottom: 1px solid var(--card-border); }
+    .border-t { border-top: 1px solid var(--card-border); }
+    .bg-\[var\(--card\)\] { background: var(--card); }
+    .bg-\[var\(--primary\)\] { background: var(--primary); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+    .text-xs { font-size: 12px; } .font-medium { font-weight: 500; } .font-semibold { font-weight: 600; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .leading-snug { line-height: 1.375; } p { margin: 0; }
+
+    .ctrl-btn { cursor: pointer; transition: all 130ms ease; }
+    .hit { cursor: pointer; }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2.5 min-w-0">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1.5">
+        <button id="btn-play" type="button" class="ctrl-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium text-xs">Pause</button>
+        <button id="btn-replay" type="button" class="ctrl-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium text-xs">Replay</button>
+      </div>
+      <div class="inline-flex flex-wrap items-center rounded-md border border-[var(--border)] bg-[var(--card)] p-0.5 gap-0.5">
+        <button data-s="0" type="button" class="st-btn ctrl-btn px-2 py-0.5 rounded text-xs font-medium">1. T0–T5 Tiers</button>
+        <button data-s="1" type="button" class="st-btn ctrl-btn px-2 py-0.5 rounded text-xs font-medium">2. Oldest IPA</button>
+        <button data-s="2" type="button" class="st-btn ctrl-btn px-2 py-0.5 rounded text-xs font-medium">3. Split Families</button>
+        <button data-s="3" type="button" class="st-btn ctrl-btn px-2 py-0.5 rounded text-xs font-medium">4. Honest Rosetta</button>
+      </div>
+    </div>
+
+    <!-- Clean 2D Animated SVG -->
+    <div class="w-full overflow-x-auto">
+      <svg id="svg-ros" viewBox="0 0 600 264" class="w-full min-w-[440px] max-w-[600px] mx-auto h-auto block select-none" role="img" aria-label="4-stage objective audit of Rosetta words"></svg>
+    </div>
+
+    <!-- Compact Narration Footer -->
+    <div class="pt-2 border-t border-[var(--card-border)] text-xs flex flex-col gap-0.5 min-h-[44px]">
+      <div id="nar-title" class="font-semibold text-[var(--foreground)]"></div>
+      <p id="nar-desc" class="text-xs text-[var(--muted-foreground)] leading-snug m-0"></p>
+    </div>
+  </div>
+
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, text = null) {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+
+    const STAGES = [
+      {
+        title: 'Stage 1 · Rosetta T0–T5 Concordance (Grouped by Conceptual Tier)',
+        desc: 'Words from Chinese, Sanskrit, Hebrew, Greek, Egyptian, and Latin sit grouped inside Rosetta tiers T0–T5—making unrelated roots look like one shared lexicon.'
+      },
+      {
+        title: 'Stage 2 · Restore Oldest Attested IPA (無 → *ma · 道 → *lˤuʔ)',
+        desc: 'Under Baxter–Sagart Old Chinese, Wu (無) was *ma (moving to labial /m/ with Ma/Measure) and Dao (道) was *lˤuʔ (moving to lateral /l/ with Logos). Empty 0 clears at the center.'
+      },
+      {
+        title: 'Stage 3 · Cosine Normalize & Break False Cognate Clusters',
+        desc: 'Brahma (PIE *bʰerǵʰ-), Abraham (Semitic), Rama (Skt √ram), and Abba/Amma (infant babble) separate onto the unit shell around 0; Karma (*kʷer-) splits from facere (*dʰeh₁-).'
+      },
+      {
+        title: 'Stage 4 · Four Honest Bands of Rosetta Around Empty 0 (Click any band)',
+        desc: 'Only objective groups remain: True Language Families, Universal Mouth Physics (Jakobson), Pure Math Basis (B1–B10, zero etymology needed), and Explicit Non-Cognate Seams.'
+      }
+    ];
+
+    const BANDS = [
+      {
+        idx: 0, y: 26, h: 52, cy: 52, col: 'var(--chart-5)',
+        name: 'True Families', sub: 'PIE · Sem · Sino-T',
+        note: 'Verified language families stay strictly separate: PIE (*dwóh₁, *méh₁-, *nem-, *ǵneh₃-, *dyeu-, *ḱerd-, *bʰerǵʰ-, *kʷer-, *dʰeh₁-), Semitic (El/Ilah, Yah/יהוה, Da’at, Amen, Belimah, Abraham), Sino-Tibetan (無 *ma, 道 *lˤuʔ, 反).'
+      },
+      {
+        idx: 1, y: 84, h: 52, cy: 110, col: 'var(--chart-4)',
+        name: 'Mouth Physics (IPA)', sub: 'Labial · Coronal · Open',
+        note: 'Where unrelated words genuinely converge: infant/vocal-tract bottlenecks (Jakobson) — Labial /m,b/ (Amma, Measure, 無 *ma, Abba), Coronal /d,r,l/ (Da, Ra, Rama, Logos, 道 *lˤuʔ), Open Breath (Om, Yah/יהוה, El).'
+      },
+      {
+        idx: 2, y: 142, h: 52, cy: 168, col: 'var(--chart-1)',
+        name: 'Rosetta 10 (Math)', sub: 'B1–B10 · Zero Words',
+        note: 'The 10 formal entries (bit, flip, pair, carry, word, reduce, orthogonal, parity, step, handoff) run identically regardless of human language—zero etymology required.'
+      },
+      {
+        idx: 3, y: 200, h: 52, cy: 226, col: 'var(--chart-6)',
+        name: 'False-Cognate Seams', sub: 'Explicit ≠ Boundaries',
+        note: 'Explicitly separated seams: Brahma ≠ Abraham ≠ Rama ≠ Abba; Dao (*lˤuʔ) ≠ *dwóh₁/*dyeu-; Wu (*ma) ≠ English void; Karma (*kʷer-) ≠ facere (*dʰeh₁-).'
+      }
+    ];
+
+    const CX = 300, CY = 136, R = 92;
+    const pol = (deg) => [CX + Math.cos(deg * Math.PI / 180) * R, CY + Math.sin(deg * Math.PI / 180) * R];
+
+    // 12 Representative Rosetta Word Groups animating cleanly across all 4 stages
+    const NODES = [
+      // Band 0: True Language Families
+      { id: 'pie',  l0: 'PIE *méh₁/*dyeu', l1: 'PIE Roots',     col: 'var(--chart-5)', band: 0, w: 96,
+        p0: [152, 62], p1: [152, 58], p2: pol(-142), p3: [306, 52] },
+      { id: 'sem',  l0: 'El·Yah·Da’at',    l1: 'Semitic Roots', col: 'var(--chart-5)', band: 0, w: 92,
+        p0: [288, 52], p1: [288, 48], p2: pol(-92),  p3: [414, 52] },
+      { id: 'sino', l0: 'Fǎn (反)·Wuji',   l1: 'Sino-Tibetan',  col: 'var(--chart-5)', band: 0, w: 92,
+        p0: [426, 58], p1: [426, 54], p2: pol(-46),  p3: [522, 52] },
+
+      // Band 1: Objective IPA Mouth Convergence (including Wu *ma & Dao *lˤuʔ moving here!)
+      { id: 'wu',   l0: 'Wu (無) T0',      l1: '無 *ma (/m/)',  col: 'var(--chart-4)', band: 1, w: 96,
+        p0: [248, 136], p1: [148, 114], p2: pol(168), p3: [306, 110] },
+      { id: 'dao',  l0: 'Dao (道) T4',     l1: '道 *lˤuʔ (/l/)',col: 'var(--chart-4)', band: 1, w: 96,
+        p0: [352, 136], p1: [452, 114], p2: pol(-12), p3: [414, 110] },
+      { id: 'open', l0: 'Om·יהוה·Abba',    l1: 'Breath/Labial', col: 'var(--chart-4)', band: 1, w: 92,
+        p0: [144, 152], p1: [144, 152], p2: pol(136), p3: [522, 110] },
+
+      // Band 2: Pure Rosetta 10 Formal Basis (Math Only)
+      { id: 'b14',  l0: 'B1–B4 bit·carry', l1: 'bit·flip·carry',col: 'var(--chart-1)', band: 2, w: 96,
+        p0: [174, 210], p1: [174, 212], p2: pol(106), p3: [306, 168] },
+      { id: 'b58',  l0: 'B5–B8 word·3D',   l1: 'word·reduce·3D',col: 'var(--chart-1)', band: 2, w: 96,
+        p0: [300, 224], p1: [300, 224], p2: pol(78),  p3: [414, 168] },
+      { id: 'b910', l0: 'B9–10 handoff',   l1: 'step·handoff',  col: 'var(--chart-1)', band: 2, w: 92,
+        p0: [426, 212], p1: [426, 212], p2: pol(48),  p3: [522, 168] },
+
+      // Band 3: Confirmed Non-Cognate Seams
+      { id: 'brh',  l0: 'Brahma·Abraham',  l1: 'Brahma≠Abr.',   col: 'var(--chart-6)', band: 3, w: 96,
+        p0: [452, 154], p1: [452, 166], p2: pol(18),  p3: [306, 226] },
+      { id: 'krm',  l0: 'Karma·facere',    l1: 'Karma≠facere',  col: 'var(--chart-6)', band: 3, w: 96,
+        p0: [248, 96],  p1: [232, 92],  p2: pol(-118),p3: [414, 226] },
+      { id: 'ram',  l0: 'Rama·Amma',       l1: 'Rama≠Amma',     col: 'var(--chart-6)', band: 3, w: 92,
+        p0: [354, 96],  p1: [370, 92],  p2: pol(-68), p3: [522, 226] },
+    ];
+
+    let playing = true, time = 0, holdTimer = 0, lastTs = null, selectedBand = null;
+    const SPEED = 0.34, END_HOLD = 2.2;
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+    const ease = t => { t = clamp01(t); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; };
+    const lerp = (a, b, p) => a + (b - a) * p;
+
+    const svg = document.getElementById('svg-ros');
+    const topTitle = el('text', { x: 300, y: 15, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '600', fill: 'var(--foreground)' }, '');
+    svg.appendChild(topTitle);
+
+    // Stage 1: Subtle T0-T5 backdrop frame
+    const tierFrame = el('rect', {
+      x: 78, y: 28, width: 444, height: 218, rx: 12,
+      fill: 'var(--card)', stroke: 'var(--border)', 'stroke-width': 1.2, 'stroke-dasharray': '5 4', opacity: '0.5'
+    });
+    const tierTag = el('text', { x: 300, y: 242, 'text-anchor': 'middle', 'font-size': '12', fill: 'var(--muted-foreground)' }, 'T0–T5 Mixed Conceptual Tiers (before objective split)');
+    svg.appendChild(tierFrame);
+    svg.appendChild(tierTag);
+
+    // Stage 4: Left 0-Origin column + 4 Honest Bands
+    const stage4Group = el('g', { opacity: '0' });
+    stage4Group.appendChild(el('rect', { x: 8, y: 26, width: 88, height: 226, rx: 10, fill: 'var(--card)', stroke: 'var(--border)', 'stroke-width': 1.4 }));
+    stage4Group.appendChild(el('text', { x: 52, y: 74, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '600', fill: 'var(--muted-foreground)' }, 'Origin'));
+    stage4Group.appendChild(el('circle', { cx: 52, cy: 122, r: 22, fill: 'var(--background)', stroke: 'var(--foreground)', 'stroke-width': 2.2 }));
+    stage4Group.appendChild(el('text', { x: 52, y: 129, 'text-anchor': 'middle', 'font-size': '20', 'font-weight': '700', 'font-family': 'ui-monospace, monospace', fill: 'var(--foreground)' }, '0'));
+    stage4Group.appendChild(el('text', { x: 52, y: 164, 'text-anchor': 'middle', 'font-size': '12', fill: 'var(--muted-foreground)' }, 'Empty ○'));
+    stage4Group.appendChild(el('text', { x: 52, y: 181, 'text-anchor': 'middle', 'font-size': '12', fill: 'var(--muted-foreground)' }, 'Rest /ə/'));
+    stage4Group.appendChild(el('text', { x: 52, y: 198, 'text-anchor': 'middle', 'font-size': '12', fill: 'var(--muted-foreground)' }, 'Home'));
+    stage4Group.appendChild(el('text', { x: 52, y: 224, 'text-anchor': 'middle', 'font-size': '12', 'font-family': 'ui-monospace, monospace', fill: 'var(--muted-foreground)' }, '||v|| = 0'));
+
+    const bandRefs = BANDS.map(b => {
+      const g = el('g', { class: 'hit', tabindex: '0', role: 'button', 'aria-label': b.name });
+      g.addEventListener('click', () => { selectedBand = b.idx; playing = false; time = 3.99; syncPlay(); renderAt(time); });
+      const r = el('rect', { x: 108, y: b.y, width: 484, height: b.h, rx: 8, fill: 'var(--card)', stroke: 'var(--border)', 'stroke-width': 1.2 });
+      const stripe = el('rect', { x: 108, y: b.y, width: 4, height: b.h, rx: 2, fill: b.col });
+      const title = el('text', { x: 120, y: b.cy - 3, 'font-size': '12', 'font-weight': '700', fill: b.col }, b.name);
+      const sub = el('text', { x: 120, y: b.cy + 14, 'font-size': '12', 'font-family': 'ui-monospace, monospace', fill: 'var(--muted-foreground)' }, b.sub);
+      const bridge = el('line', { x1: 96, y1: b.cy, x2: 108, y2: b.cy, stroke: 'var(--border)', 'stroke-width': 1.4, 'stroke-dasharray': '2 2' });
+      g.appendChild(bridge); g.appendChild(r); g.appendChild(stripe); g.appendChild(title); g.appendChild(sub);
+      stage4Group.appendChild(g);
+      return { b, r };
+    });
+    svg.appendChild(stage4Group);
+
+    // Stage 3: Unit shell
+    const unitCircle = el('circle', { cx: CX, cy: CY, r: R, fill: 'none', stroke: 'var(--muted-foreground)', 'stroke-width': 1.6, 'stroke-dasharray': '5 5', opacity: '0' });
+    const unitLbl = el('text', { x: 20, y: 40, 'font-size': '12', 'font-family': 'ui-monospace, monospace', fill: 'var(--muted-foreground)', opacity: '0' }, 'Unit Shell ||v|| = 1');
+    svg.appendChild(unitCircle);
+    svg.appendChild(unitLbl);
+
+    // Stage 2-3: Center empty 0
+    const centerZero = el('g', { opacity: '0' });
+    centerZero.appendChild(el('circle', { cx: CX, cy: CY, r: 16, fill: 'var(--card)', stroke: 'var(--foreground)', 'stroke-width': 2.2 }));
+    centerZero.appendChild(el('text', { x: CX, y: CY + 5, 'text-anchor': 'middle', 'font-size': '15', 'font-weight': '700', 'font-family': 'ui-monospace, monospace', fill: 'var(--foreground)' }, '0'));
+    centerZero.appendChild(el('text', { x: CX, y: CY + 30, 'text-anchor': 'middle', 'font-size': '12', fill: 'var(--muted-foreground)' }, 'Empty 0 Origin'));
+    svg.appendChild(centerZero);
+
+    // Stage 2: Old Chinese shift trails (Wu -> *ma left, Dao -> *lˤuʔ right)
+    const wuTrail = el('path', { d: 'M 248 136 Q 198 110 156 114', fill: 'none', stroke: 'var(--chart-4)', 'stroke-width': 2, 'stroke-dasharray': '4 3', opacity: '0' });
+    const daoTrail = el('path', { d: 'M 352 136 Q 402 110 444 114', fill: 'none', stroke: 'var(--chart-4)', 'stroke-width': 2, 'stroke-dasharray': '4 3', opacity: '0' });
+    svg.appendChild(wuTrail);
+    svg.appendChild(daoTrail);
+
+    // 12 Animated Pills
+    const nodeRefs = NODES.map(n => {
+      const g = el('g', { class: 'hit' });
+      g.addEventListener('click', () => { selectedBand = n.band; playing = false; time = 3.99; syncPlay(); renderAt(time); });
+      const rect = el('rect', { x: -n.w / 2, y: -13, width: n.w, height: 26, rx: 13, fill: 'var(--card)', stroke: n.col, 'stroke-width': 1.7 });
+      const txt = el('text', { y: 4, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '600', fill: 'var(--foreground)' }, n.l0);
+      g.appendChild(rect); g.appendChild(txt);
+      svg.appendChild(g);
+      return { n, g, rect, txt };
+    });
+
+    function renderAt(t) {
+      const stageIdx = Math.min(Math.floor(t), 3);
+      document.querySelectorAll('.st-btn').forEach(b => {
+        const on = Number(b.dataset.s) === stageIdx;
+        b.classList.toggle('bg-[var(--primary)]', on);
+        b.classList.toggle('text-[var(--primary-foreground)]', on);
+        b.classList.toggle('text-[var(--muted-foreground)]', !on);
+      });
+
+      if (selectedBand !== null && stageIdx === 3) {
+        const b = BANDS[selectedBand];
+        document.getElementById('nar-title').textContent = `Band ${b.idx + 1} · ${b.name} (${b.sub})`;
+        document.getElementById('nar-desc').textContent = b.note;
+      } else {
+        document.getElementById('nar-title').textContent = STAGES[stageIdx].title;
+        document.getElementById('nar-desc').textContent = STAGES[stageIdx].desc;
+      }
+
+      const pIPA   = ease(t - 1);
+      const pShell = ease(t - 2);
+      const pBands = ease(t - 3);
+
+      topTitle.textContent = stageIdx === 0
+        ? 'Rosetta T0–T5 Concordance: Mixed Words Grouped by Conceptual Tier'
+        : (stageIdx === 1
+          ? 'Oldest Attested IPA: 無 → *ma (/m/) · 道 → *lˤuʔ (/l/) · Center Clears to 0'
+          : (stageIdx === 2
+            ? 'Cosine Normalization: Language Families & Seams Separate Around 0'
+            : 'Honest Rosetta Audit: Empty 0 + 4 Strictly Separated Channels'));
+
+      const fOp = 1 - pIPA;
+      tierFrame.setAttribute('opacity', (fOp * 0.5).toFixed(2));
+      tierTag.setAttribute('opacity', fOp.toFixed(2));
+
+      const trOp = t >= 1 && t < 2.2 ? Math.sin(clamp01((t - 1) / 1.2) * Math.PI) : 0;
+      wuTrail.setAttribute('opacity', (trOp * 0.9).toFixed(2));
+      daoTrail.setAttribute('opacity', (trOp * 0.9).toFixed(2));
+
+      centerZero.setAttribute('opacity', (pIPA * (1 - pBands)).toFixed(2));
+      unitCircle.setAttribute('opacity', (pShell * (1 - pBands) * 0.8).toFixed(2));
+      unitLbl.setAttribute('opacity', (pShell * (1 - pBands) * 0.9).toFixed(2));
+
+      stage4Group.setAttribute('opacity', pBands.toFixed(2));
+      bandRefs.forEach(({ b, r }) => {
+        const hi = selectedBand === b.idx;
+        r.setAttribute('stroke', hi ? b.col : 'var(--border)');
+        r.setAttribute('stroke-width', hi ? '2.2' : '1.2');
+      });
+
+      nodeRefs.forEach(({ n, g, rect, txt }) => {
+        let x, y;
+        if (t < 1) [x, y] = n.p0;
+        else if (t < 2) { x = lerp(n.p0[0], n.p1[0], pIPA); y = lerp(n.p0[1], n.p1[1], pIPA); }
+        else if (t < 3) { x = lerp(n.p1[0], n.p2[0], pShell); y = lerp(n.p1[1], n.p2[1], pShell); }
+        else { x = lerp(n.p2[0], n.p3[0], pBands); y = lerp(n.p2[1], n.p3[1], pBands); }
+
+        g.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+        txt.textContent = pIPA > 0.35 ? n.l1 : n.l0;
+        const hi = stageIdx === 3 && selectedBand === n.band;
+        rect.setAttribute('stroke-width', hi ? '2.4' : '1.6');
+      });
+    }
+
+    function syncPlay() { document.getElementById('btn-play').textContent = playing ? 'Pause' : 'Play'; }
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+      if (playing) {
+        if (time < 4) time = Math.min(time + dt * SPEED, 4);
+        else { holdTimer += dt; if (holdTimer >= END_HOLD) { time = 0; holdTimer = 0; selectedBand = null; } }
+        renderAt(time);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      if (!playing && time >= 3.98) { time = 0; holdTimer = 0; selectedBand = null; }
+      playing = !playing; syncPlay();
+    });
+    document.getElementById('btn-replay').addEventListener('click', () => {
+      selectedBand = null; time = 0; holdTimer = 0; playing = true; syncPlay(); renderAt(0);
+    });
+    document.querySelectorAll('.st-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        selectedBand = null;
+        const s = Number(b.dataset.s);
+        playing = false; time = s === 0 ? 0.5 : (s + 0.99); holdTimer = 0;
+        syncPlay(); renderAt(time);
+      });
+    });
+
+    syncPlay();
+    renderAt(0);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>2-Axis Circle (Flat Hula-Hoop) vs. 3-Axis Sphere (3D Ball) Under Camera Tilt</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-1.5 space-y-1.5 min-w-0">
+    <div class="flex items-center justify-between gap-3 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <label class="flex items-center gap-2.5 flex-1">
+        <span class="text-[var(--muted-foreground)] whitespace-nowrap">Side View (0°)</span>
+        <input id="tilt" type="range" min="0" max="90" value="22" class="flex-1 accent-[var(--foreground)]" />
+        <span class="text-[var(--muted-foreground)] whitespace-nowrap">Top View (90°)</span>
+      </label>
+      <span id="angLbl" class="font-mono">22° tilt</span>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="block"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+
+    let deg = 22; // 0 = edge-on side view, 90 = straight top-down view
+
+    function css(name, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+    }
+
+    function draw() {
+      const W = Math.max(300, Math.floor(wrap.clientWidth));
+      const H = 200;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = css('--foreground', '#fff');
+      const muted = css('--muted-foreground', '#888');
+      const border = css('--card-border', '#333');
+      const gold = css('--chart-2', '#f59e0b');
+      const blue = css('--chart-1', '#3b82f6');
+
+      const pitch = (deg * Math.PI) / 180;
+      const sinP = Math.sin(pitch); // vertical squash of horizontal floor plane!
+      const cosP = Math.cos(pitch); // vertical height of upright 3rd axis!
+
+      const lx = W * 0.25, rx = W * 0.75, cy = 98;
+      const R = Math.min(58, W * 0.14);
+
+      ctx.strokeStyle = border;
+      ctx.beginPath(); ctx.moveTo(W * 0.5, 12); ctx.lineTo(W * 0.5, H - 24); ctx.stroke();
+
+      ctx.font = '600 12px sans-serif';
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText('2 AXES = FLAT HULA-HOOP (CIRCLE)', lx, 18);
+      ctx.fillText('3 AXES = 3D BALL (SPHERE)', rx, 18);
+
+      // === LEFT: 2 Axes (X and Z only — NO 3rd vertical axis!) ===
+      // Axis 1: Left-Right (never squashes)
+      ctx.strokeStyle = gold; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(lx - R, cy); ctx.lineTo(lx + R, cy); ctx.stroke();
+      // Axis 2: Front-Back (squashes vertically by sin(pitch)!)
+      ctx.beginPath(); ctx.moveTo(lx, cy - R * sinP); ctx.lineTo(lx, cy + R * sinP); ctx.stroke();
+
+      // The flat hula-hoop: radius R horizontally, R * sin(pitch) vertically -> looks like an ELLIPSE!
+      ctx.strokeStyle = fg; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(lx, cy, R, Math.max(0.8, R * sinP), 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // === RIGHT: 3 Axes (X, Z, AND 3rd vertical axis Y!) ===
+      // Shaded round ball — ALWAYS radius R in every direction because the 3rd axis props it open!
+      ctx.save();
+      ctx.fillStyle = blue;
+      ctx.globalAlpha = 0.12;
+      ctx.beginPath(); ctx.arc(rx, cy, R, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Axis 1 & 2 (horizontal cross inside the ball)
+      ctx.save();
+      ctx.strokeStyle = gold; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.7;
+      ctx.beginPath(); ctx.moveTo(rx - R, cy); ctx.lineTo(rx + R, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(rx, cy - R * sinP); ctx.lineTo(rx, cy + R * sinP); ctx.stroke();
+      // Axis 3: The 3rd perpendicular axis (Up-Down = R * cos(pitch)) holding the sphere open!
+      ctx.strokeStyle = blue; ctx.lineWidth = 2.2; ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.moveTo(rx, cy - R * cosP); ctx.lineTo(rx, cy + R * cosP); ctx.stroke();
+      ctx.restore();
+
+      // Dashed equator belt painted around the ball's waist (tilts into the exact same ellipse as the hula-hoop!)
+      ctx.save();
+      ctx.strokeStyle = muted; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.ellipse(rx, cy, R, Math.max(0.8, R * sinP), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Outer rim of the 3D sphere: ALWAYS a true round circle!
+      ctx.strokeStyle = fg; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(rx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.font = '12px sans-serif';
+      ctx.fillStyle = muted;
+      const cap = deg > 82
+        ? 'From straight above (90°), a flat 2D hula-hoop and a 3D ball look identical.'
+        : 'Tilt your view down: the flat 2-axis hula-hoop (and the dashed belt on the ball) look oval; the 3-axis ball stays round.';
+      ctx.fillText(cap, W * 0.5, H - 6);
+
+      ctx.restore();
+    }
+
+    document.getElementById('tilt').oninput = (e) => {
+      deg = Number(e.target.value);
+      document.getElementById('angLbl').textContent = `${deg}° tilt`;
+      draw();
+    };
+    window.addEventListener('resize', draw);
+    window.addEventListener('themechange', draw);
+    draw();
+  </script>
+</body>
+</html>

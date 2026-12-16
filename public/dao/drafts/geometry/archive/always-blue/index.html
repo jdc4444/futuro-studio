@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Always blue</title>
+<meta name="claude:search" content="Always blue is a tossing game played on one toy: a cube of twenty-seven beads stood on its corner, with seven levels that are blue outside and a different colour inside. It first builds itself bead by bead with a caption for each step; then you toss levels to turn them inside out, keep the ball in the air, and pass it on only when it is all blue. Seven rides, and the rule changes a little each time you know it. Black stage in the house style of the dao pages, hollow beads and thin lines; the same ball can be seen as a cat's cradle of strokes or as a count wheel. A counting toy, a carry game, a binary counter you can play.">
+<style>
+:root{
+  /* house style of the dao pages: the stage fills the screen and is black; a title line above, a caption below, a dock of plain words at the foot; colour only on the figure */
+  --stage:#000000; --ink:#f4f5f1; --mute:#8e8f8a; --dim:#5c5d59; --lift:#0d0d0d; --line:rgba(244,245,241,.11);
+  --body: Raleway, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --dock-h:54px;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--stage);color:var(--ink);font:14px/1.4 var(--body);font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased}
+main{position:fixed;inset:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:16px;padding:14px 18px;color:var(--mute);pointer-events:none}
+.top b{font-weight:400;color:var(--ink)}
+.flags{text-align:right;color:var(--dim)}
+.cap{position:absolute;left:18px;right:18px;bottom:calc(var(--dock-h) + 22px);margin:0 auto;text-align:center;text-wrap:balance;color:var(--ink);max-width:62ch}
+.dock{position:absolute;left:0;right:0;bottom:0;min-height:var(--dock-h);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 22px;padding:0 14px;border-top:1px solid var(--line);background:var(--stage)}
+.dock .group{display:flex;align-items:center;gap:2px}
+button{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;cursor:pointer;color:var(--mute);min-height:44px;min-width:34px;padding:0 8px;font:inherit}
+button:hover{color:var(--ink)}
+button.on{color:var(--ink);box-shadow:inset 0 -1px 0 var(--ink)}
+button[disabled]{color:var(--dim);cursor:default}
+button:focus-visible{outline:1px solid var(--ink);outline-offset:-4px}
+.key{position:relative}
+.key i{position:absolute;left:50%;top:7px;width:6px;height:6px;margin-left:-3px;border-radius:50%;border:1px solid var(--dim)}
+#pass:not([disabled]){color:var(--ink);box-shadow:inset 0 -1px 0 var(--ink)}
+.sep{width:1px;height:18px;background:var(--line)}
+@media (max-width:640px){ .cap{bottom:calc(var(--dock-h) * 2 + 16px)} .flags{display:none} }
+</style>
+</head>
+<body>
+<main>
+  <canvas id="c" aria-label="The ball: a cube of beads stood on its corner"></canvas>
+  <div class="top"><span><b>Always blue</b> · one whole turn counts as one</span><span class="flags" id="flags"></span></div>
+  <p class="cap" id="say" aria-live="polite">A point.</p>
+  <nav class="dock" aria-label="Controls">
+    <div class="group" id="views" role="group" aria-label="Ways to see the ball">
+      <button type="button" data-v="0" class="on">cube</button>
+      <button type="button" data-v="1">cradle</button>
+      <button type="button" data-v="2">wheel</button>
+    </div>
+    <span class="sep"></span>
+    <div class="group" id="keys" role="group" aria-label="Toss a level"></div>
+    <span class="sep"></span>
+    <div class="group">
+      <button type="button" id="pass">play</button>
+      <button type="button" id="step" aria-pressed="false">step</button>
+      <button type="button" id="next" aria-label="Next step" disabled>›</button>
+      <button type="button" id="sound">sound on</button>
+    </div>
+  </nav>
+</main>
+<script>
+(() => {
+'use strict';
+const NOTE = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88];
+const COL = ['#e06377', '#d89a43', '#c8b26b', '#58a882', '#38bdf8', '#9673d4', '#e4e2dc'];   // the house's coral, gold, bamboo, jade, cyan, violet, ivory
+const BLUE = '#518bdc', GOLD = '#d89a43', JADE = '#58a882', VIOLET = '#9673d4', BAMBOO = '#c8b26b', INK = '#f4f5f1', MUTE = '#8e8f8a', DIM = '#5c5d59', HAIR = 'rgba(244,245,241,.2)';
+const FONT = 'Raleway, "Helvetica Neue", Helvetica, Arial, sans-serif';
+const RIDES = [
+  { n: 1, kind: 'up' }, { n: 2, kind: 'up' }, { n: 3, kind: 'up' }, { n: 4, kind: 'down' },
+  { n: 5, kind: 'skip' }, { n: 6, kind: 'up', shuffle: true }, { n: 7, kind: 'life' }
+];
+const KNOW = [1, 2, 3, 4, 3, 6, 3];           // the laugh that shows you know the ride
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HANG = reduce ? 14 : 6.5;               // seconds a full toss keeps it up
+
+/* ---------- the rule, and the one line of it that changes from ride to ride ---------- */
+function tossRule(S, k, ride) {
+  const n = ride.n, s = S.slice(0, n), steps = [];
+  const dir = ride.kind === 'down' ? -1 : ride.kind === 'skip' ? 2 : 1;
+  let i = k - 1, gained = 0;
+  for (;;) {
+    steps.push([i]);
+    if (!s[i]) { s[i] = 1; break; }
+    s[i] = 0; i += dir;
+    if (i >= n || i < 0) { gained = 1; break; }
+  }
+  let turned = steps.length;
+  if (ride.kind === 'life') {                  // after a toss every level looks at its two neighbours
+    const nx = s.slice(), ch = [];
+    for (let j = 0; j < n; j++) {
+      const nb = (j > 0 ? s[j - 1] : 0) + (j < n - 1 ? s[j + 1] : 0);
+      nx[j] = nb === 1 ? 1 : 0;
+      if (nx[j] !== s[j]) ch.push(j);
+    }
+    if (ch.length) steps.push(ch);
+    let changed = 0;
+    for (let j = 0; j < n; j++) { if (nx[j] !== S[j]) changed++; s[j] = nx[j]; }
+    turned = Math.max(turned, changed);
+  }
+  return { s, steps, gained, turned };
+}
+function search(ride, want) {                  // fewest tosses to all blue, counted, with a laugh of at least want
+  const n = ride.n, start = { s: Array(n).fill(0), c: 0, b: 0, path: [] };
+  const key = (s, c, b) => s.join('') + c + b;
+  const seen = new Set([key(start.s, 0, 0)]);
+  let q = [start];
+  for (let d = 0; d < 18 && q.length; d++) {
+    const nq = [];
+    for (const st of q) for (let k = 1; k <= n; k++) {
+      const r = tossRule(st.s, k, ride);
+      const c = Math.min(1, st.c + r.gained), b = Math.min(want, Math.max(st.b, r.turned));
+      const ky = key(r.s, c, b);
+      if (seen.has(ky)) continue;
+      seen.add(ky);
+      const ns = { s: r.s, c, b, path: st.path.concat(k) };
+      if (c && b >= want && !r.s.some(x => x)) return ns.path;
+      nq.push(ns);
+    }
+    q = nq;
+  }
+  return null;
+}
+const BEST = RIDES.map(r => { for (let w = 7; w > 0; w--) if (search(r, w)) return w; return 0; });
+const PERFECT = BEST.reduce((a, b) => a + b, 0);
+
+/* ---------- the toy: twenty-seven beads, a cube stood on one corner ---------- */
+const R3 = Math.sqrt(3), R2 = Math.sqrt(2), R6 = Math.sqrt(6), TAU = 6.283185307;
+const pieces = [];
+for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
+  const d = (x + y + z) / R3, hu = (x - y) / R2, hv = (x + y - 2 * z) / R6, rad = Math.hypot(hu, hv);
+  const L = x + y + z + 4;
+  let ks = 0, ky = 0;                          // how the cube rounds into an apple as levels come out
+  if (L === 2 || L === 6) ks = 0.5; else if (L === 3 || L === 5) ks = rad < 1 ? 0.55 : -0.05; else if (L === 4 && rad > 0) ks = 0.12;
+  if (L === 1) ky = 0.5; if (L === 7) ky = -0.5; if (L === 2) ky = 0.1; if (L === 6) ky = -0.1;
+  pieces.push({ x, y, z, L, d, hu, hv, rad, ks, ky, ang: Math.atan2(hv, hu), g: 0, want: 0, pos: [0, 0, 0], own: [0, 0, 0], parent: null });
+}
+pieces.sort((a, b) => a.L - b.L || a.ang - b.ang);          // the order they are laid in: level by level, round each level
+pieces[0].g = 1; pieces[0].want = 1;
+for (const p of pieces) {
+  if (p.L === 1) continue;
+  const cand = [[p.x - 1, p.y, p.z], [p.x, p.y - 1, p.z], [p.x, p.y, p.z - 1]].find(c => c.every(v => v >= -1));
+  p.parent = pieces.find(q => q.x === cand[0] && q.y === cand[1] && q.z === cand[2]);
+}
+const byLevel = {};
+for (const p of pieces) (byLevel[p.L] = byLevel[p.L] || []).push(p);
+for (const L in byLevel) byLevel[L].forEach((p, i) => { p.i = i; p.nL = byLevel[L].length; });
+const corners = pieces.filter(p => p.x && p.y && p.z), EDGES = [];
+for (const a of corners) for (const b of corners) if (a.L < b.L && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.z - b.z) === 2) EDGES.push([a, b]);
+const T = Array(7).fill(0), A = Array(7).fill(0);            // half-turns asked for, and where each level has got to
+let live = 1, F = 0, Hvis = 1, view = 0, hold = 0, mk = 0;
+const VW = [1, 0, 0], spin = [0, 0, 0];
+
+/* ---------- sound: seven levels, seven plain notes; the count going up is the octave ---------- */
+let ac = null, soundOn = true;
+function ping(freq, when, dur, vol) {
+  if (!ac || !soundOn) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + when;
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+function wake() { try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } }
+
+/* ---------- the game ---------- */
+const $ = id => document.getElementById(id);
+const say = t => { if ($('say').textContent !== t) $('say').textContent = t; };
+let phase = 'intro', ride = 0, S = Array(7).fill(0), counted = 0, best = 0, tosses = 0, count = 0, H = 1;
+let known = Array(7).fill(0), laughs = Array(7).fill(0), perm = [1, 2, 3, 4, 5, 6, 7], rnd = Math.random, token = 0;
+let queueAt = 0;                               // when the last asked-for turn begins, so tosses play in order
+const events = [];
+const STEP = 0.16;                             // slow enough that every level is seen to turn in its own step
+let stones = 0, stepMode = false;
+const NAMES = ['You', 'Who', 'What', "I Don't Know"];
+
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function rideNow() { return phase === 'intro' || phase === 'auto' ? { n: 7, kind: 'up' } : RIDES[ride]; }
+
+function applyToss(k, vol) {
+  const rd = rideNow(), r = tossRule(S, k, rd);
+  for (let j = 0; j < rd.n; j++) S[j] = r.s[j];
+  const at = Math.max(performance.now() / 1000, queueAt);
+  r.steps.forEach((levels, j) => { events.push({ at: at + j * STEP, levels, vol }); });
+  queueAt = at + r.steps.length * STEP;
+  if (r.gained) { count++; events.push({ at: queueAt, levels: [], octave: true, vol: vol * 1.25 }); }
+  return r;
+}
+function settleBlue() { for (let j = 0; j < 7; j++) if (S[j]) { S[j] = 0; events.push({ at: Math.max(performance.now() / 1000, queueAt), levels: [j], vol: 0 }); } }
+
+function buildKeys() {
+  const n = phase === 'you' || phase === 'others' ? RIDES[ride].n : 0, box = $('keys'); box.textContent = '';
+  for (let k = 1; k <= n; k++) {
+    const b = document.createElement('button');
+    b.className = 'key'; b.id = 'key' + k; b.type = 'button'; b.setAttribute('aria-label', 'Toss ' + k);
+    b.innerHTML = k + (RIDES[ride].shuffle ? '' : '<i id="dot' + k + '"></i>');
+    b.addEventListener('click', () => press(k));
+    box.appendChild(b);
+  }
+}
+function paint() {
+  const playing = phase === 'you' || phase === 'others', n = RIDES[ride].n;
+  if (playing) for (let k = 1; k <= n; k++) { const d = $('dot' + k); if (d) { d.style.background = S[k - 1] ? COL[k - 1] : 'transparent'; d.style.borderColor = S[k - 1] ? COL[k - 1] : BLUE; } const b = $('key' + k); if (b) b.disabled = phase !== 'you'; }
+  $('next').disabled = !(stepMode && (events.length || phase === 'intro' || phase === 'auto'));
+  const ok = phase === 'you' && counted && !S.some(x => x), t = $('pass');
+  t.disabled = playing && !ok;
+  t.textContent = playing ? 'pass' : 'play';
+  $('flags').textContent = playing
+    ? 'ride ' + (ride + 1) + ' of 7 · laugh ' + best + ' · tosses ' + tosses + ' · count ' + count + ' · stones ' + stones + ' · known ' + known.reduce((a, b) => a + b, 0) + ' · laughs ' + laughs.reduce((a, b) => a + b, 0) + ' of ' + PERFECT
+    : 'count ' + count + ' · stones ' + stones;
+}
+function holder(i) { hold = i; }
+function startRide(i, line) {
+  token++; ride = i; phase = 'you'; settleBlue(); counted = 0; best = 0; tosses = 0; H = 1; live = RIDES[i].n;
+  for (const p of pieces) p.want = p.L <= live ? 1 : 0;
+  if (RIDES[i].shuffle) { perm = [1, 2, 3, 4, 5, 6]; for (let j = 5; j > 0; j--) { const m = Math.floor(rnd() * (j + 1)); [perm[j], perm[m]] = [perm[m], perm[j]]; } if (perm.every((v, j) => v === j + 1)) perm.reverse(); }
+  else perm = [1, 2, 3, 4, 5, 6, 7];
+  mk = count * (1 << RIDES[i].n);
+  buildKeys(); holder(0); say(line); paint();
+}
+function begin(seed) {
+  wake(); rnd = rng(seed * 2654435761 + 97);
+  known = Array(7).fill(0); laughs = Array(7).fill(0); count = 0;
+  startRide(0, 'Ride 1 of 7. One level. Toss it with the 1 key, keep it up, and pass it on blue with the space bar.');
+}
+function press(k) {
+  if (phase !== 'you' || k < 1 || k > RIDES[ride].n) return;
+  wake();
+  const r = applyToss(perm[k - 1], 0.11);
+  tosses++; best = Math.max(best, r.turned); counted += r.gained; H = Math.min(1, H + 0.34);
+  const blue = !S.some(x => x);
+  say(r.gained ? (blue ? 'The count went up and it is all blue. Pass it on, or keep going for a bigger laugh.' : 'The count went up. Bring it back to blue.')
+    : r.turned > 1 ? r.turned + ' levels turned at once.' : counted && blue ? 'All blue. You can pass it on.' : 'Keep tossing.');
+  paint();
+}
+const sleep = ms => new Promise(r => setTimeout(r, reduce ? ms * 0.6 : ms));
+async function pass() {
+  if (!(phase === 'you' && counted && !S.some(x => x))) return;
+  const my = ++token, r = RIDES[ride], mine = best;
+  phase = 'others'; paint();
+  const plays = [[1, search(r, 1)], [2, search(r, Math.max(1, Math.ceil(BEST[ride] / 2)))], [3, search(r, 1 + Math.floor(rnd() * BEST[ride]))]];
+  for (const [base, path] of plays) {
+    holder(base); say(NAMES[base] + ' has it.'); await sleep(520); if (my !== token) return;
+    for (const k of path) { applyToss(k, 0.05); paint(); await sleep(250); if (my !== token) return; }
+    await sleep(160); if (my !== token) return;
+  }
+  holder(0); await sleep(480); if (my !== token) return;
+  laughs[ride] = Math.max(laughs[ride], mine);
+  if (mine >= KNOW[ride]) {
+    known[ride] = 1;
+    if (ride === 6) return finale();
+    startRide(ride + 1, 'You know that one, so it changes. Ride ' + (ride + 2) + ' of 7: ' + RIDES[ride + 1].n + ' levels. Same same, but different.');
+  } else {
+    startRide(ride, 'Same ride again. Your laugh was ' + mine + '. There is a bigger one in here.');
+  }
+}
+function finale() {
+  token++; phase = 'auto'; live = 7; settleBlue(); holder(0); autoAt = 0;
+  for (const p of pieces) p.want = 1;
+  buildKeys(); paint();
+}
+
+/* ---------- the build to watch: a point, a line, and every bead laid in its turn; then it counts by itself ---------- */
+const LAY = 0.34, T_BUILT = 1.4 + LAY * 26 + 1.2;
+const LEVEL_LINE = [, 'A point.', 'A line, and two more: three edges drawn out from the point. Three beads.', 'The third level. Six beads, each slid out along an edge from a bead below.',
+  'The fourth level, the widest. Seven beads.', 'The fifth. Six.', 'The sixth. Three.', 'The seventh. One. A cube stood on its corner has seven levels: 1, 3, 6, 7, 6, 3 and 1.'];
+let introAt = null, autoAt = 0, taught = 0;
+function intro(now) {
+  if (introAt === null) introAt = now;
+  const t = now - introAt;
+  let line = 'A point.';
+  pieces.forEach((p, i) => { if (i && t >= 1.4 + LAY * (i - 1)) { p.want = 1; line = LEVEL_LINE[p.L]; } });
+  live = Math.max(...pieces.filter(p => p.want).map(p => p.L));
+  if (t < T_BUILT) return say(line);
+  if (t < T_BUILT + 2.4) return say('Each level is blue outside and has its own colour inside.');
+  if (taught === 0) { taught = 1; applyToss(1, 0); }
+  if (t < T_BUILT + 4.6) return say('Toss a level and it turns inside out.');
+  if (taught === 1) { taught = 2; applyToss(1, 0); }
+  if (t < T_BUILT + 8.2) return say('Toss it again: it comes back blue, and the level above is tossed in its place. One whole turn counts as one.');
+  autoplay(now, 0.6, 0);
+  say('Count ' + S.reduce((a, b, j) => a + (b << j), 0) + ' of 128. Press any key to play: the key you press is where you start.');
+}
+function autoplay(now, every, vol) {
+  if (now < autoAt || stepMode) return;
+  autoAt = now + every;
+  applyToss(1, vol);
+  paint();
+}
+
+for (const b of $('views').children) b.addEventListener('click', () => setView(+b.dataset.v));
+function setView(v) { view = v; [...$('views').children].forEach((c, i) => { c.className = i === v ? 'on' : ''; }); }
+$('pass').addEventListener('click', () => { if (phase === 'intro' || phase === 'auto') begin(Date.now() & 127); else pass(); });
+$('step').addEventListener('click', () => { stepMode = !stepMode; $('step').className = stepMode ? 'on' : ''; $('step').setAttribute('aria-pressed', stepMode); if (!stepMode) { const now = performance.now() / 1000; events.sort((a, b) => a.at - b.at).forEach((e, i) => { e.at = now + i * STEP; }); queueAt = now + events.length * STEP; } paint(); });
+$('next').addEventListener('click', oneStep);
+$('sound').addEventListener('click', () => { soundOn = !soundOn; $('sound').textContent = soundOn ? 'sound on' : 'sound off'; if (soundOn) wake(); });
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (phase === 'intro' || phase === 'auto') { if (e.key.length === 1 || e.key === 'Enter') { e.preventDefault(); begin(e.key.length === 1 ? e.key.charCodeAt(0) & 127 : 13); } return; }
+  if (e.key === 'ArrowRight' && stepMode) { e.preventDefault(); oneStep(); return; }
+  if (e.key >= '1' && e.key <= '7') { e.preventDefault(); press(+e.key); }
+  else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pass(); }
+});
+
+/* ---------- one step at a time: every level that turns is one stone, counted; nothing happens between the stones ---------- */
+function fire(e, tell) {
+  for (const j of e.levels) { T[j]++; stones++; if (e.vol) ping(NOTE[j], 0, 0.5, e.vol); }
+  if (e.octave && e.vol) { ping(523.25, 0, 0.9, e.vol); ping(659.25, 0.07, 0.8, e.vol * 0.6); ping(783.99, 0.14, 0.8, e.vol * 0.5); }
+  if (tell) say(e.octave ? 'The count goes up: ' + count + '.' : 'Stone ' + stones + ' · level' + (e.levels.length > 1 ? 's ' : ' ') + e.levels.map(j => j + 1).join(', ') + (e.levels.length > 1 ? ' turn' : T[e.levels[0]] % 2 ? ' turns inside out' : ' comes back blue') + '.');
+  paint();
+}
+function oneStep() {
+  if (!stepMode) return;
+  if (!events.length) { if (phase === 'intro' || phase === 'auto') applyToss(1, phase === 'auto' ? 0.07 : 0); else return; }
+  events.sort((a, b) => a.at - b.at);
+  fire(events.shift(), true);
+}
+
+/* ---------- drawing: one continuous shot on a flat stage; nothing cut and nothing dissolved ---------- */
+const cv = $('c'), cx = cv.getContext('2d');
+const ease = t => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u); };
+let last = 0, yaw = 0.6;
+function frame(ts) {
+  const now = ts / 1000, dt = Math.min(0.05, now - last || 0.016); last = now;
+  if (phase === 'intro') intro(now);
+  else if (phase === 'auto') { autoplay(now, 0.42, 0.07); say('You know it, so it changes once more: now it plays itself. Count ' + S.reduce((a, b, j) => a + (b << j), 0) + ' of 128. Press any key to start somewhere else.'); }
+  if (!stepMode) for (let i = events.length - 1; i >= 0; i--) if (events[i].at <= now) fire(events.splice(i, 1)[0], false);
+  const k = 1 - Math.exp(-dt / (reduce ? 0.03 : 0.11));
+  let out = 0;
+  for (let j = 0; j < 7; j++) { A[j] += (T[j] - A[j]) * k; if (j < live) out += (1 - Math.cos(Math.PI * A[j])) / 2; }
+  F += (out / live - F) * (1 - Math.exp(-dt / 0.25));
+  for (const p of pieces) p.g = Math.min(1, Math.max(0, p.g + (p.want ? 1 : -1) * dt / (reduce ? 0.05 : 0.5)));
+  if (phase === 'you' && !stepMode) { H -= dt / HANG; if (H <= 0) startRide(ride, 'It touched the ground. The same ride starts again. Keep tossing.'); }
+  else if (phase !== 'you') H = 1;
+  Hvis += (H - Hvis) * (1 - Math.exp(-dt / 0.18));
+  for (let v = 0; v < 3; v++) VW[v] += ((view === v ? 1 : 0) - VW[v]) * (1 - Math.exp(-dt / (reduce ? 0.04 : 0.32)));
+  const wC = VW[0], wS = VW[1], wW = VW[2];
+  if (!reduce) yaw += dt * 0.2 * (wC + 0.3 * wW);
+  yaw += (Math.round(yaw / TAU) * TAU - yaw) * wS * (1 - Math.exp(-dt / 0.35));
+  for (let j = 0; j < 3; j++) spin[j] += dt * (hold === j + 1 ? 4.2 : 0.5);
+  const nNow = rideNow().n, Npock = 1 << nNow;
+  let val = 0; for (let j = 0; j < nNow; j++) val += S[j] << j;
+  mk += (count * Npock + val - mk) * (1 - Math.exp(-dt / 0.16));
+
+  const dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, Hh = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); }
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, Hh);
+  const room = Hh - 150, unit = Math.min(W, room) / 6.4, sc = unit * (wC + 0.85 * wS + 0.5 * wW), mid = 40 + room / 2;
+  const floorY = mid + unit * 2.75, cyy = mid - Hvis * sc * 0.45 + sc * 0.2, cxx = W / 2;
+  const cy_ = Math.cos(yaw), sy = Math.sin(yaw), el = 0.36 * (1 - wS) + 0.5 * wW, ce = Math.cos(el), se = Math.sin(el);
+  const proj = P => { const X = P[0] * cy_ - P[2] * sy, Z = P[0] * sy + P[2] * cy_; return [cxx + X * sc, cyy - (P[1] * ce - Z * se) * sc, P[1] * se + Z * ce]; };
+  const part = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  const line = (a, b, col, w) => { cx.strokeStyle = col; cx.lineWidth = w; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); };
+
+  // the ground: a hairline as long as the air that is left
+  const air = phase === 'you' ? Math.max(0, H) : 1, gw = Math.min(W, room) * 0.42;
+  line([cxx - gw * air, floorY], [cxx + gw * air, floorY], phase === 'you' && H < 0.3 ? GOLD : HAIR, 1);
+
+  // where every bead is: a level turns half round its own axis; a bead not yet laid sits inside the one below it
+  for (const p of pieces) {
+    const a = Math.PI * A[p.L - 1], c = Math.cos(a), s = Math.sin(a), q = 1 + F * p.ks;
+    const cube = [(p.hu * c - p.hv * s) * q, p.d * (1 - 0.08 * F) + F * p.ky, (p.hu * s + p.hv * c) * q];
+    const al = p.i / p.nL * TAU + a + p.L * 0.5, rho = 0.45 * p.L, whl = [rho * Math.cos(al), 0, rho * Math.sin(al)];
+    p.own = [0, 1, 2].map(m => (wC + wS) * cube[m] + wW * whl[m]);
+    if (p.parent) { const e = ease((p.g - 0.3) / 0.7), b = p.parent.pos; p.pos = [0, 1, 2].map(m => b[m] + (p.own[m] - b[m]) * e); }
+    else p.pos = p.own;
+    p.scr = proj(p.pos);
+  }
+  // scaffold: before a bead is laid, the stroke it will travel along is drawn out ahead of it, and taken in behind it
+  for (const p of pieces) if (p.parent && p.g > 0 && p.g < 1) {
+    const a = proj(p.parent.pos), b = proj(p.own), f0 = Math.max(0, 2 * p.g - 1), f1 = Math.min(1, 2 * p.g);
+    line(part(a, b, f0), part(a, b, f1), BAMBOO, 1);
+  }
+  // the core, and the stem it grows when the ball is an apple
+  { const lo = proj(pieces[0].pos), topY = Math.max(...pieces.filter(p => p.g > 0.5).map(p => p.pos[1])) + 0.15 + 0.55 * F, e = part(lo, proj([0, topY, 0]), wC); line(lo, e, GOLD, 1); }
+  // the cube's twelve edges, between its eight corner beads; they twist when a level turns
+  for (const [a, b] of EDGES) if (a.g >= 1 && b.g > 0.3) line(a.scr, part(a.scr, b.scr, wC * ease((b.g - 0.3) / 0.7)), MUTE, 1);
+  // each level's outline
+  for (let L = 2; L <= 6; L++) {
+    const ring = byLevel[L].filter(p => p.rad > 0 && p.g >= 1);
+    if (ring.length < 3 || ring.length < byLevel[L].filter(p => p.rad > 0).length) continue;
+    ring.forEach((p, i) => line(p.scr, part(p.scr, ring[(i + 1) % ring.length].scr, wC), HAIR, 1));
+  }
+  // the cradle, after the house's own figure: one loop of fixed length, drawn out from a point, taut and straight between
+  // two hands. It goes to and fro, one stroke for each level and one more, in gold, to come home. A level inside out is its
+  // stroke taken up in the middle, and the hands come together to give the loop the length for it. Strokes, and no stones.
+  if (wS > 0.004) {
+    const n = nNow, rows = n + 1, y = r => (r - rows / 2 + 0.5) * 0.52, Hh2 = 0.55, G0 = 2.3, LOOP = 2 * G0 * rows;
+    const lift = []; for (let r = 0; r < rows; r++) lift.push(r < n ? Hh2 * (1 - Math.cos(Math.PI * A[r])) / 2 : 0);
+    let lo2 = 0.2, hi2 = G0; for (let it = 0; it < 22; it++) { const g = (lo2 + hi2) / 2; let Ln = 0; for (const h of lift) Ln += 2 * Math.hypot(g, h * 0.6, h * 0.8); if (Ln < LOOP) lo2 = g; else hi2 = g; }
+    const gap = lo2, pts = [], tone = [];
+    for (let r = 0; r < rows; r++) {
+      const d = r % 2 ? -1 : 1, col = r >= n ? GOLD : lift[r] > 0.001 ? COL[r] : BLUE;
+      if (r) tone.push(DIM);                                                             // along a hand to the next stroke
+      pts.push([-d * gap, y(r), 0]);
+      if (lift[r] > 0.001) { pts.push([0, y(r) + lift[r] * 0.6, lift[r] * 0.8]); tone.push(col); }
+      pts.push([d * gap, y(r), 0]); tone.push(col);
+    }
+    const endX = pts[pts.length - 1][0];
+    if (endX > 0) { pts.push([-gap, y(rows - 1), 0]); tone.push(GOLD); }
+    pts.push([-gap, y(0), 0]); tone.push(DIM);                                           // home along the left hand
+    const seg = []; let total = 0;
+    for (let i = 1; i < pts.length; i++) { const dl = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]); seg.push(dl); total += dl; }
+    let left = total * wS;                                                               // the string is drawn out from its first point
+    for (let i = 1; i < pts.length && left > 0; i++) {
+      const f = Math.min(1, left / seg[i - 1]), a2 = proj(pts[i - 1]), b2 = proj(pts[i]);
+      line(a2, part(a2, b2, f), tone[i - 1], tone[i - 1] === DIM ? 1 : 1.5);
+      left -= seg[i - 1];
+    }
+    const s0 = proj(pts[0]); cx.fillStyle = INK; cx.beginPath(); cx.arc(s0[0], s0[1], 2.4 * Math.min(1, wS * 4), 0, 7); cx.fill();
+  }
+  // the wheel: a ring for every level, a rim with a place for every count, and the three who play
+  if (wW > 0.004) {
+    const circle = (r, n, col) => { cx.strokeStyle = col; cx.lineWidth = 1; cx.beginPath(); for (let t = 0; t <= n; t++) { const q = proj([r * Math.cos(t / n * TAU), 0, r * Math.sin(t / n * TAU)]); t ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1]); } cx.stroke(); };
+    for (let L = 1; L <= nNow; L++) circle(0.45 * L * wW, 48, HAIR);
+    const R0 = 3.6 * wW;
+    cx.strokeStyle = MUTE; cx.lineWidth = 1; cx.beginPath();
+    for (let c2 = 0; c2 < Npock; c2++) {
+      let d = 0; if (c2 === 0) d = nNow + 1; else { let v = c2; while (!(v & 1)) { v >>= 1; d++; } d++; }
+      const an = c2 / Npock * TAU + 1.5708, a = proj([R0 * Math.cos(an), 0, R0 * Math.sin(an)]), r1 = R0 + (0.06 + 0.07 * d) * wW, b = proj([r1 * Math.cos(an), 0, r1 * Math.sin(an)]);
+      cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]);
+    }
+    cx.stroke();
+    const home = proj([0, 0, R0 + 0.95 * wW]), mkA = mk / Npock * TAU + 1.5708, ball = proj([(R0 - 0.2 * wW) * Math.cos(mkA), 0, (R0 - 0.2 * wW) * Math.sin(mkA)]);
+    cx.strokeStyle = BLUE; cx.lineWidth = 1.4; cx.beginPath(); cx.arc(home[0], home[1], 5 * wW, 0, 7); cx.stroke();
+    cx.fillStyle = GOLD; cx.beginPath(); cx.arc(ball[0], ball[1], 3.6 * wW, 0, 7); cx.fill();
+    const o = proj([0, 0, 0]), px = 12 * wW;
+    [GOLD, BLUE, JADE].forEach((tone, j) => {
+      const an = -1.5708 + (j - 1) * 2.0944, hub = [4.7 * wW * Math.cos(an), 0, 4.7 * wW * Math.sin(an)], hp = proj(hub);
+      line(o, hp, HAIR, 1);
+      cx.strokeStyle = tone; cx.lineWidth = hold === j + 1 ? 1.8 : 1.1; cx.beginPath();
+      for (let t = 0; t <= 24; t++) { const ta = spin[j] + t / 24 * TAU, r = 0.52 * wW * (t % 2 ? 0.86 : 1.06), q = proj([hub[0] + r * Math.cos(ta), 0, hub[2] + r * Math.sin(ta)]); t ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1]); }
+      cx.stroke();
+      if (px > 3) { cx.font = px.toFixed(1) + 'px ' + FONT; cx.textAlign = 'center'; cx.fillStyle = hold === j + 1 ? INK : tone; cx.fillText(NAMES[j + 1], hp[0], hp[1] - 20 * wW); }
+    });
+    if (px > 3) { cx.font = px.toFixed(1) + 'px ' + FONT; cx.textAlign = 'center'; cx.fillStyle = hold === 0 ? INK : MUTE; cx.fillText('You', home[0], home[1] + 22 * wW); }
+  }
+  // the beads, far ones first: two hollow rings, blue and the level's colour, that change places as the level turns
+  // inside out, and a third that swells and comes back while it turns. In the cradle there are none.
+  for (const p of pieces.slice().sort((a, b) => a.scr[2] - b.scr[2])) {
+    const g = p.L === 1 ? 1 : ease((p.g - 0.3) / 0.7), R = 0.17 * sc * g * (wC + 1.45 * wW);
+    if (R < 0.4) continue;
+    const fr = A[p.L - 1] - Math.floor(A[p.L - 1]), u = (1 - Math.cos(Math.PI * A[p.L - 1])) / 2, col = COL[p.L - 1], [x, y] = p.scr;
+    const rb = R * (1 - 0.6 * u), rc = R * (0.4 + 0.6 * u), sw = Math.sin(Math.PI * fr);
+    cx.fillStyle = '#000'; cx.beginPath(); cx.arc(x, y, Math.max(rb, rc) + 0.8, 0, 7); cx.fill();
+    if (sw > 0.03) { cx.strokeStyle = VIOLET; cx.lineWidth = 0.8; cx.beginPath(); cx.arc(x, y, R * (1 + 0.9 * sw), 0, 7); cx.stroke(); }
+    cx.lineWidth = 1.2;
+    cx.strokeStyle = BLUE; cx.beginPath(); cx.arc(x, y, rb, 0, 7); cx.stroke();
+    cx.strokeStyle = col; cx.beginPath(); cx.arc(x, y, rc, 0, 7); cx.stroke();
+  }
+  requestAnimationFrame(frame);
+}
+buildKeys(); paint();
+requestAnimationFrame(frame);
+window.__ab = { setView, tossRule, search, BEST, PERFECT, KNOW,
+  keysFor: want => { const p = search(RIDES[ride], want); return p && p.map(l => perm.indexOf(l) + 1); },
+  skipBuild: () => { if (introAt !== null) introAt -= 60; },
+  state: () => ({ phase, ride, S: S.slice(), counted, best, tosses, count, known: known.slice(), laughs: laughs.slice(), H, laid: pieces.filter(p => p.g >= 1).length, say: $('say').textContent }) };
+})();
+</script>
+</body>
+</html>

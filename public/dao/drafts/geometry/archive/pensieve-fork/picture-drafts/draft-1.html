@@ -1,0 +1,77 @@
+<!DOCTYPE html><meta charset="utf-8"><title>How a picture gets on a screen · draft 1</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css"><style>:root{--text-primary:#1f1f1e;--text-muted:#8a8985;--border:#ddd}body{font-family:system-ui,sans-serif;max-width:680px;margin:24px auto;padding:0 16px}.sr-only{position:absolute;left:-9999px}button{background:none;border:0.5px solid #bbb;border-radius:8px;height:32px;min-width:32px;cursor:pointer}</style><script>function sendPrompt(t){console.log(t)}</script>
+<h2 class="sr-only">How a picture gets on a screen, in ten steps: a dot, a line, a grid, a list of points, placing them, joining them, sending the order to the chip, colouring the dots, keeping what is in front, then showing and wiping.</h2>
+<div style="padding:0.5rem 0">
+<canvas id="cv" style="width:100%;display:block" aria-hidden="true"></canvas>
+<div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+<button id="bk" aria-label="Step back"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+<button id="pl" aria-label="Pause"><i id="pli" class="ti ti-player-pause" aria-hidden="true"></i></button>
+<button id="fw" aria-label="Step forward"><i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+<div id="lad" style="display:flex;gap:9px;align-items:center;margin-left:8px"></div>
+<span id="tn" style="margin-left:auto;font-size:13px;color:var(--text-muted)"></span>
+</div>
+<p id="cap" style="font-size:16px;margin:12px 0 6px;min-height:1.7em;color:var(--text-primary)"></p>
+<div id="ch" style="display:flex;flex-wrap:wrap;gap:6px;min-height:34px"></div>
+</div>
+<script>
+(function(){
+const S=[
+{s:'Start from nothing. Then one dot of the screen.',t:['bit','display']},
+{s:'The dot repeats along a line.',t:['clock','register']},
+{s:'The line repeats down the screen: a grid of dots.',t:['canvas','framebuffer']},
+{s:'The page hands over a list of points.',t:['buffer','vertex attribute']},
+{s:'Recipe one puts each point in its place, using what all the points share.',t:['vertex shader','uniform','view and projection']},
+{s:'Lines join the points into a shape.',t:['index buffer']},
+{s:'Go. The order passes from the page down to the chip.',t:['draw call','browser','graphics API','driver']},
+{s:'Recipe two colours every dot inside, all at once.',t:['fragment shader','GPU','varying']},
+{s:'A second shape goes behind. Each dot keeps what is in front.',t:['depth test','blending']},
+{s:'Shown. Then wiped, and done again, sixty times a second.',t:['frame','clear','display']}];
+const cv=document.getElementById('cv'),c=cv.getContext('2d'),W=680,H=320,G='#BA7517';
+const gx=262,gy=44,sp=16,NC=24,NR=15,LX=206,RY=214;
+const A=[[4,12],[12,2],[17,11]],B=[[9,13],[20,3],[22,12]];
+const chain=[['page',70],['browser',125],['system',180],['driver',235],['chip',290]];
+const gp=q=>[gx+q[0]*sp,gy+q[1]*sp];
+function inTri(x,y,T){const s=(a,b)=>(x-b[0])*(a[1]-b[1])-(a[0]-b[0])*(y-b[1]);const d1=s(T[0],T[1]),d2=s(T[1],T[2]),d3=s(T[2],T[0]);return !((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0));}
+const inA=[],inB=[];for(let r=0;r<NR;r++){inA.push([]);inB.push([]);for(let q=0;q<NC;q++){inA[r].push(inTri(q,r,A));inB[r].push(inTri(q,r,B));}}
+const cl=v=>Math.max(0,Math.min(1,v)),ez=t=>t*t*(3-2*t),lp=(a,b,t)=>a+(b-a)*t;
+let turn=0,ph=0,hold=0,playing=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),last=0,P='#222',M='#888',F='sans-serif';
+if(!playing)ph=1;
+function size(){const w=cv.clientWidth||W,k=w/W,d=window.devicePixelRatio||1;cv.width=Math.round(w*d);cv.height=Math.round(H*k*d);cv.style.height=(H*k)+'px';c.setTransform(d*k,0,0,d*k,0,0);}
+function cols(){const cs=getComputedStyle(document.documentElement);P=cs.getPropertyValue('--text-primary').trim()||'#222';M=cs.getPropertyValue('--text-muted').trim()||'#888';F=getComputedStyle(document.body).fontFamily||'sans-serif';}
+function dot(x,y,r,col,fill){if(r<=0)return;c.beginPath();c.arc(x,y,r,0,6.2832);if(fill){c.fillStyle=col;c.fill();}else{c.strokeStyle=col;c.lineWidth=1;c.stroke();}}
+function seg(a,b,col,w){c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.strokeStyle=col;c.lineWidth=w;c.stroke();}
+function edges(T,raw,col){for(let j=0;j<3;j++){const q=ez(cl(raw*3-j));if(q<=0)continue;const a=gp(T[j]),b=gp(T[(j+1)%3]);seg(a,[lp(a[0],b[0],q),lp(a[1],b[1],q)],col,1.25);}}
+function draw(){
+cols();c.clearRect(0,0,W,H);
+const raw=i=>i<turn?1:(i===turn?ph:0),p=i=>ez(raw(i));
+const sx=turn===9?lp(180,700,ez(ph)):null;
+const corner=[gx-14,gy+(NR-1)*sp];
+for(let i=0;i<chain.length;i++){const y=chain[i][1];if(i)seg([60,chain[i-1][1]+4],[60,y-4],M,0.75);dot(60,y,3.5,M,false);c.fillStyle=M;c.font='12px '+F;c.textBaseline='middle';c.fillText(chain[i][0],74,y);}
+seg([64,290],corner,M,0.75);
+const p0=p(0),p1=p(1),p2=p(2),p7=p(7),pb=ez(cl((raw(8)-0.6)/0.4));
+if(p0>0){if(p1<=0){dot(gx,gy,1.6*p0,M,true);}else{const rows=p2>0?NR:1;for(let r=0;r<rows;r++)for(let q=0;q<NC;q++){const x=gx+q*sp*p1,y=gy+r*sp*p2;const live=sx===null||x>sx;if(inA[r][q]&&p7>0&&live)dot(x,y,1.6+2.3*p7,P,true);else if(inB[r][q]&&!inA[r][q]&&pb>0&&live)dot(x,y,1.6+2.3*pb,G,true);else dot(x,y,1.6,M,true);}}}
+c.save();if(sx!==null){c.beginPath();c.rect(sx,0,W,H);c.clip();}
+const r3=raw(3),r4=raw(4),q4=ez(cl(r4/0.3)),m4=ez(cl((r4-0.3)/0.7));
+if(r3>0){c.fillStyle=M;c.font='12px '+F;c.textBaseline='middle';c.fillText('points'.slice(0,Math.round(6*cl(r3*2))),LX-18,68);}
+if(q4>0){dot(LX,RY,7*q4,P,false);c.fillStyle=M;c.font='12px '+F;c.fillText('uniform'.slice(0,Math.round(7*q4)),LX-22,RY+20);}
+const pts=[];for(let i=0;i<3;i++){const a=ez(cl(r3*1.5-i*0.25)),g=gp(A[i]);let x=lp(60,LX,a),y=lp(70,90+22*i,a);x=lp(x,g[0],m4);y=lp(y,g[1],m4);pts.push([x,y,a]);}
+if(m4>0)for(const q of pts)seg([LX,RY],[q[0],q[1]],M,0.6);
+edges(B,cl(raw(8)/0.6),G);
+edges(A,raw(5),P);
+for(const q of pts)if(q[2]>0)dot(q[0],q[1],3.6*Math.min(1,q[2]*4),P,true);
+const r6=raw(6);if(r6>0){const path=chain.map(q=>[60,q[1]]).concat([corner]);const t=ez(r6)*(path.length-1),i=Math.min(path.length-2,Math.floor(t)),f=t-i;dot(lp(path[i][0],path[i+1][0],f),lp(path[i][1],path[i+1][1],f),4.5*Math.min(1,r6*8),G,true);}
+c.restore();
+if(sx!==null&&ph>0&&sx<W)seg([sx,gy-14],[sx,gy+(NR-1)*sp+14],G,1.25);
+}
+const lad=document.getElementById('lad'),cap=document.getElementById('cap'),ch=document.getElementById('ch'),tn=document.getElementById('tn'),pli=document.getElementById('pli'),pl=document.getElementById('pl');
+const ticks=S.map((s,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Go to turn '+i);b.style.cssText='width:12px;height:12px;min-width:12px;padding:0;border-radius:50%';b.onclick=()=>{go(i);};lad.appendChild(b);return b;});
+function ui(){cap.textContent=S[turn].s;tn.textContent='Turn '+turn+' of 9';ticks.forEach((b,i)=>{b.style.background=i===turn?G:(i<turn?'var(--text-muted)':'transparent');b.style.borderColor=i===turn?G:'';});
+ch.textContent='';S[turn].t.forEach(t=>{const b=document.createElement('button');b.textContent=t+' ↗';b.style.cssText='font-size:13px;height:28px;padding:0 10px';b.onclick=()=>sendPrompt('Unpack "'+t+'" at turn '+turn+' of the picture: '+S[turn].s);ch.appendChild(b);});
+pli.className='ti '+(playing?'ti-player-pause':'ti-player-play');pl.setAttribute('aria-label',playing?'Pause':'Play');}
+function go(i){turn=i;ph=playing?0:1;hold=0;ui();draw();}
+document.getElementById('bk').onclick=()=>go(Math.max(0,turn-1));
+document.getElementById('fw').onclick=()=>go(turn===9?3:turn+1);
+pl.onclick=()=>{playing=!playing;if(playing&&ph>=1){hold=1e9;}ui();};
+function tick(ts){const dt=Math.min(60,ts-(last||ts));last=ts;if(playing){if(ph<1){ph=Math.min(1,ph+dt/2400);}else{hold+=dt;if(hold>1100){turn=turn===9?3:turn+1;ph=0;hold=0;ui();}}}draw();requestAnimationFrame(tick);}
+size();window.addEventListener('resize',()=>{size();draw();});ui();requestAnimationFrame(tick);
+})();
+</script>

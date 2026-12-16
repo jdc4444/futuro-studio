@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From carry cube to amplituhedron</title>
+<style>
+  :root {
+    --font-size-base: 16px;
+    --foreground: #202c30;
+    --muted-foreground: #58666a;
+    --background: #fff;
+    --viz-series-1: #06716b;
+    --viz-series-2: #ab6122;
+  }
+  body { max-width: 48rem; margin: 2rem auto; padding: 0 1rem; color: var(--foreground); font: 1rem/1.5 system-ui, sans-serif; }
+  button, select { font: inherit; }
+  button[aria-pressed="true"] { font-weight: bold; }
+  .viz-row { display: flex; gap: 1rem; }
+</style>
+</head>
+<body>
+<div id="carry-polytope-study">
+  <style>
+    #carry-polytope-study { display: grid; gap: calc(var(--font-size-base) * .75); }
+    #carry-polytope-study .polytope-drawing { width: 100%; display: block; overflow: visible; }
+    #carry-polytope-study .address { fill: var(--foreground); font-family: ui-monospace, monospace; }
+    #carry-polytope-study .parity-key { display: inline-flex; align-items: center; gap: .4em; }
+    #carry-polytope-study .key-dot { width: .64em; height: .64em; border-radius: 50%; background: var(--viz-series-1); }
+    #carry-polytope-study .key-diamond { width: .56em; height: .56em; transform: rotate(45deg); background: var(--viz-series-2); }
+    #carry-polytope-study [hidden] { display:none; }
+  </style>
+  <div class="viz-controls" role="group" aria-label="Construction stage">
+    <button type="button" class="btn" data-stage="cube" aria-pressed="false">Carry cube</button>
+    <button type="button" class="btn" data-stage="plane" aria-pressed="true">Hexagon</button>
+    <button type="button" class="btn" data-stage="lift" aria-pressed="false">4D lift</button>
+  </div>
+  <svg class="polytope-drawing" role="img" aria-labelledby="carry-figure-title carry-figure-desc">
+    <title id="carry-figure-title">The two parity triangles in a regular hexagon</title>
+    <desc id="carry-figure-desc">The shaded region contains all convex combinations of the six outer cube states.</desc>
+    <g class="marks"></g>
+  </svg>
+  <div class="viz-row text-small">
+    <span class="parity-key"><span class="key-dot"></span>Odd parity</span>
+    <span class="parity-key"><span class="key-diamond"></span>Even parity</span>
+  </div>
+  <div class="viz-controls" data-facets hidden>
+    <label class="form-label">Projected edges
+      <select class="form-select" aria-label="Projected edges">
+        <option value="all">All 15 edges</option>
+      </select>
+    </label>
+  </div>
+  <p class="text-small" role="status" aria-live="polite" data-detail></p>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('carry-polytope-study');
+  const svg = root.querySelector('.polytope-drawing');
+  const marks = svg.querySelector('.marks');
+  const select = root.querySelector('select');
+  const stages = ['cube','plane','lift'];
+  const rim = [1,3,2,6,4,5];
+  const odd = [1,2,4], even = [3,6,5];
+  const pairs = list => list.flatMap((a,i) => list.slice(i+1).map(b => [a,b]));
+  const allStates = [0,1,2,3,4,5,6,7];
+  const edges = pairs(rim);
+  const cubeEdges = pairs(allStates).filter(([a,b]) => [1,2,4].includes(a ^ b));
+  const address = n => n.toString(2).padStart(3,'0');
+  const ink = 'var(--foreground)', secondary = 'var(--muted-foreground)';
+  const oddColor = 'var(--viz-series-1)', evenColor = 'var(--viz-series-2)';
+  const surface = 'var(--background)';
+  const facets = pairs(odd).flatMap(oddEdge => pairs(even).map(evenEdge => [...oddEdge,...evenEdge]));
+  facets.forEach((facet,i) => select.add(new Option('Facet '+(i+1)+' · '+facet.map(address).join(' / '), String(i))));
+  let stage = 'plane', facet = 'all', width = 0, frame = 0;
+  let current = null;
+  const NS = 'http://www.w3.org/2000/svg';
+  function add(tag, attrs, value) {
+    const el = document.createElementNS(NS,tag);
+    for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+    if (value !== undefined) el.textContent = value;
+    marks.appendChild(el);
+    return el;
+  }
+  function projected(n, view) {
+    const [x,y,z] = [0,1,2].map(i => (n>>i)&1);
+    if (view === 'cube') {
+      return [1.02*(x-.5)+.62*(y-.5)+.03*(z-.5), .10*(x-.5)+.28*(y-.5)+.94*(z-.5)];
+    }
+    return [(x-z)-(y-z)/2, (y-z)*Math.sqrt(3)/2];
+  }
+  const cubeOffsets = [[-12,12],[0,19],[8,-10],[11,12],[-12,-7],[-8,11],[0,-14],[10,-9]];
+  function paint(coords) {
+    current = coords;
+    const W = width, R = Math.min((W-105)/2, 154);
+    const H = Math.ceil(R*2 + 50);
+    svg.style.height = H+'px';
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    const p = coords.map(([x,y]) => [W/2+R*x,H/2-R*y]);
+    marks.replaceChildren();
+    const selected = stage === 'lift' && facet !== 'all' ? facets[Number(facet)] : null;
+    function stroke(i,j,color,w=1.5,opacity=1,dash='none') {
+      add('line',{x1:p[i][0],y1:p[i][1],x2:p[j][0],y2:p[j][1],
+        stroke:color,'stroke-width':w,opacity,'stroke-dasharray':dash,'stroke-linecap':'round'});
+    }
+    function fill(ids,color,opacity) {
+      add('polygon',{points:ids.map(i=>p[i].join(',')).join(' '),fill:color,'fill-opacity':opacity,'pointer-events':'none'});
+    }
+    if (stage === 'cube') {
+      cubeEdges.forEach(([a,b]) => stroke(a,b,secondary));
+      stroke(0,7,ink,1.7,1,'4 5');
+    } else {
+      fill(rim,oddColor,selected ? .035 : .085);
+      if (selected) fill(rim.filter(i=>selected.includes(i)),oddColor,.13);
+      for (const [a,b] of edges) {
+        const alike = odd.includes(a) === odd.includes(b);
+        const opposite = (a ^ b) === 7;
+        if (opposite && stage === 'plane') continue;
+        const included = !selected || (selected.includes(a) && selected.includes(b));
+        const col = alike ? (odd.includes(a)?oddColor:evenColor) : ink;
+        stroke(a,b,col,included ? (selected ? 2.4 : alike ? 1.9 : 1.5) : 1, included?1:.14,opposite?'4 4':'none');
+      }
+    }
+    const visible = stage === 'cube' ? allStates : rim;
+    for (const i of visible) {
+      const [x,y] = p[i];
+      const isOdd = odd.includes(i) || i === 7;
+      const color = isOdd ? oddColor : evenColor;
+      const opacity = selected && !selected.includes(i) ? .35 : 1;
+      const common = {fill:color,opacity,stroke:surface,'stroke-width':1.2};
+      if (isOdd) add('circle',{cx:x,cy:y,r:5.5,...common});
+      else add('polygon',{points:[[x,y-6],[x+6,y],[x,y+6],[x-6,y]].map(v=>v.join(',')).join(' '),...common});
+      const [dx,dy] = stage === 'cube' ? cubeOffsets[i] : projected(i,stage).map((t,k) => (k?-16:15)*t);
+      add('text',{x:x+dx,y:y+dy,'text-anchor':dx>4?'start':dx< -4?'end':'middle',
+        'dominant-baseline':'central',class:'address',opacity},address(i));
+    }
+    if (stage === 'plane') {
+      add('circle',{cx:W/2,cy:H/2,r:3.4,fill:ink});
+      add('text',{x:W/2,y:H/2+17,'text-anchor':'middle',class:'address text-small'},'000 / 111');
+    }
+  }
+  function render(animate=false) {
+    width = Math.max(1,Math.round(svg.getBoundingClientRect().width));
+    if (width < 160) return;
+    cancelAnimationFrame(frame);
+    const dest = allStates.map(i => projected(i,stage));
+    if (animate && current && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const from = current, start = performance.now();
+      function move(now) {
+        const t = Math.min(1,(now-start)/300), f = t*t*(3-2*t);
+        paint(from.map(([x,y],i) => [x+f*(dest[i][0]-x),y+f*(dest[i][1]-y)]));
+        if (t<1) frame = requestAnimationFrame(move);
+      }
+      frame = requestAnimationFrame(move);
+    } else paint(dest);
+    const info = {
+      cube: ['Three binary places on perpendicular axes','The dashed body diagonal joins 000 to 111.'],
+      plane: ['Planar amplituhedron A(6, 1, 2)','The shaded hexagon is the convex hull of the six outer states.'],
+      lift: ['Planar shadow of A(6, 1, 4)',facet==='all' ?
+        'All 15 edges project onto the rim, the two triangles and the three dashed diameters.' :
+        'One of nine tetrahedral facets. Its vertices are the endpoints of one edge from each parity triangle.']
+    }[stage];
+    svg.querySelector('title').textContent=info[0];
+    svg.querySelector('desc').textContent=info[1];
+    root.querySelector('[data-detail]').textContent=info[1];
+    root.querySelector('[data-facets]').hidden=stage!=='lift';
+    root.querySelectorAll('[data-stage]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.stage===stage)));
+    select.value=facet;
+  }
+  function restore(snapshot) {
+    const s = snapshot?.modelContent;
+    if (!s || !stages.includes(s.stage)) return;
+    stage = s.stage;
+    facet = /^[0-8]$/.test(String(s.facet)) ? String(s.facet) : 'all';
+  }
+  function save() {
+    window.openai?.setWidgetState?.({modelContent:{stage,facet},privateContent:null}).catch(()=>{});
+  }
+  for (const b of root.querySelectorAll('[data-stage]')) b.addEventListener('click', () => {
+    const before = stage;
+    stage = b.dataset.stage;
+    render((before==='cube') !== (stage==='cube'));
+    save();
+  });
+  select.addEventListener('change',()=>{facet=select.value;render();save();});
+  window.addEventListener('openai:set_globals',ev=>{
+    if (ev.detail?.globals?.widgetState) {restore(ev.detail.globals.widgetState);render();}
+  });
+  restore(window.openai?.widgetState);
+  render();
+  new ResizeObserver(() => {
+    if (Math.round(svg.getBoundingClientRect().width)!==width) render();
+  }).observe(svg);
+})();
+</script>
+</body>
+</html>

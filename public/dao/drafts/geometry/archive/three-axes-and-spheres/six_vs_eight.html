@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sefer Yetzirah’s 6 Directions + Center vs. 3-Bit Cube’s 8 Corners (Geometric Duals)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-1.5 space-y-1.5 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1">
+        <button id="m6" class="px-2.5 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)]">1. Sefer Yetzirah (6 Directions + Center)</button>
+        <button id="m8" class="px-2.5 py-1 rounded border border-[var(--card-border)] text-[var(--muted-foreground)]">2. 3-Bit Counter (8 Corners = Dual △)</button>
+        <button id="mBoth" class="px-2.5 py-1 rounded border border-[var(--card-border)] text-[var(--muted-foreground)]">3. Overlay Both (Duals)</button>
+      </div>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block cursor-grab"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+
+    // 6 cardinal directions (face centers of unit cube [-1, +1]^3)
+    const dirs6 = [
+      { v: [ 0,  1,  0], lbl: 'Up' },
+      { v: [ 0, -1,  0], lbl: 'Down' },
+      { v: [ 1,  0,  0], lbl: 'East' },
+      { v: [-1,  0,  0], lbl: 'West' },
+      { v: [ 0,  0,  1], lbl: 'North' },
+      { v: [ 0,  0, -1], lbl: 'South' }
+    ];
+    const octEdges = [
+      [0,2],[0,3],[0,4],[0,5],
+      [1,2],[1,3],[1,4],[1,5],
+      [2,4],[4,3],[3,5],[5,2]
+    ];
+
+    // 8 cube corners (all 3 choices combined: (±1, ±1, ±1))
+    const evenCorners = [[-1,-1,-1], [1,1,-1], [1,-1,1], [-1,1,1]];
+    const oddCorners  = [[1,-1,-1], [-1,1,-1], [-1,-1,1], [1,1,1]];
+    const allCorners  = [...evenCorners, ...oddCorners];
+
+    let mode = '6'; // '6' | '8' | 'both'
+    let yaw = 0.54, pitch = 0.32;
+    let dragging = false, lx = 0, ly = 0;
+
+    function css(name, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+    }
+
+    function proj(v, cx, cy, sc) {
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = v[0] * cyw - v[2] * syw;
+      const z1 = v[0] * syw + v[2] * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const y2 = v[1] * cp - z1 * sp;
+      return [cx + x1 * sc, cy - y2 * sc];
+    }
+
+    function setMode(m) {
+      mode = m;
+      const map = { '6': 'm6', '8': 'm8', 'both': 'mBoth' };
+      Object.entries(map).forEach(([k, id]) => {
+        document.getElementById(id).className = k === m
+          ? 'px-2.5 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)]'
+          : 'px-2.5 py-1 rounded border border-[var(--card-border)] text-[var(--muted-foreground)]';
+      });
+    }
+
+    function frame() {
+      if (!dragging) yaw += 0.005;
+
+      const W = Math.max(300, wrap.clientWidth);
+      const H = 225;
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.height = H + 'px';
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = css('--foreground', '#fff');
+      const muted = css('--muted-foreground', '#888');
+      const bg = css('--background', '#000');
+      const col6 = css('--chart-2', '#f59e0b'); // Gold = 6 directions
+      const col8 = css('--chart-1', '#3b82f6'); // Blue = 8 corners
+
+      const cx = W * 0.5, cy = H * 0.47;
+      const sc = Math.min(62, H * 0.27);
+
+      // Faint cube box when showing 8 or Both
+      if (mode === '8' || mode === 'both') {
+        ctx.save();
+        ctx.strokeStyle = muted;
+        ctx.globalAlpha = 0.22;
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 8; i++) {
+          for (let j = i + 1; j < 8; j++) {
+            const a = allCorners[i], b = allCorners[j];
+            const diff = Math.abs(a[0]-b[0]) + Math.abs(a[1]-b[1]) + Math.abs(a[2]-b[2]);
+            if (diff === 2) {
+              const pa = proj(a, cx, cy, sc), pb = proj(b, cx, cy, sc);
+              ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke();
+            }
+          }
+        }
+        ctx.restore();
+
+        // Dual tetrahedra on the 8 corners
+        [evenCorners, oddCorners].forEach((tet, idx) => {
+          const pts = tet.map(v => proj(v, cx, cy, sc));
+          ctx.save();
+          ctx.strokeStyle = col8;
+          ctx.globalAlpha = mode === 'both' ? 0.45 : 0.78;
+          ctx.lineWidth = 1.6;
+          if (idx === 1) ctx.setLineDash([4, 3]);
+          for (let a = 0; a < 4; a++) {
+            for (let b = a + 1; b < 4; b++) {
+              ctx.beginPath(); ctx.moveTo(pts[a][0], pts[a][1]); ctx.lineTo(pts[b][0], pts[b][1]); ctx.stroke();
+            }
+          }
+          ctx.restore();
+        });
+
+        // 8 corner dots
+        allCorners.forEach(v => {
+          const [px, py] = proj(v, cx, cy, sc);
+          ctx.beginPath();
+          ctx.arc(px, py, 5, 0, Math.PI * 2);
+          ctx.fillStyle = col8;
+          ctx.fill();
+        });
+      }
+
+      // 6 Directions + Center (3D Cross / Octahedron)
+      if (mode === '6' || mode === 'both') {
+        const dPts = dirs6.map(d => proj(d.v, cx, cy, sc));
+
+        // 3 perpendicular axis lines passing through center!
+        ctx.save();
+        ctx.strokeStyle = col6;
+        ctx.lineWidth = 2;
+        [[0,1],[2,3],[4,5]].forEach(([a, b]) => {
+          ctx.beginPath();
+          ctx.moveTo(dPts[a][0], dPts[a][1]);
+          ctx.lineTo(dPts[b][0], dPts[b][1]);
+          ctx.stroke();
+        });
+
+        // Faint octahedron hull connecting the 6 tips
+        ctx.globalAlpha = 0.25;
+        ctx.lineWidth = 1.1;
+        octEdges.forEach(([a, b]) => {
+          ctx.beginPath();
+          ctx.moveTo(dPts[a][0], dPts[a][1]);
+          ctx.lineTo(dPts[b][0], dPts[b][1]);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // 6 direction dots
+        dirs6.forEach((d, i) => {
+          const [px, py] = dPts[i];
+          ctx.beginPath();
+          ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = col6;
+          ctx.fill();
+          if (mode === '6') {
+            ctx.font = '12px sans-serif';
+            ctx.fillStyle = muted;
+            ctx.textAlign = 'center';
+            ctx.fillText(d.lbl, px + (px > cx ? 18 : -18), py + 4);
+          }
+        });
+
+        // Center Temple dot
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = fg;
+        ctx.fill();
+      }
+
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = muted;
+      const cap = mode === '6'
+        ? 'Sefer Yetzirah ONLY gives these 7 points: 6 axis tips (an octahedron/cross) + 1 center. NO 8 corners.'
+        : mode === '8'
+        ? '3-bit binary combines all 3 axes at once (±1, ±1, ±1) → 8 cube corners (dual tetrahedra).'
+        : 'They are geometric DUALS, not the same points: the 6 directions poke through the 6 faces of the 8-corner cube.';
+      ctx.fillText(cap, cx, H - 8);
+
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+
+    document.getElementById('m6').onclick = () => setMode('6');
+    document.getElementById('m8').onclick = () => setMode('8');
+    document.getElementById('mBoth').onclick = () => setMode('both');
+
+    canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener('pointerup', () => dragging = false);
+    window.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      yaw += (e.clientX - lx) * 0.012;
+      pitch = Math.max(-1.4, Math.min(1.4, pitch + (e.clientY - ly) * 0.012));
+      lx = e.clientX; ly = e.clientY;
+    });
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

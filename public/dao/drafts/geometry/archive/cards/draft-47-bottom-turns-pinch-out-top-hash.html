@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folio: how many cards fit a page with their words</title>
+<style>@font-face{font-family:Raleway;src:url(/fonts/book-raleway.woff2);font-display:swap}</style>
+<style>
+  :root { --ink:#111; --mute:#73736e; --line:rgba(17,17,17,.13); --bg:#fff; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font:14px/1.4 Raleway,"Helvetica Neue",Helvetica,Arial,sans-serif; font-variant-numeric:lining-nums tabular-nums; }
+  header { position:fixed; inset:0 0 auto 0; z-index:5; background:var(--bg);
+    padding:10px 20px 8px; display:flex; flex-wrap:wrap; gap:4px 26px; align-items:baseline; }
+  .group { display:flex; gap:12px; align-items:baseline; }
+  .group .k { font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--mute); }
+  button { all:unset; cursor:pointer; font:inherit; font-size:13px; color:var(--mute); padding:14px 2px 6px; min-width:20px; text-align:center;
+    border-bottom:2px solid transparent; }
+  button[aria-pressed="true"] { color:var(--ink); border-bottom-color:var(--ink); }
+  #wrap { position:absolute; inset:96px 0 0 0; overflow:auto; }
+  #sizer { margin:12px auto 24px; position:relative; }
+  /* THE DOCK, in the form of his manuscript page: one thing on the stage and one small dock under it. At its left the way to all the pages; in the middle
+     what this page can be set to; at its right the moves: across for content, up and down for layout. The long bar of testing controls is behind the three dots. */
+  #wrap { bottom:56px; }
+  body.inframe #dock { display:none; }
+  body.inframe #wrap { bottom:0; }
+  #dock { position:fixed; left:50%; bottom:8px; transform:translateX(-50%); z-index:6; display:flex; align-items:center; gap:1px; border:1px solid var(--line); border-radius:10px; padding:3px 8px;
+    background:rgba(255,255,255,.97); box-shadow:0 4px 18px #18263508; max-width:calc(100vw - 16px); white-space:nowrap; }
+  #dock button { all:unset; display:inline-grid; place-items:center; min-width:30px; height:36px; padding:0 5px; box-sizing:border-box; font:inherit; font-size:13px; color:var(--ink); cursor:pointer; border-radius:5px; }
+  #dock button:disabled { opacity:.3; cursor:default; }
+  #dock button:hover:not(:disabled) { background:color-mix(in srgb, var(--ink) 7%, var(--bg)); }
+  #dock button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
+  #dock svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.45; stroke-linecap:round; stroke-linejoin:round; }
+  #dock button.word { font-size:12px; padding:0 7px; }
+  #dock .sep { width:1px; height:22px; background:var(--line); margin:0 5px; flex:none; }
+  #dock .k { font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--mute); margin:0 2px 0 8px; }
+  #dock .v { font-size:13px; padding:0 4px; }
+  #dk-flip i { display:block; width:12px; height:12px; border-radius:50%; background:var(--ink); border:1.5px solid var(--ink); box-sizing:border-box; }
+  #dk-flip.on i { background:var(--bg); }                                      /* black: as it stands. white: flipped */
+  /* THE FOUR MOVES stand at the middles of the four margins, with no ground and no edge, and show only while the pointer is by that margin and there is somewhere to go
+     (his word, 13.207). Where there is no pointer to hover with, they stay in sight, faint. */
+  button.edge { all:unset; position:fixed; z-index:6; width:34px; height:34px; display:grid; place-items:center; color:var(--ink); cursor:pointer; visibility:hidden; }
+  button.edge svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.3; stroke-linecap:round; stroke-linejoin:round; }
+  #mv-left { left:2px; top:50%; transform:translateY(-50%); } #mv-right { right:2px; top:50%; transform:translateY(-50%); }
+  #mv-up { top:40px; left:50%; transform:translateX(-50%); } #mv-down { bottom:58px; left:50%; transform:translateX(-50%); }
+  body[data-edge="left"] #mv-left:not(:disabled), body[data-edge="right"] #mv-right:not(:disabled), body[data-edge="top"] #mv-up:not(:disabled), body[data-edge="bottom"] #mv-down:not(:disabled) { visibility:visible; }
+  @media (hover:none) { button.edge:not(:disabled) { visibility:visible; opacity:.45; } }
+  body.inframe button.edge { display:none; }
+  body:not(.bar) header > .group:not(#g-nav) { display:none; }
+  body:not(.bar) header { background:transparent; right:auto; padding:6px 10px; }
+  #scale { transform-origin:0 0; position:absolute; left:0; top:0; }
+  .sheetpage { position:absolute; left:0; }
+  body.noanim .card, body.noanim .card img, body.noanim .turn { transition:none !important; }
+  /* a card has two sides and turns about its upright axis. In 3D the turn is seen in perspective; in 2D it is the same turn seen flat */
+  .card { perspective:900px; }
+  body.d2 .card { perspective:none; }
+  .card.two { overflow:visible; cursor:pointer; }
+  .turn { position:absolute; inset:0; transform-style:preserve-3d; transition:transform .7s linear; }
+  .card.flipped .turn { transform:rotateY(180deg); }
+  .side { position:absolute; inset:0; overflow:hidden; background:var(--bg); backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .side.back { transform:rotateY(180deg); }
+  .ring2 { display:inline-block; width:8px; height:8px; border-radius:50%; border:1px solid var(--ink); margin-right:3px; vertical-align:-1px; }
+  .ring2.f { background:var(--ink); } .ring2.h { border-color:var(--mute); }
+  .door { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* one card alone: the others draw in to nothing at their own places, and come back out from there */
+  .card.gone { overflow:hidden !important; pointer-events:none; }
+  /* for testing: a dot in the corner of every card and block; a press on it turns the thing over at once, with no wait and no double click to mistake it for */
+  /* the way up from a block to the card it lives in: an arrow in the corner of every block, and the card's name above a block opened alone */
+  button.navbtn, button.upDoor { all:unset; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:6px; color:var(--mute); cursor:pointer; box-sizing:border-box; }
+  button.navbtn:hover:not(:disabled) { color:var(--ink); background:color-mix(in srgb, var(--ink) 7%, var(--bg)); }
+  button.navbtn:disabled { opacity:.3; cursor:default; }
+  #g-nav { gap:2px; }
+  /* the page is drawn scaled to fit the window; --u undoes that scale, so the up button is a true 28 on the screen whatever the page's size */
+  button.upDoor { position:absolute; top:calc(2px * var(--u, 1)); right:calc(22px * var(--u, 1)); width:calc(28px * var(--u, 1)); height:calc(28px * var(--u, 1)); border-radius:0; background:none; border:0; color:#fff; mix-blend-mode:difference; z-index:3; }   /* on a picture it needs a ground to be seen on */
+  button.upDoor svg { width:calc(15px * var(--u, 1)); height:calc(15px * var(--u, 1)); }
+  button.upDoor.small { width:calc(18px * var(--u, 1)); height:calc(18px * var(--u, 1)); border-radius:calc(4px * var(--u, 1)); }
+  button.upDoor.small svg { width:calc(11px * var(--u, 1)); height:calc(11px * var(--u, 1)); }
+  /* "buttons only on hover" (his word, 13.190): the dot and the up button of a thing show only while the pointer is over that thing.
+     Where there is no pointer to hover with (a finger), they stay in sight. They appear and go at once, with no fade. */
+  @media (hover:hover) {
+    .card > .turnDot, .card > .upDoor, .bl > .turnDot { visibility:hidden; }
+    .card:hover > .turnDot, .card:hover > .upDoor, .bl:hover > .turnDot { visibility:visible; }
+  }
+  /* every thing that can be turned has a dot (his word, 13.190): a block inside a card as well */
+  .bl > button.turnDot { top:3px; right:3px; width:8px; height:8px; }
+  .bl[data-kind="film"] > button.turnDot { top:auto; bottom:-13px; right:3px; }      /* under the film, clear of the card's own dot in the corner above (his word, 13.207) */
+  .bl.inl { padding-right:14px; }
+  .bl.inl > button.turnDot { top:5px; right:0; width:6px; height:6px; border-width:1px; }
+  .card.gone .upDoor { display:none; }
+  .card.tile .hashpic { display:flex; justify-content:center; align-items:center; }                         /* ?walk, the hash side: a cover drawn as its hash */
+  @media (hover:none) { body[data-lay="sol"] #scale .card:not(.open) > .turnDot, body[data-lay="sol"] #scale .card:not(.open) > .upDoor { visibility:hidden; } }
+  button.doorline { all:unset; cursor:pointer; font:inherit; font-size:12px; color:var(--ink); text-decoration:underline; text-decoration-color:var(--mute); text-underline-offset:3px; }
+  .path { font-size:12px; color:var(--mute); padding:0 0 10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  button.turnDot { position:absolute; top:6px; right:6px; display:block; width:12px; height:12px; min-width:0; min-height:0; margin:0; padding:0; font-size:0; line-height:0; appearance:none; -webkit-appearance:none;
+    border-radius:50%; background:var(--ink); border:2px solid var(--bg); box-sizing:content-box; cursor:pointer; z-index:3; }
+  .turnDot::before { content:""; position:absolute; inset:-9px; }                 /* a larger place to press than the dot itself */
+  .card.gone .turnDot { display:none; }
+  .card.following { transition:none !important; }            /* while two fingers are closing, the card stays under them */
+  /* one card in full: every block whole, each under its label; a block the card does not have is shown as "none", unless blanks are hidden */
+  .full .blk { border-top:1px solid var(--line); padding:10px 0 13px; }
+  .full .v { font-size:14px; line-height:1.45; margin-top:4px; }
+  .full .mute { color:var(--mute); }
+  .full .cr { display:grid; grid-template-columns:1fr 1fr; column-gap:24px; }
+  .full .credit { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .full .th { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-top:6px; }
+  .full .q { margin:0 0 9px; }
+  .full a { color:inherit; text-decoration:underline; text-decoration-color:var(--mute); text-underline-offset:3px; }
+  .full video.film { display:block; width:100%; object-fit:cover; background:#0a0a0a; }
+  /* the back of a block is its shortest sign: a word, or the picture made as coarse as still tells it apart */
+  /* THE COVER of a block (his word, 13.189): "once something is 'the cover' it doesnt need to have the text like that but maybe only covers are 100% opacity".
+     So a cover is plain type at full strength, set where the detail's own lines are set; and a detail side, where it stands among covers in a doc, is lighter. */
+  .side.back { container-type:inline-size; }
+  .sign { position:absolute; inset:0; padding:2px 0 0; font-size:clamp(6px, 11cqw, 14px) !important; font-weight:400; line-height:1.3; overflow:hidden; }
+  .sign .main { white-space:normal; overflow-wrap:anywhere; }
+  .sign.tinyword { display:grid; place-items:center; padding:0 !important; font-size:clamp(5px, 22cqw, 9px) !important; line-height:1.05; text-align:center; overflow-wrap:anywhere; }
+  .sign .main.wrap { white-space:normal; }
+  .detailside { opacity:.55; }
+  #g-mix button { min-width:0; }
+  #g-mix button small { font-size:10px; letter-spacing:.06em; text-transform:uppercase; margin-left:5px; }
+  #g-mix button[data-s="cover"] { color:var(--ink); border-bottom-color:var(--ink); }
+  #g-mix button[data-s="detail"] { color:var(--ink); border-bottom-color:var(--ink); border-bottom-style:dashed; }
+  canvas.mosaic { display:block; width:100%; height:100%; image-rendering:pixelated; }
+  .sign .role { font-size:.78em; letter-spacing:.09em; text-transform:uppercase; color:var(--mute); margin-bottom:.5em; white-space:normal; overflow-wrap:anywhere; }
+  #q { all:unset; font:inherit; font-size:13px; color:var(--ink); border-bottom:1px solid var(--line); padding:14px 2px 5px; width:150px; }
+  #q::placeholder { color:var(--mute); }
+  .detailcard { position:absolute; inset:0; opacity:.55; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+  .detailcard .name { font-size:10px; line-height:1.25; letter-spacing:.03em; color:var(--mute); text-align:center; max-width:100%; padding:0 3px; box-sizing:border-box; overflow-wrap:anywhere; }
+  .detailcard .name small { display:block; font-size:9px; }
+  body[data-view="dot"] .detailcard .name { display:none; }
+  body[data-view="dot"] .detailcard { opacity:1; }                           /* as a dot the hash is the thing itself, at full strength */
+  body[data-view="dot"] .rowhead .t { -webkit-line-clamp:1; margin:1px 0; } body[data-view="dot"] .rowhead .n { display:none; }                  /* as dots, a picture is its hash alone */
+  canvas.mosaic.chip { position:absolute; left:5px; bottom:5px; width:22px; height:22px; outline:1px solid var(--bg); z-index:1; }   /* the hash of a picture, kept small on its detail side */
+  .keyed { position:relative; display:block; }
+  .tracked { font-size:10px; font-weight:400; letter-spacing:.03em; color:var(--mute); margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* a block inside a card, two-sided where it stands: its sign is laid over the very box its front takes, so turning it moves nothing else */
+  .bl { display:block; position:relative; perspective:700px; }
+  .bl.inl { display:inline-block; vertical-align:top; }
+  .bl > .in { display:block; position:relative; transform-style:preserve-3d; transition:transform .7s linear; }
+  .bl .blf { display:block; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .bl .blb { position:absolute; inset:0; display:block; overflow:hidden; background:var(--bg);
+    transform:rotateY(180deg); backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .bl .blb .s { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; line-height:1.45; }
+  .card.blocksFlipped .bl:not(.flipped) > .in, .card:not(.blocksFlipped) .bl.flipped > .in { transform:rotateY(180deg); }
+  body.d2 .bl > .in { transform:none !important; transition:none; transform-style:flat; }
+  body.d2 .bl .blf, body.d2 .bl .blb { backface-visibility:visible; -webkit-backface-visibility:visible; }
+  body.d2 .bl .blb { transform:none; z-index:1; clip-path:inset(0 100% 0 0); transition:clip-path .45s linear; }
+  body.d2 .card.blocksFlipped .bl:not(.flipped) .blb, body.d2 .card:not(.blocksFlipped) .bl.flipped .blb { clip-path:inset(0 0 0 0); }
+  body.noanim .bl > .in, body.noanim .bl .blb { transition:none !important; }
+  #measure { position:absolute; left:-99999px; top:0; visibility:hidden; }
+  #wrap { touch-action:pan-y; }                                           /* up and down scrolls, but past the foot or head is ours; across is ours */
+  /* 2D is the click of the coin (coin.py K1 to K4): nothing turns; the other side comes across the card behind one moving edge, solid, at one even speed.
+     3D is the turn. Click twice, or turn twice, and it is as it was. */
+  body.d2 .turn, body.d2 .flip, body.d2 .card.flipped .turn, body.d2 .card.flipped .flip { transform:none; transition:none; transform-style:flat; }
+  body.d2 .side, body.d2 .flip .face { backface-visibility:visible; -webkit-backface-visibility:visible; }   /* flat: no depth to sort by, so the back is simply laid over the front */
+  body.d2 .side.back, body.d2 .flip .face.back { z-index:1; }
+  body.d2 .side.back, body.d2 .flip .face.back { transform:none; backface-visibility:visible; -webkit-backface-visibility:visible; background:var(--bg);
+    clip-path:inset(0 100% 0 0); transition:clip-path .45s linear; }
+  body.d2 .card.flipped .side.back, body.d2 .card.flipped .flip .face.back { clip-path:inset(0 0 0 0); }
+  body.noanim .side.back, body.noanim .flip .face.back { transition:none !important; }
+  .card { position:absolute; overflow:hidden; transition:left .45s cubic-bezier(.22,1,.36,1), top .45s cubic-bezier(.22,1,.36,1),
+    width .45s cubic-bezier(.22,1,.36,1), height .45s cubic-bezier(.22,1,.36,1), transform .2s linear; transform-origin:50% 0; }
+  .card img { display:block; width:100%; object-fit:cover; background:#eee; transition:height .45s cubic-bezier(.22,1,.36,1), width .45s cubic-bezier(.22,1,.36,1); }
+  .place { font-size:11px; color:var(--mute); letter-spacing:.04em; white-space:nowrap; }
+  .kind { font-size:11px; color:var(--ink); white-space:nowrap; }
+  .title { font-weight:500; letter-spacing:-.02em; overflow:hidden; }
+  .lab { font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--mute); }
+  .val { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row { height:60px; padding-top:10px; border-top:1px solid var(--line); overflow:hidden; }
+  .marks { font-size:11px; color:var(--mute); white-space:nowrap; overflow:hidden; }
+  .ring { display:inline-block; width:8px; height:8px; border-radius:50%; border:1px solid var(--ink); margin-right:3px; vertical-align:-1px; }
+  .ring.f { background:var(--ink); }
+  .ring.h { border-color:var(--mute); }
+  /* the dot is plain; what the card has is on its other side, and a press turns it over */
+  .flip { position:relative; width:40px; height:18px; margin:4px auto 2px; transform-style:preserve-3d; transition:transform .4s linear; cursor:pointer; }
+  .card.flipped .flip { transform:rotateY(180deg); }
+  .flip .face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; align-items:center; justify-content:center; }
+  .flip .back { transform:rotateY(180deg); }
+  .flip .back .ring { width:6px; height:6px; margin:0 1px; vertical-align:0; }
+  .dot { display:block; width:18px; height:18px; }
+  .dot circle { fill:var(--ink); }
+  .dot.none circle { fill:var(--bg); stroke:var(--ink); stroke-width:1; }
+  canvas.dot { width:22px; height:22px; image-rendering:pixelated; }
+  body.noanim .flip { transition:none !important; }
+  .tag { font-size:11px; line-height:1.4; text-align:center; white-space:nowrap; }
+  .hashes { display:flex; align-items:center; gap:7px; overflow:hidden; }
+  .hashes .word { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hashes canvas.dot, .hashes svg.dot { flex:none; }
+  /* ROW LAYOUT, from Level ("row header model: remove per-card repetition"): one project a row, its name once at the head of the row */
+  .rowhead { position:absolute; overflow:hidden; box-sizing:border-box; cursor:pointer; border-top:1px solid var(--line); padding:6px 8px 0 0;
+    transition:left .45s cubic-bezier(.22,1,.36,1), top .45s cubic-bezier(.22,1,.36,1), width .45s cubic-bezier(.22,1,.36,1), height .45s cubic-bezier(.22,1,.36,1); }
+  body.noanim .rowhead { transition:none; }
+  .rowhead.col { border-top:0; padding:0 2px 0 0; } .rowhead.col .place, .rowhead.col .n { display:none; } .rowhead.col .t { -webkit-line-clamp:1; margin:0; font-size:10px; line-height:20px; white-space:nowrap; text-overflow:ellipsis; display:block; }
+  body[data-lay="sol"] #scale .card { box-shadow:0 -1px 0 0 var(--bg); }                                    /* a hair of ground between a card and the one under it */
+  body[data-lay="sol"] #scale .card.open { box-shadow:0 0 0 1px var(--line); }
+  body[data-lay="sol"] .sign { padding:0; background:var(--bg); }
+  body[data-lay="sol"] .sign .role { height:var(--strip); line-height:var(--strip); margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }   /* the strip is the label, whole */                                       /* the pointer over a card lifts it to be seen whole */
+  /* the screens above a page: all users, one user, that user's projects, a project's gallery (13.196). Each thing there is a tile: its cover, and under it what it is */
+  .card.tile { cursor:pointer; }
+  .card.tile > img, .card.tile > .nopic, .card.tile > .plus { display:block; width:100%; object-fit:cover; background:#eee; }
+  .card.tile > .nopic { background:color-mix(in srgb, var(--ink) 5%, var(--bg)); }
+  .card.tile > .plus { display:grid; place-items:center; background:none; border:1px solid var(--line); font-size:44px; line-height:1; color:var(--mute); box-sizing:border-box; }
+  .card.tile > .lab { padding-top:9px; }
+  .card.tile > .title { font-size:22px; line-height:1.1; margin-top:4px; }
+  .card.usertile.one > .title, .card.projtile > .title { font-size:clamp(15px, 2.6vw, 28px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card.tile > .lab { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card.tile button.rm { all:unset; position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; background:var(--bg); color:var(--ink); display:grid; place-items:center; font-size:14px; cursor:pointer; visibility:hidden; }
+  .card.tile:hover button.rm { visibility:visible; }
+  .card.tile [contenteditable] { cursor:text; outline:none; border-bottom:1px solid var(--line); }
+  .card.tile.frame { cursor:default; }
+  .card.tile.frame iframe { display:block; width:100%; height:100%; border:0; }
+  /* a card's page in other arrangements (the manuscript: the same content, laid out other ways) */
+  .full.t-split { display:grid; grid-template-columns:1.25fr 1fr; column-gap:28px; align-items:start; }
+  .full.t-split .th { grid-template-columns:repeat(2, 1fr); }
+  .full.t-split .thumb { height:auto !important; aspect-ratio:var(--a, 16 / 9); }
+  .rowhead .place, .rowhead .n { display:block; font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rowhead .t { display:block; font-size:12px; line-height:1.15; font-weight:500; letter-spacing:-.01em; margin:4px 0; overflow:hidden; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; }
+  /* a stepper, as Level has them: back, the value, on. Pressing the value turns the order round */
+  #g-sort button.val { min-width:86px; text-align:center; }
+  .src { font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); padding-top:3px; white-space:nowrap; overflow:hidden; }
+  .card.on { outline:1px solid var(--ink); outline-offset:2px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="group" id="g-nav"><button class="navbtn" id="nav-back" type="button" title="Back" aria-label="Back" disabled><svg viewBox="0 0 256 256" width="15" height="15" aria-hidden="true"><polyline points="160 208 80 128 160 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/></svg></button><button class="navbtn" id="nav-fwd" type="button" title="Forward" aria-label="Forward" disabled><svg viewBox="0 0 256 256" width="15" height="15" aria-hidden="true"><polyline points="96 48 176 128 96 208" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/></svg></button><button class="navbtn" id="nav-up" type="button" title="Up" aria-label="Up"><svg viewBox="0 0 256 256" width="15" height="15" aria-hidden="true"><polyline points="48 160 128 80 208 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/></svg></button></div>
+  <div class="group" id="g-cards"><span class="k">Cards</span></div>
+  <div class="group" id="g-page"><span class="k">Page</span></div>
+  <div class="group" id="g-size"><span class="k">Size</span></div>
+  <div class="group" id="g-dims"><span class="k">Dims</span></div>
+  <div class="group" id="g-blanks"><span class="k">Blanks</span></div>
+  <div class="group" id="g-flip"><span class="k">Flip</span></div>
+  <div class="group" id="g-zoom"><span class="k">Less / more</span></div>
+  <div class="group" id="g-mix"><span class="k">Mixed shows</span></div>
+  <div class="group" id="g-lay"><span class="k">Layout</span></div>
+  <div class="group" id="g-sort"><span class="k">Sort</span></div>
+  <div class="group" id="g-search"><span class="k">Search</span><input id="q" type="search" placeholder="a name in the credits" autocomplete="off" spellcheck="false"></div>
+</header>
+<div id="wrap"><div id="sizer"><div id="scale"></div></div></div>
+<footer id="dock" aria-label="Page controls">
+  <button id="dk-view" class="word" type="button" title="The view. Each press is the next: dot, line, large, full, gallery">gallery</button>
+  <button id="dk-flip" type="button" title="Flip the whole board. Press twice quickly to reset it" aria-label="Flip the whole board; twice to reset"><i></i></button>
+  <button id="dk-empty" class="word" type="button" aria-pressed="false" title="Show what is empty too: blank sections, and what a thing does not have">show empty</button>
+  <span class="sep"></span>
+  <button id="dk-bar" type="button" title="Dev mode: the testing controls" aria-label="Dev mode" aria-pressed="false">⋯</button>
+</footer>
+<button class="edge" id="mv-left" type="button" data-dx="-1" title="Before" aria-label="Before, in content"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+<button class="edge" id="mv-right" type="button" data-dx="1" title="Next" aria-label="Next, in content"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg></button>
+<button class="edge" id="mv-up" type="button" data-dy="-1" title="The layout above" aria-label="The layout above"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 12.5 10 6.5l6 6"/></svg></button>
+<button class="edge" id="mv-down" type="button" data-dy="1" title="The layout below" aria-label="The layout below"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7.5l6 6 6-6"/></svg></button>
+
+<script>
+// The same floors and the same sums as folio.py, so the page and the check agree.
+const F = { thumb:92, touch:44, gx:12, gy:10, title:13, label:11, lh:1.4, head:150, row:60, charEm:.52, medianChars:25.5, p90Chars:38, docHead:0 };
+const TLINE = F.title*F.lh, LLINE = F.label*F.lh, CHAR = F.title*F.charEm;
+const still = w => w*9/16;
+const tileH = w => still(w) + 2*TLINE + LLINE;
+const W_MED = Math.max(F.thumb, Math.ceil(F.medianChars/2*CHAR));
+const PAGES = { "phone":[390,844], "this pane":[616,819], "A4 sheet":[794,1123], "laptop":[1440,900] };
+const SIZES = [
+  ["sheet",      320, w => still(w) + F.head + 4*F.row],
+  ["large tile", 200, w => still(w) + F.head + LLINE],
+  ["small tile", W_MED, tileH],
+  ["line",       320, w => F.touch],
+  ["dot",        F.touch, w => F.touch] ];
+// a dot's cell holds its label whole: as wide as the longest word among the doc's labels, as tall as the most words in one
+const meter = document.createElement("canvas").getContext("2d");
+function sizeDots(cards) {
+  meter.font = `${F.label}px ${getComputedStyle(document.body).fontFamily}`;
+  const labels = cards.map(c => (c.label || c.word || "").split(" "));
+  const w = Math.max(F.touch, Math.ceil(Math.max(0, ...labels.flat().map(x => meter.measureText(x).width))) + 6);
+  const lines = Math.max(1, ...labels.map(l => l.length)), h = Math.max(F.touch, Math.ceil(26 + lines * LLINE));
+  const dot = SIZES.find(z => z[0] === "dot"); dot[1] = w; dot[2] = () => h;
+}
+const grid = (W,H,w,h) => Math.max(0, Math.floor((W+F.gx)/(w+F.gx))) * Math.max(0, Math.floor((H+F.gy)/(h+F.gy)));
+const bound = (W,H) => grid(W,H,W_MED,tileH(W_MED));
+function best(n, W, H, force) {
+  let out = null;
+  for (let c = 1; c <= n; c++) {
+    const r = Math.ceil(n/c), w = (W-(c-1)*F.gx)/c;
+    for (let i = 0; i < SIZES.length; i++) {
+      if (force != null && i !== force) continue;
+      const [name, wmin, hmin] = SIZES[i], gy = (name === "line" || name === "dot") ? 0 : F.gy, h = (H-(r-1)*gy)/r;   // rows of lines and dots touch, as they do when the size is forced
+      if (w >= wmin && h >= hmin(w)) { if (!out || i < out.i) out = { i, name, c, r, w, h, gy }; break; }
+    }
+  }
+  return out;
+}
+const state = { n:"top", art:0, proj:"josdiazcontreras", userId:null, slide:null, page:"window", size:"auto", dims:"3D", blanks:"hide", boardFlipped:false, one:null, block:null, from:null, fromCard:null, deck:[], shown:[],
+  search:"",                                                                 // a name being searched for: each list of credits then shows the line it is on
+  tpl:"column",                  // which column the steppers speak to; the split; whose the controls are; the card's template; the page last opened
+  lay:"box", sort:"hand", sortInv:false,                                       // mixed, from Level: box (one run) or row (one project a row); which way the projects are ordered
+  cols:8,                                                                    // mixed: how many blocks across; the minus and plus buttons change it
+  cfg:{ film:"off", still:"cover", credits:"cover", recognition:"off", press:"off", quotation:"off" } };   // mixed: each kind of block is off, shows its cover, or shows its detail   // block: the id of a block opened alone, or null; from: where it stood before it was opened   // one: the card opened alone by a double click, or null
+const $ = s => document.querySelector(s);
+const pad = (k, n) => String(k).padStart(String(n).length < 2 ? 2 : String(n).length, "0");
+const esc = s => String(s).replace(/[&<>"]/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[m]));
+const BL = ["credits","recognition","press","quotations"];
+const GREY = new URLSearchParams(location.search).get("dot") === "grey";
+let WALK = new URLSearchParams(location.search).has("walk"); state.side = "front";      // ?walk: the alt of the flip at the bottom (13.219), below at turnSide
+// THE ONE STORE. deck.json is read once and frozen: nothing in it can be changed, moved or added to by this page.
+// A card holds its blocks. A block is in one place only, inside its card, and its id is the path to it through that card ("day-one/still/0").
+// A doc holds ids and nothing else. Everything drawn is read through these few functions at the moment it is drawn; nothing is copied out and kept.
+let DECK = null; const CARD = new Map();            // CARD: each card by its id; the values are the cards in DECK themselves
+const freeze = o => { if (o && typeof o === "object" && !Object.isFrozen(o)) { Object.freeze(o); Object.values(o).forEach(freeze); } return o; };
+const KIND = { credits:"credits", recognition:"recognition", press:"press", quotations:"quotation", stills:"still" };
+const of = (c, kind) => c.blocks.filter(b => b.kind === kind);                    // a card's blocks of one kind: the blocks themselves
+const the = (c, kind) => c.blocks.find(b => b.kind === kind) || null;
+const lines = c => (the(c, "credits") || { lines:[] }).lines;
+// A list of short lines is ONE block, with its lines inside it: credits, recognition, press. (Until 13.191 each line of recognition and of press was a block,
+// so a line could be turned and the list could not, while the credits turned only as a list. His word: what turns has a back; what has no back does not turn.)
+const LISTS = ["credits", "recognition", "press"];
+const linesOf = (c, kind) => (the(c, kind) || { lines:[] }).lines;
+const nOf = (c, b) => LISTS.includes(b) ? linesOf(c, b).length : of(c, KIND[b] || b).length;   // counted when asked; no tally is stored
+const rolesOf = c => lines(c).filter(x => x[1] === DECK.owner).map(x => x[0]);        // his roles on a card, read off its credits
+const firstOf = c => ({ credit:lines(c).find(x => x[1] === DECK.owner) || lines(c)[0] || null, recognition:(linesOf(c, "recognition")[0] || {}).label || null,
+    press:linesOf(c, "press").map(x => x.label), quotation:of(c, "quotation")[0] || null });
+const wholeOf = c => ({ credits:lines(c), recognition:linesOf(c, "recognition"), press:linesOf(c, "press"), quotations:of(c, "quotation"), stills:of(c, "still").map(b => b.src),
+    headline:(the(c, "headline") || {}).text || null, paragraph:(the(c, "paragraph") || {}).text || null, film:the(c, "film"), watch:of(c, "watch") });
+// Follow an id: first to its card, then, through that card, to the block. There is no other way to a block.
+function resolve(ref) { const cid = ref.split("/")[0], card = CARD.get(cid); if (!card) return null; if (ref === cid) return { ref, card, block:null };
+  const block = card.blocks.find(b => b.id === ref); return block ? { ref, card, block } : null; }
+const docOf = id => DECK.docs.find(d => d.id === id);
+// Which way up is the cover? A picture is its own cover and is the front; a text block's cover is its other side. So "cover" and "detail" are said of every kind alike,
+// and the page works out which side that is. (The buttons used to say "front" and "turned", which meant opposite things for pictures and for words: 13.189.)
+const coverUp = b => b.kind === "still" || b.kind === "film";      // true: its front is its cover
+// Mixed: every project on the site, by the doc "all" (a list of card ids), with each kind of block off, shown front up, or shown turned to its back.
+// The doc points at cards; which of a card's blocks are drawn, and which way up, is the setting of the page and is stored nowhere.
+// SORT, from Level's sort stepper: each order has a natural direction, and pressing the order again turns it round. "site order" is his own, by hand.
+// Only the order of the projects changes; a project's blocks stay together, in the card's own order. The doc is not rewritten: the order is the page's setting.
+const SORTS = ["hand", "abc", "year", "blocks"], SORT_LABEL = { hand:"site order", abc:"ABC", year:"year", blocks:"most blocks" };
+const SORT_KEY = { abc:c => c.title.toLowerCase(), year:c => parseInt(c.year, 10) || 0, blocks:c => c.blocks.length }, SORT_DESC = { year:true, blocks:true };
+function sortCards(cs, sort = state.sort, inv = state.sortInv) { const key = SORT_KEY[sort], out = cs.slice(); if (!key) return inv ? out.reverse() : out;
+  const dir = (SORT_DESC[sort] ? -1 : 1) * (inv ? -1 : 1); return out.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * dir; }); }
+const mixedCards = () => sortCards(allCards());
+const sideOf = b => state.size === "dot" && isImage(b) ? "detail" : state.cfg[b.kind] || "off";      // as dots, a picture is its hash
+const mixedBlocks = () => mixedCards().flatMap(c => c.blocks.filter(b => sideOf(b) !== "off").map(b => ({ ref:b.id, card:c, block:b, side:sideOf(b), flipped:coverUp(b) !== (sideOf(b) === "cover") })));
+// A block is the bottom layer and a card of its own. Its front is itself; its back is the card it lives in, read off its id.
+function blockFront(b, card, w, ih) { return isImage(b) ? blockDetail(b, card, w, ih) : `<div class="detailside">${blockDetail(b, card, w, ih)}</div>`; }
+function blockDetail(b, card, w, ih) {
+  if (b.kind === "still") return `<div class="keyed"><img loading="lazy" src="${b.src}" alt="" style="height:${ih || still(w)}px">${keysOf(b, card)}</div>`;
+  if (b.kind === "film") return `<div class="keyed"><img src="${card.poster}" alt="" style="height:${ih || still(w)}px">${keysOf(b, card)}</div>`;
+  if (b.kind === "credits") { const mine = b.lines.find(x => x[1] === DECK.owner) || b.lines[0];
+    return `<div class="lab" style="padding-top:2px">Credits · ${b.lines.length}</div><div class="val" style="margin-top:8px">${esc(mine[0])}</div><div class="val">${esc(mine[1])}</div>${keysOf(b, card)}`; }
+  if (b.kind === "quotation") return `<div class="lab" style="padding-top:2px">Quotation</div><div class="val" style="margin-top:8px;white-space:normal">“${esc(b.text)}” ${esc(b.source || "")}</div>${keysOf(b, card)}`;
+  if (b.kind === "paragraph" || b.kind === "headline") return `<div class="lab" style="padding-top:2px">${b.kind}</div><div class="val" style="margin-top:8px;white-space:normal">${esc(b.text)}</div>${keysOf(b, card)}`;
+  if (b.lines) return `<div class="lab" style="padding-top:2px">${b.kind} · ${b.lines.length}</div><div class="val" style="margin-top:8px">${esc(b.lines[0].label)}</div>${keysOf(b, card)}`;   // recognition, press
+  return `<div class="lab" style="padding-top:2px">${b.kind}</div><div class="val" style="margin-top:8px">${esc(b.label || "")}</div>${keysOf(b, card)}`;
+}
+// One block alone, whole: what a double click on a block pops into.
+function blockFull(b, card, w) {
+  const lab = t => `<div class="lab" style="padding:2px 0 8px">${t}</div>`;
+  let body;
+  if (b.kind === "still") body = `<div class="keyed"><img src="${b.src}" alt="" style="height:${Math.round(w / shapeOf(card))}px">${keysOf(b, card)}</div>`;
+  else if (b.kind === "film") body = `<video class="film" src="${esc(b.src)}" poster="${card.poster}" controls preload="none" playsinline style="height:${Math.round(w / shapeOf(card))}px"></video>`;
+  else if (b.kind === "credits") body = lab("Credits · " + b.lines.length) + `<div class="v cr">${b.lines.map(x => `<div class="credit"><span class="mute">${esc(x[0])}</span> · ${esc(x[1])}</div>`).join("")}</div>`;
+  else if (b.kind === "quotation") body = lab("Quotation") + `<div class="v" style="font-size:20px;line-height:1.4">“${esc(b.text)}” <span class="mute">${esc(b.source || "")}</span></div>`;
+  else if (b.kind === "paragraph" || b.kind === "headline") body = lab(b.kind) + `<div class="v" style="font-size:18px">${esc(b.text)}</div>`;
+  else if (b.lines) body = lab(b.kind + " · " + b.lines.length) + `<div class="v" style="font-size:18px;line-height:1.5">${b.lines.map(x => x.url ? `<div><a class="item" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)}</a></div>` : `<div class="item">${esc(x.label)}</div>`).join("")}</div>`;
+  else body = lab(b.kind) + `<div class="v" style="font-size:18px"><a class="item" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.label)}</a></div>`;
+  const sib = of(card, b.kind), which = b.kind + (sib.length > 1 ? " " + (sib.indexOf(b) + 1) : "");
+  return `<div class="full" data-kind="${b.kind}"><div class="path"><button class="doorline" type="button" data-card="${card.n}" title="Go to the card this block is in">${esc(card.title)}</button> › ${esc(which)}</div>${body}${isImage(b) ? "" : keysOf(b, card)}</div>`;
+}
+// The back of a block is its shortest sign, measured by ../block_backs.py and kept on the block as `short`.
+// Text: the fewest whole words of its own that tell it from the other blocks of its card. Image: the picture itself as a square of k by k tiles,
+// the coarsest that still tells it from every other image in the deck; the tiles are made from the block's own picture when it is drawn.
+const isImage = b => b.kind === "still" || b.kind === "film";
+const TOTAL_WORDS = 1024908267229;                   // the size of the word list's corpus, as its makers give it
+const rare = n => n >= 1e9 ? (n / 1e9).toFixed(1) + " billion" : n >= 1e6 ? (n / 1e6).toFixed(1) + " million" : Math.round(n).toLocaleString("en");
+// A word the list does not hold is rarer than the rarest word it does hold; that is said, and not "not in the list" (he read that as a fault, 13.187).
+const trackedText = x => x[0] + " · " + (x[1] ? "1 word in " + rare(TOTAL_WORDS / x[1]) : "rarer than 1 word in " + rare(TOTAL_WORDS / ((DECK.wordList || {}).floor || 12711)));
+function nextTracked(el) {                           // called when a thing is turned to its back: the next of its measured words takes its turn
+  const tk = el.querySelector(".side.front .tracked"); if (!tk) return; const ws = JSON.parse(tk.dataset.words), i = (+tk.dataset.i + 1) % ws.length;
+  if (tk.dataset.fresh === "1") { tk.dataset.fresh = "0"; return; } tk.dataset.i = i; tk.dataset.tracked = ws[i][0]; tk.textContent = trackedText(ws[i]); }
+// The sign of a text block names it as he names it ("aguita credits"): the card's own word, then what kind of block it is.
+// Where the card has more than one block of that kind, the block's own measured word is added, to tell it from the others.
+// Nothing of this is stored: it is put together from the card's label, the block's kind and the block's `short` when it is drawn.
+// THE KEYS of a block go on its detail side (his word, 13.187): "they should be treated like the key words, on the detail side of the card".
+// Text: up to three measured words, one showing at a time and the next each time the block is turned away and back, each with its weight.
+// Image: the picture as k by k tiles, the coarsest that still tells it from every other image in the deck; small, in a corner: a hash of the picture.
+function keysOf(b, card) {
+  if (isImage(b)) return "";                          // an image's hash is not laid on the picture: it is on the detail card, the other side (his word, 13.188)
+  const ws = [[String(b.short), b.shortUses || 0]].concat(b.alts || []);
+  return `<div class="tracked" data-words="${esc(JSON.stringify(ws))}" data-i="0" data-tracked="${esc(ws[0][0])}">${esc(trackedText(ws[0]))}</div>`;
+}
+// The sign of a list of credits is one of its own lines (his second thought, 13.189): its first line; or, when a name is being searched for,
+// the line that name is on ("my name if i searrch it or whoevers"). It is read from the block when drawn; nothing is stored.
+const creditLine = b => { const q = (state.search || "").trim().toLowerCase(); return (q && b.lines.find(x => (x[0] + " " + x[1]).toLowerCase().includes(q))) || b.lines[0]; };
+const firstWords = (t, n = 8) => { const w = String(t).trim().split(/\s+/); return w.slice(0, n).join(" ") + (w.length > n ? " …" : ""); };
+// The cover of any text block is its own first line: a line of credits; the line of press or recognition itself; the first words of a quotation or paragraph.
+const signOf = (b, card) => isImage(b) ? null : b.kind === "credits" ? creditLine(b).join(" · ") : b.kind === "quotation" ? "“" + firstWords(b.text) + "”" : b.kind === "paragraph" || b.kind === "headline" ? firstWords(b.text) : b.lines ? b.lines[0].label : String(b.label || "");
+function blockBack(b, card, w, h) {
+  if (isImage(b)) { const sib = of(card, b.kind), name = [card.label, b.kind].concat(sib.length > 1 ? [String(sib.indexOf(b) + 1)] : []).join(" "), side = Math.round(Math.max(18, Math.min((w || 200) * 0.5, ((h || 120) - 34) * 0.9)));
+    // the picture side is the picture, whole and clean; this is its detail card: the hash (k by k tiles), and under it which picture this is
+    return `<div class="detailcard"><canvas class="mosaic" style="width:${side}px;height:${side}px" data-src="${b.kind === "film" ? card.poster : b.src}" data-k="${b.short || 1}" width="${b.short || 1}" height="${b.short || 1}"></canvas><div class="name" data-name="${esc(name)}">${esc(name)}<small>its hash, ${b.short} by ${b.short}</small></div></div>`; }
+  if (b.kind === "credits") { const ln = creditLine(b), found = (state.search || "").trim() && (ln[0] + " " + ln[1]).toLowerCase().includes(state.search.trim().toLowerCase());
+    const ws = ln[1].split(" "), longest = Math.max(3, ...ws.map(x => x.length)), lines = Math.min(3, ws.length);
+    return `<div class="sign" data-sign="${esc(ln.join(" · "))}" data-found="${found ? 1 : 0}" style="font-size:${Math.round(Math.max(11, Math.min(56, (w - 24) / longest / 0.62, ((h || 200) - 44) / lines / 1.15)))}px"><div class="role">${esc(ln[0])}</div><div class="main">${esc(ln[1])}</div></div>`; }
+  const t = signOf(b, card);                         // under the name of what it is, as a list of credits has its role above the name
+  return `<div class="sign" data-sign="${esc(t)}"><div class="role">${esc(b.kind)}</div><div class="main${b.kind === "quotation" || b.kind === "paragraph" ? " wrap" : ""}">${esc(t)}</div></div>`;
+}
+const pictures = new Map();                          // each picture is fetched once by the browser; nothing of it is kept in the store
+// A picture is fetched for its tiles only when its canvas comes near the window: a page of hundreds of turned stills does not fetch them all at once.
+const nearby = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { nearby.unobserve(en.target); paintMosaic(en.target); } }), { rootMargin:"400px" });
+// ... and only once the thing it is the back of has been turned: a back that is not showing fetches nothing.
+// (Found by a real run, 13.186: new cells all start at the middle of the page, so every one of 366 hidden backs was "near the window" for a moment and was fetched.)
+const isTurned = cv => { const bl = cv.closest(".bl"), card = cv.closest(".card"), turned = bl ? (bl.classList.contains("flipped") !== card.classList.contains("blocksFlipped")) : card && card.classList.contains("flipped");
+  return cv.closest(".side.back, .blb") ? turned : !turned; };          // is the side this canvas is on the one that is showing?
+function watchTurned() { document.querySelectorAll("#scale canvas.mosaic:not([data-done]):not([data-seen])").forEach(cv => { if (isTurned(cv)) { cv.dataset.seen = "1"; nearby.observe(cv); } }); }
+let settle = null;
+function drawMosaics() { clearTimeout(settle); settle = setTimeout(watchTurned, document.body.classList.contains("noanim") ? 0 : 650); }   // after the cards have reached their places
+function paintMosaic(cv) {
+  { const src = cv.dataset.src, k = +cv.dataset.k, BASE = 120;
+    if (!pictures.has(src)) pictures.set(src, new Promise((ok, no) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = no; im.src = src; }));
+    pictures.get(src).then(im => { const t = document.createElement("canvas"); t.width = t.height = BASE; const x = t.getContext("2d", { willReadFrequently:true }); x.drawImage(im, 0, 0, BASE, BASE);
+      const d = x.getImageData(0, 0, BASE, BASE).data, n = BASE / k, out = cv.getContext("2d"), px = out.createImageData(k, k);
+      for (let ty = 0; ty < k; ty++) for (let tx = 0; tx < k; tx++) { let r = 0, g = 0, bl = 0;
+        for (let y = Math.floor(ty * n); y < Math.floor((ty + 1) * n); y++) for (let xx = Math.floor(tx * n); xx < Math.floor((tx + 1) * n); xx++) { const i = (y * BASE + xx) * 4; r += d[i]; g += d[i + 1]; bl += d[i + 2]; }
+        const m = Math.floor(n) * Math.floor(n), j = (ty * k + tx) * 4; px.data[j] = r / m; px.data[j + 1] = g / m; px.data[j + 2] = bl / m; px.data[j + 3] = 255; }
+      out.putImageData(px, 0, 0); cv.dataset.done = "1"; }).catch(() => { cv.dataset.done = "failed"; }); }
+}
+const BLs = c => state.blanks === "hide" ? BL.filter(b => nOf(c, b)) : BL;     // with blanks hidden, a block the card does not have gets no mark and no row
+const rings = c => BLs(c).map(b => `<span class="ring ${nOf(c, b) ? "f" : "h"}" title="${nOf(c, b) ? nOf(c, b) + " " + b : "no " + b}"></span>`).join("");
+const ringsCounted = c => BLs(c).map(b => `<span title="${nOf(c, b) ? nOf(c, b) + " " + b : "no " + b}" style="margin-right:9px"><span class="ring ${nOf(c, b) ? "f" : "h"}"></span>${nOf(c, b) || ""}</span>`).join("");
+const marksText = c => BLs(c).map(b => nOf(c, b) ? `${nOf(c, b)} ${b}` : `no ${b}`).join(" · ");      // in words; "no quotations" only when what is empty is being shown
+function pick(n) {                                  // his three first, then the deck in its own order
+  if (typeof n !== "number") return []; if (state.proj !== "josdiazcontreras") return state.deck.slice(0, n);
+  const three = docOf("three").refs.map(r => resolve(r).card);          // his three, by id
+  const rest = state.deck.filter(c => !three.includes(c));
+  return three.concat(rest).slice(0, n);
+}
+function shared(cards) {
+  const out = [];
+  const roles = cards.map(c => new Set(rolesOf(c).map(r => r.toLowerCase())));
+  const common = [...roles[0]].filter(r => roles.every(s => s.has(r)));
+  if (common.length) out.push("he was " + common.join(", ") + " on all " + cards.length);
+  if (new Set(cards.map(c => c.kind)).size === 1) out.push("all " + cards[0].kind.toLowerCase());
+  if (new Set(cards.map(c => c.year)).size === 1) out.push("all " + cards[0].year);
+  return out;
+}
+// THE FACES OF A THING, at each size (his words, 13.207): "we dont need names or binary or numbers in small tile. or binary in line. in large tile lets have the image
+// and word hashes. no inlabeled binary dots - 51 credits not 51 0". So: a small tile is its picture and nothing else. A line is its number, title, kind and year.
+// A large tile is its picture, and under it its two hashes: the picture's (k by k tiles) and the word's (its measured word). A dot is the two hashes alone.
+// Nowhere is a count given as an unlabelled ring: what a thing holds is said in words ("51 credits"), by marksText.
+// THE ARTWORK IN HAND. A thing of the manuscript is a layout in each of several artworks; in the grid one artwork shows at a time, and the move across is the next
+// artwork, as on his own page ("horizontal for artwork, vertical for layout"). A thing with no artworks is its one cover, as before.
+const artsOf = c => c ? c.blocks.filter(b => b.art) : [];
+const artBlock = c => artsOf(c)[state.art || 0] || null;
+const posterOf = c => { const b = artBlock(c); return b ? b.src : c.poster; };
+function hashOf(c, px) { const film = the(c, "film"), st0 = artBlock(c) || the(c, "still"), src = posterOf(c) || (st0 && st0.src) || "", k = (artBlock(c) && st0.short) || (film && film.short) || (st0 && st0.short) || 2;
+  // with a cover: the cover as k by k tiles. With no image: a black dot. With nothing but its title: a white dot (13.201)
+  return src ? `<canvas class="mosaic dot" style="width:${px}px;height:${px}px" data-src="${esc(src)}" data-k="${k}" width="${k}" height="${k}" title="Its cover as ${k} by ${k} tiles"></canvas>`
+    : c.blocks.length ? `<svg class="dot" style="width:${px}px;height:${px}px" viewBox="-9 -9 18 18"><circle r="8"/></svg>` : `<svg class="dot none" style="width:${px}px;height:${px}px" viewBox="-9 -9 18 18"><circle r="7.5"/></svg>`; }
+function inner(c, k, N, L) {
+  const place = `${pad(k, N)} / ${pad(N, N)}`, sw = L.w, sh = L.ih || still(sw), label = c.label || c.word || "";      // the picture's height: its own, where the funnel gave it one
+  if (L.name === "dot") return `<div class="flip" style="width:100%;height:${Math.round(sh)}px;margin:0 0 2px"><div class="face front">${hashOf(c, Math.round(Math.min(22, sh)))}</div><div class="face back"><img src="${posterOf(c)}" alt="" style="width:100%;height:100%;object-fit:cover"></div></div><div class="tag" data-label="${esc(label)}">${label.split(" ").map(esc).join("<br>")}</div>`;
+  if (L.name === "line") return `<div style="display:flex;gap:14px;align-items:baseline;height:${F.touch}px;padding-top:12px;border-top:1px solid var(--line)">
+      <span class="place" style="flex:0 0 auto">${place}</span><span class="title" style="font-size:14px;white-space:nowrap;text-overflow:ellipsis;flex:1 1 0;min-width:0">${esc(c.title)}</span>
+      <span class="kind" style="flex:0 1 auto;min-width:0;max-width:38%;overflow:hidden;text-overflow:ellipsis">${esc(c.kind)} · ${c.year}</span></div>`;
+  if (L.name === "large tile") return `<img src="${posterOf(c)}" alt="" style="height:${sh}px"><div class="hashes" style="height:${UNDER_LARGE}px">${hashOf(c, 16)}<span class="word" data-label="${esc(label)}">${esc(label)}</span></div>`;
+  return `<img src="${posterOf(c)}" alt="" style="height:${sh}px">`;
+}
+const UNDER_LARGE = 30;
+// The back of a card is just its thumbnail, the full size of the card: the still fills the whole back, cropped to the card's shape,
+// with nothing else on it. (His words, December 11. Drafts 08 to 11 put his roles there; draft 12 had the still at its own size.)
+// A dot is too small for a still, so its back keeps the four marks.
+function back(c, k, N, L) { return `<img src="${posterOf(c)}" alt="" style="width:100%;height:100%;object-fit:cover">`; }
+// One card in full: the still, the head, then every block whole, each under its label, in the page's own order.
+// Headline and paragraph are blocks too. His site fills the paragraph on 2 of the 50 and the headline on none; a blank block is shown as "none".
+const FULL = ["headline", "paragraph", "stills", "credits", "recognition", "press", "quotations"];
+function fullCard(c, k, N, w) {
+  const f = wholeOf(c), hide = state.blanks === "hide";
+  if (state.tpl === "split") w = Math.round((w - 28) * 1.25 / 2.25);    // the pictures' column
+  const tw = (w - 18) / 4, th = Math.round(tw / shapeOf(c));
+  // a line of press or recognition is a link to where it was said, opened in a tab of its own; a line with no address stays plain words
+  const link = x => typeof x === "string" || !x.url ? `<span class="item">${esc(x.label || x)}</span>` : `<a class="item" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)}</a>`;
+  // the film: the whole film where the site has it, with its own controls, still until it is played; otherwise the short loop
+  const top = f.film ? `<video class="film" src="${esc(f.film.src)}" poster="${c.poster}" controls preload="none" playsinline data-whole="${f.film.whole ? 1 : 0}" style="height:${Math.round(w / shapeOf(c))}px"></video>`
+      : `<img src="${posterOf(c)}" alt="" style="height:${Math.round(w / shapeOf(c))}px">`;
+  // one block of this card, two-sided where it stands: its front as it is, and its sign (a word, or its own picture in tiles) laid over the same box
+  const two = (b, front, o = {}) => { const t = isImage(b) ? "" : signOf(b, c);
+    const bk = isImage(b) ? `<canvas class="mosaic" data-src="${b.kind === "film" ? c.poster : b.src}" data-k="${b.short || 1}" width="${b.short || 1}" height="${b.short || 1}"></canvas>` : `<span class="s" style="--n:${Math.max(4, t.length)}">${esc(t)}</span>`;
+    return `<${o.tag || "div"} class="bl${o.inline ? " inl" : ""}" data-kind="${b.kind}" data-ref="${b.id}"${o.style ? ` style="${o.style}"` : ""}><span class="in"><span class="blf">${front}</span><span class="blb">${bk}</span></span><button class="turnDot" type="button" aria-label="Turn over" title="Turn over"></button></${o.tag || "div"}>`; };
+  const watch = (f.watch || []).map(x => `<div class="v watch">${link(x)}</div>`).join("");
+  const has = { headline:!!f.headline, paragraph:!!f.paragraph, stills:f.stills.length, credits:f.credits.length, recognition:f.recognition.length, press:f.press.length, quotations:f.quotations.length };
+  const body = {
+    headline: () => `<div class="v" style="font-size:20px;font-weight:500;letter-spacing:-.02em">${esc(f.headline)}</div>`,
+    paragraph: () => `<div class="v">${esc(f.paragraph)}</div>`,
+    stills: () => `<div class="th">${of(c, "still").map(b => two(b, `<img class="thumb" data-ref="${b.id}" loading="lazy" src="${b.src}" alt="" style="height:${th}px">`)).join("")}</div>`,
+    credits: () => `<div class="v cr">${f.credits.map(x => `<div class="credit"><span class="mute">${esc(x[0])}</span> · ${esc(x[1])}</div>`).join("")}</div>`,
+    recognition: () => `<div class="v">${f.recognition.map(x => `<div>${link(x)}</div>`).join("")}</div>`,
+    press: () => `<div class="v">${f.press.map(x => `<span style="margin-right:14px;white-space:nowrap">${link(x)}</span>`).join(" ")}</div>`,
+    quotations: () => `<div class="v">${f.quotations.map(x => two(x, `<p class="q item" data-ref="${x.id}">“${esc(x.text)}” <span class="mute">${esc(x.source || "")}</span></p>`)).join("")}</div>` };
+  const blk = b => { const n = has[b]; if (!n && hide) return "";
+    // where the heading names ONE block (headline, paragraph, credits, recognition, press) it is part of that block and turns with it;
+    // where it names several (stills, quotations) each of those is a block with its own back, and the heading, which has no back, does not turn
+    const single = { credits:the(c, "credits"), paragraph:the(c, "paragraph"), headline:the(c, "headline"), recognition:the(c, "recognition"), press:the(c, "press") }[b];
+    // "headline / slug" are his working words for the line at the head of a card (December 11: "dont love those words"); the site fills it on none of the 50, so it stands blank
+    const lab = `<div class="lab">${b === "headline" ? "Headline / slug" : b[0].toUpperCase() + b.slice(1)}${n > 1 ? " · " + n : ""}</div>`;
+    if (single && n) return `<div class="blk" data-block="${b}" data-ref="${single.id}">${two(single, lab + body[b]())}</div>`;
+    return `<div class="blk${n ? "" : " blank"}" data-block="${b}">${lab}${n ? body[b]() : '<div class="v mute">none</div>'}</div>`; };
+  const film = f.film ? two(f.film, top) : top;
+  const head = `<div style="padding:14px 0 16px"><div style="display:flex;justify-content:space-between;gap:10px"><span class="place">${pad(k, N)} / ${pad(N, N)} · ${c.year}</span><span class="kind">${esc(c.kind)}</span></div>
+      <div class="title" style="font-size:${Math.min(34, Math.max(20, w / 22))}px;line-height:1.08;margin-top:12px">${esc(c.title).replace(" — ", " —<br>")}</div>${watch}</div>`;
+  // The card's own page in three arrangements, the manuscript's way: the same blocks, laid out otherwise. Nothing is added or left out.
+  const words = FULL.filter(b => b !== "stills");
+  if (state.tpl === "words") return `<div class="full t-words" data-tpl="words" style="--a:${shapeOf(c)}">${head}${words.map(blk).join("")}${film}${blk("stills")}</div>`;
+  if (state.tpl === "split") return `<div class="full t-split" data-tpl="split" style="--a:${shapeOf(c)}"><div class="colL">${film}${blk("stills")}</div><div class="colR">${head}${words.map(blk).join("")}</div></div>`;
+  return `<div class="full t-column" data-tpl="column" style="--a:${shapeOf(c)}">${film}${head}${FULL.map(blk).join("")}</div>`;
+}
+function measure(html, w) { let m = $("#measure"); if (!m) { m = document.createElement("div"); m.id = "measure"; $("#scale").appendChild(m); }
+  m.style.width = w + "px"; m.innerHTML = html; const h = Math.ceil(m.scrollHeight); m.innerHTML = ""; return h; }
+const PGAP = 28;                                    // room between one page and the next
+function capacity(n, W, H, i) { const out = capacity0(n, W, H, i); if (out || state.page !== "window") return out;      // in the window, a size too tall for it still shows: one row to a page, running on below
+  const [name, wmin, hmin] = SIZES[i], c = Math.max(1, Math.min(n, Math.floor((W + F.gx) / (wmin + F.gx)))), w = (W - (c - 1) * F.gx) / c; return { i, name, c, r:1, w, h:hmin(w), cap:c, gy:(name === "line" || name === "dot") ? 0 : F.gy }; }
+function capacity0(n, W, H, i) {                    // a forced size: how many to a page, and how many across
+  const [name, wmin, hmin] = SIZES[i]; let out = null;
+  const gy = (name === "line" || name === "dot") ? 0 : F.gy;
+  for (let c = 1; c <= n; c++) {
+    const w = (W - (c-1)*F.gx) / c; if (w < wmin) break;
+    const h = hmin(w), rows = Math.floor((H + gy) / (h + gy)), cap = c * rows;
+    if (rows >= 1 && (!out || cap > out.cap)) out = { i, name, c, r:rows, w, h, cap, gy };
+  }
+  return out;
+}
+// THE PAGE IS THE WINDOW (his word, 13.200: "too much negative space for a sheet we should dynamically resize always"). Until now the page was a sheet of a fixed
+// shape (a laptop's) drawn smaller to fit, so a tall window was left half empty. Now the page is as wide and as tall as the window has room for, drawn at its own size,
+// and it is laid out again whenever the window changes. The fixed sheets (phone, A4, laptop) stay in the testing bar.
+const pageSize = () => { if (state.page !== "window") return PAGES[state.page]; const r = $("#wrap").getBoundingClientRect(); return [Math.max(320, Math.floor(r.width - 40)), Math.max(320, Math.floor(r.height - 40))]; };
+// SOLITAIRE (his word, 13.210: "show me a view where i can see all the cards like solitaire"). Every card is on the table at once, as in a game of patience: each
+// thing is a column, named at its head; its blocks are the cards of that column, each laid a strip lower than the one before and over it, so that every card shows
+// its top edge and the last shows whole. Every block of every thing is there, whatever the page is set to show. The columns are placed by the funnel, all one width;
+// the view sets how many across (as dots 16, as lines 12, in the gallery 8, as large tiles 4). The pointer over a card lifts it to be seen whole.
+const solH = new Map();                              // how tall a card of words is at a width: measured once
+function planSol(W, H) { const cards0 = mixedCards(), c = Math.max(2, ({ dot:16, line:12, "large tile":4 })[state.size] || 8), gx = F.gx, w0 = (W - gx * (c - 1)) / c, dots = state.size === "dot", HEAD = 22;
+  const strip = Math.max(10, Math.round(w0 * 0.2)), blocks = [], boxes = [], z = [], heads = []; let y = 0, nrows = 0;
+  // NO WORDS ARE CUT (his word, 13.211, on a picture of a quotation running out of its card): a card of words is as tall as its words, measured at this width in the
+  // type it will be drawn in; and its first strip is exactly its label, so the card laid over it never cuts a line in half.
+  const fs = Math.max(6, Math.min(14, 0.11 * w0)), wordsOf = (b, card) => b.kind === "credits" ? creditLine(b)[1] : signOf(b, card);
+  const large = state.size === "large tile", DOT = 22, fw = Math.max(5, Math.min(9, 0.22 * w0));
+  const word0 = (b, w) => { const k = ["w", b.id, Math.round(w * 10)].join("|"); if (!solH.has(k)) solH.set(k, measure(`<div style="font-size:${fw}px;line-height:1.05;text-align:center;overflow-wrap:anywhere">${esc(String(b.short))}</div>`, w)); return solH.get(k) + 2; };
+  const tall0 = (b, card, w) => { const k = [b.id, Math.round(w * 10), state.search || ""].join("|"); if (!solH.has(k)) solH.set(k, measure(`<div style="font-size:${fs}px;line-height:1.3;font-weight:400;overflow-wrap:anywhere">${esc(wordsOf(b, card))}</div>`, w)); return strip + solH.get(k) + 3; };
+  for (let r0 = 0; r0 < cards0.length; r0 += c) { const row = cards0.slice(r0, r0 + c), f = funnel(row.map(() => 1), W, { target:w0, under:0 }); let tall = 0;
+    row.forEach((card, i) => { const bx = f.boxes[i], bs = card.blocks.filter(b => b.kind !== "watch"); heads.push({ card, x:bx.left, y, w:bx.w, h:HEAD, row:heads.length, trow:nrows, count:bs.length }); let last = 0;
+      // IN THE LARGE VIEW EVERY PICTURE IS WHOLE (his word, 13.213: "in large mode i should see all images full aspect not slided"): a picture there is not laid under the
+      // next card; only the cards of words overlap, down to their labels. As dots, a card of words is its one word, whole, and is not laid under either.
+      let off = 0; bs.forEach((b, j) => { const ih = isImage(b) ? (dots ? DOT : bx.w / shapeOf(card)) : dots ? word0(b, bx.w) : tall0(b, card, bx.w), side = dots && isImage(b) ? "detail" : "cover";
+        blocks.push({ ref:b.id, card, block:b, side, flipped:coverUp(b) !== (side === "cover") }); boxes.push({ left:bx.left, top:y + HEAD + off, w:bx.w, ih, h:ih, row:nrows }); z.push(j + 1); last = HEAD + off + ih;
+        off += dots || (large && isImage(b)) ? ih + 4 : strip; });      // as dots every card is whole: a hash is a dot, and a dot is not laid under another
+      // the last card is whole, and none before it reaches lower than it: a card taller than what is left of the column ends at the last card's foot (and is whole again when lifted)
+      for (let q = boxes.length - bs.length; q < boxes.length; q++) { const b = boxes[q]; b.full = b.h; b.h = Math.min(b.full, Math.max(strip, y + last - b.top)); }      // never taller than itself
+      tall = Math.max(tall, last || HEAD); });
+    y += tall + 26; nrows++; }
+  return { W, H, usableH:H, blocks, boxes, z, strip, sol:true, funnel:true, heads, cards:blocks.map(x => x.card), L:{ name:"blocks", c, r:nrows, w:w0, h:w0 * 9 / 16, cap:blocks.length, gy:F.gy }, totalH:Math.max(H, y - 26), pages:Math.max(1, Math.ceil(y / H)), forced:true }; }
+function plan() {                                   // what goes where; no drawing here, so it can be checked by itself
+  let [W, H] = pageSize(), usableH = H;
+  if (!isDoc()) return planTiles(W, H);                 // all users, one user, the projects, a project's gallery, or a project shown in place
+  if (state.n === "mixed") {
+    if (state.lay === "sol") return planSol(W, H);
+    const blocks = mixedBlocks();                                         // each: { ref, card, block, flipped }, the block being the one in its card
+    // ROWS ARE AN ALT OF THE GRID, IN EVERY VIEW (his word, 13.207). The view says how large a block is: as dots, 16 across and each picture as its hash; as lines, 12; in the
+    // gallery, 8; as large tiles, 4. Each block in its own shape, through the funnel: a picture in its film's shape, words in a plain box.
+    const lay = state.lay === "box" ? "box" : "row", cards0 = mixedCards();
+    const c = ({ dot:16, line:12, "large tile":4 })[state.size] || Math.max(2, Math.min(24, state.cols)), w = (W - (c - 1) * F.gx) / c, h = still(w) + 16;
+    const dots = state.size === "dot", dotT = Wr => { const per = Math.max(1, Math.floor((Wr + F.gx) / (w + F.gx))); return (Wr - F.gx * (per - 1)) / per; };      // as dots, every place is one square, so they stand on a grid
+    const shapeB = x => dots ? 1 : isImage(x.block) ? shapeOf(x.card) : 16 / 9, target = still(w), under = dots ? 0 : 16, boxes = new Array(blocks.length), mine = new Map(); let y = 0, nr = 0, across = 0, heads = null;
+    blocks.forEach((x, i) => { if (!mine.has(x.card)) mine.set(x.card, []); mine.get(x.card).push(i); });
+    const headW = Math.max(w, Math.min(110, W / 4));      // the head of a row is wide enough to be read, however small the blocks
+    const run = (idx, x0, Wr) => { const f = funnel(idx.map(i => shapeB(blocks[i])), Wr, { target:dots ? dotT(Wr) : target, under, x0, y0:y }); idx.forEach((i, q) => { boxes[i] = f.boxes[q]; }); nr += f.rows; across = Math.max(across, f.across); return f.height; };
+    if (lay === "box") { const idx = cards0.flatMap(k => mine.get(k) || []); if (idx.length) y += run(idx, 0, W) + F.gy; }
+    else { heads = []; cards0.forEach(card => { const idx = mine.get(card) || []; if (!idx.length) return;
+      heads.push({ card, y, row:heads.length, count:idx.length }); y += Math.max(dots ? 30 : h, run(idx, headW + F.gx, W - headW - F.gx)) + F.gy; }); }
+    return { W, H, usableH, blocks, boxes, funnel:true, heads, headW, cards:blocks.map(x => x.card), L:{ name:"blocks", c:across, r:nr, w, h, cap:blocks.length, gy:F.gy }, totalH:Math.max(H, y - F.gy), pages:Math.max(1, Math.ceil(y / H)), forced:true };
+  }
+  // The things, at whatever size and on whatever page, through the funnel and nothing else (his word, 13.207: "fix"). A dot is as wide as its word; a line is as wide
+  // as the page; a tile is as wide as its picture's shape asks. The gallery ("auto") is all of them at once as pictures, at the largest size at which they all fit,
+  // the page drawn a step smaller where need be.
+  const cards = pick(state.n), N = cards.length, shapes = cards.map(shapeOf), PIC = still(W_MED); let f = null, name = "small tile", k = 1;
+  if (state.size === "dot") { meter.font = `${F.label}px ${getComputedStyle(document.body).fontFamily}`; const labs = cards.map(c => (c.label || c.word || "").split(" ")), lines = Math.max(1, ...labs.map(l => l.length));
+    // DOTS STAND ON A GRID (his word, 13.209, on a picture of them each as wide as its own word): every dot's place is one size, as wide as the longest word, so the columns line up.
+    // It is still the funnel: with every shape the same and the size chosen to fill the row exactly, its rows come out as an even grid.
+    const cell = Math.max(F.touch, Math.ceil(Math.max(0, ...labs.flat().map(x => meter.measureText(x).width))) + 8), cols = Math.max(1, Math.min(N, Math.floor((W + F.gx) / (cell + F.gx)))), cw0 = (W - F.gx * (cols - 1)) / cols;
+    name = "dot"; f = funnel(cards.map(() => cw0 / 26), W, { target:26, under:lines * LLINE + 6, gapY:6 }); }
+  else if (state.size === "line") { name = "line"; f = funnel(cards.map(() => W / F.touch), W, { target:F.touch, under:0, gapY:0 }); }
+  else if (state.size === "large tile") { name = "large tile"; f = funnel(shapes, W, { under:UNDER_LARGE, target:Math.min(220, Math.max(120, W / 3)) }); }
+  else if (state.size === "small tile") f = funnel(shapes, W, { under:0, target:96 });
+  else { for (const q of [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5]) { f = funnelFit(shapes, Math.round(W * q), Math.round(H * q), { under:0, min:PIC, max:Math.round(H * q) }); if (f) { k = q; break; } }
+    if (!f) { k = 2.5; f = funnel(shapes, Math.round(W * k), { under:0, target:PIC }); } }
+  W = Math.round(W * k); H = Math.round(H * k); const b0 = f.boxes[0] || { w:0, h:0 }, all = state.size === "auto" || !["dot", "line", "large tile", "small tile"].includes(state.size);
+  return { W, H, usableH:H, k, cards, boxes:f.boxes, funnel:true, L:{ name, i:SIZES.findIndex(z => z[0] === name), c:f.across, r:f.rows, w:b0.w, h:b0.h, cellH:b0.h, gy:F.gy, cap:N },
+    totalH:Math.max(H, f.height), pages:Math.max(1, Math.ceil(f.height / H)), forced:!all };
+}
+function render() {
+  if (WALK && state.side === "hash") state.size = "dot";      // ?walk: on the hash side every page of things is its dots, however it was come to
+  document.body.classList.toggle("d2", state.dims === "2D");
+  document.body.classList.toggle("inframe", !!(projOf(state.n) && projOf(state.n).url) && state.one == null && state.block == null);      // a project shown in place has its own controls: ours step aside, all but the way back
+  $("#wrap").style.top = document.querySelector("header").offsetHeight + "px";      // the controls may wrap onto a third line in a narrow window; the page starts under them
+  const P = plan(), { W, H, cards, L, blocks } = P, N = cards.length, scaleEl = $("#scale");
+  // A MOVE SLIDES (from his manuscript page: the neighbour comes in from the side you moved toward). What is new comes in from that side at its own size; what is left goes out the other.
+  scaleEl.style.setProperty("--strip", (P.strip || 0) + "px");
+  const sl = document.body.classList.contains("noanim") ? null : state.slide, fresh = [], wasOne = render.lastOne; state.slide = null;
+  if (state.one != null) state.lastOne = state.one; render.lastOne = state.one;
+  const avail = $("#wrap").getBoundingClientRect();
+  const fitW = (avail.width - 40) / W, fitH = (avail.height - 40) / H;
+  // one card alone: a double click opens it at the fullest size that fits one page; a pinch (or Escape) pops back up to the doc
+  let one = state.one != null && L ? (blocks ? state.deck.find(c => c.n === state.one) : cards.find(c => c.n === state.one)) : null; if (!one) state.one = null;
+  const inHand = one || (state.block ? (resolve(state.block) || {}).card : null);      // the card whose page, or whose block, is on the stage: its picture's shape sets how wide the page is
+  let oneW = Math.max(SIZES[0][1], Math.min(W, (H - F.head - 4 * F.row) * shapeOf(inHand))); const LS = { name:"full", w:oneW, h:0, c:1, r:1, cap:1, gy:0 };
+  // AT TRUE SIZE. Where the page is drawn a step smaller so that all its tiles fit (13.200), a card or block opened from it would be that much smaller too. Its content
+  // is laid out narrower by that step and then drawn larger by the same, so on the screen its words are their own size and it fills the place it had.
+  const kk = P.k > 1 ? P.k : 1, trueSize = (html, w1) => kk > 1 ? `<div class="truesize" style="width:${w1}px;transform:scale(${kk});transform-origin:0 0">${html}</div>` : html;
+  const full1 = () => fullCard(one, blocks ? one.n : cards.indexOf(one) + 1, blocks ? state.deck.length : N, oneW / kk);
+  let oneHTML = one ? full1() : ""; if (one) LS.h = measure(oneHTML, oneW / kk) * kk;
+  // A card that all but fits the window is drawn a little narrower, so that it does: with nothing left to scroll, a swipe up or down on it is a step, as on his manuscript's stage.
+  if (one && LS.h > H && LS.h < H * 1.3) { oneW = Math.max(200, oneW * (H / LS.h) * 0.98); LS.w = oneW; oneHTML = full1(); LS.h = measure(oneHTML, oneW / kk) * kk; }
+  // one block alone: a double click on a block, in a doc or inside a card in full, pops into it; a pinch comes back one level
+  let ob = state.block ? resolve(state.block) : null; if (!ob || !ob.block || !L) { ob = null; state.block = null; }
+  const obHTML = ob ? blockFull(ob.block, ob.card, oneW / kk) : "", obH = ob ? Math.max(still(oneW), measure(obHTML, oneW / kk) * kk) : 0;
+  const placeBlock = el => { el.style.left = ((W - oneW) / 2) + "px"; el.style.top = "0px"; el.style.width = oneW + "px"; el.style.height = obH + "px";
+    el.innerHTML = `<div class="turn"><div class="side front">${trueSize(obHTML, oneW / kk)}</div><div class="side back">${blockBack(ob.block, ob.card, oneW, obH)}</div></div>`;
+    el.className = "card two" + (el.classList.contains("flipped") ? " flipped" : ""); el.dataset.ref = ob.ref; el.dataset.back = ""; el.dataset.n = ""; el.dataset.title = ob.block.kind + " of " + ob.card.title; el.dataset.marks = ""; el.dataset.page = 0; };
+  const s = Math.min(1, P.pages > 1 && !one && !ob ? fitW : Math.min(fitW, fitH));
+  // a doc that does not fit one page runs on below as one unbroken column of rows: no page breaks are drawn, so none are left as gaps
+  const runOn = !one && !ob && P.pages > 1 && L, rowH = L ? (L.cellH === undefined ? L.h : L.cellH) + L.gy : 0;
+  const totalH = ob ? Math.max(H, obH) : one ? Math.max(H, LS.h) : P.totalH ? P.totalH : runOn ? (P.at ? L.r : Math.ceil(N / L.c)) * rowH - L.gy : H;
+  scaleEl.style.transform = `scale(${s})`; scaleEl.style.width = W + "px"; scaleEl.style.height = totalH + "px";
+  $("#sizer").style.width = (W * s) + "px"; $("#sizer").style.height = (totalH * s) + "px";
+  scaleEl.querySelectorAll(".sheetpage").forEach(e => e.remove());
+  const sh = blocks || !N ? [] : shared(cards);
+  const headText = blocks ? "A doc of three blocks from two cards" : `A doc of ${N} cards` + (sh.length ? " · " + sh.join(" · ") : "");
+  for (let p = 0; p < 1; p++) {
+    const pg = document.createElement("div"); pg.className = "sheetpage"; pg.dataset.p = p;
+    pg.style.top = (p * (H + PGAP)) + "px"; pg.style.width = W + "px"; pg.style.height = totalH + "px";
+    scaleEl.insertBefore(pg, scaleEl.firstChild);
+  }
+  const old = new Map([...scaleEl.querySelectorAll(".card")].map(e => [e.dataset.key, e])), keep = new Set();
+  state.shown = [];
+  if (P.tiles && !one && !ob) P.tiles.forEach((t, i) => { const key = "t:" + t.key; keep.add(key); let el = old.get(key);
+    if (!el) { el = document.createElement("div"); el.className = "card"; el.dataset.key = key; scaleEl.appendChild(el); el.style.left = (t.x + t.w / 2) + "px"; el.style.top = (t.y + t.h / 2) + "px"; el.style.width = "0px"; el.style.height = "0px"; el.getBoundingClientRect(); fresh.push(el); }
+    el.className = "card tile " + t.cls; ["go", "user", "proj", "add", "addproj"].forEach(k => { if (t.data[k] == null) delete el.dataset[k]; else el.dataset[k] = t.data[k]; });
+    el.dataset.ref = ""; el.dataset.n = ""; el.dataset.title = t.title; el.dataset.marks = t.marks || ""; el.dataset.page = 0; el.dataset.place = i + 1;
+    el.style.left = t.x + "px"; el.style.top = t.y + "px"; el.style.width = t.w + "px"; el.style.height = t.h + "px";
+    if (el._html !== t.html) { el.innerHTML = t.html; el._html = t.html; }          // drawn again only when it has changed: a project shown in place is not loaded twice
+    state.shown.push({ key, n:null, title:t.title, page:0, left:t.x, top:t.y, w:t.w, h:t.h }); });
+  if (L) cards.forEach((c, i) => {
+    const key = blocks ? "r:" + blocks[i].ref : "c" + c.n; keep.add(key);
+    let el = old.get(key);
+    if (!el) { el = document.createElement("div"); el.className = "card"; el.dataset.key = key; scaleEl.appendChild(el);
+      el.style.left = (W/2) + "px"; el.style.top = (H/2) + "px"; el.style.width = "0px"; el.style.height = "0px"; el.getBoundingClientRect(); fresh.push(el); }
+    const countedPage = Math.floor(i / L.cap), pageNo = 0, col = P.at ? P.at[i].col : i % L.c, row = P.at ? P.at[i].row : Math.floor(i / L.c);
+    const bx = P.boxes ? P.boxes[i] : null, left = bx ? bx.left : col * (L.w + F.gx), top = bx ? bx.top : row * rowH, cw = bx ? bx.w : L.w, ch = bx ? bx.h : L.h;   // from the funnel, where the page went through it
+    const LL = bx ? Object.assign({}, L, { w:cw, h:ch, ih:bx.ih }) : L;
+    el.dataset.n = blocks ? "" : c.n; el.classList.toggle("gone", !!one && c !== one);
+    el.dataset.ref = blocks ? blocks[i].ref : c.id; el.dataset.back = "";
+    if (ob) {                                          // a block is open alone: it is drawn full, and everything else draws in to nothing where it stands
+      if (blocks && blocks[i].ref === ob.ref) { placeBlock(el); state.shown.push({ key, n:null, title:el.dataset.title, page:0, left:(W - oneW) / 2, top:0, w:oneW, h:obH }); return; }
+      el.classList.add("gone"); const from = c === one && state.from ? state.from : null;
+      el.style.left = (from ? from.left + from.w / 2 : c === one ? W / 2 : left + cw / 2) + "px"; el.style.top = (from ? from.top + from.h / 2 : c === one ? 120 : Math.min(top + ch / 2, H)) + "px"; el.style.width = "0px"; el.style.height = "0px";
+      state.shown.push({ key, n:c.n, title:c.title, page:0, left, top, w:0, h:0 }); return;
+    }
+    if (one && blocks) {                               // a card is open in full, reached up from one of these blocks: the blocks draw in to nothing where they stand
+      el.classList.add("gone"); el.style.left = (left + cw / 2) + "px"; el.style.top = (top + ch / 2) + "px"; el.style.width = "0px"; el.style.height = "0px";
+      state.shown.push({ key, n:c.n, title:c.title, page:0, left, top, w:0, h:0 }); return; }
+    if (one) {
+      el.dataset.title = c.title; el.dataset.marks = marksText(c); el.dataset.page = 0; el.dataset.place = i + 1;
+      if (c !== one && sl && (sl.dx || sl.dy) && c.n === wasOne) {      // the card being left goes out across, whole; then, out of sight, it is put back in its place in the doc
+        el.style.left = ((parseFloat(el.style.left) || 0) - sl.dx * W) + "px"; el.style.top = ((parseFloat(el.style.top) || 0) - sl.dy * H) + "px"; const e2 = el, l2 = left + cw / 2, t2 = Math.min(top + ch / 2, H);
+        setTimeout(() => { if (state.one === c.n || !e2.isConnected) return; e2.style.transition = "none"; e2.style.left = l2 + "px"; e2.style.top = t2 + "px"; e2.style.width = "0px"; e2.style.height = "0px"; e2.getBoundingClientRect(); e2.style.transition = ""; }, 520);
+        state.shown.push({ key, n:c.n, title:c.title, page:0, left, top, w:0, h:0 }); return; }
+      if (c === one && sl && (sl.dx || sl.dy) && wasOne != null && wasOne !== one.n) fresh.push(el);      // and the card come to comes in from the other side, whole
+      if (c !== one) { el.style.left = (left + cw / 2) + "px"; el.style.top = Math.min(top + ch / 2, H) + "px"; el.style.width = "0px"; el.style.height = "0px";
+        state.shown.push({ key, n:c.n, title:c.title, page:0, left, top, w:0, h:0 }); return; }
+      const l1 = (W - LS.w) / 2, t1 = 0;
+      el.style.left = l1 + "px"; el.style.top = t1 + "px"; el.style.width = LS.w + "px"; el.style.height = LS.h + "px";
+      el.innerHTML = `<div class="turn"><div class="side front">${trueSize(oneHTML, oneW / kk)}</div><div class="side back">${back(c, i + 1, N, LS)}</div></div>`;
+      el.classList.add("two"); state.shown.push({ key, n:c.n, title:c.title, page:0, left:l1, top:t1, w:LS.w, h:LS.h }); return;
+    }
+    el.style.left = left + "px"; el.style.top = top + "px"; el.style.width = cw + "px"; el.style.height = ch + "px"; el.style.zIndex = P.z ? P.z[i] : ""; if (bx && bx.full) el.style.setProperty("--full", bx.full + "px"); else el.style.removeProperty("--full");
+    if (P.sol) { el.dataset.t0 = top; el.dataset.h0 = ch; el.dataset.full = bx.full; el.dataset.trow = bx.row; el.dataset.colOf = c.id; } else { delete el.dataset.t0; delete el.dataset.trow; } el.classList.remove("open"); if (L.name !== "full") el.classList.remove("blocksFlipped");
+    if (blocks) {
+      const x = blocks[i], firstOfRun = !P.heads && (i === 0 || blocks[i-1].card !== x.card), tiny = !isImage(x.block) && (state.size === "dot" || (!P.sol && ch < 34));   // too small for its words: its one measured word, small, and never cut
+      el.innerHTML = `<div class="turn"><div class="side front">${blockFront(x.block, x.card, cw, bx && bx.ih)}${firstOfRun ? `<div class="src" title="The project these blocks belong to">${esc(x.card.title)}</div>` : ""}</div><div class="side back">${tiny ? `<div class="sign tinyword" data-sign="${esc(signOf(x.block, x.card))}" data-word="${esc(String(x.block.short))}" title="${esc(x.block.kind + ": " + signOf(x.block, x.card))}">${esc(String(x.block.short))}</div>` : blockBack(x.block, x.card, cw, ch)}</div></div>`;
+      const setting = x.side || state.cfg[x.block.kind]; 
+      if (el.dataset.set !== setting) { el.classList.toggle("flipped", x.flipped); el.dataset.set = setting; }   // the setting turns it; a turn by hand stays until the setting changes
+    } else if (L.name === "dot") el.innerHTML = inner(c, i + 1, N, LL);
+    else if (L.name === "full") { const html = fullCard(c, i + 1, N, cw); if (el._full !== html || !el.querySelector(".full")) { el.innerHTML = `<div class="turn"><div class="side front">${html}</div><div class="side back">${back(c, i + 1, N, { w:cw, h:ch })}</div></div>`; el._full = html; } }
+    else el.innerHTML = `<div class="turn"><div class="side front">${inner(c, i + 1, N, LL)}</div><div class="side back">${back(c, i + 1, N, LL)}</div></div>`;
+    el.classList.toggle("two", !!blocks || L.name !== "dot");
+    el.dataset.title = c.title; el.dataset.marks = marksText(c); el.dataset.page = pageNo; el.dataset.place = i + 1;
+    state.shown.push({ key, n:c.n, title:c.title, page:countedPage, left, top, w:cw, h:ch });
+  });
+  { const oldH = new Map([...scaleEl.querySelectorAll(".mark")].map(e => [e.dataset.key, e])), keepH = new Set();      // the heads of the rows, and the line of the split
+    const mark = (key, cls, top, width, height = L.h, left = 0) => { keepH.add(key); let el = oldH.get(key);
+      if (!el) { el = document.createElement("div"); el.className = cls + " mark"; el.dataset.key = key; el.style.left = left + "px"; el.style.top = top + "px"; el.style.width = width + "px"; el.style.height = "0px"; scaleEl.appendChild(el); el.getBoundingClientRect(); fresh.push(el); }
+      el.style.left = left + "px"; el.style.top = top + "px"; el.style.width = width + "px"; el.style.height = height + "px"; return el; };
+    if (P.heads && !one && !ob) P.heads.forEach(hd => { const el = mark("h:" + hd.card.id, "rowhead", hd.y != null ? hd.y : hd.row * rowH, hd.w || P.headW || L.w, hd.h || (P.headW && state.size === "dot" ? 30 : L.h), hd.x || 0); el.classList.toggle("col", !!P.sol);
+      el.dataset.card = hd.card.n; el.dataset.ref = hd.card.id; el.dataset.row = hd.y != null ? hd.y : hd.row; el.title = "Open " + hd.card.title; if (hd.trow != null) { el.dataset.trow = hd.trow; el.dataset.t0 = hd.y; } else { delete el.dataset.trow; delete el.dataset.t0; }
+      el.innerHTML = `<span class="place">${pad(hd.card.n, state.deck.length)} · ${esc(hd.card.year)}</span><span class="t">${esc(hd.card.title)}</span><span class="n">${hd.count} of ${hd.card.blocks.length} blocks</span>`; });
+    oldH.forEach((e, k) => { if (keepH.has(k)) return; if (document.body.classList.contains("noanim")) return e.remove();
+      if (sl) { e.style.left = ((parseFloat(e.style.left) || 0) - sl.dx * W) + "px"; e.style.top = ((parseFloat(e.style.top) || 0) - sl.dy * H) + "px"; } else e.style.height = "0px";
+      e.dataset.key = "leaving"; setTimeout(() => e.remove(), 520); }); }
+  const born = (key, f0) => { let el = old.get(key); keep.add(key); if (el) return el;      // an element that is not one of the doc's own: it grows out of where its door stood
+    el = document.createElement("div"); el.className = "card"; el.dataset.key = key; el.dataset.born = "1"; scaleEl.appendChild(el); f0 = f0 || { left:W / 2, top:H / 2, w:0, h:0 };
+    el.style.left = f0.left + "px"; el.style.top = f0.top + "px"; el.style.width = f0.w + "px"; el.style.height = f0.h + "px"; el.getBoundingClientRect(); fresh.push(el); return el; };
+  if (one && blocks) {                                 // the card reached up from a block of a doc of blocks
+    const el = born("c" + one.n, state.fromCard || state.from);
+    if (ob) { el.classList.add("gone"); const f0 = state.from || { left:W / 2, top:120, w:0, h:0 }; el.style.left = (f0.left + f0.w / 2) + "px"; el.style.top = (f0.top + f0.h / 2) + "px"; el.style.width = "0px"; el.style.height = "0px"; }
+    else { el.style.left = ((W - LS.w) / 2) + "px"; el.style.top = "0px"; el.style.width = LS.w + "px"; el.style.height = LS.h + "px";
+      el.innerHTML = `<div class="turn"><div class="side front">${trueSize(oneHTML, oneW / kk)}</div><div class="side back">${back(one, one.n, state.deck.length, LS)}</div></div>`;
+      el.className = "card two" + (el.classList.contains("flipped") ? " flipped" : "") + (el.classList.contains("blocksFlipped") ? " blocksFlipped" : "");
+      el.dataset.n = one.n; el.dataset.ref = one.id; el.dataset.back = ""; el.dataset.title = one.title; el.dataset.marks = marksText(one); el.dataset.page = 0; el.dataset.place = one.n; }
+    state.shown.push({ key:"c" + one.n, n:one.n, title:one.title, page:0, left:(W - LS.w) / 2, top:0, w:ob ? 0 : LS.w, h:ob ? 0 : LS.h });
+  }
+  if (ob && !(blocks && blocks.some(x => x.ref === ob.ref))) {   // popped into from a card: the block gets an element of its own, growing out of where it stood in the card
+    const key = "r:" + ob.ref, el = born(key, state.from);
+    el.classList.remove("gone"); placeBlock(el); state.shown.push({ key, n:null, title:el.dataset.title, page:0, left:(W - oneW) / 2, top:0, w:oneW, h:obH });
+  }
+  if (sl) { const sz = $("#sizer"); sz.style.overflow = "hidden"; clearTimeout(render.clip); render.clip = setTimeout(() => { sz.style.overflow = ""; }, 560);   // what slides out is cut at the page's edge
+    fresh.forEach(el => { const l0 = el.style.left, t0 = el.style.top; el.style.transition = "none"; el.style.left = ((parseFloat(l0) || 0) + sl.dx * W) + "px"; el.style.top = ((parseFloat(t0) || 0) + sl.dy * H) + "px";
+      el.getBoundingClientRect(); el.style.transition = ""; el.style.left = l0; el.style.top = t0; }); }
+  old.forEach((e, k) => { if (keep.has(k)) return;
+    if (document.body.classList.contains("noanim")) return e.remove();
+    if (sl) { e.classList.add("gone"); e.style.left = ((parseFloat(e.style.left) || 0) - sl.dx * W) + "px"; e.style.top = ((parseFloat(e.style.top) || 0) - sl.dy * H) + "px"; e.dataset.key = "leaving"; setTimeout(() => e.remove(), 520); return; }
+    // a thing stepped out of (a card or block opened through a door) draws back in to where its door stood; a thing that is simply no longer shown draws in where it stands
+    const f0 = e.dataset.born === "1" ? ((k.startsWith("c") ? state.fromCard : state.from) || { left:W / 2, top:H / 2, w:0, h:0 }) : { left:parseFloat(e.style.left) || 0, top:parseFloat(e.style.top) || 0, w:parseFloat(e.style.width) || 0, h:parseFloat(e.style.height) || 0 };
+    e.classList.add("gone"); e.style.left = (f0.left + f0.w / 2) + "px"; e.style.top = (f0.top + f0.h / 2) + "px"; e.style.width = "0px"; e.style.height = "0px"; e.dataset.key = "leaving"; setTimeout(() => e.remove(), 520); });
+  const b = bound(W, P.usableH), where = { "window":"in this window", "phone":"on a phone", "this pane":"in this pane", "A4 sheet":"on an A4 sheet", "laptop":"on a laptop" }[state.page];
+  const plural = n => n === "small tile" || n === "large tile" ? n + "s" : n + "s";
+  let what;
+  if (blocks) { const on = Object.entries(state.cfg).filter(([k, v]) => v !== "off").map(([k, v]) => `${k === "still" ? "stills" : k === "quotation" ? "quotations" : k} as ${v}s`);
+    what = `All ${docOf("all").refs.length} projects, mixed: ${blocks.length} blocks out of ${new Set(blocks.map(x => x.card)).size} cards (${on.join(", ") || "nothing chosen"}), ${P.heads ? "one project a row, " + (L.c - 1) + " blocks across" : L.c + " across"}${state.sort !== "hand" || state.sortInv ? ", by " + SORT_LABEL[state.sort] + (state.sortInv ? ", turned round" : "") : ""}`; }
+  if (blocks && P.funnel) { const pt = (projOf(state.proj) || {}).title || "", nThings = new Set(blocks.map(x => x.card)).size;      // said as it now is: things, in rows or laid out as solitaire
+    what = P.sol ? `${pt}: solitaire. All ${blocks.length} cards on the table, in ${nThings} columns, ${L.c} across` : `${pt}: ${nThings} things in rows, ${blocks.length} of their blocks`; }
+  else if (P.tiles) { const u = userNow(), us = usersNow(); what = state.n === "users" ? `${us.length} profile${us.length === 1 ? "" : "s"}, and a place to add one. Nothing is above them`
+      : state.n === "user" ? `${u.name}: profile ${us.findIndex(x => x.id === u.id) + 1} of ${us.length}` : state.n === "top" ? `${u.name}: the covers of the top ${projectsOf(u).slice(0, 2).length} projects`
+      : ""; }
+  else if (!L) what = `Not even one ${state.size} fits ${where.replace(/^on |^in /, "")}`;
+  else if (P.forced) what = L.cap >= N ? `${N} cards as ${plural(L.name)} ${where}: all on one page, ${L.c} across`
+      : `${N} cards as ${plural(L.name)} do not fit one page ${where.replace(/^on |^in /, "of ")}: ${L.cap} fit, so they run on below, ${P.pages} pages' worth`;
+  else what = `${N} cards ${where}: ${plural(L.name)}, ${L.c} across by ${L.r} down`;
+  if (L && L.name === "full" && !one && !ob) what = `${N} cards in full ${where}, one under another`;
+  if (one) what = `${one.title}, in full ${where}. Pinch, or press Escape, to go back to the ${blocks ? "blocks" : N + " cards"}`;
+  if (ob) what = `One block alone, ${where}: the ${ob.block.kind} of ${ob.card.title}. Pinch, or press Escape, to go back ${one ? "to the card" : "to the doc"}`;
+  document.title = what; drawSide(); drawMosaics();
+  scaleEl.querySelectorAll(".card").forEach(el => { const r = el.dataset.ref && el.dataset.ref.includes("/") ? resolve(el.dataset.ref) : null;
+    if (r && !el.querySelector(":scope > .upDoor")) el.insertAdjacentHTML("beforeend", `<button class="upDoor${parseFloat(el.style.width) * s < 80 ? " small" : ""}" style="--u:${(1 / s).toFixed(4)}" type="button" data-card="${r.card.n}" aria-label="Up to the card this block is in" title="Up to the card this block is in: ${esc(r.card.title)}"><svg viewBox="0 0 256 256" width="15" height="15" aria-hidden="true"><polyline points="48 160 128 80 208 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/></svg></button>`); });
+  syncNav();
+  setTimeout(syncDock, 0);                               // after window.__folio has been set, just below
+  scaleEl.querySelectorAll(".card").forEach(el => { if (el.querySelector(".turn, .flip") && !el.querySelector(":scope > .turnDot")) el.insertAdjacentHTML("beforeend", '<button class="turnDot" type="button" aria-label="Turn over" title="Turn over"></button>'); });
+  window.__folio = { lay:state.lay, tpl:state.tpl, n:state.n, page:state.page, size:state.size, forced:P.forced, pages:P.pages, layout:L && { name:L.name, c:L.c, r:L.r, w:L.w, h:L.h, cap:L.cap }, bound:b, shown:state.shown, head:headText, say:what, block:ob ? ob.ref : null, one:one ? one.n : null, oneLayout:one ? { w:LS.w, h:LS.h } : null };
+}
+function group(id, items, key) {
+  const g = $(id);
+  items.forEach(v => { const b = document.createElement("button"); b.textContent = v; b.dataset.v = v;
+    b.addEventListener("click", () => { state[key] = isNaN(+v) ? v : +v; if (key === "n" || key === "size") leave(); sync(); render(); }); g.appendChild(b); });
+}
+function sync() {
+  document.querySelectorAll("header button").forEach(b => {
+    const k = b.parentElement.id === "g-cards" ? "n" : b.parentElement.id === "g-page" ? "page" : b.parentElement.id === "g-dims" ? "dims" : b.parentElement.id === "g-blanks" ? "blanks" : b.parentElement.id === "g-lay" ? "lay" : "size";
+    b.setAttribute("aria-pressed", String(state[k]) === b.dataset.v);
+  });
+  { const sv = document.querySelector("#sort-value"); if (sv) { sv.textContent = SORT_LABEL[state.sort] + (state.sortInv ? " ↑" : ""); sv.title = `Projects in ${SORT_LABEL[state.sort]}${state.sortInv ? ", turned round" : ""}. Press to turn the order round.`; } }
+  document.querySelectorAll("#g-mix button").forEach(b => { const st = state.cfg[b.dataset.kind]; b.dataset.s = st; b.querySelector("small").textContent = st;
+    b.title = `${b.dataset.name}: ${{ off:"not shown", cover:"each one shows its cover", detail:"each one shows its detail side" }[st]}. Press to change: off, cover, detail.`; });
+}
+$("#scale").addEventListener("pointerover", e => { const c = e.target.closest(".card"); if (c) c.title = c.dataset.title + " · " + c.dataset.marks; });
+// IN THE SOLITAIRE, A CARD EXPANDED MOVES THE OTHERS OUT OF THE WAY (his word, 13.214: "expanding a line shouldnt cover the others they should move out of the way").
+// The pointer resting on a card that is partly under another opens it to its whole height; the cards under it in its column move down by as much, and, where the
+// column then reaches lower than its row of columns did, every row below moves down too. Nothing is covered. When the pointer leaves, all go back.
+function solExpand(el) { const sc = document.querySelector("#scale"), all = [...sc.querySelectorAll("[data-t0]")].filter(e => e.dataset.key !== "leaving"), cards = all.filter(e => e.classList.contains("card") && !e.classList.contains("gone"));
+  all.forEach(e => { e.style.top = e.dataset.t0 + "px"; if (e.dataset.h0) e.style.height = e.dataset.h0 + "px"; e.classList.remove("open"); }); solExpand.open = null; if (!el || el.dataset.t0 == null) return 0;
+  const col = cards.filter(e => e.dataset.colOf === el.dataset.colOf).sort((a, b) => a.dataset.t0 - b.dataset.t0), i = col.indexOf(el), next = col[i + 1], t0 = +el.dataset.t0, full = +el.dataset.full;
+  const by = next ? Math.max(0, t0 + full + 4 - next.dataset.t0) : 0; el.style.height = full + "px"; el.classList.add("open"); solExpand.open = el; if (!by) return 0;
+  col.slice(i + 1).forEach(e => { e.style.top = (+e.dataset.t0 + by) + "px"; });
+  const row = cards.filter(e => e.dataset.trow === el.dataset.trow), foot = Math.max(...row.map(e => +e.dataset.t0 + +e.dataset.h0)), colFoot = Math.max(...col.map(e => +e.dataset.t0 + +e.dataset.h0)) + by, over = Math.max(0, colFoot - foot);
+  if (over) all.filter(e => +e.dataset.trow > +el.dataset.trow).forEach(e => { e.style.top = (+e.dataset.t0 + over) + "px"; });
+  return by; }
+{ let dwell = null; const sc = $("#scale");
+  sc.addEventListener("pointerover", e => { if (document.body.dataset.lay !== "sol" || e.pointerType === "touch") return; const c = e.target.closest(".card"); if (!c || c === solExpand.open || c.dataset.t0 == null) return; clearTimeout(dwell); dwell = setTimeout(() => solExpand(c), 140); });
+  sc.addEventListener("pointerleave", e => { if (e.pointerType === "touch") return; clearTimeout(dwell); if (solExpand.open) solExpand(null); }); }      // a finger lifted "leaves" too: on touch the bare page puts it back
+// ON TOUCH, THE FIRST TAP EXPANDS (his word, 13.217: "First tap expands"). A finger cannot rest on a card, so in the solitaire the first tap on a card opens it
+// whole as the pointer's rest does, and moves the others out of the way; a second tap on it goes in, as a click does. A tap on the bare page while a card is
+// expanded puts all back, and goes nowhere. Only the card expanded shows its turn dot and up arrow (CSS, hover:none): on every thin strip they caught the taps,
+// since the browser moves a finger's tap onto a button near it.
+const solHidden = el => { const col = [...document.querySelectorAll("#scale .card[data-t0]")].filter(e => e.dataset.colOf === el.dataset.colOf && !e.classList.contains("gone") && e.dataset.key !== "leaving").sort((a, b) => a.dataset.t0 - b.dataset.t0), nx = col[col.indexOf(el) + 1];
+  return +el.dataset.full > +(el.dataset.h0 || el.dataset.full) + 0.5 || (!!nx && +nx.dataset.t0 < +el.dataset.t0 + +el.dataset.full - 0.5); };
+let lastPointer = "mouse"; addEventListener("pointerdown", e => { lastPointer = e.pointerType; }, true);
+$("#wrap").addEventListener("click", e => { if (document.body.dataset.lay !== "sol" || lastPointer !== "touch" || e.target.closest(".turnDot, [data-card], a, video, iframe, input, [contenteditable]")) return;
+  const c = e.target.closest("#scale .card"); if (c && c.dataset.t0 != null && c !== solExpand.open) { e.stopPropagation(); solExpand(c); return; }
+  if (!c && solExpand.open) { e.stopPropagation(); solExpand(null); } }, true);
+// A CLICK IS CLICK IN; ONLY THE DOT TURNS (his word, 13.191: "lets make turn just the corner dot and otherwise click is click in").
+// A click on a card opens that card in full; on a block, in a doc or inside a card, that block alone. A link and the film keep their own click.
+// Until now one click turned and two opened, so the turn had to wait a moment to see whether a second click was coming; nothing waits now.
+const flip = x => { if (!x || !(x.classList.contains("bl") || x.querySelector(".flip, .turn"))) return; const wasBack = x.classList.contains("flipped"); x.classList.toggle("flipped");
+  if (wasBack) nextTracked(x); watchTurned(); };   // each time a thing is turned from its back, the next measured word is put there for the next time
+$("#scale").addEventListener("click", e => { const c = e.target.closest(".card"); e.inScale = true;
+  if (e.target.closest("[contenteditable]")) return;      // a name being written is not a way in
+  const rm = e.target.closest("[data-rm]"); if (rm) { removeUser(rm.dataset.rm); render(); return; }
+  const rp = e.target.closest("[data-rmproj]"); if (rp) { giveProject(state.userId, rp.dataset.rmproj, false); render(); return; }
+  const tile = e.target.closest(".card.tile"); if (tile && !tile.dataset.go) {      // click in, on the screens above a page
+    if (tile.dataset.add) { addUser(); return enter({ n:"user", one:null, block:null }); }
+    if (tile.dataset.addproj) { giveProject(state.userId, tile.dataset.addproj); return void render(); }
+    // A click on a profile goes into its top project, with no second click on that project's cover (his word, 13.212: "i shouldnt have to click in again on the top
+    // project after i already clicked into profile"). The projects' covers are one step up from there. A profile with no projects yet opens on the place to give it some.
+    if (tile.dataset.user) { state.userId = tile.dataset.user; const x = projectsOf(userNow())[0]; if (!x) return enter({ n:"top", one:null, block:null });
+      state.size = "auto"; state.lay = "row"; return enter({ proj:x.id, n:thingsOf(x.id).length, one:null, block:null }); }
+    if (tile.dataset.proj) { state.size = "auto"; state.lay = "row"; return enter({ proj:tile.dataset.proj, n:thingsOf(tile.dataset.proj).length, one:null, block:null }); }      // any project opens on its gallery
+    return void idleUp(e); }
+  const door = e.target.closest("[data-card]"); if (door) return openCard(+door.dataset.card, door.closest(".card") || door);   // up from a block to the card it lives in
+  const dot = e.target.closest(".turnDot"); if (c && dot && WALK) { turnSide(); return void syncDock(); }      // ?walk (his word, 13.220): "flipping one thing should probably flip the whole board"
+  if (c && dot) return flip(dot.parentElement.classList.contains("bl") ? dot.parentElement : c);   // the dot: turn now, every press, however fast
+  if (e.target.closest("a, video, iframe, input")) return;       // a link and the film have their own click
+  // a double click, by habit, is one click in and not two: the second press of it, and any press in the moment after something opens, is let go
+  if (settling(e)) return;
+  if (!c || !popIn(e.target)) idleUp(e); });
+// A CLICK THAT DOES NOTHING TAKES YOU UP (his word, 13.204: "if a click does nothing, take user up"): on the open card away from its blocks, on a block alone,
+// on the bare page beside the things. At the top, where there is no up, it does nothing.
+const settling = e => !document.body.classList.contains("noanim") && (e.detail > 1 || performance.now() - (state.openedAt || 0) < 450);
+function idleUp(e) { if (settling(e) || isTop()) return false; if (WALK && state.block != null) turnSide(true); up(); return true; }      // ?walk: at the bottom, going up turns the board
+$("#wrap").addEventListener("click", e => { if (e.inScale) return; idleUp(e); });      // only a click that began on the bare page; one that began on a thing has been dealt with above
+// Flip the page: everything on it turns over where it stands, and nothing moves. A doc of cards: every card. A doc of blocks: every block.
+// One card in full: the card stays as it is and each of its blocks turns in place. Pressing again turns them back.
+// Less to more of each card. Past the large tile is the card in full: ONE card on the stage, and the others reached across, by side swipes, as on his manuscript page
+// (his words, 13.203: "do we need sheet? look an manuscript aagain", "side swipes"). The sheet is no longer a step; the 50 in full one under another (13.198) are no longer a size.
+// ONE BUTTON FOR THE VIEW (his word, 13.207: "dot to full to gallery one button"): each press is the next of dot, line, large, full, gallery, and round again.
+// Full is one card on the stage with the others across. The gallery is all of them at once as pictures.
+const VIEWS = ["dot", "line", "large tile", "full", "auto"], VIEW_NAME = { dot:"dot", line:"line", "large tile":"large", full:"full", auto:"gallery" }, SIZE_ORDER = ["dot", "line", "small tile", "large tile"];
+const viewNow = () => state.one != null || state.block != null ? "full" : VIEWS.includes(state.size) ? state.size : "auto";
+function fullFrom() { const cs = listHere(), c = cs.find(x => x.n === state.lastOne) || cs[0]; if (c) enter({ one:c.n, block:null }); }
+function nextView() { const now = viewNow(), v = VIEWS[(VIEWS.indexOf(now) + 1) % VIEWS.length]; if ((!isDoc() && now !== "full") || onHash()) return;
+  if (now === "full") { state.size = "auto"; return enter({ one:null, block:null }); }
+  if (v === "full") return fullFrom();
+  state.size = v; state.boardFlipped = false; sync(); render(); }
+function step(d) {
+  if (state.n === "mixed") state.cols = Math.max(2, Math.min(24, state.cols - d));
+  else { const order = SIZE_ORDER, cur = state.size === "auto" ? (window.__folio.layout || {}).name : state.size, i = cur === "sheet" ? order.length : order.indexOf(cur);
+    if (i < 0) return; if (i + d >= order.length) { if (d > 0) return fullFrom(); state.size = order[order.length - 1]; } else state.size = order[Math.max(0, i + d)]; }
+  leave(); sync(); render(); }
+function flipPage() { const sc = $("#scale"), open = sc.querySelector(".card.two:not(.gone)"); state.boardFlipped = !state.boardFlipped;
+  if (state.one != null && state.block == null && open) { open.classList.toggle("blocksFlipped"); watchTurned(); return; }
+  sc.querySelectorAll(".card:not(.gone)").forEach(el => { if (el.dataset.key !== "leaving") flip(el); }); watchTurned(); }
+// Two clicks close together pop in: on a block (in a doc, or inside a card in full), into that block alone; on a card, into that card in full.
+// Up from a block to the card it lives in: the card opens in full, growing out of where the block stood; a pinch comes back.
+// Back and Forward, as in Supermodal's top bar: they travel through the places you have been. A place is which card is open in full and which block alone.
+// Popping in, and going up through a door, are steps forward; a pinch or Escape is Back.
+const hist = { back:[], fwd:[] };
+const here = () => ({ proj:state.proj, n:state.n, lay:state.lay, one:state.one, block:state.block });
+const same = (a, b) => a.proj === b.proj && a.n === b.n && a.lay === b.lay && a.one === b.one && a.block === b.block;
+// The browser's own Back and Forward step through the places too (as his manuscript page does): every place gone to is a step of the browser's history.
+function goTo(p, fromBrowser) { if (!fromBrowser && !document.body.classList.contains("noanim")) { try { history.pushState({ folio:Object.assign({ lay:state.lay }, p) }, ""); } catch (e) {} }
+  state.boardFlipped = false; if (p.proj && p.proj !== state.proj) setProj(p.proj); if (p.lay) state.lay = p.lay; state.n = p.n; state.one = p.one; state.block = p.block; state.openedAt = performance.now(); sync(); render(); }
+function enter(p) { p = Object.assign({ proj:state.proj, n:state.n, lay:state.lay }, p); if (same(p, here())) return; hist.back.push(here()); hist.fwd.length = 0; goTo(p); }
+// UP. Every page has one page above it, except the top card (his words, 13.190: "every page that can have an up should have an up. there can only be
+// one top card ultimately"). A block alone is under its card; a card in full is under the doc it was opened on; a doc is under the top card.
+const isTop = () => state.n === "users" && state.one == null && state.block == null;      // all users: the one screen with nothing above it
+function up() { if (state.block != null) { const r = resolve(state.block); return enter({ one:r.card.n, block:null }); }
+  if (state.one != null) return enter({ one:null, block:null });
+  const to = above(state.n); if (to) return enter({ n:to, one:null, block:null }); }
+function travel(d) { const from = d < 0 ? hist.back : hist.fwd, to = d < 0 ? hist.fwd : hist.back; while (from.length && same(from[from.length - 1], here())) from.pop();
+  if (!from.length) return false; to.push(here()); goTo(from.pop()); return true; }
+function leave() { state.one = null; state.block = null; hist.back.length = 0; hist.fwd.length = 0; }      // a new doc or size: the places been to no longer exist
+function syncNav() { const b = document.querySelector("#nav-back"), f = document.querySelector("#nav-fwd"); if (!b) return;
+  b.disabled = !(hist.back.some(p => !same(p, here())) || state.one != null || state.block != null); f.disabled = !hist.fwd.some(p => !same(p, here()));
+  const u = document.querySelector("#nav-up"); u.disabled = isTop(); u.title = isTop() ? "All profiles: nothing is above them" : state.block != null ? "Up to the card this block is in" : state.one != null ? "Up to the page this card is on" : state.n === "user" ? "Up to all profiles" : state.n === "top" ? "Up to the profile" : "Up to the projects"; }
+// The project in hand, and its things. josdiazcontreras keeps its things where they have always been (the store's cards); any other project holds its own.
+const thingsOf = id => { const x = DECK.projects.find(y => y.id === id); return x && x.cards ? x.cards : DECK.cards; };
+const setProj = id => { state.proj = id; state.deck = thingsOf(id); state.art = 0; };
+const allCards = () => state.proj === "josdiazcontreras" ? docOf("all").refs.map(r => resolve(r).card) : state.deck;                // the project's own order
+// THE LEVELS ABOVE A PAGE (his words, 13.196). "josdiazcontreras is a project with 50 things in it and manuscript is a project those are the top two projects";
+// "theres no user thingy unless i pinch out and then the user is josdiazcontreras tile because thats most recent project cover";
+// "i can swipe left to make a new user or pinch out again and there can be a +".
+// So, from the top down: all users, with a +  >  one user, as one tile  >  that user's projects, by their covers  >  a project  >  its things  >  their blocks.
+// The users and projects that are his are in the store. A user made here by a swipe or the + is kept in this browser only, and has no projects yet.
+const UKEY = "folio.users.v1"; let addedUsers = [];
+function loadUsers() { try { const raw = JSON.parse(localStorage.getItem(UKEY) || "[]"); addedUsers = Array.isArray(raw) ? raw.filter(u => u && u.id && u.name) : []; } catch (e) { addedUsers = []; } }
+function saveUsers() { try { localStorage.setItem(UKEY, JSON.stringify(addedUsers)); } catch (e) {} }
+const usersNow = () => DECK.profiles.map(u => ({ id:u.id, name:u.name, projects:u.projects, own:true })).concat(addedUsers.map(u => ({ id:u.id, name:u.name, projects:u.projects || [], own:false })));
+const userNow = () => usersNow().find(u => u.id === state.userId) || usersNow()[0];
+const projOf = id => DECK.projects.find(x => x.id === id) || null;
+const projectsOf = u => u.projects.map(projOf).filter(Boolean);
+const coverOf = x => x.cover.src || resolve(x.cover.card).card.poster;                 // a project's cover: its own picture, or the cover of its first thing
+const recentOf = u => projectsOf(u).reduce((a, x) => !a || x.changed > a.changed ? x : a, null);   // the project last changed
+// A profile made here can be named, and can be given any of the store's projects, by id; it is kept in this browser only. His own profile is the store's and is not changed here.
+const madeHere = id => addedUsers.find(u => u.id === id) || null;
+function nameUser(id, name) { const u = madeHere(id); name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 40); if (!u || !name) return false; u.name = name; saveUsers(); return true; }
+function giveProject(id, pid, give = true) { const u = madeHere(id); if (!u || !projOf(pid)) return false; u.projects = (u.projects || []).filter(x => x !== pid); if (give) u.projects.push(pid); saveUsers(); return true; }
+function addUser() { const id = "user-" + Date.now().toString(36); addedUsers.push({ id, name:"Profile " + (usersNow().length + 1) }); saveUsers(); state.userId = id; return id; }
+function removeUser(id) { const i = addedUsers.findIndex(u => u.id === id); if (i < 0) return false; addedUsers.splice(i, 1); saveUsers(); if (state.userId === id) state.userId = usersNow()[0].id; return true; }
+const isDoc = () => typeof state.n === "number" || state.n === "mixed";            // a page of the project josdiazcontreras
+const above = n => n === "users" ? null : n === "user" ? "users" : n === "top" ? "user" : "top";
+// MIXED SHAPES (his word, 13.202: "why is manuscript represented as a horizontal if its cover is vertical? bring back supermodal mixed aspects ability").
+// As Supermodal's gallery lays out whole pictures: the things of a row share one height, and each is as wide as its own shape asks. Nothing is cut to fit a common box.
+const shapeOf = x => x && x.aspect > 0 ? x.aspect : 16 / 9;
+// THE FUNNEL (his word, 13.206: "dont fix one by one make a funnel"). Every screen of pictures in the window is laid out by this one function and no other:
+// the profiles, a profile, the projects, the 50 as tiles, and the blocks of mixed, in one run or in rows. It takes the shape of each thing (wide over tall) and lays
+// them in rows as Supermodal's gallery does: the things of a row share one height, each as wide as its shape asks, and a row is as wide as the page; the last row is
+// not stretched. Under each picture is room for its words. Nothing is cut to a common box, and nothing is placed anywhere else.
+function funnel(shapes, W, o) { const gap = o.gap == null ? F.gx : o.gap, gapY = o.gapY == null ? F.gy : o.gapY, under = o.under || 0, n = shapes.length, boxes = new Array(n); let top = o.y0 || 0, rows = 0, across = 0;
+  for (let start = 0; start < n;) { let end = start, total = 0, basis = 0;
+    while (end < n) { const next = Math.min(W, shapes[end] * o.target); if (end > start && basis + gap + next > W + 0.01) break; basis += (end > start ? gap : 0) + next; total += shapes[end]; end++; }
+    const room = W - gap * (end - start - 1), h = end === n ? Math.min(o.target, room / total) : room / total;
+    let left = (o.x0 || 0) + (o.center ? (W - (total * h + gap * (end - start - 1))) / 2 : 0);
+    for (let i = start; i < end; i++) { const w = shapes[i] * h; boxes[i] = { left, top, w, ih:h, h:h + under, row:rows }; left += w + gap; }
+    across = Math.max(across, end - start); top += h + under + gapY; rows++; start = end; }
+  return { boxes, rows, across, target:o.target, height:n ? top - gapY - (o.y0 || 0) : 0 }; }
+// ... and, where they are all to be seen at once, at the largest size at which they all fit the height: the size is searched for, between a least and a most.
+function funnelFit(shapes, W, H, o) { const at = t => funnel(shapes, W, Object.assign({}, o, { target:t })); let lo = o.min, hi = Math.max(o.min, o.max), best = at(lo); if (best.height > H) return null;
+  for (let i = 0; i < 18; i++) { const mid = (lo + hi) / 2, f = at(mid); if (f.height <= H) { best = f; lo = mid; } else hi = mid; } return best; }
+function planTiles(W, H) { const n = state.n, gx = F.gx, tiles = [], s = x => x === 1 ? "" : "s", TXT = 84;
+  const pic = (src, h) => src ? `<img src="${esc(src)}" alt="" style="height:${Math.round(h)}px">` : `<div class="nopic" style="height:${Math.round(h)}px"></div>`,
+    cov = (x, h) => onHash() && x ? `<div class="hashpic" style="height:${Math.round(h)}px">${hashOf(coverThing(x), Math.round(h))}</div>` : pic(x && coverOf(x), h);      // the hash side: a cover is its hash
+  if (n === "users") { const us = usersNow(), hh = Math.max(110, Math.min(220, (H - TXT) / 2)), f = funnel(us.map(u => shapeOf(recentOf(u))).concat([1]), W, { target:hh, under:TXT }), at = i => ({ x:f.boxes[i].left, y:f.boxes[i].top, w:f.boxes[i].w, h:f.boxes[i].h });
+    us.forEach((u, i) => { const r = recentOf(u), ps = projectsOf(u); tiles.push(Object.assign({ key:"u:" + u.id, cls:"usertile", data:{ user:u.id }, title:u.name,
+      html:cov(r, f.boxes[i].ih) + `<div class="lab">Profile</div><div class="title">${esc(u.name)}</div><div class="lab" style="padding-top:3px">${ps.length} project${s(ps.length)}${r ? " · most recent: " + esc(r.title) : ""}</div>` + (u.own ? "" : `<button class="rm" type="button" data-rm="${esc(u.id)}" title="Remove this profile" aria-label="Remove this profile">×</button>`) }, at(i))); });
+    tiles.push(Object.assign({ key:"u:add", cls:"usertile add", data:{ add:"1" }, title:"Add a profile", html:`<div class="plus" style="height:${Math.round(f.boxes[us.length].ih)}px">+</div><div class="lab">New</div><div class="title">profile</div>` }, at(us.length))); }
+  else if (n === "user") { const u = userNow(), us = usersNow(), r = recentOf(u), ps = projectsOf(u), Wu = Math.min(W, 900), f = funnel([shapeOf(r)], Wu, { target:Math.max(120, H - TXT - 30), under:TXT, center:true, x0:(W - Wu) / 2 }), b = f.boxes[0];
+    tiles.push({ key:"u:" + u.id, cls:"usertile one", x:b.left, y:b.top, w:b.w, h:b.h, data:{ user:u.id }, title:u.name,
+      html:cov(r, b.ih) + `<div class="lab">Profile ${us.findIndex(x => x.id === u.id) + 1} of ${us.length}</div><div class="title"${u.own ? "" : ` contenteditable="plaintext-only" spellcheck="false" data-rename="${esc(u.id)}" title="Its name: press to change it"`}>${esc(u.name)}</div><div class="lab" style="padding-top:3px">${ps.length} project${s(ps.length)}${r ? " · most recent: " + esc(r.title) : ""}</div>` }); }
+  else if (n === "top") { const u = userNow(), ps = u.own ? projectsOf(u).slice(0, 2) : projectsOf(u), more = u.own ? [] : DECK.projects.filter(x => !u.projects.includes(x.id)), shapes = ps.map(shapeOf).concat(more.map(() => 1));
+    const f = shapes.length ? funnelFit(shapes, W, Math.max(200, H - 20), { under:TXT, min:40, max:H, center:true }) || funnel(shapes, W, { target:40, under:TXT, center:true }) : null;      // the largest at which they are all seen at once
+    ps.forEach((x, i) => { const b = f.boxes[i]; tiles.push({ key:"p:" + x.id, cls:"projtile", x:b.left, y:b.top, w:b.w, h:b.h, data:{ proj:x.id }, title:x.title,
+      html:cov(x, b.ih) + `<div class="lab">Project · ${x.things} ${esc(x.unit)}</div><div class="title">${esc(x.title)}</div>` + (u.own ? "" : `<button class="rm" type="button" data-rmproj="${esc(x.id)}" title="Take this project from this profile" aria-label="Take this project from this profile">×</button>`) }); });
+    more.forEach((x, i) => { const b = f.boxes[ps.length + i]; tiles.push({ key:"p:add:" + x.id, cls:"projtile addproj", x:b.left, y:b.top, w:b.w, h:b.h, data:{ addproj:x.id }, title:"Give this profile " + x.title,
+      html:`<div class="plus" style="height:${Math.round(b.ih)}px">+</div><div class="lab">Give</div><div class="title">${esc(x.title)}</div>` }); }); }
+  return { W, H, usableH:H, tiles, cards:[], L:{ name:"tiles", c:1, r:1, w:W, h:H, cap:tiles.length, gy:F.gy }, totalH:Math.max(H, ...tiles.map(t => t.y + t.h)), pages:1, forced:false }; }
+const clone = o => JSON.parse(JSON.stringify(o));
+// THE MOVES, as his manuscript has them: across for content, up and down for layout.
+// Inside a card: across is the card before or after in this doc; up and down is the card's own page in another arrangement. In a block alone: across is the block before or after in its card.
+// On a doc: up and down is the page before or after.
+const TPLS = ["column", "split", "words"], TPL_NAME = { column:"One column", split:"Pictures beside words", words:"Words first" };
+const listHere = () => state.n === "mixed" ? mixedCards() : isDoc() ? pick(+state.n) : [];
+function target(dx, dy) {
+  if (dx) { if (state.block != null) { const r = resolve(state.block), bs = r.card.blocks.filter(b => b.kind !== "watch"), b = bs[bs.indexOf(r.block) + dx]; return b ? () => enter({ one:state.one, block:b.id }) : null; }
+    if (state.one != null) { const cs = listHere(), i = cs.findIndex(c => c.n === state.one), arts = i < 0 ? [] : artsOf(cs[i]);
+      if (arts.length > 1) { const j = (state.art || 0) + dx; return arts[j] ? () => { state.art = j; render(); } : null; }      // as on his manuscript: "horizontal for artwork"
+      const c = i < 0 ? null : cs[i + dx]; return c ? () => enter({ one:c.n, block:null }) : null; }
+    if (state.n === "user") { const us = usersNow(), i = us.findIndex(u => u.id === userNow().id), u = us[i + dx];      // across, on a user: the user before or after
+      if (u) return () => { state.userId = u.id; render(); };
+      return dx > 0 && (us[i].own || projectsOf(us[i]).length) ? () => { addUser(); render(); } : null; }                 // past the last: a new user (his word: "swipe left to make a new user")
+    if (isDoc() && state.n !== "mixed") { const a = artsOf(state.deck[0]), i = (state.art || 0) + dx; return a.length > 1 && a[i] ? () => { state.art = i; render(); } : null; }   // across, in a gallery: the artwork before or after
+    return null; }
+  if (state.block != null) return null;
+  if (state.one != null) { const cs = listHere(), i = cs.findIndex(c => c.n === state.one);
+    if (i >= 0 && artsOf(cs[i]).length > 1) { const c = cs[i + dy]; return c ? () => enter({ one:c.n, block:null }) : null; }      // "... vertical for layout": the layout above or below
+    const t = TPLS[TPLS.indexOf(state.tpl) + dy]; return t ? () => { state.tpl = t; render(); } : null; }
+  if (!isDoc()) return null;
+  const at = state.n !== "mixed" ? 0 : state.lay === "sol" ? 2 : 1, to = at + dy;      // three layouts, one under another: the grid, the rows, the solitaire
+  return to >= 0 && to <= 2 ? () => enter({ n:to === 0 ? state.deck.length : "mixed", lay:to === 2 ? "sol" : "row", one:null, block:null }) : null; }      // the grid is above, the rows below
+function move(dx, dy) { const go = target(dx, dy); if (!go) return false; state.slide = { dx, dy }; go(); return true; }
+function syncDock() { const d = id => document.querySelector(id); if (!d("#dock") || !DECK) return;
+  const inProject = isDoc() || state.one != null || state.block != null, v = viewNow();
+  d("#dk-view").textContent = VIEW_NAME[v]; d("#dk-view").disabled = !inProject || onHash(); d("#dk-view").dataset.view = v;
+  d("#dk-flip").disabled = !canFlip(); d("#dk-flip").classList.toggle("on", WALK ? state.side === "hash" : !!state.boardFlipped);
+  d("#dk-empty").setAttribute("aria-pressed", state.blanks === "show"); d("#dk-bar").setAttribute("aria-pressed", document.body.classList.contains("bar"));
+  [["#mv-left", -1, 0], ["#mv-right", 1, 0], ["#mv-up", 0, -1], ["#mv-down", 0, 1]].forEach(([id, dx, dy]) => { d(id).disabled = !target(dx, dy); });
+  { const a = artsOf(state.deck[0]), i = state.art || 0, on = isDoc() && state.n !== "mixed" && state.one == null && state.block == null && a.length > 1; d("#mv-left").title = on && a[i - 1] ? "Artwork: " + a[i - 1].art : "Before"; d("#mv-right").title = on && a[i + 1] ? "Artwork: " + a[i + 1].art : "Next"; }
+  document.body.dataset.lay = state.n === "mixed" ? state.lay : "grid";
+  d("#mv-up").style.top = (document.querySelector("header").offsetHeight + 2) + "px"; document.body.dataset.view = v; }
+// EVERY PAGE CAN BE FLIPPED AND RESET, THE WHOLE BOARD (his word, 13.197). Flip turns over everything that has a back, where it stands (flipPage, above).
+// Reset puts the board back as the page begins: every thing turned by hand turned back, the search emptied, and the page's own settings in place of any changed since it was opened.
+const canFlip = () => WALK ? true : (isDoc() || state.one != null || state.block != null) && !!document.querySelector("#scale .card:not(.gone) .turn, #scale .card:not(.gone) .flip, #scale .card:not(.gone) .bl");
+function resetBoard() {      // everything turned, by the flip or by hand, is turned back; the search is emptied. The view stays as it is
+  document.querySelectorAll("#scale .card.flipped, #scale .bl.flipped").forEach(e => e.classList.remove("flipped"));
+  document.querySelectorAll("#scale .card").forEach(e => { e.classList.remove("blocksFlipped"); delete e.dataset.set; });
+  state.search = ""; state.boardFlipped = false; const qb = document.querySelector("#q"); if (qb) qb.value = ""; sync(); render(); }
+// THE FLIP AT THE BOTTOM, AN ALT (his words, 13.219: "when you get to the bottom you flip and youre at the beginning of the other view? the 'hash' view?";
+// asked which to try first: "Flip at the bottom"). Only with ?walk in the address: without it the page is as it was. The two sides are two walks of the whole
+// thing, not two faces on every card (that reading is the session's that started this one, not his word): down from a profile to a block in pictures and words;
+// one flip at the bottom, at a block alone; and from there back up, every level drawn as its hash and its word, click in staying on that side. The dot view
+// already is the hash side of a page of things, so it is taken as it is. All profiles, with nothing above them, had no back at first; now they have their hashes
+// too (13.221: "top card in hash mode should be hash?"). And at the bottom a click that would go up turns the board as it goes (13.221: "when you get to bottom
+// it doesnt flip and take you back up? it shuold?"): the bottom turns you round, from either side.
+const onHash = () => WALK && state.side === "hash";
+function turnSide(quiet) { if (!WALK) return false;
+  if (state.side === "hash") { state.side = "front"; state.size = state.frontSize || "auto";
+    document.querySelectorAll("#scale .card.flipped, #scale .card.blocksFlipped, #scale .bl.flipped").forEach(e => e.classList.remove("flipped", "blocksFlipped")); }
+  else { state.side = "hash"; state.frontSize = state.size; state.size = "dot"; }      // at every level (13.220, 13.221); first, at the bottom only (13.219)
+  if (!quiet) { sync(); render(); } return true; }
+function drawSide() { const on = onHash(), open = document.querySelector("#scale .card.two:not(.gone)"); document.body.classList.toggle("hashside", on); if (!on || !open) return;
+  if (state.block != null) open.classList.add("flipped"); else if (state.one != null) open.classList.add("blocksFlipped"); }
+const coverThing = x => thingsOf(x.id).find(c => c.id === x.cover.card) || thingsOf(x.id)[0];      // the thing whose picture is a project's cover
+function openCard(n, fromEl) {
+  const sc = $("#scale"), sr = sc.getBoundingClientRect(), k = sr.width / sc.offsetWidth, r = fromEl.getBoundingClientRect();
+  state.fromCard = { left:(r.left - sr.left) / k, top:(r.top - sr.top) / k, w:r.width / k, h:r.height / k };
+  enter({ one:n, block:null }); $("#wrap").scrollTop = 0; }
+function popIn(target) {
+  const hit = target.closest && target.closest("[data-ref]"), ref = hit && hit.dataset.ref, c = target.closest && target.closest(".card");
+  if (ref && ref.includes("/") && state.block == null && resolve(ref)) {
+    const sc = $("#scale"), sr = sc.getBoundingClientRect(), k = sr.width / sc.offsetWidth, r = hit.getBoundingClientRect();
+    state.from = { left:(r.left - sr.left) / k, top:(r.top - sr.top) / k, w:r.width / k, h:r.height / k }; enter({ one:state.one, block:ref }); return true; }
+  if (c && c.dataset.n && state.one == null && state.block == null) { enter({ one:+c.dataset.n, block:null }); return true; }
+  return false; }
+// Pressing the picture of the film plays it, and pressing again pauses it, where the browser's own controls have not already done so.
+// (Found by a real click: in Chrome the play button works and the picture itself does nothing.)
+let filmWas = null;
+$("#scale").addEventListener("pointerdown", e => { const v = e.target.closest("video.film"); filmWas = v ? v.paused : null; }, true);
+$("#scale").addEventListener("click", e => { const v = e.target.closest("video.film"); if (!v || filmWas === null) return;
+  const r = v.getBoundingClientRect(); if (e.clientY > r.bottom - 56 * (r.height / v.offsetHeight)) return;      // the strip of controls along the bottom is the browser's
+  const was = filmWas; setTimeout(() => { if (v.paused === was) was ? v.play().catch(() => {}) : v.pause(); }, 0); });
+// A pinch pops back up from one card to the doc: two fingers on a trackpad (the browser sends it as a wheel with ctrl held), two fingers on glass, or Escape.
+function pop() {
+  if (!isDoc() && state.one == null && state.block == null) { if (isTop()) return false; up(); return true; }   // above the pages, a pinch or Escape is out: one level up
+  if (travel(-1)) return true;                        // a pinch or Escape is Back
+  if (state.block != null) { state.block = null; render(); return true; }      // with nowhere been to, it is one level up: out of a block first, then out of a card
+  if (state.one == null) return false; state.one = null; render(); return true; }
+const FLOOR = 0.72;                                   // how small the card gets under the fingers before it lets go
+let pinchSum = 0, letGo = null, spread0 = 0, pinchDone = false, swipe0 = null;      // pinchDone: this pinch has already taken its one step out
+const fingers = new Map();
+function follow(p) {                                  // p: how far the pinch has closed, 0 to 1
+  const el = (state.one != null || state.block != null) && document.querySelector("#scale .card.two:not(.gone)"); if (!el) return;
+  p = Math.max(0, Math.min(1, p)); el.classList.add("following"); el.style.transform = `scale(${1 - (1 - FLOOR) * p})`; window.__folio.follow = p;
+  if (p >= 1) { release(); pinchDone = true; clearTimeout(letGo); letGo = setTimeout(release, 400); if (WALK) up(); else pop(); } }
+// ?walk: a pinch out is the level behind you, on the side you are on (13.222: "pinching out should take you to the level behind you? like out from a page even in
+// hash should still be the other pages right?"). Without ?walk a pinch on a card or block is still Back.
+function release() {                                  // fingers lifted, or the floor passed: the card goes back to its own size, or on to its place
+  pinchSum = 0; spread0 = 0; pinchDone = false; clearTimeout(letGo); window.__folio && (window.__folio.follow = 0);
+  document.querySelectorAll("#scale .card").forEach(el => { el.classList.remove("following"); el.style.transform = ""; }); }
+// With nothing open, a pinch is one step OUT: from a page to the projects, from the projects to the user, from the user to all users (his words, 13.196:
+// "theres no user thingy unless i pinch out", "or pinch out again"). One pinch takes one step, however long it runs on.
+const outBy = p => { if (pinchDone || p < 1 || isTop()) return; pinchDone = true; pinchSum = 0; up(); };
+addEventListener("wheel", e => { if (!e.ctrlKey) return; e.preventDefault(); clearTimeout(letGo); letGo = setTimeout(release, 260);
+  if (state.one == null && state.block == null) { if (!pinchDone) { pinchSum = Math.max(0, pinchSum + e.deltaY); outBy(pinchSum / 60); } return; }
+  pinchSum = Math.max(0, pinchSum + e.deltaY); follow(pinchSum / 60); }, { passive:false });
+// A SWIPE IS ACROSS. The three functions below are his manuscript page's own, brought over as they stand: one swipe on a trackpad is one step, read from the pace
+// of the scrolling so that what runs on after the fingers lift does not take a second step; and a finger's swipe is a step when it goes far enough or fast enough.
+function createScrollGestureGate() {
+  let held=false,lastWheel=-Infinity,heldAt=-Infinity;
+  let previous=0,peak=0,decayed=false,running=false;
+  let trough=Infinity,rise=0,riseTravel=0,riseBegan=0,travel=0,lows=0,cliff=0;
+  let steps=[];
+  function pace(list,span) {
+    let distance=0,time=0;
+    for(let i=list.length-1;i>=0&&time<span;i--){
+      if(time>=span*.6&&time+list[i].took>span*1.5)break;
+      distance+=list[i].size;time+=list[i].took;
+    }
+    return time?distance/time:0;
+  }
+  const forget=()=>{peak=pace(steps,100);decayed=false;trough=Infinity;rise=0;riseTravel=0;lows=0;};
+  return {
+    get underway(){return travel>=3&&(pace(steps,40)>=.1||travel>=30);},
+    hold(now=lastWheel,preserveMomentum=false){held=true;heldAt=now;if(!preserveMomentum)forget();},
+    release(){held=false;},
+    wheel(now,delta=0,inTransit=false){
+      const size=Math.abs(delta),gap=now-lastWheel,before=pace(steps,100);
+      const silent=gap>160;
+      const carried=silent&&running&&gap<=450&&size>=6&&size<=before*gap*1.5&&size>=before*gap*.25;
+      const paused=silent&&!carried;
+      const reversed=size>=2&&previous!==0&&Math.sign(delta)!==Math.sign(previous);
+      const took=paused?160:Math.min(450,Math.max(4,gap));
+      const pair=steps.length?(size+steps[steps.length-1].size)/(took+steps[steps.length-1].took):size/took;
+      if(!silent&&(lows?pair<cliff*.25:decayed&&before>=.2&&size/took<before*.25)){if(!lows)cliff=before;lows++;}
+      else lows=0;
+      const cancelled=lows>=2;
+      if(paused||reversed||cancelled){travel=0;steps=[];forget();}
+      travel+=size;
+      steps.push({size,took});if(steps.length>24)steps.shift();
+      const level=pace(steps,100),recent=pace(steps,40);
+      peak=Math.max(peak,level);
+      if(!decayed&&level<peak*.55){decayed=true;trough=level;}
+      let renewed=false;
+      if(decayed){
+        if(recent>trough*1.8){if(!rise)riseBegan=now;rise++;riseTravel+=size;}
+        else{rise=0;riseTravel=0;}
+        trough=Math.min(trough,level);
+        renewed=rise>=3&&riseTravel>=6&&now-riseBegan>=30&&now-heldAt>120;
+      }
+      const freshGesture=paused||reversed||cancelled||renewed;
+      running=!paused;
+      lastWheel=now;
+      if(held&&freshGesture&&!inTransit)held=false;
+      previous=delta;
+      return held;
+    }
+  };
+}
+const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+function swipeAxis(dx,dy) {
+  const x=Math.abs(dx), y=Math.abs(dy), distance=Math.max(x,y);
+  if (distance < 12 || (distance < 23 && Math.min(x,y) > .80*distance)) return null;
+  return x >= y ? 'x' : 'y';
+}
+function swipeStep(delta,ms,page) {
+  const d=Math.abs(delta);
+  const enough = d >= clamp(page * .12, 42, 70) || (d >= 24 && ms <= 240 && d/Math.max(ms,1) >= .42);
+  return enough ? -Math.sign(delta) : 0;
+}
+// Here only a swipe across is a step; up and down is left to scroll the page, which the manuscript's one-thing stage never has to do.
+const wheelGate = createScrollGestureGate(); let wheelUntil = -1;
+// UP AND DOWN IS A SWIPE TOO (his words, 13.215: "check original manuscript", "seiping left right up down", "i cant figure out how to get to 'solitaire'"). On his
+// manuscript's board a swipe up or down is the layout above or below. Here a page may be longer than the window and must still scroll, so: a swipe that BEGINS with
+// the page already at its foot (or its head) and pushes on past it is the layout below (or above); any other swipe scrolls, as ever. One swipe, one step, by his gate.
+const yGate = createScrollGestureGate(); let yUntil = -1, yArmed = false, yLast = -1e9;
+function swipeY(e, dy) { const wrap = document.querySelector("#wrap"), now = e.timeStamp || performance.now(), dir = dy > 0 ? 1 : -1,      // by the event's own time: a busy page hands events over late
+  quiet = now < swipeY.quietUntil; if (quiet) { e.preventDefault(); yLast = now; yArmed = false; swipeY.quietUntil = Math.max(swipeY.quietUntil, now + 220); return; }
+  // what runs on after a step does not scroll the page just come to, nor take a second step: it stays quiet for as long as it runs on (draft 43)
+  const atEdge = dir > 0 ? wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 1 : wrap.scrollTop <= 0;
+  if (now - yLast > 220) yArmed = atEdge && !!target(0, dir); yLast = now; if (!yArmed) return;
+  e.preventDefault(); if (yUntil >= 0 && now >= yUntil) { yGate.hold(yUntil, true); yUntil = -1; } if (yUntil >= 0) { yGate.wheel(now, dy, true); return; }
+  if (yGate.wheel(now, dy) || !yGate.underway) return; yGate.hold(now); yUntil = now + 580; swipeY.quietUntil = now + 900; if (move(0, dir)) wrap.scrollTop = 0; }
+swipeY.quietUntil = -1;
+addEventListener("wheel", e => { if (e.ctrlKey || (e.target.closest && e.target.closest("#dock, header"))) return;
+  const sc = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerWidth : 1, dx = e.deltaX * sc, dy = e.deltaY * sc;
+  if (Math.abs(dy) > Math.abs(dx) * 1.15 && dy) return swipeY(e, dy);
+  if (Math.abs(dx) <= Math.abs(dy) * 1.15 || !dx) return;
+  e.preventDefault(); const now = performance.now();
+  if (wheelUntil >= 0 && now >= wheelUntil) { wheelGate.hold(wheelUntil, true); wheelUntil = -1; }
+  if (wheelUntil >= 0) { wheelGate.wheel(now, dx, true); return; }
+  if (wheelGate.wheel(now, dx) || !wheelGate.underway) return;
+  wheelGate.hold(now); wheelUntil = now + 580; move(dx > 0 ? 1 : -1, 0); }, { passive:false });
+addEventListener("gesturestart", e => e.preventDefault());
+addEventListener("gesturechange", e => { e.preventDefault(); if (state.one != null || state.block != null) follow((1 - e.scale) / (1 - FLOOR)); else outBy((1 - e.scale) / (1 - FLOOR)); });
+addEventListener("gestureend", () => release());
+const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); };
+addEventListener("pointerdown", e => { if (e.pointerType !== "touch") return; fingers.set(e.pointerId, e); if (fingers.size === 2) spread0 = spread();
+  swipe0 = fingers.size === 1 ? { x:e.clientX, y:e.clientY, t:e.timeStamp } : null; });
+// THE BOARD FOLLOWS THE FINGER (his manuscript's board does): one finger dragging across carries the page with it; where there is nothing that way it gives a little
+// and no more. Lifted, the page goes on into the step, by the same rule of how far and how fast, or comes back.
+const dragBoard = (dx, dy = 0) => { const el = document.querySelector("#scale"); el.style.transition = "none"; el.style.translate = dx + "px " + dy + "px"; window.__folio && (window.__folio.drag = dx, window.__folio.dragY = dy); };
+const dropBoard = () => { const el = document.querySelector("#scale"); if (!el.style.translate) return; el.style.transition = "translate .22s cubic-bezier(.2,.7,.2,1)"; el.style.translate = "0px 0"; window.__folio && (window.__folio.drag = 0, window.__folio.dragY = 0); setTimeout(() => { el.style.transition = ""; el.style.translate = ""; }, 240); };
+addEventListener("pointermove", e => { if (!fingers.has(e.pointerId)) return; fingers.set(e.pointerId, e);
+  if (fingers.size === 1 && swipe0) { const dx = e.clientX - swipe0.x, dy = e.clientY - swipe0.y; swipe0.axis = swipe0.axis || swipeAxis(dx, dy); if (swipe0.axis === "x") dragBoard(target(dx < 0 ? 1 : -1, 0) ? dx : dx * 0.2); } if (fingers.size === 2 && spread0) { const p = (1 - spread() / spread0) / (1 - FLOOR); if (state.one != null || state.block != null) follow(p); else outBy(p); } });
+["pointerup", "pointercancel"].forEach(t => addEventListener(t, e => { if (!fingers.has(e.pointerId)) return; const two = fingers.size === 2; fingers.delete(e.pointerId); dropBoard(); if (two) return release();
+  if (t === "pointerup" && swipe0) { const dx = e.clientX - swipe0.x, dy = e.clientY - swipe0.y;      // one finger, across: a step, by the manuscript's rule
+    if (swipeAxis(dx, dy) === "x") { const st = swipeStep(dx, e.timeStamp - swipe0.t, innerWidth); if (st) move(st, 0); } }
+  swipe0 = null; }));                                    // one tap of a finger is a click, and a click is click in
+// UP AND DOWN BY A FINGER TOO (left open at draft 42: on glass a drag up or down only scrolled). The trackpad's rule is kept: a drag that BEGINS with the page at its
+// foot (or its head) and pushes on past it carries the board with the finger, as his manuscript's board does both ways; lifted, it is the layout below (or above), by
+// the manuscript's rule of how far and how fast, or comes back. Any other drag scrolls, as ever. Touch events here, not pointer events: once the browser takes a
+// drag to scroll it sends no more pointer events, and a touchmove held back keeps the drag ours.
+let touchY = null;
+addEventListener("touchstart", e => { const wrap = document.querySelector("#wrap"); touchY = null; if (e.touches.length !== 1 || !wrap.contains(e.target)) return; const t = e.touches[0];
+  touchY = { x:t.clientX, y:t.clientY, t:e.timeStamp, head:wrap.scrollTop <= 0, foot:wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 1, dir:0, axis:null }; }, { passive:true });
+addEventListener("touchmove", e => { const g = touchY; if (!g) return; if (e.touches.length !== 1) { touchY = null; return; } const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+  if (!g.axis) { if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return; g.axis = Math.abs(dy) > Math.abs(dx) ? "y" : "x"; const dir = dy < 0 ? 1 : -1;
+    g.dir = g.axis === "y" && (dir > 0 ? g.foot : g.head) && !!target(0, dir) ? dir : 0; }
+  if (!g.dir) return; if (e.cancelable) e.preventDefault(); dragBoard(0, g.dir > 0 ? Math.min(0, dy) : Math.max(0, dy)); }, { passive:false });
+["touchend", "touchcancel"].forEach(ty => addEventListener(ty, e => { const g = touchY; touchY = null; if (!g || !g.dir) return; const dy = e.changedTouches[0].clientY - g.y; dropBoard();
+  if (ty === "touchend" && swipeStep(dy, e.timeStamp - g.t, innerHeight) === g.dir && move(0, g.dir)) document.querySelector("#wrap").scrollTop = 0; }));
+$("#scale").addEventListener("focusout", e => { const t = e.target.closest && e.target.closest("[data-rename]"); if (t && nameUser(t.dataset.rename, t.textContent)) render(); else if (t) render(); });
+$("#scale").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.closest && e.target.closest("[data-rename]")) { e.preventDefault(); e.target.blur(); } });
+addEventListener("popstate", e => { const pl = e.state && e.state.folio; if (!pl) return; hist.back.push(here()); hist.fwd.length = 0; if (pl.lay) state.lay = pl.lay; goTo(pl, true); });
+addEventListener("keydown", e => { if (e.target && (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable)) return; if (e.key === "Escape" || e.key === "Backspace") pop();
+  const mv = { ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1] }[e.key]; if (mv && !e.metaKey && !e.ctrlKey && !e.altKey && move(mv[0], mv[1])) e.preventDefault(); });   // typing in the search box is not a way back
+{ let waitQ = null; $("#q").addEventListener("input", e => { clearTimeout(waitQ); waitQ = setTimeout(() => { state.search = e.target.value; render(); }, 160); }); }
+{ let again = null; const redraw = () => { clearTimeout(again); again = setTimeout(render, 60); }; addEventListener("resize", redraw);      // the window changed: the page is laid out again
+  if (window.ResizeObserver) new ResizeObserver(redraw).observe(document.querySelector("#wrap")); }
+// Is the store kept the way it is meant to be? Blocks in their cards, once; docs only pointing; nothing copied, moved or changed by this page.
+// THE PAGE'S OWN CHECK, written afresh for the page as it now is (13.207). The two before it (every setting on five sheets; the store and every control) described
+// faces, a dock and controls that are gone; they are whole in drafts/draft-38-the-funnel.html. The store itself is checked by ../blocks.py.
+window.__check = async function () {
+  const fails = [], want = (ok, what) => { if (!ok) fails.push(what); }, wait = () => new Promise(r => setTimeout(r, 0)), seen = {}, q = x => document.querySelector(x), qa = x => [...document.querySelectorAll(x)];
+  const was = { page:state.page, n:state.n, size:state.size, lay:state.lay, blanks:state.blanks, userId:state.userId }, addedWas = clone(addedUsers);
+  document.body.classList.add("noanim");
+  const hit = async el => { el.dispatchEvent(new MouseEvent("click", { bubbles:true })); await wait(); }, press = el => el.dispatchEvent(new MouseEvent("click", { bubbles:true }));
+  const near = (a, b, t) => Math.abs(a - b) <= t, wd = e => parseFloat(e.style.width), ht = e => parseFloat(e.style.height), lf = e => parseFloat(e.style.left), tp = e => parseFloat(e.style.top);
+  const cards = () => qa("#scale .card:not(.gone)"), byRef = id => q(`#scale .card[data-ref="${id}"]`), go = async o => { leave(); Object.assign(state, o); state.boardFlipped = false; sync(); render(); await wait(); };
+  const tidy = () => { const W = q("#scale").offsetWidth, rows = new Map(); cards().forEach(e => { const k = Math.round(tp(e)); if (!rows.has(k)) rows.set(k, []); rows.get(k).push(e); });
+    const rs = [...rows.entries()].sort((a, b) => a[0] - b[0]).map(x => x[1].sort((a, b) => lf(a) - lf(b)));
+    return cards().every(e => lf(e) >= -0.5 && lf(e) + wd(e) <= W + 1.5) && rs.every(r => r.every((e, i) => !i || lf(e) >= lf(r[i - 1]) + wd(r[i - 1]) - 0.5)) && rs.every((r, i) => !i || tp(r[0]) >= Math.max(...rs[i - 1].map(e => tp(e) + ht(e))) - 0.5); };
+  // A. the store: frozen, and every block reached through its own card as itself
+  { const b0 = DECK.cards[0].blocks[0], n0 = DECK.cards[0].blocks.length, src0 = b0.src; try { b0.src = "changed"; } catch (e) {} try { DECK.cards[0].blocks.push({ id:"x" }); } catch (e) {}
+    want(b0.src === src0 && DECK.cards[0].blocks.length === n0, "the store let itself be changed");
+    want(state.deck === DECK.cards && DECK.cards.every(c => c.blocks.every(b => { const r = resolve(b.id); return r && r.block === b && r.card === c; })), "a block is not reached through its own card, as itself");
+    want(DECK.profiles.length === 1 && DECK.projects.length === 2, "the store does not hold one profile and two projects"); }
+  // B. the levels: the projects; up, the profile; up, all profiles; and down again
+  { await go({ page:"window", n:"top", size:"auto" }); const nu = q("#nav-up"), tl = c => qa("#scale .card.tile" + (c || ""));
+    want(tl(".projtile").map(t => t.dataset.proj).join() === "josdiazcontreras,manuscript" && !q("#scale .usertile") && !nu.disabled, "the projects' two covers are not there with no profile in sight");
+    const dims = tl(".projtile").map(t => ({ id:t.dataset.proj, w:wd(t), h:parseFloat(t.querySelector("img").style.height) }));
+    want(dims.length === 2 && dims.every(d => near(d.w / d.h, projOf(d.id).aspect, 0.03)) && near(dims[0].h, dims[1].h, 1.5) && dims[1].w < dims[1].h, "the covers are not each in its own shape at one height, the manuscript upright");
+    nu.click(); await wait(); want(state.n === "user" && tl(".usertile").length === 1 && /Profile/.test(tl(".usertile")[0].textContent) && recentOf(userNow()).id === "josdiazcontreras" && tl(".usertile")[0].querySelector("img").getAttribute("src") === coverOf(recentOf(userNow())), "up from the projects is not the profile, one tile, pictured by the cover of the project last changed");
+    nu.click(); await wait(); want(state.n === "users" && nu.disabled && tl(".usertile.add").length === 1 && /profile/.test(tl(".usertile.add")[0].textContent), "up from the profile is not all profiles with a plus, where up is off");
+    await hit(tl(".usertile:not(.add)")[0]); want(state.proj === "josdiazcontreras" && state.n === 50 && cards().length === 50 && viewNow() === "auto", "a click on a profile does not go straight into its top project");
+    nu.click(); await wait(); want(state.n === "top" && tl(".projtile").length === 2, "up from the top project is not the projects' covers"); nu.click(); await wait(); await hit(tl(".usertile")[0]); want(state.n === 50 && state.proj === "josdiazcontreras", "a click on the one profile's tile does not go into its top project either"); nu.click(); await wait();
+    const pinch = async () => { release(); dispatchEvent(new WheelEvent("wheel", { deltaY:70, ctrlKey:true, bubbles:true, cancelable:true })); await wait(); release(); };
+    await pinch(); want(state.n === "user", "a pinch out from the projects is not the profile"); const nU = usersNow().length; move(1, 0); await wait();
+    want(usersNow().length === nU + 1 && !userNow().own && /^Profile /.test(userNow().name) && !target(1, 0), "across from the last profile does not make one new profile and no more");
+    await pinch(); const rm = q("#scale .card.usertile [data-rm]"); want(state.n === "users" && !!rm, "all profiles does not show the new one, removable"); if (rm) await hit(rm); want(usersNow().length === nU, "a profile made here cannot be removed");
+    addedUsers = addedWas; saveUsers(); state.userId = usersNow()[0].id; await go({ n:"top" });
+    await hit(tl(".projtile")[1]); want(state.proj === "manuscript" && state.n === 62 && cards().length === 62 && !q("#scale iframe") && viewNow() === "auto" && getComputedStyle(q("#dock")).display !== "none" && !nu.disabled && !!plan().funnel, "the manuscript does not open on its own gallery of 62, through the funnel, as any project does");
+    want(cards().every(e => { const c = resolve(e.dataset.ref).card, im = e.querySelector(".side.front img"); return c.id.startsWith("manuscript-") && im.getAttribute("src") === c.poster && near(wd(e) / parseFloat(im.style.height), 0.68, 0.03); }), "a thing of the manuscript is not its own cover, upright");
+    nu.click(); await wait(); want(state.n === "top", "up from the manuscript's gallery is not the projects"); await hit(tl(".projtile")[0]); want(state.proj === "josdiazcontreras" && state.n === 50 && cards().length === 50 && viewNow() === "auto", "josdiazcontreras does not open on its gallery of 50");
+    q("#nav-back").click(); await wait(); q("#nav-back").click(); await wait(); want(state.proj === "manuscript" && cards().length === 62, "Back does not return into the other project"); setProj("josdiazcontreras"); seen.levels = 1; }
+  // C. every view, on every sheet and in the window, in the grid and in the rows: all through the funnel
+  { const pages = ["window", "phone", "this pane", "A4 sheet", "laptop"], W = () => q("#scale").offsetWidth, kOf = c => ((the(c, "film") || the(c, "still") || {}).short || 2);
+    for (const pid of ["josdiazcontreras", "manuscript"]) { setProj(pid); const N = state.deck.length;
+    for (const page of (pid === "manuscript" ? ["window", "phone"] : pages)) for (const size of ["auto", "dot", "line", "large tile"]) { await go({ page, n:N, size, lay:"row" }); const cs = cards(), P = plan(), here = `the ${N} of ${pid} as ${VIEW_NAME[size]} on ${page}`; seen.settings = (seen.settings || 0) + 1;
+      want(cs.length === N && !!P.funnel, `${here}: not all ${N} drawn, through the funnel`); want(tidy(), `${here}: a thing is off the page or over another`); want(!q("#scale .ring"), `${here}: an unlabelled ring`);
+      if (size === "auto") want(P.totalH <= P.H + 0.5 && cs.every(e => { const c = resolve(e.dataset.ref).card, fr = e.querySelector(".side.front"), im = fr.querySelector("img"); return im && fr.children.length === 1 && !fr.textContent.trim() && im.getAttribute("src") === c.poster && near(wd(e) / parseFloat(im.style.height), shapeOf(c), 0.03); }), `${here}: a tile is not its picture alone in its own shape, or they are not all seen at once`);
+      if (size === "dot") { const lefts = [...new Set(cs.map(e => Math.round(lf(e))))].sort((a, b) => a - b), tops = [...new Set(cs.map(e => Math.round(tp(e))))].sort((a, b) => a - b);
+        want(cs.every(e => near(wd(e), wd(cs[0]), 0.5) && near(ht(e), ht(cs[0]), 0.5)) && lefts.every((x, i) => i < 2 || near(x - lefts[i - 1], lefts[1] - lefts[0], 1.5)) && tops.every((y, i) => i < 2 || near(y - tops[i - 1], tops[1] - tops[0], 1.5)) && cs.length <= lefts.length * tops.length, `${here}: the dots do not stand on an even grid`); }
+      if (size === "dot") want(cs.every(e => { const c = resolve(e.dataset.ref).card, cv = e.querySelector(".face.front canvas.mosaic.dot"), tg = e.querySelector(".tag"); return cv && cv.dataset.src === c.poster && +cv.dataset.k === kOf(c) && tg && tg.dataset.label === (c.label || "") && tg.scrollWidth <= e.clientWidth + 1 && !!e.querySelector(".face.back img") && !e.querySelector("svg.dot"); }), `${here}: a dot is not its cover's hash over its word, whole, with the cover behind`);
+      if (size === "line") want(cs.every(e => { const c = resolve(e.dataset.ref).card, t = e.querySelector(".title"); return t && t.textContent === c.title && near(wd(e), W(), 1.5) && !e.querySelector(".marks"); }), `${here}: a line is not its title across the page, with no marks`);
+      if (size === "large tile") want(cs.every(e => { const c = resolve(e.dataset.ref).card, fr = e.querySelector(".side.front"), im = fr.querySelector("img"), hs = fr.querySelector(".hashes"); return im && hs && +hs.querySelector("canvas.mosaic.dot").dataset.k === kOf(c) && hs.querySelector(".word").dataset.label === (c.label || "") && !fr.querySelector(".title, .place") && near(wd(e) / parseFloat(im.style.height), shapeOf(c), 0.03); }), `${here}: a large tile is not its picture with its two hashes under it`);
+      want(!!target(0, 1) && !target(0, -1), `${here}: from the grid there is not one move, down`); move(0, 1); await wait(); const cells = cards(), hs = qa("#scale .rowhead"), P2 = plan(), pics = cells.filter(e => isImage(resolve(e.dataset.ref).block));
+      want(state.n === "mixed" && viewNow() === size && !!P2.funnel && hs.length === N && state.lay === "row" && !!target(0, -1) && !!target(0, 1), `${here}: down is not the rows in the same view, one for each thing, with the way back up and the way on down`);
+      want(pics.length >= N && pics.every(e => near(wd(e) / (ht(e) - (size === "dot" ? 0 : 16)), size === "dot" ? 1 : shapeOf(resolve(e.dataset.ref).card), 0.05)) && cells.every(e => lf(e) >= wd(hs[0]) - 0.5 && lf(e) + wd(e) <= W() + 1.5), `${here}, rows: a picture is not in its own shape, or a block is off the page`);
+      want(hs.every(h => { const own = cells.filter(e => e.dataset.ref.startsWith(h.dataset.ref + "/")), t = tp(h), nx = hs.map(tp).filter(v => v > t).sort((a, b) => a - b)[0]; return own.length && own.every(e => tp(e) >= t - 0.5 && (nx == null || tp(e) + ht(e) <= nx + 0.5)); }), `${here}, rows: a project's blocks stray from its row`);
+      if (size === "dot") want(pics.every(e => e.classList.contains("flipped") && e.querySelector(".side.back canvas.mosaic")) && cells.every(e => near(wd(e), wd(cells[0]), 0.5) && near(ht(e), ht(cells[0]), 0.5)) && new Set(cells.map(e => Math.round(lf(e)))).size <= 16, `${here}, rows: a picture is not its hash, or the dots are not on a grid`);
+      want(cells.filter(e => !isImage(resolve(e.dataset.ref).block)).every(e => { const sg = e.querySelector(".side.back .sign"); if (!sg) return false; if (sg.classList.contains("tinyword")) return sg.textContent === String(resolve(e.dataset.ref).block.short) && (size === "dot" || ht(e) < 34) && sg.scrollHeight <= sg.clientHeight + 1 && sg.scrollWidth <= sg.clientWidth + 1; const m = sg.querySelector(".main"); return sg.scrollHeight <= sg.clientHeight + 1 && sg.scrollWidth <= sg.clientWidth + 1 && (!m || m.scrollWidth <= m.clientWidth + 1); }), `${here}, rows: a block of words is cut by its cell, or one too small to read is not its measured word`); want(!q("#scale .sign svg.dot"), `${here}, rows: a bare dot stands for a block of words`);
+      // the solitaire, under the rows: every block of every thing a card in its thing's column, each a strip lower than the one before and over it
+      move(0, 1); await wait(); { const P3 = plan(), pile = cards(), cols = qa("#scale .rowhead"), all = state.deck.reduce((a, c) => a + c.blocks.filter(b => b.kind !== "watch").length, 0);
+        want(state.lay === "sol" && viewNow() === size && !!P3.funnel && cols.length === N && pile.length === all && !target(0, 1) && !!target(0, -1), `${here}, solitaire: not every block of every thing is a card on the table, one column a thing`);
+        want(cols.every(h => { const own = pile.filter(e => e.dataset.ref.startsWith(h.dataset.ref + "/")).sort((a, b) => tp(a) - tp(b)), c = resolve(h.dataset.ref).card; return own.length === c.blocks.filter(b => b.kind !== "watch").length && own.every(e => near(lf(e), lf(h), 0.5) && near(wd(e), wd(h), 0.5))
+          && near(tp(own[0]), tp(h) + ht(h), 0.5) && own.every((e, i) => { if (!i) return true; const pv = own[i - 1], pic = isImage(resolve(pv.dataset.ref).block), clear = size === "dot" || (size === "large tile" && pic);      // a card left whole: the next is under it, not over it
+            return +e.style.zIndex > +pv.style.zIndex && (clear ? tp(e) >= tp(pv) + ht(pv) - 0.5 && near(ht(pv), parseFloat(pv.style.getPropertyValue("--full")), 0.5) : near(tp(e) - tp(pv), P3.strip, 0.5)); }); }), `${here}, solitaire: a column's cards are not under its head, each a strip lower than the one before and over it (or, where a card is to show whole, clear of it)`);
+        if (size === "large tile") want(pile.filter(e => isImage(resolve(e.dataset.ref).block)).every(e => { const im = e.querySelector(".side.front img"); return im && near(wd(e) / parseFloat(im.style.height), shapeOf(resolve(e.dataset.ref).card), 0.05) && near(ht(e), parseFloat(im.style.height), 1); }), `${here}, solitaire: in the large view a picture is not whole in its own shape`);
+        if (size === "dot") want(pile.filter(e => isImage(resolve(e.dataset.ref).block)).every(e => e.classList.contains("flipped") && near(ht(e), 22, 0.5) && !!e.querySelector(".side.back canvas.mosaic")), `${here}, solitaire: as dots a picture is not its hash, whole`);
+        // a card expanded moves the others out of the way, and all go back
+        { const strips = pile.filter(e => +e.dataset.full > ht(e) + 4 || (() => { const col = pile.filter(x => x.dataset.colOf === e.dataset.colOf).sort((a, b) => tp(a) - tp(b)), nx = col[col.indexOf(e) + 1]; return nx && tp(nx) < tp(e) + +e.dataset.full; })()), e0 = strips[Math.floor(strips.length / 3)];
+          if (e0) { const base = qa("#scale [data-t0]").map(e => e.style.top + "/" + e.style.height).join(), col = pile.filter(x => x.dataset.colOf === e0.dataset.colOf).sort((a, b) => +a.dataset.t0 - +b.dataset.t0), i = col.indexOf(e0), others = pile.filter(x => x.dataset.colOf !== e0.dataset.colOf && x.dataset.trow === e0.dataset.trow), ot = others.map(tp).join();
+            const by = solExpand(e0); want(by > 0 && near(ht(e0), +e0.dataset.full, 0.5) && col.slice(i + 1).every(x => near(tp(x), +x.dataset.t0 + by, 0.5)) && tp(col[i + 1]) >= tp(e0) + ht(e0) - 0.5 && col.slice(0, i).every(x => near(tp(x), +x.dataset.t0, 0.5)) && others.map(tp).join() === ot, `${here}, solitaire: a card expanded is not whole with those under it moved down by as much, the rest of its row left be`);
+            const lower = qa("#scale [data-t0]").filter(x => +x.dataset.trow > +e0.dataset.trow), foot = Math.max(...pile.filter(x => x.dataset.trow === e0.dataset.trow).map(x => tp(x) + ht(x)));
+            want(lower.every(x => tp(x) >= foot - 0.5 || x.classList.contains("rowhead") && tp(x) >= foot - 0.5), `${here}, solitaire: a column grown longer runs into the row below`);
+            solExpand(null); want(qa("#scale [data-t0]").map(e => e.style.top + "/" + e.style.height).join() === base && !q("#scale .card.open"), `${here}, solitaire: with the pointer gone, the cards do not all go back`); seen.expand = (seen.expand || 0) + 1; } }
+        if (size === "dot") want(pile.filter(e => !isImage(resolve(e.dataset.ref).block)).every(e => { const sg = e.querySelector(".side.back .sign.tinyword"); return sg && sg.textContent === String(resolve(e.dataset.ref).block.short) && sg.scrollHeight <= sg.clientHeight + 1 && sg.scrollWidth <= sg.clientWidth + 1; }) && !q("#scale .sign svg.dot"), `${here}, solitaire: as dots a card of words is not its measured word, whole`);
+        want(P3.strip >= 10 && pile.every(e => lf(e) >= -0.5 && lf(e) + wd(e) <= W() + 1.5) && new Set(cols.map(h => Math.round(wd(h)))).size === 1, `${here}, solitaire: a card shows less than a strip, or is off the page, or the columns are not one width`);
+        if (size !== "dot") { const lastOf = new Set(cols.map(h => pile.filter(e => e.dataset.ref.startsWith(h.dataset.ref + "/")).sort((a, b) => tp(b) - tp(a))[0]));      // what shows of a card of words: its label on its strip; and, on the last of a column, all of it
+          want(pile.filter(e => !isImage(resolve(e.dataset.ref).block)).every(e => { const sg = e.querySelector(".side.back .sign"), rl = sg && sg.querySelector(".role"); if (!sg || sg.classList.contains("tinyword")) return false;
+            return sg.scrollWidth <= sg.clientWidth + 1 && (!rl || near(rl.offsetHeight, P3.strip, 1)) && (!lastOf.has(e) || sg.scrollHeight <= sg.clientHeight + 1); }), `${here}, solitaire: a card of words that shows whole is cut, or a strip is not exactly its label`); }
+        want(cols.every(h => { const own = pile.filter(e => e.dataset.ref.startsWith(h.dataset.ref + "/")).sort((a, b) => tp(a) - tp(b)), foot = tp(own[own.length - 1]) + ht(own[own.length - 1]); return own.every(e => tp(e) + ht(e) <= foot + 0.5) && near(ht(own[own.length - 1]), parseFloat(own[own.length - 1].style.getPropertyValue("--full")), 0.5); }), `${here}, solitaire: the last card of a column is not whole, or a card before it reaches lower`);
+        const rowsOf = new Map(); cols.forEach(h => { const k = Math.round(tp(h)); if (!rowsOf.has(k)) rowsOf.set(k, []); rowsOf.get(k).push(h); }); const tops = [...rowsOf.keys()].sort((a, b) => a - b);
+        want(tops.every((t, i) => !i || t >= Math.max(...pile.filter(e => rowsOf.get(tops[i - 1]).some(h => e.dataset.ref.startsWith(h.dataset.ref + "/"))).map(e => tp(e) + ht(e))) - 0.5), `${here}, solitaire: one row of columns runs into the next`); }
+      move(0, -1); await wait(); want(state.lay === "row" && qa("#scale .rowhead").length === N, `${here}: up from the solitaire is not the rows`);
+      move(0, -1); await wait(); want(state.n === N && cards().length === N && viewNow() === size, `${here}: up from the rows is not the grid again, in the same view`); } }
+    setProj("josdiazcontreras");
+    want(!/best\(|capacity\(/.test(plan.toString()) && (plan.toString().match(/funnel(Fit)?\(/g) || []).length >= 6, "the page's plan places things by some way other than the funnel"); }
+  // C2. across, in the manuscript's gallery, is the next artwork; and a card opened from a page drawn smaller is at true size
+  { setProj("manuscript"); await go({ page:"window", n:state.deck.length, size:"auto" }); const arts = artsOf(state.deck[0]), shows = i => cards().every(e => { const c = resolve(e.dataset.ref).card; return e.querySelector(".side.front img").getAttribute("src") === c.blocks[i].src; });
+    want(arts.length === 3 && shows(0) && !!target(1, 0) && !target(-1, 0), "the manuscript's gallery does not begin on its first artwork with the next across");
+    move(1, 0); await wait(); want(state.art === 1 && shows(1) && cards().length === 62 && !!target(-1, 0), "across is not every thing in its second artwork"); move(1, 0); await wait(); want(state.art === 2 && shows(2) && !target(1, 0), "across again is not the third artwork, the last");
+    await go({ size:"dot" }); want(cards().every(e => { const c = resolve(e.dataset.ref).card, cv = e.querySelector("canvas.mosaic.dot"); return cv.dataset.src === c.blocks[2].src && +cv.dataset.k === c.blocks[2].short; }), "a dot is not the hash of the artwork in hand");
+    move(-1, 0); await wait(); move(-1, 0); await wait(); want(state.art === 0, "back across is not the first artwork again"); setProj("josdiazcontreras"); await go({ n:50, size:"auto" }); want(!target(1, 0) && !target(-1, 0), "a project with one cover a thing has a move across in its gallery");
+    // on a phone's sheet the 50 do not fit as pictures at their own size, so the page is drawn a step smaller: the case to check. "True size" is measured against the sheet's own.
+    await go({ page:"phone", n:50, size:"auto" }); const P = plan(), pageScale = () => new DOMMatrix(getComputedStyle(q("#scale")).transform).a / (q("#sizer").offsetWidth / pageSize()[0]); want(P.k > 1, "on a phone's sheet the gallery is not drawn a step smaller (so there is nothing to check)");
+    await hit(byRef(pick(50)[1].id).querySelector(".side.front")); const ts = q("#scale .card.two:not(.gone) .truesize"), m = ts ? new DOMMatrix(getComputedStyle(ts).transform).a : 0, oc = cards()[0], sc = pageScale();
+    want(!!ts && near(m * sc, 1, 0.02) && near(ts.getBoundingClientRect().width, oc.getBoundingClientRect().width, 1.5), `a card opened from a page drawn smaller is not at true size (drawn at ${Math.round(m * sc * 100)}%)`);
+    const b0 = oc.querySelector(".bl[data-ref]"); await hit(b0.querySelector(".blf")); const t2 = q("#scale .card.two:not(.gone) .truesize"); want(!!t2 && near(new DOMMatrix(getComputedStyle(t2).transform).a * pageScale(), 1, 0.02), "a block opened from there is not at true size"); seen.art = arts.length; }
+  // C3. a profile made here can be named and given projects; the board follows a finger and lets go into the step
+  { await go({ page:"window", n:"users" }); const tl = c => qa("#scale .card.tile" + (c || "")), nU = usersNow().length; await hit(tl(".usertile.add")[0]); const uid = userNow().id, nm = q("#scale .usertile [data-rename]");
+    want(state.n === "user" && !userNow().own && !!nm && nm.isContentEditable, "a profile made here has no name that can be written"); if (nm) { nm.textContent = "  Studio   two "; nm.dispatchEvent(new FocusEvent("focusout", { bubbles:true })); await wait(); }
+    want(userNow().name === "Studio two" && /Studio two/.test(q("#scale .usertile").textContent) && JSON.parse(localStorage.getItem(UKEY)).some(u => u.id === uid && u.name === "Studio two"), "the name written is not the profile's name, kept in the browser");
+    await hit(q("#scale .usertile img, #scale .usertile .nopic")); want(state.n === "top" && tl(".projtile.addproj").length === 2 && tl(".projtile:not(.addproj)").length === 0, "a new profile's projects are not two places to give it one");
+    await hit(tl(".projtile.addproj").find(t => t.dataset.addproj === "manuscript")); want(userNow().projects.join() === "manuscript" && tl(".projtile:not(.addproj)").length === 1 && tl(".projtile.addproj").length === 1, "a project given is not held by the profile");
+    await hit(tl(".projtile:not(.addproj)")[0]); want(state.proj === "manuscript" && cards().length === 62, "a project given to a profile does not open"); q("#nav-up").click(); await wait(); q("#nav-up").click(); await wait();
+    want(state.n === "user" && recentOf(userNow()).id === "manuscript" && q("#scale .usertile img").getAttribute("src") === coverOf(projOf("manuscript")), "the profile is not pictured by the cover of the project it now holds"); q("#scale .usertile img").dispatchEvent(new MouseEvent("click", { bubbles:true })); await wait(); want(state.proj === "manuscript" && cards().length === 62, "a click on a profile made here does not go into the project it holds"); q("#nav-up").click(); await wait();
+    await hit(q("#scale [data-rmproj]")); want(userNow().projects.length === 0 && tl(".projtile.addproj").length === 2, "a project cannot be taken from a profile made here");
+    want(!nameUser(DECK.profiles[0].id, "x") && !giveProject(DECK.profiles[0].id, "manuscript", false) && DECK.profiles[0].projects.length === 2, "his own profile can be changed from here"); removeUser(uid); want(usersNow().length === nU, "the profile made for this check is not gone");
+    addedUsers = addedWas; saveUsers(); state.userId = usersNow()[0].id; setProj("josdiazcontreras");
+    await go({ page:"window", n:50, size:"auto" }); await hit(byRef(pick(50)[1].id).querySelector(".side.front")); const sc = q("#scale"), ev = (t, x, y) => dispatchEvent(new PointerEvent(t, { pointerId:7, pointerType:"touch", clientX:x, clientY:y, bubbles:true }));
+    ev("pointerdown", 300, 300); ev("pointermove", 280, 302); ev("pointermove", 210, 303); want(parseFloat(sc.style.translate) === -90, `the board does not follow the finger across (${sc.style.translate})`);
+    ev("pointerup", 180, 303); await wait(); want(window.__folio.one === pick(50)[2].n, "lifted after a long drag, the board does not go on to the next card");
+    ev("pointerdown", 300, 300); ev("pointermove", 314, 301); ev("pointerup", 316, 301); await wait(); want(window.__folio.one === pick(50)[2].n, "a short drag does not come back to the same card");   // 16 across: too short to be a step, even at once
+    await go({ n:50, size:"auto" }); state.lastOne = null; q("#dk-view").click(); await wait(); q("#dk-view").click(); await wait(); q("#dk-view").click(); await wait(); q("#dk-view").click(); await wait();   // full, on the first card: nothing before it
+    ev("pointerdown", 300, 300); ev("pointermove", 400, 300); want(parseFloat(sc.style.translate) > 0 && parseFloat(sc.style.translate) < 40, `with nothing that way the board does not give only a little (${sc.style.translate})`); ev("pointerup", 420, 300); await wait(); want(window.__folio.one === pick(50)[0].n, "a drag toward nothing goes somewhere");
+    sc.style.translate = ""; sc.style.transition = ""; want(typeof history.state === "object" && !!(history.state || {}).folio, "the browser's history holds no place of this page"); seen.profile = 1; }
+  // C4. swipes up and down: the layout below or above, when the swipe begins with the page at that edge; and the manuscript in full on its own two axes
+  { setProj("josdiazcontreras"); await go({ page:"window", n:50, size:"auto", lay:"row" }); const wrap = q("#wrap"), wheel = (dx, dy) => dispatchEvent(new WheelEvent("wheel", { deltaX:dx, deltaY:dy, bubbles:true, cancelable:true })), pause = ms => new Promise(r => setTimeout(r, ms));
+    await pause(1000); wheel(0, 40); await wait(); want(state.n === "mixed" && state.lay === "row", "a swipe on the gallery, which is all in the window, does not go down to the rows");
+    await pause(1000); wrap.scrollTop = 0; const long = wrap.scrollHeight > wrap.clientHeight + 40; wheel(0, 40); await wait(); want(!long || state.lay === "row", "a swipe on a long page that is not at its foot changes the layout when it should scroll");
+    if (state.lay === "row") { await pause(1000); wrap.scrollTop = wrap.scrollHeight; wheel(0, 40); await wait(); } want(state.lay === "sol", "a swipe that begins at the foot of the rows does not go down to the solitaire");
+    await pause(1000); wrap.scrollTop = 0; wheel(0, -40); await wait(); want(state.lay === "row" && state.n === "mixed", "a swipe the other way at the head of the solitaire does not go up to the rows");
+    await pause(1000); wrap.scrollTop = 0; wheel(0, -40); await wait(); want(state.n === 50, "nor from the rows up to the grid"); await pause(1000); wheel(0, -40); await wait(); want(state.n === 50, "above the grid a swipe goes somewhere");
+    // by a finger: the same, with the board following the finger up and down
+    { await go({ page:"window", n:50, size:"auto", lay:"row" }); const sc = q("#scale"), tc = (ty, y) => { const o = new Touch({ identifier:9, target:sc, clientX:300, clientY:y }), e = new TouchEvent(ty, { touches:ty === "touchend" ? [] : [o], changedTouches:[o], bubbles:true, cancelable:true }); sc.dispatchEvent(e); return e; },
+        drag = async (y0, y1) => { tc("touchstart", y0); const held = tc("touchmove", y0 + Math.sign(y1 - y0) * 8).defaultPrevented; tc("touchmove", y1); const dy = window.__folio.dragY; tc("touchend", y1); await wait(); return { held, dy }; };
+      let r = await drag(500, 380); want(r.held && r.dy === -120 && state.n === "mixed" && state.lay === "row", `a finger pushing up on the gallery does not carry the board with it and go down to the rows (${r.dy})`);
+      wrap.scrollTop = 0; const long = wrap.scrollHeight > wrap.clientHeight + 40; r = await drag(500, 380); want(!long || (!r.held && !r.dy && state.lay === "row"), "a finger on a long page not at its foot is held back from scrolling, or changes the layout");
+      wrap.scrollTop = wrap.scrollHeight; r = await drag(500, 490); want(state.lay === "row", "a short slow drag at the foot changes the layout"); r = await drag(500, 380); want(r.held && state.lay === "sol", "a finger pushing up from the foot of the rows does not go down to the solitaire");
+      wrap.scrollTop = 0; r = await drag(300, 420); want(r.held && r.dy === 120 && state.lay === "row" && state.n === "mixed", "a finger pulling down at the head of the solitaire does not carry the board and go up to the rows");
+      wrap.scrollTop = 0; await drag(300, 420); want(state.n === 50, "nor from the rows up to the grid by a finger"); r = await drag(300, 420); want(!r.held && state.n === 50, "above the grid a finger's pull is held back or goes somewhere");
+      await new Promise(res => setTimeout(res, 300)); want(!sc.style.translate, "the board is left out of place after a finger's drag"); seen.swipes = 5; }
+    { await go({ page:"window", n:50, size:"auto" }); await pause(1000); for (let i = 0; i < 24; i++) { wheel(0, i < 6 ? 40 : 12); await pause(60); } await wait();
+      want(state.n === "mixed" && state.lay === "row", `one swipe whose run-on lasts 1.4 s takes more or less than one step (${state.n}, ${state.lay})`); await pause(400); }
+    // on touch, in the solitaire: the first tap on a card partly covered expands it, the second goes in; a tap on the bare page puts it back
+    { await go({ page:"window", n:50, size:"auto", lay:"row" }); move(0, 1); await wait(); move(0, 1); await wait(); const hid = qa("#scale .card[data-t0]").filter(solHidden), c0 = hid[Math.floor(hid.length / 3)],
+        tap = (el, kind = "touch") => { const pe = t => el.dispatchEvent(new PointerEvent(t, { pointerId:11, pointerType:kind, bubbles:true })); pe("pointerdown"); pe("pointerup"); el.dispatchEvent(new MouseEvent("click", { bubbles:true, detail:1 })); };
+      want(state.lay === "sol" && !!c0, "no card partly covered in the solitaire to try a tap on"); if (c0) { tap(c0.querySelector(".side.front") || c0); await wait();
+        want(solExpand.open === c0 && near(ht(c0), +c0.dataset.full, 0.5) && state.lay === "sol" && state.block == null && window.__folio.one == null, "on touch the first tap on a card partly covered does not expand it, or goes in");
+        q("#scale").dispatchEvent(new PointerEvent("pointerleave", { pointerType:"touch" })); want(solExpand.open === c0, "a finger lifted, which the browser counts as leaving, puts the card expanded back");
+        tap(q("#wrap")); await wait(); want(!solExpand.open && state.lay === "sol" && state.n === "mixed", "a tap on the bare page with a card expanded does not put it back, or goes somewhere");
+        tap(c0.querySelector(".side.front") || c0); await wait(); state.openedAt = 0; tap(c0.querySelector(".side.front") || c0); await wait(); want(state.block != null || window.__folio.one != null, "on touch the second tap on the card expanded does not go in");
+        await go({ page:"window", n:50, size:"auto", lay:"row" }); move(0, 1); await wait(); move(0, 1); await wait(); const c1 = qa("#scale .card[data-t0]").filter(solHidden)[0]; tap(c1, "mouse"); await wait();
+        want(state.block != null || window.__folio.one != null, "a mouse click on a card in the solitaire no longer goes in at once");
+        await go({ page:"window", n:50, size:"auto", lay:"row" }); move(0, 1); await wait(); move(0, 1); await wait(); const c2 = qa("#scale .card[data-t0]").find(e => !solHidden(e)); tap(c2); await wait();
+        want(!!c2 && solExpand.open === c2 && state.block == null && window.__folio.one == null, "on touch the first tap on a card already whole does not expand it as any other, or goes in"); solExpand(null); }
+      lastPointer = "mouse"; seen.tapExpand = 1; }
+    setProj("manuscript"); await go({ n:62, size:"auto" }); state.lastOne = null; const D = state.deck; await hit(byRef(D[1].id).querySelector(".side.front")); const im = () => q("#scale .card.two:not(.gone) .side.front img").getAttribute("src");
+    want(window.__folio.one === D[1].n && im() === D[1].blocks[0].src && !!target(1, 0) && !target(-1, 0) && !!target(0, 1) && !!target(0, -1), "a layout of the manuscript, in full, does not have its next artwork across and its neighbours above and below");
+    move(1, 0); await wait(); want(state.art === 1 && window.__folio.one === D[1].n && im() === D[1].blocks[1].src, "across, in full, is not the same layout in its next artwork");
+    move(0, 1); await wait(); want(window.__folio.one === D[2].n && im() === D[2].blocks[1].src, "down, in full, is not the next layout in the same artwork"); move(0, -1); await wait(); move(0, -1); await wait(); want(window.__folio.one === D[0].n && !target(0, -1), "up is not the layout before, the first having none above");
+    setProj("josdiazcontreras"); await go({ n:50, size:"auto" }); seen.swipes++; }
+  // C5. ?walk, the alt of the flip at the bottom (13.219): one flip at a block alone puts the whole board on the hash side; up walks back on it; click in stays on it
+  { WALK = true; state.side = "front"; setProj("josdiazcontreras"); state.userId = usersNow()[0].id; await go({ page:"window", n:50, size:"auto" }); const fb = q("#dk-flip"), vb = q("#dk-view"), D = state.deck,
+      open = () => q("#scale .card.two:not(.gone)"), dock = () => syncDock(), clk = el => { state.openedAt = 0; el.dispatchEvent(new MouseEvent("click", { bubbles:true, detail:1 })); };
+    dock(); want(!fb.disabled, "?walk: on a page of things the flip is off"); press(byRef(D[2].id).querySelector(":scope > .turnDot")); await wait(); dock();
+    want(state.side === "hash" && state.size === "dot" && fb.classList.contains("on") && cards().length === 50 && cards().every(e => e.querySelector("canvas.mosaic.dot, svg.dot")), "?walk: one thing's dot on a page of things does not flip the whole board to the hash side");
+    press(byRef(D[5].id).querySelector(":scope > .turnDot") || byRef(D[5].id)); await wait(); dock(); want(state.side === "front" && state.size === "auto" && !fb.classList.contains("on") && cards().every(e => !e.classList.contains("flipped")), "?walk: one thing's dot on the hash side does not flip the whole board back");
+    enter({ one:D[0].n, block:null }); await wait(); dock(); want(!fb.disabled, "?walk: on a card in full the flip is off"); press(open().querySelectorAll(".bl")[2].querySelector(":scope > .turnDot")); await wait();
+    want(state.side === "hash" && open().classList.contains("blocksFlipped") && qa("#scale .card.two:not(.gone) .bl.flipped").length === 0, "?walk: one block's dot in a card does not flip every block, the whole board, alone"); fb.click(); await wait(); want(state.side === "front" && !open().classList.contains("blocksFlipped"), "?walk: the dock's dot does not flip the card back");
+    enter({ one:D[0].n, block:D[0].blocks[1].id }); await wait(); dock(); want(!fb.disabled && !fb.classList.contains("on") && !open().classList.contains("flipped"), "?walk: at a block alone the flip is not there, black, the block on its picture side");
+    fb.click(); await wait(); dock(); want(state.side === "hash" && open().classList.contains("flipped") && fb.classList.contains("on") && document.body.classList.contains("hashside") && vb.disabled, "?walk: the flip at a block alone does not put the board on the hash side at that block");
+    up(); await wait(); dock(); want(state.one === D[0].n && state.block == null && open().classList.contains("blocksFlipped") && !fb.disabled, "?walk: up from the block on the hash side is not its card with every block on its hash side");
+    up(); await wait(); want(state.n === 50 && state.size === "dot" && cards().length === 50 && cards().every(e => e.querySelector("canvas.mosaic.dot, svg.dot")), "?walk: up from the card is not the page of things as their hashes");
+    up(); await wait(); want(state.n === "top" && qa("#scale .projtile").length === 2 && qa("#scale .projtile").every(t => t.querySelector(".hashpic canvas.mosaic.dot") && !t.querySelector("img")), "?walk: up to the projects, their covers are not their hashes");
+    up(); await wait(); want(state.n === "user" && !!q("#scale .usertile .hashpic canvas.mosaic.dot") && !q("#scale .usertile img"), "?walk: up to the profile, its cover is not its hash");
+    up(); await wait(); dock(); want(isTop() && !!q("#scale .usertile:not(.add) .hashpic canvas.mosaic.dot") && !q("#scale .usertile img") && !fb.disabled && document.body.classList.contains("hashside"), "?walk: all profiles on the hash side are not their hashes, or the flip is off there");
+    fb.click(); await wait(); dock(); want(isTop() && state.side === "front" && !!q("#scale .usertile img") && !q("#scale .hashpic"), "?walk: the flip at all profiles does not bring back their pictures"); fb.click(); await wait();
+    clk(q("#scale .usertile:not(.add) canvas")); await wait(); want(state.n === D.length && state.size === "dot" && state.side === "hash" && cards().every(e => e.querySelector("canvas.mosaic.dot, svg.dot")), "?walk: click in on a profile from the hash side does not stay on it");
+    clk(byRef(D[3].id).querySelector(".face, .side.front") || byRef(D[3].id)); await wait(); want(state.one === D[3].n && open().classList.contains("blocksFlipped"), "?walk: click in on a thing from the hash side does not open it with its blocks on their hash side");
+    clk(open().querySelector(".bl")); await wait(); want(state.block != null && open().classList.contains("flipped"), "?walk: click in on a block from the hash side does not open it on its hash side");
+    up(); up(); await wait(); dock(); fb.click(); await wait(); dock(); want(state.side === "front" && state.size === "auto" && state.n === D.length && !fb.classList.contains("on") && !document.body.classList.contains("hashside") && cards().every(e => !e.classList.contains("flipped")), "?walk: the flip on the hash side does not bring back the picture side at the same place");
+    // a pinch out is the level behind you, on the side you are on: from a block to its card, from a card to the other pages, not back to where you came from
+    { const pinch = async () => { for (let i = 0; i < 3; i++) dispatchEvent(new WheelEvent("wheel", { deltaY:30, ctrlKey:true, bubbles:true, cancelable:true })); await wait(); release(); };
+      await go({ page:"window", n:50, size:"auto" }); state.side = "front"; enter({ one:D[4].n, block:null }); await wait(); enter({ one:D[4].n, block:D[4].blocks[0].id }); await wait(); fb.click(); await wait(); up(); await wait();
+      want(state.side === "hash" && state.one === D[4].n && state.block == null, "?walk: the walk up to a card on the hash side, for the pinch, did not happen");
+      await pinch(); want(state.side === "hash" && state.n === 50 && state.one == null && state.block == null && state.size === "dot", `?walk: a pinch out from a card on the hash side is not the other pages as hashes (${state.n}, ${state.one}, ${state.block})`);
+      enter({ one:D[4].n, block:D[4].blocks[1].id }); await wait(); await pinch(); want(state.side === "hash" && state.one === D[4].n && state.block == null, "?walk: a pinch out from a block is not its card, on the same side");
+      await pinch(); await pinch(); want(state.side === "hash" && state.n === "top", "?walk: a pinch out from the page of things on the hash side is not the projects on it"); fb.click(); await wait(); await go({ page:"window", n:50, size:"auto" }); }
+    // at the bottom, a click that goes up turns the board as it goes, from either side
+    enter({ one:D[2].n, block:D[2].blocks[1].id }); await wait(); clk(open()); await wait(); want(state.side === "hash" && state.one === D[2].n && state.block == null && open().classList.contains("blocksFlipped"), "?walk: a click at the bottom, on the picture side, does not turn the board and take you up to the card");
+    clk(open().querySelectorAll(".bl")[1]); await wait(); want(state.side === "hash" && state.block != null && open().classList.contains("flipped"), "?walk: down to a block on the hash side does not stay on it");
+    clk(open()); await wait(); want(state.side === "front" && state.one === D[2].n && state.block == null && !open().classList.contains("blocksFlipped") && state.size === "auto", "?walk: a click at the bottom, on the hash side, does not turn the board back and take you up to the card");
+    enter({ one:D[1].n, block:D[1].blocks[0].id }); await wait(); dock(); fb.click(); await wait(); dock(); fb.click(); await wait(); dock();
+    want(state.side === "front" && state.size === "auto" && state.block === D[1].blocks[0].id && !open().classList.contains("flipped") && !fb.classList.contains("on"), "?walk: twice at a block is not as it was");
+    WALK = false; state.side = "front"; await go({ page:"window", n:50, size:"auto" }); dock(); want(!fb.disabled && !document.body.classList.contains("hashside"), "without ?walk the page's flip is not as it was"); seen.walk = 1; }
+  // D. the one button for the view: dot, line, large, full, gallery, and round
+  { await go({ page:"window", n:50, size:"auto" }); state.lastOne = null; const vb = q("#dk-view"), names = []; for (let i = 0; i < 6; i++) { syncDock(); names.push(vb.textContent); vb.click(); await wait(); }
+    want(names.join() === "gallery,dot,line,large,full,gallery", `the one button does not go gallery, dot, line, large, full, gallery (${names.join(", ")})`);
+    await go({ n:50, size:"large tile" }); state.lastOne = null; vb.click(); await wait(); want(window.__folio.one === pick(50)[0].n && cards().length === 1 && !!target(1, 0) && !target(-1, 0), "full is not one card on the stage with the next across");
+    move(1, 0); await wait(); want(window.__folio.one === pick(50)[1].n, "across in full is not the next card"); vb.click(); await wait(); want(window.__folio.one === null && state.size === "auto" && cards().length === 50, "after full the button does not go to the gallery");
+    await go({ n:"top" }); syncDock(); want(vb.disabled, "outside a project the view's button is not off"); seen.view = names.length; }
+  // E. the dock holds four things; the four moves stand on the margins and show only by them
+  { const ids = qa("#dock button").map(b => b.id).join(); want(ids === "dk-view,dk-flip,dk-empty,dk-bar" && !/[←→↑↓]/.test(q("#dock").textContent), `the dock does not hold the view, the flip, show empty and dev mode alone (${ids})`);
+    const eg = qa("button.edge"); want(eg.length === 4 && eg.every(b => { const st = getComputedStyle(b); return st.backgroundColor === "rgba(0, 0, 0, 0)" && st.borderTopWidth === "0px" && b.parentElement === document.body; }), "the four moves are not on the margins with no ground and no edge");
+    await go({ page:"window", n:50, size:"auto" }); syncDock(); const vis = id => getComputedStyle(q(id)).visibility === "visible";
+    if (matchMedia("(hover:hover)").matches) { document.body.dataset.edge = ""; want(!eg.some(b => getComputedStyle(b).visibility === "visible"), "a move shows with the pointer away from the margins");
+      document.body.dataset.edge = "bottom"; want(vis("#mv-down") && !vis("#mv-up") && !vis("#mv-left"), "by the bottom margin the move down does not show alone"); document.body.dataset.edge = "top"; want(!vis("#mv-up"), "a move with nowhere to go shows"); }
+    q("#mv-down").click(); await wait(); syncDock(); want(state.n === "mixed" && state.lay === "row" && !q("#mv-down").disabled && !q("#mv-up").disabled, "the move at the bottom margin does not go down to the rows"); document.body.dataset.edge = ""; seen.dock = 4; }
+  // F. the flip is a dot: black as it stands, white when flipped; twice, quickly, resets
+  { for (const o of [{ n:50, size:"auto" }, { n:50, size:"dot" }, { n:"mixed", size:"auto", lay:"row" }]) { await go(Object.assign({ page:"window" }, o)); syncDock(); const fb = q("#dk-flip"), w0 = cards().map(e => e.classList.contains("flipped")), at0 = cards().map(e => e.style.left + e.style.top).join(), later = () => new Promise(r => setTimeout(r, 460));
+      want(!fb.disabled && !fb.classList.contains("on") && !!fb.querySelector("i") && !fb.textContent.trim(), "the flip is not a dot, black as the board stands");
+      fb.click(); await later(); want(cards().every((e, i) => e.classList.contains("flipped") !== w0[i]) && fb.classList.contains("on") && cards().map(e => e.style.left + e.style.top).join() === at0, "the flip does not turn the whole board where it stands, its dot white");
+      fb.click(); await later(); want(cards().every((e, i) => e.classList.contains("flipped") === w0[i]) && !fb.classList.contains("on"), "a second flip does not turn the board back");
+      press(cards()[2].querySelector(":scope > .turnDot")); fb.click(); fb.click(); await wait(); want(cards().every((e, i) => e.classList.contains("flipped") === w0[i]) && !fb.classList.contains("on"), "twice, quickly, does not reset the board, the one turned by hand with it"); await later(); }
+    await go({ n:"top" }); syncDock(); want(q("#dk-flip").disabled, "the covers of the projects, which have no backs, can be flipped"); seen.flip = 3; }
+  // G. a card's own page: what is empty stays out until asked for; the film's dot is under the film; every block has its dot and its back; clicks go in, idle clicks go up
+  { await go({ page:"window", n:50, size:"auto", blanks:"hide" }); const c1 = pick(50)[1]; await hit(byRef(c1.id).querySelector(".side.front")); let oc = cards()[0], fr = oc.querySelector(".side.front");
+    want(window.__folio.one === c1.n && cards().length === 1, "a click on a tile does not open its card"); want(!fr.querySelector(".blank") && !/\bnone\b/.test(fr.textContent), "what is empty shows though show empty is off");
+    q("#dk-empty").click(); await wait(); fr = cards()[0].querySelector(".side.front"); want(state.blanks === "show" && q("#dk-empty").getAttribute("aria-pressed") === "true" && !!fr.querySelector('.blk.blank[data-block="headline"]') && /Headline \/ slug/.test(fr.textContent), "show empty does not bring the blank sections, the headline / slug among them");
+    q("#dk-empty").click(); await wait(); oc = cards()[0]; want(state.blanks === "hide" && q("#dk-empty").getAttribute("aria-pressed") === "false", "show empty does not go off again");
+    const fd = oc.querySelector('.bl[data-kind="film"] > .turnDot'), cd = oc.querySelector(":scope > .turnDot"), vid = oc.querySelector("video.film");
+    if (fd && cd && vid) { const a = fd.getBoundingClientRect(), b = cd.getBoundingClientRect(), v = vid.getBoundingClientRect(); want(a.top >= v.bottom - 1 && (a.bottom <= b.top || a.top >= b.bottom || a.right <= b.left || a.left >= b.right), "the film's dot is not under the film, clear of the card's own dot"); } else want(false, "the open card is without its film, the film's dot or its own dot");
+    const bls = [...oc.querySelectorAll(".bl")]; want(bls.length === c1.blocks.filter(x => x.kind !== "watch").length && bls.every(e => e.querySelector(":scope > .turnDot") && e.querySelector(":scope > .in > .blb").innerHTML.trim()), "a block of the open card is without its dot or its back");
+    press(bls[1].querySelector(":scope > .turnDot")); want(bls[1].classList.contains("flipped") && bls.filter(e => e.classList.contains("flipped")).length === 1 && !oc.classList.contains("flipped"), "a block's dot does not turn that block alone"); press(bls[1].querySelector(":scope > .turnDot"));
+    const b0 = oc.querySelector(".bl[data-ref]"), ref = b0.dataset.ref; await hit(b0.querySelector(".blf")); want(window.__folio.block === ref, "a click on a block does not open it alone");
+    await hit(q("#sizer")); want(window.__folio.block === null && window.__folio.one === c1.n, "an idle click beside a block alone does not go up to its card"); await hit(cards()[0].querySelector(".side.front .title")); want(window.__folio.one === null && state.n === 50, "an idle click on the open card does not go up to the gallery");
+    const t0 = marksText(pick(50)[0]), bare = DECK.cards.find(c => !nOf(c, "press")); want(/\d+ credits/.test(t0) && !/\bno /.test(marksText(bare)), "what a thing holds is not said in words, with nothing empty named"); state.blanks = "show"; want(/\bno press\b/.test(marksText(bare)), "with show empty on, what a thing does not have is not named"); state.blanks = "hide";
+    want(!q("#scale .ring"), "an unlabelled ring on a card's page"); seen.card = bls.length; }
+  // H. the up arrow on a block: no ground, no edge; and it goes up to the block's card
+  { await go({ page:"window", n:"mixed", size:"auto", lay:"row" }); const cell = q('#scale .card[data-ref*="/still/"]'), rr = resolve(cell.dataset.ref), ud = cell.querySelector(".upDoor"), st = ud && getComputedStyle(ud);
+    want(!!ud && st.backgroundColor === "rgba(0, 0, 0, 0)" && st.borderTopWidth === "0px", "an up arrow has a ground or an edge"); if (ud) await hit(ud); want(window.__folio.one === rr.card.n, "the up arrow on a block does not open its card"); seen.up = 1; }
+  addedUsers = addedWas; saveUsers(); leave(); Object.assign(state, was); state.boardFlipped = false; sync(); render(); document.body.classList.remove("noanim");
+  return Object.assign({ fails }, seen); };
+fetch("deck.json").then(r => r.json()).then(deck => {
+  DECK = freeze(deck); DECK.cards.forEach(c => CARD.set(c.id, c)); DECK.projects.forEach(x => (x.cards || []).forEach(c => CARD.set(c.id, c))); state.deck = DECK.cards; loadUsers(); state.userId = DECK.profiles[0].id; try { history.replaceState({ folio:here() }, ""); } catch (e) {}                  // the page opens on the top screen (his word, 13.195); no page is in hand until one is opened
+  { let bar = new URLSearchParams(location.search).has("bar"); try { bar = bar || localStorage.getItem("folio.bar") === "1"; } catch (e) {} document.body.classList.toggle("bar", bar); }
+  let lastFlip = -1e9;
+  $("#dock").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.disabled) return; const id = b.id;
+    if (id === "dk-view") return void nextView();
+    if (id === "dk-flip" && WALK) { turnSide(); return void syncDock(); }      // the alt: the flip is the side of the whole board; twice is as it was
+    if (id === "dk-flip") { const now = performance.now(); if (now - lastFlip < 420) { lastFlip = -1e9; resetBoard(); } else { lastFlip = now; flipPage(); } return void syncDock(); }      // once: flip. twice, quickly: reset
+    if (id === "dk-empty") { state.blanks = state.blanks === "show" ? "hide" : "show"; sync(); return void render(); }
+    if (id === "dk-bar") { const on = document.body.classList.toggle("bar"); try { localStorage.setItem("folio.bar", on ? "1" : "0"); } catch (e) {} sync(); return void render(); } });
+  document.querySelectorAll("button.edge").forEach(b => b.addEventListener("click", () => move(+b.dataset.dx || 0, +b.dataset.dy || 0)));
+  addEventListener("mousemove", e => { const m = 76, top = document.querySelector("header").offsetHeight, edge = e.clientX < m ? "left" : e.clientX > innerWidth - m ? "right" : e.clientY < top + m ? "top" : e.clientY > innerHeight - 56 - m ? "bottom" : "";
+    if (document.body.dataset.edge !== edge) document.body.dataset.edge = edge; });
+
+  group("#g-cards", ["users","user","top","3","6","15","50","mixed"], "n");
+  group("#g-page", ["window"].concat(Object.keys(PAGES)), "page");
+  group("#g-size", ["auto","large tile","small tile","line","dot"], "size");
+  group("#g-dims", ["2D","3D"], "dims");
+  $("#nav-back").addEventListener("click", () => { if (!travel(-1)) pop(); }); $("#nav-fwd").addEventListener("click", () => travel(1)); $("#nav-up").addEventListener("click", up);
+  group("#g-blanks", ["show","hide"], "blanks");
+  // mixed: one button for each kind of block; each press moves it on: off, front up, turned, off
+  [["film", "film"], ["stills", "still"], ["credits", "credits"], ["recognition", "recognition"], ["press", "press"], ["quotations", "quotation"]].forEach(([name, kind]) => { const b = document.createElement("button"); b.innerHTML = `${name}<small></small>`; b.dataset.kind = kind; b.dataset.name = name;
+    b.addEventListener("click", () => { state.cfg[kind] = { off:"cover", cover:"detail", detail:"off" }[state.cfg[kind]]; state.n = "mixed"; leave(); sync(); render(); }); $("#g-mix").appendChild(b); });
+  // minus and plus: less or more of each thing. In mixed, smaller or larger blocks (more or fewer across); in a doc of cards, the next smaller or larger size of card
+  [["−", -1, "less"], ["+", 1, "more"]].forEach(([t, d, id]) => { const b = document.createElement("button"); b.textContent = t; b.id = "step-" + id; b.title = d < 0 ? "Less of each: smaller" : "More of each: larger"; b.style.fontSize = "18px";
+    b.addEventListener("click", () => step(d)); $("#g-zoom").appendChild(b); });
+  // Layout and Sort for mixed, from Level: box or row; and a stepper through the orders, whose value, pressed, turns the order round
+  ["box", "row"].forEach(v => { const b = document.createElement("button"); b.textContent = v; b.dataset.v = v; b.title = v === "box" ? "Mixed as one run of blocks" : v === "row" ? "Mixed with one project a row, its name once at the head of the row" : "Mixed as a table: one project a row, each column a kind of block";
+    b.addEventListener("click", () => { state.lay = v; state.n = "mixed"; leave(); sync(); render(); }); $("#g-lay").appendChild(b); });
+  [["‹", -1, "sort-prev", "The order before"], ["", 0, "sort-value", ""], ["›", 1, "sort-next", "The next order"]].forEach(([t, d, id, title]) => { const b = document.createElement("button"); b.id = id; b.textContent = t; if (!d) b.className = "val"; b.title = title;
+    b.addEventListener("click", () => { if (d) { state.sort = SORTS[(SORTS.indexOf(state.sort) + d + SORTS.length) % SORTS.length]; state.sortInv = false; } else state.sortInv = !state.sortInv; state.n = "mixed"; leave(); sync(); render(); }); $("#g-sort").appendChild(b); });
+  { const fb = document.createElement("button"); fb.textContent = "page"; fb.id = "flip-page"; fb.title = "Turn over everything on the page, where it stands"; fb.addEventListener("click", flipPage); $("#g-flip").appendChild(fb); }
+  sync(); render();
+});
+</script>
+</body>
+</html>

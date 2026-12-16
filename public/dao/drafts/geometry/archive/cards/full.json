@@ -1,0 +1,5307 @@
+{
+ "cards": {
+  "1": {
+   "credits": [
+    [
+     "Featuring",
+     "Jacob Elordi"
+    ],
+    [
+     "Featuring",
+     "Cristin Milioti"
+    ],
+    [
+     "Featuring",
+     "St. Vincent"
+    ],
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Executive Producer",
+     "Jerry Li"
+    ],
+    [
+     "Production Company",
+     "Echobend Pictures"
+    ],
+    [
+     "Producer",
+     "Danielle Wright"
+    ],
+    [
+     "Line Producer",
+     "Mitchka Saberi"
+    ],
+    [
+     "Production Manager",
+     "Corey Barnes"
+    ],
+    [
+     "Director of Photography",
+     "Jake Moore"
+    ],
+    [
+     "1st AC / B-Unit DP",
+     "Ethan Smith"
+    ],
+    [
+     "Steadicam / B-Cam",
+     "Dan Wilard"
+    ],
+    [
+     "1st AC",
+     "Philip Hoang"
+    ],
+    [
+     "2nd AC",
+     "Marianna Vashchilenko"
+    ],
+    [
+     "B-Unit 1st AC",
+     "Jake Garcia"
+    ],
+    [
+     "Camera PA",
+     "Alaya Karasso"
+    ],
+    [
+     "Gaffer",
+     "Isaac Marziali"
+    ],
+    [
+     "Assistant Chief Lighting Technician",
+     "Harrison Segal"
+    ],
+    [
+     "Assistant Chief Lighting Technician",
+     "Em Shafer"
+    ],
+    [
+     "Set Lighting Technician",
+     "Garrett Dorin"
+    ],
+    [
+     "Key Grip",
+     "Myles Evenson"
+    ],
+    [
+     "Best Boy Grip",
+     "Thorn Shaffer"
+    ],
+    [
+     "B-Unit Gaffer",
+     "Trevor Dunnigan"
+    ],
+    [
+     "B-Unit Gaffer",
+     "Monty Sloan"
+    ],
+    [
+     "B-Unit Key Grip",
+     "Nathan Kadota"
+    ],
+    [
+     "Casting Director",
+     "Elise Tyler at Nimzo Casting"
+    ],
+    [
+     "BTS",
+     "Kylin Solano"
+    ],
+    [
+     "Hair & Makeup",
+     "Amadora Biscette"
+    ],
+    [
+     "Hair & Makeup",
+     "Olivia Wander"
+    ],
+    [
+     "Stylist",
+     "Maggie Kimball"
+    ],
+    [
+     "Wardrobe Assistant",
+     "Rebecca Carr"
+    ],
+    [
+     "Truck PA",
+     "Enrique Reyes"
+    ],
+    [
+     "Set PA",
+     "Kate Bellantoni"
+    ],
+    [
+     "Set PA",
+     "Mafalda Pinto Correia"
+    ],
+    [
+     "Set PA",
+     "Ryan Kelly"
+    ],
+    [
+     "Set PA",
+     "Robby Rey"
+    ],
+    [
+     "Set PA",
+     "Tate Duane"
+    ],
+    [
+     "Post House",
+     "Echobend Post"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Editor",
+     "Dri Sommer"
+    ],
+    [
+     "Assistant Editor",
+     "Josh Swieven"
+    ],
+    [
+     "Assistant Editor",
+     "Dustin Foster"
+    ],
+    [
+     "Post Executive Producer",
+     "Ryan Turner"
+    ],
+    [
+     "Post Supervisor",
+     "Laurence Jacobs"
+    ],
+    [
+     "Colorist",
+     "Sam Howells at Ethos Studio"
+    ],
+    [
+     "Color Producer",
+     "Miraida Gutierrez-Colón"
+    ],
+    [
+     "Color Producer",
+     "Ben Ferren"
+    ],
+    [
+     "VFX",
+     "Diana Iatsenko"
+    ],
+    [
+     "Label",
+     "Jagjaguwar"
+    ],
+    [
+     "Commissioner",
+     "Kelly Kerrigan"
+    ]
+   ],
+   "recognition": [
+    {
+     "label": "SPIN: The Best Music Videos of 2025: No. 23",
+     "url": "https://www.spinmagazine.com/2025/12/the-best-music-videos-of-2025/"
+    }
+   ],
+   "press": [
+    {
+     "label": "SPIN",
+     "url": "https://www.spinmagazine.com/2025/12/the-best-music-videos-of-2025/"
+    },
+    {
+     "label": "Pitchfork",
+     "url": "https://pitchfork.com/news/watch-bon-iver-audition-jacob-elordi-cristin-milioti-and-st-vincent-in-new-day-one-video/"
+    },
+    {
+     "label": "Stereogum",
+     "url": "https://stereogum.com/2325550/jacob-elordi-cristin-milioti-more-audition-to-replace-bon-iver-in-day-one-video/news"
+    },
+    {
+     "label": "Directors’ Library",
+     "url": "https://directorslibrary.com/2025/latest/music-videos/day-one-bon-iver/"
+    },
+    {
+     "label": "Neon Music",
+     "url": "https://neonmusic.co.uk/bon-ivers-day-one-music-video-review"
+    }
+   ],
+   "quotations": [
+    {
+     "text": "Directed by Jos Diaz Contreras, the short is set in a dystopian future where Bon Iver has retired and must be replaced by an imitator. Among the many hopefuls are Cristin Milioti, St. Vincent, Jacob Elordi in a fake beard.",
+     "source": "Pitchfork"
+    },
+    {
+     "text": "The real Justin Vernon is also in there. His beard does not appear to be fake.",
+     "source": "Stereogum"
+    },
+    {
+     "text": "Just. Fucking. LOVE it Jos! Like SO much! I cant even tell you!",
+     "source": "Justin Vernon"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/day-one/poster-01.webp?v=1787935796006283038",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/day-one/poster-02.webp?v=1787935796362377033",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/day-one/poster-03.webp?v=1787935796728472318",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/day-one/poster-09.webp?v=1787935798985396894",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/day-one/poster-05.webp?v=1787935797486408926",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/day-one/poster-06.webp?v=1787935797874868791",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/day-one/poster-07.webp?v=1787935798257077365",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/day-one/poster-08.webp?v=1787935798598755153",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/day-one/poster-04.webp?v=1787935797084868521"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-1/bb2030dad82a5fb2-5502ebf4-7fa8-4a70-aad1-5f0e427667df.mp4?v=1788107240860267162&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/day-one.mp4?v=1788096420963302900"
+   }
+  },
+  "2": {
+   "credits": [
+    [
+     "Featuring",
+     "The Orang Seletar"
+    ],
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Cinematography",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Produced by",
+     "Terristories"
+    ],
+    [
+     "Shot in",
+     "Johor Bahru, Malaysia"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/seletar-archive/johor-bahru-full-film-poster-01.webp?v=1788096365824153046",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/seletar-archive/johor-bahru-full-film-poster-02.webp?v=1788096366258175247",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/seletar-archive/johor-bahru-full-film-poster-03.webp?v=1788096366695098280",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/seletar-archive/johor-bahru-full-film-poster-04.webp?v=1788096367101876989",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/seletar-archive/johor-bahru-full-film-poster-05.webp?v=1788096367500356075",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/seletar-archive/johor-bahru-full-film-poster-07.webp?v=1788096368528081803",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/seletar-archive/johor-bahru-full-film-poster-08.webp?v=1788096369013481780",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/seletar-archive/johor-bahru-full-film-poster-10.webp?v=1788096369983863441",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/seletar-archive/johor-bahru-full-film-poster-11.webp?v=1788096370422308474"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/abae853312be0586-seletar-archive.mp4?v=1788108287592874645&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/seletar-archive.mp4?v=1789862000995787840"
+   }
+  },
+  "3": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Producer",
+     "Jessica Flores"
+    ],
+    [
+     "Production Assistant",
+     "Karla Martinez"
+    ],
+    [
+     "Director of Photography",
+     "Daniel Ruth"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Camera Operator",
+     "Michael Ciancio"
+    ],
+    [
+     "Bolt Operator",
+     "Justin Bowers"
+    ],
+    [
+     "Phantom Operator",
+     "Michael Raphael Ciancio"
+    ],
+    [
+     "Assistant Camera",
+     "Vincent Briseno"
+    ],
+    [
+     "Gaffer",
+     "Ceasar Quintanilla"
+    ],
+    [
+     "Best Electric",
+     "Billy Daniel"
+    ],
+    [
+     "3rd Electric",
+     "Jensen Tidwell"
+    ],
+    [
+     "Key Grip",
+     "Pete Stockton"
+    ],
+    [
+     "Best Grip",
+     "Sean Maxwell"
+    ],
+    [
+     "Swing",
+     "Leo Talento"
+    ],
+    [
+     "Location Audio",
+     "Gerald Morris"
+    ],
+    [
+     "Hair & Makeup",
+     "Dayna Bantz"
+    ],
+    [
+     "Stylist",
+     "Sebastian Espinosa"
+    ],
+    [
+     "Driver",
+     "Khary Means"
+    ],
+    [
+     "Driver",
+     "Duncan Merritt"
+    ]
+   ],
+   "recognition": [
+    {
+     "label": "2026 Season Television Opener: USA Network / ESPN / Victory+",
+     "url": "https://www.lovb.com/news/2026-broadcast-streaming-schedule-announced"
+    }
+   ],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/9aea1600-07e0-4c9d-847c-e1eb841c1069-high-poster.webp?v=1788081559395164472",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/52552a86-e839-459b-b5d0-26218324489e-high-poster.webp?v=1788081559573818201",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/07132cec-1df9-4133-8a13-4a28afa7efaa-high-poster.webp?v=1788081559772220547",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/b4e69304-f12e-4347-af33-3e05303acc7e-high-poster.webp?v=1788081559962495563"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-1/ed6b919ed2d7bda5-b6f56952-67ec-4ea0-9e61-77413ca033d2.mp4?v=1788107264977648496&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/lovb-adidas.mp4?v=1788161831378928835"
+   }
+  },
+  "4": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Agency",
+     "&Walsh"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Producer",
+     "Jerry Li"
+    ],
+    [
+     "1st AD",
+     "Elizabeth Smith"
+    ],
+    [
+     "Production Assistant",
+     "Fionna Lui"
+    ],
+    [
+     "Background Dancer",
+     "Ricky Smith"
+    ],
+    [
+     "Background Dancer",
+     "Boudicca Taitano"
+    ],
+    [
+     "Background Dancer",
+     "Rrita Toka"
+    ],
+    [
+     "Director of Photography",
+     "Cory Fraiman-Lott"
+    ],
+    [
+     "1st AC",
+     "Christie Leitzell"
+    ],
+    [
+     "2nd AC",
+     "Oliver Finley"
+    ],
+    [
+     "Robot Arm Operator",
+     "Ryan Hamelin"
+    ],
+    [
+     "Robot Arm Operator",
+     "Erin Trout"
+    ],
+    [
+     "Gaffer",
+     "Ariel Nehorayoff"
+    ],
+    [
+     "Best Boy Electric",
+     "Dave Gettens"
+    ],
+    [
+     "3rd Electric",
+     "Jarrod Kloiber"
+    ],
+    [
+     "Key Grip",
+     "Dylan Kaplowitz"
+    ],
+    [
+     "Best Boy Grip",
+     "Vuk Lungulovk"
+    ],
+    [
+     "3rd Grip",
+     "Hana Kim"
+    ],
+    [
+     "Production Designer",
+     "Cristina Agostini Fitch"
+    ],
+    [
+     "Art Assistant",
+     "Marcos Toledo"
+    ],
+    [
+     "Art Assistant",
+     "Brent Wingen"
+    ],
+    [
+     "Art Assistant",
+     "Tess Parker"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "VFX Supervisor",
+     "Steven Guas"
+    ]
+   ],
+   "recognition": [],
+   "press": [
+    {
+     "label": "&Walsh",
+     "url": "https://andwalsh.com/work/all/bombas-absurdly-comfortable/"
+    },
+    {
+     "label": "iSpot",
+     "url": "https://www.ispot.tv/ad/fSId/bombas-dream-of-comfort-20-off"
+    }
+   ],
+   "quotations": [
+    {
+     "text": "A dream-like world of comfort—soft on your eyes and warm on your insides",
+     "source": "&Walsh"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bombas-dream-of-comfort/bombas-bts-01.jpg?v=1788098323688149698",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bombas-dream-of-comfort/bombas-bts-02.jpg?v=1788098324297634533",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bombas-dream-of-comfort/bombas-bts-03.jpg?v=1788098325151167632",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bombas-dream-of-comfort/bombas-30s-01-walking-feet-lamb.jpg?v=1788098322448616689",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bombas-dream-of-comfort/bombas-30s-02-sock-cloud-flying-slippers.jpg?v=1788098322802840474",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bombas-dream-of-comfort/bombas-30s-03-girl-bunny-logo.jpg?v=1788098323321900253"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/8195d45473880448-810f709b-4434-4da0-8528-393b8151500e.mp4?v=1788107255519181489&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/bombas-dream-of-comfort.mp4?v=1788109143603299027"
+   }
+  },
+  "5": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Storyboards",
+     "Mac Curry Ross"
+    ],
+    [
+     "3D Animation Director",
+     "Steven Guas"
+    ],
+    [
+     "Character Modeling",
+     "Zarina Kyrgyzkhan"
+    ],
+    [
+     "3D Artist",
+     "Aabha Sewak"
+    ],
+    [
+     "Simulation Artist",
+     "Atharva Raut"
+    ],
+    [
+     "Wardrobe Design & Cloth Simulation",
+     "Flor Monza (Flopa)"
+    ],
+    [
+     "Motion Capture & Retargeting",
+     "Ioannis “Yiannis” Agouris"
+    ],
+    [
+     "Motion Capture & Retargeting",
+     "Andreas Helmis"
+    ],
+    [
+     "Motion Capture Studio",
+     "Motion Capture 3D"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/paracosm/paracosm-final-film-poster-01.webp?v=1788076804994347518",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/paracosm/paracosm-final-film-poster-02.webp?v=1788076805558753688",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/paracosm/paracosm-final-film-poster-03.webp?v=1788076806134265521",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/paracosm/paracosm-final-film-poster-04.webp?v=1788076806692180609",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/paracosm/paracosm-final-film-poster-05.webp?v=1788076807246102115",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/paracosm/paracosm-final-film-poster-06.webp?v=1788076807796012663",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/paracosm/paracosm-final-film-poster-08.webp?v=1788076808899294344",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/paracosm/paracosm-final-film-poster-11.webp?v=1788076810509954251",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/paracosm/paracosm-final-film-poster-12.webp?v=1788076811131303154"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/462a64448f900d20-paracosm-full-1080p.mp4?v=1788067425579699984&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/paracosm.mp4?v=1788086798210329047"
+   }
+  },
+  "6": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Senior Designer, Nike",
+     "Paris Fox"
+    ],
+    [
+     "Creative Director, Nike",
+     "Anthony Coleman"
+    ],
+    [
+     "Senior Creative Producer",
+     "Emily Stengrim"
+    ],
+    [
+     "3D Artist",
+     "Stephan Duquesnoy"
+    ],
+    [
+     "3D Artist",
+     "William Salas"
+    ],
+    [
+     "3D Artist",
+     "Aabha Sewak"
+    ],
+    [
+     "3D Modeler",
+     "Ken Bishop"
+    ],
+    [
+     "Editor & Sound Design",
+     "Jos Diaz Contreras"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/0fbbd3f2-ab5f-4c6f-bf83-1a6f716a6487-poster.webp?v=1788077708630383369",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/23239866-e8b1-4c2c-8132-c0ee306b5dd6-poster.webp?v=1788077708716471933",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/1d9bd042-3957-4c17-b472-214633973ffb-poster.webp?v=1788077708804728869",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/210e0681-2ffe-4c6a-b67f-c8441b6b31b5-poster.webp?v=1788077708890880765"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-1/59f3ce8e52c6bf53-0fbbd3f2-ab5f-4c6f-bf83-1a6f716a6487.mp4?v=1788107220287179470&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/nike-aja-sabrina.mp4?v=1788090040312183672"
+   }
+  },
+  "7": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Agency",
+     "Kingsland / Douglas Brundage"
+    ],
+    [
+     "Client",
+     "Bombas / Tess Guttieres"
+    ],
+    [
+     "Director of Photography",
+     "Jake Moore"
+    ],
+    [
+     "1st AC",
+     "Joe Brady"
+    ],
+    [
+     "Gaffer",
+     "Dave Reichman"
+    ],
+    [
+     "Best Electric",
+     "Tom Festo"
+    ],
+    [
+     "Key Grip",
+     "Rome Peterson"
+    ],
+    [
+     "Best Grip",
+     "Smokey Nelson"
+    ],
+    [
+     "Production Designer",
+     "Cameron Burgoyne"
+    ],
+    [
+     "Art Assistant",
+     "Chase Coppins"
+    ],
+    [
+     "Stylist",
+     "Tiffani Williams"
+    ],
+    [
+     "Production Assistant",
+     "Fiona Liu"
+    ],
+    [
+     "Production Assistant",
+     "Angelo Regidor"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/f30f9a87-0534-40cf-90a2-2a640b61bfb6-poster.webp?v=1788077707208787259",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/be805e2e-0898-467c-9427-03822ab3c0dc-poster.webp?v=1788077707306141819",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/c08b0c78-e086-4096-9985-7c3bc0c5114e-poster.webp?v=1788077707567550630",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/b256cc59-e6a8-4d9a-b035-428d8b457872-poster.webp?v=1788077707654612484",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/7c4d0d26-176a-4b68-9d96-b50be85fa963-poster.webp?v=1788077707742939588",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/bd7ffb3a-2490-4803-bc98-d572c6e4ce91-poster.webp?v=1788077707833633274",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/8a2cda0d-0d51-4fbb-9167-99bfb997bb23-poster.webp?v=1788077708001743316",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/7e4f45ef-6cab-46df-988a-35fa3eca7b62-poster.webp?v=1788077708186219312",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/4827aa1e-51d5-4b05-89d6-9a149fcc7728-poster.webp?v=1788077708267882000"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/92bec3b1a24210d3-bombas-spring.mp4?v=1788108708189363749&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/bombas-spring.mp4?v=1788062356644074081"
+   }
+  },
+  "8": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Cinematographer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/8c69d810-20f3-437f-b545-2067f267630f-high-poster.webp?v=1788081560566281933",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/c03fb192-12fc-4257-adcd-f12e4b640da2-high-poster.webp?v=1788081560966451750"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-1/c2762ee0f92058f6-8c69d810-20f3-437f-b545-2067f267630f.mp4?v=1788107259096019029&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/polymarket-documentary.mp4?v=1788162765444089595"
+   }
+  },
+  "9": {
+   "credits": [
+    [
+     "Video Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Brand Director",
+     "Daf Orlovsky"
+    ],
+    [
+     "Brand Operations",
+     "Brian Logvinsky"
+    ],
+    [
+     "Agency",
+     "Material"
+    ],
+    [
+     "Agency Lead",
+     "Dan Cingari"
+    ],
+    [
+     "Strategy Lead",
+     "Katie Witkin"
+    ],
+    [
+     "Creative Lead",
+     "Christian Velasquez"
+    ],
+    [
+     "Producer",
+     "Noah Witt"
+    ],
+    [
+     "Photographer",
+     "Noah Fay"
+    ],
+    [
+     "Camera Operator",
+     "Yahtzee"
+    ],
+    [
+     "Art Director",
+     "Greg Vogel"
+    ],
+    [
+     "Set Design",
+     "Luke Haeger"
+    ],
+    [
+     "Set Design",
+     "Erika Braukis"
+    ],
+    [
+     "Stylist",
+     "David Friend"
+    ],
+    [
+     "Talent",
+     "Kasper"
+    ],
+    [
+     "Talent",
+     "Marwang"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/c7b9e3e0-5dc5-475c-9de2-fb85378680d0-poster.webp?v=1788077708973079286",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/37fcbc55-c6c6-46f1-ac58-6ce54da3d46f-trim-0.5s-poster.webp?v=1788081561663256295",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/63457b5f-aa5c-417f-b7e1-c482982a6646-poster.webp?v=1788077709167351364",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/51b8b69a-3f9b-41ac-a707-c550b218bebb-poster.webp?v=1788077709257121800",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/d69fa373-f1bd-4edb-9a33-1f88e4d9e3d3-poster.webp?v=1788077709340161321",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/ae59f18b-3f71-41e0-b22f-90ea367c5f3a-poster.webp?v=1788077709428074425",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/724514d6-eaed-47ac-b4ce-95e776d7de6b-poster.webp?v=1788077709517781652",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/022de493-40c7-4154-a29f-384be407b074-poster.webp?v=1788077709602020215",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/c9139a30-4ee8-4b79-9ae5-f081af3f43d5-poster.webp?v=1788077709686453612",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/4ca78e76-34c6-4d27-8a56-44cd3d65f673-poster.webp?v=1788077709775514090",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/0bb72f6a-74b8-4130-97f4-8c3c7eade70c-poster.webp?v=1788077709858442070",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/cd307136-6bb9-43d9-8495-8af7ce5684cd-poster.webp?v=1788077709948300923"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://jdc4444.github.io/jdc_resume/media/project-loops/siberia-hills.mp4?v=1788062463229163224",
+    "whole": false,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/siberia-hills.mp4?v=1788062463229163224"
+   }
+  },
+  "10": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Cinematography",
+     "Jake Moore"
+    ],
+    [
+     "1st AC",
+     "Paulina Dąbrowska"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [
+    {
+     "text": "We need people to have access to a wide diversity of AI systems, so they don’t become prisoners to a particular way of thinking.",
+     "source": "Yann LeCun — Alignment Interview"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/64cfc131-94f2-425f-9c65-4698933514b8-poster.webp?v=1788077708358864228",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/alignment-documentary/alignment-motion-01-crystalline-street.webp?v=1788106371291307605",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/477191e0-7531-4b97-862c-56c1b0f8710a-jdc-revised-poster.webp?v=1788091332716251434",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/alignment-documentary/alignment-motion-02-nature.webp?v=1788106372678351857",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/alignment-documentary/andrew-intelligence-across-nature.webp?v=1788106369285892521",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/alignment-documentary/alignment-motion-03-botanical-web.webp?v=1788106374227833824"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-2/d5c73790a283b499-64cfc131-94f2-425f-9c65-4698933514b8.mp4?v=1788107250001572370&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/alignment-documentary.mp4?v=1788096424771472778"
+   }
+  },
+  "11": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "Director of Photography",
+     "Oliver Lanzenberg"
+    ],
+    [
+     "1st AC",
+     "Danny Flanagan"
+    ],
+    [
+     "Steadicam Operator",
+     "Nathan Stern"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Title Design",
+     "Matt Knudsen"
+    ],
+    [
+     "Medellín Production / Styling",
+     "UnoxUno"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Producer & Stylist",
+     "Tattiana Echeverri"
+    ],
+    [
+     "Producer",
+     "Alejandra Laverde"
+    ],
+    [
+     "Booking Agent & Producer",
+     "Jonathan Correa"
+    ],
+    [
+     "1st AD",
+     "Jeisson Moreno"
+    ],
+    [
+     "Choreography",
+     "@mulahttaz"
+    ],
+    [
+     "Dancer",
+     "Tania Cardona"
+    ],
+    [
+     "Dancer",
+     "Laura Cano"
+    ],
+    [
+     "Dancer",
+     "Jenny Restrepo"
+    ],
+    [
+     "Dancer",
+     "Sara Uribe"
+    ],
+    [
+     "Dancer",
+     "Kami Diaz"
+    ],
+    [
+     "Dancer",
+     "Brahian Alvarez"
+    ],
+    [
+     "Medellín Cast",
+     "Valentina Fernandez"
+    ],
+    [
+     "Medellín Cast",
+     "Maria Jose Ramirez"
+    ],
+    [
+     "Medellín Cast",
+     "Raquel Zegarra"
+    ],
+    [
+     "Medellín Cast",
+     "Nico Moreno"
+    ],
+    [
+     "Medellín Cast",
+     "Felipe Bedoya"
+    ],
+    [
+     "Medellín Cast",
+     "Mauricio Espinal"
+    ],
+    [
+     "Medellín Cast",
+     "Andres Paz"
+    ],
+    [
+     "Medellín Cast",
+     "Mar Mejia"
+    ],
+    [
+     "Location Scout",
+     "Pauly Abad"
+    ],
+    [
+     "Location Scout & Consultant",
+     "Alex Monarca"
+    ],
+    [
+     "Production Manager",
+     "Jeronimo Umaña"
+    ],
+    [
+     "Wardrobe Stylist",
+     "Erika Londonoro"
+    ],
+    [
+     "Hair & Makeup",
+     "Fernanda “Electra Beauty”"
+    ],
+    [
+     "Transportation & Sound System",
+     "Yesid"
+    ],
+    [
+     "Pereira Cast",
+     "Juanse Tabares"
+    ],
+    [
+     "Pereira Cast",
+     "Misael Vasco"
+    ]
+   ],
+   "recognition": [
+    {
+     "label": "Pitchfork — The 8 Best Music Videos of July 2020",
+     "url": "https://pitchfork.com/thepitch/the-8-best-music-videos-of-july-2020/"
+    },
+    {
+     "label": "TIME — The Best New Songs of July 2020",
+     "url": "https://time.com/5865713/best-new-music-july-2020/"
+    }
+   ],
+   "press": [
+    {
+     "label": "Pitchfork",
+     "url": "https://pitchfork.com/news/gabriel-garzon-montano-announces-new-album-shares-video-for-new-song-watch/"
+    },
+    {
+     "label": "VICE",
+     "url": "https://www.vice.com/es/article/la-sed-del-exito-con-gabriel-garzon-montano/"
+    },
+    {
+     "label": "Indie Rocks!",
+     "url": "https://www.indierocks.mx/musica/noticias/asi-suena-aguita-lo-nuevo-de-gabriel-garzon-montano/"
+    },
+    {
+     "label": "Interview Magazine",
+     "url": "https://www.interviewmagazine.com/music/for-aguita-singer-gabriel-garzon-montano-it-starts-with-the-pelvis"
+    },
+    {
+     "label": "La Opinión",
+     "url": "https://laopinion.com/2020/09/03/gabriel-garzon-montano-cuenta-su-historia-con-musica/"
+    }
+   ],
+   "quotations": [
+    {
+     "text": "Me sentí bien haciendo el video en Colombia, porque todo lo que se ve en el video es lo que yo siento que es. Colombia también es cultura, pavimento, agua, gente vestida de blanco y amarillo, el amarillo es la esperanza.",
+     "source": "Gabriel Garzón-Montano — VICE"
+    },
+    {
+     "text": "“Agüita” captures Garzón-Montano operating at a new peak.",
+     "source": "Pitchfork"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/ggm-aguita/poster-01.webp?v=1788098436029704443",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/ggm-aguita/poster-02.webp?v=1788098436431180499",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/ggm-aguita/poster-03.webp?v=1788098437352694401",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/ggm-aguita/poster-04.webp?v=1788098437752911166",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/ggm-aguita/poster-05.webp?v=1788098438181286629",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/ggm-aguita/poster-06.webp?v=1788098438514745336",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/ggm-aguita/poster-07.webp?v=1788098438896654567",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/ggm-aguita/poster-08.webp?v=1788098439304252663",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/ggm-aguita/poster-09.webp?v=1788098439772854069",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/ggm-aguita/poster-10.webp?v=1788098440209528404",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/ggm-aguita/poster-11.webp?v=1788098440724526292",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/ggm-aguita/poster-12.webp?v=1788098441199461405"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-1/b185161718b3373e-d684e4b1-9e3a-4594-b9ed-b5876fa116fd.mp4?v=1788107277374832868&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/ggm-aguita.mp4?v=1788090032515642518"
+   }
+  },
+  "12": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "Writer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Writer",
+     "Kelly Sue DeConnick"
+    ],
+    [
+     "Co-Executive Producer",
+     "Bernie Yuman"
+    ],
+    [
+     "Co-Executive Producer",
+     "Michael Curry"
+    ],
+    [
+     "Score",
+     "Brian Tyler"
+    ],
+    [
+     "Voice of Darkness",
+     "Claudia Jolly"
+    ],
+    [
+     "Executive Producer",
+     "Angela Foster"
+    ],
+    [
+     "Producer",
+     "Tom Pellegrini"
+    ],
+    [
+     "Producer",
+     "Troy Underwood"
+    ],
+    [
+     "Producer",
+     "Ines Palmas"
+    ],
+    [
+     "Based on stage show by",
+     "Baz Halpin"
+    ],
+    [
+     "Based on stage show by",
+     "Kelly Sue DeConnick"
+    ],
+    [
+     "Associate Producer",
+     "Jonah Higaonna"
+    ],
+    [
+     "Production Associate",
+     "Lauren Collette"
+    ],
+    [
+     "Production Consultant",
+     "Divi Crockett"
+    ],
+    [
+     "3D Animation Director",
+     "Steven Guas"
+    ],
+    [
+     "3D Animation Director",
+     "Nathan Schmitt"
+    ],
+    [
+     "3D Generalist",
+     "Vasco Gross"
+    ],
+    [
+     "3D Generalist",
+     "Alexis Prost"
+    ],
+    [
+     "3D Generalist",
+     "Atharva Raut"
+    ],
+    [
+     "3D Generalist",
+     "Jonnatan Paz"
+    ],
+    [
+     "3D Generalist",
+     "Laureano Solis"
+    ],
+    [
+     "3D Character Animator",
+     "Solene Gauchie"
+    ],
+    [
+     "3D Character Animator",
+     "Margaux Kempff"
+    ],
+    [
+     "3D Character Animator",
+     "Florencia Monza"
+    ],
+    [
+     "Motion Capture Artist",
+     "Laureano Solis"
+    ],
+    [
+     "Motion Capture Artist",
+     "Florencia Monza"
+    ],
+    [
+     "3D Modeler",
+     "Charlotte Fargier"
+    ],
+    [
+     "3D Modeler",
+     "Solene Gauchie"
+    ],
+    [
+     "3D Modeler",
+     "David Bonilla"
+    ],
+    [
+     "Texture Artist",
+     "David Bonilla"
+    ],
+    [
+     "Simulation Artist",
+     "Alexis Prost"
+    ],
+    [
+     "Simulation Artist",
+     "Atharva Raut"
+    ],
+    [
+     "Simulation Artist",
+     "Florencia Monza"
+    ],
+    [
+     "Simulation Artist",
+     "Jonnatan Paz"
+    ],
+    [
+     "Hair and Groom Artist",
+     "Jade Astoux"
+    ],
+    [
+     "Motion Capture Actor",
+     "Damani Pompey"
+    ],
+    [
+     "Motion Capture Actor",
+     "Laureano Solis"
+    ],
+    [
+     "Motion Capture Actor",
+     "Steven Guas"
+    ],
+    [
+     "Motion Capture Actor",
+     "Florencia Monza"
+    ],
+    [
+     "2D Animation Director",
+     "Britton Korbel"
+    ],
+    [
+     "2D Animation Director",
+     "Nick Appel"
+    ],
+    [
+     "2D Animator",
+     "Britton Korbel"
+    ],
+    [
+     "2D Animator",
+     "Nick Appel"
+    ],
+    [
+     "2D Animator",
+     "Camila Amorocho"
+    ],
+    [
+     "2D Animator",
+     "Jeremy Higgins"
+    ],
+    [
+     "2D Animator",
+     "Mike Witzel"
+    ],
+    [
+     "2D Animator",
+     "Zaira Calderon"
+    ],
+    [
+     "2D Animator",
+     "Zhoutong Qi"
+    ],
+    [
+     "Additional 2D Art Direction",
+     "Danae Gosset"
+    ],
+    [
+     "Additional 2D Art Direction",
+     "Aliénor Delaporte"
+    ],
+    [
+     "Storyboard Artist",
+     "Nick Appel"
+    ],
+    [
+     "Storyboard Artist",
+     "Mike Witzel"
+    ],
+    [
+     "Composite Artist",
+     "Haolun Liu"
+    ],
+    [
+     "Composite Artist",
+     "Steven Guas"
+    ],
+    [
+     "Designer",
+     "Isabelle Brawley"
+    ],
+    [
+     "Designer",
+     "Anna Chandler"
+    ],
+    [
+     "Designer",
+     "Atharva Raut"
+    ],
+    [
+     "Producer",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Producer",
+     "Jerry Li"
+    ],
+    [
+     "Post Production Producer",
+     "Jerry Li"
+    ],
+    [
+     "Production Coordinator",
+     "Zaira Calderon"
+    ],
+    [
+     "Production Assistant",
+     "J.J. Russo"
+    ],
+    [
+     "Production Assistant",
+     "Chris Panicker"
+    ]
+   ],
+   "recognition": [
+    {
+     "label": "Anchorage International Film Festival: Jury Award for Best Animated Short: 2nd Runner-Up",
+     "url": "https://anchoragefilmfestival.org/events/shortsourworldourhome/"
+    },
+    {
+     "label": "Animaze Film Festival: Best Experimental Short",
+     "url": "https://animazefestival.com/2023-list-of-films/"
+    },
+    {
+     "label": "Future Film Festival",
+     "url": "https://www.futurefilmfestival.it/wp-content/uploads/2023/11/FFF2023-Programma-A5-finale-leggero17nov.pdf"
+    },
+    {
+     "label": "Stuttgart ITFS",
+     "url": "https://2024.itfs.de/wp-content/uploads/2024/04/ITFS24_AVM_List_IW_Sub.pdf"
+    },
+    {
+     "label": "Cinéfest Sudbury",
+     "url": "https://cinefest.com/sites/default/files/inline-files/2023-media%20release-short%20circuit%20announcement-en_0.pdf"
+    },
+    {
+     "label": "San Diego International Film Festival",
+     "url": "https://www.broadwayworld.com/san-diego/article/22nd-Annual-San-Diego-International-Film-Festival-Celebrating-the-Power-of-Film-with-Line-Up-of-Premieres-from-Around-the-World-20230911"
+    }
+   ],
+   "press": [
+    {
+     "label": "Animation Scoop",
+     "url": "https://www.animationscoop.com/interview-a-new-beginning-with-awakening-the-first-day/"
+    },
+    {
+     "label": "The Movie Buff",
+     "url": "https://www.themoviebuff.net/2024/02/interview-an-animated-conversation-with-visual-artistes-santiago-carrasquilla-and-jos-diaz-contreras-on-their-award-winning-short-awakening-the-first-day/?amp=1"
+    }
+   ],
+   "quotations": [
+    {
+     "text": "The story came from a very personal place, speaking to themes of self-discovery and reconciliation. Visually, thinking always about light, the way that nature and the elements shape it and reveal it in so many different ways.",
+     "source": "Jos Diaz Contreras — Animation Scoop"
+    },
+    {
+     "text": "Pure visual storytelling, and animation lend themselves to creating the kinds of cinematic experiences that extend right beyond the edge of conscious thought, and that impact/touch you on a deep and sometimes even physical level.",
+     "source": "Jos Diaz Contreras — The Movie Buff"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/wynn-awakening/poster-01.webp?v=1787935832983064889",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/wynn-awakening/poster-02.webp?v=1787935833385237753",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/wynn-awakening/poster-03.webp?v=1787935833774957909",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/wynn-awakening/poster-04.webp?v=1787935834140770653",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/wynn-awakening/poster-05.webp?v=1787935834461609402",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/wynn-awakening/poster-06.webp?v=1787935834885631512",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/wynn-awakening/poster-07.webp?v=1787935835250149547",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/wynn-awakening/poster-08.webp?v=1787935835636252579",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/wynn-awakening/poster-09.webp?v=1787935836052029483",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/wynn-awakening/poster-10.webp?v=1787935836405969728",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/wynn-awakening/poster-11.webp?v=1787935836762653597",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/wynn-awakening/poster-12.webp?v=1787935837230676493"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-1/8ad89f220ceb951a-43ad8f38-2795-45e1-ac47-43bcb8a935a6.mp4?v=1788107233236024618&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/wynn-awakening.mp4?v=1788090045083976282"
+   }
+  },
+  "13": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Art & Animation Director",
+     "Steven Guas"
+    ],
+    [
+     "FX Artist",
+     "Alexis Prost"
+    ],
+    [
+     "3D Designer",
+     "Vasco Gross"
+    ],
+    [
+     "3D Designer",
+     "Luca Martinelli"
+    ],
+    [
+     "3D Designer",
+     "Nathan Schmidt"
+    ],
+    [
+     "Illustration & Animation",
+     "Feifei Zhou"
+    ],
+    [
+     "2D Animator",
+     "Haolun Liu"
+    ],
+    [
+     "2D Animator",
+     "Weishen Wong"
+    ],
+    [
+     "Compositing",
+     "Steven Guas"
+    ],
+    [
+     "Compositing",
+     "Luca Martinelli"
+    ],
+    [
+     "Director of Photography",
+     "Oliver Lanzenberg"
+    ],
+    [
+     "Gaffer",
+     "Brandon Woodruff"
+    ],
+    [
+     "Key Grip",
+     "Chad Dougherty"
+    ],
+    [
+     "1st AC",
+     "Alex Purifoy"
+    ],
+    [
+     "Underwater Camera",
+     "Stratton Bailey"
+    ],
+    [
+     "Safety Diver",
+     "Amanda Harding"
+    ],
+    [
+     "Best Electric",
+     "Cory Dahn"
+    ],
+    [
+     "Grip",
+     "Larry Schuler"
+    ],
+    [
+     "Wardrobe Stylist",
+     "Brandon Tan"
+    ],
+    [
+     "Hair Stylist",
+     "Jamilah Curry"
+    ],
+    [
+     "Makeup",
+     "Jezz Hill"
+    ],
+    [
+     "Assistant Wardrobe",
+     "Taylor Champlin"
+    ],
+    [
+     "Stand-In for Amber Mark",
+     "Ash Mayers"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Producer",
+     "Jerry Li"
+    ],
+    [
+     "Co-Producer",
+     "Matt Kagen"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Story",
+     "Amber Mark"
+    ],
+    [
+     "Story",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Special Thanks",
+     "Andy Lillien"
+    ],
+    [
+     "Special Thanks",
+     "Jonathan Zhang"
+    ],
+    [
+     "Special Thanks",
+     "Gabriel Garzón-Montano"
+    ],
+    [
+     "Commissioner",
+     "Emily Ann Sonnet"
+    ]
+   ],
+   "recognition": [
+    {
+     "label": "Creative Film Awards LA: Best Animation: Winner",
+     "url": "https://www.la-cfa.com/winners23"
+    },
+    {
+     "label": "1.4 Awards: Flying High Longlist",
+     "url": "https://www.onepointfour.co/awards/2022/entries/flying-high/longlist/"
+    }
+   ],
+   "press": [
+    {
+     "label": "Stash",
+     "url": "https://www.stashmedia.tv/new-art-camp-music-video-launches-amber-mark-out-of-this-world/"
+    },
+    {
+     "label": "1.4",
+     "url": "https://www.onepointfour.co/entries/jos-diaz-contreras-amber-mark-out-of-this-world/"
+    },
+    {
+     "label": "SoulBounce",
+     "url": "https://soulbounce.com/2022/04/amber-mark-three-dimensions-deep-short-film/"
+    }
+   ],
+   "quotations": [
+    {
+     "text": "Innovative and intriguing",
+     "source": "Stash"
+    },
+    {
+     "text": "Merges 2D and 3D animation with underwater live-action in this dreamscape",
+     "source": "Stash"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/amber-mark-out-of-this-world/poster-01.webp?v=1787935779031666496",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/amber-mark-out-of-this-world/poster-02.webp?v=1787935779327737498",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/amber-mark-out-of-this-world/poster-03.webp?v=1787935779628016375",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/amber-mark-out-of-this-world/poster-04.webp?v=1787935779924742378",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/amber-mark-out-of-this-world/poster-05.webp?v=1787935780117090852",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/amber-mark-out-of-this-world/poster-06.webp?v=1787935780353004196",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/amber-mark-out-of-this-world/poster-07.webp?v=1787935780651957615",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/amber-mark-out-of-this-world/poster-08.webp?v=1787935780869306961",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/amber-mark-out-of-this-world/poster-09.webp?v=1787935781101617347",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/amber-mark-out-of-this-world/poster-10.webp?v=1787935781380275393",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/amber-mark-out-of-this-world/poster-11.webp?v=1787935781669157480",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/amber-mark-out-of-this-world/poster-12.webp?v=1787935781957085108"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-2/5a263d61bd9b9b30-6f6b9b33-4f7e-41b7-8997-806b3e3dd779.mp4?v=1788107254320500373&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/amber-mark-out-of-this-world.mp4?v=1788092967442410200"
+   }
+  },
+  "14": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director",
+     "Saad Moosajee"
+    ],
+    [
+     "Director",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Technical Director",
+     "James Bartolozzi"
+    ],
+    [
+     "Design",
+     "Saad Moosajee"
+    ],
+    [
+     "Design",
+     "Zuheng Yin"
+    ],
+    [
+     "Art Direction",
+     "Jenny Mascia"
+    ],
+    [
+     "3D Animation",
+     "Saad Moosajee"
+    ],
+    [
+     "3D Animation",
+     "Zuheng Yin"
+    ],
+    [
+     "3D Animation",
+     "Chanyu Chen"
+    ],
+    [
+     "Simulation & Effects",
+     "James Bartolozzi"
+    ],
+    [
+     "Supporting Design",
+     "Chanyu Chen"
+    ],
+    [
+     "Supporting Design",
+     "Andrew Finley"
+    ],
+    [
+     "Cel Animation",
+     "Jenny Mascia"
+    ],
+    [
+     "Cel Animation",
+     "Britton Korbel"
+    ],
+    [
+     "Cel Animation",
+     "Mac Ross"
+    ],
+    [
+     "Cel Animation",
+     "Jeremy Higgins"
+    ],
+    [
+     "Cel Animation",
+     "Danae Gosset"
+    ],
+    [
+     "Production Manager",
+     "Matthew Kagen"
+    ],
+    [
+     "Production Coordinator",
+     "John James Russo"
+    ],
+    [
+     "Stop Motion Photography",
+     "Jared Pershad"
+    ],
+    [
+     "Storyboard Artist",
+     "Mac Ross"
+    ],
+    [
+     "Storyboard Artist",
+     "Jenny Mascia"
+    ],
+    [
+     "Cel Animation Consultant",
+     "Danae Gosset"
+    ],
+    [
+     "16mm Film Consultant",
+     "Oliver Lanzenberg"
+    ]
+   ],
+   "recognition": [
+    {
+     "label": "D&AD: Graphite Pencil: Music Videos",
+     "url": "https://www.dandad.org/work/d-ad-awards-archive/thom-yorke-last-i-heard-he-was-circling-the-drain"
+    },
+    {
+     "label": "ADC: Bronze Cube: Craft in Motion / Film / Animation",
+     "url": "https://www.oneclub.org/awards/adcawards/-award/35299/thom-yorke-last-i-heard/"
+    },
+    {
+     "label": "UK Music Video Awards: Shortlist: Best Alternative Video UK",
+     "url": "https://awards.ukmva.com/years/2020"
+    },
+    {
+     "label": "Berlin Music Video Awards: Nominee: Best Experimental",
+     "url": "https://www.berlinmva.com/?p=12722"
+    },
+    {
+     "label": "Vimeo Staff Pick",
+     "url": "https://vimeo.com/channels/staffpicks/369962932"
+    }
+   ],
+   "press": [
+    {
+     "label": "Rolling Stone",
+     "url": "https://www.rollingstone.com/music/music-news/thom-yorke-last-i-heard-he-was-circling-the-drain-video-watch-906062/"
+    },
+    {
+     "label": "Forbes",
+     "url": "https://www.forbes.com/sites/caitlinkelley/2019/10/31/thom-yorke-shares-haunting-video-for-last-i-heard-he-was-circling-the-drain/"
+    },
+    {
+     "label": "Dazed",
+     "url": "https://www.dazeddigital.com/music/article/46681/1/watch-hand-illustrated-video-thom-yorke-last-i-heard-circling-the-drain-anima?amp=1"
+    },
+    {
+     "label": "Pitchfork",
+     "url": "https://pitchfork.com/news/watch-thom-yorkes-new-video-for-last-i-heard-he-was-circling-the-drain/"
+    },
+    {
+     "label": "The Fader",
+     "url": "https://www.thefader.com/2019/11/02/thom-yorke-video-last-i-heard"
+    },
+    {
+     "label": "SPIN",
+     "url": "https://www.spinmagazine.com/2019/10/thom-yorke-last-i-heard-video/"
+    },
+    {
+     "label": "Stash",
+     "url": "https://www.stashmedia.tv/thom-yorke-last-heard-he-circling-drain/"
+    },
+    {
+     "label": "Directors Notes",
+     "url": "https://directorsnotes.com/2019/10/31/thom-yorke-last-i-heard/"
+    },
+    {
+     "label": "It’s Nice That",
+     "url": "https://www.itsnicethat.com/articles/saad-moosajee-animation-030621"
+    }
+   ],
+   "quotations": [
+    {
+     "text": "jesus christ\nme and dan are sitting here together ,,, basically speechless.\na short form film that its its own universe with its own references .. so happy they felt free to go where they wanted\nso utterly strange, and yet completely ANIMA.\nplease send our congratulations to them, hats off to all.\ngonna watch it over and over.",
+     "source": "Thom Yorke"
+    },
+    {
+     "text": "Our first and last goal was to serve the feelings of the song and the record. Thom shared a list of visions with us, disconnected images from his dreams, and we expanded on it with visions from everyone who joined the video team, over a dozen of us.\nAt its core, our intention was to communicate the experience of feeling completely on your own, surrounded by people you see yourself in but don’t understand, who have lost their minds to the city and can’t see that you need their help.",
+     "source": "Jos Diaz Contreras — Rolling Stone"
+    },
+    {
+     "text": "Moody and magical",
+     "source": "Stash"
+    },
+    {
+     "text": "Deftly blends thousands of hand-drawn images into 3-D animation",
+     "source": "SPIN"
+    },
+    {
+     "text": "Beautiful light, heavy atmosphere, and sense of impending doom",
+     "source": "Dazed"
+    },
+    {
+     "text": "Haunting",
+     "source": "The Fader"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/thom-yorke-last-i-heard/poster-01.webp?v=1787935828614199468",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/thom-yorke-last-i-heard/poster-02.webp?v=1787935828911641012",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/thom-yorke-last-i-heard/poster-03.webp?v=1787935829280368838",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/thom-yorke-last-i-heard/poster-04.webp?v=1787935829694683783",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/thom-yorke-last-i-heard/poster-05.webp?v=1787935830016198949",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/thom-yorke-last-i-heard/poster-06.webp?v=1787935830427881061",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/thom-yorke-last-i-heard/poster-07.webp?v=1787935830847647214",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/thom-yorke-last-i-heard/poster-08.webp?v=1787935831218004707",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/thom-yorke-last-i-heard/poster-09.webp?v=1787935831542738039",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/thom-yorke-last-i-heard/poster-10.webp?v=1787935831827865876",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/thom-yorke-last-i-heard/poster-11.webp?v=1787935832152641041",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/thom-yorke-last-i-heard/poster-12.webp?v=1787935832578427026"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-2/e17ce9a9e38c9020-d8159dfa-1d50-4e71-b910-c97d573c1e17.mp4?v=1788107282044695138&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/thom-yorke-last-i-heard.mp4?v=1788062474417320620"
+   }
+  },
+  "15": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Creative Director",
+     "Daf Orlovsky"
+    ],
+    [
+     "Creative Director",
+     "Brian Logvinsky"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Producer",
+     "Jerry Li"
+    ],
+    [
+     "Producer",
+     "Jess Vogel"
+    ],
+    [
+     "Motion Graphics",
+     "Josh Milowe"
+    ],
+    [
+     "Animator",
+     "Steven Guas"
+    ],
+    [
+     "Animator",
+     "Nathan Schmitt"
+    ],
+    [
+     "Animator",
+     "Atharva Raut"
+    ],
+    [
+     "Animator",
+     "Jonnatan Paz"
+    ],
+    [
+     "Animator",
+     "Jean-Baptiste Castel"
+    ],
+    [
+     "Design",
+     "Sungpyo Hong"
+    ],
+    [
+     "Archival Research / Editing",
+     "J.J. Russo"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Original Music",
+     "Armando Young"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/polymarket-make-your-own-market/poster-01.webp?v=1788057488791280404",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/polymarket-make-your-own-market/poster-02.webp?v=1788057489094305195",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/polymarket-make-your-own-market/poster-03.webp?v=1788057489358697319",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/polymarket-make-your-own-market/poster-04.webp?v=1788057489724504568",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/polymarket-make-your-own-market/poster-05.webp?v=1788057490093354608",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/polymarket-make-your-own-market/poster-06.webp?v=1788057490438361106"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/fe57b90c0aaf2a6d-polymarket-make-your-own-market.mp4?v=1788108578567030579&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc-video-pilot/media/3b76b000-8a29-4aee-915d-858c0b1d1a42/onepage-preview.mp4"
+   }
+  },
+  "16": {
+   "credits": [
+    [
+     "Creative Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Executive Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director / Executive Producer",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "Producer",
+     "Jerry Li"
+    ],
+    [
+     "Cinematography",
+     "Oliver Lanzenberg"
+    ],
+    [
+     "3D Animation Director",
+     "Chan Yu Chen"
+    ],
+    [
+     "3D Animation Director",
+     "Steven Guas"
+    ],
+    [
+     "3D Animation Director",
+     "Nathan Schmitt"
+    ],
+    [
+     "3D Technical Director / Modeler",
+     "Jonnatan Paz"
+    ],
+    [
+     "Simulation Artist",
+     "Atharva Raut"
+    ],
+    [
+     "Simulation Artist",
+     "Alexis Prost"
+    ],
+    [
+     "Simulation Artist",
+     "Jonnatan Paz"
+    ],
+    [
+     "Art Direction / Design Animation",
+     "Anna Chandler"
+    ],
+    [
+     "Editor / Producer",
+     "Matt Knudsen"
+    ],
+    [
+     "2D Animation",
+     "Haolun Liu"
+    ],
+    [
+     "2D Animation",
+     "Jeremy Higgins"
+    ],
+    [
+     "Music / Sound",
+     "Ary Warnaar"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/nike-jordan/poster-01.webp?v=1788001531568342851",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/nike-jordan/poster-02.webp?v=1788001531848605112",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/nike-jordan/poster-03.webp?v=1788001532104511708"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-1/edb3ba1eb2040631-c0948cac-10ce-4881-8c0a-f70f041f6cfb.mp4?v=1788107268753845214&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/nike-jordan.mp4?v=1788098240950329426"
+   }
+  },
+  "17": {
+   "credits": [
+    [
+     "Series Director",
+     "Robert Alexander"
+    ],
+    [
+     "Art & Animation Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "GFX Executive Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Art Director",
+     "Michael Yoo"
+    ],
+    [
+     "Senior Animator",
+     "Michael Yoo"
+    ],
+    [
+     "Senior Animator",
+     "Apollo Baldoz"
+    ],
+    [
+     "Senior Animator",
+     "Josh Milowe"
+    ],
+    [
+     "Senior Animator",
+     "Patrick Perkins"
+    ],
+    [
+     "Senior Animator",
+     "Haolun Liu"
+    ],
+    [
+     "Senior Animator",
+     "Stephen Mlinarcik"
+    ],
+    [
+     "Junior Animator",
+     "Jeremy Higgins"
+    ],
+    [
+     "Junior Animator",
+     "Haolun Liu"
+    ],
+    [
+     "Junior Animator",
+     "Weishen Wang"
+    ],
+    [
+     "Junior Animator",
+     "Lesley Qi"
+    ],
+    [
+     "Junior Animator",
+     "Chris Panicker"
+    ],
+    [
+     "Associate Art Director",
+     "Jerry Li"
+    ],
+    [
+     "GFX Producer",
+     "Jerry Li"
+    ],
+    [
+     "Associate Art Director",
+     "Ana Vasquez"
+    ]
+   ],
+   "recognition": [
+    {
+     "label": "Sports Emmy Awards: Outstanding Documentary Series: Nominee",
+     "url": "https://theemmys.tv/wp-content/uploads/2023/07/44th-Sports-Quick-View-v2.pdf"
+    },
+    {
+     "label": "Sports Emmy Awards: Outstanding Editing: Long Form: Nominee",
+     "url": "https://theemmys.tv/wp-content/uploads/2023/07/44th-Sports-Quick-View-v2.pdf"
+    }
+   ],
+   "press": [
+    {
+     "label": "TIME",
+     "url": "https://time.com/6240658/shaq-documentary-hbo/"
+    },
+    {
+     "label": "The Guardian",
+     "url": "https://www.theguardian.com/tv-and-radio/2022/nov/30/shaq-docuseries-hbo-fascinating-to-frustrating"
+    },
+    {
+     "label": "The Spool",
+     "url": "https://thespool.net/reviews/tv/tv-review-shaq-hbo-2022/"
+    },
+    {
+     "label": "The Cinematique",
+     "url": "https://thecinematique.com/shaq-review-flamboyant-flair-with-hollow-impact/"
+    },
+    {
+     "label": "The Hollywood Reporter",
+     "url": "https://www.hollywoodreporter.com/tv/tv-reviews/shaq-hbo-shaquille-oneal-peter-berg-1235267106/"
+    },
+    {
+     "label": "The Ringer",
+     "url": "https://www.theringer.com/2022/11/22/nba/nba-shaquille-oneal"
+    },
+    {
+     "label": "Decider",
+     "url": "https://decider.com/2022/11/24/shaq-hbo-max-review/"
+    }
+   ],
+   "quotations": [
+    {
+     "text": "Alexander’s bag of tricks includes... symbolic re-enactments and splashes of onscreen text, charts and other pieces of chaotically font-ed busy-ness. It’s a lot, but it’s never boring.",
+     "source": "The Hollywood Reporter"
+    },
+    {
+     "text": "SHAQ is a worthy documentary treatment of the man, myth and legend.",
+     "source": "Decider"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/shaq-hbo/poster-01.webp?v=1787998070159305874",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/shaq-hbo/poster-02.webp?v=1787998070715126597",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/shaq-hbo/poster-03.webp?v=1787998071211523777",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/shaq-hbo/poster-04.webp?v=1787998071722698749",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/shaq-hbo/poster-05.webp?v=1787998072161694219",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/shaq-hbo/poster-06.webp?v=1787998072638036481",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/shaq-hbo/poster-07.webp?v=1787998073163129412",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/shaq-hbo/poster-08.webp?v=1787998073631609924",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/shaq-hbo/poster-09.webp?v=1787998074195946439"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-2/1579e83e4c6ce10c-shaq.mp4?v=1788108498668614874&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/shaq-hbo.mp4?v=1788062397632832288"
+   }
+  },
+  "18": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "3D Animation Director & Art Director",
+     "Danica Tan"
+    ],
+    [
+     "3D Animator & Technical Director",
+     "Matt Knudsen"
+    ],
+    [
+     "3D Animator & Designer",
+     "Vasco Gross"
+    ],
+    [
+     "3D Animation Intern",
+     "Aarman Roy"
+    ],
+    [
+     "2D Animation Director & Art Director",
+     "Jeremy Higgins"
+    ],
+    [
+     "2D Animator",
+     "Britton Korbel"
+    ],
+    [
+     "2D Animator",
+     "Christin Kim"
+    ],
+    [
+     "2D Animator",
+     "Anna Chandler"
+    ],
+    [
+     "2D Animator",
+     "Kyle Daum"
+    ],
+    [
+     "2D Animator",
+     "Jasmine Haomin Shi"
+    ],
+    [
+     "2D Animator",
+     "Mike Witzel"
+    ],
+    [
+     "2D Animator",
+     "Katie Yu Kyung Lee"
+    ],
+    [
+     "2D Animator",
+     "Zheyu Wang"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Executive Producer",
+     "Fern Diaz"
+    ],
+    [
+     "Producer & Story Editor",
+     "J.J. Russo"
+    ],
+    [
+     "Producer & Story Editor",
+     "Jerry Li"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Storyboards & Concept Art",
+     "Mac Ross"
+    ],
+    [
+     "Story Concepts",
+     "Matt Kagen"
+    ]
+   ],
+   "recognition": [
+    {
+     "label": "Nashville Film Festival: MUSIC DRIVEN Program",
+     "url": "https://s3.amazonaws.com/nightjarprod/content/uploads/sites/4/2023/02/10121932/nsf2023-program.pdf"
+    },
+    {
+     "label": "Vimeo Staff Pick",
+     "url": "https://vimeo.com/channels/staffpicks/429714457"
+    }
+   ],
+   "press": [
+    {
+     "label": "The New York Times",
+     "url": "https://www.nytimes.com/2020/08/20/arts/music/bright-eyes-down-in-the-weeds-where-the-world-once-was-review.html"
+    },
+    {
+     "label": "It’s Nice That",
+     "url": "https://www.itsnicethat.com/articles/art-camp-bright-eyes-mariana-trench-making-of-animation-171220"
+    },
+    {
+     "label": "Rolling Stone",
+     "url": "https://www.rollingstone.com/music/music-news/bright-eyes-new-album-mariana-trench-1018563/"
+    },
+    {
+     "label": "FirstShowing",
+     "url": "https://www.firstshowing.net/2020/watch-hand-illustrated-music-video-for-bright-eyes-mariana-trench/"
+    },
+    {
+     "label": "Stash",
+     "url": "https://www.stashmedia.tv/bright-eyes-mariana-trench-music-video-art-camp/"
+    },
+    {
+     "label": "Booooooom",
+     "url": "https://tv.booooooom.com/2020/06/26/bright-eyes-mariana-trench/"
+    }
+   ],
+   "quotations": [
+    {
+     "text": "Mariana Trench”... pairs a driving tempo and hummable melody with visions of impending apocalypse.",
+     "source": "The New York Times"
+    },
+    {
+     "text": "In 18 different bedrooms across the world, listening to Bright Eyes, keeping each other company, we got the chance to collaborate on a story about embracing and celebrating change.",
+     "source": "Jos Diaz Contreras — Rolling Stone"
+    },
+    {
+     "text": "We wanted this video to answer: What if the ‘end of the world’ is a good thing? What if after a collective breakdown we all quit, got out, gave up, started over, built anew and got born? The mantra was always: Everything can and must and will change.",
+     "source": "Jos Diaz Contreras — It’s Nice That"
+    },
+    {
+     "text": "Already regarded as one of the greatest music videos of this year",
+     "source": "It’s Nice That"
+    },
+    {
+     "text": "Too beautiful to pass up",
+     "source": "FirstShowing"
+    },
+    {
+     "text": "Absolutely wonderful",
+     "source": "FirstShowing"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bright-eyes-mariana-trench/poster-01.webp?v=1787935787725666219",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bright-eyes-mariana-trench/poster-02.webp?v=1787935788176298993",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bright-eyes-mariana-trench/poster-03.webp?v=1787935788607887769",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bright-eyes-mariana-trench/poster-04.webp?v=1787935789073607415",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bright-eyes-mariana-trench/poster-05.webp?v=1787935789531173188",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bright-eyes-mariana-trench/poster-06.webp?v=1787935789992301544",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bright-eyes-mariana-trench/poster-07.webp?v=1787935790410021322",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bright-eyes-mariana-trench/poster-08.webp?v=1787935790933389877",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bright-eyes-mariana-trench/poster-09.webp?v=1787935791484254138",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bright-eyes-mariana-trench/poster-10.webp?v=1787935791904593665",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bright-eyes-mariana-trench/poster-11.webp?v=1787935792326287151",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bright-eyes-mariana-trench/poster-12.webp?v=1787935792724211098"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-2/b1c5a96a1e6c4983-904c4985-c1b1-4519-be0a-43050f2a9630.mp4?v=1788107263409848213&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/bright-eyes-mariana-trench.mp4?v=1788100090017755823"
+   }
+  },
+  "19": {
+   "credits": [
+    [
+     "Series Director",
+     "The Way Brothers"
+    ],
+    [
+     "Art & Animation Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "GFX Executive Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "GFX Producer",
+     "Jerry Li"
+    ],
+    [
+     "Motion / GFX",
+     "Josh Milowe"
+    ],
+    [
+     "Design / Illustration",
+     "Ewa Smyk"
+    ],
+    [
+     "Visual Research / Concept Artist",
+     "Chris Le Messurier"
+    ],
+    [
+     "Illustrator",
+     "Zaira Calderón Amat"
+    ],
+    [
+     "Illustrator",
+     "Mike Witzel"
+    ]
+   ],
+   "recognition": [],
+   "press": [
+    {
+     "label": "TIME",
+     "url": "https://time.com/7201614/kings-of-tupelo-true-story-netflix/"
+    },
+    {
+     "label": "The Gate",
+     "url": "https://www.thegate.ca/television/068205/the-kings-of-tupelo-a-southern-crime-saga-review-suspicious-minds/"
+    },
+    {
+     "label": "Deadline",
+     "url": "https://www.yahoo.com/entertainment/elvis-impersonator-presidential-assassination-attempt-183600564.html"
+    },
+    {
+     "label": "Variety",
+     "url": "https://www.yahoo.com/entertainment/way-brothers-latest-stranger-fiction-233054423.html"
+    }
+   ],
+   "quotations": [
+    {
+     "text": "Somehow, the Way brothers make the serious events at the heart of The Kings of Tupelo entertaining and even funny.",
+     "source": "Decider"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kings-of-tupelo/poster-01.webp?v=1788098471015507407",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kings-of-tupelo/poster-02.webp?v=1788098471213785263",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kings-of-tupelo/poster-03.webp?v=1788098471514076820",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kings-of-tupelo/poster-04.webp?v=1788098471833251443",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kings-of-tupelo/poster-05.webp?v=1788098472183157414",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kings-of-tupelo/poster-06.webp?v=1788098472415379967"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/8adab79823cc5945-ed2b7d1e-36bb-4c44-9caf-4ce8b0b94255.mp4?v=1788107281475217819&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/kings-of-tupelo.mp4?v=1788062438930507074"
+   }
+  },
+  "20": {
+   "credits": [
+    [
+     "Director",
+     "Machine Operated"
+    ],
+    [
+     "Art & Animation Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Producer",
+     "Maya Dufeu"
+    ],
+    [
+     "Animation Producer",
+     "Leo Green"
+    ],
+    [
+     "Director of Photography",
+     "Jake Hunter"
+    ],
+    [
+     "Steadicam",
+     "Jake Whitehouse"
+    ],
+    [
+     "1st AC",
+     "Jeff Vine"
+    ],
+    [
+     "2nd AC",
+     "Tom Watson"
+    ],
+    [
+     "Camera Trainee",
+     "Matt Buxton Smith"
+    ],
+    [
+     "BTS",
+     "Joe Kennedy"
+    ],
+    [
+     "Gaffer",
+     "Connor Adam"
+    ],
+    [
+     "Choreographer",
+     "Holly Blakey"
+    ],
+    [
+     "Stylist",
+     "Yaz"
+    ],
+    [
+     "MUA & Prosthetics",
+     "Tilda"
+    ],
+    [
+     "Hairstylist",
+     "James Catalano"
+    ],
+    [
+     "AI Artist",
+     "Yza Voku"
+    ],
+    [
+     "3D Artist",
+     "Flor Monza"
+    ]
+   ],
+   "recognition": [],
+   "press": [
+    {
+     "label": "JENESAISPOP",
+     "url": "https://jenesaispop.com/2025/01/03/489193/celeste-death-vegas/"
+    },
+    {
+     "label": "The Predatory Wasp",
+     "url": "https://thepredatorywasp.com/2025/01/03/celeste-everyday/"
+    },
+    {
+     "label": "pm studio",
+     "url": "https://www.pmstudio.com/music/20250104-24689"
+    }
+   ],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/celeste-everyday/poster-01.webp?v=1787986017830997721",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/celeste-everyday/poster-02.webp?v=1787986017994000949",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/celeste-everyday/poster-03.webp?v=1787986018186126292",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/celeste-everyday/poster-04.webp?v=1787986018393040837",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/celeste-everyday/poster-05.webp?v=1787986018566825645",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/celeste-everyday/poster-06.webp?v=1787986018752586490",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/celeste-everyday/poster-07.webp?v=1787986018930020296",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/celeste-everyday/poster-08.webp?v=1787986019212437395",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/celeste-everyday/poster-09.webp?v=1787986019388465661"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-1/1de4b02987c5d5b8-398da2c2-90a7-4caf-8d40-a5c35b839320.mp4?v=1788107226511087656&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/celeste-everyday.mp4?v=1788077668515399643"
+   }
+  },
+  "21": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Animation",
+     "Josh Milowe"
+    ],
+    [
+     "Animation",
+     "Stephen Mlinarcik"
+    ],
+    [
+     "Animation",
+     "Apollo Baldoz"
+    ],
+    [
+     "Type",
+     "Anna Chandler"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Agency",
+     "Game Seven"
+    ]
+   ],
+   "recognition": [],
+   "press": [
+    {
+     "label": "Attack the Culture",
+     "url": "https://www.attacktheculture.com/videos/birdman-havoc-too-hort-twista-and-more-talking-classic-spotify-hip-hop-is-must-see"
+    }
+   ],
+   "quotations": [
+    {
+     "text": "Birdman, Havoc, Too $hort, Twista and More Talking Classic Spotify Hip-Hop Is Must-See",
+     "source": "Attack the Culture"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/378cff19-7f11-4e2a-b701-dc3061475a4d-poster.webp?v=1788077710045025107",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/deeb729e-fa74-4ca2-903e-e1ddc5c49b6b-poster.webp?v=1788077710139665584",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/92168202-0471-4e32-b5ad-aaf7a264452a-poster.webp?v=1788077710230136812"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-2/84d9e58073ca3c51-378cff19-7f11-4e2a-b701-dc3061475a4d.mp4?v=1788107223850121498&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/spotify-hip-hop-classics-1.mp4?v=1788062468451244099"
+   }
+  },
+  "22": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Featuring",
+     "Kazuki Ueda"
+    ],
+    [
+     "Featuring",
+     "Sheri Yamanaka"
+    ],
+    [
+     "Featuring",
+     "Sayuri Harling"
+    ],
+    [
+     "Featuring",
+     "Alec & Syu from @Happy_Jpn"
+    ],
+    [
+     "Cinematography",
+     "Oliver Lanzenberg"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Color",
+     "Kath Raisch at Company 3"
+    ],
+    [
+     "Styling & Makeup",
+     "Rina Inata"
+    ],
+    [
+     "Audio Mastering",
+     "Alex Sterling"
+    ],
+    [
+     "Audio Mastering",
+     "Precision Sound Studios"
+    ],
+    [
+     "Special Thanks",
+     "Ivan Cash"
+    ],
+    [
+     "Special Thanks",
+     "Shane Busato"
+    ],
+    [
+     "Special Thanks",
+     "Tokyo American Club"
+    ],
+    [
+     "Special Thanks",
+     "Jil Sander Tokyo"
+    ],
+    [
+     "Special Thanks",
+     "Professor Matthew Waldman"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-prizefighyer/poster-01.webp?v=1787986022648725776",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-prizefighyer/poster-02.webp?v=1787986022823680292",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-prizefighyer/poster-03.webp?v=1787986023216953807",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-prizefighyer/poster-04.webp?v=1787986023394982363",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-prizefighyer/poster-05.webp?v=1787986023548211179",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-prizefighyer/poster-06.webp?v=1787986023756074807",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-prizefighyer/poster-07.webp?v=1787986023966177267",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-prizefighyer/prizefighter-former-preview-tail.webp?v=1788098478781631422",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-prizefighyer/poster-08.webp?v=1787986024299524264"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/d4d2d173a862fbee-edba3959-0eca-4ac9-a905-3509cf700da3.mp4?v=1788107288225271463&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/armando-young-prizefighyer.mp4?v=1788093444360604069"
+   }
+  },
+  "23": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "Director",
+     "Danae Gosset"
+    ],
+    [
+     "Director",
+     "Danica Tan"
+    ],
+    [
+     "Creative Director",
+     "Chris Alborano"
+    ],
+    [
+     "Creative Director",
+     "Tal Midyan"
+    ],
+    [
+     "Creative Director",
+     "Kathryn Kvas"
+    ],
+    [
+     "Art Director",
+     "Danae Gosset"
+    ],
+    [
+     "Art Director",
+     "Danica Tan"
+    ],
+    [
+     "Co-Director",
+     "Mac Ross"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Styling",
+     "Becky Akinyode"
+    ],
+    [
+     "Styling",
+     "Kelsey Lu"
+    ],
+    [
+     "3D Animation Director",
+     "Danica Tan"
+    ],
+    [
+     "3D Simulation Director",
+     "Matt Knudsen"
+    ],
+    [
+     "3D Art Director",
+     "Vasco Gross"
+    ],
+    [
+     "3D Art Director",
+     "Matt Knudsen"
+    ],
+    [
+     "3D Modeler & Designer",
+     "Nicole Tan"
+    ],
+    [
+     "3D Character Animation & Rigging",
+     "Farrah Silberman"
+    ],
+    [
+     "3D Garment Designer & Modeler",
+     "Nicole Tan"
+    ],
+    [
+     "3D Garment Designer & Modeler",
+     "Danica Tan"
+    ],
+    [
+     "3D Garment Designer & Modeler",
+     "TrappistM0nk"
+    ],
+    [
+     "Additional 3D Character Animation",
+     "Nicole Tan"
+    ],
+    [
+     "3D Animator & Landscape Artist",
+     "Vasco Gross"
+    ],
+    [
+     "Additional 3D Animator & Landscape Artist",
+     "Luke Hall"
+    ],
+    [
+     "3D Water Simulation",
+     "Yang Gao"
+    ],
+    [
+     "Additional 3D Designer & Animator",
+     "Morgan O’Brien"
+    ],
+    [
+     "2D Animation Director",
+     "Danae Gosset"
+    ],
+    [
+     "2D Animator",
+     "Christin Kim"
+    ],
+    [
+     "2D Animator",
+     "Anna Chandler"
+    ],
+    [
+     "2D Animator",
+     "Britton Korbel"
+    ],
+    [
+     "2D Animator",
+     "Tianying Yu"
+    ],
+    [
+     "2D Animator",
+     "Tianyi Zhou"
+    ],
+    [
+     "2D Animator",
+     "Jeremy Higgins"
+    ],
+    [
+     "Print Designer",
+     "Sabrina Mai"
+    ],
+    [
+     "Storyboard Artist",
+     "Mac Ross"
+    ],
+    [
+     "Research & Asset Curation",
+     "Jerry Li"
+    ],
+    [
+     "Research & Asset Curation",
+     "J.J. Russo"
+    ]
+   ],
+   "recognition": [
+    {
+     "label": "ADC 101st Annual Awards: Silver Cube: Motion / Film / Music Video",
+     "url": "https://www.oneclub.org/awards/adcawards/-archive/awards/2022/88/all/Motion%2B%5Bs%5D%2BFilm"
+    },
+    {
+     "label": "Shark Awards: Best Animation: Winner",
+     "url": "https://www.kinsalesharks.com/"
+    },
+    {
+     "label": "Sulmona International Film Festival: Official Selection",
+     "url": "https://www.sulmonafilmfestival.com/"
+    },
+    {
+     "label": "SXSW: Official Selection",
+     "url": "https://www.sxsw.com/wp-content/uploads/2022/06/22_SXSW_FilmArchive1.pdf"
+    },
+    {
+     "label": "BFI BUG 62",
+     "url": "https://bfidatadigipres.github.io/pdf/2022-04-29-bug-62.pdf"
+    }
+   ],
+   "press": [
+    {
+     "label": "Communication Arts",
+     "url": "https://www.commarts.com/project/35862/boys-noize-and-kelsey-lu-music-video"
+    },
+    {
+     "label": "Numéro",
+     "url": "https://numero.com/culture/musique/le-producteur-boys-noize-reunit-kelsey-lu-et-chilly-gonzales-dans-un-clip-somptueux/"
+    },
+    {
+     "label": "Beware",
+     "url": "https://www.bewaremag.com/ride-or-die-boys-noize/"
+    },
+    {
+     "label": "Manifesto XXI",
+     "url": "https://www.manifesto-21.com/para-one-lulu-van-trapp-bergmann-catch-up-clips-39/"
+    }
+   ],
+   "quotations": [
+    {
+     "text": "Classic, innovative, and stylish",
+     "source": "SXSW"
+    },
+    {
+     "text": "Beautifully-crafted work, painterly in look and design, folding realism into surrealism and defying simple narrative explanation",
+     "source": "BFI BUG"
+    },
+    {
+     "text": "Mesmerising and surreal",
+     "source": "BFI BUG"
+    },
+    {
+     "text": "Un clip somptueux",
+     "source": "Numéro"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kelsey-lu-boys-noize-ride-or-die/poster-01.webp?v=1787986027771805672",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kelsey-lu-boys-noize-ride-or-die/poster-02.webp?v=1787986028046802275",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kelsey-lu-boys-noize-ride-or-die/poster-03.webp?v=1787986028273194520",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kelsey-lu-boys-noize-ride-or-die/poster-04.webp?v=1787986028505899514",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kelsey-lu-boys-noize-ride-or-die/poster-05.webp?v=1787986028728705261",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kelsey-lu-boys-noize-ride-or-die/poster-06.webp?v=1787986028921252395",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kelsey-lu-boys-noize-ride-or-die/poster-07.webp?v=1787986029211444783",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kelsey-lu-boys-noize-ride-or-die/poster-08.webp?v=1787986029426347658",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kelsey-lu-boys-noize-ride-or-die/poster-09.webp?v=1787986029611064004",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kelsey-lu-boys-noize-ride-or-die/poster-10.webp?v=1787986029872633819",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kelsey-lu-boys-noize-ride-or-die/poster-11.webp?v=1787986030176569744",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kelsey-lu-boys-noize-ride-or-die/poster-12.webp?v=1787986030462788966"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-1/f27653f153cac02a-be702d74-314b-448c-89e5-1b33b4262932.mp4?v=1788107268383978843&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/kelsey-lu-boys-noize-ride-or-die.mp4?v=1788090037780754298"
+   }
+  },
+  "24": {
+   "credits": [
+    [
+     "Series Creator",
+     "Prentice Penny"
+    ],
+    [
+     "Art & Animation Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "GFX Executive Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Motion Director",
+     "Michael Yoo"
+    ],
+    [
+     "GFX Producer",
+     "Jerry Li"
+    ],
+    [
+     "Senior Motion Artist",
+     "Apollo Baldoz"
+    ],
+    [
+     "Senior Motion Artist",
+     "Josh Milowe"
+    ],
+    [
+     "Motion Artist",
+     "Maura Benítez Arellano"
+    ],
+    [
+     "Senior Designer",
+     "Ana Vasquez"
+    ],
+    [
+     "Designer",
+     "Lela Fand"
+    ],
+    [
+     "Designer",
+     "M Duran"
+    ],
+    [
+     "Technical Coordinator",
+     "Ahmed Yar"
+    ]
+   ],
+   "recognition": [],
+   "press": [
+    {
+     "label": "The New York Times",
+     "url": "https://www.nytimes.com/2024/05/09/arts/television/review-black-twitter.html"
+    },
+    {
+     "label": "The Washington Post",
+     "url": "https://www.washingtonpost.com/entertainment/tv/2024/05/16/black-twitter-hulu-documentary/"
+    },
+    {
+     "label": "Los Angeles Times",
+     "url": "https://www.latimes.com/entertainment-arts/tv/story/2024-05-09/black-twitter-a-peoples-history-documentary-hulu"
+    },
+    {
+     "label": "The Guardian",
+     "url": "https://www.theguardian.com/tv-and-radio/article/2024/may/08/black-twitter-memes-culture-documentary"
+    },
+    {
+     "label": "TIME",
+     "url": "https://time.com/6976513/black-twitter-docuseries-legacy-essay/"
+    },
+    {
+     "label": "Television Academy",
+     "url": "https://www.televisionacademy.com/features/news/online-originals/hulu-documentary-black-twitter-prentice-penny"
+    },
+    {
+     "label": "ABC News",
+     "url": "https://abcnews.com/US/black-twitter-hulu-doc-captures-jokes-memes-revolutionary/story?id=110067474"
+    },
+    {
+     "label": "WIRED",
+     "url": "https://www.wired.com/story/gadget-lab-podcast-643/"
+    }
+   ],
+   "quotations": [
+    {
+     "text": "‘Black Twitter’ treats the network not mainly as technology or business but as a cultural artifact — a platform, even an art form",
+     "source": "The New York Times"
+    },
+    {
+     "text": "I think we were always looking at it like, ‘How do we make this feel as organic as it can be and realistic as it can be?’ And our graphics department was incredible in terms of suggesting things and pulling things out: ‘How about this, how about that?’ ... This part of the process was really fun because it was like, ‘How do you do this to help tell the story?’",
+     "source": "Prentice Penny — Television Academy"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/black-twitter/poster-01.webp?v=1787998077541893610",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/black-twitter/poster-02.webp?v=1787998077751335907",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/black-twitter/poster-03.webp?v=1787998078011592997",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/black-twitter/poster-04.webp?v=1787998078197844919",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/black-twitter/poster-05.webp?v=1787998078341957673",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/black-twitter/poster-06.webp?v=1787998078509080219",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/black-twitter/poster-07.webp?v=1787998078692024015",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/black-twitter/poster-08.webp?v=1787998078972429689",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/black-twitter/poster-09.webp?v=1787998079249564197"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-2/34ef85f43170ce0c-41a705e0-e118-4f6e-bf45-f4585403b442.mp4?v=1788107230950426340&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/black-twitter.mp4?v=1788062401575026212"
+   }
+  },
+  "25": {
+   "credits": [
+    [
+     "Director",
+     "Saad Moosajee"
+    ],
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "Co-Director",
+     "Danae Gosset"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Design",
+     "Saad Moosajee"
+    ],
+    [
+     "Design",
+     "Danae Gosset"
+    ],
+    [
+     "3D Animation",
+     "Saad Moosajee"
+    ],
+    [
+     "Cel Animation",
+     "Danae Gosset"
+    ],
+    [
+     "Technical Direction",
+     "James Bartolozzi"
+    ],
+    [
+     "Junior Designer",
+     "Eugene Lee"
+    ],
+    [
+     "Commissioned by",
+     "Spotify"
+    ]
+   ],
+   "recognition": [
+    {
+     "label": "SXSW: Special Jury Recognition for Animation",
+     "url": "https://sxsw.com/film/2020/the-2020-sxsw-film-festival-announces-jury-and-special-awards/"
+    },
+    {
+     "label": "Vimeo Staff Pick: Best of the Month",
+     "url": "https://vimeo.com/channels/staffpicks/313084145"
+    },
+    {
+     "label": "Shiny Awards 2019: Winner",
+     "url": "https://shots.net/news/view/shiny-awards-2019-winners-announced"
+    },
+    {
+     "label": "Creative Review: Music Videos of the Year 2019",
+     "url": "https://www.creativereview.co.uk/music-videos-of-the-year-2019/"
+    },
+    {
+     "label": "Slant: The 20 Best Music Videos of 2019",
+     "url": "https://www.slantmagazine.com/music/the-20-best-music-videos-of-2019/"
+    },
+    {
+     "label": "Hammer Museum: Flux Winter 2019",
+     "url": "https://hammer.ucla.edu/programs-events/2019/02/flux-winter-2019/"
+    },
+    {
+     "label": "Nitehawk Shorts Festival: Music Driven",
+     "url": "https://nitehawkcinema.com/prospectpark/movies/nitehawk-shorts-festival-2019-music-driven/"
+    }
+   ],
+   "press": [
+    {
+     "label": "The Fader",
+     "url": "https://www.thefader.com/2019/02/01/mitski-the-pearl-animated-video"
+    },
+    {
+     "label": "Pitchfork",
+     "url": "https://pitchfork.com/news/mitski-shares-new-a-pearl-video-watch/"
+    },
+    {
+     "label": "Motionographer",
+     "url": "https://motionographer.com/2019/03/27/mitski-a-pearl/"
+    },
+    {
+     "label": "It’s Nice That",
+     "url": "https://www.itsnicethat.com/articles/art-camp-mitski-a-pearl-animation-070219"
+    },
+    {
+     "label": "Colossal",
+     "url": "https://www.thisiscolossal.com/2019/03/pearl-music-video/"
+    },
+    {
+     "label": "SPIN",
+     "url": "https://www.spinmagazine.com/2019/01/mitski-a-pearl-video/"
+    },
+    {
+     "label": "Cartoon Brew",
+     "url": "https://www.cartoonbrew.com/music-videos/short-pick-of-the-day-a-pearl-by-saad-moosajee-and-art-camp-169904.html"
+    },
+    {
+     "label": "The Fader",
+     "url": "https://www.thefader.com/2019/01/31/mitski-a-pearl-music-video"
+    },
+    {
+     "label": "Exclaim!",
+     "url": "https://exclaim.ca/music/article/mitski_unveils_illustrated_a_pearl_video"
+    }
+   ],
+   "quotations": [
+    {
+     "text": "The guiding concept of this video was an image... Mitski, but not Mitski – flying through an untethered universe on an abstract emotional journey. The lyrics are very visual, and it was tempting to try to illustrate the imagery, but we chose to focus on the feelings contained in the song instead of the words.",
+     "source": "Jos Diaz Contreras — The Fader"
+    },
+    {
+     "text": "A visually stunning piece of animation, the clip is also supremely effective at making your heart feel",
+     "source": "The Fader"
+    },
+    {
+     "text": "A sublime painted dreamscape",
+     "source": "The Fader"
+    },
+    {
+     "text": "A stunning music video showcasing beautiful storytelling and a unique combination of techniques",
+     "source": "Motionographer"
+    },
+    {
+     "text": "The impressionistic visuals are a perfect match for the music, capturing emotional trauma in gorgeous, prismatic colors.",
+     "source": "SPIN"
+    },
+    {
+     "text": "A cascading animation of intricately illustrated moments",
+     "source": "It’s Nice That"
+    },
+    {
+     "text": "A journey that takes you past the edge of the world and into a landscape of heartbreak",
+     "source": "SXSW"
+    },
+    {
+     "text": "Outstanding Achievement in Animation",
+     "source": "SXSW jury recognition"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mitski-a-pearl/poster-01.webp?v=1787986037315495319",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mitski-a-pearl/poster-02.webp?v=1787986037610544705",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mitski-a-pearl/poster-03.webp?v=1787986037962806986",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mitski-a-pearl/poster-04.webp?v=1787986038221652261",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mitski-a-pearl/poster-05.webp?v=1787986038531473350",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mitski-a-pearl/poster-06.webp?v=1787986038820847905",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mitski-a-pearl/poster-07.webp?v=1787986039020598119",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mitski-a-pearl/poster-08.webp?v=1787986039404312387",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mitski-a-pearl/poster-09.webp?v=1787986039758675584"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-1/33d61194f985830a-7b1fb21b-fb10-4d0b-b4ad-4884c4678ea4.mp4?v=1788107257552170276&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/mitski-a-pearl.mp4?v=1788062433654140659"
+   }
+  },
+  "26": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director of Photography",
+     "Oliver Lanzenberg"
+    ],
+    [
+     "1st AC",
+     "Danny Flanagan"
+    ],
+    [
+     "Steadicam Operator",
+     "Nathan Stern"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ]
+   ],
+   "recognition": [],
+   "press": [
+    {
+     "label": "AFROPUNK",
+     "url": "https://afropunk.com/2021/09/gear-up-taking-a-look-at-fenders-player-plus-stratocaster/"
+    },
+    {
+     "label": "VICE News",
+     "url": "https://www.youtube.com/watch?v=oTKcXcUKNX4"
+    },
+    {
+     "label": "Noisey",
+     "url": "https://www.youtube.com/watch?v=h_fJbiNBBIE"
+    }
+   ],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/c6d0e231-d085-4d4d-b1c7-6ea8b9e4853a-poster.webp?v=1788077710340546743",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/77c60549-63d1-4cd0-963b-00c0590cfb85-poster.webp?v=1788077710440712385",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/a14688b6-e4c2-450a-bbd8-791291a25097-poster.webp?v=1788077710561664897"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-2/3b5d6ff2789a1bf5-c6d0e231-d085-4d4d-b1c7-6ea8b9e4853a.mp4?v=1788107273085503816&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/ggm-accoustic.mp4?v=topaz-proteus-20260910-v1"
+   }
+  },
+  "27": {
+   "credits": [
+    [
+     "Featuring",
+     "Keyla Regina Miranda"
+    ],
+    [
+     "Featuring",
+     "Andris Padilla Julio"
+    ],
+    [
+     "Featuring",
+     "José Valdez"
+    ],
+    [
+     "Featuring",
+     "Alí Fernando Navarro"
+    ],
+    [
+     "Featuring",
+     "Kendry Cassiani Cásseres"
+    ],
+    [
+     "Featuring",
+     "Edinson Miranda"
+    ],
+    [
+     "Featuring",
+     "Orlis Reyes"
+    ],
+    [
+     "Featuring",
+     "Martín Elias Maza"
+    ],
+    [
+     "Featuring",
+     "Edwin José Valdes"
+    ],
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Cinematography",
+     "Oliver Lanzenberg"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kombilesa-mi-los-peinados/poster-01.webp?v=1787986041862589771",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kombilesa-mi-los-peinados/poster-02.webp?v=1787986042028267415",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kombilesa-mi-los-peinados/poster-03.webp?v=1787986042177446649",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kombilesa-mi-los-peinados/poster-04.webp?v=1787986042317600012",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kombilesa-mi-los-peinados/poster-05.webp?v=1787986042471943869",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kombilesa-mi-los-peinados/poster-06.webp?v=1787986042653529674",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kombilesa-mi-los-peinados/poster-07.webp?v=1787986042846513224",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kombilesa-mi-los-peinados/poster-08.webp?v=1787986043026713530",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/kombilesa-mi-los-peinados/poster-09.webp?v=1787986043220164872"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-2/31ab382cfde12089-13e63c0c-0ff8-476e-ab6b-45679130a4fe.mp4?v=1788107220505130290&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/kombilesa-mi-los-peinados.mp4?v=1788161369933151485"
+   }
+  },
+  "28": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Producer",
+     "Jerry Li"
+    ],
+    [
+     "Creative Director",
+     "Fern Diaz"
+    ],
+    [
+     "Director of Photography",
+     "Joanna Thanh Há Nguyen"
+    ],
+    [
+     "1st AC",
+     "Jordan Sakai"
+    ],
+    [
+     "2nd AC",
+     "Kate Ruthenbeck"
+    ],
+    [
+     "Gaffer",
+     "Kevin Kim"
+    ],
+    [
+     "Key Grip",
+     "Theo Thompson"
+    ],
+    [
+     "Sound",
+     "Jake Sedlar"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Hair & Makeup",
+     "Illyne Michel"
+    ],
+    [
+     "Key Production Assistant",
+     "Allison Mamann"
+    ],
+    [
+     "Production Assistant",
+     "Haley Baird Reimer"
+    ],
+    [
+     "Production Assistant",
+     "William Bear"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/lovb-launch/poster-01.webp?v=1787986044527046575",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/lovb-launch/poster-02.webp?v=1787986044808306675",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/lovb-launch/poster-03.webp?v=1787986045135653673",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/lovb-launch/poster-04.webp?v=1787986045482832831",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/lovb-launch/poster-05.webp?v=1787986045853426271",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/lovb-launch/poster-06.webp?v=1788000518250439850",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/lovb-launch/poster-07.webp?v=1788000518592534862",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/lovb-launch/poster-08.webp?v=1787986046713562272",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/lovb-launch/poster-09.webp?v=1787986047062502554"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/a297619ef3d12245-6ecd1580-8713-496d-b3d3-a3af1a99c927.mp4?v=1788107251637930631&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/lovb-launch.mp4?v=1788062424214097727"
+   }
+  },
+  "29": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director",
+     "Danica Tan"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ]
+   ],
+   "recognition": [
+    {
+     "label": "Vimeo Staff Pick",
+     "url": "https://vimeo.com/channels/staffpicks/235672324"
+    }
+   ],
+   "press": [
+    {
+     "label": "DMY / Dummy",
+     "url": "https://dmy.co/videos/video-premiere-diamond-terrifier-cipher-action-fortess"
+    }
+   ],
+   "quotations": [
+    {
+     "text": "A distorted, collage-like visual that is thrilling and engaging",
+     "source": "DMY / Dummy"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/diamond-terrifier-action-fortress/poster-01.webp?v=1787998082801453373",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/diamond-terrifier-action-fortress/poster-02.webp?v=1787998083086754631",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/diamond-terrifier-action-fortress/poster-03.webp?v=1787998083370329097",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/diamond-terrifier-action-fortress/poster-04.webp?v=1787998083678281730",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/diamond-terrifier-action-fortress/poster-05.webp?v=1787998084001215905",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/diamond-terrifier-action-fortress/poster-06.webp?v=1787998084283151495",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/diamond-terrifier-action-fortress/poster-07.webp?v=1787998084597715754",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/diamond-terrifier-action-fortress/poster-08.webp?v=1787998084945302138",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/diamond-terrifier-action-fortress/poster-09.webp?v=1787998085231955895"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/e70214273290a7bf-2acacb1c-6b84-416b-8994-7c6fe9622eae.mp4?v=1788107225177119255&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/diamond-terrifier-action-fortress.mp4?v=1788062379715610870"
+   }
+  },
+  "30": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Featuring",
+     "Mitzi Akaha"
+    ],
+    [
+     "Director of Photography",
+     "Oliver Lanzenberg"
+    ],
+    [
+     "Gaffer",
+     "Axel Lanzenberg"
+    ],
+    [
+     "Key Grip",
+     "Swelee Joseph"
+    ],
+    [
+     "1st AC",
+     "Danny Flanagan"
+    ],
+    [
+     "1st AC",
+     "Ryan Nocella"
+    ],
+    [
+     "2nd Unit DP",
+     "Axel Lanzenberg"
+    ],
+    [
+     "2nd Unit AC",
+     "Aaron Shapiro"
+    ],
+    [
+     "Production Manager",
+     "Matt Knudsen"
+    ],
+    [
+     "Production Coordinator",
+     "Matthew Kagen"
+    ],
+    [
+     "Production Assistant",
+     "Lucian Maisel"
+    ],
+    [
+     "Production Assistant",
+     "Justin Nekrutman"
+    ],
+    [
+     "Animation",
+     "Saad Moosajee"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Color",
+     "Kath Raisch at Company 3"
+    ],
+    [
+     "Audio Mastering",
+     "Alex Sterling at Precision Sound"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-belladonna/poster-01.webp?v=1787935782537644365",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-belladonna/poster-02.webp?v=1787935782868649238",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-belladonna/poster-03.webp?v=1787935783457117076",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-belladonna/poster-04.webp?v=1787935783718917208",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-belladonna/poster-05.webp?v=1787935784070232787",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-belladonna/poster-06.webp?v=1787935784439464821",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-belladonna/poster-07.webp?v=1787935784789631233",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-belladonna/poster-08.webp?v=1787935785044212324",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-belladonna/poster-09.webp?v=1787935785331421286"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/8c30919e5b63ca60-abd8e6f6-52bb-4e14-9e42-84d42a4ca0dd.mp4?v=1788107268881048917&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/armando-young-belladonna.mp4?v=1788062341466471748"
+   }
+  },
+  "31": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Illustrator",
+     "Feifei Zhou"
+    ]
+   ],
+   "recognition": [
+    {
+     "label": "Lollapalooza 2024: First Full Orchestra in Festival History",
+     "url": "https://www.wbez.org/lollapalooza/2024/08/03/lollapalooza-friday-day-2-reviews-laufey-renee-rapp-ryan-beatty"
+    }
+   ],
+   "press": [
+    {
+     "label": "Exclaim!",
+     "url": "https://exclaim.ca/music/article/laufey-concert-review-toronto-massey-hall-april-30"
+    },
+    {
+     "label": "WXPN",
+     "url": "https://xpn.org/laufey-the-met-philly/"
+    },
+    {
+     "label": "Chicago Music Guide",
+     "url": "https://chicagomusic.guide/laufey-shines-in-sold-out-performance/"
+    }
+   ],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/laufey-tour-visuals/poster-01.webp?v=1787998109182858858",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/laufey-tour-visuals/poster-02.webp?v=1788098498923140945",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/laufey-tour-visuals/poster-03.webp?v=1788098501255333829",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/laufey-tour-visuals/poster-04.webp?v=1788098507030147377",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/laufey-tour-visuals/poster-05.webp?v=1788098513059213799",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/laufey-tour-visuals/poster-06.webp?v=1787998111737403217",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/laufey-tour-visuals/poster-07.webp?v=1788098520991309046",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/laufey-tour-visuals/poster-08.webp?v=1788098531060105625",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/laufey-tour-visuals/poster-09.webp?v=1788098543361501040"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/bee2a7f8e6d802f4-5534b4f2-b8e8-4cb8-8343-dc4634f86239.mp4?v=1788107246159209966&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/laufey-tour-visuals.mp4?v=1788062418061731825"
+   }
+  },
+  "32": {
+   "credits": [
+    [
+     "Creative Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Creative Director",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "Strategy Lead",
+     "Fern Diaz"
+    ],
+    [
+     "Lead Art Director / Designer",
+     "Alex Stikeleather"
+    ],
+    [
+     "Design",
+     "Eugene Lee"
+    ],
+    [
+     "Design",
+     "Jenny Mascia"
+    ],
+    [
+     "Design",
+     "Min Kim"
+    ],
+    [
+     "Design",
+     "Yuting Xie"
+    ],
+    [
+     "3D",
+     "Saad Moosajee"
+    ],
+    [
+     "Language",
+     "Nick Parish"
+    ],
+    [
+     "Language",
+     "Lydia Booz"
+    ],
+    [
+     "Language",
+     "Matthew Kagen"
+    ],
+    [
+     "Language",
+     "Jeff Ihaza"
+    ],
+    [
+     "Language",
+     "Fern Diaz"
+    ],
+    [
+     "Photography",
+     "Oliver Lanzenberg"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/dig-brand-identity/poster-01.webp?v=1788001540214407216",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/dig-brand-identity/poster-02.webp?v=1788001540637620543",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/dig-brand-identity/poster-03.webp?v=1788001541037713748",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/dig-brand-identity/poster-04.webp?v=1788001541438521870",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/dig-brand-identity/poster-05.webp?v=1788001541836152659",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/dig-brand-identity/poster-06.webp?v=1788001542142548999"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/e49140e7f48e323d-d2b918e5-a79d-49fc-ab4c-84bb600d86c9.mp4?v=1788107277008689165&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/dig-brand-identity.mp4?v=1788062482555927388"
+   }
+  },
+  "33": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "Creative Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "3D",
+     "Atharva Raut"
+    ],
+    [
+     "3D",
+     "Alexis Prost"
+    ],
+    [
+     "3D",
+     "Matthias Bourgueil"
+    ],
+    [
+     "Editor",
+     "Matt Knudsen"
+    ],
+    [
+     "Type",
+     "Anna Chandler"
+    ],
+    [
+     "Audio",
+     "Oro Sound Studio"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mtv-vote-early/poster-01.webp?v=1788098546942142507",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mtv-vote-early/poster-02.webp?v=1788098547242392328",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mtv-vote-early/poster-03.webp?v=1788098547689873270",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mtv-vote-early/poster-04.webp?v=1788098548119699842",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mtv-vote-early/poster-05.webp?v=1788098548569524323",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mtv-vote-early/poster-06.webp?v=1788098549033051925",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mtv-vote-early/poster-07.webp?v=1788098549572381336",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mtv-vote-early/poster-08.webp?v=1788098550117529952",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/mtv-vote-early/poster-09.webp?v=1788098550684181896"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-1/8559ad1408888f2b-2a2cf45f-4929-433a-ba6f-bf0589bd9025.mp4?v=1788107222854293584&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/mtv-vote-early.mp4?v=1788109578911815033"
+   }
+  },
+  "34": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Client",
+     "New York Lottery"
+    ],
+    [
+     "Agency",
+     "McCann New York"
+    ],
+    [
+     "Production Company",
+     "Partizan"
+    ],
+    [
+     "Motion Design",
+     "Josh Milowe"
+    ],
+    [
+     "Character Animation",
+     "Haolun Li"
+    ],
+    [
+     "Illustration",
+     "Mike Witzel"
+    ],
+    [
+     "Additional Animation",
+     "Jeremy Higgins"
+    ],
+    [
+     "Additional Animation",
+     "Apollo Baldoz"
+    ],
+    [
+     "Additional Animation",
+     "Chris Panicker"
+    ],
+    [
+     "Producer",
+     "Michael Neithardt"
+    ],
+    [
+     "Producer",
+     "Mechi Serrano"
+    ],
+    [
+     "Image Research",
+     "Soledad Torres"
+    ],
+    [
+     "Executive Creative Director",
+     "Jason Ashlock"
+    ],
+    [
+     "Executive Creative Director",
+     "Dom Baccollo"
+    ],
+    [
+     "Art Director",
+     "Rachel Hayashi"
+    ],
+    [
+     "Writer",
+     "Jessica Mastorides"
+    ],
+    [
+     "Agency Producer",
+     "Kaiti Furo"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-38/new-york-lottery-loteria-poster-01.webp?v=1788078490223543147",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-38/new-york-lottery-loteria-poster-02.webp?v=1788078490603927521",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-38/new-york-lottery-loteria-poster-03.webp?v=1788078490808041059"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/fdbcb229cf1cc939-new-york-lottery-loteria.mp4?v=1788108102935135087&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/working-project-38.mp4?v=1788161099656788935"
+   }
+  },
+  "35": {
+   "credits": [
+    [
+     "Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "Co-Director",
+     "Pablo Delcan"
+    ],
+    [
+     "Cinematography",
+     "Oliver Lanzenberg"
+    ],
+    [
+     "Co-Producer",
+     "Lex Corwin"
+    ],
+    [
+     "Animation",
+     "Delcan & Company"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Color",
+     "Irving Harvey"
+    ],
+    [
+     "Choreographer",
+     "Damani Pompey"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/gabriel-garzon-montano-crawl/gabriel-garzon-montano-crawl-site-video-poster-01.webp?v=1787994974769345172",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/gabriel-garzon-montano-crawl/gabriel-garzon-montano-crawl-site-video-poster-02.webp?v=1787994974898690376",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/gabriel-garzon-montano-crawl/gabriel-garzon-montano-crawl-site-video-poster-03.webp?v=1787994975024931121",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/gabriel-garzon-montano-crawl/gabriel-garzon-montano-crawl-site-video-poster-04.webp?v=1787994975162452865",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/gabriel-garzon-montano-crawl/gabriel-garzon-montano-crawl-site-video-poster-05.webp?v=1787994975292310151",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/gabriel-garzon-montano-crawl/gabriel-garzon-montano-crawl-site-video-poster-06.webp?v=1787994975408508230"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-1/cbca8251a81248d2-45141279-52cc-4c9b-9bb2-45e7ef12fe52.mp4?v=1788107238496029138&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/gabriel-garzon-montano-crawl.mp4?v=1788062490157599613"
+   }
+  },
+  "36": {
+   "credits": [
+    [
+     "Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Film & Music",
+     "Armando Young"
+    ],
+    [
+     "Featuring",
+     "Malia Scharf"
+    ],
+    [
+     "Director",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "Cinematography",
+     "Axel Lanzenberg"
+    ],
+    [
+     "Assistant Camera",
+     "Aaron Shapiro"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Color",
+     "Irving Harvey"
+    ],
+    [
+     "Audio Mastering",
+     "Alex Sterling"
+    ],
+    [
+     "3D Modeling",
+     "Nick Neuland"
+    ],
+    [
+     "3D Printing",
+     "NYU Laguardia Print Studio"
+    ],
+    [
+     "Special Thanks",
+     "Christophe Lanzenberg"
+    ],
+    [
+     "Special Thanks",
+     "Kenny Scharf"
+    ],
+    [
+     "Special Thanks",
+     "Vicky Deger"
+    ],
+    [
+     "Special Thanks",
+     "Andrea Semper"
+    ],
+    [
+     "Special Thanks",
+     "Gabriel Perez"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-loved-ones/armando-young-loved-ones-site-video-poster-01.webp?v=1787998100970381267",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-loved-ones/armando-young-loved-ones-site-video-poster-02.webp?v=1787998101084707770",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-loved-ones/armando-young-loved-ones-site-video-poster-03.webp?v=1787998101190138440",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-loved-ones/armando-young-loved-ones-site-video-poster-04.webp?v=1787998101279473650",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-loved-ones/armando-young-loved-ones-site-video-poster-05.webp?v=1787998101393292820",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-loved-ones/armando-young-loved-ones-site-video-poster-06.webp?v=1787998101500064198",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-loved-ones/armando-young-loved-ones-site-video-poster-07.webp?v=1787998101620889243",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-loved-ones/armando-young-loved-ones-site-video-poster-08.webp?v=1787998101715805245",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/armando-young-loved-ones/armando-young-loved-ones-site-video-poster-09.webp?v=1787998101823532290"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/e81b1a477132d46a-494fb507-3709-46cc-91fc-c6c39ecfff2e.mp4?v=1788107245581611871&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/armando-young-loved-ones.mp4?v=1788062492947115705"
+   }
+  },
+  "37": {
+   "credits": [
+    [
+     "Artist",
+     "Gabriel Garzón-Montano"
+    ],
+    [
+     "Director",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Cinematography",
+     "Oliver Lanzenberg"
+    ],
+    [
+     "Color",
+     "Irving Harvey"
+    ],
+    [
+     "Starring",
+     "Kyiona Carswell"
+    ],
+    [
+     "Wardrobe",
+     "STAUD"
+    ],
+    [
+     "Special Thanks",
+     "Tiffany Gutierrez"
+    ],
+    [
+     "Special Thanks",
+     "Sarah Staudinger"
+    ],
+    [
+     "Special Thanks",
+     "Juan Manuel Garces"
+    ],
+    [
+     "Special Thanks",
+     "Guillermo Camacho"
+    ],
+    [
+     "Special Thanks",
+     "Michelle Gutierrez"
+    ]
+   ],
+   "recognition": [],
+   "press": [
+    {
+     "label": "Stones Throw Records",
+     "url": "https://www.stonesthrow.com/news/gabriel-garzon-montano-balloon/"
+    },
+    {
+     "label": "SoulBounce",
+     "url": "https://soulbounce.com/2017/04/gabriel-garzon-montano-illustrates-a-broken-relationship-in-my-balloon-prepares-to-hit-the-road/"
+    },
+    {
+     "label": "EARMILK",
+     "url": "https://earmilk.com/2017/04/20/gabriel-garzon-montanos-inspirations-are-on-display-in-my-balloon-video/"
+    },
+    {
+     "label": "The Joy of Violent Movement",
+     "url": "https://joyofviolentmovement.com/new-video-the-gorgeous-and-mournful-visuals-for-gabriel-garzon-montanos-my-balloon/"
+    }
+   ],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-47/my-balloon-poster-01.webp?v=1788001547260584593",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-47/my-balloon-poster-02.webp?v=1788001547498387983",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-47/my-balloon-poster-03.webp?v=1788001547709064834",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-47/my-balloon-poster-04.webp?v=1788001547963309597",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-47/my-balloon-poster-05.webp?v=1788001548217207319",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-47/my-balloon-poster-06.webp?v=1788001548518342368",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-47/my-balloon-poster-07.webp?v=1788001548730998553",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-47/my-balloon-poster-08.webp?v=1788001549000672397",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-47/my-balloon-poster-09.webp?v=1788001549175446545"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-2/bf7da84a25ce1605-my-balloon.mp4?v=1788108589376486902&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/working-project-47.mp4?v=1788162586325147316"
+   }
+  },
+  "38": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director of Photography",
+     "Oliver Lanzenberg"
+    ],
+    [
+     "Phantom Operator",
+     "Chad Cooper"
+    ],
+    [
+     "1st AC",
+     "Ryan Nocella"
+    ],
+    [
+     "Gaffer",
+     "TJ Alston"
+    ],
+    [
+     "Key Grip",
+     "John Shim"
+    ],
+    [
+     "Swing",
+     "Justin Amorusi"
+    ],
+    [
+     "Art Director",
+     "Gabriella Moses"
+    ],
+    [
+     "Agency Partner",
+     "Carly Ayres"
+    ],
+    [
+     "Agency Partner",
+     "Nicky Tesla"
+    ],
+    [
+     "Agency Partner",
+     "Andrew Herzog"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/926f1d81-3511-43e8-9666-ceeee948a894-poster.webp?v=1788077711159300168",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/website-videos/75a0a18e-b264-4b04-b0ed-4f2641f2fbe0-poster.webp?v=1788077711241640814"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/b5a867df5c0889c9-926f1d81-3511-43e8-9666-ceeee948a894.mp4?v=1788107262184832811&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/basis.mp4?v=1788062497484737297"
+   }
+  },
+  "39": {
+   "credits": [
+    [
+     "Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Co-Producer",
+     "Matt Knudsen"
+    ],
+    [
+     "Director",
+     "Santiago Carrasquilla"
+    ],
+    [
+     "Cinematography",
+     "Oliver Lanzenberg"
+    ],
+    [
+     "Photography",
+     "David Mushegain"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Art Director",
+     "Danica Tan"
+    ],
+    [
+     "SFX",
+     "Ary Warnaar"
+    ]
+   ],
+   "recognition": [],
+   "press": [
+    {
+     "label": "PRINT",
+     "url": "https://www.printmag.com/advertising/art-camp-stop-motion-animation-u2-video-best-thing/"
+    }
+   ],
+   "quotations": [
+    {
+     "text": "Our goal was definitely to try to push the format as far as we could take it. The books we printed were at physical limit of how many pages you can bind together without them falling apart, and we worked backwards from there. A lot of very talented people worked really hard on putting this thing together. It was a great time—working around the clock and sleeping in shifts, all sorts of friends coming through to contribute on the layout or suggest an animation. A lot of people have asked us how much of it was done physically and how much was CGI. None of it is CGI!",
+     "source": "Jos Diaz Contreras — PRINT"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/u2-the-best-thing-about-me/u2-best-thing-site-video-poster-01.webp?v=1788098565663927444",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/u2-the-best-thing-about-me/u2-best-thing-site-video-poster-02.webp?v=1788098566295043606",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/u2-the-best-thing-about-me/u2-best-thing-site-video-poster-03.webp?v=1788098567438486095"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-2/d8651a50df03d20f-3babe599-f500-4a8f-9324-d88ba0041bcd.mp4?v=1788107233291286468&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/u2-the-best-thing-about-me.mp4?v=1788062488245937623"
+   }
+  },
+  "40": {
+   "credits": [
+    [
+     "Photographer",
+     "Hao Zeng"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director of Photography",
+     "Oliver Lanzenberg"
+    ],
+    [
+     "1st AC",
+     "Alexandra Bock"
+    ],
+    [
+     "Gaffer",
+     "Brandon Woodruff"
+    ],
+    [
+     "Key Grip",
+     "Chris Angarone"
+    ],
+    [
+     "Sound",
+     "Anna Khromova"
+    ],
+    [
+     "Photo Producer",
+     "Jean Jarvis"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-45/maybelline-gigi-perfector-glow-poster-01.webp?v=1787995190058126947",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-45/maybelline-gigi-perfector-glow-poster-02.webp?v=1787995190240299094",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-45/maybelline-gigi-perfector-glow-poster-03.webp?v=1787995190403508410"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-1/9aa07553d34745ce-maybelline-gigi-glow-talk.mp4?v=1788108107388537145&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/working-project-45.mp4?v=1788163136906778103"
+   }
+  },
+  "41": {
+   "credits": [
+    [
+     "Photographer",
+     "Hao Zeng"
+    ],
+    [
+     "EP / Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director of Photography",
+     "Oliver Lanzenberg"
+    ],
+    [
+     "1st AC",
+     "Alexandra Bock"
+    ],
+    [
+     "Gaffer",
+     "Brandon Woodruff"
+    ],
+    [
+     "Key Grip",
+     "Chris Angarone"
+    ],
+    [
+     "Sound",
+     "Anna Khromova"
+    ],
+    [
+     "Photo Producer",
+     "Jean Jarvis"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/maybelline-gigi-vs-gigi/maybelline-gigi-vs-gigi-poster-01.webp?v=1788001557191002854",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/maybelline-gigi-vs-gigi/maybelline-gigi-vs-gigi-poster-02.webp?v=1788001557332301630",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/maybelline-gigi-vs-gigi/maybelline-gigi-vs-gigi-poster-03.webp?v=1788001557526309608"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-2/8a8667764253ac60-maybelline-gigi-lipstick-day.mp4?v=1788108117012977937&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/maybelline-gigi-vs-gigi.mp4?v=1788162584788835087"
+   }
+  },
+  "42": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Creative Director",
+     "Ivy Tsang"
+    ],
+    [
+     "Director of Photography",
+     "Ben Carey"
+    ],
+    [
+     "Agency",
+     "Code and Theory"
+    ],
+    [
+     "Production Company",
+     "Irving Harvey"
+    ],
+    [
+     "Production Company",
+     "Dream Machine Creative"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/maybelline-loaded-bolds/loaded-bolds-poster-01.webp?v=1788104463768472767",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/maybelline-loaded-bolds/loaded-bolds-poster-02.webp?v=1788104465193638149",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/maybelline-loaded-bolds/loaded-bolds-poster-03.webp?v=1788104466821916014"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://jdc4444.github.io/jdc_resume/media/project-loops/maybelline-loaded-bolds-playback.mp4?v=1788104462509143879",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/maybelline-loaded-bolds.mp4?v=1788104458301734464"
+   }
+  },
+  "43": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Creative Director",
+     "Ivy Tsang"
+    ],
+    [
+     "Director of Photography",
+     "Ben Carey"
+    ],
+    [
+     "Agency",
+     "Code and Theory"
+    ],
+    [
+     "Production Company",
+     "Irving Harvey"
+    ],
+    [
+     "Production Company",
+     "Dream Machine Creative"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-44/maybelline-superstay-poster-01.webp?v=1788060697772946040",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-44/maybelline-superstay-poster-02.webp?v=1788060697949500252",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-44/maybelline-superstay-poster-03.webp?v=1788060698159834873",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-44/maybelline-superstay-poster-04.webp?v=1788060698339472543",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-44/maybelline-superstay-poster-05.webp?v=1788060698590783988",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-44/maybelline-superstay-poster-06.webp?v=1788060698879223884",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-44/maybelline-superstay-poster-07.webp?v=1788060699139228203",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-44/maybelline-superstay-poster-08.webp?v=1788060699405453521",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-44/maybelline-superstay-poster-12.webp?v=1788060700428346966"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-2/04e580b1e410dfdd-maybelline-superstay.mp4?v=1788162622877758152&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/working-project-44.mp4?v=1788062545006928801"
+   }
+  },
+  "44": {
+   "credits": [
+    [
+     "Director",
+     "Stefan Sagmeister"
+    ],
+    [
+     "Director",
+     "Ben Nabors"
+    ],
+    [
+     "Director",
+     "Hillman Curtis"
+    ],
+    [
+     "Producer",
+     "Ben Nabors"
+    ],
+    [
+     "Editor",
+     "Sam Citron"
+    ],
+    [
+     "Editor",
+     "Akiko Iwakawa-Grieve"
+    ],
+    [
+     "Additional Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Post Production Coordinator",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Additional Editor",
+     "Carlos Pavan"
+    ],
+    [
+     "Additional Editor",
+     "Miki Watanabe Milmore"
+    ],
+    [
+     "Additional Editor",
+     "Hillman Curtis"
+    ],
+    [
+     "Additional Editor",
+     "Shelby Siegel"
+    ],
+    [
+     "Director of Photography",
+     "Ben Wolf"
+    ],
+    [
+     "Cinematographer",
+     "Julia Dengel"
+    ],
+    [
+     "Cinematographer",
+     "Stefan Sagmeister"
+    ]
+   ],
+   "recognition": [
+    {
+     "label": "Tribeca Film Festival 2016 — World Premiere / Documentary Competition",
+     "url": "https://tribecafilm.com/festival/archive/happy-film-a-graphic-design-experiment-2016"
+    },
+    {
+     "label": "Hot Docs 2016 — International Premiere",
+     "url": "https://www.grouptheory.com/the-happy-film"
+    },
+    {
+     "label": "Sheffield DocFest 2016 — European Premiere",
+     "url": "https://www.grouptheory.com/the-happy-film"
+    },
+    {
+     "label": "Docaviv",
+     "url": "https://www.grouptheory.com/the-happy-film"
+    },
+    {
+     "label": "Telluride Mountainfilm 2016",
+     "url": "https://www.mountainfilm.org/films/the-happy-film/"
+    },
+    {
+     "label": "Aspen MountainSummit",
+     "url": "https://www.grouptheory.com/the-happy-film"
+    },
+    {
+     "label": "Camden International Film Festival",
+     "url": "https://www.grouptheory.com/the-happy-film"
+    },
+    {
+     "label": "Design Film Festival Singapore",
+     "url": "https://www.grouptheory.com/the-happy-film"
+    },
+    {
+     "label": "Minneapolis St. Paul International Film Festival",
+     "url": "https://www.grouptheory.com/the-happy-film"
+    }
+   ],
+   "press": [
+    {
+     "label": "Wired",
+     "url": "https://www.wired.com/2016/05/happy-film-famed-designer-stefan-sagmeisters-wild-unsettling-pursuit-bliss/"
+    },
+    {
+     "label": "The Hollywood Reporter",
+     "url": "https://assets.hotdocs.ca/doc/HD2016_Media_Coverage.pdf"
+    }
+   ],
+   "quotations": [
+    {
+     "text": "A wild and unsettling pursuit of bliss.",
+     "source": "Wired"
+    },
+    {
+     "text": "The film’s main strength — not surprisingly, considering its subject’s avocation — is its visual ingenuity.",
+     "source": "The Hollywood Reporter"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-41/the-happy-film-trailer-poster-01.webp?v=1788065406529459454",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-41/the-happy-film-trailer-poster-02.webp?v=1788065406800663218",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-41/the-happy-film-trailer-poster-03.webp?v=1788065407120508095",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-41/the-happy-film-trailer-poster-04.webp?v=1788065407405154648",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-41/the-happy-film-trailer-poster-05.webp?v=1788065407622679551",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-41/the-happy-film-trailer-poster-06.webp?v=1788065407912577310",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-41/the-happy-film-trailer-poster-07.webp?v=1788065408208656902",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-41/the-happy-film-trailer-poster-08.webp?v=1788065408499020036",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-41/the-happy-film-trailer-poster-09.webp?v=1788065408808980249"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/869b22c8183c0bc1-the-happy-film.mp4?v=1788108168961618585&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/working-project-41.mp4?v=1788062538404459558"
+   }
+  },
+  "45": {
+   "credits": [
+    [
+     "Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Producer",
+     "Alex Beckenstein"
+    ],
+    [
+     "Producer",
+     "Zach Fleming"
+    ],
+    [
+     "Featuring",
+     "Britney Boras"
+    ],
+    [
+     "Featuring",
+     "Sam Regal"
+    ],
+    [
+     "Featuring",
+     "Anna Eisley"
+    ],
+    [
+     "Featuring",
+     "Mary Ellen Fleming"
+    ],
+    [
+     "Featuring",
+     "Dan Fleming"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bad-night/bad-night-full-film-poster-01.webp?v=1788084086738328287",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bad-night/bad-night-full-film-poster-02.webp?v=1788084087062832701",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/bad-night/bad-night-full-film-poster-03.webp?v=1788084087439886641"
+   ],
+   "headline": null,
+   "paragraph": "A compact narrative short released by Zach Fleming, following a young woman through an increasingly uneasy night.",
+   "watch": [
+    {
+     "label": "Official full film — Vimeo",
+     "url": "https://vimeo.com/221478974"
+    }
+   ],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/0dafeb709b0be2bc-bad-night.mp4?v=1788108257788260871&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/bad-night.mp4?v=1788090388875577874"
+   }
+  },
+  "46": {
+   "credits": [
+    [
+     "Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director",
+     "Fidel Ruiz-Healy"
+    ],
+    [
+     "Director",
+     "Tyler Walker"
+    ],
+    [
+     "Producer",
+     "Gregory Barnes"
+    ],
+    [
+     "Associate Producer",
+     "Veronica Pomilla"
+    ],
+    [
+     "Executive Producer",
+     "Jordan Michael Blake"
+    ],
+    [
+     "Production Company",
+     "The American Standard Film Co."
+    ],
+    [
+     "Cinematography",
+     "Gabe Harden"
+    ],
+    [
+     "GE + AC",
+     "Logan Quarles"
+    ],
+    [
+     "Editor",
+     "Katherine Yates"
+    ],
+    [
+     "Colorist",
+     "Phil Haley"
+    ],
+    [
+     "Commissioner",
+     "John Moule"
+    ],
+    [
+     "Starring",
+     "Emerson Minor"
+    ],
+    [
+     "Starring",
+     "Ramya Pratt"
+    ],
+    [
+     "Starring",
+     "Connor Nathan Hough"
+    ],
+    [
+     "Starring",
+     "Nick Delicati"
+    ],
+    [
+     "Starring",
+     "Robert Morgalo"
+    ],
+    [
+     "Starring",
+     "Brittany Istre Haydock"
+    ],
+    [
+     "Special Thanks",
+     "Teenager"
+    ],
+    [
+     "Special Thanks",
+     "Sarah Elizabeth Mintz"
+    ],
+    [
+     "Special Thanks",
+     "Zach Block"
+    ],
+    [
+     "Special Thanks",
+     "Jon Truei"
+    ],
+    [
+     "Special Thanks",
+     "Jean Brown"
+    ],
+    [
+     "Special Thanks",
+     "Richman’s Ice Cream & Burger Co."
+    ],
+    [
+     "Special Thanks",
+     "Bristol Selecto Supermarket"
+    ],
+    [
+     "Special Thanks",
+     "Bristol Township"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/tomorrow-i-love-you/tomorrow-i-love-you-full-film-poster-01.webp?v=1788098586818828443",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/tomorrow-i-love-you/tomorrow-i-love-you-full-film-poster-02.webp?v=1788098587104012553",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/tomorrow-i-love-you/tomorrow-i-love-you-full-film-poster-03.webp?v=1788098587407420491",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/tomorrow-i-love-you/tomorrow-i-love-you-full-film-poster-04.webp?v=1788098587685916562",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/tomorrow-i-love-you/tomorrow-i-love-you-full-film-poster-05.webp?v=1788098587891847324",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/tomorrow-i-love-you/tomorrow-i-love-you-full-film-poster-06.webp?v=1788098588169946229"
+   ],
+   "headline": null,
+   "paragraph": "A narrative music video for Nick J.D. Hodgson, following teenage friendship, attraction, jealousy, and escape across suburban Pennsylvania.",
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/4580b7b4fd27c599-tomorrow-i-love-you.mp4?v=1788108308565732674&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/tomorrow-i-love-you.mp4?v=1788084899303388509"
+   }
+  },
+  "47": {
+   "credits": [
+    [
+     "Director",
+     "Gabriella Moses"
+    ],
+    [
+     "Cinematographer",
+     "Davide Sorasio"
+    ],
+    [
+     "Production Manager",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Featuring",
+     "Jacquelyn Harris"
+    ],
+    [
+     "Featuring",
+     "Ben Rezendes"
+    ],
+    [
+     "Featuring",
+     "Patrick Harvey"
+    ]
+   ],
+   "recognition": [
+    {
+     "label": "Frameline Film Festival — Official Selection",
+     "url": "https://vimeo.com/137396870"
+    },
+    {
+     "label": "Art of Brooklyn Film Festival 2016 — Official Selection / NYC Premiere",
+     "url": "https://www.theartofbrooklyn.org/news/category/art-of-brooklyn-film-festival/2"
+    },
+    {
+     "label": "Inside Out Toronto 2016 — Official Selection",
+     "url": "https://insideout.ca/wp-content/uploads/2026/02/2016_compressed.pdf"
+    },
+    {
+     "label": "Southwest Gay + Lesbian Film Festival — Official Selection",
+     "url": "https://vimeo.com/137396870"
+    },
+    {
+     "label": "Reel Affirmations Film Festival — Official Selection",
+     "url": "https://www.metroweekly.com/2016/10/reel-affirmations-xxiii-complete-guide-years-festival/"
+    },
+    {
+     "label": "Vinokino LGBT Film Festival — Official Selection",
+     "url": "https://vimeo.com/137396870"
+    },
+    {
+     "label": "Pink Apple Film Festival 2017 — Swiss Premiere",
+     "url": "https://2017.pinkapple.ch/cms/upload/downloads/Programmheft-PA_2017.pdf"
+    },
+    {
+     "label": "Shortwaves Poznań 2017 — New Queer Visions screening",
+     "url": "https://www.nqvmedia.com/about.html"
+    }
+   ],
+   "press": [
+    {
+     "label": "Nylon",
+     "url": "https://www.nylon.com/articles/sticky-fingers-short-film"
+    },
+    {
+     "label": "Metro Weekly",
+     "url": "https://www.metroweekly.com/2016/10/reel-affirmations-xxiii-complete-guide-years-festival/"
+    }
+   ],
+   "quotations": [
+    {
+     "text": "Tender, moving, and hairspirational.",
+     "source": "Nylon"
+    },
+    {
+     "text": "The visuals are engaging and the emotions, natural and honest.",
+     "source": "Metro Weekly"
+    }
+   ],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-42/sticky-fingers-poster-01.webp?v=1788098589795470045",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-42/sticky-fingers-poster-02.webp?v=1788098591210450975",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-42/sticky-fingers-poster-03.webp?v=1788098592671277555",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-42/sticky-fingers-poster-04.webp?v=1788098593851244857",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-42/sticky-fingers-poster-05.webp?v=1788098595176481860",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-42/sticky-fingers-poster-06.webp?v=1788098596420474598"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-3/548f8fdbdeb17929-sticky-fingers.mp4?v=1788108405209684398&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/working-project-42.mp4?v=1788098663667046167"
+   }
+  },
+  "48": {
+   "credits": [
+    [
+     "Writer",
+     "Zach Fleming"
+    ],
+    [
+     "Director",
+     "Zach Fleming"
+    ],
+    [
+     "Cinematographer",
+     "Jih-E Peng"
+    ],
+    [
+     "Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Producer",
+     "Zach Fleming"
+    ],
+    [
+     "Editor",
+     "Tony Oswald"
+    ],
+    [
+     "Script Supervisor",
+     "Tony Oswald"
+    ],
+    [
+     "Post-Production Sound",
+     "Matt Scott Baker"
+    ],
+    [
+     "Colorist",
+     "Jaime O’Braidovich"
+    ],
+    [
+     "Visual Effects Artist",
+     "Jason Tsang"
+    ],
+    [
+     "Production Designer",
+     "Meredith Lippincott"
+    ],
+    [
+     "Art Production Assistant",
+     "Robert Page"
+    ],
+    [
+     "Makeup Designer",
+     "Alexa Kathryn"
+    ],
+    [
+     "Practical Effects",
+     "Alexa Kathryn"
+    ],
+    [
+     "Makeup Designer",
+     "Brianna Farfel"
+    ],
+    [
+     "Practical Effects",
+     "Brianna Farfel"
+    ],
+    [
+     "Costume Designer",
+     "Sara Ryer"
+    ],
+    [
+     "Assistant Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Assistant Camera",
+     "Andrew Trimbach"
+    ],
+    [
+     "Assistant Camera",
+     "Mason Cash"
+    ],
+    [
+     "Key Grip",
+     "Sam Barth"
+    ],
+    [
+     "Key Grip",
+     "Stefan Skripak"
+    ],
+    [
+     "Gaffer",
+     "Mike Keane"
+    ],
+    [
+     "Sound Mixer",
+     "Jeff Gaumer"
+    ],
+    [
+     "Production Assistant",
+     "Aviona Rodriguez-Brown"
+    ],
+    [
+     "Production Assistant",
+     "Will Reisinger"
+    ],
+    [
+     "Cast — Ghost",
+     "Joanna Arnow"
+    ],
+    [
+     "Cast — Sad Guy",
+     "Rob Malone"
+    ],
+    [
+     "Cast — Ticket Guy",
+     "Sam Stillman"
+    ],
+    [
+     "Cast — Murder Guy",
+     "Joseph Caporini"
+    ],
+    [
+     "Color Provided By",
+     "Company 3"
+    ]
+   ],
+   "recognition": [
+    {
+     "label": "NoBudge — Online Premiere",
+     "url": "https://www.nobudge.com/all-films?html=1&page=45&sort=alphabetical"
+    },
+    {
+     "label": "Boston Underground Film Festival — Official Selection",
+     "url": "https://vimeo.com/212671528"
+    },
+    {
+     "label": "Lower East Side Film Festival — Official Selection",
+     "url": "https://vimeo.com/212671528"
+    },
+    {
+     "label": "Defy Film Festival — Official Selection",
+     "url": "https://vimeo.com/212671528"
+    },
+    {
+     "label": "Bushwick Film Festival — Official Selection",
+     "url": "https://vimeo.com/212671528"
+    }
+   ],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-43/staycation-full-film-poster-01.webp?v=1788011373966513844",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-43/staycation-full-film-poster-02.webp?v=1788011373093124338",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-43/staycation-full-film-poster-03.webp?v=1788011373322569808",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-43/staycation-full-film-poster-04.webp?v=1788011373512976288",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-43/staycation-full-film-poster-05.webp?v=1788011373698508936",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-43/staycation-full-film-poster-06.webp?v=1788011374142088220"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-2/caa8060cc6540534-staycation.mp4?v=1788108421014019581&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/working-project-43.mp4?v=1788090047589884824"
+   }
+  },
+  "49": {
+   "credits": [
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Written By",
+     "Matt Kagen"
+    ],
+    [
+     "Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Cast — Anna",
+     "Mitzi Akaha"
+    ],
+    [
+     "Cast — Custer",
+     "Zack Segel"
+    ],
+    [
+     "Cast — Ella",
+     "Grace McLean"
+    ],
+    [
+     "Co-Producer",
+     "Jerry Li"
+    ],
+    [
+     "Cinematography",
+     "Remington Long"
+    ],
+    [
+     "Costume Design",
+     "Lauren Levin"
+    ],
+    [
+     "Location Sound",
+     "Tim Rousseau"
+    ],
+    [
+     "Special Thanks",
+     "Fern Diaz"
+    ],
+    [
+     "Special Thanks",
+     "Asa Merritt"
+    ],
+    [
+     "Special Thanks",
+     "Julian Shepard"
+    ],
+    [
+     "Special Thanks",
+     "Matt Brogan"
+    ],
+    [
+     "Special Thanks",
+     "Kat Hand"
+    ],
+    [
+     "Special Thanks",
+     "Gary Acers"
+    ],
+    [
+     "Special Thanks",
+     "Blake Jones"
+    ],
+    [
+     "Special Thanks",
+     "Tomie Marosy"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-49/ella-full-film-poster-01.webp?v=1788008059794493329",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-49/ella-full-film-poster-02.webp?v=1788008060142857028",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-49/ella-full-film-poster-03.webp?v=1788008060436563950",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-49/ella-full-film-poster-04.webp?v=1788008060739720120",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-49/ella-full-film-poster-05.webp?v=1788008060994707636",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-49/ella-full-film-poster-06.webp?v=1788008061315261718",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-49/ella-full-film-poster-07.webp?v=1788008061544868407",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-49/ella-full-film-poster-08.webp?v=1788008061905794687",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-49/ella-full-film-poster-09.webp?v=1788098607110385244"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-2/e0e45335ff3d773d-ella.mp4?v=1788108553239029045&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/working-project-49.mp4?v=1788062559376115635"
+   }
+  },
+  "50": {
+   "credits": [
+    [
+     "Featuring",
+     "Lauren Charlea"
+    ],
+    [
+     "Featuring",
+     "Rob DeBruin"
+    ],
+    [
+     "Director",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Producer",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Editor",
+     "Jos Diaz Contreras"
+    ],
+    [
+     "Director of Photography",
+     "Fidel Ruiz-Healy"
+    ],
+    [
+     "1st AC",
+     "Tyler Walker"
+    ],
+    [
+     "Producer",
+     "Kim Lessing"
+    ],
+    [
+     "Co-Producer",
+     "Blake Jones"
+    ]
+   ],
+   "recognition": [],
+   "press": [],
+   "quotations": [],
+   "stills": [
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-48/just-let-me-show-you-full-film-poster-01.webp?v=1788009260378601340",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-48/just-let-me-show-you-full-film-poster-02.webp?v=1788009260690569418",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-48/just-let-me-show-you-full-film-poster-03.webp?v=1788009260929257476",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-48/just-let-me-show-you-full-film-poster-04.webp?v=1788009261281903292",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-48/just-let-me-show-you-full-film-poster-05.webp?v=1788009261561692506",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-48/just-let-me-show-you-full-film-poster-06.webp?v=1788009261784927568",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-48/just-let-me-show-you-trailer-poster-03.webp?v=1788008413676030768",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-48/just-let-me-show-you-full-film-poster-09.webp?v=1788009262598758380",
+    "https://jdc4444.github.io/jdc_resume/media/project-galleries/working-project-48/just-let-me-show-you-trailer-poster-01.webp?v=1788008413243087133"
+   ],
+   "headline": null,
+   "paragraph": null,
+   "watch": [],
+   "film": {
+    "src": "https://github.com/jdc4444/jdc_resume/releases/download/media-1/d265be2857ae51aa-just-let-me-show-you.mp4?v=1788250681621363762&deliveryRevision=20260901-all-clips-1",
+    "whole": true,
+    "loop": "https://jdc4444.github.io/jdc_resume/media/project-loops/working-project-48.mp4?v=1788062558261117064"
+   }
+  }
+ }
+}

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eight tips and the fourth bit</title>
+<style>:root{--foreground:#151515;--background:#fff;--muted-foreground:#737373;--font-size-base:16px;color-scheme:light}*{box-sizing:border-box}body{max-width:48rem;margin:2rem auto;padding:0 1rem;background:var(--background);color:var(--foreground);font:1rem/1.45 system-ui,sans-serif}.viz-row,.viz-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}.form-label{display:inline-flex;align-items:center;gap:.4em}.form-range{max-width:8rem;accent-color:var(--foreground)}button{font:inherit;color:inherit;background:white;border:1px solid #999;border-radius:.3rem;padding:.25rem .65rem;cursor:pointer}button[disabled]{opacity:.4}button[aria-pressed=true],.btn-primary{background:#151515;color:#fff}.tabular-nums,output{font-variant-numeric:tabular-nums}[hidden]{display:none!important}</style>
+</head>
+<body>
+<div id="counter-shapes-view">
+  <div class="viz-row modes" role="group" aria-label="Geometry">
+    <button class="btn" type="button" aria-pressed="true">Double tetrahedron</button>
+    <button class="btn" type="button" aria-pressed="false">Cube</button>
+    <button class="btn" type="button" aria-pressed="false">Tesseract</button>
+    <button class="btn" type="button" aria-pressed="false">Polygon</button>
+  </div>
+  <svg class="shape" role="img" aria-label="Geometry of the selected shape"></svg>
+  <div class="detail tabular-nums" aria-live="polite"></div>
+  <div class="key">● counting dot &nbsp; ◯ projected tip</div>
+  <div class="viz-controls">
+    <div class="viz-row clock"><button class="btn step" type="button">One tick</button><button class="btn play" type="button">Play one turn</button><button class="btn reset" type="button">Reset</button><label><input class="mirror" type="checkbox"> Reflect all eight faces</label></div>
+    <label class="form-label sides" hidden>Sides <output></output><input class="form-range" type="range" min="3" max="64" value="6"></label>
+    <label class="form-label rotate">Rotate <input class="form-range" type="range" min="-180" max="180" value="26"></label>
+  </div>
+</div>
+<style>
+#counter-shapes-view .shape{display:block;width:100%;height:auto}
+#counter-shapes-view .detail{margin-bottom:.35em} #counter-shapes-view .key{margin-bottom:.7em}
+#counter-shapes-view [hidden]{display:none}
+</style>
+<script>
+(()=>{
+const root=document.getElementById('counter-shapes-view');
+const get=s=>root.querySelector(s),svg=get('.shape'),detail=get('.detail');
+const buttons=Array.from(root.querySelectorAll('.modes button'));
+const sides=get('.sides input'),angle=get('.rotate input');
+const ink='var(--foreground)',paper='var(--background)',soft='var(--muted-foreground)';
+const signs=[-1,1],corners=Array.from({length:8},(_,i)=>[i>>2,i>>1&1,i&1].map(b=>2*b-1));
+const axes=corners[0].flatMap((_,k)=>signs.map(s=>[0,1,2].map(i=>i===k?s:0)));
+let mode=0, tick=0n, timer=null, lastFlips=[];
+const bits=[]; // Least significant first. A carry can create another place.
+function increment(){
+  lastFlips=[];
+  for(let i=0;;i++){
+    bits[i]=bits[i]?0:1;
+    lastFlips.push(i);
+    if(bits[i])break;
+  }
+  tick++;
+}
+function stop(){
+  if(timer!==null)clearInterval(timer);
+  timer=null;
+  get('.play').textContent='Play one turn';
+}
+get('.step').onclick=()=>{stop();increment();draw()};
+get('.reset').onclick=()=>{stop();bits.length=0;tick=0n;lastFlips=[];draw()};
+get('.play').onclick=()=>{
+  if(timer!==null){stop();return}
+  let left=8;
+  get('.play').textContent='Pause';
+  timer=setInterval(()=>{increment();draw();if(--left===0)stop()},750);
+};
+get('.mirror').onchange=draw;
+function draw(){
+  const w=Math.max(160,svg.getBoundingClientRect().width),h=Math.min(310,w*.78),r=Math.min(w*.27,h*.276);
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  const yaw=Number(angle.value)*Math.PI/180,tilt=.33;
+  function proj([x,y,z]){
+    const u=x*Math.cos(yaw)+z*Math.sin(yaw),v=z*Math.cos(yaw)-x*Math.sin(yaw);
+    return [w/2+r*u,h/2-r*(y*Math.cos(tilt)-v*Math.sin(tilt)),v*Math.cos(tilt)+y*Math.sin(tilt)];
+  }
+  const marks=[];
+  function line(a,b,color,opacity,width){
+    marks.push({depth:(a[2]+b[2])/2,markup:'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+color+'" opacity="'+opacity+'" stroke-width="'+width+'"/>'});
+  }
+  function dot(p,radius,filled){
+    marks.push({depth:p[2]+.01,markup:'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+radius+'" fill="'+(filled?ink:paper)+'" stroke="'+ink+'" stroke-width="1.25"/>'});
+  }
+  function cube(scale){
+    const p=corners.map(v=>proj(v.map(x=>x*scale)));
+    p.forEach((a,i)=>{dot(a,3.8,scale===1);for(let j=0;j<i;j++){if([1,2,4].includes(i^j))line(a,p[j],ink,.72,1.35)}});
+    return p;
+  }
+  let caption='';
+  if(mode===0){
+    // A unit is the distance from the origin to a vertex of the core.
+    // The three low bits are the x, y and z components of the counting dot.
+    const point=[0,1,2].map(i=>bits[i]||0);
+    const core=axes.map(proj);
+    for(let i=0;i<core.length;i++){
+      for(let j=0;j<i;j++)if((j>>1)!==(i>>1))line(core[i],core[j],soft,.56,1.2);
+      dot(core[i],3,false);
+    }
+    const face=[axes[1],axes[3],axes[5]];
+    const center=point.map((_,k)=>face.reduce((sum,v)=>sum+v[k],0)/face.length);
+    const inradius=Math.hypot(...center);
+    const normal=center.map(x=>x/inradius);
+    const distance=point.reduce((sum,x,k)=>sum+x*normal[k],0);
+    const height=Math.max(0,distance-inradius);
+    const projectedTip=normal.map((v,k)=>center[k]+v*height);
+    const reflections=get('.mirror').checked?corners:[[1,1,1]];
+    for(const sign of reflections){
+      const tip=proj(projectedTip.map((v,k)=>v*sign[k]));
+      if(height>1e-10){
+        for(let k=0;k<3;k++)line(tip,core[2*k+(sign[k]>0?1:0)],ink,.85,1.4);
+      }
+      dot(tip,6,false);
+    }
+    const raw=proj(point),tip=proj(projectedTip);
+    if(Math.hypot(...point.map((x,k)=>x-projectedTip[k]))>1e-8)line(raw,tip,soft,.65,1);
+    dot(raw,3.5,true);
+    const word=[...point].reverse().map(v=>v?'●':'○').join(' ');
+    const flipped=lastFlips.map(i=>['x','y','z'][i]||('bit '+(i+1))).join(' → ');
+    caption='Tick '+tick+' · '+word+' · h/r = '+Number((height/inradius).toFixed(4));
+    if(flipped)caption+=' · '+flipped;
+  }else if(mode===1){cube(1);caption='Cube · the same 8 outer tips · 3 independent bits'}
+  else if(mode===2){
+    const outer=cube(1),inner=cube(.48);
+    outer.forEach((p,i)=>line(p,inner[i],soft,.95,1.3));
+    caption='Tesseract projection · two cubes joined corner to corner · 16 addresses';
+  }else{
+    const n=Number(sides.value),p=Array.from({length:n},(_,i)=>[w/2+h*.39*Math.sin(i*2*Math.PI/n),h/2-h*.39*Math.cos(i*2*Math.PI/n),0]);
+    p.forEach((a,i)=>{line(a,p[(i+1)%n],ink,1,1.6);dot(a,n<20?3:1.5,true)});
+    get('.sides output').textContent=n;
+    caption=n+' sides · still 2 dimensions';
+  }
+  detail.textContent=caption;svg.setAttribute('aria-label',caption);svg.innerHTML=marks.sort((a,b)=>a.depth-b.depth).map(x=>x.markup).join('');
+}
+buttons.forEach((b,i)=>b.onclick=()=>{stop();mode=i;buttons.forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)));get('.clock').hidden=i!==0;get('.key').hidden=i!==0;get('.sides').hidden=i!==3;get('.rotate').hidden=i===3;draw()});
+for(const el of [sides,angle])el.oninput=draw;
+new ResizeObserver(draw).observe(svg);draw();
+})();
+</script>
+</body>
+</html>

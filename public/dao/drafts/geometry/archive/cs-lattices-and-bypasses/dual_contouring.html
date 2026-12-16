@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Geometry of Nothing · Marching Cubes Wall Dots vs. Surface Nets, Dual Contouring & FlexiCubes</title>
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #9ca3af;
+      --placeholder: #6b7280;
+      --card: #16161a;
+      --card-border: #2a2a32;
+      --border: #2a2a32;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --chart-1: #3b82f6;
+      --chart-2: #ec4899;
+      --chart-3: #f59e0b;
+      --chart-4: #a855f7;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      color-scheme: dark light;
+    }
+    html.light {
+      --background: #ffffff;
+      --foreground: #111827;
+      --muted-foreground: #6b7280;
+      --placeholder: #9ca3af;
+      --card: #f4f4f6;
+      --card-border: #dcdce2;
+      --border: #dcdce2;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --chart-1: #2563eb;
+      --chart-2: #db2777;
+      --chart-3: #d97706;
+      --chart-4: #9333ea;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    body > div {
+      max-width: 820px;
+      margin: 20px auto;
+      padding: 14px 18px;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      background: var(--card);
+    }
+    .back-nav {
+      max-width: 820px;
+      margin: 16px auto 0;
+      padding: 0 4px;
+      font-size: 12px;
+    }
+    .back-nav a {
+      color: var(--muted-foreground);
+      text-decoration: none;
+    }
+    .back-nav a:hover { color: var(--foreground); }
+    /* Minimal standalone utility classes matching Tailwind usage */
+    .flex { display: flex; }
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-x-3 { column-gap: 12px; }
+    .gap-x-4 { column-gap: 16px; }
+    .gap-y-1\.5 { row-gap: 6px; }
+    .space-y-1\.5 > * + * { margin-top: 8px; }
+    .space-y-2 > * + * { margin-top: 10px; }
+    .pb-1\.5 { padding-bottom: 8px; }
+    .pb-2 { padding-bottom: 10px; }
+    .pt-1 { padding-top: 6px; }
+    .pt-1\.5 { padding-top: 8px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .border { border: 1px solid var(--card-border); }
+    .border-b { border-bottom: 1px solid var(--card-border); }
+    .border-t { border-top: 1px solid var(--card-border); }
+    .rounded { border-radius: 6px; }
+    .text-xs { font-size: 12px; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+    .w-24 { width: 96px; }
+    .w-28 { width: 112px; }
+    .w-7 { width: 28px; display: inline-block; text-align: right; }
+    .max-w-xs { max-width: 320px; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-grab { cursor: grab; }
+    .cursor-grab:active { cursor: grabbing; }
+    button {
+      font: inherit;
+      font-size: 12px;
+      background: transparent;
+      color: var(--foreground);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    button:hover { background: rgba(128, 128, 128, 0.12); }
+    button.bg-\[var\(--primary\)\] {
+      background: var(--primary) !important;
+      color: var(--primary-foreground) !important;
+      border-color: var(--primary) !important;
+    }
+    input[type="range"], input[type="checkbox"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--placeholder\)\] { color: var(--placeholder); }
+  </style>
+  <script>
+    (function() {
+      const mq = window.matchMedia('(prefers-color-scheme: light)');
+      function applyTheme() {
+        document.documentElement.classList.toggle('light', mq.matches);
+        window.dispatchEvent(new Event('themechange'));
+      }
+      applyTheme();
+      mq.addEventListener('change', applyTheme);
+    })();
+  </script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="back-nav"><a href="/dao/?index=1&amp;plates=models">← All CS Lattice, RGB &amp; Contouring Studies</a></div>
+  <div class="py-1.5 space-y-1.5 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1.5">
+        <button id="btnNet" class="px-2 py-1 rounded border border-[var(--card-border)] hover:bg-[var(--card)] cursor-pointer">Smooth (Surface Nets)</button>
+        <button id="btnDC" class="px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Sharp (Dual Contouring / FlexiCubes)</button>
+      </div>
+      <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
+        Nudge dot to ridge
+        <input id="pullSl" type="range" min="0" max="100" value="100" class="w-24 accent-[var(--primary)] cursor-pointer" />
+      </label>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block"></canvas>
+    </div>
+
+    <div class="pt-1 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+      <span>Dashed line = true 90° rock cliff. Left: Marching Cubes traps dots on grid walls, shaving the corner off! Right: 1 movable dot inside each box slides off (½,½) onto the exact cliff tip.</span>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+    const pullSl = document.getElementById('pullSl');
+    const btnNet = document.getElementById('btnNet');
+    const btnDC = document.getElementById('btnDC');
+
+    // 4x4 voxel grid [0..4] x [0..4].
+    // True solid Earth shape: a sharp 90° cliff corner tilted by 16° whose apex lands INSIDE cell (2,2) at (2.36, 2.38)!
+    const APEX = [2.36, 2.38];
+    const TH = 16 * Math.PI / 180;
+    const N1 = [Math.cos(TH), Math.sin(TH)];
+    const N2 = [-Math.sin(TH), Math.cos(TH)];
+
+    // Signed distance: <= 0 is Solid Earth, > 0 is Empty Sky
+    function sdf(x, y) {
+      const dx = x - APEX[0], dy = y - APEX[1];
+      const d1 = N1[0] * dx + N1[1] * dy;
+      const d2 = N2[0] * dx + N2[1] * dy;
+      return Math.max(d1, d2);
+    }
+
+    function sdfNormal(x, y) {
+      const dx = x - APEX[0], dy = y - APEX[1];
+      const d1 = N1[0] * dx + N1[1] * dy;
+      const d2 = N2[0] * dx + N2[1] * dy;
+      return d1 > d2 ? N1 : N2;
+    }
+
+    function tokens() {
+      const s = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.classList.contains('light');
+      const pick = (k, fb) => (s.getPropertyValue(k) || '').trim() || fb;
+      return {
+        fg: pick('--foreground', isLight ? '#111827' : '#f3f4f6'),
+        muted: pick('--muted-foreground', isLight ? '#6b7280' : '#9ca3af'),
+        border: pick('--card-border', isLight ? 'rgba(0,0,0,0.15)' : 'rgba(255,255,255,0.16)'),
+        mc: pick('--error', '#ef4444'),
+        dc: pick('--success', '#10b981'),
+        earth: pick('--chart-1', '#3b82f6')
+      };
+    }
+
+    function alpha(col, a) {
+      if (col.startsWith('#')) {
+        let h = col.slice(1);
+        if (h.length === 3) h = h.split('').map(c => c + c).join('');
+        return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`;
+      }
+      if (col.startsWith('rgb(')) return col.replace('rgb(', 'rgba(').replace(')', `,${a})`);
+      if (col.startsWith('rgba(')) return col.replace(/,[^,]+\)$/, `,${a})`);
+      return col;
+    }
+
+    function edgeCrossing(p0, p1) {
+      const v0 = sdf(p0[0], p0[1]);
+      const v1 = sdf(p1[0], p1[1]);
+      if ((v0 <= 0 && v1 > 0) || (v1 <= 0 && v0 > 0)) {
+        const t = v0 / (v0 - v1);
+        const px = p0[0] + t * (p1[0] - p0[0]);
+        const py = p0[1] + t * (p1[1] - p0[1]);
+        return { p: [px, py], n: sdfNormal(px, py) };
+      }
+      return null;
+    }
+
+    // Solve 2D QEF (intersect tangent lines n_i . (x - p_i) = 0, regularized gently toward mass-point average)
+    function solveCellQEF(hits, cx, cy) {
+      // Mass-point (Surface Nets position = average of edge crossings, anchored near cell center)
+      let mx = 0, my = 0;
+      for (const h of hits) { mx += h.p[0]; my += h.p[1]; }
+      mx /= hits.length;
+      my /= hits.length;
+      const netPos = [0.4 * (cx + 0.5) + 0.6 * mx, 0.4 * (cy + 0.5) + 0.6 * my];
+
+      // Build 2x2 normal matrix A = sum(n n^T) + eps*I
+      const eps = 1e-4;
+      let a00 = eps, a01 = 0, a11 = eps, b0 = eps * mx, b1 = eps * my;
+      for (const h of hits) {
+        const nx = h.n[0], ny = h.n[1];
+        const rhs = nx * h.p[0] + ny * h.p[1];
+        a00 += nx * nx;
+        a01 += nx * ny;
+        a11 += ny * ny;
+        b0 += nx * rhs;
+        b1 += ny * rhs;
+      }
+      const det = a00 * a11 - a01 * a01;
+      let qx = mx, qy = my;
+      if (Math.abs(det) > 1e-6) {
+        qx = (a11 * b0 - a01 * b1) / det;
+        qy = (a00 * b1 - a01 * b0) / det;
+        // Clamp inside cell [cx, cx+1] x [cy, cy+1]
+        qx = Math.max(cx + 0.04, Math.min(cx + 0.96, qx));
+        qy = Math.max(cy + 0.04, Math.min(cy + 0.96, qy));
+      }
+      return { netPos, qefPos: [qx, qy] };
+    }
+
+    function drawTrueCliff(toScr, tk) {
+      // Ray 1 from APEX along (-sin TH, cos TH)? Wait:
+      // Face 1 has normal N1 = (cos TH, sin TH) and d2 <= 0 -> tangent direction (-sin TH, cos TH) where d2 > 0?
+      // Wait: d2 = N2.(p-APEX) <= 0 means going in direction -N2 = (sin TH, -cos TH) along Face 1 (where N1.(p-APEX)=0)!
+      // Check: along dir1 = (sin TH, -cos TH), N1.dir1 = cos*sin - sin*cos = 0, N2.dir1 = -sin^2 - cos^2 = -1 < 0! YES!
+      // Along dir2 = (-cos TH, -sin TH), N2.dir2 = sin*cos - cos*sin = 0, N1.dir2 = -cos^2 - sin^2 = -1 < 0! YES!
+      const dir1 = [Math.sin(TH), -Math.cos(TH)];
+      const dir2 = [-Math.cos(TH), -Math.sin(TH)];
+      const pEnd1 = [APEX[0] + dir1[0] * 2.8, APEX[1] + dir1[1] * 2.8];
+      const pEnd2 = [APEX[0] + dir2[0] * 2.8, APEX[1] + dir2[1] * 2.8];
+      const pCorner = [0, 0];
+
+      const sApex = toScr(APEX[0], APEX[1]);
+      const s1 = toScr(Math.max(0, Math.min(4, pEnd1[0])), Math.max(0, Math.min(4, pEnd1[1])));
+      const s2 = toScr(Math.max(0, Math.min(4, pEnd2[0])), Math.max(0, Math.min(4, pEnd2[1])));
+      const s00 = toScr(0, 0);
+
+      // Subtle shaded true Earth region
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(s00[0], toScr(0, 4)[1], toScr(4, 0)[0] - s00[0], s00[1] - toScr(0, 4)[1]);
+      ctx.clip();
+
+      ctx.fillStyle = alpha(tk.earth, 0.11);
+      ctx.beginPath();
+      ctx.moveTo(sApex[0], sApex[1]);
+      ctx.lineTo(toScr(APEX[0] + dir1[0] * 4, APEX[1] + dir1[1] * 4)[0], toScr(APEX[0] + dir1[0] * 4, APEX[1] + dir1[1] * 4)[1]);
+      ctx.lineTo(s00[0] - 50, s00[1] + 50);
+      ctx.lineTo(toScr(APEX[0] + dir2[0] * 4, APEX[1] + dir2[1] * 4)[0], toScr(APEX[0] + dir2[0] * 4, APEX[1] + dir2[1] * 4)[1]);
+      ctx.closePath();
+      ctx.fill();
+
+      // Dashed true 90° cliff outline
+      ctx.strokeStyle = alpha(tk.fg, 0.45);
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(toScr(APEX[0] + dir2[0] * 4, APEX[1] + dir2[1] * 4)[0], toScr(APEX[0] + dir2[0] * 4, APEX[1] + dir2[1] * 4)[1]);
+      ctx.lineTo(sApex[0], sApex[1]);
+      ctx.lineTo(toScr(APEX[0] + dir1[0] * 4, APEX[1] + dir1[1] * 4)[0], toScr(APEX[0] + dir1[0] * 4, APEX[1] + dir1[1] * 4)[1]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = wrap.clientWidth || 640;
+      const stacked = w < 460;
+      const h = stacked ? 320 : 220;
+
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.height = `${h}px`;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const tk = tokens();
+      const pull = parseInt(pullSl.value, 10) / 100;
+
+      // Divider
+      ctx.save();
+      ctx.strokeStyle = tk.border;
+      ctx.beginPath();
+      if (stacked) { ctx.moveTo(0, h * 0.5); ctx.lineTo(w, h * 0.5); }
+      else { ctx.moveTo(w * 0.5, 4); ctx.lineTo(w * 0.5, h - 4); }
+      ctx.stroke();
+      ctx.restore();
+
+      const cellPx = stacked ? 30 : 38;
+      const panels = stacked
+        ? [
+            { cx: w * 0.5, cy: h * 0.29, lx: 6, ty: 14, mc: true },
+            { cx: w * 0.5, cy: h * 0.79, lx: 6, ty: h * 0.5 + 15, mc: false }
+          ]
+        : [
+            { cx: w * 0.25, cy: h * 0.57, lx: 6, ty: 15, mc: true },
+            { cx: w * 0.75, cy: h * 0.57, lx: w * 0.5 + 12, ty: 15, mc: false }
+          ];
+
+      const N = 4;
+      for (const p of panels) {
+        const x0 = p.cx - (N * cellPx) / 2;
+        const yBot = p.cy + (N * cellPx) / 2;
+        const toScr = (gx, gy) => [x0 + gx * cellPx, yBot - gy * cellPx];
+
+        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tk.fg;
+        ctx.fillText(
+          p.mc ? 'Old: Marching Cubes (Wall Dots)' : 'Modern: Dual Contouring / FlexiCubes',
+          p.lx, p.ty
+        );
+        ctx.font = '400 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = tk.muted;
+        ctx.fillText(
+          p.mc ? 'Chops off the 90° cliff corner!' : '1 interior dot per box → locks onto 90° tip!',
+          p.lx, p.ty + 15
+        );
+
+        drawTrueCliff(toScr, tk);
+
+        // Draw 4x4 grid lines
+        ctx.save();
+        ctx.strokeStyle = alpha(tk.fg, 0.17);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const a = toScr(i, 0), b = toScr(i, N);
+          ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+          const c = toScr(0, i), d = toScr(N, i);
+          ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Grid corner dots (Earth = blue, Sky = faint)
+        for (let ix = 0; ix <= N; ix++) {
+          for (let iy = 0; iy <= N; iy++) {
+            const s = toScr(ix, iy);
+            const inside = sdf(ix, iy) <= 0;
+            ctx.beginPath();
+            ctx.fillStyle = inside ? tk.earth : alpha(tk.muted, 0.35);
+            ctx.arc(s[0], s[1], 2.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        if (p.mc) {
+          // Marching Squares / Cubes: dots trapped on cell walls!
+          const wallDots = [];
+          ctx.save();
+          ctx.strokeStyle = tk.mc;
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (let cx = 0; cx < N; cx++) {
+            for (let cy = 0; cy < N; cy++) {
+              const edges = [
+                [[cx, cy], [cx + 1, cy]],
+                [[cx + 1, cy], [cx + 1, cy + 1]],
+                [[cx + 1, cy + 1], [cx, cy + 1]],
+                [[cx, cy + 1], [cx, cy]]
+              ];
+              const hits = [];
+              for (const [e0, e1] of edges) {
+                const h = edgeCrossing(e0, e1);
+                if (h) hits.push(h.p);
+              }
+              if (hits.length === 2) {
+                const s0 = toScr(hits[0][0], hits[0][1]);
+                const s1 = toScr(hits[1][0], hits[1][1]);
+                ctx.moveTo(s0[0], s0[1]);
+                ctx.lineTo(s1[0], s1[1]);
+                wallDots.push(s0, s1);
+              }
+            }
+          }
+          ctx.stroke();
+          for (const wd of wallDots) {
+            ctx.beginPath();
+            ctx.fillStyle = tk.mc;
+            ctx.arc(wd[0], wd[1], 3.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        } else {
+          // Dual Contouring / Surface Nets: 1 interior vertex per sign-changing cell!
+          const cellVert = new Map();
+          for (let cx = 0; cx < N; cx++) {
+            for (let cy = 0; cy < N; cy++) {
+              const edges = [
+                [[cx, cy], [cx + 1, cy]],
+                [[cx + 1, cy], [cx + 1, cy + 1]],
+                [[cx + 1, cy + 1], [cx, cy + 1]],
+                [[cx, cy + 1], [cx, cy]]
+              ];
+              const hits = [];
+              for (const [e0, e1] of edges) {
+                const h = edgeCrossing(e0, e1);
+                if (h) hits.push(h);
+              }
+              if (hits.length >= 2) {
+                const { netPos, qefPos } = solveCellQEF(hits, cx, cy);
+                // Interpolate from (cx+0.5, cy+0.5) / netPos to sharp QEF apex!
+                const startPos = [
+                  0.5 * (cx + 0.5) + 0.5 * netPos[0],
+                  0.5 * (cy + 0.5) + 0.5 * netPos[1]
+                ];
+                const cur = [
+                  startPos[0] + pull * (qefPos[0] - startPos[0]),
+                  startPos[1] + pull * (qefPos[1] - startPos[1])
+                ];
+                cellVert.set(`${cx},${cy}`, { cur, center: [cx + 0.5, cy + 0.5] });
+              }
+            }
+          }
+
+          // Connect center-to-center across every interior sign-changing grid edge!
+          ctx.save();
+          ctx.strokeStyle = tk.dc;
+          ctx.lineWidth = 2.8;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          // Vertical interior walls x = 1..N-1 (separating cell (x-1, y) and (x, y))
+          for (let ix = 1; ix < N; ix++) {
+            for (let iy = 0; iy < N; iy++) {
+              if (edgeCrossing([ix, iy], [ix, iy + 1])) {
+                const a = cellVert.get(`${ix - 1},${iy}`);
+                const b = cellVert.get(`${ix},${iy}`);
+                if (a && b) {
+                  const sa = toScr(a.cur[0], a.cur[1]), sb = toScr(b.cur[0], b.cur[1]);
+                  ctx.moveTo(sa[0], sa[1]); ctx.lineTo(sb[0], sb[1]);
+                }
+              }
+            }
+          }
+          // Horizontal interior walls y = 1..N-1 (separating cell (x, y-1) and (x, y))
+          for (let ix = 0; ix < N; ix++) {
+            for (let iy = 1; iy < N; iy++) {
+              if (edgeCrossing([ix, iy], [ix + 1, iy])) {
+                const a = cellVert.get(`${ix},${iy - 1}`);
+                const b = cellVert.get(`${ix},${iy}`);
+                if (a && b) {
+                  const sa = toScr(a.cur[0], a.cur[1]), sb = toScr(b.cur[0], b.cur[1]);
+                  ctx.moveTo(sa[0], sa[1]); ctx.lineTo(sb[0], sb[1]);
+                }
+              }
+            }
+          }
+          ctx.stroke();
+
+          // Draw faint ghost (1/2, 1/2) cell center + tether to moved green dot!
+          for (const { cur, center } of cellVert.values()) {
+            const sCtr = toScr(center[0], center[1]);
+            const sCur = toScr(cur[0], cur[1]);
+            ctx.strokeStyle = alpha(tk.dc, 0.45);
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(sCtr[0], sCtr[1]);
+            ctx.lineTo(sCur[0], sCur[1]);
+            ctx.stroke();
+
+            ctx.fillStyle = alpha(tk.muted, 0.45);
+            ctx.beginPath();
+            ctx.arc(sCtr[0], sCtr[1], 2.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = tk.dc;
+            ctx.beginPath();
+            ctx.arc(sCur[0], sCur[1], 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    function syncBtns() {
+      const p = parseInt(pullSl.value, 10);
+      const on = 'px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
+      const off = 'px-2 py-1 rounded border border-[var(--card-border)] hover:bg-[var(--card)] cursor-pointer';
+      btnNet.className = p < 50 ? on : off;
+      btnDC.className = p >= 50 ? on : off;
+    }
+
+    btnNet.addEventListener('click', () => { pullSl.value = '0'; syncBtns(); draw(); });
+    btnDC.addEventListener('click', () => { pullSl.value = '100'; syncBtns(); draw(); });
+    pullSl.addEventListener('input', () => { syncBtns(); draw(); });
+
+    window.addEventListener('themechange', draw);
+    new ResizeObserver(draw).observe(wrap);
+    draw();
+  </script>
+</body>
+</html>

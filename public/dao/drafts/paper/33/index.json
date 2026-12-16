@@ -1,0 +1,1369 @@
+{
+ "schema": "calendar-forms/1",
+ "frame": [
+  0,
+  0,
+  1024,
+  1024
+ ],
+ "marks": {},
+ "forms": [
+  {
+   "id": "fejervary",
+   "src": "codex",
+   "area": "Central Mexico",
+   "name": "Fejérváry-Mayer",
+   "kind": "Calendar frontispiece",
+   "subject": "The corners organize the page as much as the centre does. Compare this layout with Madrid.",
+   "method": "ink",
+   "limit": "A reproduction of page one. The resemblance to Madrid alone says nothing about who copied whom.",
+   "rect": [
+    0,
+    0,
+    1448,
+    1372
+   ],
+   "scale": 1,
+   "cut": 104,
+   "turd": 6,
+   "source": "Codex Fejérváry-Mayer · p. 1",
+   "sourceSize": [
+    1448,
+    1372
+   ],
+   "sampleSize": [
+    1448,
+    1372
+   ],
+   "transform": [
+    0.6629834,
+    0,
+    0,
+    0.6629834,
+    32,
+    57.1933702
+   ],
+   "methodName": "Dark pigment",
+   "segments": 2912,
+   "selected": 526335,
+   "sha256": "5b758e47ae3aa52ea9bd875c6430f706d8d89f6f3fe4e984fb73709fff7676b1",
+   "parentDigest": null,
+   "locator": "Plate of page 1 · 2013 reproduction",
+   "credit": "Chaccard, after FAMSI",
+   "rights": "CC BY-SA 4.0",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Codex_Fej%C3%A9v%C3%A1ry-Mayer_01.JPG",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/6/61/Codex_Fej%C3%A9v%C3%A1ry-Mayer_01.JPG",
+   "sourceFile": "sources/codex.jpg",
+   "file": "vectors/fejervary.svg",
+   "vectorSHA256": "d56c532f10189deaff84b21d1c448c97e1ef9fed44a150b9198ff1b38dc5705a",
+   "colour": "colours/fejervary.svg",
+   "palette": [
+    "#f5e9da",
+    "#dec6a6",
+    "#c19b6a",
+    "#9e9388",
+    "#6b665b",
+    "#8d4b2d",
+    "#3b362d",
+    "#0f0c0a"
+   ],
+   "colourSHA256": "cd97bdd173455d7edef697d654aee5e69b630ff7e320304176d927442f96ee1c",
+   "display": [
+    0,
+    0,
+    1448,
+    1372
+   ]
+  },
+  {
+   "id": "heji",
+   "src": "heji",
+   "area": "China",
+   "name": "Heji 37986",
+   "kind": "Inscribed day table",
+   "subject": "The sixty pairs of the Shang cycle occupy a writing surface. Trace their columns down the bone.",
+   "method": "detail",
+   "limit": "This crop retains the tilt and wear of the inscription. Individual characters are not assigned readings here.",
+   "rect": [
+    288,
+    89,
+    1090,
+    2028
+   ],
+   "scale": 1,
+   "cut": 13,
+   "radius": 14,
+   "turd": 6,
+   "source": "Shang · Heji 37986",
+   "sourceSize": [
+    1410,
+    2113
+   ],
+   "sampleSize": [
+    802,
+    1939
+   ],
+   "transform": [
+    0.4951006,
+    0,
+    0,
+    0.4951006,
+    170.8757091,
+    -12.0639505
+   ],
+   "methodName": "Local contrast",
+   "segments": 626,
+   "selected": 121577,
+   "sha256": "780305a8b91c2aaceb8ef691eca440ce01683dc4ada85affb97b3eaf9eb7365e",
+   "parentDigest": null,
+   "locator": "Heji 37986 · 2021 crop of Shang ox scapula",
+   "credit": "Gary Lee Todd · rotated and cropped by Kanguole",
+   "rights": "CC0",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Heji_37986_Ganzhi_table.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/8/85/Heji_37986_Ganzhi_table.jpg",
+   "sourceFile": "sources/heji.jpg",
+   "file": "vectors/heji.svg",
+   "vectorSHA256": "442977acbb1d3bff0b1d3da00c524377d18afae065e571f579be706ed0f8a9e9",
+   "display": [
+    288,
+    89,
+    1090,
+    2028
+   ]
+  },
+  {
+   "id": "animals",
+   "src": "Met 42102",
+   "area": "China",
+   "name": "Twelve animals",
+   "kind": "Zodiac carving set",
+   "subject": "The museum photograph arranges the twelve figures in three rows of four. Each figure has its own outline.",
+   "method": "jade",
+   "limit": "The Qing carvings are later examples. Their position in the photograph does not establish a traditional starting point.",
+   "rect": [
+    0,
+    0,
+    3811,
+    3049
+   ],
+   "scale": 0.5,
+   "source": "The Met · 02.18.730a–l",
+   "sourceSize": [
+    3811,
+    3049
+   ],
+   "sampleSize": [
+    1906,
+    1525
+   ],
+   "transform": [
+    0.2519024,
+    0,
+    0,
+    0.2519024,
+    32,
+    127.9748098
+   ],
+   "methodName": "Silhouette and relief",
+   "segments": 1701,
+   "selected": 231897,
+   "sha256": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "parentDigest": null,
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "rights": "Public Domain, The Met Open Access",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "sourceFile": "sources/DT5058.jpg",
+   "file": "vectors/animals.svg",
+   "vectorSHA256": "f0736e4c578602350ac933d001b5553b14594cda85f8aa15f1010c0119435c22",
+   "display": [
+    0,
+    0,
+    3811,
+    3049
+   ]
+  },
+  {
+   "id": "mul",
+   "src": "tablet",
+   "area": "Babylonia",
+   "name": "MUL.APIN I",
+   "kind": "Astronomical tablet",
+   "subject": "Two columns of wedges hold a list of stars and their times. Follow the actual edges of the tablet.",
+   "method": "detail",
+   "limit": "This is tablet I. The month rule used in Paper 32 comes from tablet II. Shadows in the wedges are not a transcription.",
+   "rect": [
+    0,
+    0,
+    1795,
+    2500
+   ],
+   "scale": 0.78,
+   "cut": 18,
+   "radius": 8,
+   "turd": 5,
+   "source": "British Museum · image 152339001",
+   "sourceSize": [
+    1795,
+    2500
+   ],
+   "sampleSize": [
+    1400,
+    1950
+   ],
+   "transform": [
+    0.384,
+    0,
+    0,
+    0.384,
+    167.36,
+    32
+   ],
+   "methodName": "Local contrast",
+   "segments": 9057,
+   "selected": 422080,
+   "sha256": "ff5eaf799e205f5ab6ea78890c3fc86db031cd6d2e11fba17a1147028c98d02f",
+   "parentDigest": null,
+   "locator": "MUL.APIN I · BM image 152339001",
+   "credit": "British Museum",
+   "rights": "CC BY-SA 4.0",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:MulApin-BritishMuseum.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/4/41/MulApin-BritishMuseum.jpg",
+   "sourceFile": "sources/tablet.jpg",
+   "file": "vectors/mul.svg",
+   "vectorSHA256": "9c161a065e87716c1b1475a97fffa2d6d8b6d31b98ed2bec2736c6ed949eed44",
+   "display": [
+    0,
+    0,
+    1795,
+    2500
+   ]
+  },
+  {
+   "id": "kom",
+   "src": "kom",
+   "area": "Egypt",
+   "name": "Kom Ombo",
+   "kind": "Temple calendar",
+   "subject": "The sequence runs through carved registers. Follow the bands across the transition between months.",
+   "method": "detail",
+   "limit": "An oblique photograph of a section of the calendar. The trace includes lighting and damage.",
+   "rect": [
+    0,
+    0,
+    2736,
+    3648
+   ],
+   "scale": 0.57,
+   "cut": 8,
+   "radius": 13,
+   "turd": 13,
+   "source": "Temple of Kom Ombo · section 2",
+   "sourceSize": [
+    2736,
+    3648
+   ],
+   "sampleSize": [
+    1560,
+    2079
+   ],
+   "transform": [
+    0.2631579,
+    0,
+    0,
+    0.2631579,
+    152,
+    32
+   ],
+   "methodName": "Local contrast",
+   "segments": 6502,
+   "selected": 653777,
+   "sha256": "415ffdd8af79778cecc2e0d0a660aed0ca8ebfe1dda89df243ffbde108e7eb2a",
+   "parentDigest": null,
+   "locator": "Kom Ombo Temple · register 2",
+   "credit": "© Ad Meskens / Wikimedia Commons",
+   "rights": "CC BY-SA 3.0",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Kom_Ombo_Temple_Calendar_2.JPG",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/0/00/Kom_Ombo_Temple_Calendar_2.JPG",
+   "sourceFile": "sources/kom.jpg",
+   "file": "vectors/kom.svg",
+   "vectorSHA256": "21c2b58a5993ad9306b03fc651cdb8a8c1773386d11c7ec0fab5eee7144caa5a",
+   "display": [
+    0,
+    0,
+    2736,
+    3648
+   ]
+  },
+  {
+   "id": "dendera",
+   "src": "dendera",
+   "area": "Egypt",
+   "name": "Dendera",
+   "kind": "Zodiac engraving",
+   "subject": "Follow the figures holding up the sky. The irregular outlines belong to the published plate.",
+   "method": "detail",
+   "limit": "A historical engraving of a ceiling relief. The lines include shading added by the engraver. This is a sky diagram.",
+   "rect": [
+    298,
+    688,
+    3252,
+    3805
+   ],
+   "scale": 0.67,
+   "cut": 14,
+   "radius": 7,
+   "turd": 6,
+   "source": "Description de l’Égypte · 1809",
+   "sourceSize": [
+    4538,
+    4473
+   ],
+   "sampleSize": [
+    1979,
+    2088
+   ],
+   "transform": [
+    0.3079885,
+    0,
+    0,
+    0.3079885,
+    -34.6794995,
+    -179.8960539
+   ],
+   "methodName": "Local contrast",
+   "segments": 9907,
+   "selected": 749052,
+   "sha256": "3166c6190a5041f5c647845b7a44ee1dbcf5c8e05543fb1e19380370eb9bd0d2",
+   "parentDigest": null,
+   "locator": "1809 Description de l’Égypte · NYPL 510d47e0-1048-a3d9-e040-e00a18064a99",
+   "credit": "Imprimerie impériale · NYPL b14212718-1268116",
+   "rights": "Public domain",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Denderah_%28Dandara%29_%28Tentyris%29._Zodiaque_sculpt%C3%A9_au_plafond_de_l%27une_des_salles_sup%C3%A9rieures_du_Grand_Temple_%28NYPL_b14212718-1268116%29.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/8/85/Denderah_%28Dandara%29_%28Tentyris%29._Zodiaque_sculpt%C3%A9_au_plafond_de_l%27une_des_salles_sup%C3%A9rieures_du_Grand_Temple_%28NYPL_b14212718-1268116%29.jpg",
+   "sourceFile": "sources/dendera.jpg",
+   "file": "vectors/dendera.svg",
+   "vectorSHA256": "f7b662ce47adb38a5fd7e149c6d4e562215c013bb149920475710a8270fc9de7",
+   "display": [
+    298,
+    688,
+    3252,
+    3805
+   ]
+  },
+  {
+   "id": "sun",
+   "src": "sun",
+   "area": "Mexica",
+   "name": "Sun Stone",
+   "kind": "Published drawing",
+   "subject": "The two outer serpents surround several concentric bands. Zoom in on the individual day signs.",
+   "method": "paths",
+   "limit": "The 2009 drawing is an interpretation of the stone. The photograph is a separate record.",
+   "rect": [
+    0,
+    0,
+    400.00043,
+    398.94299
+   ],
+   "scale": 1,
+   "source": "Piedra del Sol · Keepscases",
+   "sourceSize": [
+    400.00043,
+    398.94299
+   ],
+   "sampleSize": [
+    400.00043,
+    398.94299
+   ],
+   "transform": [
+    2.3999974,
+    0,
+    0,
+    2.3999974,
+    32,
+    33.2689266
+   ],
+   "methodName": "Published paths",
+   "segments": 207,
+   "selected": null,
+   "sha256": "cb48ee4bda19db9415a3006c9ab5963f1d8ad12ea6bcfa73aa10d02467ad1582",
+   "parentDigest": null,
+   "locator": "2009 diagram",
+   "credit": "Keepscases after the Mexica Sun Stone",
+   "rights": "CC BY-SA 3.0",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Aztec_calendar.svg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Aztec_calendar.svg",
+   "sourceFile": "sources/sun.svg",
+   "file": "vectors/sun.svg",
+   "vectorSHA256": "19d1fdd1e1b6e51c3df118d026ba2dd2ca9462ca5c43950f7a6c5bed5c8e89fc",
+   "display": [
+    0,
+    0,
+    400.00043,
+    398.94299
+   ],
+   "status": "Published SVG"
+  },
+  {
+   "id": "sun-photo",
+   "src": "sol",
+   "area": "Mexica",
+   "name": "Sun Stone · relief",
+   "kind": "Relief photograph",
+   "subject": "The relief preserves asymmetries that disappear in many modern drawings. Compare the twin heads at the base.",
+   "method": "detail",
+   "limit": "This trace follows contrast in the photograph. Shadows and damaged edges remain. No radial correction was applied.",
+   "rect": [
+    919,
+    23,
+    3042,
+    1849
+   ],
+   "scale": 0.92,
+   "radius": 13,
+   "cut": 15,
+   "turd": 8,
+   "source": "Museo Nacional de Antropología",
+   "sourceSize": [
+    4032,
+    1908
+   ],
+   "sampleSize": [
+    1953,
+    1680
+   ],
+   "transform": [
+    0.4521903,
+    0,
+    0,
+    0.4521903,
+    -383.5628827,
+    88.7498822
+   ],
+   "methodName": "Local contrast",
+   "segments": 6343,
+   "selected": 889473,
+   "sha256": "f2e0ce392f2d1ec74dff699ee83882958e298e88597dd8a92d4835e04e1c7356",
+   "parentDigest": null,
+   "locator": "Sun Stone · 2024 photograph",
+   "credit": "José Luiz · Museo Nacional de Antropología",
+   "rights": "CC BY-SA 4.0",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Aztec_sun_stone_-_National_Museum_of_Antropology_-_Mexico_2024.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Aztec_sun_stone_-_National_Museum_of_Antropology_-_Mexico_2024.jpg",
+   "sourceFile": "sources/sol.jpg",
+   "file": "vectors/sun-photo.svg",
+   "vectorSHA256": "59194578a661d67eeb5df8995bfbd67fe6f58ed110ebf074cbe7c4c6f6d47fc9",
+   "display": [
+    919,
+    23,
+    3042,
+    1849
+   ]
+  },
+  {
+   "id": "fasti",
+   "src": "fasti",
+   "area": "Rome",
+   "name": "Fasti Antiates Maiores",
+   "kind": "Calendar fragments",
+   "subject": "The surviving patches interrupt the columns. Their positions follow the museum mounting.",
+   "method": "detail",
+   "limit": "Wall fragments and the modern mount share one photograph. The trace leaves losses visible and fills no missing dates.",
+   "rect": [
+    221,
+    72,
+    4237,
+    2313
+   ],
+   "scale": 0.61,
+   "cut": 21,
+   "radius": 9,
+   "turd": 6,
+   "source": "Museo Nazionale Romano",
+   "sourceSize": [
+    4392,
+    2488
+   ],
+   "sampleSize": [
+    2450,
+    1367
+   ],
+   "transform": [
+    0.2390438,
+    0,
+    0,
+    0.2390438,
+    -20.8286853,
+    226.940239
+   ],
+   "methodName": "Local contrast",
+   "segments": 2593,
+   "selected": 190807,
+   "sha256": "1b70bbc3a3c6b2dfca5e7d7c4ea58d1c16cd208cee65948ab741e641c6cb9385",
+   "parentDigest": null,
+   "locator": "Fasti Antiates Maiores · fragments, 2014 photograph",
+   "credit": "Amphipolis · Museo Nazionale Romano",
+   "rights": "CC BY-SA 2.0",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Fasti_Antiates_Maiores_%2814786905184%29.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Fasti_Antiates_Maiores_%2814786905184%29.jpg",
+   "sourceFile": "sources/fasti.jpg",
+   "file": "vectors/fasti.svg",
+   "vectorSHA256": "6e2bbeecb5e98089801bbb92c6a7559e236ffaffe2e278082ad117f9b4a6f565",
+   "display": [
+    221,
+    72,
+    4237,
+    2313
+   ]
+  },
+  {
+   "id": "dravle",
+   "src": "U1163.jpg",
+   "area": "Sweden",
+   "name": "Drävle",
+   "kind": "Story stone",
+   "subject": "The outer inscription frames the knotwork. The figure is at the head of the stone.",
+   "method": "red",
+   "limit": "A comparison for how a motif returns. The trace selects the visible red paint, which can differ from the original cuts.",
+   "rect": [
+    146,
+    65,
+    1091,
+    1540
+   ],
+   "scale": 1,
+   "cut": 11,
+   "turd": 9,
+   "source": "U 1163 · Drävle",
+   "sourceSize": [
+    1200,
+    1600
+   ],
+   "sampleSize": [
+    945,
+    1475
+   ],
+   "transform": [
+    0.6508475,
+    0,
+    0,
+    0.6508475,
+    109.4508475,
+    -10.3050847
+   ],
+   "methodName": "Red pigment",
+   "segments": 605,
+   "selected": 184917,
+   "sha256": "1703d9d92a863ccb188baecf90b1bf6a589c90bb5149a4e3611912732ba887e2",
+   "parentDigest": null,
+   "locator": "Wikimedia Commons · original, unchanged",
+   "credit": "Berig",
+   "rights": "CC BY-SA 3.0",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:U_1163,_Dr%C3%A4vle.JPG",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/8/88/U_1163%2C_Dr%C3%A4vle.JPG",
+   "sourceFile": "sources/U1163.jpg",
+   "file": "vectors/dravle.svg",
+   "vectorSHA256": "df05fa63f2e15bbc149a18ac5741356589e7a255ea2a7ea9a9e644ec1d37e019",
+   "display": [
+    146,
+    65,
+    1091,
+    1540
+   ]
+  },
+  {
+   "id": "ramsund",
+   "src": "ram",
+   "area": "Sweden",
+   "name": "Ramsund",
+   "kind": "Story in bedrock",
+   "subject": "This time the story spreads out along a band. The horse and tree occupy its centre.",
+   "method": "paths",
+   "limit": "A published drawing of Sö 101. The numbered editorial labels are omitted from the path layer. No day count is inferred.",
+   "rect": [
+    0,
+    0,
+    1535,
+    715
+   ],
+   "scale": 1,
+   "source": "Sö 101 · Nordisk familjebok",
+   "sourceSize": [
+    1535,
+    715
+   ],
+   "sampleSize": [
+    1535,
+    715
+   ],
+   "transform": [
+    0.6254072,
+    0,
+    0,
+    0.6254072,
+    32,
+    288.4169381
+   ],
+   "methodName": "Published paths",
+   "segments": 1,
+   "selected": null,
+   "sha256": "ddefba37090aaf7e688821784eca9e0ba066905b5cf3d3cece05fc253bf8b40c",
+   "parentDigest": null,
+   "locator": "Sö 101 Ramsund line drawing",
+   "credit": "Nordisk familjebok · Gizmo II, Liquid 2003 and Editor at Large",
+   "rights": "Public domain",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Sigurd.svg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Sigurd.svg",
+   "sourceFile": "sources/ram.svg",
+   "file": "vectors/ramsund.svg",
+   "vectorSHA256": "fe047e80f369d6e476cc841a99524d8df2fe808c1d35f5db3ff665bb4f633baf",
+   "display": [
+    0,
+    0,
+    1535,
+    715
+   ],
+   "status": "Published SVG"
+  },
+  {
+   "id": "ramsund-photo",
+   "src": "S101.jpg",
+   "area": "Sweden",
+   "name": "Ramsund · rock",
+   "kind": "Rock photograph",
+   "subject": "This is another view of the same carving. Look for the inscription crossing the lower part of the rock.",
+   "method": "red",
+   "limit": "A trace of paint on the photographed rock. Sunlight, shadow and uneven paint interrupt parts of the band.",
+   "rect": [
+    119,
+    987,
+    4907,
+    2699
+   ],
+   "scale": 0.55,
+   "cut": 37,
+   "turd": 9,
+   "source": "Sö 101 · bedrock",
+   "sourceSize": [
+    4954,
+    3363
+   ],
+   "sampleSize": [
+    2633,
+    942
+   ],
+   "transform": [
+    0.2005013,
+    0,
+    0,
+    0.2005013,
+    8.1403509,
+    142.4761905
+   ],
+   "methodName": "Red pigment",
+   "segments": 2258,
+   "selected": 237143,
+   "sha256": "4df355f1903144270b8dff774c2de77e50a8d3bdd37ce5e390b867321d26f0b4",
+   "parentDigest": null,
+   "locator": "Wikimedia Commons · original, unchanged",
+   "credit": "Pbuergler",
+   "rights": "CC BY-SA 4.0",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Ramsundritzung.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Ramsundritzung.jpg",
+   "sourceFile": "sources/ramsundritzung_1.jpg",
+   "file": "vectors/ramsund-photo.svg",
+   "vectorSHA256": "b84f8b4095a7e34b85cdd1cfb4a19634036a1398c4fc0b0f3e949f9f36adbb5a",
+   "display": [
+    119,
+    987,
+    4907,
+    2699
+   ]
+  },
+  {
+   "id": "jade-01",
+   "src": "Met 42102",
+   "area": "China",
+   "name": "Figure 1",
+   "kind": "Carved zodiac figure",
+   "subject": "Position 1 in the museum photograph. The outline follows this particular carving.",
+   "method": "jade",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "rect": [
+    533,
+    320,
+    1190,
+    1132
+   ],
+   "scale": 1,
+   "source": "The Met · 02.18.730a–l · R1 C1",
+   "parent": "animals",
+   "row": 1,
+   "col": 1,
+   "slot": 1,
+   "status": "Photograph order",
+   "sourceSize": [
+    3811,
+    3049
+   ],
+   "sampleSize": [
+    657,
+    812
+   ],
+   "transform": [
+    1.182266,
+    0,
+    0,
+    1.182266,
+    -506.5221675,
+    -346.3251232
+   ],
+   "methodName": "Silhouette and relief",
+   "segments": 259,
+   "selected": 98437,
+   "sha256": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "parentDigest": null,
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "rights": "Public Domain, The Met Open Access",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "sourceFile": "sources/DT5058.jpg",
+   "file": "vectors/jade-01.svg",
+   "vectorSHA256": "19fe3b3c15ba69e87a7bfdd85dd3782cba7bbe2a13cb512f697f5d3de55caf52",
+   "display": [
+    533,
+    320,
+    1190,
+    1132
+   ]
+  },
+  {
+   "id": "jade-02",
+   "src": "Met 42102",
+   "area": "China",
+   "name": "Figure 2",
+   "kind": "Carved zodiac figure",
+   "subject": "Position 2 in the museum photograph. The outline follows this particular carving.",
+   "method": "jade",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "rect": [
+    1194,
+    320,
+    1910,
+    1132
+   ],
+   "scale": 1,
+   "source": "The Met · 02.18.730a–l · R1 C2",
+   "parent": "animals",
+   "row": 1,
+   "col": 2,
+   "slot": 2,
+   "status": "Photograph order",
+   "sourceSize": [
+    3811,
+    3049
+   ],
+   "sampleSize": [
+    716,
+    812
+   ],
+   "transform": [
+    1.182266,
+    0,
+    0,
+    1.182266,
+    -1322.8768473,
+    -346.3251232
+   ],
+   "methodName": "Silhouette and relief",
+   "segments": 327,
+   "selected": 89370,
+   "sha256": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "parentDigest": null,
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "rights": "Public Domain, The Met Open Access",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "sourceFile": "sources/DT5058.jpg",
+   "file": "vectors/jade-02.svg",
+   "vectorSHA256": "01abf99bd384dffbc38d6f3c5249f0d6e54835dc0d360c84f42248aa1cdb660e",
+   "display": [
+    1194,
+    320,
+    1910,
+    1132
+   ]
+  },
+  {
+   "id": "jade-03",
+   "src": "Met 42102",
+   "area": "China",
+   "name": "Figure 3",
+   "kind": "Carved zodiac figure",
+   "subject": "Position 3 in the museum photograph. The outline follows this particular carving.",
+   "method": "jade",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "rect": [
+    1912,
+    320,
+    2580,
+    1132
+   ],
+   "scale": 1,
+   "source": "The Met · 02.18.730a–l · R1 C3",
+   "parent": "animals",
+   "row": 1,
+   "col": 3,
+   "slot": 3,
+   "status": "Photograph order",
+   "sourceSize": [
+    3811,
+    3049
+   ],
+   "sampleSize": [
+    668,
+    812
+   ],
+   "transform": [
+    1.182266,
+    0,
+    0,
+    1.182266,
+    -2143.3694581,
+    -346.3251232
+   ],
+   "methodName": "Silhouette and relief",
+   "segments": 313,
+   "selected": 56843,
+   "sha256": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "parentDigest": null,
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "rights": "Public Domain, The Met Open Access",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "sourceFile": "sources/DT5058.jpg",
+   "file": "vectors/jade-03.svg",
+   "vectorSHA256": "f07bb4f8f3b909c7a017b66039decc0774ec6c456c7d666800230ad33f9d2253",
+   "display": [
+    1912,
+    320,
+    2580,
+    1132
+   ]
+  },
+  {
+   "id": "jade-04",
+   "src": "Met 42102",
+   "area": "China",
+   "name": "Figure 4",
+   "kind": "Carved zodiac figure",
+   "subject": "Position 4 in the museum photograph. The outline follows this particular carving.",
+   "method": "jade",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "rect": [
+    2583,
+    320,
+    3260,
+    1132
+   ],
+   "scale": 1,
+   "source": "The Met · 02.18.730a–l · R1 C4",
+   "parent": "animals",
+   "row": 1,
+   "col": 4,
+   "slot": 4,
+   "status": "Photograph order",
+   "sourceSize": [
+    3811,
+    3049
+   ],
+   "sampleSize": [
+    677,
+    812
+   ],
+   "transform": [
+    1.182266,
+    0,
+    0,
+    1.182266,
+    -2941.9901478,
+    -346.3251232
+   ],
+   "methodName": "Silhouette and relief",
+   "segments": 326,
+   "selected": 72837,
+   "sha256": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "parentDigest": null,
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "rights": "Public Domain, The Met Open Access",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "sourceFile": "sources/DT5058.jpg",
+   "file": "vectors/jade-04.svg",
+   "vectorSHA256": "2734d39c2b6a3190948dbc92efc1fcecc16416d5f8e3b270c001a84d1b3a0b6d",
+   "display": [
+    2583,
+    320,
+    3260,
+    1132
+   ]
+  },
+  {
+   "id": "jade-05",
+   "src": "Met 42102",
+   "area": "China",
+   "name": "Figure 5",
+   "kind": "Carved zodiac figure",
+   "subject": "Position 5 in the museum photograph. The outline follows this particular carving.",
+   "method": "jade",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "rect": [
+    533,
+    1132,
+    1190,
+    1982
+   ],
+   "scale": 1,
+   "source": "The Met · 02.18.730a–l · R2 C1",
+   "parent": "animals",
+   "row": 2,
+   "col": 1,
+   "slot": 5,
+   "status": "Photograph order",
+   "sourceSize": [
+    3811,
+    3049
+   ],
+   "sampleSize": [
+    657,
+    850
+   ],
+   "transform": [
+    1.1294118,
+    0,
+    0,
+    1.1294118,
+    -460.9882353,
+    -1246.4941176
+   ],
+   "methodName": "Silhouette and relief",
+   "segments": 335,
+   "selected": 40930,
+   "sha256": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "parentDigest": null,
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "rights": "Public Domain, The Met Open Access",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "sourceFile": "sources/DT5058.jpg",
+   "file": "vectors/jade-05.svg",
+   "vectorSHA256": "e0c965d4d4d2e387dd79936a7500a305d5c6d698b69eb8f53720281907fefc7b",
+   "display": [
+    533,
+    1132,
+    1190,
+    1982
+   ]
+  },
+  {
+   "id": "jade-06",
+   "src": "Met 42102",
+   "area": "China",
+   "name": "Figure 6",
+   "kind": "Carved zodiac figure",
+   "subject": "Position 6 in the museum photograph. The outline follows this particular carving.",
+   "method": "jade",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "rect": [
+    1194,
+    1132,
+    1910,
+    1982
+   ],
+   "scale": 1,
+   "source": "The Met · 02.18.730a–l · R2 C2",
+   "parent": "animals",
+   "row": 2,
+   "col": 2,
+   "slot": 6,
+   "status": "Photograph order",
+   "sourceSize": [
+    3811,
+    3049
+   ],
+   "sampleSize": [
+    716,
+    850
+   ],
+   "transform": [
+    1.1294118,
+    0,
+    0,
+    1.1294118,
+    -1240.8470588,
+    -1246.4941176
+   ],
+   "methodName": "Silhouette and relief",
+   "segments": 313,
+   "selected": 43613,
+   "sha256": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "parentDigest": null,
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "rights": "Public Domain, The Met Open Access",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "sourceFile": "sources/DT5058.jpg",
+   "file": "vectors/jade-06.svg",
+   "vectorSHA256": "de1818e7993c3cd5ccfde5b75d9919d725fe96424a7974879ac327c20c0db842",
+   "display": [
+    1194,
+    1132,
+    1910,
+    1982
+   ]
+  },
+  {
+   "id": "jade-07",
+   "src": "Met 42102",
+   "area": "China",
+   "name": "Figure 7",
+   "kind": "Carved zodiac figure",
+   "subject": "Position 7 in the museum photograph. The outline follows this particular carving.",
+   "method": "jade",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "rect": [
+    1912,
+    1132,
+    2580,
+    1982
+   ],
+   "scale": 1,
+   "source": "The Met · 02.18.730a–l · R2 C3",
+   "parent": "animals",
+   "row": 2,
+   "col": 3,
+   "slot": 7,
+   "status": "Photograph order",
+   "sourceSize": [
+    3811,
+    3049
+   ],
+   "sampleSize": [
+    668,
+    850
+   ],
+   "transform": [
+    1.1294118,
+    0,
+    0,
+    1.1294118,
+    -2024.6588235,
+    -1246.4941176
+   ],
+   "methodName": "Silhouette and relief",
+   "segments": 355,
+   "selected": 50490,
+   "sha256": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "parentDigest": null,
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "rights": "Public Domain, The Met Open Access",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "sourceFile": "sources/DT5058.jpg",
+   "file": "vectors/jade-07.svg",
+   "vectorSHA256": "05f24949b300f9f787f1ccdcf26e1ff67cf3696a65aea725d358c85d674ab925",
+   "display": [
+    1912,
+    1132,
+    2580,
+    1982
+   ]
+  },
+  {
+   "id": "jade-08",
+   "src": "Met 42102",
+   "area": "China",
+   "name": "Figure 8",
+   "kind": "Carved zodiac figure",
+   "subject": "Position 8 in the museum photograph. The outline follows this particular carving.",
+   "method": "jade",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "rect": [
+    2583,
+    1132,
+    3260,
+    1982
+   ],
+   "scale": 1,
+   "source": "The Met · 02.18.730a–l · R2 C4",
+   "parent": "animals",
+   "row": 2,
+   "col": 4,
+   "slot": 8,
+   "status": "Photograph order",
+   "sourceSize": [
+    3811,
+    3049
+   ],
+   "sampleSize": [
+    677,
+    850
+   ],
+   "transform": [
+    1.1294118,
+    0,
+    0,
+    1.1294118,
+    -2787.5764706,
+    -1246.4941176
+   ],
+   "methodName": "Silhouette and relief",
+   "segments": 326,
+   "selected": 35349,
+   "sha256": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "parentDigest": null,
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "rights": "Public Domain, The Met Open Access",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "sourceFile": "sources/DT5058.jpg",
+   "file": "vectors/jade-08.svg",
+   "vectorSHA256": "7b41cbaf21cb679423811cc822312dd1ae235efc99bcca14febfc118884ebbd4",
+   "display": [
+    2583,
+    1132,
+    3260,
+    1982
+   ]
+  },
+  {
+   "id": "jade-09",
+   "src": "Met 42102",
+   "area": "China",
+   "name": "Figure 9",
+   "kind": "Carved zodiac figure",
+   "subject": "Position 9 in the museum photograph. The outline follows this particular carving.",
+   "method": "jade",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "rect": [
+    533,
+    1982,
+    1190,
+    2880
+   ],
+   "scale": 1,
+   "source": "The Met · 02.18.730a–l · R3 C1",
+   "parent": "animals",
+   "row": 3,
+   "col": 1,
+   "slot": 9,
+   "status": "Photograph order",
+   "sourceSize": [
+    3811,
+    3049
+   ],
+   "sampleSize": [
+    657,
+    898
+   ],
+   "transform": [
+    1.0690423,
+    0,
+    0,
+    1.0690423,
+    -408.9799555,
+    -2086.8418708
+   ],
+   "methodName": "Silhouette and relief",
+   "segments": 275,
+   "selected": 63458,
+   "sha256": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "parentDigest": null,
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "rights": "Public Domain, The Met Open Access",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "sourceFile": "sources/DT5058.jpg",
+   "file": "vectors/jade-09.svg",
+   "vectorSHA256": "2f498f198ab14a546d37eedea8078413d6d41fc20b58cd293c514d25ed4b46c9",
+   "display": [
+    533,
+    1982,
+    1190,
+    2880
+   ]
+  },
+  {
+   "id": "jade-10",
+   "src": "Met 42102",
+   "area": "China",
+   "name": "Figure 10",
+   "kind": "Carved zodiac figure",
+   "subject": "Position 10 in the museum photograph. The outline follows this particular carving.",
+   "method": "jade",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "rect": [
+    1194,
+    1982,
+    1910,
+    2880
+   ],
+   "scale": 1,
+   "source": "The Met · 02.18.730a–l · R3 C2",
+   "parent": "animals",
+   "row": 3,
+   "col": 2,
+   "slot": 10,
+   "status": "Photograph order",
+   "sourceSize": [
+    3811,
+    3049
+   ],
+   "sampleSize": [
+    716,
+    898
+   ],
+   "transform": [
+    1.0690423,
+    0,
+    0,
+    1.0690423,
+    -1147.1536748,
+    -2086.8418708
+   ],
+   "methodName": "Silhouette and relief",
+   "segments": 330,
+   "selected": 73150,
+   "sha256": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "parentDigest": null,
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "rights": "Public Domain, The Met Open Access",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "sourceFile": "sources/DT5058.jpg",
+   "file": "vectors/jade-10.svg",
+   "vectorSHA256": "859a2fc53a6dc07e06337fa293fb8cd2c3b6f46ee98b3857b75aadbabee3f973",
+   "display": [
+    1194,
+    1982,
+    1910,
+    2880
+   ]
+  },
+  {
+   "id": "jade-11",
+   "src": "Met 42102",
+   "area": "China",
+   "name": "Figure 11",
+   "kind": "Carved zodiac figure",
+   "subject": "Position 11 in the museum photograph. The outline follows this particular carving.",
+   "method": "jade",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "rect": [
+    1912,
+    1982,
+    2580,
+    2880
+   ],
+   "scale": 1,
+   "source": "The Met · 02.18.730a–l · R3 C3",
+   "parent": "animals",
+   "row": 3,
+   "col": 3,
+   "slot": 11,
+   "status": "Photograph order",
+   "sourceSize": [
+    3811,
+    3049
+   ],
+   "sampleSize": [
+    668,
+    898
+   ],
+   "transform": [
+    1.0690423,
+    0,
+    0,
+    1.0690423,
+    -1889.0690423,
+    -2086.8418708
+   ],
+   "methodName": "Silhouette and relief",
+   "segments": 373,
+   "selected": 49245,
+   "sha256": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "parentDigest": null,
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "rights": "Public Domain, The Met Open Access",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "sourceFile": "sources/DT5058.jpg",
+   "file": "vectors/jade-11.svg",
+   "vectorSHA256": "03fac46dfb6140404b0a169dc2237d31c1e67884739a08da4cbfbe12b973fc4a",
+   "display": [
+    1912,
+    1982,
+    2580,
+    2880
+   ]
+  },
+  {
+   "id": "jade-12",
+   "src": "Met 42102",
+   "area": "China",
+   "name": "Figure 12",
+   "kind": "Carved zodiac figure",
+   "subject": "Position 12 in the museum photograph. The outline follows this particular carving.",
+   "method": "jade",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "rect": [
+    2583,
+    1982,
+    3260,
+    2880
+   ],
+   "scale": 1,
+   "source": "The Met · 02.18.730a–l · R3 C4",
+   "parent": "animals",
+   "row": 3,
+   "col": 4,
+   "slot": 12,
+   "status": "Photograph order",
+   "sourceSize": [
+    3811,
+    3049
+   ],
+   "sampleSize": [
+    677,
+    898
+   ],
+   "transform": [
+    1.0690423,
+    0,
+    0,
+    1.0690423,
+    -2611.2071269,
+    -2086.8418708
+   ],
+   "methodName": "Silhouette and relief",
+   "segments": 285,
+   "selected": 49747,
+   "sha256": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "parentDigest": null,
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "rights": "Public Domain, The Met Open Access",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "sourceFile": "sources/DT5058.jpg",
+   "file": "vectors/jade-12.svg",
+   "vectorSHA256": "09da6206acb2738599a58c37a0afce1973a19004523bbb1fe48c2043cba0c183",
+   "display": [
+    2583,
+    1982,
+    3260,
+    2880
+   ]
+  }
+ ]
+}

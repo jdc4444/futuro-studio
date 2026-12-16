@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>6-Beat Walkthrough: Autonomous Self-Handoff Relay (seed₀ → seed₁ → seed₂)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-2 space-y-2 min-w-0">
+    <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <span id="beatTitle" class="font-semibold"></span>
+      <div class="flex items-center gap-1.5">
+        <button id="prev" class="px-2.5 py-1 rounded border border-[var(--card-border)]">← Back</button>
+        <button id="next" class="px-3 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)]">Next Beat →</button>
+      </div>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+
+    let beat = 0; // 0..5
+    let angle = 0;
+
+    const beats = [
+      {
+        title: 'Beat 1 of 6 · Seed 0 counts & juggles tasks',
+        countText: 'COUNT: 1 → 2 → 3 → 4 → 5',
+        caption: 'Memory 0 is alive (●), counting upward and keeping unfinished tasks (△, □) running. Memories 1 & 2 are blank.',
+        slots: ['alive', 'blank', 'blank'],
+        host: 0,
+        arrow: null
+      },
+      {
+        title: 'Beat 2 of 6 · Counter spells Seed 0’s own code!',
+        countText: 'COUNT: 6   (spells Seed 0’s own blueprint!)',
+        caption: 'Just by counting in binary, the counter naturally hits the exact bit-pattern of Seed 0 itself.',
+        slots: ['match', 'blueprint', 'blank'],
+        host: 0,
+        arrow: [0, 1, 0.4]
+      },
+      {
+        title: 'Beat 3 of 6 · Build Seed 1 & hand over the torch',
+        countText: 'COUNT: 6 ──▶ handed to Seed 1',
+        caption: 'Seed 0 compiles Seed 1 into blank Memory 1 and copies over the current count (6) + the mid-air tasks (△, □).',
+        slots: ['fading', 'alive', 'blank'],
+        host: 0.65,
+        arrow: [0, 1, 1.0]
+      },
+      {
+        title: 'Beat 4 of 6 · Seed 0 wipes to zero; Seed 1 continues at 7',
+        countText: 'COUNT: 7 → 8 → 9 …  (zero pause or glitch)',
+        caption: 'Memory 0 erases itself completely (○). Seed 1 calls out "7!" on the very next tick without dropping △ or □.',
+        slots: ['wiped', 'alive', 'blank'],
+        host: 1,
+        arrow: null
+      },
+      {
+        title: 'Beat 5 of 6 · Why a 2nd handoff? Proving Seed 1 isn’t sterile',
+        countText: 'COUNT: 12 ──▶ Seed 1 builds Seed 2!',
+        caption: 'If Seed 1 were a "dumb" copy that could count but couldn’t reproduce, it would fail here. Instead it builds Seed 2.',
+        slots: ['wiped', 'fading', 'alive'],
+        host: 1.65,
+        arrow: [1, 2, 1.0]
+      },
+      {
+        title: 'Beat 6 of 6 · Seed 1 wipes too; Seed 2 carries everything on',
+        countText: 'COUNT: 13 → 14 → 15 …  ("what others teach, I too teach")',
+        caption: 'Memories 0 and 1 are both empty zeros (○). Seed 2 runs the exact same universe uninterrupted.',
+        slots: ['wiped', 'wiped', 'alive'],
+        host: 2,
+        arrow: null
+      }
+    ];
+
+    function css(name, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+    }
+
+    function poly(x, y, r, sides, rot, fg, alpha) {
+      ctx.save();
+      ctx.strokeStyle = fg;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      for (let i = 0; i < sides; i++) {
+        const a = rot + (i / sides) * Math.PI * 2 - Math.PI / 2;
+        const px = x + Math.cos(a) * r;
+        const py = y + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function frame() {
+      const W = Math.max(300, wrap.clientWidth);
+      const H = 230;
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.height = H + 'px';
+      }
+
+      angle += 0.02;
+      const b = beats[beat];
+      document.getElementById('beatTitle').textContent = b.title;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = css('--foreground', '#fff');
+      const muted = css('--muted-foreground', '#888');
+      const bg = css('--background', '#000');
+
+      // Top live counter readout
+      ctx.font = '600 12px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = fg;
+      ctx.fillText(b.countText, W * 0.5, 18);
+
+      const xs = [W * 0.19, W * 0.50, W * 0.81];
+      const cy = 116;
+      const R = Math.min(34, W * 0.082);
+      const names = ['MEMORY 0', 'MEMORY 1', 'MEMORY 2'];
+      const sub   = ['(seed₀)', '(seed₁)', '(seed₂)'];
+
+      // Draw 3 memory circles
+      xs.forEach((cx, i) => {
+        const st = b.slots[i];
+        const active = st === 'alive' || st === 'match';
+
+        ctx.font = '600 12px monospace';
+        ctx.fillStyle = active ? fg : muted;
+        ctx.fillText(names[i], cx, cy + R + 18);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.strokeStyle = active ? fg : muted;
+        ctx.lineWidth = active ? 2.2 : 1.4;
+        if (st === 'blank' || st === 'wiped' || st === 'blueprint') {
+          ctx.setLineDash([4, 4]);
+        }
+        if (st === 'wiped' || st === 'blank') ctx.globalAlpha = 0.4;
+        if (st === 'fading') ctx.globalAlpha = 0.45;
+        ctx.stroke();
+        ctx.restore();
+
+        // Contents of each memory slot
+        if (st === 'alive' || st === 'match' || st === 'fading') {
+          const al = st === 'fading' ? 0.35 : 1;
+          poly(cx, cy + 2, R * 0.55, 3, 0, fg, al);
+          ctx.save();
+          ctx.globalAlpha = al;
+          ctx.beginPath();
+          ctx.arc(cx, cy + 2, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = fg;
+          ctx.fill();
+          ctx.restore();
+          if (st === 'match') {
+            // Double pulse ring for recognition
+            ctx.save();
+            ctx.strokeStyle = fg;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R + 6, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        } else if (st === 'blueprint') {
+          poly(cx, cy + 2, R * 0.55, 3, 0, muted, 0.55);
+        } else if (st === 'wiped') {
+          ctx.font = '12px monospace';
+          ctx.fillStyle = muted;
+          ctx.fillText('0000', cx, cy + 4);
+        }
+      });
+
+      // Handoff arrow between slots
+      if (b.arrow) {
+        const [iFrom, iTo, lenP] = b.arrow;
+        const x1 = xs[iFrom] + R + 8;
+        const xFull = xs[iTo] - R - 8;
+        const x2 = x1 + (xFull - x1) * lenP;
+        ctx.save();
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x1, cy);
+        ctx.lineTo(x2, cy);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2 - 6, cy - 5);
+        ctx.lineTo(x2, cy);
+        ctx.lineTo(x2 - 6, cy + 5);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Juggled background tasks (△ and □) hovering above whichever host owns them!
+      const hIdx = Math.floor(b.host);
+      const frac = b.host - hIdx;
+      const hx = frac === 0 ? xs[hIdx] : xs[hIdx] + (xs[hIdx + 1] - xs[hIdx]) * frac;
+      const hy = cy - R - 22;
+
+      poly(hx - 16, hy, 8, 3, angle, fg, 0.9);
+      poly(hx + 16, hy, 8, 4, -angle, fg, 0.9);
+
+      // Bottom plain-English caption (wrapped cleanly if narrow)
+      ctx.font = '12px sans-serif';
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      const maxW = W - 24;
+      const words = b.caption.split(' ');
+      let line = '', lines = [];
+      words.forEach(w => {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > maxW) { lines.push(line); line = w; }
+        else line = test;
+      });
+      if (line) lines.push(line);
+      lines.slice(0, 2).forEach((ln, k) => {
+        ctx.fillText(ln, W * 0.5, H - (lines.length > 1 ? 22 - k * 15 : 10));
+      });
+
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+
+    document.getElementById('next').onclick = () => { beat = (beat + 1) % beats.length; };
+    document.getElementById('prev').onclick = () => { beat = (beat - 1 + beats.length) % beats.length; };
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

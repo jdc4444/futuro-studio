@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Interactive VM Study: seed₀ → seed₁ → seed₂ Checkpoint Continuity (Dot vs. Jot)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-2 space-y-2.5 min-w-0 text-xs">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-1.5">
+        <button id="stepBtn" class="px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">
+          Step +1 Count
+        </button>
+        <button id="playBtn" class="px-2.5 py-1 rounded border border-[var(--card-border)] bg-[var(--card)]">
+          Play
+        </button>
+        <button id="resetBtn" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] text-[var(--muted-foreground)]">
+          Reset
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <span class="text-[var(--muted-foreground)]">VM:</span>
+        <button id="vmDot" class="px-2 py-1 rounded font-mono bg-[var(--card)] border border-[var(--primary)] text-[var(--foreground)]">
+          Dot (sparse)
+        </button>
+        <button id="vmJot" class="px-2 py-1 rounded font-mono bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)]">
+          Jot (every bit runs)
+        </button>
+      </div>
+    </div>
+
+    <!-- Relay boxes: seed_0 -> seed_1 -> seed_2 -->
+    <div class="grid grid-cols-3 gap-2">
+      <div id="box0" class="p-2 rounded border transition-all space-y-1">
+        <div class="flex items-center justify-between font-mono font-semibold">
+          <span>seed₀</span>
+          <span id="tag0" class="text-xs"></span>
+        </div>
+        <div id="mem0" class="font-mono text-[var(--muted-foreground)] truncate"></div>
+      </div>
+
+      <div id="box1" class="p-2 rounded border transition-all space-y-1">
+        <div class="flex items-center justify-between font-mono font-semibold">
+          <span>seed₁</span>
+          <span id="tag1" class="text-xs"></span>
+        </div>
+        <div id="mem1" class="font-mono text-[var(--muted-foreground)] truncate"></div>
+      </div>
+
+      <div id="box2" class="p-2 rounded border transition-all space-y-1">
+        <div class="flex items-center justify-between font-mono font-semibold">
+          <span>seed₂</span>
+          <span id="tag2" class="text-xs"></span>
+        </div>
+        <div id="mem2" class="font-mono text-[var(--muted-foreground)] truncate"></div>
+      </div>
+    </div>
+
+    <!-- Shared state handed across generations -->
+    <div class="p-2.5 rounded bg-[var(--card)] border border-[var(--card-border)] space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="font-mono">
+          <span class="text-[var(--muted-foreground)]">Count:</span>
+          <span id="countNum" class="font-semibold"></span>
+          <span class="text-[var(--muted-foreground)] ml-2">Binary (1w):</span>
+          <span id="countBin"></span>
+        </div>
+        <div id="decodeStatus" class="font-mono"></div>
+      </div>
+
+      <div id="eventBanner" class="py-1 px-2 rounded border border-[var(--card-border)] text-xs"></div>
+
+      <!-- Running dovetailed background jobs (never dropped on handoff!) -->
+      <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+        <span class="text-[var(--muted-foreground)]">Live background jobs inherited seamlessly:</span>
+        <div id="jobsRow" class="flex flex-wrap gap-1.5 font-mono"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Toy demonstration:
+    // Handoff 1 occurs at count 6 (binary 110 -> word w* = "10")
+    // Handoff 2 occurs at count 12 (binary 1100 -> second epoch trigger)
+    let count = 1;
+    let vm = 'dot'; // 'dot' | 'jot'
+    let timer = null;
+
+    const jotMeanings = {
+      '': 'I (Identity: x ↦ x)',
+      '0': 'S(K) combinator',
+      '1': 'λf.λx. f(x)',
+      '00': 'K (Constant)',
+      '01': 'λf.λx. SK(fx)',
+      '10': 'w* = Self-Seed!',
+      '11': 'Church numeral 2',
+      '000': 'S(K)(SK)',
+      '001': 'Apply-pair',
+      '010': 'Compose',
+      '011': 'Flip args',
+      '100': 'w* epoch 2!',
+    };
+
+    function isDotValid(c) {
+      // In Dot, only specific bit patterns parse as valid instructions (+ our toy self-seeds at 6 and 12)
+      return c === 3 || c === 6 || c === 9 || c === 12 || c === 15;
+    }
+
+    function activeGen(c) {
+      if (c < 6) return 0;
+      if (c < 12) return 1;
+      return 2;
+    }
+
+    function styleBox(idx, state) {
+      const box = document.getElementById(`box${idx}`);
+      const tag = document.getElementById(`tag${idx}`);
+      const mem = document.getElementById(`mem${idx}`);
+      if (state === 'active') {
+        box.className = 'p-2 rounded border-2 border-[var(--primary)] bg-[var(--card)] space-y-1';
+        tag.textContent = '● RUNNING';
+        tag.style.color = 'var(--success)';
+        mem.textContent = '●●○● code live';
+      } else if (state === 'retired') {
+        box.className = 'p-2 rounded border border-[var(--card-border)] opacity-60 space-y-1';
+        tag.textContent = '○ WIPED';
+        tag.style.color = 'var(--muted-foreground)';
+        mem.textContent = '○○○○ memory zeroed';
+      } else {
+        box.className = 'p-2 rounded border border-dashed border-[var(--card-border)] opacity-50 space-y-1';
+        tag.textContent = 'blank';
+        tag.style.color = 'var(--muted-foreground)';
+        mem.textContent = '○○○○ waiting';
+      }
+    }
+
+    function render() {
+      const gen = activeGen(count);
+      styleBox(0, gen === 0 ? 'active' : 'retired');
+      styleBox(1, gen < 1 ? 'blank' : (gen === 1 ? 'active' : 'retired'));
+      styleBox(2, gen < 2 ? 'blank' : 'active');
+
+      const bin = count.toString(2);
+      const word = bin.slice(1);
+      document.getElementById('countNum').textContent = count;
+      document.getElementById('countBin').innerHTML =
+        `<span style="color: var(--primary); font-weight:700">1</span><span>${word || '∅'}</span>`;
+
+      const statusEl = document.getElementById('decodeStatus');
+      if (vm === 'jot') {
+        const desc = jotMeanings[word] || `Combinator #${count}`;
+        statusEl.textContent = `✓ Runs: ${desc}`;
+        statusEl.style.color = 'var(--success)';
+      } else {
+        if (isDotValid(count)) {
+          statusEl.textContent = (count === 6 || count === 12) ? `✓ Valid: Self-Seed w*!` : `✓ Valid GIVE/TAKE prog`;
+          statusEl.style.color = 'var(--success)';
+        } else {
+          statusEl.textContent = `✗ Invalid instruction bits (skipped)`;
+          statusEl.style.color = 'var(--muted-foreground)';
+        }
+      }
+
+      const banner = document.getElementById('eventBanner');
+      if (count === 6) {
+        banner.style.borderColor = 'var(--success)';
+        banner.textContent = 'HANDOFF 1! Counter wrote w* ("10"). seed₀ compiled seed₁, transferred Count + Jobs, and wiped itself!';
+      } else if (count === 12) {
+        banner.style.borderColor = 'var(--success)';
+        banner.textContent = 'HANDOFF 2! seed₁ compiled seed₂, handed over Count + Jobs without dropping a beat, and retired!';
+      } else {
+        banner.style.borderColor = 'var(--card-border)';
+        banner.textContent = `seed${gen} ticks the counter (+1) and advances every live background job by 1 fair step.`;
+      }
+
+      // Render live background jobs spawned so far
+      const jobsRow = document.getElementById('jobsRow');
+      jobsRow.innerHTML = '';
+      const spawned = [];
+      for (let c = 1; c <= count; c++) {
+        if (vm === 'jot' ? (c <= 4 || c === 7) : (c === 3 || c === 9)) {
+          spawned.push({ id: c, steps: count - c + 1 });
+        }
+      }
+      if (spawned.length === 0) {
+        jobsRow.innerHTML = `<span class="text-[var(--muted-foreground)]">(none yet — step to count 3 or switch to Jot)</span>`;
+      } else {
+        spawned.forEach(j => {
+          const pill = document.createElement('span');
+          pill.className = 'px-1.5 py-0.5 rounded border border-[var(--card-border)] bg-[var(--background)]';
+          pill.textContent = `Job#${j.id}: ${j.steps} steps`;
+          jobsRow.appendChild(pill);
+        });
+      }
+    }
+
+    function step() {
+      count = count >= 16 ? 1 : count + 1;
+      render();
+    }
+
+    document.getElementById('stepBtn').onclick = step;
+    document.getElementById('resetBtn').onclick = () => {
+      if (timer) { clearInterval(timer); timer = null; document.getElementById('playBtn').textContent = 'Play'; }
+      count = 1;
+      render();
+    };
+    document.getElementById('playBtn').onclick = (e) => {
+      if (timer) {
+        clearInterval(timer); timer = null; e.target.textContent = 'Play';
+      } else {
+        e.target.textContent = 'Pause';
+        timer = setInterval(step, 950);
+      }
+    };
+
+    function setVm(nextVm) {
+      vm = nextVm;
+      const d = document.getElementById('vmDot'), j = document.getElementById('vmJot');
+      d.className = vm === 'dot'
+        ? 'px-2 py-1 rounded font-mono bg-[var(--card)] border border-[var(--primary)] text-[var(--foreground)]'
+        : 'px-2 py-1 rounded font-mono bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)]';
+      j.className = vm === 'jot'
+        ? 'px-2 py-1 rounded font-mono bg-[var(--card)] border border-[var(--primary)] text-[var(--foreground)]'
+        : 'px-2 py-1 rounded font-mono bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)]';
+      render();
+    }
+    document.getElementById('vmDot').onclick = () => setVm('dot');
+    document.getElementById('vmJot').onclick = () => setVm('jot');
+
+    window.addEventListener('themechange', render);
+    render();
+  </script>
+</body>
+</html>

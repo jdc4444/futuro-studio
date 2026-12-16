@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The vajra, draft 2: a web of chains of diamonds</title>
+<style>:root{--text-primary:#191919;--text-secondary:#5f5e5a;--border-strong:#b4b2a9;--border:#d3d1c7;--bg-primary:#ffffff}body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;padding:0 1rem;color:#191919}.lab{font-size:13px;color:#5f5e5a;line-height:1.6}</style>
+<p class="lab">Review 13.282. Draft 2, after Jos: "the vajra is made of the chain of diamonds which is how it nests. the diamonds are the more euclidian form, the pearl is the more organic form, the cloud is the more abstract form. the lightning is my reach towards higher abstraction through organic euclidian forms", and "more like web of chain of diamonds. the web is always there but you can ignore it most of the time". Each of his words is a layer that can be turned off. The web is the lattice of light lines through every tick. One dimension of space; the cloud and the bolt are sample paths, drawn by chance.</p>
+<div style="padding:0.5rem 0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;font-size:14px;color:var(--text-secondary)">
+<span>Layers</span>
+<button data-l="web" style="white-space:nowrap">Web</button><button data-l="dia" style="white-space:nowrap">Diamond</button><button data-l="pearl" style="white-space:nowrap">Pearl</button><button data-l="cloud" style="white-space:nowrap">Cloud</button><button data-l="lit" style="white-space:nowrap">Lightning</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:var(--text-secondary)">
+<span>Ticks in the same span</span>
+<button data-n="1">1</button><button data-n="2">2</button><button data-n="4">4</button><button data-n="8">8</button>
+<button id="v2f" style="white-space:nowrap;margin-left:12px">Flip</button><button id="v2r" style="white-space:nowrap">Another bolt</button>
+</div>
+<svg id="v2" width="100%" viewBox="0 0 680 520" role="img"><title>A web of chains of diamonds</title><desc>Time runs upward. A lattice of light lines fills the frame; one chain of diamonds runs up the middle with a bead at each joint, a cloud of faint paths inside each diamond, and one bold zigzag.</desc></svg>
+<div id="v2t" style="font-size:12px;color:var(--text-secondary);margin-top:4px;line-height:1.6"></div>
+</div>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('v2'),T=32,n=2,d0=1,seed=5,CX=340,Y0=494,Y1=26,SX=12.5,ZIG='#7F77DD',ZAG='#1D9E75',C='var(--text-primary)',C2='var(--text-secondary)',B='var(--border-strong)',B2='var(--border)',on={web:1,dia:1,pearl:1,cloud:1,lit:1};
+function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;}
+function mk(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function py(t){return Y0-(t/T)*(Y0-Y1);}function px(x){return CX+x*SX;}
+function home(L,rng){for(var tries=0;tries<6000;tries++){var d=d0,x=0,p=[0],ds=[];for(var t=0;t<L;t++){x+=d;p.push(x);ds.push(d);if(t<L-1&&rng()<0.3)d=-d;}if(x===0)return {p:p,d:ds};}return null;}
+function draw(){while(svg.lastChild)svg.removeChild(svg.lastChild);var L=T/n,i,k,t,m,r1=mk(seed),r2=mk(seed*7+3);
+ if(on.web){var M=Math.ceil((28+T)/L);for(m=-M;m<=M;m++){el('line',{x1:px(m*L),y1:py(0),x2:px(m*L+T),y2:py(T),stroke:B2,'stroke-width':1});el('line',{x1:px(m*L),y1:py(0),x2:px(m*L-T),y2:py(T),stroke:B2,'stroke-width':1});}}
+ for(i=0;i<n;i++){var t0=i*L,h=L/2,q;
+  if(on.cloud)for(k=0;k<90;k++){q=home(L,r2);if(!q)continue;var s='M'+px(0)+' '+py(t0);for(t=1;t<=L;t++)s+=' L'+px(q.p[t])+' '+py(t0+t);el('path',{d:s,fill:'none',stroke:C2,'stroke-width':1,opacity:0.09});}
+  if(on.dia)el('path',{d:'M'+px(0)+' '+py(t0)+' L'+px(h)+' '+py(t0+h)+' L'+px(0)+' '+py(t0+L)+' L'+px(-h)+' '+py(t0+h)+' Z',fill:'none',stroke:C,'stroke-width':1.2});
+  if(on.lit){q=home(L,r1);if(q)for(t=0;t<L;t++)el('line',{x1:px(q.p[t]),y1:py(t0+t),x2:px(q.p[t+1]),y2:py(t0+t+1),stroke:q.d[t]>0?ZAG:ZIG,'stroke-width':2.5});}}
+ if(on.pearl)for(i=0;i<=n;i++)el('circle',{cx:px(0),cy:py(i*L),r:n>4?4:6,fill:'var(--bg-primary, #fff)',stroke:C,'stroke-width':1.5});
+ var bs=document.querySelectorAll('button[data-l]');for(var b=0;b<bs.length;b++){var kk=bs[b].getAttribute('data-l');bs[b].style.opacity=on[kk]?1:0.45;}
+ document.getElementById('v2t').textContent='web: the light lines through every tick, always there · diamond: the Euclidean form · pearl: the organic form, at each joint · cloud: the abstract form, every way home at once (90 drawn) · lightning: one way home';}
+var ls=document.querySelectorAll('button[data-l]');for(var a=0;a<ls.length;a++)ls[a].onclick=function(){var k=this.getAttribute('data-l');on[k]=on[k]?0:1;draw();};
+var ns=document.querySelectorAll('button[data-n]');for(var c=0;c<ns.length;c++)ns[c].onclick=function(){n=Number(this.getAttribute('data-n'));draw();};
+document.getElementById('v2f').onclick=function(){d0=-d0;draw();};document.getElementById('v2r').onclick=function(){seed=(seed*31+7)|0;draw();};
+draw();
+})();
+</script>

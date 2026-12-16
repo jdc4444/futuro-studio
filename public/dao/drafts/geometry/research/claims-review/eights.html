@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Eights through one pearl</title>
+<style>:root{--text-primary:#191919;--text-secondary:#5f5e5a;--border-strong:#b4b2a9;--bg-primary:#ffffff;--bg-neutral:#f1efe8;--radius:8px}body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;padding:0 1rem;color:#191919}.lab{font-size:13px;color:#5f5e5a;line-height:1.6}</style>
+<p class="lab">Review 13.285, with vajra.py (V9 to V11). After Jos: "it needs to be at least one 8 shape", "or two flat 8 shapes making an 8 cross in 3d", "or more making a two sphere shape", "and then you could make a sphere 8 cross etc". Every loop goes through the one pearl. An 8 is a loop and its flip through the pearl. Eights turned about one axis lie on two spheres that touch at the pearl. Crossing the axes puts a pair of spheres on each. The travelling bead goes round one 8 and changes colour each time it passes the pearl. Drag to turn.</p>
+<div style="padding:0.5rem 0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;font-size:14px;color:var(--text-secondary)">
+<span>Eights round the axis</span>
+<button data-k="1">1</button><button data-k="2">2</button><button data-k="4">4</button><button data-k="8">8</button>
+<span style="margin-left:12px">Axes crossed</span>
+<button data-m="1">1</button><button data-m="2">2</button><button data-m="3">3</button>
+<span style="font-size:12px">drag to turn</span>
+</div>
+<svg id="e8" width="100%" viewBox="0 0 680 500" role="img" style="touch-action:none;cursor:grab"><title>Eights through one pearl</title><desc>Figure-eights that all cross at one pearl, slowly turning. A bead travels round one eight and changes colour each time it passes the pearl.</desc></svg>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:4px">
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">This is</div><div style="font-size:20px;font-weight:500" id="e81"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">Loops through the pearl</div><div style="font-size:20px;font-weight:500" id="e82"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">Far ends</div><div style="font-size:20px;font-weight:500" id="e83"></div></div>
+</div>
+</div>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('e8'),CX=340,CY=250,R=104,TL=0.32,K=1,M=1,a=0.5,s=0,drag=null,C='var(--text-primary)',C2='var(--text-secondary)',ZAG='#1D9E75',ZIG='#7F77DD',ct=Math.cos(TL),st=Math.sin(TL);
+var AX=[[[0,0,1],[1,0,0],[0,1,0]],[[1,0,0],[0,1,0],[0,0,1]],[[0,1,0],[0,0,1],[1,0,0]]];
+function el(t,o){var e=document.createElementNS(NS,t);for(var k in o)e.setAttribute(k,o[k]);svg.appendChild(e);return e;}
+function pj(p){var x=p[0]*Math.cos(a)-p[1]*Math.sin(a),y=p[0]*Math.sin(a)+p[1]*Math.cos(a);return [CX+R*x,CY-R*(-y*st+p[2]*ct),y*ct+p[2]*st>=0];}
+function loop(A,P,sg,t){var c=Math.cos(t),n=Math.sin(t);return [sg*(A[0]*(1-c)+P[0]*n),sg*(A[1]*(1-c)+P[1]*n),sg*(A[2]*(1-c)+P[2]*n)];}
+function curve(fn,n,o){var f='',b='',q=pj(fn(0)),i,p;for(i=1;i<=n;i++){p=pj(fn(i/n));var d='M'+q[0].toFixed(1)+' '+q[1].toFixed(1)+'L'+p[0].toFixed(1)+' '+p[1].toFixed(1);if(q[2]&&p[2])f+=d;else b+=d;q=p;}
+ if(b)el('path',{d:b,fill:'none',stroke:o.c,'stroke-width':o.w,opacity:o.o*0.3});if(f)el('path',{d:f,fill:'none',stroke:o.c,'stroke-width':o.w,opacity:o.o});}
+function draw(){while(svg.lastChild)svg.removeChild(svg.lastChild);var m,j;
+ for(m=0;m<M;m++)for(j=0;j<K;j++)(function(A,e1,e2,g){var P=[Math.cos(g)*e1[0]+Math.sin(g)*e2[0],Math.cos(g)*e1[1]+Math.sin(g)*e2[1],Math.cos(g)*e1[2]+Math.sin(g)*e2[2]];
+  [1,-1].forEach(function(sg){curve(function(t){return loop(A,P,sg,2*Math.PI*t);},64,{c:C,w:1.3,o:0.9});});})(AX[m][0],AX[m][1],AX[m][2],Math.PI*j/K);
+ for(m=0;m<M;m++)[1,-1].forEach(function(sg){var q=pj([2*sg*AX[m][0][0],2*sg*AX[m][0][1],2*sg*AX[m][0][2]]);el('circle',{cx:q[0].toFixed(1),cy:q[1].toFixed(1),r:3.2,fill:C,opacity:q[2]?1:0.45});});
+ var sg=s<1?1:-1,b=pj(loop(AX[0][0],AX[0][1],sg,2*Math.PI*(s<1?s:s-1))),o=pj([0,0,0]);
+ el('circle',{cx:o[0],cy:o[1],r:7,fill:'var(--bg-primary, #fff)',stroke:C,'stroke-width':1.5});
+ el('circle',{cx:b[0].toFixed(1),cy:b[1].toFixed(1),r:5.5,fill:sg>0?ZAG:ZIG});
+ document.getElementById('e81').textContent=M>1?(K>2?'a sphere 8 cross':'eights crossed on '+M+' axes'):K===1?'one 8':K===2?'an 8 cross':'a two sphere shape';
+ document.getElementById('e82').textContent=2*K*M;document.getElementById('e83').textContent=2*M;}
+function tick(){s+=0.006;if(s>=2)s=0;if(drag===null)a+=0.005;draw();}
+var ks=document.querySelectorAll('button[data-k]');for(var i=0;i<ks.length;i++)ks[i].onclick=function(){K=Number(this.getAttribute('data-k'));draw();};
+var ms=document.querySelectorAll('button[data-m]');for(var j=0;j<ms.length;j++)ms[j].onclick=function(){M=Number(this.getAttribute('data-m'));draw();};
+svg.onpointerdown=function(e){drag=e.clientX;};svg.onpointermove=function(e){if(drag!==null){a+=(e.clientX-drag)*0.01;drag=e.clientX;draw();}};svg.onpointerup=svg.onpointerleave=function(){drag=null;};
+setInterval(tick,40);draw();
+})();
+</script>

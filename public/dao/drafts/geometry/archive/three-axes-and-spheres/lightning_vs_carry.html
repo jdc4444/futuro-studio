@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Side-by-Side: 3-Bit Binary Carry Zig-Zag (0 → 8) vs. Tree of Life Lightning Flash (1 → 10)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-2 space-y-2 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <span id="statusText" class="font-mono"></span>
+      <div class="flex items-center gap-1.5">
+        <button id="playBtn" class="px-2.5 py-1 rounded border border-[var(--card-border)] bg-[var(--card)]">Pause</button>
+        <button id="stepBtn" class="px-3 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)]">Step +1 →</button>
+      </div>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block cursor-pointer"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+
+    // Normalized coordinates (x in [-1..+1], y in [0..1])
+    // Left panel: 3-bit binary counter unfolded by bit0 (x: -1 or +1) and bits 2..1 (rows), ending at 1000 (center x=0)
+    const binNodes = [
+      { label: '000', x: -0.75, y: 0.08, note: '000 (start left)' },
+      { label: '001', x:  0.75, y: 0.14, note: '001 (flip → strike right)' },
+      { label: '010', x: -0.75, y: 0.30, note: '010 (carry ↙ snap left & down)' },
+      { label: '011', x:  0.75, y: 0.36, note: '011 (flip → strike right)' },
+      { label: '100', x: -0.75, y: 0.56, note: '100 (3-bit carry ↙ crosses center!)' },
+      { label: '101', x:  0.75, y: 0.62, note: '101 (flip → strike right)' },
+      { label: '110', x: -0.75, y: 0.78, note: '110 (carry ↙ snap left & down)' },
+      { label: '111', x:  0.75, y: 0.84, note: '111 (all 3 bits full)' },
+      { label: '1000', x: 0.00, y: 0.97, note: '1000 (overflow → 1 center carry dot!)' }
+    ];
+
+    // Right panel: Tree of Life Lightning Flash 1 -> 10
+    const treeNodes = [
+      { label: '1',  x:  0.00, y: 0.06, note: '1 Keter (Center source)' },
+      { label: '2',  x:  0.75, y: 0.20, note: '2 Chokhmah (Right pillar)' },
+      { label: '3',  x: -0.75, y: 0.20, note: '3 Binah (Left pillar)' },
+      { label: '4',  x:  0.75, y: 0.43, note: '4 Chesed (leaps across Da’at center)' },
+      { label: '5',  x: -0.75, y: 0.43, note: '5 Gevurah (Left pillar)' },
+      { label: '6',  x:  0.00, y: 0.56, note: '6 Tiferet (Center balance)' },
+      { label: '7',  x:  0.75, y: 0.71, note: '7 Netzach (Right pillar)' },
+      { label: '8',  x: -0.75, y: 0.71, note: '8 Hod (Left pillar)' },
+      { label: '9',  x:  0.00, y: 0.84, note: '9 Yesod (Center funnel)' },
+      { label: '10', x:  0.00, y: 0.97, note: '10 Malkhut (becomes 1 of next world)' }
+    ];
+
+    let playing = true;
+    let prog = 0; // 0 .. 1 normalized progress through the bolt
+    let hold = 0;
+    let lastTs = null;
+
+    function css(name, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+    }
+
+    function drawBoltPanel(nodes, cx, spanX, topY, botY, pNorm, title, isTree, fg, muted, bg, accent) {
+      const N = nodes.length - 1;
+      const exact = pNorm * N;
+      const seg = Math.min(Math.floor(exact), N - 1);
+      const frac = Math.min(Math.max(exact - seg, 0), 1);
+      const reached = Math.min(Math.round(exact + 0.001), N);
+
+      const mapPt = (nd) => [cx + nd.x * spanX, topY + nd.y * (botY - topY)];
+
+      // Title
+      ctx.font = '600 12px sans-serif';
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(title, cx, 16);
+
+      // Pillar guide lines (2 pillars + center carry line on left; 3 pillars on right)
+      [-0.75, 0, 0.75].forEach((px, idx) => {
+        ctx.save();
+        ctx.strokeStyle = muted;
+        ctx.globalAlpha = (!isTree && idx === 1) ? 0.16 : 0.22;
+        ctx.setLineDash([2, 4]);
+        ctx.beginPath();
+        ctx.moveTo(cx + px * spanX, topY);
+        ctx.lineTo(cx + px * spanX, botY);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Center crossing ring (0,0,0 cube center at 011->100 on left; Da'at at 3->4 on right)
+      const crossY = isTree ? topY + 0.315 * (botY - topY) : topY + 0.46 * (botY - topY);
+      ctx.save();
+      ctx.strokeStyle = muted;
+      ctx.globalAlpha = 0.45;
+      ctx.setLineDash([2, 2]);
+      ctx.beginPath();
+      ctx.arc(cx, crossY, 7, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Faint full path preview
+      ctx.save();
+      ctx.strokeStyle = muted;
+      ctx.globalAlpha = 0.18;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      nodes.forEach((nd, i) => {
+        const [x, y] = mapPt(nd);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Active lightning polyline up to current head
+      ctx.save();
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.4;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let i = 0; i <= seg; i++) {
+        const [x, y] = mapPt(nodes[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      const [xA, yA] = mapPt(nodes[seg]);
+      const [xB, yB] = mapPt(nodes[seg + 1]);
+      const hx = xA + (xB - xA) * frac;
+      const hy = yA + (yB - yA) * frac;
+      ctx.lineTo(hx, hy);
+      ctx.stroke();
+      ctx.restore();
+
+      // Nodes
+      const curIdx = pNorm >= 0.999 ? N : Math.floor(exact);
+      nodes.forEach((nd, i) => {
+        const [x, y] = mapPt(nd);
+        const isCur = i === curIdx;
+        const isPast = i <= curIdx;
+        const r = (i === N) ? 8.5 : 6.5;
+
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = isCur ? accent : (isPast ? fg : bg);
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = isPast ? accent : muted;
+        ctx.stroke();
+
+        ctx.font = '12px monospace';
+        ctx.fillStyle = isCur ? fg : muted;
+        const align = nd.x < -0.2 ? 'right' : (nd.x > 0.2 ? 'left' : 'left');
+        ctx.textAlign = align;
+        const dx = nd.x < -0.2 ? -11 : 11;
+        ctx.fillText(nd.label, x + dx, y + 4);
+      });
+
+      // Moving spark head
+      ctx.beginPath();
+      ctx.arc(hx, hy, 4, 0, Math.PI * 2);
+      ctx.fillStyle = fg;
+      ctx.fill();
+
+      return nodes[curIdx].note;
+    }
+
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+
+      if (playing) {
+        if (prog < 1) {
+          prog = Math.min(1, prog + dt * 0.13);
+        } else {
+          hold += dt;
+          if (hold > 1.6) { prog = 0; hold = 0; }
+        }
+      }
+
+      const W = Math.max(300, wrap.clientWidth);
+      const H = 245;
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.height = H + 'px';
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = css('--foreground', '#fff');
+      const muted = css('--muted-foreground', '#888');
+      const bg = css('--background', '#000');
+      const border = css('--card-border', '#333');
+      const accent = css('--chart-2', '#f59e0b');
+
+      // Center divider
+      ctx.strokeStyle = border;
+      ctx.beginPath(); ctx.moveTo(W * 0.5, 8); ctx.lineTo(W * 0.5, H - 8); ctx.stroke();
+
+      const span = Math.min(54, W * 0.13);
+      const noteL = drawBoltPanel(binNodes,  W * 0.24, span, 32, H - 18, prog, 'BINARY COUNTER (0 → 8)', false, fg, muted, bg, accent);
+      const noteR = drawBoltPanel(treeNodes, W * 0.76, span, 32, H - 18, prog, 'TREE OF LIFE FLASH (1 → 10)', true, fg, muted, bg, accent);
+
+      document.getElementById('statusText').textContent = `${noteL}   |   ${noteR}`;
+
+      ctx.restore();
+      requestAnimationFrame(tick);
+    }
+
+    document.getElementById('playBtn').onclick = (e) => {
+      playing = !playing;
+      e.target.textContent = playing ? 'Pause' : 'Play';
+    };
+    document.getElementById('stepBtn').onclick = () => {
+      playing = false;
+      document.getElementById('playBtn').textContent = 'Play';
+      const stepIdx = Math.round(prog * 8);
+      prog = ((stepIdx + 1) % 9) / 8;
+    };
+    canvas.onclick = () => document.getElementById('stepBtn').click();
+
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

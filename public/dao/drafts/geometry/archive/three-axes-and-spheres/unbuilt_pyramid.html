@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Unbuilt Pyramid (Draft v3) · Untouched Tableland, 5-Tier King’s Chamber Pagoda &amp; Live Carve</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #000000; color: #f4f5f1;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased; user-select: none;
+    }
+    canvas#world {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      display: block; cursor: grab; touch-action: none;
+    }
+    canvas#world:active { cursor: grabbing; }
+
+    .hud-tl {
+      position: fixed; top: 16px; left: 20px;
+      display: flex; flex-direction: column; gap: 6px;
+      font-size: 12px; letter-spacing: 0.03em; color: rgba(244,245,241,0.78);
+      pointer-events: none; font-variant-numeric: tabular-nums;
+    }
+    .turn-row { display: flex; align-items: center; gap: 10px; }
+    .dots { display: inline-flex; align-items: center; gap: 4px; }
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      border: 1px solid rgba(244,245,241,0.55); background: transparent;
+    }
+    .dot.on { background: #f4f5f1; border-color: #f4f5f1; }
+
+    .hud-tr {
+      position: fixed; top: 16px; right: 20px;
+      text-align: right; font-size: 12px; line-height: 1.55;
+      color: rgba(244,245,241,0.62); letter-spacing: 0.02em;
+      pointer-events: none; font-variant-numeric: tabular-nums;
+    }
+    .hud-tr strong { color: #f4f5f1; font-weight: 500; }
+    .ok { color: #58a882; }
+    .warn { color: #d89a43; }
+    .granite { color: #ff7f66; }
+
+    .audit-drawer {
+      position: fixed; top: 68px; left: 20px;
+      max-width: 520px; max-height: calc(100vh - 240px);
+      overflow-y: auto; padding: 14px 16px;
+      background: rgba(12, 13, 14, 0.94);
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 10px;
+      font-size: 12px; line-height: 1.5; color: rgba(244,245,241,0.84);
+      display: none; pointer-events: auto;
+    }
+    .audit-drawer.open { display: block; }
+    .audit-drawer h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #d89a43; }
+    .audit-drawer ul { margin: 0 0 10px; padding-left: 16px; }
+    .audit-drawer li { margin-bottom: 5px; }
+    .tag { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; padding: 1px 5px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.22); margin-right: 4px; }
+
+    .bottom-wrap {
+      position: fixed; left: 0; right: 0; bottom: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      pointer-events: none;
+    }
+    .caption {
+      text-align: center; padding: 0 22px; min-height: 36px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px;
+    }
+    .cap-main { font-size: 14px; font-weight: 400; color: rgba(244,245,241,0.94); letter-spacing: 0.02em; }
+    .cap-sub  { font-size: 11.5px; color: rgba(244,245,241,0.52); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+
+    .scrubber-row {
+      display: flex; align-items: center; gap: 10px;
+      width: min(720px, 92vw); pointer-events: auto;
+    }
+    input#scrub {
+      flex: 1; accent-color: #d89a43; cursor: pointer; height: 4px;
+    }
+
+    .controls {
+      display: flex; align-items: center; gap: 6px;
+      pointer-events: auto; flex-wrap: wrap; justify-content: center;
+      padding: 0 12px;
+    }
+    .pill {
+      background: transparent; border: 1px solid rgba(255,255,255,0.20);
+      border-radius: 999px; padding: 4px 10.5px;
+      font-family: inherit; font-size: 11.5px; letter-spacing: 0.03em;
+      color: rgba(244,245,241,0.72); cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+    }
+    .pill:hover { color: #ffffff; border-color: rgba(255,255,255,0.72); }
+    .pill.on { color: #ffffff; border-color: rgba(255,255,255,0.64); background: rgba(255,255,255,0.08); }
+    .pill.pin { color: #ffd97d; border-color: #d89a43; background: rgba(216,154,67,0.16); }
+    .pill.pagoda { border-color: rgba(255,127,102,0.55); color: #ffb3a3; }
+    .pill.pagoda.pin, .pill.pagoda.on { color: #ffffff; border-color: #ff7f66; background: rgba(255,127,102,0.18); }
+    .pill.play { border-style: dashed; border-color: rgba(255,255,255,0.58); color: #ffffff; min-width: 60px; }
+    .sep { width: 1px; height: 15px; background: rgba(255,255,255,0.16); margin: 0 2px; }
+  </style>
+</head>
+<body>
+  <canvas id="world" aria-label="3D cutaway architectural study of the Unbuilt Pyramid (Draft v3): untouched sloping Mokattam limestone tableland at Turn 0, open-sky assembly of the 5-tier red-granite King's Chamber pagoda at 43-64 m, and continuous top-down scaffolding carve"></canvas>
+
+  <div class="hud-tl">
+    <div class="turn-row">
+      <span id="hud-dots" class="dots"></span>
+      <span id="hud-bits">001010</span>
+      <span id="hud-turn" style="color:rgba(244,245,241,0.48)">· Turn 10.0 / 64</span>
+    </div>
+    <div id="hud-ledger" style="color:rgba(244,245,241,0.58)"></div>
+  </div>
+
+  <div id="hud-checks" class="hud-tr"></div>
+
+  <div id="audit-drawer" class="audit-drawer">
+    <h3>Provenance &amp; Visual Seam (Geology, Interior Pagoda, Preprint &amp; Video)</h3>
+    <ul>
+      <li><span class="tag">TURN 0 BEFORE</span><strong>Mokattam Limestone Tableland (Petrie 1883; Lehner / AERA):</strong> Before construction, Giza was a single continuous NW→SE sloping Eocene limestone tableland—<em>not</em> pre-piled mounds. Builders cut a dead-level <code>230.3 m</code> perimeter socket around a natural <strong><code>~7.5 m</code> living-bedrock core knoll</strong> left standing inside the base, drove the <code>26.2°</code> Descending Passage to the <strong><code>-30 m</code> Subterranean Chamber</strong> in living rock, and opened the central-field horseshoe quarry flush with the plateau surface.</li>
+      <li><span class="tag">PAGODA 43–64 m</span><strong>King’s Chamber &amp; 5 Relieving Tiers (Petrie 1883; Preprint §5.1.0.9 Rule 7 &amp; §7):</strong> Rising from the corbelled <strong>Grand Gallery</strong> (<code>+21.4 → +43.0 m</code>, <code>8.6 m</code> tall; Queen’s Chamber at <code>+21.4 m</code>), the Aswan red-granite <strong>King’s Chamber</strong> (<code>20 × 10</code> cubits = <code>10.47 × 5.23 × 5.82 m</code> at <code>+43.0 m</code>) is crowned by <strong>5 stacked granite-beam relieving chambers</strong> (Davison’s, Wellington’s, Nelson’s, Lady Arbuthnot’s, Campbell’s: 43 beams of <code>50–80 t</code> each) and a <strong>pitched limestone chevron gable roof</strong> reaching <code>~64 m</code>. In Choi’s frames (Rule 7), this <code>43 m</code> horizon is the exact regime switch: <strong><code>9.0 m</code> (17-cubit, 100-man) tongues below</strong> while hauling heavy granite onto a <code>~175 m</code>-wide open sky-deck, narrowing to <strong><code>3.6 m</code> (7-cubit, 35-man) tongues above</strong> once the pagoda is capped!</li>
+      <li><span class="tag">SCAFFOLDING</span><strong>Preprint (§5.1, §4a) vs. Video (<code>11:45–13:31</code>):</strong> 11 corner-notched steps to Choi’s <code>80 m</code> flat deck (<code>8.59 Mt</code>, <code>1.211M m³ = 46.7%</code> drawn surplus) vs. step-9 <code>42 m</code> (80-cubit) stub above <code>120 m</code> (<code>31.2k m³</code> drawn / <code>31,759 m³</code> preprint, <code>38×</code> cheaper). <code>7.0°</code> tongue grade &amp; <code>14.00 Mt</code> plateau loop are video-only. Big Void above Grand Gallery: Morishima et al. (<em>Nature</em> 552, 2017).</li>
+    </ul>
+  </div>
+
+  <div class="bottom-wrap">
+    <div class="caption">
+      <div id="cap-main" class="cap-main"></div>
+      <div id="cap-sub" class="cap-sub"></div>
+    </div>
+
+    <div class="scrubber-row">
+      <button id="btn-play" class="pill play" title="Play / Pause motion (Space)">Pause</button>
+      <button id="btn-prev" class="pill" title="Step back 1 turn (←)">‹</button>
+      <input id="scrub" type="range" min="0" max="63.95" step="0.05" value="10.0" aria-label="Turn timeline scrubber" />
+      <button id="btn-next" class="pill" title="Step forward 1 turn (→)">›</button>
+      <button id="btn-speed" class="pill" title="Cycle playback speed">1.2×</button>
+    </div>
+
+    <!-- Row 1: Stage flippers from Turn 0 Untouched Tableland through Open-Sky Pagoda Assembly to Top-Down Carve -->
+    <div class="controls">
+      <button id="act-all"    class="pill on" title="Play full 64-turn cycle (Key 0)">All 64</button>
+      <button id="act-before" class="pill" title="Pause on Turn 0.0: Untouched sloping Giza limestone tableland BEFORE any human cut or pile (Key B)">0 · Before (0)</button>
+      <button id="act-earth"  class="pill" title="Stage 1: Perimeter socket cut around 7.5 m bedrock core + -30 m Subterranean shaft (Key 1)">1 · Bedrock (0–6)</button>
+      <button id="act-pagoda" class="pill pagoda" title="Stage 2a: Zoom &amp; watch Grand Gallery + 5-tier Red-Granite King's Chamber Pagoda &amp; Gable Roof built open-to-the-sky at 43–64 m (Key G)">2a · Pagoda (8–15)</button>
+      <button id="act-build"  class="pill" title="Stage 2: Full scaffolding ascent 0 -> 146.6 m (9 m tongues below Pagoda, 3.6 m above) (Key 2)">2 · Full Rise (6–20)</button>
+      <button id="act-carve"  class="pill" title="Stage 3: Top-down carving in motion around the sealed interior Pagoda (Key 3)">3 · Carve (20–34)</button>
+      <button id="act-loop"   class="pill" title="Stage 4: Video plateau loop to Khafre &amp; Menkaure (Key 4)">4 · Loop (34–48)</button>
+      <button id="act-stub"   class="pill" title="Stage 5: Preprint §4a 42 m stub above 120 m (Key 5)">5 · 42 m Stub (48–63)</button>
+    </div>
+
+    <!-- Row 2: Cutaway / Pagoda Zoom / Layer & Camera Flippers -->
+    <div class="controls">
+      <button id="btn-cut"   class="pill pagoda on" title="Cycle Meridian Half-Section Cutaway -> X-Ray Ghost -> Solid Exterior (Key I)">Interior · Cutaway</button>
+      <button id="btn-zoomP" class="pill pagoda" title="Zoom camera straight into the 5-tier King's Chamber Pagoda inside the mountain (Key Z)">Zoom Pagoda</button>
+      <span class="sep"></span>
+      <button id="tog-earth" class="pill on" title="Flip Earth, Bedrock Core &amp; Quarry layer on/off (Key E)">Earth · on</button>
+      <button id="tog-scaff" class="pill on" title="Flip Outer Stepped Scaffolding &amp; Wedge Ramps on/off (Key X)">Scaffolding · on</button>
+      <button id="tog-pyr"   class="pill on" title="Flip Inner Smooth 51.85° Pyramid on/off (Key P)">Pyramid · on</button>
+      <span class="sep"></span>
+      <button id="btn-loop"  class="pill on" title="Toggle Video-only 3-site Giza plateau loop vs Single-site Preprint scope (Key L)">Video loop · on</button>
+      <button id="btn-carry" class="pill" title="Toggle ScanPyramids 2017 Big Void, 8:02 base-error guide &amp; Fig. 17 spoil cube (Key R)">Void &amp; guides · off</button>
+      <button id="btn-view"  class="pill" title="Cycle 3D view: Meridian Cutaway -> Pagoda Closeup -> Top Plan -> Under-Earth Bedrock Flip (Key V)">Flip view</button>
+      <button id="btn-audit" class="pill" title="Open Geology, Interior Pagoda, Preprint &amp; Video seam ledger (Key A)">Honest seam</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // THE UNBUILT PYRAMID (DRAFT V3)
+    //   1. Turn 0 "BEFORE": Continuous sloping Mokattam limestone tableland (ZERO pre-piled mounds!),
+    //      cut down at the perimeter to leave the 7.5 m living-bedrock knoll + -30 m Subterranean shaft.
+    //   2. INSIDE THE MOUNTAIN: Meridian section cutaway revealing the open-sky course-by-course build
+    //      of the Queen's Chamber (+21.4 m), corbelled Grand Gallery (+21.4..43.0 m), and the 5-tier
+    //      Aswan red-granite King's Chamber "Pagoda" (+43.0..64.2 m: Davison's, Wellington's, Nelson's,
+    //      Lady Arbuthnot's, Campbell's + limestone chevron gable crown) at Choi's 9 m -> 3.6 m switch!
+    //   3. CONTINUOUS CARVE & 360° FLIP: Zero-pop plane-sliced 3D wedge tongues + unrestricted 360° orbit.
+    // =========================================================================
+
+    const SCALE_M = 255;
+    const Y_FLOOR = -0.20;
+
+    const KHUFU    = { b: 230.3,  h: 146.6, tFull: 80.0, stubTier: 9, M: 5.80, dM_full: 2.79, dM_stub: 0.073, tiers: 11, notchRatio: 0.082, pos: [-0.36,  0.04] };
+    const KHAFRE   = { b: 215.25, h: 136.4, tFull: 68.0, M: 4.88, W: 6.50, tiers: 9,  notchRatio: 0.080, pos: [ 0.42, -0.16] };
+    const MENKAURE = { b: 103.4,  h: 65.5,  tFull: 34.0, M: 0.60, W: 0.80, tiers: 6,  notchRatio: 0.080, pos: [ 0.90, -0.44] };
+    const QUARRY_POS = [-0.56, 0.56];
+    const TOTAL_MT = 14.00;
+    const SOCKET_CUT_MT = 0.45; // Limestone excavated when cutting the level perimeter socket & -30 m shaft (Turns 0..6)
+
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+    const seg = (u, a, b) => clamp01((u - a) / (b - a));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const mix3 = (p, q, t) => [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)];
+
+    let schemeMode = 'auto';
+    let interiorMode = 'cutaway'; // 'cutaway' (East half sliced open at meridian plane!) | 'xray' | 'solid'
+    let showVideoLoop = true;
+    let showGuides = false; // Also shows ScanPyramids 2017 Big Void + 8:02 error guide + Fig. 17 spoil cube
+    let showFaces = true;
+    let showEarthLayer = true;
+    let showScaffLayer = true;
+    let showPyrLayer   = true;
+    let auditOpen = false;
+
+    const STAGES = {
+      earth:  { id: 'earth',  lo: 0.0,  hi: 6.0  },
+      pagoda: { id: 'pagoda', lo: 8.2,  hi: 15.2 },
+      build:  { id: 'build',  lo: 6.0,  hi: 20.2 },
+      carve:  { id: 'carve',  lo: 19.4, hi: 34.4 },
+      loop:   { id: 'loop',   lo: 33.0, hi: 48.0 },
+      stub:   { id: 'stub',   lo: 48.0, hi: 63.5 },
+    };
+    let pinnedStage = null;
+
+    function activeScheme(u) {
+      if (schemeMode !== 'auto') return schemeMode;
+      return u >= 48 ? 'stub' : 'frustum';
+    }
+
+    // Natural untouched Mokattam Formation tableland elevation BEFORE human work:
+    //   A single gentle NW (-x, -z) -> SE (+x, +z) geological dip + broad tableland swell (ZERO isolated pre-piled cones!)
+    function naturalTablelandY(x, z) {
+      const dipNWtoSE = -0.032 * x - 0.026 * z;
+      const broadSheet = 0.024 * Math.cos(x * 1.35 + 0.35) * Math.cos(z * 1.45 - 0.2);
+      return Y_FLOOR + dipNWtoSE + broadSheet;
+    }
+
+    const TONGUE_TAN = Math.tan((7 * Math.PI) / 180);
+
+    function scaffoldingStepGeomM(site, k, mode) {
+      const N = site.tiers, u0 = k / N, u1 = (k + 1) / N, um = (k + 0.5) / N;
+      const nr = site.notchRatio || 0.08;
+      if (mode === 'stub' && site === KHUFU) {
+        if (k < KHUFU.stubTier) return { stepped: false, w0: site.b * (1 - u0), w1: site.b * (1 - u1), notchM: 0 };
+        const wStub = site.b * (1 - KHUFU.stubTier / N);
+        const wComp = wStub / Math.sqrt(1 - 4 * nr * nr);
+        return { stepped: true, w0: wComp, w1: wComp, notchM: nr * wComp };
+      }
+      const wMid = site.b + (site.tFull - site.b) * um;
+      const wComp = wMid / Math.sqrt(1 - 4 * nr * nr);
+      return { stepped: true, w0: wComp, w1: wComp, notchM: nr * wComp };
+    }
+
+    function buildWedgeTonguesForSite(site, mode) {
+      const N = site.tiers, dh = site.h / N;
+      const tongues = [];
+      for (let k = 0; k < N; k++) {
+        const g = scaffoldingStepGeomM(site, k, mode);
+        const yBase = k * dh;
+        // Preprint Rule 7: Below King's Chamber (43 m), 9.0 m wide (17 cubits, 100 men); above 43 m, 3.6 m (<4 m, 35 men)!
+        const widthM = site === KHUFU ? (yBase < 43.0 ? 9.0 : 3.6) : (site.b * 0.032);
+        const activeFaces = (mode === 'stub' && site === KHUFU)
+          ? [0]
+          : (site !== KHUFU ? [0, 1, 2, 3] : (k < 4 ? [0, 1, 2, 3] : (k < 8 ? [0, 2] : [0])));
+
+        const clearSpanM = Math.max(18, g.w0 - 2 * g.notchM - 2.0);
+        const singleRunM = dh / TONGUE_TAN;
+        const legs = Math.max(1, Math.ceil(singleRunM / clearSpanM));
+        const riseM = dh / legs;
+        const runM = riseM / TONGUE_TAN;
+
+        for (let leg = 0; leg < legs; leg++) {
+          const f0 = leg / legs, f1 = (leg + 1) / legs;
+          const y0 = yBase + f0 * dh, y1 = yBase + f1 * dh;
+          const hw0 = 0.5 * lerp(g.w0, g.w1, f0), hw1 = 0.5 * lerp(g.w0, g.w1, f1);
+          const dir = (k + leg) % 2 === 0 ? 1 : -1;
+          const sEnd = dir * Math.min(0.5 * clearSpanM, 0.5 * runM);
+          const sStart = sEnd - dir * runM;
+          const laneOff = leg * (widthM * 0.42);
+
+          for (const face of activeFaces) {
+            const mapF = (lat, out, yy) => {
+              if (face === 0) return [lat, yy, out];   // North (+Z)
+              if (face === 1) return [out, yy, -lat];  // East (+X)
+              if (face === 2) return [-lat, yy, -out]; // South (-Z)
+              return [-out, yy, lat];                  // West (-X)
+            };
+            const r0In  = mapF(sStart, hw0 + laneOff, y0);
+            const r0Out = mapF(sStart, hw0 + laneOff + widthM, y0);
+            const r1Out = mapF(sEnd,   hw1 + laneOff + widthM, y1);
+            const r1In  = mapF(sEnd,   hw1 + laneOff, y1);
+            const cBotEndIn  = mapF(sEnd, hw1 + laneOff, y0);
+            const cBotEndOut = mapF(sEnd, hw1 + laneOff + widthM, y0);
+            const post = mapF(sEnd + dir * Math.max(2.2, g.notchM * 0.45), hw1 - Math.max(0, g.notchM * 0.35) + laneOff * 0.3, y1);
+            tongues.push({
+              k, leg, legs, face, widthM, riseM, runM, y0, y1,
+              r0In, r0Out, r1Out, r1In, cBotEndIn, cBotEndOut,
+              midStart: mapF(sStart, hw0 + laneOff + widthM * 0.5, y0 + 0.6),
+              midEnd:   mapF(sEnd,   hw1 + laneOff + widthM * 0.5, y1 + 0.6),
+              postM: post,
+            });
+          }
+        }
+      }
+      const grades = tongues.map(t => (Math.atan2(t.riseM, t.runM) * 180) / Math.PI);
+      const low = tongues.filter(t => t.k * (site.h / site.tiers) < 43.0);
+      const high = tongues.filter(t => t.k * (site.h / site.tiers) >= 43.0);
+      return {
+        tongues,
+        baseGradeDeg: grades.reduce((a, b) => a + b, 0) / grades.length,
+        minGradeDeg: Math.min(...grades),
+        maxGradeDeg: Math.max(...grades),
+        lowWidthM: low[0]?.widthM || 9.0,
+        highWidthM: high[0]?.widthM || 3.6,
+      };
+    }
+
+    const TONGUES_DATA = {
+      frustum: buildWedgeTonguesForSite(KHUFU, 'frustum'),
+      stub:    buildWedgeTonguesForSite(KHUFU, 'stub'),
+      khafre:  buildWedgeTonguesForSite(KHAFRE, 'frustum'),
+      menkaure: buildWedgeTonguesForSite(MENKAURE, 'frustum'),
+    };
+
+    function measureSlabVolumes(mode) {
+      const b = KHUFU.b, h = KHUFU.h, N = KHUFU.tiers, dh = h / N;
+      const V_pyr_solid = (b * b * h) / 3;
+      let V_envelope = 0;
+      for (let k = 0; k < N; k++) {
+        const g = scaffoldingStepGeomM(KHUFU, k, mode);
+        if (!g.stepped) V_envelope += (dh / 3) * (g.w0 * g.w0 + g.w0 * g.w1 + g.w1 * g.w1);
+        else V_envelope += dh * (g.w0 * g.w0 - 4 * g.notchM * g.notchM);
+      }
+      const surplusM3 = V_envelope - V_pyr_solid;
+      return { V_pyr_M3: V_pyr_solid, V_env_M3: V_envelope, surplusM3, surplusPct: (surplusM3 / V_pyr_solid) * 100 };
+    }
+    const SLAB_STATS = { frustum: measureSlabVolumes('frustum'), stub: measureSlabVolumes('stub') };
+
+    const PYR_SLOPE_DEG = (Math.atan2(KHUFU.h, KHUFU.b / 2) * 180) / Math.PI;
+    const FRUST_SLOPE_DEG = (Math.atan2(KHUFU.h, (KHUFU.b - KHUFU.tFull) / 2) * 180) / Math.PI;
+
+    function stateAt(u) {
+      const sch = activeScheme(u);
+      const dM1 = sch === 'stub' ? KHUFU.dM_stub : KHUFU.dM_full;
+      const W1  = KHUFU.M + dM1;
+
+      const inStubSpotlight = (schemeMode === 'auto' && u >= 48);
+      // Note: Turn 0.0 -> 0.4 is pure untouched BEFORE state (pTerrace === 0)!
+      const pTerrace = inStubSpotlight ? 1 : seg(u, 0.35, 6.0);
+      const pBuild1  = inStubSpotlight ? seg(u, 48, 56) : seg(u, 6, 20);
+      const pCarve1  = inStubSpotlight ? seg(u, 56, 62) : seg(u, 20, 34);
+      const pBuild2  = (!showVideoLoop || inStubSpotlight) ? 0 : seg(u, 31, 40);
+      const pCarve2  = (!showVideoLoop || inStubSpotlight) ? 0 : seg(u, 40, 46);
+      const pBuild3  = (!showVideoLoop || inStubSpotlight) ? 0 : seg(u, 43, 46);
+      const pCarve3  = (!showVideoLoop || inStubSpotlight) ? 0 : seg(u, 46, 48);
+
+      const socketCut = SOCKET_CUT_MT * pTerrace;
+      const staging = socketCut * (1 - pBuild1);
+      const drawn1 = W1 * pBuild1;
+      const rel1   = dM1 * pCarve1;
+      const mass1  = drawn1 - rel1;
+
+      if (!showVideoLoop || inStubSpotlight) {
+        const absorbedElsewhere = rel1;
+        const quarryExcavated = staging + drawn1;
+        const bedrock = TOTAL_MT - quarryExcavated;
+        const total = bedrock + staging + mass1 + absorbedElsewhere;
+        return {
+          u, sch, inStubSpotlight, pTerrace, pBuild1, pCarve1, pBuild2: 0, pCarve2: 0, pBuild3: 0, pCarve3: 0,
+          bedrock, staging, quarryExcavated, mass1, mass2: 0, mass3: 0, annexMass: absorbedElsewhere, transit: 0, remainder: 0, total,
+        };
+      }
+
+      const abs1 = Math.min(rel1, dM1 * pBuild2);
+      const transit12 = rel1 - abs1;
+
+      const drawn2 = (6.50 - dM1) * pBuild2;
+      const rel2   = 1.62 * pCarve2;
+      const mass2  = abs1 + drawn2 - rel2;
+
+      const toMenk  = Math.min((0.80 / 1.62) * rel2, 0.80 * pBuild3);
+      const toAnnex = Math.min((0.82 / 1.62) * rel2, 0.82 * pBuild3);
+      const transit23 = rel2 - toMenk - toAnnex;
+
+      const rel3   = 0.20 * pCarve3;
+      const mass3  = toMenk - rel3;
+      const drawn3 = 0.70 * pBuild3;
+      const annexMass = toAnnex + rel3 + drawn3;
+      const remainder = 1.00 * pCarve3;
+      const quarryExcavated = staging + drawn1 + drawn2 + drawn3 + remainder;
+      const bedrock = TOTAL_MT - quarryExcavated;
+      const transit = transit12 + transit23;
+      const total = bedrock + staging + mass1 + mass2 + mass3 + annexMass + transit + remainder;
+
+      return {
+        u, sch, inStubSpotlight, pTerrace, pBuild1, pCarve1, pBuild2, pCarve2, pBuild3, pCarve3,
+        bedrock, staging, quarryExcavated, mass1, mass2, mass3, annexMass, transit, remainder, total,
+      };
+    }
+
+    // --- CAMERA & STAGE ---
+    // Start playing right around Turn 9.5 in Meridian Cutaway mode so you watch the 5-tier King's Chamber Pagoda build inside the rising mountain, then watch the top-down carve around it!
+    const PERIOD = 64;
+    let curU = 9.5;
+    let playing = true;
+    let speedMul = 1.2;
+    const SPEEDS = [0.6, 1.2, 2.2];
+    let speedIdx = 1;
+
+    // Camera target offset [tx, ty, tz] lets "Zoom Pagoda" center directly on the 5-tier Granite Pagoda (+43..64 m)!
+    let yaw = 0.72, pitch = 0.28, zoom = 1.08;
+    let camTarget = [0, 0, 0];
+    let pagodaZoomed = false;
+
+    const VIEW_PRESETS = [
+      { name: 'Meridian Cutaway', yaw: 0.72, pitch: 0.28, zoom: 1.08, target: [0, 0, 0] },
+      { name: 'Pagoda Closeup',   yaw: 0.88, pitch: 0.20, zoom: 2.35, target: [KHUFU.pos[0], naturalTablelandY(KHUFU.pos[0], KHUFU.pos[1]) + 52 / SCALE_M, KHUFU.pos[1]] },
+      { name: 'Top Plan',         yaw: 0.00, pitch: Math.PI / 2, zoom: 0.96, target: [0, 0, 0] },
+      { name: 'Under-Bedrock Flip', yaw: 0.72, pitch: -0.62, zoom: 1.08, target: [0, 0, 0] },
+    ];
+    let viewIdx = 0;
+    let dragging = false, dragStart = null;
+
+    const cv = document.getElementById('world');
+    const ctx = cv.getContext('2d');
+
+    function project([x, y, z], w, h) {
+      const px = x - camTarget[0], py = y - camTarget[1], pz = z - camTarget[2];
+      const sc = Math.min(w * 0.37, h * 0.37) * zoom;
+      const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const v = sy * px + cy * pz;
+      return [w / 2 + sc * (cy * px - sy * pz), h / 2 - sc * (cp * py - sp * v), cp * v + sp * py];
+    }
+
+    // Base socket elevation for Khufu (dead-level perimeter pavement cut into the sloping tableland!)
+    const KHUFU_Y_BASE = naturalTablelandY(KHUFU.pos[0], KHUFU.pos[1]) - 0.008;
+
+    // 1. GEOLOGICAL EARTHWORKS: Continuous Untouched Sloping Tableland at Turn 0 -> Socket Cut around 7.5m Rock Core + Flush Quarry Opening!
+    function pushEarthworksMarks(marks, st) {
+      if (!showEarthLayer) return;
+      const pushLine = (p, q, col, width = 1) => marks.push({ kind: 'line', pts: [p, q], col, size: width });
+      const pushFace = (pts, col, alpha = 0.22) => { if (showFaces) marks.push({ kind: 'face', pts, col, alpha }); };
+
+      const [kx, kz] = KHUFU.pos;
+      const baseHW = (0.5 * KHUFU.b) / SCALE_M;
+      const [qx, qz] = QUARRY_POS;
+      const pT = st.pTerrace;
+      const excFrac = clamp01((st.quarryExcavated - st.staging) / 13.4);
+
+      // Surface elevation function of the Giza limestone tableland at any (x, z) and turn state:
+      //   At Turn 0 (pT = 0, excFrac = 0): 100% smooth, continuous sloping Mokattam limestone tableland — ZERO piles or pits!
+      //   During Turns 0..6 (pT: 0 -> 1): Perimeter socket around Khufu is cut level to KHUFU_Y_BASE while the central 7.5 m rock core knoll stays!
+      //   During Turns 6..48 (excFrac: 0 -> 1): Central-field horseshoe quarry sinks from flush tableland down into a stepped quarry void!
+      const terrainY = (x, z) => {
+        let y = naturalTablelandY(x, z);
+        // 1. Khufu perimeter socket cut (leaving central 7.5 m = +0.029 rock core knoll inside |dx|,|dz| < 0.66 * baseHW!)
+        if (pT > 0.001) {
+          const dx = Math.abs(x - kx), dz = Math.abs(z - kz);
+          const boxDist = Math.max(dx, dz);
+          if (boxDist < baseHW * 1.12) {
+            const isInnerRockCore = boxDist < baseHW * 0.66;
+            const targetY = isInnerRockCore
+              ? (KHUFU_Y_BASE + (7.6 / SCALE_M) * (boxDist < baseHW * 0.36 ? 1.0 : 0.55))
+              : KHUFU_Y_BASE;
+            const blend = boxDist > baseHW * 1.04 ? (1 - (boxDist - baseHW * 1.04) / (baseHW * 0.08)) : 1.0;
+            y = lerp(y, targetY, pT * clamp01(blend));
+          }
+        }
+        // 2. Horseshoe quarry pit excavation (starts completely flush at excFrac = 0!)
+        if (excFrac > 0.001) {
+          const qdx = (x - qx) / 0.28, qdz = (z - qz) / 0.19;
+          const th = Math.atan2(qdz, qdx);
+          const horse = 1 + 0.14 * Math.cos(2 * th) - 0.22 * Math.max(0, -Math.sin(th));
+          const rNorm = Math.hypot(qdx, qdz) / horse;
+          if (rNorm < 1.0) {
+            // Stepped quarry benches ("hotel-corridor" benches, Preprint §3)
+            const bench = Math.floor((1 - rNorm) * 4.5) / 4.5;
+            y -= excFrac * 0.145 * (0.25 + 0.75 * bench);
+          }
+        }
+        return y;
+      };
+
+      // Draw continuous 3D topographic limestone tableland mesh lines (East-West & North-South strata lines!)
+      const NX = 28, NZ = 22;
+      const xMin = -1.16, xMax = 1.22, zMin = -0.78, zMax = 0.84;
+      for (let iz = 0; iz <= NZ; iz += 2) {
+        const z = lerp(zMin, zMax, iz / NZ);
+        let prev = null;
+        for (let ix = 0; ix <= NX; ix++) {
+          const x = lerp(xMin, xMax, ix / NX);
+          const pt = [x, terrainY(x, z), z];
+          if (prev) pushLine(prev, pt, 'rgba(216,154,67,0.23)', 0.85);
+          prev = pt;
+        }
+      }
+      for (let ix = 0; ix <= NX; ix += 2) {
+        const x = lerp(xMin, xMax, ix / NX);
+        let prev = null;
+        for (let iz = 0; iz <= NZ; iz++) {
+          const z = lerp(zMin, zMax, iz / NZ);
+          const pt = [x, terrainY(x, z), z];
+          if (prev) pushLine(prev, pt, 'rgba(244,245,241,0.16)', 0.75);
+          prev = pt;
+        }
+      }
+
+      // Highlight the dead-level 230.3 m perimeter foundation socket & stepped 7.5 m living-bedrock core knoll as pT > 0!
+      if (pT > 0.02) {
+        const sockHW = baseHW * 1.03;
+        const s0 = [kx-sockHW, KHUFU_Y_BASE, kz-sockHW], s1 = [kx+sockHW, KHUFU_Y_BASE, kz-sockHW];
+        const s2 = [kx+sockHW, KHUFU_Y_BASE, kz+sockHW], s3 = [kx-sockHW, KHUFU_Y_BASE, kz+sockHW];
+        [[s0,s1],[s1,s2],[s2,s3],[s3,s0]].forEach(([p, q]) => pushLine(p, q, `rgba(242,193,107,${0.35 + 0.55 * pT})`, 1.2));
+
+        // 2-bench natural living-bedrock core knoll left inside Khufu's base (7.5 m high, clipped at x = kx in cutaway mode so you see it in cross-section!)
+        const xMaxClip = interiorMode === 'cutaway' ? kx + 0.015 : Infinity;
+        for (const [fracW, hM] of [[0.64, 4.2], [0.36, 7.6]]) {
+          const hw = baseHW * fracW, yh = KHUFU_Y_BASE + (hM / SCALE_M) * pT;
+          const xR = Math.min(kx + hw, xMaxClip);
+          if (xR > kx - hw) {
+            const c0 = [kx - hw, yh, kz - hw], c1 = [xR, yh, kz - hw], c2 = [xR, yh, kz + hw], c3 = [kx - hw, yh, kz + hw];
+            pushFace([c0, c1, c2, c3], '#8d99a3', 0.30 * pT);
+            [[c0,c1],[c1,c2],[c2,c3],[c3,c0]].forEach(([p, q]) => pushLine(p, q, 'rgba(200,210,218,0.65)', 0.9));
+          }
+        }
+      }
+
+      // Highlight excavated Horseshoe Quarry benches only AFTER quarrying starts (excFrac > 0.02 — ZERO rings/piles at Turn 0!)
+      if (excFrac > 0.02) {
+        for (let r = 1; r <= 4; r++) {
+          const rf = r / 4, rx = 0.27 * (1 - 0.58 * rf), rz = 0.18 * (1 - 0.58 * rf);
+          const qSegs = 28;
+          let prev = null;
+          for (let i = 0; i <= qSegs; i++) {
+            const th = (i / qSegs) * Math.PI * 2;
+            const horse = 1 + 0.14 * Math.cos(2 * th) - 0.22 * Math.max(0, -Math.sin(th));
+            const px = qx + rx * horse * Math.cos(th), pz = qz + rz * horse * Math.sin(th);
+            const pt = [px, terrainY(px, pz), pz];
+            if (prev) pushLine(prev, pt, `rgba(216,154,67,${0.25 + 0.5 * excFrac})`, 1.05);
+            prev = pt;
+          }
+        }
+      }
+
+      // Excavated perimeter-socket stone staging block pile (0.45 Mt)
+      if (st.staging > 0.01) {
+        const sProg = st.staging / SOCKET_CUT_MT;
+        const sx = kx - baseHW - 0.14, sz = kz + 0.18, shw = 0.068 * Math.sqrt(sProg), sh = 0.038 * sProg;
+        const sy0 = naturalTablelandY(sx, sz);
+        const t0 = [sx-shw, sy0+sh, sz-shw], t1 = [sx+shw, sy0+sh, sz-shw], t2 = [sx+shw, sy0+sh, sz+shw], t3 = [sx-shw, sy0+sh, sz+shw];
+        pushFace([t0, t1, t2, t3], '#d89a43', 0.34);
+        [[t0,t1],[t1,t2],[t2,t3],[t3,t0]].forEach(([p, q]) => pushLine(p, q, '#f2c16b', 1.05));
+      }
+
+      // Quarry -> Pyramid supply arcs + ASWAN RED GRANITE arc while building the 43–64 m Pagoda!
+      const yBuiltM = st.pBuild1 * KHUFU.h;
+      const buildingKhufu = st.pBuild1 > 0.01 && st.pBuild1 < 0.99 && st.pCarve1 < 0.02;
+      const buildingPagodaNow = buildingKhufu && yBuiltM >= 38.0 && yBuiltM <= 68.0;
+      const buildingKhafre = showVideoLoop && !st.inStubSpotlight && st.pBuild2 > 0.01 && st.pBuild2 < 0.99;
+
+      if (buildingKhufu || buildingKhafre) {
+        const target = buildingKhufu
+          ? [kx, KHUFU_Y_BASE + (KHUFU.h / SCALE_M) * st.pBuild1, kz + 0.08]
+          : [KHAFRE.pos[0], naturalTablelandY(KHAFRE.pos[0], KHAFRE.pos[1]) + (KHAFRE.h / SCALE_M) * st.pBuild2, KHAFRE.pos[1] + 0.08];
+        const qSrc = [qx, terrainY(qx, qz), qz];
+        const arcPeak = [(qSrc[0] + target[0]) * 0.5, Math.max(target[1], KHUFU_Y_BASE) + 0.18, (qSrc[2] + target[2]) * 0.5];
+        let prev = null;
+        for (let s = 0; s <= 14; s++) {
+          const t = s / 14, mt = 1 - t;
+          const pt = [mt*mt*qSrc[0]+2*mt*t*arcPeak[0]+t*t*target[0], mt*mt*qSrc[1]+2*mt*t*arcPeak[1]+t*t*target[1], mt*mt*qSrc[2]+2*mt*t*arcPeak[2]+t*t*target[2]];
+          if (prev) pushLine(prev, pt, '#f2c16b', 1.35);
+          prev = pt;
+        }
+      }
+
+      // Dedicated ASWAN RED-GRANITE MONOLITH delivery arc (50–80 t beams!) right onto the +43..64 m open deck while the Pagoda is rising!
+      if (buildingPagodaNow) {
+        const aswanSrc = [0.55, naturalTablelandY(0.55, 0.72), 0.72];
+        const pagDeck = [kx + 0.01, KHUFU_Y_BASE + yBuiltM / SCALE_M, kz - 0.03];
+        const mid = [0.10, pagDeck[1] + 0.22, 0.38];
+        let prev = null;
+        for (let s = 0; s <= 14; s++) {
+          const t = s / 14, mt = 1 - t;
+          const pt = [mt*mt*aswanSrc[0]+2*mt*t*mid[0]+t*t*pagDeck[0], mt*mt*aswanSrc[1]+2*mt*t*mid[1]+t*t*pagDeck[1], mt*mt*aswanSrc[2]+2*mt*t*mid[2]+t*t*pagDeck[2]];
+          if (prev) pushLine(prev, pt, '#ff7f66', 1.65);
+          prev = pt;
+        }
+        for (let b = 0; b < 3; b++) {
+          const t = (curU * 0.55 + b / 3) % 1, mt = 1 - t;
+          const pt = [mt*mt*aswanSrc[0]+2*mt*t*mid[0]+t*t*pagDeck[0], mt*mt*aswanSrc[1]+2*mt*t*mid[1]+t*t*pagDeck[1], mt*mt*aswanSrc[2]+2*mt*t*mid[2]+t*t*pagDeck[2]];
+          marks.push({ kind: 'dot', pts: [pt], col: '#ff7f66', size: 3.4, fill: true });
+        }
+      }
+    }
+
+    // =========================================================================
+    // 2. KHUFU INTERIOR ARCHITECTURE & THE 5-TIER KING'S CHAMBER GRANITE PAGODA!
+    //    Built course-by-course from the bottom up in exact lockstep with yBuiltM!
+    // =========================================================================
+    function pushKhufuInteriorPagoda(marks, st) {
+      if (interiorMode === 'solid' && showPyrLayer && showScaffLayer) return;
+      const [kx, kz] = KHUFU.pos;
+      const y0 = KHUFU_Y_BASE;
+      const toW = (xm, ym, zm) => [kx + xm / SCALE_M, y0 + ym / SCALE_M, kz + zm / SCALE_M];
+      const pushLine = (p, q, col, w = 1.2) => marks.push({ kind: 'line', pts: [p, q], col, size: w });
+      const pushFace = (pts, col, a = 0.52) => { if (showFaces) marks.push({ kind: 'face', pts, col, alpha: a }); };
+      const pushBoxM = (xC, yBot, zC, wx, hy, wz, fCol, eCol, a = 0.52) => {
+        const hx = wx * 0.5, hz = wz * 0.5;
+        const b0 = toW(xC-hx, yBot, zC-hz), b1 = toW(xC+hx, yBot, zC-hz), b2 = toW(xC+hx, yBot, zC+hz), b3 = toW(xC-hx, yBot, zC+hz);
+        const t0 = toW(xC-hx, yBot+hy, zC-hz), t1 = toW(xC+hx, yBot+hy, zC-hz), t2 = toW(xC+hx, yBot+hy, zC+hz), t3 = toW(xC-hx, yBot+hy, zC+hz);
+        [[b0,b1,t1,t0],[b1,b2,t2,t1],[b2,b3,t3,t2],[b3,b0,t0,t3],[t0,t1,t2,t3]].forEach(q => pushFace(q, fCol, a));
+        [[b0,b1],[b1,b2],[b2,b3],[b3,b0],[t0,t1],[t1,t2],[t2,t3],[t3,t0],[b0,t0],[b1,t1],[b2,t2],[b3,t3]].forEach(([p, q]) => pushLine(p, q, eCol, 1.05));
+      };
+
+      const pT = st.pTerrace;
+      const yBuiltM = st.pBuild1 * KHUFU.h; // 0 -> 146.6 m!
+
+      // A. SUBTERRANEAN SYSTEM (Excavated downward into living Mokattam bedrock during Stage 1: pT 0 -> 1!)
+      if (pT > 0.05) {
+        const subProg = clamp01((pT - 0.05) / 0.90);
+        // Descending passage from ground socket (z = +67.3 m, y = 0) down at 26.2° to (-30.0 m, z = +6.4 m)
+        const pGround = toW(3.5, 0, 67.3);
+        const pBottom = toW(3.5, -30.0 * subProg, lerp(67.3, 6.4, subProg));
+        pushLine(pGround, pBottom, '#7fb2f0', 1.8);
+        pushLine(toW(3.5, 2.2, 67.3), toW(3.5, -30.0 * subProg + 2.2, lerp(67.3, 6.4, subProg)), 'rgba(127,178,240,0.55)', 1.1);
+        if (subProg > 0.82) {
+          const chP = seg(subProg, 0.82, 1.0);
+          // Subterranean Chamber at -30.0 m in living bedrock (14 x 8.3 x 5 m)
+          pushLine(toW(3.5, -30.0, 6.4), toW(3.5, -30.0, -2.0), '#7fb2f0', 1.6);
+          pushBoxM(1.5, -32.5, -5.5, 14.0 * chP, 5.2 * chP, 8.5 * chP, 'rgba(81,139,220,0.45)', '#8ec0ff', 0.42);
+        }
+      }
+
+      if (yBuiltM <= 0.5) return;
+
+      // B. SUPERSTRUCTURE PASSAGES GROWING COURSE-BY-COURSE WITH yBuiltM!
+      // 1. Upper Descending Passage from y=0 up to North Entrance (+17.0 m, z = +101.8 m)
+      const yDescTop = Math.min(17.0, yBuiltM);
+      const zDescTop = lerp(67.3, 101.8, yDescTop / 17.0);
+      pushLine(toW(3.5, 0, 67.3), toW(3.5, yDescTop, zDescTop), '#8ec0ff', 1.8);
+      if (yBuiltM >= 17.0) {
+        // North Entrance double limestone chevron gable (+17 m)
+        const eL = toW(0.0, 17.2, 102.2), ePk = toW(3.5, 20.4, 100.2), eR = toW(7.0, 17.2, 102.2);
+        pushLine(eL, ePk, '#ffffff', 1.4); pushLine(ePk, eR, '#ffffff', 1.4);
+      }
+
+      // 2. Ascending Passage (+6.0 m, z=+79.5 m -> +21.4 m, z=+48.2 m)
+      if (yBuiltM > 6.0) {
+        const fAsc = clamp01((yBuiltM - 6.0) / (21.4 - 6.0));
+        pushLine(toW(3.5, 6.0, 79.5), toW(3.5, lerp(6.0, 21.4, fAsc), lerp(79.5, 48.2, fAsc)), '#8ec0ff', 1.85);
+      }
+
+      // 3. Horizontal Passage & Gabled QUEEN'S CHAMBER (+21.4 m -> +27.6 m, right on East-West center plane z = 0!)
+      if (yBuiltM > 21.4) {
+        const fQ = clamp01((yBuiltM - 21.4) / 6.2);
+        pushLine(toW(3.5, 21.4, 48.2), toW(3.5, 21.4, 2.8), '#8ec0ff', 1.6);
+        pushBoxM(1.5, 21.4, 0.0, 6.5, 4.8 * fQ, 5.6, 'rgba(244,245,241,0.48)', '#ffffff', 0.45);
+        if (fQ > 0.7) {
+          // Queen's Chamber pitched gable roof
+          const gL = toW(1.5, 26.2, -3.2), gPk = toW(1.5, 28.4, 0.0), gR = toW(1.5, 26.2, 3.2);
+          pushLine(gL, gPk, '#ffffff', 1.35); pushLine(gPk, gR, '#ffffff', 1.35);
+        }
+      }
+
+      // 4. CORBELLED GRAND GALLERY (+21.4 m, z=+48.2 m -> +43.0 m, z=+5.5 m, 8.6 m tall!)
+      if (yBuiltM > 21.4) {
+        const fGG = clamp01((yBuiltM - 21.4) / (43.0 - 21.4));
+        const zEnd = lerp(48.2, 5.5, fGG), yEnd = lerp(21.4, 43.0, fGG);
+        const ggH = Math.min(8.6, Math.max(2.0, yBuiltM - yEnd + 8.6));
+        const bA = toW(3.5, 21.4, 48.2), bB = toW(3.5, yEnd, zEnd);
+        const tB = toW(3.5, Math.min(yBuiltM, yEnd + ggH), zEnd), tA = toW(3.5, Math.min(yBuiltM, 30.0), 48.2);
+        pushFace([bA, bB, tB, tA], '#ffd97d', 0.45);
+        pushLine(bA, bB, '#ffd97d', 2.0);
+        pushLine(tA, tB, '#fff3cf', 1.5);
+        // Corbelled 7-stepped ceiling lines inside the Grand Gallery
+        pushLine(mix3(bA, tA, 0.55), mix3(bB, tB, 0.55), 'rgba(255,217,125,0.65)', 0.95);
+      }
+
+      // Optional ScanPyramids 2017 Big Void (~30 m long above Grand Gallery at +52..64 m) when Void & guides is ON!
+      if (showGuides && yBuiltM > 54.0) {
+        const fV = clamp01((yBuiltM - 54.0) / 10.0);
+        pushBoxM(3.5, 53.0, 26.0, 5.5, 7.5 * fV, 28.0, 'rgba(88,168,130,0.28)', '#58a882', 0.25);
+      }
+
+      // C. THE 5-TIER ASWAN RED-GRANITE KING'S CHAMBER "PAGODA" (+43.0 m -> +65.0 m)!
+      //    Exaggerated 1.35x in display thickness ONLY for beam/eave legibility while locked to exact 43.0 m floor & 64.5 m gable apex!
+      if (yBuiltM > 42.5) {
+        const zKC = -8.5, xKC = 1.0;
+        const wEW = 12.8, wNS = 7.2; // 20 x 10 cubits (slightly bolded for 3D cutaway clarity)
+
+        // Antechamber (+43.0 m, z = +1.5 m) with 3 granite portcullis drop-blocks
+        const hKC = Math.min(6.0, Math.max(0.4, yBuiltM - 43.0));
+        pushLine(toW(3.5, 43.0, 5.5), toW(2.0, 43.0, -3.5), '#ff9e8a', 1.8);
+        pushBoxM(2.5, 43.0, 1.0, 3.6, Math.min(3.8, hKC), 3.4, '#e06d53', '#ffb3a3', 0.55);
+
+        // Main Red-Granite King's Chamber (+43.0 m -> +49.0 m) + Khufu's Granite Sarcophagus placed BEFORE ceiling beams!
+        pushBoxM(xKC, 43.0, zKC, wEW, hKC, wNS, '#d95b43', '#ff9e8a', 0.60);
+        if (yBuiltM > 43.8) {
+          // Sarcophagus inside West half of King's Chamber
+          pushBoxM(xKC - 3.2, 43.2, zKC, 2.4, Math.min(1.4, yBuiltM - 43.2), 1.3, '#fff3cf', '#ffffff', 0.85);
+        }
+
+        // THE 5 SUPERIMPOSED RELIEVING CHAMBERS ("THE PAGODA TIERS"):
+        //   1. Davison's (+49.2 m), 2. Wellington's (+51.6 m), 3. Nelson's (+54.0 m), 4. Lady Arbuthnot's (+56.4 m), 5. Campbell's (+58.8 m)
+        const pagodaTiers = [
+          { name: 'Davison',       y: 49.2 },
+          { name: 'Wellington',    y: 51.6 },
+          { name: 'Nelson',        y: 54.0 },
+          { name: 'Lady Arbuthnot', y: 56.4 },
+          { name: 'Campbell',      y: 58.8 },
+        ];
+        for (let tIdx = 0; tIdx < pagodaTiers.length; tIdx++) {
+          const tier = pagodaTiers[tIdx];
+          if (yBuiltM < tier.y) break;
+          const beamP = clamp01((yBuiltM - tier.y) / 1.4);
+          // Cantilevered pagoda granite beam deck (43 monoliths of 50–80 t each!) slightly overhanging the chamber walls
+          const eaveEW = wEW + 2.6 - tIdx * 0.18;
+          const eaveNS = wNS + 2.4 - tIdx * 0.12;
+          // Solid red-granite ceiling monolith slab (1.15 m thick) + dark hollow stress-relieving air chamber above it!
+          pushBoxM(xKC, tier.y, zKC, eaveEW * beamP, 1.15, eaveNS, '#ff7f66', '#ffd0c4', 0.78);
+          // Individual transverse granite ceiling joists (N-S spanning beams!) visible across the tier!
+          const nBeams = 6;
+          for (let jb = 0; jb <= nBeams; jb++) {
+            const bx = xKC - (eaveEW * 0.46) + (jb / nBeams) * (eaveEW * 0.92);
+            if (Math.abs(bx - xKC) <= eaveEW * 0.5 * beamP) {
+              pushLine(toW(bx, tier.y + 1.18, zKC - eaveNS * 0.5), toW(bx, tier.y + 1.18, zKC + eaveNS * 0.5), '#fff3cf', 1.1);
+            }
+          }
+          // Vertical granite spacer walls framing the hollow relieving void up to next tier
+          if (yBuiltM > tier.y + 1.15) {
+            const voidH = Math.min(1.25, yBuiltM - (tier.y + 1.15));
+            pushLine(toW(xKC - wEW*0.5, tier.y + 1.15, zKC - wNS*0.5), toW(xKC - wEW*0.5, tier.y + 1.15 + voidH, zKC - wNS*0.5), '#ff9e8a', 1.15);
+            pushLine(toW(xKC - wEW*0.5, tier.y + 1.15, zKC + wNS*0.5), toW(xKC - wEW*0.5, tier.y + 1.15 + voidH, zKC + wNS*0.5), '#ff9e8a', 1.15);
+          }
+        }
+
+        // THE PAGODA CROWN: Massive Pitched Limestone Chevron / Gabled Saddle Roof above Campbell's Chamber (+60.2 m -> +65.2 m)!
+        if (yBuiltM > 60.1) {
+          const gP = clamp01((yBuiltM - 60.1) / 4.2);
+          const xL = xKC - (wEW * 0.5 + 1.4), xR = xKC + (wEW * 0.5 + 1.4);
+          const zN = zKC + (wNS * 0.5 + 2.4), zS = zKC - (wNS * 0.5 + 2.4);
+          const yEave = 60.2, yRidge = lerp(60.2, 65.4, gP);
+
+          const nw = toW(xL, yEave, zN), ne = toW(xR, yEave, zN);
+          const sw = toW(xL, yEave, zS), se = toW(xR, yEave, zS);
+          const rW = toW(xL, yRidge, zKC), rE = toW(xR, yRidge, zKC);
+
+          // North & South pitched chevron roof slopes + West & East gable triangles!
+          pushFace([nw, ne, rE, rW], '#ffd97d', 0.72);
+          pushFace([se, sw, rW, rE], '#ffd97d', 0.72);
+          pushFace([sw, nw, rW], '#fff3cf', 0.65);
+          pushFace([ne, se, rE], '#fff3cf', 0.65);
+          [[nw,ne],[ne,rE],[rE,rW],[rW,nw],[sw,se],[se,rE],[rW,sw]].forEach(([p, q]) => pushLine(p, q, '#ffffff', 1.55));
+        }
+
+        // North (32.5°) & South (45°) Star / Air Shafts growing course-by-course outward through the rising masonry!
+        if (yBuiltM > 45.0) {
+          const yShTop = Math.min(79.5, yBuiltM);
+          const dy = yShTop - 45.0;
+          // North shaft climbs north (+Z) at 32.5°; South shaft climbs south (-Z) at 45°
+          const zNorthOut = (zKC + wNS * 0.5) + dy / Math.tan((32.5 * Math.PI) / 180);
+          const zSouthOut = (zKC - wNS * 0.5) - dy / Math.tan((45.0 * Math.PI) / 180);
+          pushLine(toW(xKC, 45.0, zKC + wNS * 0.5), toW(xKC, yShTop, zNorthOut), '#7fb2f0', 1.35);
+          pushLine(toW(xKC, 45.0, zKC - wNS * 0.5), toW(xKC, yShTop, zSouthOut), '#7fb2f0', 1.35);
+        }
+      }
+    }
+
+    // Push a 12-gon corner-notched scaffolding step (supports Meridian Half-Section Cutaway when isCutaway === true!)
+    function pushNotchedStep(marks, cx, cz, y0, y1, hw, cn, innerNextHW, fCol, eCol, isCutaway, alphaMul) {
+      const pushLine = (p, q, col, w = 0.85) => marks.push({ kind: 'line', pts: [p, q], col, size: w });
+      const pushFace = (pts, col, a = 0.26) => { if (showFaces) marks.push({ kind: 'face', pts, col, alpha: a * alphaMul }); };
+      const s = Math.max(0, hw - cn);
+
+      if (isCutaway) {
+        // West half ONLY (dx <= 0): clean architectural section cut along x = cx so the interior Pagoda & Grand Gallery stand completely unobstructed!
+        const westPts = cn > 1e-4 ? [
+          [0, hw], [-s, hw], [-s, s], [-hw, s], [-hw, -s], [-s, -s], [-s, -hw], [0, -hw],
+        ] : [[0, hw], [-hw, hw], [-hw, -hw], [0, -hw]];
+        for (let i = 0; i < westPts.length - 1; i++) {
+          const [xA, zA] = westPts[i], [xB, zB] = westPts[i + 1];
+          const bA = [cx + xA, y0, cz + zA], bB = [cx + xB, y0, cz + zB];
+          const tA = [cx + xA, y1, cz + zA], tB = [cx + xB, y1, cz + zB];
+          pushFace([bA, bB, tB, tA], fCol, 0.25);
+          pushLine(tA, tB, eCol, 0.95);
+        }
+        // Meridian section cut-edge lines on x = cx (North & South outer scaffolding cut profiles!)
+        const inHW = Math.max(0, Math.min(s, innerNextHW));
+        pushLine([cx, y0, cz + hw], [cx, y1, cz + hw], '#ffd97d', 1.3);
+        pushLine([cx, y0, cz - hw], [cx, y1, cz - hw], '#ffd97d', 1.3);
+        if (s - inHW > 0.002) {
+          // West-half terrace strips
+          pushFace([[cx - s, y1, cz + inHW], [cx, y1, cz + inHW], [cx, y1, cz + hw], [cx - s, y1, cz + hw]], fCol, 0.28);
+          pushFace([[cx - s, y1, cz - hw], [cx, y1, cz - hw], [cx, y1, cz - inHW], [cx - s, y1, cz - inHW]], fCol, 0.28);
+          pushFace([[cx - hw, y1, cz - s], [cx - inHW, y1, cz - inHW], [cx - inHW, y1, cz + inHW], [cx - hw, y1, cz + s]], fCol, 0.28);
+        }
+        return;
+      }
+
+      const ringXZ = cn > 1e-4 ? [
+        [-s,  hw], [ s,  hw], [ s,  s], [ hw,  s],
+        [ hw, -s], [ s, -s], [ s, -hw], [-s, -hw],
+        [-s, -s], [-hw, -s], [-hw,  s], [-s,  s],
+      ] : [[-hw, hw], [hw, hw], [hw, -hw], [-hw, -hw]];
+      const M = ringXZ.length;
+      for (let i = 0; i < M; i++) {
+        const [xA, zA] = ringXZ[i], [xB, zB] = ringXZ[(i + 1) % M];
+        const bA = [cx + xA, y0, cz + zA], bB = [cx + xB, y0, cz + zB];
+        const tA = [cx + xA, y1, cz + zA], tB = [cx + xB, y1, cz + zB];
+        const isPocketWall = cn > 1e-4 && (i % 3 !== 0);
+        pushFace([bA, bB, tB, tA], fCol, isPocketWall ? 0.34 : 0.24);
+        pushLine(tA, tB, eCol, 0.9);
+        if (i % 3 === 0 || cn <= 1e-4) pushLine(bA, tA, eCol, 0.65);
+      }
+      const inHW = Math.max(0, Math.min(s, innerNextHW));
+      if (s - inHW > 0.002) {
+        const strips = [
+          [[-s, inHW], [ s, inHW], [ s,  hw], [-s,  hw]],
+          [[-s, -hw],  [ s, -hw],  [ s, -inHW], [-s, -inHW]],
+          [[ inHW, -inHW], [ hw, -s], [ hw,  s], [ inHW,  inHW]],
+          [[-hw, -s], [-inHW, -inHW], [-inHW,  inHW], [-hw,  s]],
+        ];
+        for (const stXZ of strips) pushFace(stXZ.map(([dx, dz]) => [cx + dx, y1, cz + dz]), fCol, 0.28);
+      }
+    }
+
+    // 3. MONUMENT + CUTAWAY / X-RAY + CONTINUOUS WEDGE-SLICING TOP-DOWN CARVE
+    function pushSiteMarks(marks, site, pBuild, pCarve, mode, tPack, withSeams) {
+      if (pBuild <= 1e-4) return;
+      const [cx, cz] = site.pos;
+      const isKhufu = (site === KHUFU);
+      const yOrigin = isKhufu ? KHUFU_Y_BASE : naturalTablelandY(cx, cz);
+      const H = site.h / SCALE_M, B = site.b / SCALE_M, N = site.tiers;
+      const isCutaway = isKhufu && interiorMode === 'cutaway';
+      const alphaMul  = (isKhufu && interiorMode === 'xray') ? 0.32 : 1.0;
+
+      const pushLine = (p, q, col, width = 1) => marks.push({ kind: 'line', pts: [p, q], col, size: width });
+      const pushFace = (pts, col, alpha = 0.26) => { if (showFaces) marks.push({ kind: 'face', pts, col, alpha: alpha * alphaMul }); };
+
+      const uBuilt = clamp01(pBuild);
+      const tipPeek = (pBuild >= 0.95 && pCarve < 0.09) ? 0.09 * seg(pBuild, 0.95, 1.0) : 0;
+      const effCarve = Math.max(pCarve, tipPeek);
+      const uCut = 1 - effCarve;
+      const scaffTopU = Math.min(uBuilt, uCut);
+      const yTopM = scaffTopU * site.h;
+
+      const isBuildingNow = pBuild > 0.01 && pBuild < 0.99 && pCarve < 0.02;
+      const isCarvingNow  = pCarve > 0.01 && pCarve < 0.99;
+
+      // Highlight the +43.0 m King's Chamber regime-switch horizon ring on Khufu! (9.0 m tongues below -> 3.6 m above)
+      if (isKhufu && showScaffLayer && yTopM > 43.0) {
+        const y43 = yOrigin + 43.0 / SCALE_M;
+        const g3 = scaffoldingStepGeomM(KHUFU, 3, mode);
+        const hw43 = (0.5 * g3.w0) / SCALE_M;
+        if (isCutaway) {
+          pushLine([cx, y43, cz + hw43], [cx - hw43, y43, cz + hw43], 'rgba(255,127,102,0.75)', 1.3);
+          pushLine([cx - hw43, y43, cz + hw43], [cx - hw43, y43, cz - hw43], 'rgba(255,127,102,0.75)', 1.3);
+          pushLine([cx - hw43, y43, cz - hw43], [cx, y43, cz - hw43], 'rgba(255,127,102,0.75)', 1.3);
+        } else {
+          const r43 = [[cx-hw43,y43,cz+hw43],[cx+hw43,y43,cz+hw43],[cx+hw43,y43,cz-hw43],[cx-hw43,y43,cz-hw43]];
+          for (let i = 0; i < 4; i++) pushLine(r43[i], r43[(i+1)%4], 'rgba(255,127,102,0.65)', 1.15);
+        }
+      }
+
+      // A. OUTER STEPPED SCAFFOLDING JACKET + SMOOTHLY SLICED 3D WEDGE TONGUES
+      if (showScaffLayer) {
+        const maxScaffTiers = Math.ceil(scaffTopU * N - 1e-6);
+        let activeDeckHW = 0, activeDeckCN = 0, activeDeckY = yOrigin;
+
+        for (let k = 0; k < maxScaffTiers; k++) {
+          const u0 = k / N;
+          const u1 = Math.min((k + 1) / N, scaffTopU);
+          if (u1 - u0 <= 1e-4) continue;
+          const tierFrac = (u1 - u0) * N;
+          const y0 = yOrigin + u0 * H, y1 = yOrigin + u1 * H;
+          const g = scaffoldingStepGeomM(site, k, mode);
+
+          if (!g.stepped) {
+            if (showPyrLayer) {
+              const hw0 = 0.5 * B * (1 - u0), hw1 = 0.5 * B * (1 - u1);
+              const xR0 = isCutaway ? 0 : hw0, xR1 = isCutaway ? 0 : hw1;
+              const b0 = [cx-hw0, y0, cz-hw0], b1 = [cx+xR0, y0, cz-hw0], b2 = [cx+xR0, y0, cz+hw0], b3 = [cx-hw0, y0, cz+hw0];
+              const t0 = [cx-hw1, y1, cz-hw1], t1 = [cx+xR1, y1, cz-hw1], t2 = [cx+xR1, y1, cz+hw1], t3 = [cx-hw1, y1, cz+hw1];
+              pushFace([b0,b1,t1,t0], '#f4f5f1', 0.25);
+              pushFace([b2,b3,t3,t2], '#f4f5f1', 0.25);
+              pushFace([b3,b0,t0,t3], '#f4f5f1', 0.25);
+              if (!isCutaway) pushFace([b1,b2,t2,t1], '#f4f5f1', 0.25);
+            }
+            activeDeckHW = 0.5 * B * (1 - u1); activeDeckCN = 0; activeDeckY = y1;
+          } else {
+            const fullHW = (0.5 * g.w0) / SCALE_M, fullCN = g.notchM / SCALE_M;
+            const isTopActiveTier = (k === maxScaffTiers - 1);
+            const shaveIn = (isTopActiveTier && isCarvingNow && tierFrac < 0.35) ? (tierFrac / 0.35) : 1.0;
+            const pyrBaseHW = 0.5 * B * (1 - u0);
+            const hw = lerp(pyrBaseHW, fullHW, shaveIn);
+            const cn = fullCN * shaveIn;
+
+            let nextInnerHW = 0;
+            if (!isTopActiveTier) {
+              const gNext = scaffoldingStepGeomM(site, k + 1, mode);
+              nextInnerHW = (0.5 * gNext.w0) / SCALE_M;
+            } else {
+              nextInnerHW = (showPyrLayer && uBuilt > uCut) ? (0.5 * B * (1 - u1)) : 0;
+            }
+            const fCol = (isTopActiveTier && isCarvingNow) ? '#f0aa48' : '#d89a43';
+            pushNotchedStep(marks, cx, cz, y0, y1, hw, cn, nextInnerHW, fCol, 'rgba(242,193,107,0.88)', isCutaway, alphaMul);
+            activeDeckHW = hw; activeDeckCN = cn; activeDeckY = y1;
+          }
+        }
+
+        // Active working deck / carving collar
+        if (activeDeckHW > 0.005 && effCarve < 0.99) {
+          const s = Math.max(0, activeDeckHW - activeDeckCN);
+          const rimCol = isCarvingNow ? '#ff8e6e' : '#fff3cf';
+          if (isCutaway) {
+            const wPts = activeDeckCN > 1e-4
+              ? [[0, activeDeckHW], [-s, activeDeckHW], [-s, s], [-activeDeckHW, s], [-activeDeckHW, -s], [-s, -s], [-s, -activeDeckHW], [0, -activeDeckHW]]
+              : [[0, activeDeckHW], [-activeDeckHW, activeDeckHW], [-activeDeckHW, -activeDeckHW], [0, -activeDeckHW]];
+            for (let i = 0; i < wPts.length; i++) {
+              const [xA, zA] = wPts[i], [xB, zB] = wPts[(i + 1) % wPts.length];
+              pushLine([cx + xA, activeDeckY, cz + zA], [cx + xB, activeDeckY, cz + zB], rimCol, 1.6);
+            }
+            if (uBuilt <= uCut + 1e-4) {
+              pushFace([[cx - s, activeDeckY, cz - s], [cx, activeDeckY, cz - s], [cx, activeDeckY, cz + s], [cx - s, activeDeckY, cz + s]], '#e9b35f', 0.28);
+            }
+          } else {
+            const ring = activeDeckCN > 1e-4 ? [
+              [-s, activeDeckHW], [s, activeDeckHW], [s, s], [activeDeckHW, s],
+              [activeDeckHW, -s], [s, -s], [s, -activeDeckHW], [-s, -activeDeckHW],
+              [-s, -s], [-activeDeckHW, -s], [-activeDeckHW, s], [-s, s],
+            ] : [[-activeDeckHW, activeDeckHW], [activeDeckHW, activeDeckHW], [activeDeckHW, -activeDeckHW], [-activeDeckHW, -activeDeckHW]];
+            for (let i = 0; i < ring.length; i++) {
+              const [xA, zA] = ring[i], [xB, zB] = ring[(i + 1) % ring.length];
+              pushLine([cx + xA, activeDeckY, cz + zA], [cx + xB, activeDeckY, cz + zB], rimCol, isCarvingNow ? 1.8 : 1.4);
+            }
+            if (uBuilt <= uCut + 1e-4) {
+              pushFace([[-s, -s], [s, -s], [s, s], [-s, s]].map(([dx, dz]) => [cx + dx, activeDeckY, cz + dz]), '#e9b35f', 0.30);
+            }
+          }
+          if (isCarvingNow) {
+            const pyrHW = 0.5 * B * (1 - scaffTopU);
+            const sides = isCutaway ? [0, 2, 3] : [0, 1, 2, 3];
+            for (const side of sides) {
+              const pulse = (curU * 1.3 + side * 0.25) % 1;
+              const rad = lerp(pyrHW, activeDeckHW * 1.04, pulse);
+              const drop = pulse * 0.024;
+              const lat = (isCutaway && (side === 0 || side === 2)) ? -Math.abs(Math.sin(curU * 2.1 + side)) * s * 0.6 : Math.sin(curU * 2.1 + side) * s * 0.45;
+              const pt = side === 0 ? [cx + lat, activeDeckY - drop, cz + rad]
+                : side === 1 ? [cx + rad, activeDeckY - drop, cz - lat]
+                : side === 2 ? [cx - lat, activeDeckY - drop, cz - rad]
+                : [cx - rad, activeDeckY - drop, cz + lat];
+              marks.push({ kind: 'dot', pts: [pt], col: '#ffd97d', size: 2.9, fill: true });
+            }
+          }
+        }
+
+        // Smoothly plane-clipped 3D Triangular WEDGE TONGUES (omit East face=1 & clip East half in cutaway mode so view into Pagoda is crystal clear!)
+        if (tPack) {
+          for (const tg of tPack.tongues) {
+            if (yTopM <= tg.y0 + 0.05) continue;
+            if (isCutaway && tg.face === 1) continue; // East face is sliced open!
+            if (isCutaway && (tg.face === 0 || tg.face === 2) && tg.r0In[0] > 8 && tg.r1In[0] > 8) continue;
+
+            const fClip = clamp01((yTopM - tg.y0) / (tg.y1 - tg.y0));
+            const clampX = m => isCutaway ? [Math.min(0, m[0]), m[1], m[2]] : m;
+            const toW = m => { const cm = clampX(m); return [cx + cm[0] / SCALE_M, yOrigin + cm[1] / SCALE_M, cz + cm[2] / SCALE_M]; };
+
+            const rClipIn  = mix3(tg.r0In,  tg.r1In,  fClip);
+            const rClipOut = mix3(tg.r0Out, tg.r1Out, fClip);
+            const cBotIn   = mix3(tg.r0In,  tg.cBotEndIn,  fClip);
+            const cBotOut  = mix3(tg.r0Out, tg.cBotEndOut, fClip);
+
+            const rq = [tg.r0In, tg.r0Out, rClipOut, rClipIn].map(toW);
+            const ct = [tg.r0Out, cBotOut, rClipOut].map(toW);
+            const eq = [cBotOut, cBotIn, rClipIn, rClipOut].map(toW);
+
+            // Below 43 m (wide 9 m tongues carrying 60-t red granite Pagoda beams!), tint roadbed warm violet-blue vs crisp sky-blue above 43 m!
+            const roadCol = (isKhufu && tg.y0 < 43.0) ? '#6ea6eb' : '#8ec0ff';
+            pushFace(rq, roadCol, 0.42);
+            pushFace(ct, '#c98532', 0.36);
+            pushFace(eq, fClip < 0.98 && isCarvingNow ? '#ff8e6e' : '#c98532', 0.36);
+            for (let i = 0; i < 4; i++) pushLine(rq[i], rq[(i + 1) % 4], '#8ec0ff', 1.0);
+
+            if (fClip > 0.92 && (!isCutaway || tg.postM[0] <= 2)) {
+              const post3 = toW(tg.postM);
+              marks.push({ kind: 'dot', pts: [[post3[0], post3[1] + 0.004, post3[2]]], col: '#ffffff', size: 2.0, fill: true });
+            }
+
+            // Moving stone sledges ON the tongues (red-granite monoliths climbing 9 m lower tongues when Pagoda is rising!)
+            if ((isBuildingNow || isCarvingNow) && (tg.face === 0 || tg.face === 3) && fClip > 0.25) {
+              const rawPhase = (curU * 0.9 + tg.k * 0.37 + tg.leg * 0.5) % 1;
+              const sFrac = (isCarvingNow ? (1 - rawPhase) : rawPhase) * fClip;
+              const rawM = mix3(tg.midStart, tg.midEnd, sFrac);
+              if (!isCutaway || rawM[0] <= 0) {
+                const isGraniteHaul = isKhufu && isBuildingNow && tg.y0 < 43.0 && yTopM >= 36.0 && yTopM <= 68.0;
+                marks.push({ kind: 'dot', pts: [toW(rawM)], col: isGraniteHaul ? '#ff7f66' : (isCarvingNow ? '#ffd97d' : '#ffffff'), size: isGraniteHaul ? 3.3 : 2.5, fill: true });
+              }
+            }
+          }
+        }
+      }
+
+      // B. INNER SMOOTH SHARP 51.85° PYRAMID (West half + crisp Meridian Section Triangle in Cutaway mode!)
+      if (showPyrLayer) {
+        const uBot = (showScaffLayer && !isCutaway) ? uCut : (isCutaway ? 0 : 0);
+        // Note: in Cutaway mode, below uCut the inner pyramid core IS already built up to uBuilt inside the scaffolding—so we draw the Meridian Section Plane from 0..uBuilt, and the exterior smooth West pyramid faces from (showScaffLayer ? uCut : 0)..uBuilt!
+        const uExtBot = showScaffLayer ? uCut : 0;
+        const uTop = uBuilt;
+
+        // 1. Meridian Section Cut-Plane Outline on x = cx (from yOrigin up to uBuilt!) in Cutaway mode
+        if (isCutaway && uTop > 0.01) {
+          const hwTop = 0.5 * B * (1 - uTop), yPeak = yOrigin + uTop * H;
+          const pNBase = [cx, yOrigin, cz + 0.5 * B], pSBase = [cx, yOrigin, cz - 0.5 * B];
+          const pNTop  = [cx, yPeak,   cz + hwTop],   pSTop  = [cx, yPeak,   cz - hwTop];
+          pushFace([pSBase, pNBase, pNTop, pSTop], '#cfd6dc', 0.13);
+          pushLine(pNBase, pNTop, 'rgba(244,245,241,0.72)', 1.35);
+          pushLine(pSBase, pSTop, 'rgba(244,245,241,0.72)', 1.35);
+          if (hwTop > 1e-4) pushLine(pSTop, pNTop, '#ffd97d', 1.35);
+        }
+
+        // 2. Exposed smooth outer 51.85° pyramid faces above the scaffolding collar
+        if (uTop > uExtBot + 1e-4) {
+          const bands = 6;
+          const isGoldenPyramidion = (showScaffLayer && pCarve < 0.08);
+          const pyrFaceCol = isGoldenPyramidion ? '#ffd97d' : '#f4f5f1';
+          for (let b = 0; b < bands; b++) {
+            const v0 = lerp(uExtBot, uTop, b / bands), v1 = lerp(uExtBot, uTop, (b + 1) / bands);
+            const y0 = yOrigin + v0 * H, y1 = yOrigin + v1 * H;
+            const hw0 = 0.5 * B * (1 - v0), hw1 = 0.5 * B * (1 - v1);
+            const xR0 = isCutaway ? 0 : hw0, xR1 = isCutaway ? 0 : hw1;
+            const p0 = [cx-hw0, y0, cz-hw0], p1 = [cx+xR0, y0, cz-hw0], p2 = [cx+xR0, y0, cz+hw0], p3 = [cx-hw0, y0, cz+hw0];
+            const q0 = [cx-hw1, y1, cz-hw1], q1 = [cx+xR1, y1, cz-hw1], q2 = [cx+xR1, y1, cz+hw1], q3 = [cx-hw1, y1, cz+hw1];
+            if (hw1 < 1e-4) {
+              const ap = [cx, y1, cz];
+              pushFace([p0,p1,ap], pyrFaceCol, 0.34);
+              pushFace([p2,p3,ap], pyrFaceCol, 0.34);
+              pushFace([p3,p0,ap], pyrFaceCol, 0.34);
+              if (!isCutaway) pushFace([p1,p2,ap], pyrFaceCol, 0.34);
+            } else {
+              pushFace([p0,p1,q1,q0], pyrFaceCol, 0.32);
+              pushFace([p2,p3,q3,q2], pyrFaceCol, 0.32);
+              pushFace([p3,p0,q0,q3], pyrFaceCol, 0.32);
+              if (!isCutaway) pushFace([p1,p2,q2,q1], pyrFaceCol, 0.32);
+            }
+          }
+          const yCollar = yOrigin + uExtBot * H, hwCollar = 0.5 * B * (1 - uExtBot);
+          const yPeak   = yOrigin + uTop * H,    hwPeak   = 0.5 * B * (1 - uTop);
+          const corners = isCutaway ? [[-1,-1],[-1,1]] : [[-1,-1],[1,-1],[1,1],[-1,1]];
+          corners.forEach(([sx, sz]) => pushLine([cx + sx * hwPeak, yPeak, cz + sz * hwPeak], [cx + sx * hwCollar, yCollar, cz + sz * hwCollar], '#ffffff', 1.7));
+        }
+      }
+
+      // C. Render Khufu's Interior Passages & 5-Tier Granite Pagoda!
+      if (isKhufu) {
+        pushKhufuInteriorPagoda(marks, stateAt(curU));
+      }
+
+      // D. Four outside sight lines from ground corners to apex during deck & carve
+      if (isKhufu && pBuild >= 0.95 && pCarve < 0.96) {
+        const apex = [cx, yOrigin + H, cz], out = 0.5 * B * 1.16;
+        [[-out, -out], [out, -out], [out, out], [-out, out]].forEach(([ox, oz]) =>
+          pushLine([cx + ox, yOrigin, cz + oz], apex, 'rgba(88,168,130,0.55)', 0.95));
+      }
+
+      // E. Khafre bonding-stone seams
+      if (withSeams && showPyrLayer && pCarve > 0.35) {
+        for (const off of [-0.24, 0.21]) {
+          for (let face = 0; face < 4; face++) {
+            for (let s = 1; s < 7; s += 2) {
+              const uu0 = Math.max((showScaffLayer ? uCut : 0) + 0.02, 0.10 + (s / 7) * 0.75);
+              const uu1 = Math.max((showScaffLayer ? uCut : 0) + 0.02, 0.10 + ((s + 0.65) / 7) * 0.75);
+              if (uu1 <= uu0 + 0.01) continue;
+              const ptAt = uu => {
+                const hw = 0.5 * B * (1 - uu) + 0.003, lat = off * B * (1 - uu), yy = yOrigin + uu * H;
+                return face === 0 ? [cx + lat, yy, cz + hw] : face === 1 ? [cx + lat, yy, cz - hw]
+                  : face === 2 ? [cx + hw, yy, cz + lat] : [cx - hw, yy, cz + lat];
+              };
+              pushLine(ptAt(uu0), ptAt(uu1), '#518bdc', 1.15);
+            }
+          }
+        }
+      }
+    }
+
+    function draw() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth, h = window.innerHeight;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, w, h);
+
+      const st = stateAt(curU);
+      const marks = [];
+
+      pushEarthworksMarks(marks, st);
+
+      // Even at Turn 1..6 (before pBuild1 > 0), draw Khufu's subterranean rock excavation inside cutaway!
+      if (st.pBuild1 <= 1e-4 && st.pTerrace > 0.05) {
+        pushKhufuInteriorPagoda(marks, st);
+      }
+      pushSiteMarks(marks, KHUFU, st.pBuild1, st.pCarve1, st.sch, TONGUES_DATA[st.sch], false);
+      if (showVideoLoop && !st.inStubSpotlight) {
+        pushSiteMarks(marks, KHAFRE, st.pBuild2, st.pCarve2, 'frustum', TONGUES_DATA.khafre, true);
+        pushSiteMarks(marks, MENKAURE, st.pBuild3, st.pCarve3, 'frustum', TONGUES_DATA.menkaure, false);
+      }
+
+      // Offcut haul streams
+      const pushHaul = (fromSite, yBaseFrom, toXZ, active, prog) => {
+        if (!active && !showGuides) return;
+        const yCollar = yBaseFrom + (fromSite.h / SCALE_M) * Math.max(0.06, 1 - prog);
+        const hwCollar = (0.5 * fromSite.b / SCALE_M) * Math.min(0.95, 0.35 + 0.65 * prog);
+        const p0 = [fromSite.pos[0] + hwCollar * 0.6, yCollar, fromSite.pos[1]];
+        const pm = [(p0[0] + toXZ[0]) * 0.5, Y_FLOOR + 0.02, (p0[2] + toXZ[1]) * 0.5];
+        const p1 = [toXZ[0], naturalTablelandY(toXZ[0], toXZ[1]) + 0.015, toXZ[1]];
+        marks.push({ kind: 'line', pts: [p0, pm], col: active ? '#f2c16b' : 'rgba(216,154,67,0.35)', size: active ? 1.3 : 0.8 });
+        marks.push({ kind: 'line', pts: [pm, p1], col: active ? '#f2c16b' : 'rgba(216,154,67,0.35)', size: active ? 1.3 : 0.8 });
+        if (active) {
+          for (let b = 0; b < 6; b++) {
+            const f = (curU * 0.48 + b / 6) % 1;
+            const pt = f < 0.5 ? mix3(p0, pm, f * 2) : mix3(pm, p1, (f - 0.5) * 2);
+            marks.push({ kind: 'dot', pts: [pt], col: '#f2c16b', size: 2.9, fill: true });
+          }
+        }
+      };
+      const dest1 = (showVideoLoop && !st.inStubSpotlight) ? KHAFRE.pos : [0.24, 0.44];
+      pushHaul(KHUFU, KHUFU_Y_BASE, dest1, st.pCarve1 > 0.01 && (showVideoLoop && !st.inStubSpotlight ? st.pBuild2 < 0.99 : st.pCarve1 < 0.99), st.pCarve1);
+      if (showVideoLoop && !st.inStubSpotlight) {
+        pushHaul(KHAFRE, naturalTablelandY(KHAFRE.pos[0], KHAFRE.pos[1]), MENKAURE.pos, st.pCarve2 > 0.01 && st.pBuild3 < 0.99, st.pCarve2);
+      }
+
+      if (st.annexMass > 0.02) {
+        const g = Math.min(1.3, Math.max(0.25, st.annexMass / 1.72));
+        const ax = 0.24, az = 0.44, ay = naturalTablelandY(ax, az), hw = 0.12 * g, hh = 0.036 * g;
+        const t0 = [ax-hw, ay+hh, az-hw*0.5], t1 = [ax+hw, ay+hh, az-hw*0.5], t2 = [ax+hw, ay+hh, az+hw*0.5], t3 = [ax-hw, ay+hh, az+hw*0.5];
+        if (showFaces) marks.push({ kind: 'face', pts: [t0,t1,t2,t3], col: '#58a882', alpha: 0.30 });
+        [[t0,t1],[t1,t2],[t2,t3],[t3,t0]].forEach(([p, q]) => marks.push({ kind: 'line', pts: [p, q], col: '#58a882', size: 1.0 }));
+      }
+      if (st.remainder > 0.02) {
+        const cols = 3, rows = Math.max(1, Math.round(4 * st.remainder));
+        const ry0 = naturalTablelandY(0.88, 0.34);
+        for (let c = 0; c < cols; c++) {
+          for (let r = 0; r < rows; r++) {
+            const bx = 0.88 + (c - 1) * 0.055, bz = 0.34, by = ry0 + r * 0.018;
+            const pA = [bx - 0.02, by + 0.012, bz - 0.016], pB = [bx + 0.02, by + 0.012, bz - 0.016];
+            const pC = [bx + 0.02, by + 0.012, bz + 0.016], pD = [bx - 0.02, by + 0.012, bz + 0.016];
+            if (showFaces) marks.push({ kind: 'face', pts: [pA, pB, pC, pD], col: '#f2c16b', alpha: 0.45 });
+            [[pA,pB],[pB,pC],[pC,pD],[pD,pA]].forEach(([p, q]) => marks.push({ kind: 'line', pts: [p, q], col: '#f2c16b', size: 0.9 }));
+          }
+        }
+      }
+
+      if (showGuides) {
+        const [cx, cz] = KHUFU.pos, B = KHUFU.b / SCALE_M, H = KHUFU.h / SCALE_M;
+        const eL = [cx - 0.055, KHUFU_Y_BASE + H * 1.06, cz + 0.03], eR = [cx + 0.065, KHUFU_Y_BASE + H * 0.95, cz - 0.03];
+        marks.push({ kind: 'line', pts: [[cx - B * 0.5, KHUFU_Y_BASE, cz], eL], col: '#d46a6a', size: 1.4 });
+        marks.push({ kind: 'line', pts: [[cx + B * 0.5, KHUFU_Y_BASE, cz], eR], col: '#d46a6a', size: 1.4 });
+
+        const side = Math.cbrt(5.38e6) / SCALE_M, hs = side * 0.5, gx = -1.02, gz = -0.36, gy = naturalTablelandY(gx, gz);
+        const cb = [[gx-hs,gy,gz-hs],[gx+hs,gy,gz-hs],[gx+hs,gy,gz+hs],[gx-hs,gy,gz+hs]];
+        const ct = cb.map(([x,y,z]) => [x, y + side, z]);
+        for (let i = 0; i < 4; i++) {
+          marks.push({ kind: 'line', pts: [cb[i], cb[(i+1)%4]], col: 'rgba(212,106,106,0.55)', size: 1.0 });
+          marks.push({ kind: 'line', pts: [ct[i], ct[(i+1)%4]], col: 'rgba(212,106,106,0.55)', size: 1.0 });
+          marks.push({ kind: 'line', pts: [cb[i], ct[i]], col: 'rgba(212,106,106,0.55)', size: 1.0 });
+        }
+      }
+
+      const projectedMarks = marks.map(m => {
+        const pts2 = m.pts.map(p => project(p, w, h));
+        const z = pts2.reduce((acc, p) => acc + p[2], 0) / pts2.length + (m.kind === 'face' ? -0.0001 : 0.0001);
+        return { ...m, pts2, z };
+      }).sort((a, b) => a.z - b.z);
+
+      for (const m of projectedMarks) {
+        ctx.save();
+        if (m.kind === 'face') {
+          ctx.fillStyle = m.col; ctx.globalAlpha = m.alpha ?? 0.27;
+          ctx.beginPath(); m.pts2.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])); ctx.closePath(); ctx.fill();
+        } else if (m.kind === 'line') {
+          ctx.strokeStyle = m.col; ctx.lineWidth = m.size || 1;
+          ctx.beginPath(); m.moveTo ? null : null;
+          ctx.moveTo(m.pts2[0][0], m.pts2[0][1]); ctx.lineTo(m.pts2[1][0], m.pts2[1][1]); ctx.stroke();
+        } else if (m.kind === 'dot') {
+          const [sx, sy] = m.pts2[0];
+          ctx.beginPath(); ctx.arc(sx, sy, m.size || 3, 0, Math.PI * 2);
+          if (m.fill) { ctx.fillStyle = m.col; ctx.fill(); }
+          else { ctx.fillStyle = '#000000'; ctx.fill(); ctx.strokeStyle = m.col; ctx.lineWidth = 1.3; ctx.stroke(); }
+        }
+        ctx.restore();
+      }
+
+      // 3D Contextual & Interior Pagoda Callout Labels!
+      const labels = [];
+      const [kx, kz] = KHUFU.pos;
+      const yBuiltM = st.pBuild1 * KHUFU.h;
+
+      if (curU < 0.36 && !st.inStubSpotlight) {
+        labels.push([[0.0, naturalTablelandY(0, 0) + 0.12, 0.0], 'Turn 0 BEFORE · Continuous sloping Mokattam limestone tableland (no piles, no quarry pit)']);
+      } else {
+        labels.push([[kx, KHUFU_Y_BASE - 0.08, kz + 0.50],
+          `Khufu · ${st.mass1.toFixed(2)} Mt (${st.sch === 'stub' ? '42 m stub >120 m' : '80 m stepped scaffolding'})`]);
+      }
+
+      if (interiorMode !== 'solid') {
+        if (st.pTerrace > 0.35 && (pagodaZoomed || st.pBuild1 < 0.65)) {
+          labels.push([[kx + 0.04, KHUFU_Y_BASE - 30.0 / SCALE_M - 0.03, kz - 0.02], 'Subterranean Chamber (−30 m in living rock)']);
+        }
+        if (st.pTerrace > 0.25 && yBuiltM < 25) {
+          labels.push([[kx, KHUFU_Y_BASE + 14 / SCALE_M, kz], '7.5 m living-bedrock core knoll left inside perimeter socket']);
+        }
+        if (yBuiltM > 22.0 && pagodaZoomed) {
+          labels.push([[kx + 0.03, KHUFU_Y_BASE + 23.0 / SCALE_M, kz + 0.01], 'Queen’s Chamber (+21.4 m) & Corbelled Grand Gallery (26.2°)']);
+        }
+        if (yBuiltM > 43.0) {
+          const tiersBuilt = Math.min(5, Math.max(0, Math.floor((yBuiltM - 48.0) / 2.3)));
+          const gableOn = yBuiltM >= 64.0;
+          labels.push([[kx + 0.09, KHUFU_Y_BASE + 55.0 / SCALE_M, kz - 0.06],
+            `King’s Chamber Pagoda (+43–64 m) · ${tiersBuilt}/5 granite relieving tiers${gableOn ? ' + chevron gable' : ''} [9 m → 3.6 m switch]`]);
+        }
+      }
+
+      if (showEarthLayer && (st.quarryExcavated - st.staging) > 0.15 && !pagodaZoomed) {
+        labels.push([[QUARRY_POS[0], Y_FLOOR - 0.16, QUARRY_POS[1] + 0.15],
+          `Central-field quarry · −${(st.quarryExcavated - st.staging).toFixed(2)} Mt rock`]);
+      }
+      if (showVideoLoop && !st.inStubSpotlight && !pagodaZoomed && st.pBuild2 > 0.02) {
+        labels.push([[KHAFRE.pos[0], Y_FLOOR - 0.06, KHAFRE.pos[1] + 0.44], `Khafre · ${st.mass2.toFixed(2)} Mt [video loop]`]);
+        if (st.pBuild3 > 0.02) labels.push([[MENKAURE.pos[0], Y_FLOOR - 0.05, MENKAURE.pos[1] + 0.25], `Menkaure · ${st.mass3.toFixed(2)} Mt`]);
+      }
+      if (showGuides && yBuiltM > 55) {
+        labels.push([[kx + 0.05, KHUFU_Y_BASE + 61 / SCALE_M, kz + 28 / SCALE_M], 'ScanPyramids Big Void (Nature 2017)']);
+      }
+
+      ctx.save();
+      ctx.font = '12px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'center';
+      for (const [pt3, txt] of labels) {
+        const [sx, sy] = project(pt3, w, h);
+        ctx.fillStyle = txt.includes('Pagoda') ? '#ffb3a3' : 'rgba(244,245,241,0.82)';
+        ctx.fillText(txt, sx, sy);
+      }
+      ctx.restore();
+
+      updateHud(st);
+    }
+
+    function updateHud(st) {
+      const turnInt = Math.floor(curU) % PERIOD;
+      const bits = turnInt.toString(2).padStart(6, '0');
+      const dotsEl = document.getElementById('hud-dots');
+      if (dotsEl.dataset.bits !== bits) {
+        dotsEl.dataset.bits = bits;
+        dotsEl.innerHTML = [...bits].map(b => `<span class="dot${b === '1' ? ' on' : ''}"></span>`).join('');
+      }
+      document.getElementById('hud-bits').textContent = bits;
+      document.getElementById('hud-turn').textContent = `· Turn ${curU.toFixed(1)} / 64${pinnedStage ? ' [looping ' + pinnedStage.id + ']' : ''}`;
+      const scrubEl = document.getElementById('scrub');
+      if (scrubEl && document.activeElement !== scrubEl) scrubEl.value = curU.toFixed(2);
+
+      const built = st.staging + st.mass1 + st.mass2 + st.mass3 + st.annexMass;
+      document.getElementById('hud-ledger').textContent =
+        `Bedrock ${st.bedrock.toFixed(2)} + Socket/Built ${built.toFixed(2)} + Transit ${st.transit.toFixed(2)} + Rem ${st.remainder.toFixed(2)} = ${st.total.toFixed(2)} Mt`;
+
+      const sl = SLAB_STATS[st.sch];
+      const tg = TONGUES_DATA[st.sch];
+      const yBuiltM = st.pBuild1 * KHUFU.h;
+      const pagStatus = yBuiltM < 43.0
+        ? `rising (${yBuiltM.toFixed(0)} / 43 m · 9 m granite tongues)`
+        : (yBuiltM < 65.0 ? `OPEN-SKY ASSEMBLY (${yBuiltM.toFixed(0)} m · 50–80 t Aswan beams)` : `sealed inside mountain (+43–64 m · 3.6 m tongues above)`);
+
+      document.getElementById('hud-checks').innerHTML =
+        `<div><span class="ok">✓</span> Stone conserved: <strong>${st.total.toFixed(4)} / 14.0000 Mt</strong> (earth fill: <strong>0 m³</strong>)</div>` +
+        `<div><span class="granite">◆</span> King’s Chamber 5-Tier Pagoda: <strong>${pagStatus}</strong></div>` +
+        `<div><span class="ok">✓</span> Drawn notched scaffolding surplus: <strong>${st.sch === 'stub' ? (sl.surplusM3 / 1e3).toFixed(1) + 'k' : (sl.surplusM3 / 1e6).toFixed(3) + 'M'} m³ (${sl.surplusPct.toFixed(1)}%)</strong> ${st.sch === 'stub' ? '[preprint: 31.8k m³]' : '[preprint: 1.213M m³ / 47%]'}</div>` +
+        `<div><span class="warn">!</span> 3D wedge tongues: <strong>${tg.baseGradeDeg.toFixed(1)}°</strong> [video] · <strong>${tg.lowWidthM} m &lt;43 m / ${tg.highWidthM} m &gt;43 m</strong> · slope <strong>${PYR_SLOPE_DEG.toFixed(2)}°</strong></div>`;
+
+      let main = '';
+      if (curU < 0.36 && !st.inStubSpotlight) {
+        main = 'Turn 0.0 · BEFORE: Untouched sloping Mokattam limestone tableland — zero piles, zero quarry pit';
+      } else if (st.inStubSpotlight || st.sch === 'stub') {
+        main = `Stage 5 · Preprint §4a 42 m stub above 120 m (${Math.round(st.pCarve1 * 100)}% carved · interior Pagoda untouched at +43–64 m)`;
+      } else if (curU < 6) {
+        main = `Stage 1 · Cutting into living rock (${Math.round(st.pTerrace * 100)}%): level perimeter socket leaves 7.5 m rock core; 26.2° shaft plunges to −30 m`;
+      } else if (curU >= 8.0 && curU <= 15.2) {
+        main = `Stage 2a · Open-Sky Pagoda Assembly (${yBuiltM.toFixed(0)} m): 50–80 t Aswan granite beams climb 9 m ramps to stack 5 relieving tiers + chevron gable`;
+      } else if (curU < 20) {
+        main = `Stage 2 · Above the Pagoda (${yBuiltM.toFixed(0)} m): gable crown sealed inside the mountain; tongues narrow 9.0 m → 3.6 m up to 80 m deck`;
+      } else if (curU < 34) {
+        main = `Stage 3 · Top-down carve in motion (${Math.round(st.pCarve1 * 100)}%): outer scaffolding peels down while 5-tier King’s Chamber Pagoda sits sealed inside`;
+      } else {
+        main = showVideoLoop
+          ? 'Stage 4 · [Video-only plateau loop] Unbuilt scaffolding feeds Khafre (4.88 Mt + bonding seams) → Menkaure (0.60 Mt) + 1.00 Mt grid'
+          : 'Preprint scope · Smooth Khufu pyramid & internal Pagoda complete (5.80 Mt); 2.79 Mt unbuilt scaffolding absorbed by 4th-Dynasty Giza';
+      }
+      document.getElementById('cap-main').textContent = main;
+      document.getElementById('cap-sub').textContent =
+        'Click "0 · Before" for untouched tableland · "2a · Pagoda" + "Zoom Pagoda" to watch the 5 granite relieving tiers stack open-to-the-sky · "3 · Carve" for top-down carve';
+    }
+
+    let lastTs = null;
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.max(0, Math.min((ts - lastTs) / 1000, 0.05));
+      lastTs = ts;
+      if (playing && !dragging) {
+        curU += dt * 1.35 * speedMul;
+        if (pinnedStage) {
+          if (curU >= pinnedStage.hi || curU < pinnedStage.lo) curU = pinnedStage.lo;
+        } else {
+          curU = ((curU % PERIOD) + PERIOD) % PERIOD;
+        }
+      }
+      draw();
+      requestAnimationFrame(tick);
+    }
+
+    cv.addEventListener('pointerdown', e => { dragging = true; dragStart = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', e => {
+      if (!dragging || !dragStart) return;
+      const upSign = Math.cos(pitch) >= 0 ? 1 : -1;
+      yaw += (e.clientX - dragStart.x) * 0.0065 * upSign;
+      pitch += (e.clientY - dragStart.y) * 0.0065;
+      dragStart = { x: e.clientX, y: e.clientY };
+    });
+    cv.addEventListener('pointerup', () => { dragging = false; });
+    cv.addEventListener('wheel', e => {
+      e.preventDefault();
+      zoom = Math.max(0.50, Math.min(3.4, zoom * (e.deltaY > 0 ? 0.93 : 1.07)));
+    }, { passive: false });
+
+    function setPagodaZoom(on) {
+      pagodaZoomed = on;
+      if (on) {
+        if (interiorMode === 'solid') interiorMode = 'cutaway';
+        camTarget = [KHUFU.pos[0], KHUFU_Y_BASE + 52 / SCALE_M, KHUFU.pos[1]];
+        yaw = 0.88; pitch = 0.20; zoom = 2.35;
+      } else {
+        camTarget = [0, 0, 0];
+        yaw = 0.72; pitch = 0.28; zoom = 1.08;
+      }
+      syncBtns();
+    }
+
+    function selectStage(key) {
+      if (key === 'before') {
+        pinnedStage = null;
+        schemeMode = 'auto';
+        curU = 0.0;
+        playing = false; // Pause cleanly on Turn 0.0 so the untouched pre-human tableland can be inspected!
+        if (pagodaZoomed) setPagodaZoom(false);
+        syncBtns();
+        return;
+      }
+      if (!key) {
+        pinnedStage = null;
+        playing = true;
+      } else {
+        const target = STAGES[key];
+        if (key === 'stub') schemeMode = 'auto';
+        else if (schemeMode === 'stub') schemeMode = 'auto';
+        if (key === 'loop') { showVideoLoop = true; if (pagodaZoomed) setPagodaZoom(false); }
+        if (key === 'pagoda' && interiorMode === 'solid') interiorMode = 'cutaway';
+        if (pinnedStage && pinnedStage.id === key) {
+          pinnedStage = null;
+        } else {
+          pinnedStage = target;
+          curU = target.lo;
+        }
+        playing = true;
+      }
+      syncBtns();
+    }
+
+    function syncBtns() {
+      document.getElementById('btn-play').textContent = playing ? 'Pause' : 'Play';
+      document.getElementById('btn-speed').textContent = `${speedMul}×`;
+
+      const isBefore = !playing && curU < 0.36 && !pinnedStage;
+      document.getElementById('act-before').classList.toggle('pin', isBefore);
+      document.getElementById('act-all').classList.toggle('on', !pinnedStage && !isBefore);
+      for (const k of ['earth', 'pagoda', 'build', 'carve', 'loop', 'stub']) {
+        const el = document.getElementById('act-' + k);
+        const isPin = pinnedStage && pinnedStage.id === k;
+        el.classList.toggle('pin', Boolean(isPin));
+        el.classList.toggle('on', Boolean(isPin));
+      }
+
+      const cutBtn = document.getElementById('btn-cut');
+      cutBtn.textContent = interiorMode === 'cutaway' ? 'Interior · Cutaway' : (interiorMode === 'xray' ? 'Interior · X-Ray' : 'Interior · Hidden');
+      cutBtn.classList.toggle('on', interiorMode !== 'solid');
+
+      const zpBtn = document.getElementById('btn-zoomP');
+      zpBtn.textContent = pagodaZoomed ? 'Zoom Pagoda · on' : 'Zoom Pagoda';
+      zpBtn.classList.toggle('on', pagodaZoomed);
+
+      const eBtn = document.getElementById('tog-earth');
+      eBtn.textContent = showEarthLayer ? 'Earth · on' : 'Earth · off';
+      eBtn.classList.toggle('on', showEarthLayer);
+
+      const scBtn = document.getElementById('tog-scaff');
+      scBtn.textContent = showScaffLayer ? 'Scaffolding · on' : 'Scaffolding · off';
+      scBtn.classList.toggle('on', showScaffLayer);
+
+      const pBtn = document.getElementById('tog-pyr');
+      pBtn.textContent = showPyrLayer ? 'Pyramid · on' : 'Pyramid · off';
+      pBtn.classList.toggle('on', showPyrLayer);
+
+      const lBtn = document.getElementById('btn-loop');
+      lBtn.textContent = showVideoLoop ? 'Video loop · on' : 'Single site';
+      lBtn.classList.toggle('on', showVideoLoop);
+
+      const cBtn = document.getElementById('btn-carry');
+      cBtn.textContent = showGuides ? 'Void & guides · on' : 'Void & guides · off';
+      cBtn.classList.toggle('on', showGuides);
+
+      document.getElementById('btn-audit').classList.toggle('on', auditOpen);
+      document.getElementById('audit-drawer').classList.toggle('open', auditOpen);
+    }
+
+    document.getElementById('btn-play').addEventListener('click', () => { playing = !playing; syncBtns(); });
+    document.getElementById('btn-prev').addEventListener('click', () => { curU = (curU + PERIOD - 1) % PERIOD; syncBtns(); });
+    document.getElementById('btn-next').addEventListener('click', () => { curU = (curU + 1) % PERIOD; syncBtns(); });
+    document.getElementById('scrub').addEventListener('input', e => {
+      pinnedStage = null;
+      curU = parseFloat(e.target.value) || 0;
+      syncBtns();
+    });
+    document.getElementById('btn-speed').addEventListener('click', () => {
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      speedMul = SPEEDS[speedIdx];
+      syncBtns();
+    });
+
+    document.getElementById('act-all').addEventListener('click',    () => selectStage(null));
+    document.getElementById('act-before').addEventListener('click', () => selectStage('before'));
+    document.getElementById('act-earth').addEventListener('click',  () => selectStage('earth'));
+    document.getElementById('act-pagoda').addEventListener('click', () => selectStage('pagoda'));
+    document.getElementById('act-build').addEventListener('click',  () => selectStage('build'));
+    document.getElementById('act-carve').addEventListener('click',  () => selectStage('carve'));
+    document.getElementById('act-loop').addEventListener('click',   () => selectStage('loop'));
+    document.getElementById('act-stub').addEventListener('click',   () => selectStage('stub'));
+
+    document.getElementById('btn-cut').addEventListener('click', () => {
+      interiorMode = interiorMode === 'cutaway' ? 'xray' : (interiorMode === 'xray' ? 'solid' : 'cutaway');
+      syncBtns();
+    });
+    document.getElementById('btn-zoomP').addEventListener('click', () => setPagodaZoom(!pagodaZoomed));
+
+    document.getElementById('tog-earth').addEventListener('click', () => { showEarthLayer = !showEarthLayer; syncBtns(); });
+    document.getElementById('tog-scaff').addEventListener('click', () => { showScaffLayer = !showScaffLayer; syncBtns(); });
+    document.getElementById('tog-pyr').addEventListener('click',   () => { showPyrLayer = !showPyrLayer; syncBtns(); });
+
+    document.getElementById('btn-loop').addEventListener('click',  () => { showVideoLoop = !showVideoLoop; syncBtns(); });
+    document.getElementById('btn-carry').addEventListener('click', () => { showGuides = !showGuides; syncBtns(); });
+    document.getElementById('btn-view').addEventListener('click',  () => {
+      viewIdx = (viewIdx + 1) % VIEW_PRESETS.length;
+      const vp = VIEW_PRESETS[viewIdx];
+      yaw = vp.yaw; pitch = vp.pitch; zoom = vp.zoom; camTarget = [...vp.target];
+      pagodaZoomed = (vp.name === 'Pagoda Closeup');
+      document.getElementById('btn-view').textContent = `View: ${vp.name}`;
+      syncBtns();
+    });
+    document.getElementById('btn-audit').addEventListener('click', () => { auditOpen = !auditOpen; syncBtns(); });
+
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space') { e.preventDefault(); playing = !playing; syncBtns(); }
+      else if (e.code === 'ArrowRight') { curU = (curU + 1) % PERIOD; syncBtns(); }
+      else if (e.code === 'ArrowLeft')  { curU = (curU + PERIOD - 1) % PERIOD; syncBtns(); }
+      else if (e.key === '0') selectStage(null);
+      else if (e.key === 'b' || e.key === 'B') selectStage('before');
+      else if (e.key === '1') selectStage('earth');
+      else if (e.key === 'g' || e.key === 'G') selectStage('pagoda');
+      else if (e.key === '2') selectStage('build');
+      else if (e.key === '3') selectStage('carve');
+      else if (e.key === '4') selectStage('loop');
+      else if (e.key === '5') selectStage('stub');
+      else if (e.key === 'i' || e.key === 'I') document.getElementById('btn-cut').click();
+      else if (e.key === 'z' || e.key === 'Z') document.getElementById('btn-zoomP').click();
+      else if (e.key === 'e' || e.key === 'E') document.getElementById('tog-earth').click();
+      else if (e.key === 'x' || e.key === 'X') document.getElementById('tog-scaff').click();
+      else if (e.key === 'p' || e.key === 'P') document.getElementById('tog-pyr').click();
+      else if (e.key === 'l' || e.key === 'L') document.getElementById('btn-loop').click();
+      else if (e.key === 'r' || e.key === 'R') document.getElementById('btn-carry').click();
+      else if (e.key === 'v' || e.key === 'V') document.getElementById('btn-view').click();
+      else if (e.key === 'a' || e.key === 'A') document.getElementById('btn-audit').click();
+    });
+
+    syncBtns();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

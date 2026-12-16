@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en" class="dark"><head><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark light"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><title>Dao — Studio Futuro</title><link rel="stylesheet" href="./dao.css"></head>
+<body>
+<script>
+// Local files cannot load the gallery's ES modules. Resolve only Dao study IDs.
+if (location.protocol === 'file:') {
+  const study = location.hash.match(/^#([a-z0-9-]+)$/)?.[1]
+    || location.pathname.match(/\/dao\/([a-z0-9-]+)\/(?:index\.html)?$/)?.[1]
+    || 'ase-qi';
+  const player = new URL(study + '/', 'https://futuro.studio/dao/');
+  const params = new URLSearchParams(location.search);
+  if (['ase-qi','harmony','yijing'].includes(params.get('reading'))) player.searchParams.set('reading', params.get('reading'));
+  if (/^\d{1,3}$/.test(params.get('turn'))) player.searchParams.set('turn', params.get('turn'));
+  for(const key of ['hex','line','part'])if(/^\d{1,3}$/.test(params.get(key)))player.searchParams.set(key,params.get(key));
+  document.addEventListener('DOMContentLoaded', () => {
+    const link = document.createElement('a');
+    link.href = player.href;
+    link.textContent = 'Open Dao';
+    document.body.replaceChildren(link);
+  });
+  location.replace(player.href);
+}
+</script>
+<svg width="0" height="0" class="symbols" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5.2"/><path d="m12.8 12.8 4 4"/></symbol>
+  <symbol id="i-index" viewBox="0 0 20 20"><g fill="currentColor" stroke="none"><circle cx="6" cy="6" r="1.8"/><circle cx="14" cy="6" r="1.8"/><circle cx="6" cy="14" r="1.8"/><circle cx="14" cy="14" r="1.8"/></g></symbol>
+  <symbol id="i-chart" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.8"/><circle cx="10" cy="10" r="2.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 20 20"><path d="m3 7 7-4 7 4-7 4z M3 11l7 4 7-4 M3 15l7 4 7-4"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 20 20"><path d="m12 5-5 5 5 5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 20 20"><path d="m7 4 9 6-9 6z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 20 20"><path d="M7 4v12m6-12v12" stroke-width="2.6"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 20 20"><path d="M4 8a6.4 6.4 0 1 1 0 5 M4 3v5h5"/></symbol>
+  <symbol id="i-step" viewBox="0 0 20 20"><path d="m5 4 8 6-8 6z M16 4v12"/></symbol>
+  <symbol id="i-back" viewBox="0 0 20 20"><path d="m15 4-8 6 8 6z M4 4v12"/></symbol>
+  <symbol id="i-eight" viewBox="0 0 20 20"><path d="m2 5 6 5-6 5m7-10 6 5-6 5m8-10v10"/></symbol>
+  <symbol id="i-geometry" viewBox="0 0 20 20"><path d="m10 2 7 4v8l-7 4-7-4V6z M3 6l7 4 7-4m-7 4v8"/></symbol>
+  <symbol id="i-edges" viewBox="0 0 20 20"><path d="m3 15 7-11 7 11-14 0z"/></symbol>
+  <symbol id="i-faces" viewBox="0 0 20 20"><path d="m3 15 7-11 7 11z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-color" viewBox="0 0 20 20"><circle cx="8" cy="8" r="4"/><circle cx="12" cy="8" r="4"/><circle cx="10" cy="12" r="4"/></symbol>
+  <symbol id="i-shading" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6"/><path d="M10 4a6 6 0 0 1 0 12z" fill="currentColor"/></symbol>
+  <symbol id="i-grain" viewBox="0 0 20 20"><path d="M3 7h1m4-4h1m5 2h1m-8 6h1m6-1h1m-4 5h1m-8-1h1m11 2h1" stroke-width="2"/></symbol>
+  <symbol id="i-trails" viewBox="0 0 20 20"><circle cx="15" cy="6" r="2.6"/><circle cx="10" cy="9" r="1.7"/><circle cx="5" cy="13" r="1"/></symbol>
+  <symbol id="i-labels" viewBox="0 0 20 20"><path d="M3 6h14M6 10h8M8 14h4"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="8" ry="3.6" transform="rotate(-32 10 10)"/><circle cx="10" cy="10" r="3"/></symbol>
+  <symbol id="i-interpolate" viewBox="0 0 20 20"><path d="M2 15c4 0 4-10 8-10s4 10 8 10"/></symbol>
+  <symbol id="i-bits" viewBox="0 0 20 20"><circle cx="6" cy="10" r="3"/><circle cx="15" cy="10" r="3" fill="currentColor"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 20 20"><path d="M3 8V4h4m6 0h4v4m0 4v4h-4m-6 0H3v-4"/><circle cx="10" cy="10" r="2"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 20 20"><path d="M9 5 5.5 8H3v4h2.5L9 15z"/><path d="M12.5 7.5a3.8 3.8 0 0 1 0 5m2.5-7.3a7 7 0 0 1 0 9.6"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 20 20"><path d="M9 5 5.5 8H3v4h2.5L9 15zM13 8l4 4m0-4-4 4"/></symbol>
+</svg>
+
+<main aria-label="Dao">
+  <canvas id="world" tabindex="0" aria-label="Live figure. Swipe for another figure, drag to turn, left and right arrows step turns, and space pauses."></canvas>
+  <div id="caption"></div>
+  <button id="crease-handle" type="button" hidden aria-label="Turn the crease between light and dark" title="Drag or use arrow keys to turn the crease"></button>
+  <label id="light-dial" hidden><span id="light-dial-label">Light</span><input id="light-range" type="range" min="0" max="1" step="0.01" value="0.35" aria-label="Superpositional tone: from dark reading to light reading"></label>
+  <label id="treatment" hidden><span id="treatment-name"></span><input id="treatment-range" type="range" min="0" max="4" step="0.05" value="4" aria-label="Treatment: from every drawn shape to dots and lines"></label>
+  <section id="carry-verse" hidden aria-label="Dao De Jing, chapter 42"><small>Dao De Jing · 42</small><div lang="zh-Hant"></div><div class="verse-en"></div><button type="button" id="read-carry-verse">Hear in Mandarin</button></section>
+  <div id="harmony-score" hidden aria-label="Dao De Jing 42, carry reading"><span data-note="Two places empty together as the third fills."><b lang="zh">沖</b>mingle</span><span data-note="The first place fills again."><b lang="zh">氣</b>breath</span><span data-note="Returning to empty turns on its neighbor."><b lang="zh">以</b>thereby</span><span data-note="The first place fills the last open spot below the carry."><b lang="zh">為</b>make</span><span data-note="Eight return to empty as the ninth counts as one."><b lang="zh">和</b>harmony</span><small id="harmony-note"></small></div>
+</main>
+
+<header class="topbar" aria-label="Search, 5-axis locator, and postulates">
+  <div class="search-bar">
+    <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-search"/></svg>
+    <input id="dao-search" type="search" aria-label="Search figures, clusters, isomorphisms, Big Count, or sources" placeholder="Search figures, clusters, isomorphisms…" autocomplete="off" spellcheck="false">
+    <span id="library-count" hidden></span>
+    <button id="search-clear" type="button" aria-label="Clear search" title="Clear search" hidden>×</button>
+  </div>
+
+  <div class="topbar-triad" role="group" aria-label="Big Chart cluster, Big Count, dimension, and abstraction layer">
+    <button id="big-chart-trigger" class="locator-pill" type="button" aria-expanded="false" aria-controls="big-chart" title="Open The Big Chart · see where this visual sits in its cluster (M)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chart"/></svg>
+      <span id="topbar-cluster-label">Dao</span>
+      <span class="locator-sep" aria-hidden="true">·</span>
+      <span id="topbar-bigcount-label">R1:B001</span>
+    </button>
+    <button id="dim-toggle" class="triad-pill" type="button" aria-pressed="false" title="Toggle 2D <-> 3D/4D continuous projection (D)">3D</button>
+    <span class="locator-sep" aria-hidden="true">·</span>
+    <button id="layer-cycle" class="triad-pill" type="button" aria-pressed="false" title="Cycle constructive abstraction layers L0..L6 (Y)">L3</button>
+  </div>
+
+  <button id="light-toggle" class="rule-trigger light-trigger" type="button" aria-label="Light and dark: dark only" title="Light and dark (L): Dark → Crease → Light → Dial">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.35"/>
+      <path id="light-glyph" d="M10 3.5a6.5 6.5 0 0 0 0 13 4.4 6.5 0 0 1 0-13z" fill="currentColor" stroke="none"/>
+    </svg>
+  </button>
+  <button id="sheet-toggle" class="rule-trigger" type="button" aria-label="Figure, 5-axis coordinates, postulates, and layers" title="Figure, 5-axis coordinates, postulates, and layers" aria-expanded="false" aria-controls="study-sheet">
+    <span id="active-rule-badge"></span>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-bits"/></svg>
+  </button>
+</header>
+
+<div class="context-rail">
+  <aside id="change-reader" hidden aria-label="Changes">
+    <select id="hex-choice" aria-label="Figure in received order"></select>
+    <button id="unified-angle" type="button" hidden>Two cubes</button>
+    <button id="reading-angle" type="button" hidden>Sightline</button>
+    <a id="hex-text" target="_blank" rel="noopener noreferrer">Text ↗</a>
+    <a id="shell-reading" href="/dao/nested-spheres-carry/?reading=ase-qi" hidden>Àṣẹ / Qì</a>
+    <a id="book-reading" href="/dao/nested-spheres-carry/?reading=yijing" hidden>周易 · Changes</a>
+    <a id="harmony-reading" href="/dao/nested-spheres-carry/?reading=harmony" hidden>沖氣以為和</a>
+    <a id="hex-unified" data-study="iching-unified-perspective" href="#iching-unified-perspective" hidden>Cubes &amp; lines</a>
+    <a id="hex-xiantian" data-study="xiantian-circle-square" href="#xiantian-circle-square" hidden>Circle &amp; square</a>
+    <a id="hex-shells" data-study="king-wen-nested-spheres" href="#king-wen-nested-spheres" hidden>Nested shells</a>
+    <a id="hex-sequence" data-study="king-wen-six-dots" href="#king-wen-six-dots" hidden>Sixty-four turns</a>
+    <a id="hex-projection" data-study="hexagram-projection" href="#hexagram-projection" hidden>Sightline</a>
+    <a id="hex-pairs-3d" data-study="king-wen-pairs-3d" href="#king-wen-pairs-3d" hidden>Paired solids</a>
+    <a id="hex-pairs" data-study="king-wen-pairs" href="#king-wen-pairs" hidden>Thirty-two pairs</a>
+    <a id="hex-cycle" data-study="return-waxing-waning" href="#return-waxing-waning" hidden>Twelve turns</a>
+    <a id="hex-atlas" data-study="i-ching-64" href="#i-ching-64">Atlas</a>
+    <a data-study="tree-3d" href="#tree-3d">Helical tree</a>
+  </aside>
+  <div id="voiced-controls" hidden>
+    <select id="voiced-passage" aria-label="Passage"><option value="">Passages</option><option value="35">Decrease</option><option value="49">Increase</option><option value="255">Èjì Ogbè</option><option value="256">Harmony</option></select>
+    <select id="voiced-voice" aria-label="Narration voice" title="Narration voice"></select>
+    <input type="range" min="0" max="256" step="1" value="0" id="voiced-turn" aria-label="Counter turn">
+    <button type="button" id="voiced-sound" aria-label="Mute narration" aria-pressed="false" title="Mute narration">♪</button>
+  </div>
+</div>
+
+<section id="book" hidden aria-label="Book of Changes">
+  <div id="book-tools"><select id="book-chapter" aria-label="Figure or wing"></select><select id="book-passage" aria-label="Line or note"></select><button type="button" id="book-view" aria-label="Switch figure">Spheres</button><button type="button" id="book-speech" lang="zh-Hant" aria-label="Read aloud in Mandarin" title="Read aloud in Mandarin" aria-pressed="false">朗讀</button><button id="book-flip" hidden type="button" aria-label="Flip this line">⇄</button></div>
+  <div id="book-copy"><div id="book-prose"><div id="book-zh" lang="zh-Hant" aria-label="Chinese text"></div><p id="book-en"></p></div><small id="book-voice-status" role="status" hidden></small><div id="book-note"></div><div class="book-links"><a id="book-lookup" aria-label="Character entry for selected Chinese text" target="_blank" rel="noopener"></a> · <a id="book-source" target="_blank" rel="noopener">James Legge ↗</a></div></div>
+</section>
+
+<nav class="dock" aria-label="Transport">
+  <button id="index-toggle" class="dock-btn" type="button" aria-label="Figures" title="Figures" aria-expanded="false" aria-controls="library"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-index"/></svg></button>
+  <button id="previous-turn" class="dock-btn" type="button" aria-label="Previous turn" title="Previous turn"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-prev"/></svg></button>
+  <button id="play" class="dock-btn" type="button" aria-label="Play" title="Play"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-play"/></svg></button>
+  <button id="step" class="dock-btn" type="button" aria-label="Next turn" title="Next turn"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-next"/></svg></button>
+</nav>
+
+<section id="library" class="panel" role="dialog" aria-modal="true" aria-label="Figures" hidden>
+  <header class="library-header">
+    <div class="org-row">
+      <button id="open-big-chart-lib" class="org-pill chart-jump-pill" type="button" title="Open The Big Chart constellation map (M)">◎ Big Chart</button>
+      <span class="strip-sep" aria-hidden="true">·</span>
+      <div id="scope-tabs" class="pill-strip" role="group" aria-label="Scope"></div>
+      <span class="strip-sep" aria-hidden="true">·</span>
+      <div id="order-tabs" class="pill-strip" role="group" aria-label="Order"></div>
+    </div>
+    <div class="org-row">
+      <div id="layer-filters" class="pill-strip" role="group" aria-label="Abstraction Layers L0..L6"></div>
+      <span class="strip-sep" aria-hidden="true">·</span>
+      <div id="dim-filters" class="pill-strip" role="group" aria-label="Dimensions 1D..4D"></div>
+      <span class="strip-sep" aria-hidden="true">·</span>
+      <div id="iso-filters" class="pill-strip" role="group" aria-label="Structural Isomorphisms"></div>
+    </div>
+    <div class="org-row">
+      <div id="rule-filters" class="pill-strip" role="group" aria-label="Postulates"></div>
+      <button id="reset-filters" class="filter-reset" type="button" hidden>Clear</button>
+    </div>
+    <div id="library-tabs" class="filter-tabs" role="tablist" aria-label="Big Chart Clusters"></div>
+    <div id="library-readout" class="library-readout" aria-live="polite"></div>
+  </header>
+  <div id="index" class="grid"></div>
+  <nav class="index-collections" aria-label="Notebooks">
+    <a href="/dao/dictionary/">Dictionary</a>
+    <a href="/dao/glyph-die/">Glyph die &amp; Wordcel</a>
+    <a href="/dao/glyphs/reader/">Symbol reader</a>
+    <a href="/dao/coin-figure/">Coin &amp; SO(4) plates</a>
+    <a href="/dao/ladder-family/">Three axes &amp; ladders</a>
+    <a href="/dao/drafts/">Working plates</a>
+    <a href="/dao/clippings/">Clippings</a>
+  </nav>
+</section>
+
+<section id="big-chart" class="panel big-chart-panel" role="dialog" aria-modal="true" aria-label="The Big Chart · 5-Axis Constellation Map" hidden>
+  <header class="big-chart-header">
+    <div class="org-row">
+      <div id="bc-clusters" class="pill-strip" role="group" aria-label="Clusters in The Big Chart"></div>
+      <button id="bc-close" class="org-pill bc-close-btn" type="button" aria-label="Close The Big Chart">Close ×</button>
+    </div>
+    <div class="org-row">
+      <div id="bc-layers" class="pill-strip" role="group" aria-label="Layers L0..L6"></div>
+      <span class="strip-sep" aria-hidden="true">·</span>
+      <div id="bc-dims" class="pill-strip" role="group" aria-label="Dimensions 1D..4D"></div>
+      <span class="strip-sep" aria-hidden="true">·</span>
+      <div id="bc-isos" class="pill-strip" role="group" aria-label="Isomorphisms"></div>
+      <span class="strip-sep" aria-hidden="true">·</span>
+      <button id="bc-drafts-toggle" class="org-pill" type="button" aria-pressed="true">● Drafts</button>
+      <label class="bc-scrubber">
+        <span id="bc-beat-label">R0002:B0179 (All)</span>
+        <input id="bc-beat-range" type="range" min="1" max="179" value="179" aria-label="Scrub Big-Count timeline R0001:B0001 to R0002:B0179">
+      </label>
+    </div>
+  </header>
+  <canvas id="big-chart-canvas" aria-label="Constellation of all Dao visualizations across ten clusters, seven abstraction shells, dimensions, Big-Count drafts, and isomorphism chords."></canvas>
+  <div id="big-chart-caption" class="big-chart-caption" aria-live="polite"></div>
+</section>
+
+<section id="study-sheet" class="panel sheet" role="dialog" hidden aria-labelledby="history-title">
+  <div class="sheet-head">
+    <h2 tabindex="-1" id="history-title"></h2>
+    <output id="register" aria-live="off" title="Place register">
+      <span id="binary-dots" aria-hidden="true"></span>
+      <span id="binary-word"></span>
+    </output>
+  </div>
+  <p id="history-meta"></p>
+  <div id="draft-lineage" class="draft-lineage" hidden></div>
+
+  <div class="rule-block axis-block" id="axis-cluster-block">
+    <div class="rule-head">
+      <span>5 · Big Chart Cluster · <code id="axis-cluster-name"></code></span>
+      <div class="rule-head-actions">
+        <button id="axis-open-chart" type="button">Locate in Big Chart ◎</button>
+        <button id="axis-browse-cluster" type="button">Cluster →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rule-block axis-block" id="axis-bigcount-block">
+    <div class="rule-head">
+      <span>1 · Big-Count Draft · <code id="axis-bigcount-code"></code></span>
+      <div class="rule-head-actions">
+        <button id="axis-prev-draft" type="button">← Earlier</button>
+        <button id="axis-next-draft" type="button">Later →</button>
+      </div>
+    </div>
+    <div id="axis-draft-steps" class="rule-chips" role="group" aria-label="Time-ordered drafts in this lineage"></div>
+  </div>
+
+  <div class="rule-block axis-block" id="axis-ladder-block">
+    <div class="rule-head">
+      <span>2 &amp; 3 · Layer <code id="axis-layer-code"></code> · Dim <code id="axis-dim-code"></code></span>
+      <button id="axis-toggle-2d3d" type="button">Toggle 2D↔3D</button>
+    </div>
+    <div id="axis-layer-chips" class="rule-chips" role="group" aria-label="Abstraction Layers L0..L6"></div>
+  </div>
+
+  <div class="rule-block axis-block" id="axis-iso-block">
+    <div class="rule-head">
+      <span>4 · Isomorphism · <code id="axis-iso-code"></code></span>
+      <button id="axis-browse-iso" type="button">All twins →</button>
+    </div>
+    <div id="axis-iso-peers" class="rule-chips" role="group" aria-label="Structurally isomorphic visuals in other clusters"></div>
+  </div>
+
+  <div class="rule-block">
+    <div class="rule-head">
+      <span>Postulates · <code id="study-bitword"></code></span>
+      <button id="browse-same-rules" type="button">Same rule →</button>
+    </div>
+    <div id="study-bit-buttons" class="rule-chips" role="group" aria-label="Flip a postulate to step to the nearest figure"></div>
+  </div>
+
+  <div class="rule-block dictionary-block" id="dictionary-block">
+    <div class="rule-head">
+      <span>Formal Dictionary · <code id="dictionary-station-count"></code></span>
+      <a id="dictionary-open-link" class="rule-head-link" href="/dao/dictionary/">Dictionary ↗</a>
+    </div>
+    <div id="dictionary-stations" class="dictionary-stations"></div>
+  </div>
+
+  <p id="history-note"></p>
+  <p id="history-view"></p>
+  <p id="history-source"></p>
+
+  <button id="pair-choice" class="pair-btn" type="button" hidden></button>
+  <div id="line-choices" hidden><span>Flip line</span></div>
+
+  <div class="rule-block doremi-block" id="doremi-block">
+    <div class="rule-head">
+      <span>Scale · <code id="doremi-key-label">C · 256 Hz</code></span>
+      <div id="doremi-keys" class="doremi-pills" role="group" aria-label="Movable tonic"></div>
+    </div>
+    <div id="doremi-instruments" class="rule-chips" role="group" aria-label="Instruments"></div>
+  </div>
+
+  <div class="tools">
+    <button id="sound-toggle" type="button" aria-label="Sound the counter" title="Sound the counter" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-mute"/></svg></button>
+    <button id="restore-view" type="button" aria-label="First sightline" title="First sightline"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-restore"/></svg></button>
+    <button id="reset" type="button" aria-label="Return to zero" title="Return to zero"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-reset"/></svg></button>
+    <button id="next-shell" type="button" aria-label="Step eight turns" title="Step eight turns"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-eight"/></svg></button>
+    <button id="bits-only" type="button" aria-label="Places only" title="Places only" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-bits"/></svg></button>
+  </div>
+  <div id="switches" class="tools switches-row" role="group" aria-label="Layers"></div>
+
+  <div class="history-nav">
+    <button id="previous-study" type="button">← Previous</button>
+    <div class="sheet-links">
+      <a href="/dao/dictionary/">Dictionary ↗</a>
+      <a href="/dao/glyph-die/">Glyph die ↗</a>
+      <a href="/dao/coin-figure/">Coins ↗</a>
+      <a href="/dao/ladder-family/">Ladders ↗</a>
+      <a href="/dao/drafts/">Plates ↗</a>
+      <a href="/dao/clippings/">Clippings ↗</a>
+    </div>
+    <button id="next-study" type="button">Next →</button>
+  </div>
+</section>
+
+<span id="cycle-transport" hidden><button id="cycle-step" type="button" hidden></button></span>
+<script defer src="/motion/three.min.js"></script><script type="module" src="./dao.js"></script></body></html>

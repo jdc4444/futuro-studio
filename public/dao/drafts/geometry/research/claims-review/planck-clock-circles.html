@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The counter as a clock of circles</title>
+<style>body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;padding:0 1rem;color:#191919}.lab{font-size:13px;color:#5f5e5a}</style>
+<p class="lab">Review 13.259, with planck_clock.py. An alt of planck-clock.html, drawn with circles at his asking. Each circle is one place of the counter, one tick a Planck time; its dot goes once round in two flips, so each circle turns half as fast as the one inside it. Eight circles near one second move. Nothing here says time comes in such ticks; the tick is a choice of unit.</p>
+<svg id="cc" width="100%" viewBox="0 0 680 430" role="img"><title>The counter as a clock of circles</title></svg>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('cc'),cx=250,cy=215,TP=5.3912e-44;
+function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;svg.appendChild(e);return e;}
+el('circle',{cx:cx,cy:cy,r:44,fill:'#b4b2a9',opacity:0.5});
+el('text',{x:cx,y:cy-4,'text-anchor':'middle','font-size':12,fill:'#191919'},'143 faster');
+el('text',{x:cx,y:cy+12,'text-anchor':'middle','font-size':12,fill:'#191919'},'circles');
+var places=[143,144,145,146,147,148,149,150],dots=[],r0=58,step=15;
+for(var i=0;i<places.length;i++){var r=r0+i*step;el('circle',{cx:cx,cy:cy,r:r,fill:'none',stroke:'#b4b2a9','stroke-width':1});dots[i]=el('circle',{cx:cx,cy:cy-r,r:5,fill:'#191919'});}
+for(var j=0;j<6;j++){el('circle',{cx:cx,cy:cy,r:178+j*5,fill:'none',stroke:'#d3d1c7','stroke-width':1});}
+function row(y,a,b){el('text',{x:470,y:y,'font-size':13,fill:'#191919'},a);el('text',{x:470,y:y+16,'font-size':12,fill:'#5f5e5a'},b);}
+row(60,'Centre','down to one Planck time');
+row(110,'Innermost moving dot','once round in 1.2 seconds');
+row(160,'Each circle outward','half as fast as the one inside');
+row(210,'Outermost moving dot','once round in 2.6 minutes');
+row(260,'Thin outer circles','52 more: day, year, a life,');
+el('text',{x:470,y:292,'font-size':12,fill:'#5f5e5a'},'the age of the universe');
+row(330,'Second circle, one turn','about light to the Moon and back');
+var start=Date.now();
+function tick(){var s=(Date.now()-start)/1000;for(var i=0;i<places.length;i++){var turn=Math.pow(2,places[i]+1)*TP,a=2*Math.PI*((s/turn)%1),r=r0+i*step;dots[i].setAttribute('cx',(cx+r*Math.sin(a)).toFixed(1));dots[i].setAttribute('cy',(cy-r*Math.cos(a)).toFixed(1));}}
+setInterval(tick,40);tick();
+})();
+</script>

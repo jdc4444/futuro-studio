@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Eight-Rung Generative Ladder — Formal Bridges &amp; Empirical Boundaries</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #121722;
+    --panel2: #171e2c;
+    --border: #253047;
+    --text: #e6edf7;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --wall: #f87171;
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #111726 0%, #0b0e14 100%);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.22rem; font-weight: 650; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.88rem; }
+  .badge-pass {
+    background: rgba(52, 211, 153, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: var(--ok);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 295px 1fr;
+    min-height: calc(100vh - 82px);
+  }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  nav {
+    border-right: 1px solid var(--border);
+    background: var(--panel);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rung-btn {
+    text-align: left;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 11px 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .rung-btn:hover { border-color: #3b4d71; }
+  .rung-btn.active {
+    border-color: var(--accent);
+    background: rgba(96, 165, 250, 0.12);
+    box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.25);
+  }
+  .rung-btn .r-tag {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .rung-btn .r-title { font-size: 0.9rem; font-weight: 600; margin-top: 2px; }
+  .rung-btn .r-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+  main { padding: 24px 28px; max-width: 1180px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+  }
+  @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+  h2 { margin: 0 0 6px; font-size: 1.18rem; }
+  h3 { margin: 0 0 10px; font-size: 0.94rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+  .pill {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .pill.derived { background: rgba(52, 211, 153, 0.14); color: var(--ok); border: 1px solid rgba(52, 211, 153, 0.35); }
+  .pill.bridge { background: rgba(167, 139, 250, 0.15); color: var(--violet); border: 1px solid rgba(167, 139, 250, 0.38); }
+  .pill.wall { background: rgba(248, 113, 113, 0.14); color: var(--wall); border: 1px solid rgba(248, 113, 113, 0.38); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+  label.toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 0.86rem;
+    font-weight: 550;
+  }
+  input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
+  input[type="range"] { accent-color: var(--accent); }
+  canvas {
+    width: 100%;
+    height: 350px;
+    background: #080b10;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: block;
+  }
+  .kv-list { display: grid; gap: 8px; font-size: 0.85rem; }
+  .kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px;
+    background: var(--panel2);
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+  .kv span.k { color: var(--muted); }
+  .kv span.v { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; }
+  .status-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    font-size: 0.85rem;
+  }
+  .status-box.ok { background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.35); color: #bbf7d0; }
+  .status-box.wall { background: rgba(248, 113, 113, 0.11); border: 1px solid rgba(248, 113, 113, 0.4); color: #fecaca; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: rgba(255,255,255,0.07);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.83em;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>The Eight-Rung Generative Ladder: From <code>Way</code> to Gauge-Higgs, Mitosis &amp; Regge Gravity</h1>
+    <p>Interactive formal bridge &amp; boundary falsification lab — toggle each axiom bridge to test where naive shortcuts break</p>
+  </div>
+  <div class="badge-pass" id="suiteBadge">25/25 Checks · 8 Rungs Live</div>
+</header>
+
+<div class="layout">
+  <nav id="rungNav"></nav>
+  <main>
+    <div class="card">
+      <h2 id="rungHeading"></h2>
+      <div class="pill-row" id="rungPills"></div>
+      <p id="rungSummary" style="margin:0;color:var(--muted);font-size:0.91rem;"></p>
+    </div>
+
+    <div class="controls" id="rungControls"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 id="canvasTitle">Live Structural &amp; Physical Canvas</h3>
+        <canvas id="simCanvas" width="680" height="380"></canvas>
+      </div>
+      <div class="card">
+        <h3>Live Invariants &amp; Boundary Readout</h3>
+        <div class="kv-list" id="metricsList"></div>
+        <div id="verdictBox" class="status-box ok"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="./generative_ladder.js"></script>
+<script>
+(function () {
+  const L = window.GenerativeLadder;
+  const nav = document.getElementById('rungNav');
+  const heading = document.getElementById('rungHeading');
+  const pills = document.getElementById('rungPills');
+  const summary = document.getElementById('rungSummary');
+  const controls = document.getElementById('rungControls');
+  const canvasTitle = document.getElementById('canvasTitle');
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const metricsList = document.getElementById('metricsList');
+  const verdictBox = document.getElementById('verdictBox');
+
+  const RUNGS = [
+    {
+      id: 1,
+      tag: 'Rung 1 · Computation',
+      title: '43-Word Way & Self-Handoff',
+      sub: 'Rule 3 reflection vs 2^L search horizon',
+      pills: [
+        ['derived', 'Derived: 129,958 S/K Completeness'],
+        ['bridge', 'Axiom A1.3: Fork Inspection (Line 3)'],
+        ['wall', 'Wall W1: 2^L Enumeration Horizon'],
+      ],
+      desc: 'Three pure-word Tree Calculus lines (43 words, 7 distinct words) provide universal rewriting, structural tree equality (treeEq), and native K-erasure generational handoff (gen0 -> gen1). Dropping Line 3 leaves 2-rule S/K blind to internal tree structure.',
+    },
+    {
+      id: 2,
+      tag: 'Rung 2 · Symbols & Color',
+      title: 'Q3, Star of David, Etz Chaim & RGB',
+      sub: '8V/12E vs 10V/22E + CIE 3-cone metamers',
+      pills: [
+        ['derived', 'Derived: Dual Tetrahedra -> Hexagram & 3 Pillars'],
+        ['bridge', 'Axiom A2.2–2.3: 2-Cube+BCC+Cout & 3-Cone LMS'],
+        ['wall', 'Wall W2: Q3 != Etz Chaim; Metamerism'],
+      ],
+      desc: 'Projecting {0,1}^3 down [1,1,1] collapses Black/White onto the central grayscale axis and projects the 6 off-axis corners to the Star of David (RGB + CMY triangles) across 3 vertical pillars. Reaching Kircher’s 10-node, 22-edge, 16-triangle Tree of Life requires the 2-cube + BCC (1/2,1/2,1/2) + Carry-Out extension; [0,1]^3 RGB encodes human 3-cone metamers, not physical spectra.',
+    },
+    {
+      id: 3,
+      tag: 'Rung 3 · 3D & Continuum',
+      title: 'BCC Nyquist & O_h -> SO(3) Limit',
+      sub: '74.05% FCC dual & ungridded R^3 != H',
+      pills: [
+        ['derived', 'Derived: 29.3% BCC Savings & Kuhn-Maubach'],
+        ['bridge', 'Axiom A3.2: Metric Cauchy Completion'],
+        ['wall', 'Wall W3: Removing Grid -> R^{3N}, NOT (C^2)^{xN}'],
+      ],
+      desc: 'Adding the (1/2,1/2,1/2) body center achieves optimal 74.05% FCC Fourier sphere packing. Dyadic refinement 2^{-k} L_BCC drives rotational anisotropy -> 0, restoring continuous SO(3) Euclidean space R^3—whose 8-particle state dimension is 24, not quantum Hilbert dimension 256.',
+    },
+    {
+      id: 4,
+      tag: 'Rung 4 · Quantum Lift',
+      title: 'Hilbert Space & Unitary Way Dilation',
+      sub: 'Complex interference, Bell CHSH & Stinespring K',
+      pills: [
+        ['bridge', 'Axiom A4.1–4.3: l^2(S,C), Tensor Product & Unitarity'],
+        ['derived', 'Derived: Destructive Interference & CHSH 2*sqrt(2)'],
+        ['wall', 'Wall W4: Bare Way Rule 1 (K) Violates Unitarity'],
+      ],
+      desc: 'Quantum superposition requires complex phase cancellation and unitary (reversible) operators. Bare Way Rule 1 (Way Way a b -> a) discards b irreversibly (U*U != I); lifting it requires a Stinespring ancilla register |a,b,e> -> |a,e,b>, turning K-erasure into environment entanglement (1 bit of decoherence entropy).',
+    },
+    {
+      id: 5,
+      tag: 'Rung 5 · Chemistry',
+      title: 'Quantum Leaps & 2n^2 Pauli Shells',
+      sub: 'SO(3) x SU(2) antisymmetry vs 2^n doubling',
+      pills: [
+        ['bridge', 'Axiom A5.1–5.2: 1/r Coulomb & Spin-1/2 Antisymmetry'],
+        ['derived', 'Derived: 2n^2 = 2,8,18,32 & Noble Gases'],
+        ['wall', 'Wall W5: 2^n Fails at n=3 (16 != 18); Bosonic Collapse'],
+      ],
+      desc: 'Naive binary doubling gives 2, 4, 8, 16, 32, whereas atomic shells hold 2n^2 = 2, 8, 18, 32, 50 from SO(3) spherical harmonics (n^2) times SU(2) spin-1/2 (x2). Without Pauli exclusion, Carbon collapses from tetravalent 1s2 2s2 2p2 to bosonic 1s6 with zero valence chemistry.',
+    },
+    {
+      id: 6,
+      tag: 'Rung 6 · Relativistic QFT',
+      title: 'BCC Dirac QCA & Electroweak Higgs',
+      sub: 'Emergent light-cone + SU(2)xU(1) symmetry breaking',
+      pills: [
+        ['bridge', 'Axiom A6.1–6.3: Unitary Spinor Walk, Gauge Links & mu^2 < 0'],
+        ['derived', 'Derived: Dirac omega = sqrt(k^2+m^2), W/Z Mass, m_gamma = 0'],
+        ['wall', 'Wall W6: mu^2 >= 0 or Ungauged -> Massless W/Z'],
+      ],
+      desc: '3-axis spin-dependent binary shifts hop strictly across the 8 BCC corners (+-1,+-1,+-1) with machine-exact unitarity, recovering relativistic Lorentzian Dirac dispersion at small |k|. Coupling an SU(2)xU(1) doublet with mu^2 < 0 breaks vacuum symmetry to |Phi_0| = v/sqrt(2), giving mass to W+-, Z0, and Higgs while keeping the photon strictly massless.',
+    },
+    {
+      id: 7,
+      tag: 'Rung 7 · Biology',
+      title: 'Spatial Mitosis & Landauer Ledger',
+      sub: '[7,4] Hamming repair & non-equilibrium dG > 0',
+      pills: [
+        ['bridge', 'Axiom A7.1–7.3: Membrane Fission, Parity Repair & Free Energy'],
+        ['derived', 'Derived: 1 -> 2 -> 4 -> 8 -> 16 Viable Clonal Lineage'],
+        ['wall', 'Wall W7: Eigen Error Catastrophe & Equilibrium Arrest'],
+      ],
+      desc: 'Physical mitosis extends Way’s logical self-handoff with spatial compartment fission, [7,4] Hamming parity repair against thermal bit-flips, and chemical free energy paying Landauer’s k_B T ln 2 erasure cost. Zero free energy arrests division at 1 cell; disabling repair collapses viability.',
+    },
+    {
+      id: 8,
+      tag: 'Rung 8 (+7) · Gravity',
+      title: 'Regge Pyramid Angle-Gap Gravity',
+      sub: 'BCC flat 360° vs mass deficit & ray bending',
+      pills: [
+        ['derived', 'Derived: BCC 90°x4 & 60°x6 = 0° Flat Deficit; Schlafli Identity'],
+        ['bridge', 'Axiom A8.1–8.3: Dynamic Edge Lengths, Regge Action & Causal Time'],
+        ['wall', 'Wall W8: Regular Pyramids Leave +7.36° Gap; Euclidean 4D Crumples'],
+      ],
+      desc: 'Five regular equi-edged pyramids fail to tile flat 3D space (+7.356° gap), whereas your BCC (1/2,1/2,1/2) pyramids tile flat space with exact 90° (x4) and 60° (x6) dihedrals (0° gap). Letting edge lengths flex around mass opens a 1/r Regge deficit angle wedge that bends passing light rays without background coordinates.',
+    },
+  ];
+
+  const state = {
+    activeRung: 1,
+    r1Rule3: true,
+    r2ExtendEtz: true,
+    r3Level: 6,
+    r4Stinespring: true,
+    r5Pauli: true,
+    r6MuNeg: true,
+    r6Gauged: true,
+    r7Repair: true,
+    r7Energy: true,
+    r8FlexEdges: true,
+    r8CausalTime: true,
+    r8Mass: 0.12,
+  };
+
+  function setMetrics(rows, ok, msg) {
+    metricsList.innerHTML = rows.map(([k, v]) => `<div class="kv"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
+    verdictBox.className = 'status-box ' + (ok ? 'ok' : 'wall');
+    verdictBox.innerHTML = msg;
+  }
+
+  function clearCanvas() {
+    ctx.fillStyle = '#080b10';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function renderRung1() {
+    canvasTitle.textContent = '43-Word Disjoint Tree Calculus & Self-Handoff Provenance';
+    controls.innerHTML = `
+      <label class="toggle"><input type="checkbox" id="c_r1" ${state.r1Rule3 ? 'checked' : ''}/> Enable Line 3 (<code>Way (Way one two) three all -> (all one) two</code>)</label>
+    `;
+    document.getElementById('c_r1').onchange = (e) => { state.r1Rule3 = e.target.checked; render(); };
+
+    const res = L.runRung1Demo(state.r1Rule3);
+    clearCanvas();
+    const lines = L.WAY_SPEC_43.split('\n');
+    ctx.font = '12.5px ui-monospace, Menlo, monospace';
+    lines.forEach((ln, idx) => {
+      const enabled = idx < 2 || state.r1Rule3;
+      ctx.fillStyle = enabled ? 'rgba(96,165,250,0.13)' : 'rgba(248,113,113,0.10)';
+      ctx.strokeStyle = enabled ? '#3b82f6' : '#ef4444';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(22, 24 + idx * 54, 636, 40, 8);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = enabled ? '#e2e8f0' : '#fca5a5';
+      ctx.fillText(`Line ${idx + 1}: ` + (ln.length > 74 ? ln.slice(0, 74) + '…' : ln), 34, 49 + idx * 54);
+    });
+
+    // Draw gen0 -> gen1 handoff diagram
+    const boxes = [
+      { x: 60, label: 'Tick 0: seed_0', gen: 'gen0', color: '#60a5fa', active: true },
+      { x: 265, label: 'Tick 1: treeEq != me', gen: 'gen0', color: '#60a5fa', active: true },
+      { x: 470, label: state.r1Rule3 ? 'Tick 2: seed_1 (gen0 wiped)' : 'Tick 2: BLOCKED (no triage)', gen: state.r1Rule3 ? 'gen1' : 'blind', color: state.r1Rule3 ? '#34d399' : '#f87171', active: state.r1Rule3 },
+    ];
+    boxes.forEach((b, i) => {
+      ctx.fillStyle = b.active ? 'rgba(52,211,153,0.12)' : 'rgba(248,113,113,0.12)';
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(b.x, 225, 165, 95, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f8fafc'; ctx.font = '600 12px Inter, sans-serif';
+      ctx.fillText(b.label, b.x + 12, 255);
+      ctx.fillStyle = b.color; ctx.font = '12px ui-monospace, monospace';
+      ctx.fillText(`Origin: [${b.gen}]`, b.x + 12, 282);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(i === 2 && state.r1Rule3 ? '0 gen0 leaves left' : 'State preserved', b.x + 12, 304);
+      if (i < 2) {
+        ctx.strokeStyle = '#64748b'; ctx.beginPath();
+        ctx.moveTo(b.x + 168, 272); ctx.lineTo(boxes[i + 1].x - 6, 272); ctx.stroke();
+      }
+    });
+
+    setMetrics([
+      ['Total / Distinct Words', '43 words / 7 distinct'],
+      ['S/K 8-Leaf Benchmark', '129,958 trees · 0 failures'],
+      ['Fork Inspection (Line 3)', res.canInspectForks ? 'ENABLED' : 'BLIND (Extensional Only)'],
+      ['Tick 1 -> Tick 2 Provenance', res.handoffSucceeded ? '[gen0] -> [gen1]' : 'Handoff Blocked'],
+      ['Sequential Search Horizon', res.miniSeedLeaves ? `~2^${res.sequentialSearchLog2Ticks} prefixes` : 'N/A'],
+    ], res.handoffSucceeded, res.handoffSucceeded
+      ? '<strong>Theorem Verified:</strong> Line 3 unlocks structural self-recognition (<code>treeEq</code>) and Line 1 erases <code>seed_0</code> natively. Unassisted sequential counting from 0 still faces the exponential 2^L enumeration horizon.'
+      : '<strong>Boundary Wall Hit (W1.1):</strong> Without Line 3, 2-rule S/K cannot open 2-child forks <code>((Way a) b)</code> to compare a candidate tree against <code>me</code>.');
+  }
+
+  function renderRung2() {
+    canvasTitle.textContent = '[1,1,1] Star of David / Kircher Etz Chaim & Exact Physical Metamers';
+    controls.innerHTML = `
+      <label class="toggle"><input type="checkbox" id="c_r2" ${state.r2ExtendEtz ? 'checked' : ''}/> Apply Axiom A2.2 (2-Cube + BCC <code>Tiferet</code> + Carry-Out <code>Malkuth</code> Extension)</label>
+    `;
+    document.getElementById('c_r2').onchange = (e) => { state.r2ExtendEtz = e.target.checked; render(); };
+
+    const g = L.analyzeSymbolicGraphs(state.r2ExtendEtz);
+    const col = L.analyzeTrichromaticColor(true);
+    clearCanvas();
+
+    // Left half: Projected Q3 Star of David OR 10-node Kircher Etz Chaim
+    ctx.fillStyle = '#94a3b8'; ctx.font = '600 12px Inter, sans-serif';
+    ctx.fillText(state.r2ExtendEtz ? 'Kircher Etz Chaim (10V, 22E, 16 Triangles)' : 'Hollow Cube Q3 down [1,1,1] (8V, 12E, 0 Triangles)', 24, 26);
+
+    if (!state.r2ExtendEtz) {
+      const cx = 175, cy = 200, R = 115;
+      const pts = g.q3Projected.map((p) => ({ ...p, x: cx + p.u * R, y: cy - p.v * R }));
+      // Draw Even & Odd triangles
+      const drawTri = (ids, stroke) => {
+        ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.beginPath();
+        ids.forEach((id, idx) => { const p = pts[id]; idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); });
+        ctx.closePath(); ctx.stroke();
+      };
+      drawTri([1, 2, 4], '#f87171'); // Odd RGB primaries
+      drawTri([3, 5, 6], '#38bdf8'); // Even CMY secondaries
+      pts.forEach((p) => {
+        ctx.fillStyle = `rgb(${p.bits[0]*255},${p.bits[1]*255},${p.bits[2]*255})`;
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.id === 0 || p.id === 7 ? 9 : 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '11px ui-monospace, monospace';
+        ctx.fillText(p.bits.join(''), p.x + 10, p.y + 4);
+      });
+    } else {
+      const pos = {
+        1:[175,55], 2:[245,95], 3:[105,95], 4:[245,165], 5:[105,165],
+        6:[175,200], 7:[245,255], 8:[105,255], 9:[175,295], 10:[175,348]
+      };
+      ctx.strokeStyle = 'rgba(167,139,250,0.48)'; ctx.lineWidth = 1.6;
+      g.etzEdges.forEach(([a, b]) => {
+        ctx.beginPath(); ctx.moveTo(pos[a][0], pos[a][1]); ctx.lineTo(pos[b][0], pos[b][1]); ctx.stroke();
+      });
+      g.etzNodes.forEach((n) => {
+        const [x, y] = pos[n.id];
+        ctx.fillStyle = n.id === 6 ? '#fbbf24' : (n.id >= 7 ? '#a78bfa' : '#60a5fa');
+        ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '10.5px Inter, sans-serif';
+        ctx.fillText(`${n.id}`, x - 3, y - 12);
+      });
+    }
+
+    // Right half: Metamerism spectrum plot (Monochromatic 580nm Yellow vs RGB Tri-band Mixture)
+    ctx.fillStyle = '#94a3b8'; ctx.font = '600 12px Inter, sans-serif';
+    ctx.fillText('Metamer Wall: Different Spectra, Identical RGB', 365, 26);
+    const ox = 365, oy = 320, pw = 285, ph = 230;
+    ctx.strokeStyle = '#334155'; ctx.strokeRect(ox, oy - ph, pw, ph);
+    const gauss = (x, mu, s) => Math.exp(-0.5 * ((x - mu) / s) ** 2);
+    const drawSpec = (fn, color) => {
+      ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const wl = 380 + 5 * i;
+        const val = Math.min(1.25, fn(wl));
+        const x = ox + (i / 80) * pw, y = oy - (val / 1.25) * ph;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    };
+    const [wR, wG, wB] = col.metamerWeights;
+    drawSpec((wl) => gauss(wl, 580, 7), '#facc15');
+    drawSpec((wl) => wR * gauss(wl, 625, 8) + wG * gauss(wl, 535, 8) + wB * gauss(wl, 450, 8), '#34d399');
+    ctx.fillStyle = '#facc15'; ctx.fillText('— Pure 580nm Yellow Laser', ox + 12, oy - ph + 22);
+    ctx.fillStyle = '#34d399'; ctx.fillText('— 625nm + 535nm + 450nm Mix (0 at 580nm)', ox + 12, oy - ph + 42);
+    ctx.fillStyle = '#e5b80b';
+    ctx.fillRect(ox + 12, oy + 14, 125, 26);
+    ctx.fillRect(ox + 150, oy + 14, 125, 26);
+    ctx.fillStyle = '#0b0e14'; ctx.font = '700 11px Inter, sans-serif';
+    ctx.fillText('Eye Swatch A', ox + 36, oy + 31);
+    ctx.fillText('Eye Swatch B', ox + 174, oy + 31);
+
+    setMetrics([
+      ['Q3 Graph (Vertices / Edges / Triangles)', '8V / 12E / 0 tri'],
+      ['Kircher Etz Chaim Graph', '10V / 22E / 16 tri'],
+      ['3 Isometric Pillars u = (R-G)/sqrt(2)', '-0.7071, 0, +0.7071'],
+      ['Physical Spectrum L2 Distance ||I1 - I2||', col.physicalSpectrumL2Distance.toFixed(4)],
+      ['Human 3-Cone LMS Difference', col.perceptualLMSDistance.toExponential(2)],
+    ], state.r2ExtendEtz, state.r2ExtendEtz
+      ? '<strong>Bridge Active:</strong> Adding the BCC body center <code>(1/2,1/2,1/2)</code>, second cube triad, and Carry-Out embeds all 10 Sephirot &amp; 22 paths; Grassmann 3-cone projection explains why <code>[0,1]^3</code> encodes perceptual colors (metamers) rather than full photon spectra.'
+      : '<strong>Boundary Wall Hit (W2.1):</strong> A single 8-corner binary cube <code>Q_3</code> is bipartite (0 triangles, max degree 3) and cannot equal the 10-vertex, 22-edge, 16-triangle Tree of Life without Axiom A2.2.');
+  }
+
+  function renderRung3() {
+    canvasTitle.textContent = 'Exponential Restoration of Continuous SO(3) Rotational Isotropy';
+    controls.innerHTML = `
+      <label class="toggle">Dyadic BCC Refinement Level <code>k = ${state.r3Level}</code> (mesh <code>2^-${state.r3Level}</code>):
+        <input type="range" id="c_r3" min="0" max="10" value="${state.r3Level}"/>
+      </label>
+    `;
+    document.getElementById('c_r3').oninput = (e) => { state.r3Level = Number(e.target.value); render(); };
+
+    const c = L.analyzeContinuumLimit();
+    clearCanvas();
+    const ox = 65, oy = 320, pw = 570, ph = 255;
+    ctx.strokeStyle = '#334155'; ctx.strokeRect(ox, oy - ph, pw, ph);
+    ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2.5; ctx.beginPath();
+    c.isotropyDefects.forEach((d, idx) => {
+      const x = ox + (idx / 10) * pw;
+      const logY = Math.log10(d.maxRotationalDefect); // ~ -0.25 down to -3.4
+      const normY = (logY - (-3.6)) / (0 - (-3.6));
+      const y = oy - Math.max(0, Math.min(1, normY)) * ph;
+      idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    const cur = c.isotropyDefects[state.r3Level];
+    const cx = ox + (state.r3Level / 10) * pw;
+    const cy = oy - ((Math.log10(cur.maxRotationalDefect) + 3.6) / 3.6) * ph;
+    ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '12px ui-monospace, monospace';
+    ctx.fillText(`k=${state.r3Level}: SO(3) defect = ${cur.maxRotationalDefect.toFixed(5)}`, Math.min(410, cx + 12), Math.max(40, cy - 10));
+    ctx.fillStyle = '#94a3b8'; ctx.fillText('Refinement level k (0 -> 10, log10 SO(3) anisotropy error)', ox + 135, oy + 32);
+
+    const bridged = state.r3Level >= 6;
+    setMetrics([
+      ['BCC Fourier Dual Sphere Packing (FCC)', '74.05% (vs 52.36% Z^3)'],
+      ['Isotropic Nyquist Voxel Savings', '29.29% fewer samples'],
+      ['Kuhn-Maubach Bit-1 Bisection Point', '(0.5, 0.5, 0.5) BCC Center'],
+      [`SO(3) Anisotropy Defect at k=${state.r3Level}`, cur.maxRotationalDefect.toFixed(6)],
+      ['8-Body Classical R^{3N} vs 8-Qubit H', 'dim 24 vs dim 256'],
+    ], bridged, bridged
+      ? '<strong>Continuum R^3 Approached (Wall W3 Active):</strong> Refining <code>2^-k L_BCC</code> restores continuous 3D rotational symmetry <code>SO(3)</code>, yielding classical Euclidean space <code>R^3</code> (3N coords)—<em>not</em> complex 2^N-dimensional quantum Hilbert space.'
+      : '<strong>Discrete O_h Anisotropy:</strong> At coarse grid levels, the lattice is only invariant under the 48-element octahedral group <code>O_h</code>, breaking continuous <code>SO(3)</code> rotations.');
+  }
+
+  function renderRung4() {
+    canvasTitle.textContent = 'Stinespring Unitary Lift of Way Rule 1 & Quantum Interference';
+    controls.innerHTML = `
+      <label class="toggle"><input type="checkbox" id="c_r4" ${state.r4Stinespring ? 'checked' : ''}/> Enable Axiom A4.2 (Stinespring Environment Ancilla <code>U_K |a,b,e> = |a,e,b></code>)</label>
+    `;
+    document.getElementById('c_r4').onchange = (e) => { state.r4Stinespring = e.target.checked; render(); };
+
+    const q = L.analyzeQuantumLift(state.r4Stinespring);
+    clearCanvas();
+
+    // Left: Unitarity matrix defect & circuit diagram
+    ctx.fillStyle = '#94a3b8'; ctx.font = '600 12px Inter, sans-serif';
+    ctx.fillText(state.r4Stinespring ? '3-Qubit Stinespring Unitary Dilation U_K' : 'Bare 2-Qubit Irreversible Way K-Rule (Non-Unitary!)', 24, 28);
+    const wires = state.r4Stinespring ? ['|a> (kept)', '|b> (discard)', '|0>_env (ancilla)'] : ['|a> (kept)', '|b> (erased -> 0)'];
+    wires.forEach((w, i) => {
+      const y = 90 + i * 58;
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(35, y); ctx.lineTo(310, y); ctx.stroke();
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '12px ui-monospace, monospace';
+      ctx.fillText(w, 35, y - 10);
+    });
+    ctx.fillStyle = state.r4Stinespring ? 'rgba(52,211,153,0.16)' : 'rgba(248,113,113,0.16)';
+    ctx.strokeStyle = state.r4Stinespring ? '#34d399' : '#f87171';
+    ctx.beginPath(); ctx.roundRect(140, 68, 95, state.r4Stinespring ? 160 : 102, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f8fafc'; ctx.font = '700 13px ui-monospace, monospace';
+    ctx.fillText(state.r4Stinespring ? 'SWAP(b,e)' : 'ERASE b', 152, state.r4Stinespring ? 152 : 124);
+
+    // Right: Quantum destructive interference vs Classical Markov probability bars
+    ctx.fillStyle = '#94a3b8'; ctx.font = '600 12px Inter, sans-serif';
+    ctx.fillText('Two-Step Coin: Classical Real vs Complex Phase', 365, 28);
+    const bars = [
+      { label: 'Classical P(|1>)', val: q.classicalTwoStepProb1, color: '#fbbf24', x: 405 },
+      { label: 'Quantum |<1|H^2|0>|^2', val: q.quantumDestructiveInterferenceProb1, color: '#34d399', x: 540 },
+    ];
+    ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(370, 300); ctx.lineTo(655, 300); ctx.stroke();
+    bars.forEach((b) => {
+      const h = Math.max(3, b.val * 210);
+      ctx.fillStyle = b.color;
+      ctx.fillRect(b.x, 300 - h, 78, h);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '700 13px ui-monospace, monospace';
+      ctx.fillText(b.val.toFixed(3), b.x + 18, 290 - h);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11.5px Inter, sans-serif';
+      ctx.fillText(b.label, b.x - 16, 324);
+    });
+
+    const defect = state.r4Stinespring ? q.dilatedUKUnitarityDefect : q.bareKUnitarityDefect;
+    setMetrics([
+      ['Operator Unitarity Defect ||U*U - I||', defect.toExponential(3)],
+      ['Unitary Evolution Preserved?', state.r4Stinespring ? 'YES (Exact)' : 'NO (Rank 2 < 4)'],
+      ['Entangled K-Discard Entropy S(rho_a)', `${q.decoherenceEntropyBits.toFixed(2)} bit`],
+      ['Mach-Zehnder P(|1>) (Quantum vs Classical)', `0.000 vs 0.500`],
+      ['Bell CHSH Correlation (Bound <= 2)', `${q.chshQuantum.toFixed(4)} (Violates Local Realism)`],
+    ], state.r4Stinespring, state.r4Stinespring
+      ? '<strong>Bridge Active:</strong> Dilating <code>Way</code> Rule 1 with an ancilla qubit makes K-projection strictly unitary (<code>U*U = I</code>), revealing physical decoherence when tracing out discarded branches.'
+      : '<strong>Boundary Wall Hit (W4.1):</strong> Bare <code>Way Way a b -> a</code> is many-to-one and destroys quantum norm preservation unless lifted reversibly via Axiom A4.2.');
+  }
+
+  function renderRung5() {
+    canvasTitle.textContent = 'Atomic Shell Capacities: Pauli 2n^2 vs Naive Binary Doubling 2^n';
+    controls.innerHTML = `
+      <label class="toggle"><input type="checkbox" id="c_r5" ${state.r5Pauli ? 'checked' : ''}/> Enable Axiom A5.2 (<code>SU(2)</code> Spin-1/2 Fermionic Pauli Antisymmetry)</label>
+    `;
+    document.getElementById('c_r5').onchange = (e) => { state.r5Pauli = e.target.checked; render(); };
+
+    const ch = L.analyzeAtomicChemistry(state.r5Pauli);
+    clearCanvas();
+    const ox = 58, oy = 315, pw = 575, ph = 245;
+    ctx.strokeStyle = '#334155'; ctx.strokeRect(ox, oy - ph, pw, ph);
+
+    for (let i = 0; i < 5; i++) {
+      const x = ox + 35 + i * 110;
+      const pVal = ch.shellCapacitiesPauli[i];
+      const bVal = ch.naiveBinaryDoubling[i];
+      const hP = (pVal / 52) * ph, hB = (bVal / 52) * ph;
+
+      ctx.fillStyle = state.r5Pauli ? '#34d399' : '#f87171';
+      ctx.fillRect(x, oy - hP, 34, hP);
+      ctx.fillStyle = '#60a5fa';
+      ctx.fillRect(x + 38, oy - hB, 34, hB);
+
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '700 11.5px ui-monospace, monospace';
+      ctx.fillText(String(pVal), x + 6, oy - hP - 7);
+      ctx.fillStyle = '#93c5fd';
+      ctx.fillText(String(bVal), x + 44, oy - hB - 7);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '12px Inter, sans-serif';
+      ctx.fillText(`n=${i + 1}`, x + 22, oy + 22);
+    }
+    ctx.fillStyle = state.r5Pauli ? '#34d399' : '#f87171';
+    ctx.fillText(state.r5Pauli ? '■ Quantum 2n^2 = 2, 8, 18, 32, 50' : '■ Spinless / No-Pauli n^2 ( collapses to 1s^N )', ox + 16, 48);
+    ctx.fillStyle = '#60a5fa';
+    ctx.fillText('■ Naive Binary Doubling 2^n = 2, 4, 8, 16, 32', ox + 310, 48);
+
+    setMetrics([
+      ['Quantum Shell Capacities (n=1..5)', ch.shellCapacitiesPauli.join(', ')],
+      ['Naive Binary Doubling 2^n', ch.naiveBinaryDoubling.join(', ')],
+      ['Madelung Noble-Gas Closures Z', ch.nobleGasZ.join(', ')],
+      ['Carbon (Z=6) Ground Configuration', ch.carbonConfig.groundState],
+      ['Hydrogen Balmer H-alpha Leap (3 -> 2)', `${ch.balmerAlphaEv.toFixed(3)} eV (${ch.balmerAlphaNm.toFixed(1)} nm)`],
+    ], state.r5Pauli, state.r5Pauli
+      ? '<strong>Bridge Active:</strong> <code>SO(3)</code> spherical harmonics (<code>n^2</code>) times <code>SU(2)</code> spin-1/2 Pauli exclusion gives <code>2n^2 = 2, 8, 18, 32, 50</code> (diverging from <code>2^n</code> at <code>18 != 16</code>) and preserves Carbon’s 4 valence electrons.'
+      : '<strong>Boundary Wall Hit (W5.2):</strong> Without fermionic antisymmetry, all 6 electrons of Carbon collapse into the <code>1s^6</code> ground state, eliminating valence shells and chemical bonding.');
+  }
+
+  function renderRung6() {
+    canvasTitle.textContent = 'BCC Dirac QCA Relativistic Dispersion & Mexican-Hat Higgs Potential';
+    controls.innerHTML = `
+      <label class="toggle"><input type="checkbox" id="c_r6m" ${state.r6MuNeg ? 'checked' : ''}/> Tachyonic Higgs Mass <code>mu^2 &lt; 0</code></label>
+      <label class="toggle"><input type="checkbox" id="c_r6g" ${state.r6Gauged ? 'checked' : ''}/> Local <code>SU(2)_L x U(1)_Y</code> Gauge Links</label>
+    `;
+    document.getElementById('c_r6m').onchange = (e) => { state.r6MuNeg = e.target.checked; render(); };
+    document.getElementById('c_r6g').onchange = (e) => { state.r6Gauged = e.target.checked; render(); };
+
+    const h = L.analyzeGaugeHiggs(state.r6MuNeg ? -1.0 : +1.0, 0.5, 0.65, 0.35, state.r6Gauged);
+    const qcaSample = L.diracBCCQCA(0.04, -0.03, 0.05, 0.12);
+    clearCanvas();
+
+    // Left: BCC Dirac QCA dispersion omega(k) vs exact relativistic sqrt(k^2 + m^2)
+    ctx.fillStyle = '#94a3b8'; ctx.font = '600 12px Inter, sans-serif';
+    ctx.fillText('BCC 3-Axis Spinor QCA vs Lorentzian sqrt(k^2+m^2)', 20, 26);
+    const lx = 30, ly = 320, lw = 285, lh = 245;
+    ctx.strokeStyle = '#334155'; ctx.strokeRect(lx, ly - lh, lw, lh);
+    const drawDisp = (fn, col, dash = []) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.setLineDash(dash); ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const k = -1.6 + (3.2 * i) / 80;
+        const w = fn(k);
+        const x = lx + (i / 80) * lw, y = ly - (w / 2.2) * lh;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+    drawDisp((k) => Math.sqrt(k * k + 0.18 * 0.18), '#60a5fa', [5, 4]);
+    drawDisp((k) => L.diracBCCQCA(k / Math.sqrt(3), k / Math.sqrt(3), k / Math.sqrt(3), 0.18).omegaQCA, '#34d399');
+    ctx.fillStyle = '#34d399'; ctx.fillText('— BCC Unitary QCA omega(k)', lx + 12, ly - lh + 22);
+    ctx.fillStyle = '#60a5fa'; ctx.fillText('-- Continuum Relativistic Dirac', lx + 12, ly - lh + 42);
+
+    // Right: Higgs potential V(|Phi|) = mu^2 |Phi|^2 + lambda |Phi|^4
+    ctx.fillStyle = '#94a3b8'; ctx.font = '600 12px Inter, sans-serif';
+    ctx.fillText(`Higgs Doublet Potential V(Phi) [mu^2 = ${state.r6MuNeg ? '-1' : '+1'}]`, 358, 26);
+    const rx = 360, ry = 250, rw = 290, rh = 175;
+    ctx.strokeStyle = '#334155'; ctx.strokeRect(rx, 75, rw, 245);
+    ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + rw, ry); ctx.stroke();
+    const mu2 = state.r6MuNeg ? -1.0 : 1.0, lam = 0.5;
+    ctx.strokeStyle = state.r6MuNeg ? '#a78bfa' : '#f87171'; ctx.lineWidth = 2.5; ctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const p = -1.55 + (3.1 * i) / 100;
+      const V = mu2 * p * p + lam * p ** 4;
+      const x = rx + (i / 100) * rw, y = ry - V * 95;
+      i === 0 ? ctx.moveTo(x, Math.max(80, Math.min(315, y))) : ctx.lineTo(x, Math.max(80, Math.min(315, y)));
+    }
+    ctx.stroke();
+    // Vacuum marker
+    const vMin = state.r6MuNeg ? 1.0 : 0.0; // |Phi_0| = v/sqrt(2) = 1.0
+    const vx = rx + ((vMin + 1.55) / 3.1) * rw;
+    const vy = ry - (mu2 * vMin * vMin + lam * vMin ** 4) * 95;
+    ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(vx, vy, 7, 0, Math.PI * 2); ctx.fill();
+
+    const ok = state.r6MuNeg && state.r6Gauged;
+    setMetrics([
+      ['BCC Dirac QCA Unitarity ||U*U - I||', qcaSample.unitarityDefect.toExponential(2)],
+      ['Long-Wavelength Lorentzian Error', `${(qcaSample.relativeDispersionError * 100).toFixed(3)}%`],
+      ['Higgs Vacuum Expectation Value v', h.vMeasured.toFixed(4)],
+      ['Vector Boson Masses (m_gamma, m_W, m_Z)', h.gaugeLinksEnabled ? `0, ${(h.wBosonMass || 0).toFixed(3)}, ${(h.zBosonMass || 0).toFixed(3)}` : '0, 0, 0 (3 Goldstones)'],
+      ['Radial Higgs Boson Mass m_h', h.higgsMass.toFixed(4)],
+    ], ok, ok
+      ? '<strong>Relativistic QFT &amp; Higgs Bridge Active:</strong> 3-axis binary shifts on the BCC cube give an exact unitary Dirac walk recovering Lorentz light-cones at small <code>|k|</code>, while <code>mu^2 &lt; 0</code> + <code>SU(2)xU(1)</code> links generate <code>W/Z</code> masses and a strictly massless photon.'
+      : '<strong>Boundary Wall Hit (W6.1):</strong> ' + (!state.r6MuNeg ? 'With <code>mu^2 &gt;= 0</code>, vacuum stays at <code>Phi = 0</code> and <code>W/Z</code> bosons remain massless.' : 'Without local gauge links, symmetry breaking leaves 3 massless scalar Goldstone modes instead of massive vector bosons.'));
+  }
+
+  function renderRung7() {
+    canvasTitle.textContent = 'Driven Spatial Mitosis (1 -> 2 -> 4 -> 8 -> 16) & Landauer Heat Ledger';
+    controls.innerHTML = `
+      <label class="toggle"><input type="checkbox" id="c_r7r" ${state.r7Repair ? 'checked' : ''}/> Enable Axiom A7.2 (<code>[7,4]</code> Hamming Parity Repair)</label>
+      <label class="toggle"><input type="checkbox" id="c_r7e" ${state.r7Energy ? 'checked' : ''}/> Supply Non-Equilibrium Free Energy (<code>dG = 5000 k_B T</code>)</label>
+    `;
+    document.getElementById('c_r7r').onchange = (e) => { state.r7Repair = e.target.checked; render(); };
+    document.getElementById('c_r7e').onchange = (e) => { state.r7Energy = e.target.checked; render(); };
+
+    const m = L.simulateSpatialMitosis({
+      generations: 4,
+      mutationRate: state.r7Repair ? 0.005 : 0.022,
+      enableHammingRepair: state.r7Repair,
+      initialFreeEnergy: state.r7Energy ? 5000 : 0,
+      seedRng: 19,
+    });
+
+    clearCanvas();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '600 12px Inter, sans-serif';
+    ctx.fillText('Spatial Compartment Lineage (Green = Viable Self-Recognizer, Red = Mutated)', 22, 26);
+
+    const cx = 225, cy = 205, scale = 58;
+    m.cells.forEach((cell) => {
+      const x = cx + cell.x * scale, y = cy + cell.y * scale;
+      ctx.fillStyle = cell.viable ? 'rgba(52,211,153,0.20)' : 'rgba(248,113,113,0.20)';
+      ctx.strokeStyle = cell.viable ? '#34d399' : '#f87171';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f8fafc'; ctx.font = '700 11px ui-monospace, monospace';
+      ctx.fillText(`#${cell.id}`, x - 9, y + 4);
+    });
+
+    // Right: Lineage growth curve across generations 0..4
+    const gx = 455, gy = 315, gw = 195, gh = 235;
+    ctx.strokeStyle = '#334155'; ctx.strokeRect(gx, gy - gh, gw, gh);
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5; ctx.beginPath();
+    m.history.forEach((h, i) => {
+      const x = gx + (i / 4) * gw, y = gy - (h.viableCells / 16) * gh;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.fillStyle = '#34d399'; ctx.fillText('Viable Cells (Gen 0..4)', gx + 14, gy - gh + 22);
+
+    const ok = state.r7Repair && state.r7Energy;
+    setMetrics([
+      ['Final Total / Viable Cells', `${m.finalTotalCells} total / ${m.finalViableCells} viable`],
+      ['Viable Lineage (Gen 0..4)', m.history.map((h) => h.viableCells).join(' -> ')],
+      ['Irreversible Bits Erased (Copy + Syndrome)', String(m.totalBitsErased)],
+      ['Landauer Heat Dissipated (>= N ln 2 k_B T)', `${m.totalHeatDissipated.toFixed(2)} k_B T`],
+      ['Second Law Satisfied?', m.obeysSecondLaw ? 'YES' : 'NO'],
+    ], ok, ok
+      ? '<strong>Driven Mitosis Active:</strong> Spatial compartments coupled with <code>[7,4]</code> Hamming syndrome repair and free-energy dissipation sustain exponential <code>1 -> 2 -> 4 -> 8 -> 16</code> clonal division.'
+      : '<strong>Boundary Wall Hit:</strong> ' + (!state.r7Energy ? 'At thermal equilibrium (<code>dG = 0</code>), Landauer’s <code>k_B T ln 2</code> erasure barrier arrests mitosis at 1 cell (W7.2).' : 'Without parity error repair, thermal bit-flips trigger Eigen’s error catastrophe, mutating daughters past self-recognition (W7.1).'));
+  }
+
+  function renderRung8() {
+    canvasTitle.textContent = '6-Pyramid BCC Star Hinge: Regge Deficit Wedge & Geodesic Ray Bending';
+    controls.innerHTML = `
+      <label class="toggle"><input type="checkbox" id="c_r8f" ${state.r8FlexEdges ? 'checked' : ''}/> Enable Axiom A8.1 (Dynamic Pyramid Edge Lengths)</label>
+      <label class="toggle"><input type="checkbox" id="c_r8c" ${state.r8CausalTime ? 'checked' : ''}/> Causal Tick Foliation <code>(3+1)D</code></label>
+      <label class="toggle">Central Mass <code>GM = ${state.r8Mass.toFixed(2)}</code>:
+        <input type="range" id="c_r8m" min="0" max="24" value="${Math.round(state.r8Mass * 100)}"/>
+      </label>
+    `;
+    document.getElementById('c_r8f').onchange = (e) => { state.r8FlexEdges = e.target.checked; render(); };
+    document.getElementById('c_r8c').onchange = (e) => { state.r8CausalTime = e.target.checked; render(); };
+    document.getElementById('c_r8m').oninput = (e) => { state.r8Mass = Number(e.target.value) / 100; render(); };
+
+    const g = L.analyzeReggeGravity({
+      massGM: state.r8Mass,
+      enableFlexibleEdges: state.r8FlexEdges,
+      enableCausalFoliation: state.r8CausalTime,
+    });
+
+    clearCanvas();
+    // Left: 6 BCC pyramids unfolded around central diagonal hinge showing exact 360 deg (flat) vs open Regge angle-gap wedge!
+    ctx.fillStyle = '#94a3b8'; ctx.font = '600 12px Inter, sans-serif';
+    ctx.fillText('6 BCC Pyramids Around Central Hinge + Passing Geodesic Ray', 22, 26);
+
+    const cx = 200, cy = 205, R = 122;
+    const wedgeRad = (g.massWedgeAngleDeg * Math.PI) / 180;
+    for (let i = 0; i < 6; i++) {
+      const a0 = i * wedgeRad;
+      const a1 = (i + 1) * wedgeRad;
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(96,165,250,0.16)' : 'rgba(167,139,250,0.16)';
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + R * Math.cos(a0), cy + R * Math.sin(a0));
+      ctx.lineTo(cx + R * Math.cos(a1), cy + R * Math.sin(a1));
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    // Highlight the Regge deficit angle gap (from 6*wedgeRad to 2*pi)
+    if (g.massDeficitRad > 1e-4) {
+      ctx.fillStyle = 'rgba(251,191,36,0.22)';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, R * 0.88, 6 * wedgeRad, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.font = '700 11.5px ui-monospace, monospace';
+      ctx.fillText(`Gap e = +${g.massDeficitDeg.toFixed(1)}°`, cx + 34, cy - 12);
+    }
+    // Central hinge mass dot
+    ctx.fillStyle = g.massDeficitRad > 1e-4 ? '#fbbf24' : '#34d399';
+    ctx.beginPath(); ctx.arc(cx, cy, 6 + (state.r8FlexEdges ? state.r8Mass * 30 : 0), 0, Math.PI * 2); ctx.fill();
+
+    // Passing geodesic light ray bent inward by deflection angle
+    const deflRad = (g.lightDeflectionDeg * Math.PI) / 180;
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(45, cy - 72);
+    ctx.lineTo(cx, cy - 72);
+    ctx.lineTo(cx + 150 * Math.cos(deflRad), cy - 72 + 150 * Math.sin(deflRad));
+    ctx.stroke();
+
+    // Right: 1/r radial Regge curvature profile epsilon(r)
+    const gx = 430, gy = 318, gw = 220, gh = 235;
+    ctx.strokeStyle = '#334155'; ctx.strokeRect(gx, gy - gh, gw, gh);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '600 12px Inter, sans-serif';
+    ctx.fillText('Radial Curvature e(r) ~ GM / r', gx + 12, 26);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5; ctx.beginPath();
+    g.radialProfile.forEach((pt, idx) => {
+      const x = gx + 18 + (idx / 4) * (gw - 36);
+      const y = gy - Math.min(1, (pt.deficitRad * 180 / Math.PI) / 110) * (gh - 20);
+      idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(x - 3, y - 3, 6, 6);
+    });
+    ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px ui-monospace, monospace';
+    ctx.fillText('Shell r = 1 .. 5 (1/r falloff)', gx + 24, gy + 24);
+
+    const ok = state.r8FlexEdges && state.r8CausalTime;
+    setMetrics([
+      ['5 Regular Pyramids Frustration Gap (W8.1)', `+${g.regularTet5DeficitDeg.toFixed(4)}° (Not Flat)`],
+      ['BCC Flat Dihedrals (Axis x4 / Diag x6)', `${g.bccAxisDihedralDeg.toFixed(1)}°x4, ${g.bccDiagDihedralDeg.toFixed(1)}°x6 (0° Gap)`],
+      ['Schlafli Variational Error dS/dl - e', g.reggeVariationalError.toExponential(2)],
+      ['Mass Hinge Deficit / Ray Deflection', `+${g.massDeficitDeg.toFixed(2)}° / ${g.lightDeflectionDeg.toFixed(2)}°`],
+      ['Macroscopic Spacetime Dimension d_H', `${g.effectiveMacroscopicSpacetimeDim.toFixed(1)}D`],
+    ], ok, ok
+      ? '<strong>Regge Gravity Bridge Active:</strong> BCC pyramids tile flat 3D space with exact 0° deficit; allowing edge lengths to flex under Regge’s action <code>sum l_h e_h</code> with causal tick foliation curves space by <code>~GM/r</code> and bends passing light rays without coordinates.'
+      : '<strong>Boundary Wall Hit:</strong> ' + (!state.r8FlexEdges ? 'With frozen grid edge lengths, deficit angles stay locked at 0° everywhere—zero curvature and zero gravity (W8.2).' : 'Without causal tick foliation separating time from space, 4D Euclidean pyramid ensembles crumple to branched polymers of dimension d_H = 2 (W8.2).'));
+  }
+
+  function render() {
+    const r = RUNGS.find((x) => x.id === state.activeRung);
+    Array.from(nav.children).forEach((btn, idx) => btn.classList.toggle('active', idx + 1 === state.activeRung));
+    heading.textContent = `${r.tag} — ${r.title}`;
+    pills.innerHTML = r.pills.map(([cls, txt]) => `<span class="pill ${cls}">${txt}</span>`).join('');
+    summary.textContent = r.desc;
+
+    if (r.id === 1) renderRung1();
+    else if (r.id === 2) renderRung2();
+    else if (r.id === 3) renderRung3();
+    else if (r.id === 4) renderRung4();
+    else if (r.id === 5) renderRung5();
+    else if (r.id === 6) renderRung6();
+    else if (r.id === 7) renderRung7();
+    else renderRung8();
+  }
+
+  RUNGS.forEach((r) => {
+    const btn = document.createElement('button');
+    btn.className = 'rung-btn';
+    btn.innerHTML = `<div class="r-tag">${r.tag}</div><div class="r-title">${r.title}</div><div class="r-sub">${r.sub}</div>`;
+    btn.onclick = () => { state.activeRung = r.id; render(); };
+    nav.appendChild(btn);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

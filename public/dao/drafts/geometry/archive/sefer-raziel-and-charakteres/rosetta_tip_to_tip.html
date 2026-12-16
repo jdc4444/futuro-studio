@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rosetta Tip-to-Tip · One Corner Per Turn</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      color: #f3f3f4;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    canvas#world {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas#world:active { cursor: grabbing; }
+
+    /* Top-left minimal binary turn indicator (exact carry-one-corner style) */
+    .hud-tl {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.72);
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .dots { display: inline-flex; align-items: center; gap: 4px; }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      background: transparent;
+      transition: background 200ms ease;
+    }
+    .dot.on { background: #ffffff; border-color: #ffffff; }
+
+    /* Bottom-center quiet caption + two-row minimal monochrome icon dock */
+    .bottom-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      pointer-events: none;
+    }
+    .caption {
+      text-align: center;
+      padding: 0 24px;
+      min-height: 22px;
+      font-size: 15px;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.86);
+      letter-spacing: 0.02em;
+      transition: opacity 180ms ease;
+    }
+    .caption.hidden { opacity: 0; }
+
+    .dock-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      pointer-events: auto;
+    }
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.34);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 150ms ease;
+    }
+    .icon-btn:hover { color: rgba(255, 255, 255, 0.94); }
+    .icon-btn.on { color: rgba(255, 255, 255, 0.92); }
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.45;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="world" aria-label="Tip-to-tip branching tetrahedra for the 36-word Rosetta corpus"></canvas>
+
+  <!-- Top-left minimal binary turn counter -->
+  <div class="hud-tl">
+    <span id="hud-dots" class="dots"></span>
+    <span id="hud-bits">101</span>
+  </div>
+
+  <!-- Bottom caption + minimalist monochrome icon dock -->
+  <div class="bottom-wrap">
+    <div id="caption" class="caption">5 lineage spines · 24 tetrahedra</div>
+
+    <!-- Row 1: Visual layers (monochrome hairline icons matching carry-one-corner) -->
+    <div class="dock-row" role="group" aria-label="Drawing layers">
+      <button id="tog-edges" class="icon-btn on" title="Tetrahedra edges" aria-label="Tetrahedra edges">
+        <svg viewBox="0 0 24 24"><polygon points="12 3 21 19 3 19"/></svg>
+      </button>
+      <button id="tog-spines" class="icon-btn on" title="Verified cognate spines (Turn 5)" aria-label="Verified cognate spines">
+        <svg viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/></svg>
+      </button>
+      <button id="tog-hinges" class="icon-btn on" title="Hollow hinge rings" aria-label="Hollow hinge rings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+      </button>
+      <button id="tog-accent" class="icon-btn on" title="Study colors (white / steel-blue / amber) vs. pure monochrome" aria-label="Study colors">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button id="tog-labels" class="icon-btn" title="Whisper word labels" aria-label="Whisper word labels">
+        <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="17" x2="14" y2="17"/></svg>
+      </button>
+      <button id="tog-cap" class="icon-btn on" title="Captions" aria-label="Captions">
+        <svg viewBox="0 0 24 24"><line x1="5" y1="10" x2="19" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/></svg>
+      </button>
+      <button id="tog-orbit" class="icon-btn on" title="Auto-orbit" aria-label="Auto-orbit">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-24 12 12)"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>
+      </button>
+      <button id="tog-motion" class="icon-btn on" title="Between-turn budding motion" aria-label="Between-turn motion">
+        <svg viewBox="0 0 24 24"><path d="M4 18c4 0 5-12 8-12s4 12 8 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Row 2: Turn navigation -->
+    <div class="dock-row" role="group" aria-label="Turn navigation">
+      <button id="btn-reset" class="icon-btn" title="Reset to Turn 0 (Key 0)" aria-label="Reset to Turn 0">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/></svg>
+      </button>
+      <button id="btn-prev" class="icon-btn" title="Previous turn (←)" aria-label="Previous turn">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button id="btn-play" class="icon-btn on" title="Play / Pause turns (Space)" aria-label="Play or Pause">
+        <svg id="ico-play" viewBox="0 0 24 24"><polygon points="8 5 19 12 8 19" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button id="btn-next" class="icon-btn" title="Next turn (→)" aria-label="Next turn">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TIP-TO-TIP TETRAHEDRAL CONSTELLATION OF THE 36-WORD ROSETTA CORPUS
+    //
+    // Turn 0 (000): Empty origin 0 (silence / neutral schwa /ə/)
+    // Turn 1 (001): 1 root tetrahedron -> 4 Mouth (IPA) tips
+    // Turn 2 (010): 4 tip-to-tip Primitive tetrahedra (each Mouth tip sprouts
+    //               its 3 non-zero Primitives as 3 exact outward corners!)
+    // Turn 3 (011): First wave of tip-to-tip Rosetta word tetrahedra
+    // Turn 4 (100): Deeper tip-to-tip chains for larger word clusters (all 36)
+    // Turn 5 (101): 5 verified Lineage cognate spines spanning across branches
+    // =========================================================================
+
+    const LOBES = [
+      { id: 0, name: 'Lips',        ipa: '/m, b, p, f/',     dir: [-0.82, -0.42, -0.39] },
+      { id: 1, name: 'Tongue-tip',  ipa: '/d, t, l, r, n/',  dir: [-0.28,  0.84,  0.46] },
+      { id: 2, name: 'Open throat', ipa: '/ʔ, j, oː/',       dir: [ 0.86, -0.32,  0.40] },
+      { id: 3, name: 'Velar',       ipa: '/k, g/',           dir: [ 0.24,  0.40, -0.88] },
+    ];
+
+    // Exact 36 Rosetta words grouped by (Mouth lobe -> Primitive)
+    // Notice: 3 of the 4 Mouth lobes have EXACTLY 3 non-zero Primitives —
+    // matching the exact 3 outward corners of a tip-to-tip child tetrahedron!
+    const BRANCHES = [
+      // Lobe 0: Lips (Stone=5, Cut=4, Cover=2; Voice=0)
+      { lobe: 0, prim: 'Stone', words: [
+        { lbl: 'Abba',     ipa: '/a,b/ · Nursery',      cog: 'Abba–Abraham' },
+        { lbl: 'Amma',     ipa: '/a,m/ · Nursery' },
+        { lbl: 'Malkhut',  ipa: '/m/ · Hebrew' },
+        { lbl: 'Brahma',   ipa: '/b/ · Sanskrit' },
+        { lbl: 'Meh',      ipa: '/m/ · Egyptian' },
+      ]},
+      { lobe: 0, prim: 'Cut', words: [
+        { lbl: 'Measure',  ipa: '/m/ · PIE *méh₁-',     cog: 'Measure–Meter' },
+        { lbl: 'Meter',    ipa: '/m/ · PIE *méh₁-',     cog: 'Measure–Meter' },
+        { lbl: 'facere',   ipa: '/dʰ→f/ · PIE *dʰeh₁-', cog: 'facere–addere' },
+        { lbl: '反 *panʔ', ipa: '/p/ · Old Chinese' },
+      ]},
+      { lobe: 0, prim: 'Cover', words: [
+        { lbl: '無 *ma',   ipa: '/ma/ · Old Chinese' },
+        { lbl: 'Belimah',  ipa: '/b/ · Hebrew' },
+      ]},
+
+      // Lobe 1: Tongue-tip (Voice=6, Cut=4, Cover=4; + rare Stone outlier Tiferet)
+      { lobe: 1, prim: 'Voice', words: [
+        { lbl: 'Logos',    ipa: '/l/ · Greek' },
+        { lbl: 'Name',     ipa: '/n/ · PIE *h₁nómn̥' },
+        { lbl: 'Da’at',    ipa: '/d/ · Hebrew' },
+        { lbl: 'Da',       ipa: '/d/ · Nursery' },
+        { lbl: 'Rama',     ipa: '/r/ · Sanskrit' },
+        { lbl: 'docēre',   ipa: '/d/ · Latin' },
+      ]},
+      { lobe: 1, prim: 'Cut', words: [
+        { lbl: 'addere',   ipa: '/d/ · PIE *dʰeh₁-',    cog: 'facere–addere' },
+        { lbl: '道 *lˤuʔ', ipa: '/lˤ/ · Old Chinese' },
+        { lbl: 'Ṛta',      ipa: '/r̩/ · Sanskrit' },
+        { lbl: '*dwóh₁',   ipa: '/d/ · PIE' },
+      ]},
+      { lobe: 1, prim: 'Cover', words: [
+        { lbl: 'Shamayim', ipa: '/ʃ/ · Hebrew' },
+        { lbl: 'Ra',       ipa: '/r/ · Egyptian' },
+        { lbl: 'Śūnya',    ipa: '/ɕ/ · Sanskrit' },
+        { lbl: '*dyeu-',   ipa: '/dʲ/ · PIE' },
+        { lbl: 'Tiferet',  ipa: '/t/ · Hebrew (Stone outlier)' },
+      ]},
+
+      // Lobe 2: Open throat (Voice=4, Cover=2, Stone=1; Cut=0)
+      { lobe: 2, prim: 'Voice', words: [
+        { lbl: 'Yah',      ipa: '/j/ · Hebrew',         cog: 'Yah–יהוה' },
+        { lbl: 'יהוה',     ipa: '/j/ · Hebrew',         cog: 'Yah–יהוה' },
+        { lbl: 'Om/Aum',   ipa: '/oː/ · Sanskrit' },
+        { lbl: 'Amen',     ipa: '/ʔ/ · Hebrew' },
+      ]},
+      { lobe: 2, prim: 'Cover', words: [
+        { lbl: 'El',       ipa: '/ʔ/ · Semitic',        cog: 'El–Ilah' },
+        { lbl: 'Ilah',     ipa: '/ʔ/ · Semitic',        cog: 'El–Ilah' },
+      ]},
+      { lobe: 2, prim: 'Stone', words: [
+        { lbl: 'Abraham',  ipa: '/ʔ/ · Semitic',        cog: 'Abba–Abraham' },
+      ]},
+
+      // Lobe 3: Velar (Cut=1, Stone=1, Voice=1; Cover=0)
+      { lobe: 3, prim: 'Cut', words: [
+        { lbl: 'Karma',    ipa: '/k/ · Sanskrit' },
+      ]},
+      { lobe: 3, prim: 'Stone', words: [
+        { lbl: '*ḱerd-',   ipa: '/kʲ/ · PIE' },
+      ]},
+      { lobe: 3, prim: 'Voice', words: [
+        { lbl: 'Gnosis',   ipa: '/g/ · Greek' },
+      ]},
+    ];
+
+    // --- 3D VECTOR HELPERS FOR EXACT REGULAR TIP-TO-TIP TETRAHEDRA ---
+    function vAdd(a, b) { return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
+    function vSub(a, b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+    function vScale(a, s) { return [a[0]*s, a[1]*s, a[2]*s]; }
+    function vNorm(a) {
+      const l = Math.hypot(a[0], a[1], a[2]) || 1;
+      return [a[0]/l, a[1]/l, a[2]/l];
+    }
+    function vCross(a, b) {
+      return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    }
+
+    // Given hinge vertex P, outward unit axis dir, edge length L, and twist angle twist,
+    // returns the 3 exact newborn vertices forming a regular tetrahedron of edge length L attached tip-to-tip at P!
+    function sproutTetra(P, dir, L, twist) {
+      const d = vNorm(dir);
+      const ref = Math.abs(d[1]) < 0.85 ? [0, 1, 0] : [1, 0, 0];
+      const u = vNorm(vCross(d, ref));
+      const v = vCross(d, u);
+      const h = L * Math.sqrt(2 / 3);
+      const r = L / Math.sqrt(3);
+      const C = vAdd(P, vScale(d, h));
+      const pts = [];
+      for (let k = 0; k < 3; k++) {
+        const th = twist + (k * Math.PI * 2) / 3;
+        pts.push(vAdd(C, vAdd(vScale(u, Math.cos(th) * r), vScale(v, Math.sin(th) * r))));
+      }
+      return pts;
+    }
+
+    // --- BUILD THE FULL TIP-TO-TIP CONSTELLATION GRAPH ---
+    const nodes = [];   // { id, pos, parentId, birthTurn, kind, lbl, sub, cog }
+    const tetras = [];  // { verts: [i0,i1,i2,i3], birthTurn }
+    const spines = [];  // { a, b, lbl, birthTurn } (Turn 5 verified cognates)
+
+    function addNode(pos, parentId, birthTurn, kind, lbl, sub, cog = null) {
+      const id = nodes.length;
+      nodes.push({ id, pos, parentId, birthTurn, kind, lbl, sub, cog });
+      return id;
+    }
+
+    // Turn 0: Empty origin 0
+    const originId = addNode([0, 0, 0], -1, 0, 'origin', '0 · empty origin', 'zero vector · silence · neutral schwa /ə/');
+
+    // Turn 1: Root regular tetrahedron (4 Mouth / IPA tips around 0)
+    const R1 = 0.78;
+    const rawRoot = [
+      [-1, -1, -1], // 0: Lips
+      [-1,  1,  1], // 1: Tongue-tip
+      [ 1, -1,  1], // 2: Open throat
+      [ 1,  1, -1], // 3: Velar
+    ].map(v => vScale(vNorm(v), R1));
+
+    const lobeNodeIds = [];
+    for (let l = 0; l < 4; l++) {
+      lobeNodeIds.push(addNode(rawRoot[l], originId, 1, 'lobe', LOBES[l].name, `Mouth (IPA) · ${LOBES[l].ipa}`));
+    }
+    tetras.push({ verts: [...lobeNodeIds], birthTurn: 1 });
+
+    // Turn 2: 4 tip-to-tip Primitive tetrahedra (1 attached to each Voice tip!)
+    const branchNodeIds = []; // parallel to BRANCHES
+    for (let l = 0; l < 4; l++) {
+      const parentId = lobeNodeIds[l];
+      const P = nodes[parentId].pos;
+      const lobeBranches = BRANCHES.map((b, idx) => ({ b, idx })).filter(x => x.b.lobe === l);
+      // Slight organic cant away from center for graceful carry-one-corner silhouette
+      const axis = vNorm(vAdd(vNorm(P), [Math.sin(l * 2.1) * 0.18, Math.cos(l * 1.7) * 0.18, Math.sin(l * 3.1) * 0.16]));
+      const pts = sproutTetra(P, axis, 0.88, l * 0.85 + 0.35);
+      const childIds = [];
+      lobeBranches.forEach((entry, k) => {
+        const nid = addNode(
+          pts[k], parentId, 2, 'branch',
+          `${LOBES[l].name} → ${entry.b.prim}`,
+          `${entry.b.words.length} Rosetta word${entry.b.words.length === 1 ? '' : 's'}`
+        );
+        branchNodeIds[entry.idx] = nid;
+        childIds.push(nid);
+      });
+      tetras.push({ verts: [parentId, ...childIds], birthTurn: 2 });
+    }
+
+    // Turn 3 & Turn 4: Tip-to-tip Rosetta word tetrahedra sprouting from each (Mouth -> Primitive) corner!
+    const wordNodeByLbl = new Map();
+    BRANCHES.forEach((b, bIdx) => {
+      const hingeId = branchNodeIds[bIdx];
+      const P = nodes[hingeId].pos;
+      const gp = nodes[nodes[hingeId].parentId].pos;
+      const baseDir = vNorm(vAdd(vSub(P, gp), vScale(vNorm(P), 0.55)));
+      const words = b.words;
+
+      // First child tetrahedron (Turn 3): holds up to 3 words on its 3 outward corners
+      const L3 = words.length >= 4 ? 0.56 : (words.length >= 2 ? 0.48 : 0.38);
+      const pts3 = sproutTetra(P, baseDir, L3, bIdx * 0.72 + 0.2);
+      const t3Ids = [];
+      for (let k = 0; k < 3; k++) {
+        const w = words[k];
+        if (w) {
+          const nid = addNode(
+            pts3[k], hingeId, 3, 'word',
+            w.lbl,
+            `${w.ipa} · ${LOBES[b.lobe].name} → ${b.prim}` + (w.cog ? ` · cognate: ${w.cog}` : ''),
+            w.cog || null
+          );
+          wordNodeByLbl.set(w.lbl, nid);
+          t3Ids.push(nid);
+        } else {
+          // Unoccupied geometric corner of the tetrahedron (subtle empty structural vertex)
+          const nid = addNode(
+            pts3[k], hingeId, 3, 'empty',
+            '· open corner',
+            `unoccupied slot on ${LOBES[b.lobe].name} → ${b.prim}`
+          );
+          t3Ids.push(nid);
+        }
+      }
+      tetras.push({ verts: [hingeId, ...t3Ids], birthTurn: 3 });
+
+      // If more than 3 words, chain a 2nd tip-to-tip tetrahedron (Turn 4) off the outermost corner!
+      if (words.length > 3) {
+        const anchorId = t3Ids[0];
+        const P4 = nodes[anchorId].pos;
+        const dir4 = vNorm(vAdd(vSub(P4, P), vScale(baseDir, 0.7)));
+        const pts4 = sproutTetra(P4, dir4, 0.44, bIdx * 1.15 + 0.6);
+        const t4Ids = [];
+        for (let k = 0; k < 3; k++) {
+          const w = words[3 + k];
+          if (w) {
+            const nid = addNode(
+              pts4[k], anchorId, 4, 'word',
+              w.lbl,
+              `${w.ipa} · ${LOBES[b.lobe].name} → ${b.prim}` + (w.cog ? ` · cognate: ${w.cog}` : ''),
+              w.cog || null
+            );
+            wordNodeByLbl.set(w.lbl, nid);
+            t4Ids.push(nid);
+          } else {
+            const nid = addNode(
+              pts4[k], anchorId, 4, 'empty',
+              '· open corner',
+              `unoccupied slot on ${LOBES[b.lobe].name} → ${b.prim}`
+            );
+            t4Ids.push(nid);
+          }
+        }
+        tetras.push({ verts: [anchorId, ...t4Ids], birthTurn: 4 });
+      }
+    });
+
+    // Turn 5: 5 strictly verified Lineage cognate spines spanning across the constellation
+    const COGNATE_PAIRS = [
+      ['El', 'Ilah', 'Semitic *ʔil-'],
+      ['Yah', 'יהוה', 'Semitic h-w-y'],
+      ['Abba', 'Abraham', 'Semitic *ʔab-'],
+      ['Measure', 'Meter', 'PIE *méh₁-'],
+      ['facere', 'addere', 'PIE *dʰeh₁-'],
+    ];
+    COGNATE_PAIRS.forEach(([aLbl, bLbl, root]) => {
+      const a = wordNodeByLbl.get(aLbl), b = wordNodeByLbl.get(bLbl);
+      if (a !== undefined && b !== undefined) spines.push({ a, b, lbl: `${aLbl} ↔ ${bLbl} (${root})`, birthTurn: 5 });
+    });
+
+    // Recenter full constellation around its visual bounding centroid for crisp framing
+    {
+      let sx = 0, sy = 0, sz = 0;
+      nodes.forEach(n => { sx += n.pos[0]; sy += n.pos[1]; sz += n.pos[2]; });
+      const cx = sx / nodes.length, cy = sy / nodes.length, cz = sz / nodes.length;
+      nodes.forEach(n => { n.pos = [n.pos[0] - cx, n.pos[1] - cy, n.pos[2] - cz]; });
+    }
+
+    // Precompute which nodes act as a parent hinge at a given turn
+    function isHingeAtTurn(nodeId, turn) {
+      for (const n of nodes) {
+        if (n.parentId === nodeId && n.birthTurn <= turn) return true;
+      }
+      return false;
+    }
+
+    // --- STATE & ANIMATION ---
+    const MAX_TURN = 5;
+    let currentTurn = 5; // Start on the full Turn 5 constellation (101), matching final_step_15.png!
+    let turnProgress = 1; // 0..1 smooth outward budding for newly born turn
+    let playing = false;
+    let playClock = 0;
+    const TURN_HOLD = 3.2;
+
+    const layers = {
+      edges: true,
+      spines: true,
+      hinges: true,
+      accent: true, // Restrained Futuro 3-tone color by default (toggle half-circle for monochrome)
+      labels: false,
+      caption: true,
+      orbit: true,
+      motion: true,
+    };
+
+    let rotY = 0.62, rotX = 0.28, zoom = 1.0;
+    let dragging = false, dragStart = null, moved = 0;
+    let hoverId = -1, lockedId = -1;
+
+    function easeOutCubic(t) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3); }
+
+    function livePos(n) {
+      if (n.birthTurn < currentTurn || !layers.motion || n.parentId < 0) return n.pos;
+      const pPos = nodes[n.parentId].pos;
+      const t = easeOutCubic(turnProgress);
+      return [
+        pPos[0] + (n.pos[0] - pPos[0]) * t,
+        pPos[1] + (n.pos[1] - pPos[1]) * t,
+        pPos[2] + (n.pos[2] - pPos[2]) * t,
+      ];
+    }
+
+    function updateHud() {
+      const bits = currentTurn.toString(2).padStart(3, '0');
+      const dotsEl = document.getElementById('hud-dots');
+      dotsEl.innerHTML = '';
+      for (const ch of bits) {
+        const s = document.createElement('span');
+        s.className = 'dot' + (ch === '1' ? ' on' : '');
+        dotsEl.appendChild(s);
+      }
+      document.getElementById('hud-bits').textContent = bits;
+
+      const capEl = document.getElementById('caption');
+      capEl.classList.toggle('hidden', !layers.caption);
+
+      const focus = lockedId >= 0 ? lockedId : hoverId;
+      if (focus >= 0 && nodes[focus] && nodes[focus].birthTurn <= currentTurn) {
+        const n = nodes[focus];
+        capEl.textContent = `${n.lbl} · ${n.sub}`;
+        return;
+      }
+
+      const activeTets = tetras.filter(t => t.birthTurn <= currentTurn).length;
+      const newbornCount = nodes.filter(n => n.birthTurn === currentTurn && n.kind !== 'empty').length;
+      if (currentTurn === 0) {
+        capEl.textContent = '0 · empty origin · 0 tetrahedra';
+      } else if (currentTurn === 1) {
+        capEl.textContent = `${newbornCount} newborn (mouth lobes) · ${activeTets} tetrahedron`;
+      } else if (currentTurn === 2) {
+        capEl.textContent = `${newbornCount} newborn (primitives) · ${activeTets} tetrahedra`;
+      } else if (currentTurn === 3) {
+        capEl.textContent = `${newbornCount} newborn words · ${activeTets} tetrahedra`;
+      } else if (currentTurn === 4) {
+        capEl.textContent = `${newbornCount} newborn words (36 total) · ${activeTets} tetrahedra`;
+      } else {
+        capEl.textContent = `${spines.length} lineage spines · ${activeTets} tetrahedra`;
+      }
+    }
+
+    const cv = document.getElementById('world');
+    const ctx = cv.getContext('2d');
+    let projected = [];
+
+    function proj(p, w, h) {
+      const [x, y, z] = p;
+      const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+      const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+      const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+      const fov = 5.4;
+      const base = Math.min(w, h) * 0.215 * zoom;
+      const sc = base * (fov / (fov - z2));
+      return { sx: w / 2 + x1 * sc, sy: h / 2 - y2 * sc, z: z2 };
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = window.innerWidth, h = window.innerHeight;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, w, h);
+
+      projected = nodes.map(n => ({ id: n.id, ...proj(livePos(n), w, h) }));
+      const focus = lockedId >= 0 ? lockedId : hoverId;
+
+      // Determine focused branch/lineage set so hovering highlights ancestry + cognates
+      const litNodes = new Set();
+      if (focus >= 0 && nodes[focus] && nodes[focus].birthTurn <= currentTurn) {
+        let cur = focus;
+        while (cur >= 0) { litNodes.add(cur); cur = nodes[cur].parentId; }
+        // Also highlight direct children and any cognate partner
+        nodes.forEach(n => { if (n.parentId === focus && n.birthTurn <= currentTurn) litNodes.add(n.id); });
+        if (currentTurn >= 5) {
+          spines.forEach(sp => {
+            if (sp.a === focus) litNodes.add(sp.b);
+            if (sp.b === focus) litNodes.add(sp.a);
+          });
+        }
+      }
+
+      // 1. Skeletal wireframe edges of all active tip-to-tip tetrahedra
+      if (layers.edges) {
+        const edgePairs = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+        for (const tet of tetras) {
+          if (tet.birthTurn > currentTurn) continue;
+          const isNew = tet.birthTurn === currentTurn;
+          const fade = isNew && layers.motion ? easeOutCubic(turnProgress) : 1;
+          const edgeColor = !layers.accent
+            ? '#ffffff'
+            : (tet.birthTurn === 1 ? '#ffffff' : (tet.birthTurn === 2 ? '#5389c7' : '#d8e0eb'));
+          for (const [a, b] of edgePairs) {
+            const ia = tet.verts[a], ib = tet.verts[b];
+            const pa = projected[ia], pb = projected[ib];
+            const bothLit = litNodes.has(ia) && litNodes.has(ib);
+            const avgZ = (pa.z + pb.z) * 0.5;
+            const depthA = Math.max(0.24, Math.min(0.88, 0.58 + avgZ * 0.16));
+            ctx.save();
+            ctx.strokeStyle = bothLit ? '#ffffff' : edgeColor;
+            ctx.lineWidth = bothLit ? 1.4 : (tet.birthTurn === 1 ? 1.05 : (tet.birthTurn === 2 ? 0.92 : 0.78));
+            ctx.globalAlpha = (bothLit ? 0.98 : (focus >= 0 ? depthA * 0.25 : depthA)) * fade;
+            ctx.beginPath();
+            ctx.moveTo(pa.sx, pa.sy);
+            ctx.lineTo(pb.sx, pb.sy);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      // 2. Long-range verified Lineage cognate spines (Turn 5)
+      if (layers.spines && currentTurn >= 5) {
+        const spFade = currentTurn === 5 && layers.motion ? easeOutCubic(turnProgress) : 1;
+        for (const sp of spines) {
+          const pa = projected[sp.a], pb = projected[sp.b];
+          const lit = focus === sp.a || focus === sp.b;
+          ctx.save();
+          ctx.strokeStyle = layers.accent ? '#d99342' : '#ffffff';
+          ctx.lineWidth = lit ? 1.55 : 0.95;
+          ctx.globalAlpha = (lit ? 1.0 : (focus >= 0 ? 0.18 : (layers.accent ? 0.82 : 0.64))) * spFade;
+          ctx.beginPath();
+          ctx.moveTo(pa.sx, pa.sy);
+          ctx.lineTo(pb.sx, pb.sy);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // 3. Vertex Dots (back-to-front):
+      //    - Solid crisp white dots for newborn / frontier leaf vertices
+      //    - Smaller hollow ringed dots (○) for earlier / shared tip-to-tip hinges
+      const activeNodes = nodes.filter(n => n.birthTurn <= currentTurn);
+      const sorted = activeNodes.map(n => ({ n, pt: projected[n.id] })).sort((a, b) => a.pt.z - b.pt.z);
+
+      for (const { n, pt } of sorted) {
+        const isFoc = n.id === focus;
+        const isLit = litNodes.has(n.id);
+        const isHinge = isHingeAtTurn(n.id, currentTurn);
+        const isNewborn = n.birthTurn === currentTurn;
+        const isEmpty = n.kind === 'empty';
+        const isCog = Boolean(n.cog) && currentTurn >= 5;
+        const alpha = isFoc || isLit ? 1 : (focus >= 0 ? 0.2 : (isEmpty ? 0.34 : Math.max(0.42, Math.min(1, 0.74 + pt.z * 0.18))));
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        if (isHinge && layers.hinges && !isFoc) {
+          // Hollow ringed dot marking a shared tip-to-tip hinge (exact carry-one-corner visual!)
+          ctx.beginPath();
+          ctx.arc(pt.sx, pt.sy, n.kind === 'origin' ? 2.6 : 2.1, 0, Math.PI * 2);
+          ctx.fillStyle = '#000000';
+          ctx.fill();
+          ctx.strokeStyle = (layers.accent && n.kind === 'branch') ? '#72a4dc' : 'rgba(255, 255, 255, 0.78)';
+          ctx.lineWidth = 1.05;
+          ctx.stroke();
+        } else {
+          // Solid dot for newborn / terminal tips
+          const r = isFoc ? 4.4 : (isEmpty ? 1.5 : (isNewborn || n.kind === 'word' ? 2.9 : 2.5));
+          ctx.beginPath();
+          ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2);
+          ctx.fillStyle = (layers.accent && isCog && !isFoc)
+            ? '#e6a252'
+            : ((layers.accent && n.kind === 'branch' && !isFoc) ? '#72a4dc' : '#ffffff');
+          ctx.fill();
+        }
+
+        if (isFoc || (isLit && n.kind !== 'empty') || (layers.labels && n.kind === 'word')) {
+          ctx.font = `${isFoc ? '500' : '400'} 12px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.fillStyle = isFoc ? '#ffffff' : 'rgba(255, 255, 255, 0.74)';
+          ctx.fillText(n.lbl, pt.sx + 7, pt.sy + 4);
+        }
+        ctx.restore();
+      }
+    }
+
+    let lastTs = null;
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+
+      if (layers.orbit && !dragging) rotY += dt * 0.19;
+      if (turnProgress < 1) turnProgress = Math.min(1, turnProgress + dt * 1.45);
+
+      if (playing && lockedId < 0) {
+        playClock += dt;
+        if (playClock >= TURN_HOLD) {
+          playClock = 0;
+          setTurn((currentTurn + 1) % (MAX_TURN + 1));
+        }
+      }
+
+      draw();
+      requestAnimationFrame(tick);
+    }
+
+    function setTurn(t) {
+      currentTurn = Math.max(0, Math.min(MAX_TURN, t));
+      turnProgress = layers.motion ? 0 : 1;
+      lockedId = -1;
+      hoverId = -1;
+      updateHud();
+    }
+
+    function pickNode(clientX, clientY) {
+      let best = -1, bestD = 16;
+      for (const n of nodes) {
+        if (n.birthTurn > currentTurn) continue;
+        const pt = projected[n.id];
+        if (!pt) continue;
+        const d = Math.hypot(pt.sx - clientX, pt.sy - clientY);
+        if (d < bestD) { bestD = d; best = n.id; }
+      }
+      return best;
+    }
+
+    cv.addEventListener('pointerdown', e => {
+      dragging = true; moved = 0; dragStart = { x: e.clientX, y: e.clientY };
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (dragging && dragStart) {
+        const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
+        moved += Math.hypot(dx, dy);
+        rotY += dx * 0.006;
+        rotX = Math.max(-1.35, Math.min(1.35, rotX + dy * 0.006));
+        dragStart = { x: e.clientX, y: e.clientY };
+      } else {
+        const h = pickNode(e.clientX, e.clientY);
+        if (h !== hoverId) { hoverId = h; updateHud(); }
+      }
+    });
+    cv.addEventListener('pointerup', e => {
+      if (moved < 6) {
+        const hit = pickNode(e.clientX, e.clientY);
+        lockedId = (hit === lockedId) ? -1 : hit;
+        updateHud();
+      }
+      dragging = false;
+    });
+    cv.addEventListener('wheel', e => {
+      e.preventDefault();
+      zoom = Math.max(0.55, Math.min(2.4, zoom * (e.deltaY > 0 ? 0.94 : 1.06)));
+    }, { passive: false });
+
+    function syncPlayIcon() {
+      const ico = document.getElementById('ico-play');
+      ico.innerHTML = playing
+        ? '<line x1="9" y1="6" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="18"/>'
+        : '<polygon points="8 5 19 12 8 19" fill="currentColor" stroke="none"/>';
+    }
+
+    document.getElementById('btn-reset').addEventListener('click', () => { playClock = 0; setTurn(0); });
+    document.getElementById('btn-prev').addEventListener('click', () => { playClock = 0; setTurn(currentTurn > 0 ? currentTurn - 1 : MAX_TURN); });
+    document.getElementById('btn-next').addEventListener('click', () => { playClock = 0; setTurn((currentTurn + 1) % (MAX_TURN + 1)); });
+    document.getElementById('btn-play').addEventListener('click', () => {
+      playing = !playing;
+      playClock = 0;
+      if (playing && currentTurn === MAX_TURN) setTurn(0);
+      syncPlayIcon();
+    });
+
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        playing = !playing;
+        playClock = 0;
+        if (playing && currentTurn === MAX_TURN) setTurn(0);
+        syncPlayIcon();
+      } else if (e.code === 'ArrowRight') { playClock = 0; setTurn((currentTurn + 1) % (MAX_TURN + 1)); }
+      else if (e.code === 'ArrowLeft') { playClock = 0; setTurn(currentTurn > 0 ? currentTurn - 1 : MAX_TURN); }
+      else if (e.key >= '0' && e.key <= '5') { playClock = 0; setTurn(Number(e.key)); }
+    });
+
+    [
+      ['tog-edges','edges'],
+      ['tog-spines','spines'],
+      ['tog-hinges','hinges'],
+      ['tog-accent','accent'],
+      ['tog-labels','labels'],
+      ['tog-cap','caption'],
+      ['tog-orbit','orbit'],
+      ['tog-motion','motion'],
+    ].forEach(([id, key]) => {
+      const btn = document.getElementById(id);
+      btn.addEventListener('click', () => {
+        layers[key] = !layers[key];
+        btn.classList.toggle('on', layers[key]);
+        if (key === 'caption') updateHud();
+      });
+    });
+
+    syncPlayIcon();
+    updateHud();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

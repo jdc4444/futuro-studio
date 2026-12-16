@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A closed universe as a chain of pearls</title>
+<style>:root{--text-primary:#191919;--text-secondary:#5f5e5a;--border-strong:#b4b2a9;--bg-primary:#ffffff;--bg-neutral:#f1efe8;--radius:8px}body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;padding:0 1rem;color:#191919}.lab{font-size:13px;color:#5f5e5a;line-height:1.6}</style>
+<p class="lab">Review 13.284, with closed.py. After Jos: "i want to either develop or point to a cosmological equation that meets all my criteria, based on it 'looking right' as an animation." This points at the oldest one, Friedmann's closed universe of 1922. Left: its size against time, mirrored, three times over. Right: the same in the clock light keeps. The coloured lines are light leaving the tip both ways round. With light only in it the outline is a circle and the light reaches the opposite point as it closes; with matter only the outline is the arch of a rolling wheel and the light comes home. The equation gives one pearl. It stops at the tip and does not give the next; the chain is his.</p>
+<div style="padding:0.5rem 0">
+<div style="display:flex;align-items:center;gap:12px;margin:0 0 8px;font-size:14px;color:var(--text-secondary)">
+<span style="white-space:nowrap">Light only</span><input type="range" id="pm" min="0" max="1" step="0.01" value="0" style="flex:1"><span style="white-space:nowrap">Matter only</span>
+</div>
+<svg id="pc" width="100%" viewBox="0 0 680 500" role="img"><title>A closed universe as a chain of pearls</title><desc>Left: the size of a closed universe drawn against time, mirrored, three cycles tip to tip, with a ray of light inside each. Right: the same ray in the clock light keeps, where it is a straight line.</desc></svg>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:4px">
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">Before it closes, light gets</div><div style="font-size:20px;font-weight:500" id="pc1"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">The outline is</div><div style="font-size:20px;font-weight:500" id="pc2"></div></div>
+</div>
+</div>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('pc'),sl=document.getElementById('pm'),ph=0,LX=190,RX=500,W=120,Y0=476,HC=150,C='var(--text-primary)',C2='var(--text-secondary)',B='var(--border-strong)',ZAG='#1D9E75',ZIG='#7F77DD';
+function el(t,o,x){var e=document.createElementNS(NS,t);for(var k in o)e.setAttribute(k,o[k]);if(x!==undefined)e.textContent=x;svg.appendChild(e);return e;}
+function model(mu){var M=mu,L=1-mu,E=M===0?Math.PI:2*Math.PI-2*Math.atan2(L,M),N=140,pts=[],amax=0,T=M*(E-Math.sin(E))+L*(1-Math.cos(E));
+ for(var k=0;k<=N;k++){var e=E*k/N,a=M*(1-Math.cos(e))+L*Math.sin(e),t=M*(e-Math.sin(e))+L*(1-Math.cos(e));if(a>amax)amax=a;pts.push([e,Math.max(a,0),t/T]);}
+ return {E:E,pts:pts,amax:amax};}
+function fold(e){return e<=Math.PI?e/Math.PI:(2*Math.PI-e)/Math.PI;}
+function draw(){while(svg.lastChild)svg.removeChild(svg.lastChild);var mu=Number(sl.value),m=model(mu),c,k,s;
+ el('text',{x:LX,y:16,'text-anchor':'middle','font-size':12,fill:C2},'as it is lived: size against time');
+ el('text',{x:RX,y:16,'text-anchor':'middle','font-size':12,fill:C2},'as light counts it');
+ for(c=0;c<3;c++){var yb=Y0-c*HC;
+  var left='',right='',r1='',r2='',q1='',q2='';
+  m.pts.forEach(function(p,i){var y=yb-p[2]*HC,w=p[1]/m.amax*W,f=fold(p[0]),yc=yb-(p[0]/m.E)*HC;
+   left+=(i?' L':'M')+(LX-w).toFixed(1)+' '+y.toFixed(1);right+=(i?' L':'M')+(LX+w).toFixed(1)+' '+y.toFixed(1);
+   r1+=(i?' L':'M')+(LX+f*w).toFixed(1)+' '+y.toFixed(1);r2+=(i?' L':'M')+(LX-f*w).toFixed(1)+' '+y.toFixed(1);
+   q1+=(i?' L':'M')+(RX+f*W).toFixed(1)+' '+yc.toFixed(1);q2+=(i?' L':'M')+(RX-f*W).toFixed(1)+' '+yc.toFixed(1);});
+  el('path',{d:left,fill:'none',stroke:C,'stroke-width':1.5});el('path',{d:right,fill:'none',stroke:C,'stroke-width':1.5});
+  el('path',{d:r1,fill:'none',stroke:ZAG,'stroke-width':2});el('path',{d:r2,fill:'none',stroke:ZIG,'stroke-width':2});
+  el('path',{d:q1,fill:'none',stroke:ZAG,'stroke-width':2});el('path',{d:q2,fill:'none',stroke:ZIG,'stroke-width':2});}
+ el('line',{x1:RX-W,y1:Y0,x2:RX-W,y2:Y0-3*HC,stroke:B,'stroke-dasharray':'4 4'});el('line',{x1:RX+W,y1:Y0,x2:RX+W,y2:Y0-3*HC,stroke:B,'stroke-dasharray':'4 4'});
+ el('text',{x:RX+W+6,y:Y0-3*HC+12,'font-size':12,fill:C2},'the');el('text',{x:RX+W+6,y:Y0-3*HC+26,'font-size':12,fill:C2},'opposite');el('text',{x:RX+W+6,y:Y0-3*HC+40,'font-size':12,fill:C2},'point');
+ for(c=0;c<=3;c++){el('circle',{cx:LX,cy:Y0-c*HC,r:5.5,fill:'var(--bg-primary, #fff)',stroke:C,'stroke-width':1.5});el('circle',{cx:RX,cy:Y0-c*HC,r:5.5,fill:'var(--bg-primary, #fff)',stroke:C,'stroke-width':1.5});}
+ var cyc=Math.floor(ph),fr=ph-cyc,i=Math.min(m.pts.length-1,Math.round(fr*(m.pts.length-1))),p=m.pts[i],f=fold(p[0]),w=p[1]/m.amax*W;
+ el('circle',{cx:LX+f*w,cy:Y0-cyc*HC-p[2]*HC,r:4.5,fill:C});el('circle',{cx:RX+f*W,cy:Y0-cyc*HC-(p[0]/m.E)*HC,r:4.5,fill:C});
+ var fr2=m.E/(2*Math.PI);document.getElementById('pc1').textContent=Math.abs(fr2-0.5)<0.004?'half way round, to the opposite point':Math.abs(fr2-1)<0.004?'once round, and home':fr2.toFixed(2)+' of the way round';
+ document.getElementById('pc2').textContent=mu<0.01?'a circle: a pearl':mu>0.99?'the arch a rolling wheel draws':'between the two';}
+sl.oninput=draw;setInterval(function(){ph+=0.006;if(ph>=3)ph=0;draw();},40);draw();
+})();
+</script>

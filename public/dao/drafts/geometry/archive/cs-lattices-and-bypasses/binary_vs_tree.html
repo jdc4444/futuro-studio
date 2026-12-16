@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Geometry of Nothing · 8-Corner Binary Cube (000–111) vs. 10-Node Tree of Life</title>
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #9ca3af;
+      --placeholder: #6b7280;
+      --card: #16161a;
+      --card-border: #2a2a32;
+      --border: #2a2a32;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --chart-1: #3b82f6;
+      --chart-2: #ec4899;
+      --chart-3: #f59e0b;
+      --chart-4: #a855f7;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      color-scheme: dark light;
+    }
+    html.light {
+      --background: #ffffff;
+      --foreground: #111827;
+      --muted-foreground: #6b7280;
+      --placeholder: #9ca3af;
+      --card: #f4f4f6;
+      --card-border: #dcdce2;
+      --border: #dcdce2;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --chart-1: #2563eb;
+      --chart-2: #db2777;
+      --chart-3: #d97706;
+      --chart-4: #9333ea;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    body > div {
+      max-width: 820px;
+      margin: 20px auto;
+      padding: 14px 18px;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      background: var(--card);
+    }
+    .back-nav {
+      max-width: 820px;
+      margin: 16px auto 0;
+      padding: 0 4px;
+      font-size: 12px;
+    }
+    .back-nav a {
+      color: var(--muted-foreground);
+      text-decoration: none;
+    }
+    .back-nav a:hover { color: var(--foreground); }
+    /* Minimal standalone utility classes matching Tailwind usage */
+    .flex { display: flex; }
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-x-3 { column-gap: 12px; }
+    .gap-x-4 { column-gap: 16px; }
+    .gap-y-1\.5 { row-gap: 6px; }
+    .space-y-1\.5 > * + * { margin-top: 8px; }
+    .space-y-2 > * + * { margin-top: 10px; }
+    .pb-1\.5 { padding-bottom: 8px; }
+    .pb-2 { padding-bottom: 10px; }
+    .pt-1 { padding-top: 6px; }
+    .pt-1\.5 { padding-top: 8px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .border { border: 1px solid var(--card-border); }
+    .border-b { border-bottom: 1px solid var(--card-border); }
+    .border-t { border-top: 1px solid var(--card-border); }
+    .rounded { border-radius: 6px; }
+    .text-xs { font-size: 12px; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+    .w-24 { width: 96px; }
+    .w-28 { width: 112px; }
+    .w-7 { width: 28px; display: inline-block; text-align: right; }
+    .max-w-xs { max-width: 320px; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-grab { cursor: grab; }
+    .cursor-grab:active { cursor: grabbing; }
+    button {
+      font: inherit;
+      font-size: 12px;
+      background: transparent;
+      color: var(--foreground);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    button:hover { background: rgba(128, 128, 128, 0.12); }
+    button.bg-\[var\(--primary\)\] {
+      background: var(--primary) !important;
+      color: var(--primary-foreground) !important;
+      border-color: var(--primary) !important;
+    }
+    input[type="range"], input[type="checkbox"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--placeholder\)\] { color: var(--placeholder); }
+  </style>
+  <script>
+    (function() {
+      const mq = window.matchMedia('(prefers-color-scheme: light)');
+      function applyTheme() {
+        document.documentElement.classList.toggle('light', mq.matches);
+        window.dispatchEvent(new Event('themechange'));
+      }
+      applyTheme();
+      mq.addEventListener('change', applyTheme);
+    })();
+  </script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="back-nav"><a href="/dao/?index=1&amp;plates=models">← All CS Lattice, RGB &amp; Contouring Studies</a></div>
+  <div class="py-2 space-y-2 min-w-0">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnIso" class="px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">1. Tree Angle (3 Pillars)</button>
+        <button id="btnFlat" class="px-2.5 py-1 rounded border border-[var(--card-border)] hover:bg-[var(--card)] text-[var(--foreground)] cursor-pointer">2. Flat Face (2 Cols)</button>
+        <button id="btn3D" class="px-2.5 py-1 rounded border border-[var(--card-border)] hover:bg-[var(--card)] text-[var(--foreground)] cursor-pointer">3. 3D Side Reveal</button>
+      </div>
+
+      <label class="flex items-center gap-1.5 text-[var(--muted-foreground)] cursor-pointer whitespace-nowrap">
+        <input id="pyrChk" type="checkbox" class="accent-[var(--primary)] cursor-pointer" />
+        Show Pyramids
+      </label>
+    </div>
+
+    <!-- Synced 3D canvas -->
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block cursor-grab active:cursor-grabbing"></canvas>
+    </div>
+
+    <!-- Dynamic 1-line explanation -->
+    <div class="pt-1.5 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
+      <span id="caption" class="min-w-0"></span>
+      <span class="text-[var(--placeholder)] whitespace-nowrap">Drag to rotate 3D</span>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+    const caption = document.getElementById('caption');
+    const btnIso = document.getElementById('btnIso');
+    const btnFlat = document.getElementById('btnFlat');
+    const btn3D = document.getElementById('btn3D');
+    const pyrChk = document.getElementById('pyrChk');
+
+    const ISO_AZ = Math.PI / 4;                  // 45 deg -> 3 Pillars!
+    const ISO_EL = Math.atan(1 / Math.sqrt(2));  // 35.264 deg -> exact isometric Tree!
+
+    let az = ISO_AZ;
+    let el = ISO_EL;
+    let targetAz = null;
+    let targetEl = null;
+    let activePreset = 'iso';
+    let rafId = null;
+
+    // Left Panel: 1 Binary Cube {0,1}^3 centered around k = 0.5 (so x,y,z in [-0.5, +0.5])
+    // Mapping n = 0..7 (b2 b1 b0):
+    //   i = b0 (0 left/col-0, 1 right/col-1 in Flat view; Right pillar when b0=1,b1=0)
+    //   j = b1 (Left pillar when b0=0,b1=1; Middle pillar when b0==b1!)
+    //   k = 1 - b2 (top face b2=0 -> k=1, bottom face b2=1 -> k=0)
+    const BIN_VERTS = [];
+    for (let n = 0; n < 8; n++) {
+      const b0 = n & 1;
+      const b1 = (n >> 1) & 1;
+      const b2 = (n >> 2) & 1;
+      BIN_VERTS.push({
+        n,
+        bits: `${b2}${b1}${b0}`,
+        even: ((b0 + b1 + b2) % 2 === 0),
+        x: b0 - 0.5,
+        y: (1 - b2) - 0.5,
+        z: b1 - 0.5
+      });
+    }
+
+    const BIN_EDGES = [];
+    for (let a = 0; a < 8; a++) {
+      for (let b = a + 1; b < 8; b++) {
+        const x = a ^ b;
+        if (x === 1 || x === 2 || x === 4) BIN_EDGES.push([a, b]);
+      }
+    }
+
+    // Right Panel: 2 Stacked Cubes {0,1} x {0,1} x {0..2}, centered vertically around kCenter = 0.78
+    const K_CENTER = 0.78;
+    function treePt(i, j, k) {
+      return { i, j, k, x: i - 0.5, y: k - K_CENTER, z: j - 0.5 };
+    }
+
+    const TWO_CUBE_VERTS = [];
+    for (let k = 0; k <= 2; k++) {
+      for (let j = 0; j <= 1; j++) {
+        for (let i = 0; i <= 1; i++) {
+          TWO_CUBE_VERTS.push(treePt(i, j, k));
+        }
+      }
+    }
+    const TWO_CUBE_EDGES = [];
+    for (let a = 0; a < TWO_CUBE_VERTS.length; a++) {
+      for (let b = a + 1; b < TWO_CUBE_VERTS.length; b++) {
+        const va = TWO_CUBE_VERTS[a], vb = TWO_CUBE_VERTS[b];
+        const d = Math.abs(va.i - vb.i) + Math.abs(va.j - vb.j) + Math.abs(va.k - vb.k);
+        if (d === 1) {
+          const isLowerCubeOnly = (va.k === 0 || vb.k === 0);
+          TWO_CUBE_EDGES.push({ a, b, isLowerCubeOnly });
+        }
+      }
+    }
+
+    // Lower cube's 8 vertices for optional Stella Octangula pyramids around 6 Tiferet!
+    const LOWER_CUBE_BIN = [];
+    for (let n = 0; n < 8; n++) {
+      const b0 = n & 1, b1 = (n >> 1) & 1, b2 = (n >> 2) & 1;
+      LOWER_CUBE_BIN.push({
+        even: ((b0 + b1 + b2) % 2 === 0),
+        ...treePt(b0, b1, 1 - b2)
+      });
+    }
+
+    // 10 Sephirot: mark which ones match the Upper 8-corner cube vs what's added!
+    // kind: 'shared' (corners present in Cube 1), 'cube2' (added by 2nd stacked cube: 7,8,9),
+    //       'center' (6 Tiferet at exact 3D interior center!), 'stem' (10 Malkuth carry-out stem)
+    const SEPHIROT = [
+      { id: 1,  tag: '1',  name: 'Keter',   kind: 'shared', ...treePt(0, 0, 2) },
+      { id: 2,  tag: '2',  name: 'Chokhmah',kind: 'shared', ...treePt(1, 0, 2) },
+      { id: 3,  tag: '3',  name: 'Binah',   kind: 'shared', ...treePt(0, 1, 2) },
+      { id: 4,  tag: '4',  name: 'Chesed',  kind: 'shared', ...treePt(1, 0, 1) },
+      { id: 5,  tag: '5',  name: 'Gevurah', kind: 'shared', ...treePt(0, 1, 1) },
+      { id: 6,  tag: '6',  name: 'Tiferet (3D Center)', kind: 'center', ...treePt(0.5, 0.5, 0.5) },
+      { id: 7,  tag: '7',  name: 'Netzach', kind: 'cube2',  ...treePt(1, 0, 0) },
+      { id: 8,  tag: '8',  name: 'Hod',     kind: 'cube2',  ...treePt(0, 1, 0) },
+      { id: 9,  tag: '9',  name: 'Yesod',   kind: 'cube2',  ...treePt(1, 1, 0) },
+      { id: 10, tag: '10', name: 'Malkuth (Carry)', kind: 'stem', ...treePt(1, 1, -0.82) }
+    ];
+
+    const TREE_PATHS = [
+      [1,2],[1,3],[1,6],[2,3],[2,4],[2,6],[3,5],[3,6],
+      [4,5],[4,6],[4,7],[5,6],[5,8],[6,7],[6,8],[6,9],
+      [7,8],[7,9],[7,10],[8,9],[8,10],[9,10]
+    ];
+
+    function getTokens() {
+      const s = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.classList.contains('light');
+      const pick = (k, fb) => (s.getPropertyValue(k) || '').trim() || fb;
+      return {
+        fg: pick('--foreground', isLight ? '#111827' : '#f3f4f6'),
+        muted: pick('--muted-foreground', isLight ? '#6b7280' : '#9ca3af'),
+        border: pick('--card-border', isLight ? 'rgba(0,0,0,0.14)' : 'rgba(255,255,255,0.16)'),
+        card: pick('--card', isLight ? '#f9fafb' : '#1f2937'),
+        primary: pick('--primary', '#3b82f6'),
+        primaryFg: pick('--primary-foreground', '#ffffff'),
+        morton: pick('--warning', '#f59e0b'),
+        even: pick('--chart-1', '#3b82f6'),
+        odd: pick('--chart-2', '#ec4899'),
+        center: pick('--success', '#10b981'),
+        cube2: pick('--chart-4', '#a855f7')
+      };
+    }
+
+    function withAlpha(col, a) {
+      if (col.startsWith('#')) {
+        let h = col.slice(1);
+        if (h.length === 3) h = h.split('').map(c => c + c).join('');
+        const r = parseInt(h.slice(0, 2), 16);
+        const g = parseInt(h.slice(2, 4), 16);
+        const b = parseInt(h.slice(4, 6), 16);
+        return `rgba(${r},${g},${b},${a})`;
+      }
+      if (col.startsWith('rgb(')) return col.replace('rgb(', 'rgba(').replace(')', `,${a})`);
+      if (col.startsWith('rgba(')) return col.replace(/,[^,]+\)$/, `,${a})`);
+      return col;
+    }
+
+    // Orthographic 3D projection:
+    // At az=0, el=0 -> x1 = x = i-0.5 (2 columns!), y2 = y
+    // At az=PI/4, el=atan(1/sqrt(2)) -> x1 = (i-j)/sqrt(2) (3 pillars!), y2 = exact Kircher Tree!
+    function project(pt, cx, cy, scale) {
+      const ca = Math.cos(az), sa = Math.sin(az);
+      const ce = Math.cos(el), se = Math.sin(el);
+      const x1 = pt.x * ca - pt.z * sa;
+      const z1 = pt.x * sa + pt.z * ca;
+      const y2 = pt.y * ce - z1 * se;
+      const z2 = pt.y * se + z1 * ce;
+      return {
+        x: cx + x1 * scale,
+        y: cy - y2 * scale,
+        z: z2
+      };
+    }
+
+    function drawTetrahedra(verts8, cx, cy, scale, tokens) {
+      const proj = verts8.map(v => project(v, cx, cy, scale));
+      for (const isEven of [true, false]) {
+        const idx = [];
+        for (let i = 0; i < 8; i++) if (verts8[i].even === isEven) idx.push(i);
+        const col = isEven ? tokens.even : tokens.odd;
+        ctx.save();
+        ctx.fillStyle = withAlpha(col, 0.13);
+        ctx.strokeStyle = withAlpha(col, 0.72);
+        ctx.lineWidth = 1.5;
+        const tris = [[0,1,2],[0,1,3],[0,2,3],[1,2,3]];
+        for (const [a,b,c] of tris) {
+          ctx.beginPath();
+          ctx.moveTo(proj[idx[a]].x, proj[idx[a]].y);
+          ctx.lineTo(proj[idx[b]].x, proj[idx[b]].y);
+          ctx.lineTo(proj[idx[c]].x, proj[idx[c]].y);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.beginPath();
+        for (let a = 0; a < 4; a++) {
+          for (let b = a + 1; b < 4; b++) {
+            ctx.moveTo(proj[idx[a]].x, proj[idx[a]].y);
+            ctx.lineTo(proj[idx[b]].x, proj[idx[b]].y);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawPillarGuides(cx, topY, botY, scale, tokens, isFlatMode) {
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = withAlpha(tokens.muted, 0.28);
+      ctx.lineWidth = 1;
+      ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = withAlpha(tokens.muted, 0.75);
+      ctx.textAlign = 'center';
+
+      if (isFlatMode) {
+        // 2 columns: x = -0.5 and +0.5
+        for (const [dx, lbl] of [[-0.5, 'Col 0'], [0.5, 'Col 1']]) {
+          const px = cx + dx * scale;
+          ctx.beginPath();
+          ctx.moveTo(px, topY);
+          ctx.lineTo(px, botY);
+          ctx.stroke();
+          ctx.fillText(lbl, px, topY - 5);
+        }
+      } else {
+        // 3 pillars at x1 = -1/sqrt(2), 0, +1/sqrt(2)
+        const d = 1 / Math.SQRT2;
+        for (const [dx, lbl] of [[-d, 'L'], [0, 'M'], [d, 'R']]) {
+          const px = cx + dx * scale;
+          ctx.beginPath();
+          ctx.moveTo(px, topY);
+          ctx.lineTo(px, botY);
+          ctx.stroke();
+          ctx.fillText(lbl, px, topY - 5);
+        }
+      }
+      ctx.restore();
+    }
+
+    function updateCaption() {
+      if (activePreset === 'flat') {
+        caption.textContent = 'Flat Face (az = 0°): Raw binary bits only form 2 columns (0 and 1)—so the Z-bolt bounces Left ↔ Right with NO Middle Pillar.';
+      } else if (activePreset === 'iso') {
+        caption.textContent = 'Tree Angle (45° diagonal): Tilting 1 cube creates 3 Pillars, but only 7 projected spots (011 & 100 merely overlap!). Reaching 10 takes a 2nd cube (purple), a 3D center (6, green), and a carry stem (10).';
+      } else {
+        caption.textContent = '3D Side Reveal: Now you see why they differ—Left has 1 hollow cube (011 & 100 are front/back corners, empty middle); Right has 2 stacked cubes, 6 Tiferet floating dead-center inside, and 10 Malkuth below.';
+      }
+    }
+
+    function updateButtonStyles() {
+      const tokens = getTokens();
+      const map = { iso: btnIso, flat: btnFlat, side: btn3D };
+      for (const [k, btn] of Object.entries(map)) {
+        if (k === activePreset) {
+          btn.className = 'px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded border border-[var(--card-border)] hover:bg-[var(--card)] text-[var(--foreground)] cursor-pointer';
+        }
+      }
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = wrap.clientWidth || 640;
+      const isStacked = w < 480;
+      const h = isStacked ? 344 : 276;
+
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.height = `${h}px`;
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const tokens = getTokens();
+      const showPyr = pyrChk.checked;
+      const isNearFlat = Math.abs(az) < 0.12 && Math.abs(el) < 0.12;
+      const isNearIso = Math.abs(az - ISO_AZ) < 0.08 && Math.abs(el - ISO_EL) < 0.08;
+
+      // Divider
+      ctx.save();
+      ctx.strokeStyle = tokens.border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (isStacked) {
+        ctx.moveTo(0, h * 0.48);
+        ctx.lineTo(w, h * 0.48);
+      } else {
+        ctx.moveTo(w * 0.47, 4);
+        ctx.lineTo(w * 0.47, h - 4);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      const leftScale = isStacked ? Math.min(w * 0.19, 54) : Math.min(w * 0.12, 74);
+      const rightScale = isStacked ? Math.min(w * 0.145, 42) : Math.min(w * 0.095, 58);
+
+      const leftPanel = isStacked
+        ? { cx: w * 0.5, cy: h * 0.27, sc: leftScale, lx: 6, ty: 14, legY: h * 0.48 - 7 }
+        : { cx: w * 0.235, cy: h * 0.54, sc: leftScale, lx: 6, ty: 15, legY: h - 8 };
+
+      const rightPanel = isStacked
+        ? { cx: w * 0.5, cy: h * 0.75, sc: rightScale, lx: 6, ty: h * 0.48 + 15, legY: h - 7 }
+        : { cx: w * 0.735, cy: h * 0.51, sc: rightScale, lx: w * 0.47 + 12, ty: 15, legY: h - 8 };
+
+      // ---------------- LEFT PANEL: 8-CORNER BINARY CUBE ----------------
+      ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = tokens.fg;
+      ctx.fillText('8-Corner Binary Cube (000–111)', leftPanel.lx, leftPanel.ty);
+      ctx.font = '400 12px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = tokens.muted;
+      ctx.fillText('1 hollow cube · corners only', leftPanel.lx, leftPanel.ty + 15);
+
+      if (isNearFlat || isNearIso) {
+        drawPillarGuides(leftPanel.cx, leftPanel.ty + 30, leftPanel.legY - 14, leftPanel.sc, tokens, isNearFlat);
+      }
+
+      const bProj = BIN_VERTS.map(v => project(v, leftPanel.cx, leftPanel.cy, leftPanel.sc));
+
+      // Cube wireframe
+      ctx.save();
+      ctx.strokeStyle = withAlpha(tokens.fg, 0.22);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (const [a, b] of BIN_EDGES) {
+        ctx.moveTo(bProj[a].x, bProj[a].y);
+        ctx.lineTo(bProj[b].x, bProj[b].y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      if (showPyr) {
+        drawTetrahedra(BIN_VERTS, leftPanel.cx, leftPanel.cy, leftPanel.sc, tokens);
+      }
+
+      // Morton Z-path 0 -> 7
+      ctx.save();
+      for (let i = 0; i < 7; i++) {
+        ctx.beginPath();
+        ctx.strokeStyle = withAlpha(tokens.morton, i === 3 ? 0.65 : 0.9);
+        ctx.lineWidth = 2.1;
+        ctx.setLineDash(i === 3 ? [4, 3] : []);
+        ctx.moveTo(bProj[i].x, bProj[i].y);
+        ctx.lineTo(bProj[i + 1].x, bProj[i + 1].y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Empty interior center marker (0,0,0) when rotated in 3D!
+      const cCenter = project({ x: 0, y: 0, z: 0 }, leftPanel.cx, leftPanel.cy, leftPanel.sc);
+      if (!isNearIso) {
+        ctx.save();
+        ctx.strokeStyle = withAlpha(tokens.center, 0.75);
+        ctx.setLineDash([2, 2]);
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(cCenter.x, cCenter.y, 5.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 8 Binary vertices
+      const bOrder = [0,1,2,3,4,5,6,7].sort((a,b) => bProj[a].z - bProj[b].z);
+      for (const idx of bOrder) {
+        const p = bProj[idx];
+        const v = BIN_VERTS[idx];
+        ctx.beginPath();
+        ctx.fillStyle = showPyr ? (v.even ? tokens.even : tokens.odd) : tokens.morton;
+        ctx.arc(p.x, p.y, 4.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Avoid overlapping label clutter when 011 (idx 3) and 100 (idx 4) collide in exact Tree angle
+        if (isNearIso && idx === 4) continue;
+        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = tokens.fg;
+        const label = (isNearIso && idx === 3) ? '011/100' : v.bits;
+        const dx = (isNearIso && idx === 3) ? 8 : (p.x >= leftPanel.cx ? 7 : -30);
+        ctx.fillText(label, p.x + dx, p.y + 4);
+      }
+
+      ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = tokens.morton;
+      ctx.fillText(isNearIso ? '● 7 spots (011 & 100 overlap)' : '● 8 corners · empty center ○', leftPanel.lx, leftPanel.legY);
+
+      // ---------------- RIGHT PANEL: 10-NODE TREE OF LIFE ----------------
+      ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = tokens.fg;
+      ctx.fillText('10-Node Tree of Life (Sephirot 1–10)', rightPanel.lx, rightPanel.ty);
+      ctx.font = '400 12px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = tokens.muted;
+      ctx.fillText('2 stacked cubes + 3D center (6) + carry (10)', rightPanel.lx, rightPanel.ty + 15);
+
+      if (isNearFlat || isNearIso) {
+        drawPillarGuides(rightPanel.cx, rightPanel.ty + 30, rightPanel.legY - 14, rightPanel.sc, tokens, isNearFlat);
+      }
+
+      const tcProj = TWO_CUBE_VERTS.map(v => project(v, rightPanel.cx, rightPanel.cy, rightPanel.sc));
+
+      // Draw 2 stacked cube wireframes (color lower cube edges purple so 2nd cube stands out!)
+      ctx.save();
+      for (const e of TWO_CUBE_EDGES) {
+        ctx.beginPath();
+        ctx.strokeStyle = e.isLowerCubeOnly
+          ? withAlpha(tokens.cube2, 0.42)
+          : withAlpha(tokens.fg, 0.22);
+        ctx.lineWidth = e.isLowerCubeOnly ? 1.4 : 1.15;
+        ctx.moveTo(tcProj[e.a].x, tcProj[e.a].y);
+        ctx.lineTo(tcProj[e.b].x, tcProj[e.b].y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      if (showPyr) {
+        drawTetrahedra(LOWER_CUBE_BIN, rightPanel.cx, rightPanel.cy, rightPanel.sc, tokens);
+      }
+
+      const sProj = SEPHIROT.map(s => project(s, rightPanel.cx, rightPanel.cy, rightPanel.sc));
+
+      // Faint 22 Tree paths
+      ctx.save();
+      ctx.strokeStyle = withAlpha(tokens.fg, 0.14);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (const [u, v] of TREE_PATHS) {
+        const pu = sProj[u - 1], pv = sProj[v - 1];
+        ctx.moveTo(pu.x, pu.y);
+        ctx.lineTo(pv.x, pv.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Lightning Flash 1 -> 10
+      ctx.save();
+      ctx.strokeStyle = withAlpha(tokens.morton, 0.85);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < 9; i++) {
+        if (i === 0) ctx.moveTo(sProj[0].x, sProj[0].y);
+        ctx.lineTo(sProj[i + 1].x, sProj[i + 1].y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw 10 Sephirot sorted back-to-front
+      const sOrder = [0,1,2,3,4,5,6,7,8,9].sort((a,b) => sProj[a].z - sProj[b].z);
+      for (const idx of sOrder) {
+        const s = SEPHIROT[idx];
+        const p = sProj[idx];
+
+        let col = tokens.morton; // 'shared' with Cube 1
+        if (s.kind === 'center') col = tokens.center;   // 6 Tiferet (3D interior center!)
+        else if (s.kind === 'cube2') col = tokens.cube2; // 7, 8, 9 (added by 2nd cube!)
+        else if (s.kind === 'stem') col = tokens.odd;    // 10 Malkuth (carry-out stem!)
+
+        if (s.kind !== 'shared') {
+          ctx.beginPath();
+          ctx.fillStyle = withAlpha(col, 0.22);
+          ctx.arc(p.x, p.y, 8.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.fillStyle = col;
+        ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = tokens.fg;
+        const dx = p.x > rightPanel.cx + 4 ? 8 : (p.x < rightPanel.cx - 4 ? -18 : 8);
+        ctx.fillText(s.tag, p.x + dx, p.y + 4);
+      }
+
+      // Compact color key at bottom of Right panel
+      ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      let kx = rightPanel.lx;
+      ctx.fillStyle = tokens.center;
+      ctx.fillText('● 6 Center', kx, rightPanel.legY);
+      kx += 84;
+      ctx.fillStyle = tokens.cube2;
+      ctx.fillText('● 7–9 Cube 2', kx, rightPanel.legY);
+      kx += 98;
+      ctx.fillStyle = tokens.odd;
+      ctx.fillText('● 10 Carry', kx, rightPanel.legY);
+    }
+
+    function animateTo(nextAz, nextEl, presetName) {
+      activePreset = presetName;
+      targetAz = nextAz;
+      targetEl = nextEl;
+      updateButtonStyles();
+      updateCaption();
+      if (rafId) cancelAnimationFrame(rafId);
+
+      function tick() {
+        const da = targetAz - az;
+        const de = targetEl - el;
+        if (Math.abs(da) < 0.004 && Math.abs(de) < 0.004) {
+          az = targetAz;
+          el = targetEl;
+          draw();
+          rafId = null;
+          return;
+        }
+        az += da * 0.16;
+        el += de * 0.16;
+        draw();
+        rafId = requestAnimationFrame(tick);
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    btnIso.addEventListener('click', () => animateTo(ISO_AZ, ISO_EL, 'iso'));
+    btnFlat.addEventListener('click', () => animateTo(0, 0, 'flat'));
+    btn3D.addEventListener('click', () => animateTo(1.12, 0.24, 'side'));
+    pyrChk.addEventListener('change', draw);
+
+    // Free 3D drag
+    let dragging = false, lx = 0, ly = 0;
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      lx = e.clientX;
+      ly = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lx;
+      const dy = e.clientY - ly;
+      lx = e.clientX;
+      ly = e.clientY;
+      az += dx * 0.011;
+      el = Math.max(-1.2, Math.min(1.2, el + dy * 0.011));
+      draw();
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+    canvas.addEventListener('pointercancel', () => { dragging = false; });
+
+    window.addEventListener('themechange', () => { updateButtonStyles(); draw(); });
+    new ResizeObserver(draw).observe(wrap);
+
+    updateCaption();
+    draw();
+  </script>
+</body>
+</html>

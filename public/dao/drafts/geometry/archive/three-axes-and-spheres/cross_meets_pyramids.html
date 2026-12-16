@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Unified 8-Tick Count: 90° Cross Scaffolding Inside + Woven Pyramids Outside</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-1.5 space-y-2 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1.5">
+        <button id="prev" class="px-2 py-1 rounded border border-[var(--card-border)] font-mono">-1</button>
+        <button id="next" class="px-2.5 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)] font-mono">+1 Tick</button>
+        <button id="play" class="px-2 py-1 rounded border border-[var(--card-border)]">Pause</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="sl" type="range" min="1" max="9" value="1" class="w-28 accent-[var(--foreground)]" />
+        <span id="lbl" class="font-mono"></span>
+      </div>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block cursor-grab"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+
+    // Place 0..7 corners so:
+    // - 1 bit (0..1): along X axis (-1..+1, y=0, z=0) when only 1 axis exists, OR keep true cube corners (±1,±1,±1) around the 3D cross at (0,0,0)!
+    // Keeping true cube corners (±1,±1,±1) around origin (0,0,0) shows how each new 90° cross-arm opens the next plane/volume!
+    const verts = [];
+    for (let n = 0; n < 8; n++) {
+      const b0 = n & 1, b1 = (n >> 1) & 1, b2 = (n >> 2) & 1;
+      verts.push({
+        n,
+        bits: `${b2}${b1}${b0}`,
+        v: [b0 ? 1 : -1, b1 ? 1 : -1, b2 ? 1 : -1],
+        even: ((b0 + b1 + b2) % 2 === 0)
+      });
+    }
+
+    function hamming(a, b) {
+      let x = a ^ b, d = 0;
+      while (x) { d += x & 1; x >>= 1; }
+      return d;
+    }
+
+    const captions = [
+      '',
+      'Tick 1 (000): 0 lines yet — just 1 starting corner.',
+      'Tick 2 (001): 1st line opens (X axis) → 2 corners.',
+      'Tick 3 (010): Line 1 carries! 2nd line shoots out at 90° (2D Cross +) → 3 corners (△).',
+      'Tick 4 (011): 2D Cross finishes its 4 corners (Square = 2 crossed pyramid lines).',
+      'Tick 5 (100): 2D Square carries! 3rd line shoots out at 90° (3D Cross) → opens 3D depth.',
+      'Tick 6 (101): Filling out the 8 corners around the 3D Cross…',
+      'Tick 7 (110): Even △-Pyramid closes around the 3D Cross!',
+      'Tick 8 (111): Odd △-Pyramid closes too — both pyramids wrap the 3D Cross (all 8 corners full).',
+      'Tick 9 (1000 · Carry!): No 4th 90° axis exists in 3D — everything collapses into 1 center dot!'
+    ];
+
+    let step = 1; // 1..9 (1..8 = corners 1..8, 9 = collapse to center carry!)
+    let playing = true;
+    let yaw = 0.56, pitch = 0.34;
+    let drag = false, lx = 0, ly = 0;
+    let lastBeat = performance.now();
+
+    function css(name, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+    }
+
+    function proj(v, cx, cy, sc) {
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = v[0] * cyw - v[2] * syw;
+      const z1 = v[0] * syw + v[2] * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const y2 = v[1] * cp - z1 * sp;
+      const z2 = v[1] * sp + z1 * cp;
+      return { px: cx + x1 * sc, py: cy - y2 * sc, z: z2 };
+    }
+
+    function setStep(s) {
+      step = s;
+      document.getElementById('sl').value = step;
+    }
+
+    function frame(now) {
+      if (playing && now - lastBeat > 1150) {
+        setStep((step % 9) + 1);
+        lastBeat = now;
+      }
+      if (!drag) yaw += 0.0045;
+
+      // How many perpendicular cross axes exist at this step?
+      // Step 1: 0 axes | Step 2: 1 axis (X) | Steps 3..4: 2 axes (2D Cross X,Y) | Steps 5..8: 3 axes (3D Cross X,Y,Z) | Step 9: Carry!
+      const numAxes = step === 1 ? 0 : (step === 2 ? 1 : (step <= 4 ? 2 : (step <= 8 ? 3 : 0)));
+      document.getElementById('lbl').textContent = step === 9
+        ? 'Carry → 1 Center Dot'
+        : `${numAxes}D Cross · ${step}/8 corners`;
+
+      const W = Math.max(300, wrap.clientWidth);
+      const H = 245;
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.height = H + 'px';
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = css('--foreground', '#fff');
+      const muted = css('--muted-foreground', '#888');
+      const bg = css('--background', '#000');
+      const crossCol = css('--chart-2', '#f59e0b'); // Gold = the 90° Cross scaffolding inside!
+      const evenCol  = css('--chart-1', '#3b82f6'); // Blue = Even △-Pyramid
+
+      const cx = W * 0.5, cy = H * 0.45;
+      const sc = Math.min(58, H * 0.24);
+      const isCarry = step === 9;
+
+      // 1. Draw the 90° Cross Axes inside (1 line -> 2D Cross -> 3D Cross)!
+      const axes = [
+        [[-1.15, 0, 0], [ 1.15, 0, 0]], // 1st line: X
+        [[0, -1.15, 0], [0,  1.15, 0]], // 2nd 90° line: Y
+        [[0, 0, -1.15], [0, 0,  1.15]]  // 3rd 90° line: Z
+      ];
+      for (let a = 0; a < numAxes; a++) {
+        const p1 = proj(axes[a][0], cx, cy, sc);
+        const p2 = proj(axes[a][1], cx, cy, sc);
+        ctx.save();
+        ctx.strokeStyle = crossCol;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(p1.px, p1.py); ctx.lineTo(p2.px, p2.py); ctx.stroke();
+        [p1, p2].forEach(pt => {
+          ctx.beginPath(); ctx.arc(pt.px, pt.py, 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = crossCol; ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      if (!isCarry) {
+        const pts = verts.map(vt => proj(vt.v, cx, cy, sc));
+
+        // Faint 1-flip cube outline for visited vertices
+        ctx.save();
+        ctx.strokeStyle = muted;
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 1.1;
+        for (let i = 0; i < step; i++) {
+          for (let j = i + 1; j < step; j++) {
+            if (hamming(i, j) === 1) {
+              ctx.beginPath(); ctx.moveTo(pts[i].px, pts[i].py); ctx.lineTo(pts[j].px, pts[j].py); ctx.stroke();
+            }
+          }
+        }
+        ctx.restore();
+
+        // 2-flip Pyramid edges: Even Pyramid (blue solid) + Odd Pyramid (foreground dashed)
+        for (let i = 0; i < step; i++) {
+          for (let j = i + 1; j < step; j++) {
+            if (hamming(i, j) === 2) {
+              const ev = verts[i].even;
+              ctx.save();
+              ctx.strokeStyle = ev ? evenCol : fg;
+              ctx.lineWidth = 1.8;
+              ctx.globalAlpha = 0.85;
+              if (!ev) ctx.setLineDash([4, 3]);
+              ctx.beginPath(); ctx.moveTo(pts[i].px, pts[i].py); ctx.lineTo(pts[j].px, pts[j].py); ctx.stroke();
+              ctx.restore();
+            }
+          }
+        }
+
+        // Visited corners 0..(step-1)
+        for (let i = 0; i < step; i++) {
+          const p = pts[i];
+          const newest = i === step - 1;
+          ctx.beginPath();
+          ctx.arc(p.px, p.py, newest ? 6.5 : 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = verts[i].even ? evenCol : fg;
+          ctx.fill();
+          if (newest) {
+            ctx.save();
+            ctx.strokeStyle = fg;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(p.px, p.py, 10, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+        }
+      } else {
+        // Beat 9: Collapse to 1 center carry dot!
+        ctx.save();
+        ctx.strokeStyle = crossCol;
+        ctx.globalAlpha = 0.5;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+        ctx.fillStyle = fg;
+        ctx.fill();
+      }
+
+      // Caption at bottom
+      ctx.font = '12px sans-serif';
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText(captions[step], cx, H - 8);
+
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+
+    document.getElementById('next').onclick = () => {
+      playing = false; document.getElementById('play').textContent = 'Play';
+      setStep((step % 9) + 1);
+    };
+    document.getElementById('prev').onclick = () => {
+      playing = false; document.getElementById('play').textContent = 'Play';
+      setStep(((step + 7) % 9) + 1);
+    };
+    document.getElementById('sl').oninput = (e) => {
+      playing = false; document.getElementById('play').textContent = 'Play';
+      setStep(Number(e.target.value));
+    };
+    document.getElementById('play').onclick = (e) => {
+      playing = !playing;
+      e.target.textContent = playing ? 'Pause' : 'Play';
+    };
+
+    canvas.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener('pointerup', () => drag = false);
+    canvas.addEventListener('pointermove', e => {
+      if (!drag) return;
+      yaw += (e.clientX - lx) * 0.012;
+      pitch = Math.max(-1.45, Math.min(1.45, pitch + (e.clientY - ly) * 0.012));
+      lx = e.clientX; ly = e.clientY;
+    });
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

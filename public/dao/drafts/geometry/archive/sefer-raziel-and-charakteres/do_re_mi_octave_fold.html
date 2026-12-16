@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Do–Re–Mi Octave Fold · Animated ÷2ᶜ Pitch Reset</title>
+<style>
+    :root {
+      --background: #0b0b0c; --foreground: #f2f2f3; --muted-foreground: #9696a0;
+      --card: #151518; --card-border: #26262c; --border: #2e2e36;
+      --primary: #f2f2f3; --primary-foreground: #0b0b0c;
+      --chart-1: #5ea1ff; --chart-2: #f5b942; --chart-3: #c084fc; --chart-4: #fb7185;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff; --foreground: #111113; --muted-foreground: #5f5f68;
+        --card: #f5f5f7; --card-border: #e4e4ea; --border: #d4d4dc;
+        --primary: #111113; --primary-foreground: #ffffff;
+        --chart-1: #2563eb; --chart-2: #c27803; --chart-3: #7c3aed; --chart-4: #e11d48;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--background) !important; color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased; line-height: 1.45;
+      padding: 20px !important; max-width: 820px; margin-left: auto !important; margin-right: auto !important;
+    }
+    button { font-family: inherit; background: transparent; color: inherit; }
+    .flex { display: flex; } .inline-flex { display: inline-flex; } .block { display: block; }
+    .flex-col { flex-direction: column; } .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; } .justify-between { justify-content: space-between; }
+    .gap-0\.5 { gap: 2px; } .gap-1 { gap: 4px; } .gap-1\.5 { gap: 6px; } .gap-2 { gap: 8px; }
+    .space-y-2 > * + * { margin-top: 8px; } .space-y-2\.5 > * + * { margin-top: 10px; }
+    .p-0 { padding: 0; } .p-0\.5 { padding: 2px; } .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; } .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; } .py-2 { padding-top: 8px; padding-bottom: 8px; }
+    .pb-2 { padding-bottom: 8px; } .pt-2 { padding-top: 8px; } .mx-auto { margin-left: auto; margin-right: auto; }
+    .w-full { width: 100%; } .h-auto { height: auto; } .h-\[306px\] { height: 380px; }
+    .min-w-0 { min-width: 0; } .min-w-\[440px\] { min-width: 440px; } .max-w-\[600px\] { max-width: 600px; }
+    .min-h-\[44px\] { min-height: 44px; } .overflow-x-auto { overflow-x: auto; }
+    .relative { position: relative; } .absolute { position: absolute; }
+    .top-2 { top: 8px; } .left-2\.5 { left: 10px; } .right-2\.5 { right: 10px; }
+    .pointer-events-none { pointer-events: none; } .select-none { user-select: none; }
+    .rounded { border-radius: 4px; } .rounded-md { border-radius: 6px; } .rounded-lg { border-radius: 8px; }
+    .border { border: 1px solid var(--border); } .border-b { border-bottom: 1px solid var(--card-border); }
+    .border-t { border-top: 1px solid var(--card-border); }
+    .bg-\[var\(--card\)\] { background: var(--card); }
+    .bg-\[var\(--primary\)\] { background: var(--primary); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+    .text-xs { font-size: 12px; } .font-medium { font-weight: 500; } .font-semibold { font-weight: 600; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .leading-snug { line-height: 1.375; } p { margin: 0; }
+
+    .ctrl-btn { cursor: pointer; transition: all 140ms ease; }
+    .note-g { cursor: pointer; }
+    .note-c { transition: transform 140ms ease; transform-box: fill-box; transform-origin: center; }
+    .note-g:hover .note-c { transform: scale(1.14); }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2.5 min-w-0">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1.5">
+        <button id="btn-play" type="button" class="ctrl-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium text-xs">Pause</button>
+        <button id="btn-replay" type="button" class="ctrl-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium text-xs">Replay</button>
+        <button id="btn-sound" type="button" class="ctrl-btn px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-medium text-xs" title="Toggle gentle Web Audio sine chimes">Sound: Off</button>
+      </div>
+      <div class="inline-flex items-center rounded-md border border-[var(--border)] bg-[var(--card)] p-0.5 gap-0.5">
+        <button data-key="C" type="button" class="key-btn ctrl-btn px-2 py-0.5 rounded text-xs font-medium">Key of C</button>
+        <button data-key="D" type="button" class="key-btn ctrl-btn px-2 py-0.5 rounded text-xs font-medium">Key of D</button>
+        <button data-key="G" type="button" class="key-btn ctrl-btn px-2 py-0.5 rounded text-xs font-medium">Key of G</button>
+      </div>
+    </div>
+
+    <!-- Animated SVG Stage -->
+    <div class="w-full overflow-x-auto">
+      <svg id="svg-music" viewBox="0 0 600 282" class="w-full min-w-[440px] max-w-[600px] mx-auto h-auto block select-none" role="img" aria-label="Animated octave carry fold mapping two octaves of pitch onto Do Re Mi, Greek letters, Sargam, and vocal anchors"></svg>
+    </div>
+
+    <!-- 4-Stage Interactive Bar + Concise Narration -->
+    <div class="pt-2 border-t border-[var(--card-border)] space-y-1.5 text-xs">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+        <button data-s="0" type="button" class="st-btn ctrl-btn px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-left truncate">1. Raw Pitch (f)</button>
+        <button data-s="1" type="button" class="st-btn ctrl-btn px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-left truncate">2. 2× Carry (c)</button>
+        <button data-s="2" type="button" class="st-btn ctrl-btn px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-left truncate">3. Fold (÷2ᶜ)</button>
+        <button data-s="3" type="button" class="st-btn ctrl-btn px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-left truncate">4. Do–Re–Mi Key</button>
+      </div>
+      <div class="flex flex-col gap-0.5 min-h-[36px]">
+        <div id="nar-title" class="font-semibold text-[var(--foreground)]"></div>
+        <p id="nar-desc" class="text-xs text-[var(--muted-foreground)] leading-snug"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, text = null) {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+
+    const KEYS = {
+      C: { rootHz: 261.63, octBase: 4, octOff: [0,0,0,0,0,0,0], letters: ['C','D','E','F','G','A','B'] },
+      D: { rootHz: 293.66, octBase: 4, octOff: [0,0,0,0,0,0,1], letters: ['D','E','F♯','G','A','B','C♯'] },
+      G: { rootHz: 196.00, octBase: 3, octOff: [0,0,0,1,1,1,1], letters: ['G','A','B','C','D','E','F♯'] },
+    };
+
+    const SOLFEGE = ['Do','Re','Mi','Fa','Sol','La','Ti'];
+    const SARGAM  = ['Sa','Re','Ga','Ma','Pa','Dha','Ni'];
+    const GREEK   = ['Α','Β','Γ','Δ','Ε','Ζ','Η'];
+    const ANCHORS = ['D-/S-','R-','M-/G-','F-/M-','S-/P-','L-/Dh-','T-/N-'];
+    const DEGREE_NOTES = [
+      'Degree 1 · Do / Sa (1:1) · Greek Α · Coronal stop D-/S- (Dao / Da) — tonic home before 2× octave carry.',
+      'Degree 2 · Re / Re (9:8) · Greek Β · Coronal liquid R- (Ra / Re) — first step off tonic.',
+      'Degree 3 · Mi / Ga (5:4) · Greek Γ (→ C/G, Gā Earth) · Labial M- / Velar G- (Ma / Ga) — major third.',
+      'Degree 4 · Fa / Ma (4:3) · Greek Δ (→ D, Dā Earth / ∆ step) · Labial F-/M- (Ma / Measure) — perfect fourth.',
+      'Degree 5 · Sol / Pa (3:2) · Greek Ε (Delphic E = 5) · Sibilant S- / Labial P- — perfect fifth (strongest harmonic after 2:1).',
+      'Degree 6 · La / Dha (5:3) · Greek Ζ (Zeus) · Lateral L- / Dental Dh- (Laia / Dha) — major sixth.',
+      'Degree 7 · Ti / Ni (15:8) · Greek Η · Coronal T-/N- — leading tone pulling straight into the 2× Carry reset (Do’).'
+    ];
+    const RATIOS  = [1, 9/8, 5/4, 4/3, 3/2, 5/3, 15/8];
+    const RATIO_STR = ['1:1','9:8','5:4','4:3','3:2','5:3','15:8'];
+    const COLORS = [
+      'var(--chart-1)','var(--chart-2)','var(--chart-4)',
+      'var(--chart-5)','var(--chart-3)','var(--chart-6)','var(--chart-1)'
+    ];
+
+    const STAGES = [
+      {
+        title: 'Stage 1 · Raw Climbing Frequency (Two Octaves Interleaved)',
+        desc: 'Without octave folding, every Do, Re, and Mi sits at a different height along the frequency ladder—just like raw sums 0, 1, 2, 3 on the binary cube.'
+      },
+      {
+        title: 'Stage 2 · Octave Threshold Fires Carry (c = 1 at f ≥ 2·f₀)',
+        desc: 'The moment frequency doubles (2× Do), the nonlinear octave carry fires c = 1 (gold)—separating Octave 1 from Octave 2.'
+      },
+      {
+        title: 'Stage 3 · Divide by 2ᶜ (Fold Upper Octave Down onto the Key)',
+        desc: 'Just like the −2c drain in binary addition, dividing out the carry (f ÷ 2ᶜ, or subtracting 12 semitones) folds the upper 7 notes directly onto their lower twins.'
+      },
+      {
+        title: 'Stage 4 · The Movable-Do Key Readout (Carry = Octave · Remainder = Note)',
+        desc: 'Every note collapses into (c, degree): Carry c gives the octave number, while the folded remainder gives Do–Re–Mi (click any note to hear it when Sound is On).'
+      }
+    ];
+
+    let keyName = 'C';
+    let selectedDeg = null;
+    let playing = true;
+    let soundOn = false;
+    let audioCtx = null;
+    let time = 0;
+    let holdTimer = 0;
+    let lastTs = null;
+    const SPEED = 0.36;
+    const END_HOLD = 2.0;
+
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+    const easeInOut = t => { t = clamp01(t); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; };
+
+    function playTone(hz) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(hz, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.48);
+      } catch (_) {}
+    }
+
+    const svg = document.getElementById('svg-music');
+    let scene = null;
+
+    function buildScene() {
+      svg.innerHTML = '';
+      const k = KEYS[keyName];
+
+      const defs = el('defs');
+      const m = el('marker', { id: 'arr-gold', viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto' });
+      m.appendChild(el('path', { d: 'M 0 1 L 9 5 L 0 9 z', fill: 'var(--chart-2)' }));
+      defs.appendChild(m);
+      svg.appendChild(defs);
+
+      // Left axis labels
+      const header = el('text', { x: 300, y: 15, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '600', fill: 'var(--foreground)' }, '');
+      svg.appendChild(header);
+
+      // Horizontal bands for Octave 2 (top, y=28..122) and Octave 1 (bottom, y=130..216)
+      const oct2Band = el('rect', { x: 56, y: 26, width: 526, height: 92, rx: 8, fill: 'var(--chart-2)', opacity: '0' });
+      svg.appendChild(oct2Band);
+
+      const oct2Lbl = el('text', { x: 48, y: 74, 'text-anchor': 'end', 'font-size': '12', 'font-family': 'ui-monospace, monospace', fill: 'var(--muted-foreground)' }, '2×f₀');
+      const oct1Lbl = el('text', { x: 48, y: 174, 'text-anchor': 'end', 'font-size': '12', 'font-family': 'ui-monospace, monospace', fill: 'var(--muted-foreground)' }, '1×f₀');
+      svg.appendChild(oct2Lbl);
+      svg.appendChild(oct1Lbl);
+
+      // Subtle slot guides for the 7 pitch classes (x = 96 .. 540, step 74)
+      const slotX = i => 96 + i * 74;
+      for (let i = 0; i < 7; i++) {
+        svg.appendChild(el('line', {
+          x1: slotX(i), y1: 28, x2: slotX(i), y2: 204,
+          stroke: 'var(--border)', 'stroke-width': 1, 'stroke-dasharray': '2 4', opacity: '0.4'
+        }));
+      }
+
+      // 2x Octave Carry threshold line at y = 123
+      const threshLine = el('line', {
+        x1: 56, y1: 123, x2: 582, y2: 123,
+        stroke: 'var(--chart-2)', 'stroke-width': 2.2, 'stroke-dasharray': '6 4', opacity: '0'
+      });
+      const threshText = el('text', {
+        x: 578, y: 117, 'text-anchor': 'end', 'font-size': '12', 'font-weight': '600', fill: 'var(--chart-2)', opacity: '0'
+      }, 'Octave Carry c = 1 (f ≥ 2·f₀)');
+      svg.appendChild(threshLine);
+      svg.appendChild(threshText);
+
+      // Curved ÷2^c fold arrow on the right
+      const foldArrow = el('path', {
+        d: 'M 572 52 C 594 84, 594 136, 572 168',
+        fill: 'none', stroke: 'var(--chart-2)', 'stroke-width': 2.4,
+        'marker-end': 'url(#arr-gold)', opacity: '0'
+      });
+      const foldText = el('text', {
+        x: 564, y: 112, 'text-anchor': 'end', 'font-size': '12', 'font-weight': '700', fill: 'var(--chart-2)', opacity: '0'
+      }, '÷ 2ᶜ fold');
+      svg.appendChild(foldArrow);
+      svg.appendChild(foldText);
+
+      // Key readout rows at bottom (letters + Greek + Sargam + mouth anchors, revealed in stage 4)
+      const keyRow = el('g', { opacity: '0' });
+      keyRow.appendChild(el('text', { x: 48, y: 221, 'text-anchor': 'end', 'font-size': '12', fill: 'var(--muted-foreground)' }, 'Note'));
+      keyRow.appendChild(el('text', { x: 48, y: 239, 'text-anchor': 'end', 'font-size': '12', fill: 'var(--muted-foreground)' }, 'Letter'));
+      keyRow.appendChild(el('text', { x: 48, y: 257, 'text-anchor': 'end', 'font-size': '12', fill: 'var(--muted-foreground)' }, 'Sargam'));
+      keyRow.appendChild(el('text', { x: 48, y: 275, 'text-anchor': 'end', 'font-size': '12', fill: 'var(--muted-foreground)' }, 'Anchor'));
+      for (let i = 0; i < 7; i++) {
+        const x = slotX(i);
+        const colG = el('g', { class: 'note-g' });
+        const hzBase = k.rootHz * RATIOS[i];
+        colG.addEventListener('click', () => { selectedDeg = i; playTone(hzBase); renderAt(time); });
+        colG.appendChild(el('text', {
+          x, y: 221, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: COLORS[i]
+        }, `${SOLFEGE[i]} (${k.letters[i]})`));
+        colG.appendChild(el('text', {
+          x, y: 239, 'text-anchor': 'middle', 'font-size': '12', 'font-family': 'ui-monospace, monospace', fill: 'var(--foreground)'
+        }, `${GREEK[i]} · ${RATIO_STR[i]}`));
+        colG.appendChild(el('text', {
+          x, y: 257, 'text-anchor': 'middle', 'font-size': '12', fill: 'var(--muted-foreground)'
+        }, SARGAM[i]));
+        colG.appendChild(el('text', {
+          x, y: 275, 'text-anchor': 'middle', 'font-size': '12', 'font-family': 'ui-monospace, monospace', fill: 'var(--muted-foreground)'
+        }, ANCHORS[i]));
+        keyRow.appendChild(colG);
+      }
+      svg.appendChild(keyRow);
+
+      // Connecting polyline inside each octave (fades during fold)
+      const polyOct1 = el('polyline', { fill: 'none', stroke: 'var(--muted-foreground)', 'stroke-width': 1.4, opacity: '0.4' });
+      const polyOct2 = el('polyline', { fill: 'none', stroke: 'var(--chart-2)', 'stroke-width': 1.4, opacity: '0.4' });
+      svg.appendChild(polyOct1);
+      svg.appendChild(polyOct2);
+
+      // 14 Notes: 7 in Octave 1 (c=0), 7 in Octave 2 (c=1)
+      const noteEls = [];
+      for (let oct = 0; oct < 2; oct++) {
+        for (let deg = 0; deg < 7; deg++) {
+          const x = slotX(deg);
+          // Climbing height within each octave (log2(ratio) in [0, 1))
+          const frac = Math.log2(RATIOS[deg]); // 0 .. ~0.91
+          const yStart = oct === 0
+            ? (198 - frac * 72)   // Octave 1: 198 -> 132
+            : (112 - frac * 72);  // Octave 2: 112 -> 46
+          const yFolded = 190 - frac * 54; // Clean single-octave Key curve after fold!
+
+          const hz = k.rootHz * RATIOS[deg] * (oct === 1 ? 2 : 1);
+          const col = COLORS[deg];
+          const octNum = k.octBase + k.octOff[deg] + oct;
+          const g = el('g', { class: 'note-g', tabindex: '0', role: 'button', 'aria-label': `${SOLFEGE[deg]} ${k.letters[deg]}${octNum}` });
+          g.addEventListener('click', () => { selectedDeg = deg; playTone(hz); renderAt(time); });
+          g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectedDeg = deg; playTone(hz); renderAt(time); } });
+
+          const halo = el('circle', { r: 17, fill: 'var(--chart-2)', opacity: '0' });
+          const c = el('circle', { r: 13, class: 'note-c', fill: 'var(--card)', stroke: col, 'stroke-width': 2 });
+          const txt = el('text', { y: 4, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: col }, SOLFEGE[deg]);
+          const sub = el('text', { y: -17, 'text-anchor': 'middle', 'font-size': '12', 'font-family': 'ui-monospace, monospace', fill: 'var(--muted-foreground)' }, `${k.letters[deg]}${octNum}`);
+
+          g.appendChild(halo); g.appendChild(c); g.appendChild(txt); g.appendChild(sub);
+          svg.appendChild(g);
+          noteEls.push({ oct, deg, x, yStart, yFolded, col, g, halo, c, txt, sub, hz });
+        }
+      }
+
+      scene = { header, oct2Band, oct2Lbl, oct1Lbl, threshLine, threshText, foldArrow, foldText, keyRow, polyOct1, polyOct2, noteEls };
+    }
+
+    function renderAt(t) {
+      if (!scene) return;
+      const stageIdx = Math.min(Math.floor(t), 3);
+      const { header, oct2Band, oct2Lbl, oct1Lbl, threshLine, threshText, foldArrow, foldText, keyRow, polyOct1, polyOct2, noteEls } = scene;
+
+      if (selectedDeg !== null) {
+        document.getElementById('nar-title').textContent = `Selected · ${SOLFEGE[selectedDeg]} (${KEYS[keyName].letters[selectedDeg]}) · Greek ${GREEK[selectedDeg]} · Anchor ${ANCHORS[selectedDeg]}`;
+        document.getElementById('nar-desc').textContent = DEGREE_NOTES[selectedDeg];
+      } else {
+        document.getElementById('nar-title').textContent = STAGES[stageIdx].title;
+        document.getElementById('nar-desc').textContent = STAGES[stageIdx].desc;
+      }
+
+      document.querySelectorAll('.st-btn').forEach(btn => {
+        const active = Number(btn.dataset.s) === stageIdx;
+        btn.classList.toggle('bg-[var(--primary)]', active);
+        btn.classList.toggle('text-[var(--primary-foreground)]', active);
+        btn.classList.toggle('text-[var(--muted-foreground)]', !active);
+      });
+
+      const pCarry = easeInOut(t - 1);
+      const pFold  = easeInOut(t - 2);
+      const pKey   = easeInOut(t - 3);
+
+      header.textContent = pFold > 0.5
+        ? `Folded Key of ${keyName} Major · Carry c = Octave · Remainder = Do–Re–Mi`
+        : `Raw Pitch Ladder in Key of ${keyName} Major (${KEYS[keyName].rootHz.toFixed(0)} Hz → ${(KEYS[keyName].rootHz * 4).toFixed(0)} Hz)`;
+
+      oct2Lbl.setAttribute('opacity', (1 - pFold * 0.78).toFixed(2));
+      oct1Lbl.textContent = pFold > 0.5 ? 'Key' : '1×f₀';
+
+      const carryVis = pCarry * (1 - pFold * 0.9);
+      oct2Band.setAttribute('opacity', (carryVis * 0.11).toFixed(2));
+      threshLine.setAttribute('opacity', (carryVis * 0.95).toFixed(2));
+      threshText.setAttribute('opacity', (carryVis * 0.95).toFixed(2));
+
+      const foldVis = t >= 2 && t < 3.2 ? Math.sin(clamp01((t - 2) / 1.2) * Math.PI) : 0;
+      foldArrow.setAttribute('opacity', (foldVis * 0.95).toFixed(2));
+      foldText.setAttribute('opacity', (foldVis * 0.95).toFixed(2));
+
+      keyRow.setAttribute('opacity', pKey.toFixed(2));
+
+      const pts1 = [], pts2 = [];
+      noteEls.forEach(n => {
+        const y = n.yStart + (n.yFolded - n.yStart) * pFold;
+        n.g.setAttribute('transform', `translate(${n.x.toFixed(1)}, ${y.toFixed(1)})`);
+
+        if (n.oct === 0) pts1.push(`${n.x},${y.toFixed(1)}`);
+        else pts2.push(`${n.x},${y.toFixed(1)}`);
+
+        // Gold carry halo on upper octave (c = 1) during stages 2–3
+        const haloOp = n.oct === 1 ? (pCarry * (1 - pKey * 0.85) * 0.3) : 0;
+        n.halo.setAttribute('opacity', haloOp.toFixed(2));
+
+        // Once upper octave lands on lower octave, fade duplicate upper label & solidify lower node
+        if (n.oct === 1) {
+          n.g.setAttribute('opacity', (1 - pKey * 0.88).toFixed(2));
+          n.sub.setAttribute('opacity', (1 - pFold * 0.95).toFixed(2));
+        } else {
+          n.sub.setAttribute('opacity', (1 - pKey * 0.95).toFixed(2));
+          if (pKey > 0.35) {
+            n.c.setAttribute('fill', n.col);
+            n.txt.setAttribute('fill', 'var(--background)');
+          } else {
+            n.c.setAttribute('fill', 'var(--card)');
+            n.txt.setAttribute('fill', n.col);
+          }
+        }
+      });
+
+      polyOct1.setAttribute('points', pts1.join(' '));
+      polyOct2.setAttribute('points', pts2.join(' '));
+      polyOct2.setAttribute('opacity', (0.45 * (1 - pFold * 0.9)).toFixed(2));
+    }
+
+    function syncControls() {
+      document.getElementById('btn-play').textContent = playing ? 'Pause' : 'Play';
+      const sb = document.getElementById('btn-sound');
+      sb.textContent = soundOn ? 'Sound: On' : 'Sound: Off';
+      sb.classList.toggle('text-[var(--foreground)]', soundOn);
+      sb.classList.toggle('text-[var(--muted-foreground)]', !soundOn);
+
+      document.querySelectorAll('.key-btn').forEach(btn => {
+        const active = btn.dataset.key === keyName;
+        btn.classList.toggle('bg-[var(--primary)]', active);
+        btn.classList.toggle('text-[var(--primary-foreground)]', active);
+        btn.classList.toggle('text-[var(--muted-foreground)]', !active);
+      });
+    }
+
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+      if (playing) {
+        if (time < 4) time = Math.min(time + dt * SPEED, 4);
+        else {
+          holdTimer += dt;
+          if (holdTimer >= END_HOLD) { time = 0; holdTimer = 0; }
+        }
+        renderAt(time);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      if (!playing && time >= 3.98) { time = 0; holdTimer = 0; }
+      playing = !playing; syncControls();
+    });
+    document.getElementById('btn-replay').addEventListener('click', () => {
+      selectedDeg = null; time = 0; holdTimer = 0; playing = true; syncControls(); renderAt(0);
+    });
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      soundOn = !soundOn; syncControls();
+      if (soundOn) playTone(KEYS[keyName].rootHz);
+    });
+    document.querySelectorAll('.key-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        keyName = btn.dataset.key;
+        buildScene(); syncControls(); renderAt(time);
+        if (soundOn) playTone(KEYS[keyName].rootHz);
+      });
+    });
+    document.querySelectorAll('.st-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedDeg = null;
+        const s = Number(btn.dataset.s);
+        playing = false; time = s === 0 ? 0.5 : (s + 0.99); holdTimer = 0;
+        syncControls(); renderAt(time);
+      });
+    });
+
+    buildScene();
+    syncControls();
+    renderAt(0);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Interactive Control Study: Meaning A (1 Counter Parity) vs. Meaning B (2 Registers)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-2 space-y-2.5 min-w-0">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1.5">
+        <button id="modeParity" class="px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors">
+          Meaning A: 1 Counter (0 → 8)
+        </button>
+        <button id="modeRegs" class="px-2.5 py-1 rounded font-medium bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">
+          Meaning B: 2 Registers (A &amp; B)
+        </button>
+      </div>
+
+      <!-- Controls for Meaning A -->
+      <div id="ctrlA" class="flex items-center gap-2">
+        <button id="stepA" class="px-2.5 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] hover:opacity-90 font-mono">
+          +1 Tick
+        </button>
+        <button id="playA" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] hover:opacity-90">
+          Auto
+        </button>
+        <input id="sliderA" type="range" min="0" max="8" value="0" class="w-20 accent-[var(--primary)]" />
+      </div>
+
+      <!-- Controls for Meaning B -->
+      <div id="ctrlB" class="hidden flex items-center gap-1.5 font-mono">
+        <button id="giveA" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)]">GIVE A</button>
+        <button id="takeA" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)]">TAKE A</button>
+        <span class="text-[var(--muted-foreground)] px-0.5">|</span>
+        <button id="giveB" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)]">GIVE B</button>
+        <button id="takeB" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)]">TAKE B</button>
+      </div>
+    </div>
+
+    <!-- Visual stage -->
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+      <div class="sm:col-span-7 flex justify-center">
+        <canvas id="stage" width="340" height="240" class="max-w-full"></canvas>
+      </div>
+      <div class="sm:col-span-5 space-y-2 text-xs border-t sm:border-t-0 sm:border-l border-[var(--card-border)] pt-2 sm:pt-0 sm:pl-3">
+        <div id="headline" class="font-semibold text-sm"></div>
+        <div id="bitReadout" class="font-mono text-xs py-1.5 px-2 rounded bg-[var(--card)] border border-[var(--card-border)]"></div>
+        <div id="explain" class="text-[var(--muted-foreground)] leading-relaxed"></div>
+        <div class="flex flex-wrap items-center gap-3 pt-1 text-xs">
+          <span class="flex items-center gap-1.5">
+            <span id="leg1Dot" class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--chart-1)"></span>
+            <span id="leg1Text">Even parity (0,3,5,6)</span>
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span id="leg2Dot" class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--chart-2)"></span>
+            <span id="leg2Text">Odd parity (1,2,4,7)</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+
+    let mode = 'A'; // 'A' = 1 counter parity, 'B' = 2 independent registers
+    let countA = 0; // 0..8
+    let regA = 1;   // 0..4
+    let regB = 0;   // 0..4
+    let angle = 0.48;
+    let timer = null;
+
+    // 8 cube corners for 3-bit values 0..7
+    const corners = [];
+    for (let n = 0; n < 8; n++) {
+      const b2 = (n >> 2) & 1;
+      const b1 = (n >> 1) & 1;
+      const b0 = n & 1;
+      const ones = b2 + b1 + b0;
+      corners.push({
+        n,
+        bits: `${b2}${b1}${b0}`,
+        even: ones % 2 === 0,
+        x: b0 ? 1 : -1,
+        y: b1 ? 1 : -1,
+        z: b2 ? 1 : -1
+      });
+    }
+    const evenIdx = corners.filter(c => c.even).map(c => c.n); // 0, 3, 5, 6
+    const oddIdx  = corners.filter(c => !c.even).map(c => c.n); // 1, 2, 4, 7
+
+    function cssVar(name, fallback) {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    }
+
+    function project(x, y, z) {
+      const cosY = Math.cos(angle), sinY = Math.sin(angle);
+      const rx = x * cosY - z * sinY;
+      const rz = x * sinY + z * cosY;
+      const pitch = 0.36;
+      const ry = y * Math.cos(pitch) - rz * Math.sin(pitch);
+      const scale = 64;
+      return {
+        px: canvas.width / 2 + rx * scale,
+        py: canvas.height / 2 - ry * scale
+      };
+    }
+
+    function drawTetraEdges(indices, color, dashed, alpha) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash(dashed ? [4, 3] : []);
+      for (let i = 0; i < indices.length; i++) {
+        for (let j = i + 1; j < indices.length; j++) {
+          const a = corners[indices[i]], b = corners[indices[j]];
+          const pa = project(a.x, a.y, a.z), pb = project(b.x, b.y, b.z);
+          ctx.beginPath();
+          ctx.moveTo(pa.px, pa.py);
+          ctx.lineTo(pb.px, pb.py);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== 340 * dpr) {
+        canvas.width = 340 * dpr;
+        canvas.height = 240 * dpr;
+        canvas.style.width = '340px';
+        canvas.style.height = '240px';
+      }
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, 340, 240);
+
+      const fg = cssVar('--foreground', '#888');
+      const muted = cssVar('--muted-foreground', '#777');
+      const c1 = cssVar('--chart-1', '#3b82f6');
+      const c2 = cssVar('--chart-2', '#f59e0b');
+      const c3 = cssVar('--success', '#10b981');
+
+      // Faint cube wireframe
+      ctx.save();
+      ctx.strokeStyle = muted;
+      ctx.globalAlpha = 0.16;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 8; i++) {
+        for (let bit = 0; bit < 3; bit++) {
+          const j = i ^ (1 << bit);
+          if (i < j) {
+            const pa = getPt(corners[i]), pb = getPt(corners[j]);
+            ctx.beginPath();
+            ctx.moveTo(pa.px, pa.py);
+            ctx.lineTo(pb.px, pb.py);
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+
+      function getPt(c) {
+        const cosY = Math.cos(angle), sinY = Math.sin(angle);
+        const rx = c.x * cosY - c.z * sinY;
+        const rz = c.x * sinY + c.z * cosY;
+        const pitch = 0.36;
+        const ry = c.y * Math.cos(pitch) - rz * Math.sin(pitch);
+        return { px: 170 + rx * 64, py: 120 - ry * 64 };
+      }
+
+      // Draw both tetrahedra edges using logical 340x240 coords
+      function drawEdges(indices, color, dashed, alpha) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 1.75;
+        ctx.setLineDash(dashed ? [4, 3] : []);
+        for (let i = 0; i < indices.length; i++) {
+          for (let j = i + 1; j < indices.length; j++) {
+            const pa = getPt(corners[indices[i]]), pb = getPt(corners[indices[j]]);
+            ctx.beginPath();
+            ctx.moveTo(pa.px, pa.py);
+            ctx.lineTo(pb.px, pb.py);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      if (mode === 'A') {
+        const isCarry = countA === 8;
+        const curEven = !isCarry && corners[countA].even;
+        drawEdges(evenIdx, c1, false, isCarry ? 0.18 : (curEven ? 0.85 : 0.28));
+        drawEdges(oddIdx, c2, true, isCarry ? 0.18 : (!curEven ? 0.85 : 0.28));
+
+        // Draw 8 corners
+        corners.forEach(c => {
+          const p = getPt(c);
+          const active = !isCarry && c.n === countA;
+          const col = c.even ? c1 : c2;
+          ctx.beginPath();
+          ctx.arc(p.px, p.py, active ? 8 : 4, 0, Math.PI * 2);
+          if (active) {
+            ctx.fillStyle = col;
+            ctx.fill();
+          } else {
+            ctx.fillStyle = cssVar('--background', '#000');
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = col;
+            ctx.globalAlpha = isCarry ? 0.25 : 0.65;
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+          ctx.font = '12px monospace';
+          ctx.fillStyle = active ? fg : muted;
+          ctx.globalAlpha = active ? 1 : 0.65;
+          ctx.fillText(c.bits, p.px + 10, p.py + 4);
+          ctx.globalAlpha = 1;
+        });
+
+        // Center carry dot (at 0,0,0 -> 170, 120)
+        ctx.beginPath();
+        ctx.arc(170, 120, isCarry ? 11 : 4, 0, Math.PI * 2);
+        if (isCarry) {
+          ctx.fillStyle = c3;
+          ctx.fill();
+          ctx.font = 'bold 12px monospace';
+          ctx.fillStyle = fg;
+          ctx.fillText('1000 (CARRY = 1)', 116, 146);
+        } else {
+          ctx.strokeStyle = muted;
+          ctx.setLineDash([2, 2]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      } else {
+        // Mode B: Two independent registers A (Tetra 1) & B (Tetra 2)
+        drawEdges(evenIdx, c1, false, regA > 0 ? 0.85 : 0.28);
+        drawEdges(oddIdx, c2, true, regB > 0 ? 0.85 : 0.28);
+
+        evenIdx.forEach((idx, k) => {
+          const p = getPt(corners[idx]);
+          const lit = k < regA;
+          ctx.beginPath();
+          ctx.arc(p.px, p.py, lit ? 7.5 : 4, 0, Math.PI * 2);
+          ctx.fillStyle = lit ? c1 : 'transparent';
+          if (lit) ctx.fill();
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = c1;
+          ctx.stroke();
+          ctx.font = '12px monospace';
+          ctx.fillStyle = lit ? fg : muted;
+          ctx.fillText(`A${k+1}`, p.px + 9, p.py + 4);
+        });
+
+        oddIdx.forEach((idx, k) => {
+          const p = getPt(corners[idx]);
+          const lit = k < regB;
+          ctx.beginPath();
+          ctx.arc(p.px, p.py, lit ? 7.5 : 4, 0, Math.PI * 2);
+          ctx.fillStyle = lit ? c2 : 'transparent';
+          if (lit) ctx.fill();
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = c2;
+          ctx.stroke();
+          ctx.font = '12px monospace';
+          ctx.fillStyle = lit ? fg : muted;
+          ctx.fillText(`B${k+1}`, p.px + 9, p.py + 4);
+        });
+      }
+
+      ctx.restore();
+      updateText();
+    }
+
+    function updateText() {
+      const headline = document.getElementById('headline');
+      const readout = document.getElementById('bitReadout');
+      const explain = document.getElementById('explain');
+      const leg1Text = document.getElementById('leg1Text');
+      const leg2Text = document.getElementById('leg2Text');
+
+      if (mode === 'A') {
+        leg1Text.textContent = 'Tetra 1: Even bits (000,011,101,110)';
+        leg2Text.textContent = 'Tetra 2: Odd bits (001,010,100,111)';
+        if (countA < 8) {
+          const c = corners[countA];
+          headline.textContent = `Tick ${countA} of 8 — ONE dot hops corners`;
+          readout.textContent = `Count = ${countA}   Binary = 0${c.bits}   (${c.even ? 'Even Tetra' : 'Odd Tetra'})`;
+          explain.textContent = `Both tetrahedra belong to ONE 3-bit number. Only 1 corner is lit at a time. Keep clicking +1 Tick until 8.`;
+        } else {
+          headline.textContent = `Tick 8 — Whole turn becomes ONE at center!`;
+          readout.textContent = `Count = 8   Binary = 1000   (Carry ● lit, cube resets to 000)`;
+          explain.textContent = `All 3 cube bits empty back to 000, and 1 center dot turns on for the 4th bit ("one dot on carry").`;
+        }
+      } else {
+        leg1Text.textContent = `Tetra 1 = Register A (${regA}/4 filled)`;
+        leg2Text.textContent = `Tetra 2 = Register B (${regB}/4 filled)`;
+        headline.textContent = `TWO separate buckets (A and B move independently)`;
+        readout.textContent = `Register A = ${regA}   |   Register B = ${regB}`;
+        explain.textContent = `Click GIVE A or GIVE B: changing A does NOT touch B. A 2-register machine needs two separate buckets so it can drain one while filling the other.`;
+      }
+    }
+
+    function setMode(m) {
+      mode = m;
+      if (timer) { clearInterval(timer); timer = null; document.getElementById('playA').textContent = 'Auto'; }
+      const btnA = document.getElementById('modeParity');
+      const btnB = document.getElementById('modeRegs');
+      const activeCls = 'px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors';
+      const idleCls   = 'px-2.5 py-1 rounded font-medium bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors';
+      btnA.className = m === 'A' ? activeCls : idleCls;
+      btnB.className = m === 'B' ? activeCls : idleCls;
+      document.getElementById('ctrlA').classList.toggle('hidden', m !== 'A');
+      document.getElementById('ctrlB').classList.toggle('hidden', m !== 'B');
+      draw();
+    }
+
+    document.getElementById('modeParity').onclick = () => setMode('A');
+    document.getElementById('modeRegs').onclick = () => setMode('B');
+
+    document.getElementById('stepA').onclick = () => {
+      countA = (countA + 1) % 9;
+      document.getElementById('sliderA').value = countA;
+      draw();
+    };
+    document.getElementById('sliderA').oninput = (e) => {
+      countA = Number(e.target.value);
+      draw();
+    };
+    document.getElementById('playA').onclick = (e) => {
+      if (timer) {
+        clearInterval(timer); timer = null; e.target.textContent = 'Auto';
+      } else {
+        e.target.textContent = 'Stop';
+        timer = setInterval(() => {
+          countA = (countA + 1) % 9;
+          document.getElementById('sliderA').value = countA;
+          angle += 0.08;
+          draw();
+        }, 700);
+      }
+    };
+
+    document.getElementById('giveA').onclick = () => { regA = Math.min(4, regA + 1); draw(); };
+    document.getElementById('takeA').onclick = () => { regA = Math.max(0, regA - 1); draw(); };
+    document.getElementById('giveB').onclick = () => { regB = Math.min(4, regB + 1); draw(); };
+    document.getElementById('takeB').onclick = () => { regB = Math.max(0, regB - 1); draw(); };
+
+    // Drag to rotate slightly
+    let dragging = false, lastX = 0;
+    canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; });
+    window.addEventListener('pointerup', () => dragging = false);
+    window.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      angle += (e.clientX - lastX) * 0.012;
+      lastX = e.clientX;
+      draw();
+    });
+
+    window.addEventListener('themechange', draw);
+    draw();
+  </script>
+</body>
+</html>

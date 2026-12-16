@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The vajra in n dimensions, and the flip</title>
+<style>:root{--text-primary:#191919;--text-secondary:#5f5e5a;--border-strong:#b4b2a9;--border:#d3d1c7;--bg-primary:#ffffff;--bg-neutral:#f1efe8;--radius:8px}body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;padding:0 1rem;color:#191919}.lab{font-size:13px;color:#5f5e5a;line-height:1.6}</style>
+<p class="lab">Review 13.283, with vajra.py. After Jos: "ok yes this is good! but in n dimensions and it 'flips'". Two diamonds tip to tip, drawn by their corners and edges in one to five dimensions; above three it is a shadow of the thing, as a drawing of a cube is. The large circles are the pearls at the tips, and the filled one is marked so that the flip can be followed. Flip sends every point to the point opposite it through the middle pearl. In two and four dimensions that is done by turning. In one, three and five it cannot be: the figure has to pass through the centre. Drag to turn.</p>
+<div style="padding:0.5rem 0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:var(--text-secondary)">
+<span>Dimensions</span>
+<button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button>
+<button id="vnf" style="white-space:nowrap;margin-left:12px">Flip</button>
+<span style="font-size:12px">drag to turn</span>
+</div>
+<svg id="vn" width="100%" viewBox="0 0 680 500" role="img" style="touch-action:none;cursor:grab"><title>Two diamonds tip to tip, in one to five dimensions</title><desc>A chain of two diamonds drawn as its corners and edges, slowly turning. The Flip button sends every point to the point opposite it through the middle pearl.</desc></svg>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:4px">
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">Ends of each diamond</div><div style="font-size:20px;font-weight:500" id="vn1"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">Faces of each diamond</div><div style="font-size:20px;font-weight:500" id="vn2"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">The flip here is</div><div style="font-size:20px;font-weight:500" id="vn3"></div></div>
+</div>
+</div>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('vn'),n=3,a=0.6,f=0,done=0,going=false,drag=null,CX=340,CY=250,S=92,R=0.72,C='var(--text-primary)',C2='var(--text-secondary)';
+function el(t,o){var e=document.createElementNS(NS,t);for(var k in o)e.setAttribute(k,o[k]);svg.appendChild(e);return e;}
+function build(){var V=[],E=[],c,i,s,k,j;
+ [1,-1].forEach(function(c){var b=V.length,v;
+  [1,-1].forEach(function(s){v=new Array(n).fill(0);v[0]=c+s;V.push({p:v,tip:true,mark:c===1&&s===1,op:null});});
+  for(i=1;i<n;i++)[1,-1].forEach(function(s){v=new Array(n).fill(0);v[0]=c;v[i]=s*R;V.push({p:v,tip:false});});
+  for(k=b;k<V.length;k++)for(j=k+1;j<V.length;j++){var opp=(Math.floor((k-b)/2)===Math.floor((j-b)/2));if(!opp)E.push([k,j]);}});
+ return {V:V,E:E};}
+var G=build();
+function tf(p){var q=p.slice(),i;
+ if(n%2===1){var s=(done%2?-1:1)*(1-2*f);for(i=0;i<n;i++)q[i]*=s;}
+ else{var th=Math.PI*(done+f),c=Math.cos(th),sn=Math.sin(th);for(i=0;i<n;i+=2){var x=q[i],y=q[i+1];q[i]=c*x-sn*y;q[i+1]=sn*x+c*y;}}
+ return q;}
+function pr(q){var X=0,Y=q[0],i;for(i=1;i<n;i++){var ph=a+Math.PI*(i-1)/Math.max(1,n-1);X+=q[i]*Math.cos(ph);Y+=q[i]*0.38*Math.sin(ph);}return [CX+S*X,CY-S*Y];}
+function draw(){while(svg.lastChild)svg.removeChild(svg.lastChild);
+ var P=G.V.map(function(v){return pr(tf(v.p));});
+ G.E.forEach(function(e){el('line',{x1:P[e[0]][0].toFixed(1),y1:P[e[0]][1].toFixed(1),x2:P[e[1]][0].toFixed(1),y2:P[e[1]][1].toFixed(1),stroke:C2,'stroke-width':1,opacity:0.75});});
+ if(n===1)el('line',{x1:P[0][0],y1:P[0][1],x2:P[3][0],y2:P[3][1],stroke:C2,'stroke-width':1});
+ G.V.forEach(function(v,i){if(v.tip)el('circle',{cx:P[i][0].toFixed(1),cy:P[i][1].toFixed(1),r:6,fill:v.mark?C:'var(--bg-primary, #fff)',stroke:C,'stroke-width':1.5});else el('circle',{cx:P[i][0].toFixed(1),cy:P[i][1].toFixed(1),r:2.6,fill:C});});
+ document.getElementById('vn1').textContent=2*n;document.getElementById('vn2').textContent=Math.pow(2,n);
+ document.getElementById('vn3').textContent=n%2?'a mirror: through the centre':'a half turn';}
+function tick(){if(going){f+=0.03;if(f>=1){f=0;done++;going=false;}}if(!drag&&n>2)a+=0.006;draw();}
+var ds=document.querySelectorAll('button[data-d]');for(var b=0;b<ds.length;b++)ds[b].onclick=function(){n=Number(this.getAttribute('data-d'));f=0;done=0;going=false;G=build();draw();};
+document.getElementById('vnf').onclick=function(){if(!going){going=true;f=0;}};
+svg.onpointerdown=function(e){drag=e.clientX;};svg.onpointermove=function(e){if(drag!==null){a+=(e.clientX-drag)*0.01;drag=e.clientX;draw();}};svg.onpointerup=svg.onpointerleave=function(){drag=null;};
+setInterval(tick,40);draw();
+})();
+</script>

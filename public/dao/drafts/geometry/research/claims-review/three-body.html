@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Three bodies on one 8</title>
+<style>:root{--text-primary:#191919;--text-secondary:#5f5e5a;--border-strong:#b4b2a9;--bg-primary:#ffffff;--bg-neutral:#f1efe8;--radius:8px}body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;padding:0 1rem;color:#191919}.lab{font-size:13px;color:#5f5e5a;line-height:1.6}</style>
+<p class="lab">Review 13.288, with three_body.py. After Jos: "can you also use this simplified form for a 3 body problem study". Three equal bodies, gravity only, started in the one known way that has them follow a single figure-eight for ever. Nothing is drawn on rails: each frame is the law of gravity worked forward. Each body goes straight through the middle and turns right round one loop and left round the other. Nudge moves one body a little off; Start again puts them back.</p>
+<div style="padding:0.5rem 0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:var(--text-secondary)">
+<button id="tbn" style="white-space:nowrap">Nudge one body</button><button id="tbr" style="white-space:nowrap">Start again</button>
+<span style="font-size:12px">three equal bodies, gravity only</span>
+</div>
+<svg id="tb" width="100%" viewBox="0 0 680 440" role="img"><title>Three bodies on one 8</title><desc>Three equal bodies move under gravity along one figure-eight, a third of the way round apart, each going straight through the middle. Trails are coloured by which way each is turning.</desc></svg>
+<div style="display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--text-secondary);margin:4px 0 8px">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:4px;background:#1D9E75"></span>turning right</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:4px;background:#7F77DD"></span>turning left</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">Spin of the three together</div><div style="font-size:20px;font-weight:500" id="tb1"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">Passes through the middle</div><div style="font-size:20px;font-weight:500" id="tb2"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">Rounds</div><div style="font-size:20px;font-weight:500" id="tb3"></div></div>
+</div>
+</div>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('tb'),CX=340,CY=220,S=235,T=6.32591398,C='var(--text-primary)',B='var(--border-strong)',ZAG='#1D9E75',ZIG='#7F77DD';
+var S0=[-0.97000436,0.24308753,0.97000436,-0.24308753,0,0,0.466203685,0.43236573,0.466203685,0.43236573,-0.93240737,-0.86473146],s,t,tr,passes,near,nudged,guide='';
+function el(n,o){var e=document.createElementNS(NS,n);for(var k in o)e.setAttribute(k,o[k]);svg.appendChild(e);return e;}
+function der(s){var o=[s[6],s[7],s[8],s[9],s[10],s[11],0,0,0,0,0,0],i,j;for(i=0;i<3;i++)for(j=0;j<3;j++)if(i!==j){var dx=s[2*j]-s[2*i],dy=s[2*j+1]-s[2*i+1],r3=Math.pow(dx*dx+dy*dy,1.5);o[6+2*i]+=dx/r3;o[7+2*i]+=dy/r3;}return o;}
+function add(s,k,h){return s.map(function(v,i){return v+h*k[i];});}
+function rk(s,h){var k1=der(s),k2=der(add(s,k1,h/2)),k3=der(add(s,k2,h/2)),k4=der(add(s,k3,h));return s.map(function(v,i){return v+h/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]);});}
+function px(x,y){return [CX+S*x,CY-S*y];}
+function reset(){s=S0.slice();t=0;tr=[[],[],[]];passes=0;near=[false,false,true];nudged=false;}
+(function(){var q=S0.slice(),i,p;for(i=0;i<=600;i++){p=px(q[0],q[1]);guide+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);q=rk(q,T/600);}})();
+function frame(){var i,j,k;for(k=0;k<10;k++){s=rk(s,0.002);t+=0.002;for(i=0;i<3;i++){var d=Math.sqrt(s[2*i]*s[2*i]+s[2*i+1]*s[2*i+1]);if(d<0.02&&!near[i]){near[i]=true;passes++;}if(d>0.1)near[i]=false;}}
+ if(!nudged&&t>=T){s=S0.slice();t-=T;}
+ var acc=der(s);for(i=0;i<3;i++){var left=s[6+2*i]*acc[7+2*i]-s[7+2*i]*acc[6+2*i]>0;tr[i].push([s[2*i],s[2*i+1],left]);if(tr[i].length>110)tr[i].shift();}
+ while(svg.lastChild)svg.removeChild(svg.lastChild);
+ el('path',{d:guide,fill:'none',stroke:C,'stroke-width':1,opacity:0.35});
+ for(i=0;i<3;i++)for(j=1;j<tr[i].length;j++){var a=px(tr[i][j-1][0],tr[i][j-1][1]),b=px(tr[i][j][0],tr[i][j][1]);el('line',{x1:a[0].toFixed(1),y1:a[1].toFixed(1),x2:b[0].toFixed(1),y2:b[1].toFixed(1),stroke:tr[i][j][2]?ZIG:ZAG,'stroke-width':3,opacity:(j/tr[i].length).toFixed(2)});}
+ el('circle',{cx:CX,cy:CY,r:7,fill:'var(--bg-primary, #fff)',stroke:C,'stroke-width':1.5});
+ for(i=0;i<3;i++){var p=px(s[2*i],s[2*i+1]);el('circle',{cx:p[0].toFixed(1),cy:p[1].toFixed(1),r:7,fill:C});}
+ var L=0;for(i=0;i<3;i++)L+=s[2*i]*s[7+2*i]-s[2*i+1]*s[6+2*i];
+ document.getElementById('tb1').textContent=Math.abs(L)<5e-4?'none':L.toFixed(3);document.getElementById('tb2').textContent=passes;document.getElementById('tb3').textContent=nudged?'nudged: watch it':Math.floor(passes/6);}
+document.getElementById('tbn').onclick=function(){s[0]+=0.02;nudged=true;};document.getElementById('tbr').onclick=reset;
+reset();setInterval(frame,40);frame();
+})();
+</script>

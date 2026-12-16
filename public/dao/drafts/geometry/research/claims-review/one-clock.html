@@ -1,0 +1,67 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>One clock</title>
+<style>:root{--text-primary:#191919;--text-secondary:#5f5e5a;--border-strong:#b4b2a9;--border:#d3d1c7;--bg-primary:#ffffff;--bg-neutral:#f1efe8;--radius:8px}body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;padding:0 1rem;color:#191919}.lab{font-size:13px;color:#5f5e5a;line-height:1.6}</style>
+<p class="lab">Review 13.275. One clock, after Jos: "can this be one clock where i can zoom out and change timescale but at core see the bottom layer spin". Every ring is a place of the counter and its hand is read off a single whole-number count of Planck times, so rings out of view keep their place and nothing drifts. The count starts at 13.8 billion years, the assumed age; the low places of the real count are not known and start at zero. A ring turning more than twelve times a second is drawn as a dark band, as a wheel too fast to see. The squares are the sources of the sheet (13.274), each on the ring whose once-round is its age.</p>
+<div style="padding:0.5rem 0">
+<div style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:0 0 8px;font-size:14px;color:var(--text-secondary)">
+<label for="ocs">Timescale</label><input type="range" id="ocs" min="-44" max="18" step="0.01" value="0">
+<label for="ocz">Zoom out</label><input type="range" id="ocz" min="8" max="202" step="1" value="14">
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px">
+<button data-s="-43.27" data-z="8" style="white-space:nowrap">The core</button><button data-s="0" data-z="14" style="white-space:nowrap">Real time</button><button data-s="10.5" data-z="44" style="white-space:nowrap">Recorded thought</button><button data-s="17.2" data-z="60" style="white-space:nowrap">The universe</button><button data-s="0" data-z="202" style="white-space:nowrap">Every ring</button>
+</div>
+<svg id="oc" width="100%" viewBox="0 0 680 600" role="img"><title>One clock</title><desc>Concentric rings, one for each place of the counter, each with a hand turning at its true rate; the innermost is one Planck tick. Sources from the sheet sit on the ring of their age.</desc></svg>
+<div style="display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--text-secondary);margin:4px 0 8px">
+<span>● a ring’s hand</span><span>■ a source, on the ring of its age (□ from reference pages or memory)</span><span>a dark band: rings turning too fast to see</span><span>every hand is read off one count, which starts at 13.8 billion years</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">One second here is</div><div style="font-size:20px;font-weight:500" id="oc1"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">The core, one Planck tick, turns</div><div style="font-size:20px;font-weight:500" id="oc2"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">Rings in view, of 203</div><div style="font-size:20px;font-weight:500" id="oc3"></div></div>
+</div>
+<div id="ocl" style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-top:8px"></div>
+</div>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('oc'),sp=document.getElementById('ocs'),zm=document.getElementById('ocz'),TP=5.3912e-44,YR=31557600,NOW=2026.95,M=BigInt(Math.round(13.8e9*YR/TP))<<20n,CX=340,CY=300,RC=13,R0=40,R1=252,last=Date.now(),sig='',dots=[],core=null,C='var(--text-primary)',C2='var(--text-secondary)',B='var(--border-strong)';
+function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;svg.appendChild(e);return e;}
+function sci(x){var e=Math.floor(Math.log10(x));return (x/Math.pow(10,e)).toFixed(1)+' × 10^'+e;}
+function fmt(s){if(s<1e-42)return (s/TP).toFixed(1)+' Planck times';if(s<1e-3)return sci(s)+' s';if(s<60)return s.toFixed(2)+' s';if(s<3600)return (s/60).toFixed(1)+' min';if(s<86400)return (s/3600).toFixed(1)+' hours';if(s<YR)return (s/86400).toFixed(1)+' days';var y=s/YR;if(y<1e3)return y.toFixed(1)+' years';if(y<1e6)return (y/1e3).toFixed(1)+' thousand years';if(y<1e9)return (y/1e6).toFixed(1)+' million years';return (y/1e9).toFixed(1)+' billion years';}
+function rate(f){return f>=1e4?sci(f)+' times a second':f>=1?f.toFixed(1)+' times a second':'once in '+fmt(1/f);}
+function per(k){return Math.pow(2,k+1)*TP;}
+var rows=[['The count as a clock',[['Göbekli Tepe, rings of pillars',-9500,1],['Rigveda 1.164, a wheel of twelve spokes',-1200,1],['The gravity paper, a clock on a light cone',2026.9,1],['The Planck counter',2026.9486,1]]],
+['Two cones, tip to tip',[['Pakal’s lid',683,0],['The light cone',1908,0],['Gravity on crossing light cones',2026.9,1],['The hourglass figure',2026.9486,1]]],
+['A tree of paths',[['Shao Yong’s order of the hexagrams',1050,0],['Feynman’s checkerboard',1965,1],['The sum over zigzags',2026.9486,1]]],
+['A wheel of three',[['Seated Woman of Çatalhöyük',-6000,0],['Centipede, snake and toad',701,1],['The three-port circulator',2017.74,1]]],
+['Two that are one',[['Huainanzi',-139,1],['Wheeler’s one electron',1940,1],['Bell, two detectors',1964,1],['Cramer, the handshake',1986,1]]],
+['Found, forgotten, found',[['Timaeus',-360,1],['Ecclesiastes 1:11',-300,1],['The statue in the sand',1968,0],['Penrose, one age into the next',2006,1]]],
+['A circle with a cross',[['Newgrange',-3200,0],['Palenque, the Temple of the Cross',684,0],['Borobudur',800,0]]],
+['A strip with a half twist',[['Möbius and Listing',1858,0],['Your “omnidirectional mobius strip”',2026.94,1],['The gravity paper, two turns to come home',2026.9,1]]],
+['The chain from shaman to maker',[['Shamanism',-63000,1],['Calendars',-8000,1],['Master of animals',-6000,1],['Imhotep',-2650,1],['Snake goddess figurines',-1600,1],['Maenads',-500,1]]],
+['Said one way, heard the other',[['Daodejing 78 and 41',-300,1],['Maimonides, the Guide',1190,1],['The proof of the pudding',1605,1],['Bergson, Laughter',1900,1],['Bateson, play as a message',1955,1],['Bock, structural priming',1986,0],['Your pudding scene',2026.9486,1]]]];
+function state(){var s=Math.pow(10,Number(sp.value)),N=Number(zm.value),kc=Math.round(Math.log2(4*s/TP))-1,lo,hi;if(N>=202){lo=1;hi=202;}else{lo=kc-Math.floor(N*0.45);hi=lo+N-1;if(lo<1){lo=1;hi=N;}if(hi>202){hi=202;lo=203-N;}}return {s:s,N:N,lo:lo,hi:hi};}
+function build(w){while(svg.lastChild)svg.removeChild(svg.lastChild);dots=[];
+ function rr(k){return R0+(k-w.lo)/Math.max(1,w.hi-w.lo)*(R1-R0);}
+ var fc=w.s/per(0),big=w.N<=40,k,r,f;
+ el('circle',{cx:CX,cy:CY,r:RC,fill:fc>12?C:'none','fill-opacity':0.45,stroke:C,'stroke-width':1.5});
+ core=fc>12?null:{k:0,r:RC,f:fc,e:el('circle',{cx:CX,cy:CY-RC,r:4,fill:C})};
+ if(w.lo>1){el('circle',{cx:CX,cy:CY,r:(RC+R0)/2+2,fill:'none',stroke:B,'stroke-dasharray':'1 5'});}
+ for(k=w.lo;k<=w.hi;k++){r=rr(k);f=w.s/per(k);
+  if(f>12)el('circle',{cx:CX,cy:CY,r:r,fill:'none',stroke:C,'stroke-opacity':0.22,'stroke-width':Math.max(2,(R1-R0)/Math.max(1,w.hi-w.lo)+0.6)});
+  else{el('circle',{cx:CX,cy:CY,r:r,fill:'none',stroke:B,'stroke-width':1});dots.push({k:k,r:r,f:f,e:null});}}
+ rows.forEach(function(row,ri){var a=-Math.PI/2+(ri+0.5)*2*Math.PI/rows.length,seen=false;
+  row[1].forEach(function(q){var p=Math.log2(Math.max(NOW-q[1],0.5/365.25)*YR/TP)-1;if(p<w.lo-0.5||p>w.hi+0.5)return;seen=true;var x=CX+rr(p)*Math.cos(a),y=CY+rr(p)*Math.sin(a),z=big?4.5:3.2,y0=q[1];
+   var m=el('rect',{x:x-z,y:y-z,width:2*z,height:2*z,fill:q[2]?C:'var(--bg-primary, #fff)',stroke:C,'stroke-width':1.2});
+   var t=document.createElementNS(NS,'title');t.textContent=q[0]+' ('+(y0>2026.5?'2026':y0<0?Math.round(-y0)+' BCE':Math.round(y0))+')';m.appendChild(t);});
+  if(seen)el('text',{x:CX+(R1+20)*Math.cos(a),y:CY+(R1+20)*Math.sin(a)+4,'text-anchor':'middle','font-size':13,fill:C,'font-weight':500},String.fromCharCode(65+ri));});
+ dots.forEach(function(d){d.e=el('circle',{cx:CX,cy:CY-d.r,r:big?4:2.2,fill:C});});
+ document.getElementById('oc1').textContent=fmt(w.s);document.getElementById('oc2').textContent=rate(fc);document.getElementById('oc3').textContent=(w.lo>1?'the core, and '+w.lo+' to '+w.hi:'0 to '+w.hi);}
+function ph(k){var b=k+21;if(b>30)return Number((M>>BigInt(b-30))&1073741823n)/1073741824;return Number(M&((1n<<BigInt(b))-1n))/Math.pow(2,b);}
+function put(d){var a=2*Math.PI*ph(d.k);d.e.setAttribute('cx',(CX+d.r*Math.sin(a)).toFixed(1));d.e.setAttribute('cy',(CY-d.r*Math.cos(a)).toFixed(1));}
+function frame(){var w=state(),g=w.s+'|'+w.N;if(g!==sig){build(w);sig=g;}var now=Date.now(),dt=(now-last)/1000;last=now;M+=BigInt(Math.round(w.s*dt/TP*1048576));if(core)put(core);for(var i=0;i<dots.length;i++)put(dots[i]);}
+document.getElementById('ocl').innerHTML=rows.map(function(r,i){return '<b style="color:var(--text-primary);font-weight:500">'+String.fromCharCode(65+i)+'</b> '+r[0];}).join(' · ');
+var bs=document.querySelectorAll('button[data-s]');for(var b=0;b<bs.length;b++)bs[b].onclick=function(){sp.value=this.getAttribute('data-s');zm.value=this.getAttribute('data-z');frame();};
+sp.oninput=frame;zm.oninput=frame;setInterval(frame,40);frame();
+})();
+</script>

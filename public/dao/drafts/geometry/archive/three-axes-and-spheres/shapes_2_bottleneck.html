@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Moving Geometry 2: Concentric Doubling Rings & Multiplied Unary Crowd</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-1.5 space-y-1.5 min-w-0">
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block"></canvas>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)]">
+      <label class="flex items-center gap-2 text-[var(--foreground)]">
+        <span>Seed complexity:</span>
+        <input id="ringSlider" type="range" min="1" max="6" value="2" class="w-28 accent-[var(--primary)]" />
+        <span id="shapeGlyph" class="font-mono">△</span>
+      </label>
+      <button id="packToggle" class="px-2.5 py-0.5 rounded border border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)]">
+        Toggle: Separate vs. Packed into 1
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+
+    let level = 2; // 1..6 concentric doubling rings (2, 4, 8, 16, 32, 64)
+    let packedMode = true;
+    let tick = 0;
+    const glyphs = ['', '━', '△', '□', '⬠', '⬡', '○'];
+
+    function css(name, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+    }
+
+    function drawPolygon(cx, cy, r, sides, stroke, fillAlpha, rot) {
+      ctx.save();
+      ctx.beginPath();
+      if (sides === 2) {
+        ctx.moveTo(cx - r, cy);
+        ctx.lineTo(cx + r, cy);
+      } else if (sides >= 7) {
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      } else {
+        for (let i = 0; i < sides; i++) {
+          const a = rot + (i / sides) * Math.PI * 2 - Math.PI / 2;
+          const px = cx + Math.cos(a) * r;
+          const py = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }
+      if (fillAlpha > 0 && sides > 2) {
+        ctx.fillStyle = stroke;
+        ctx.globalAlpha = fillAlpha;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function frame() {
+      const W = Math.max(300, wrap.clientWidth);
+      const H = W < 460 ? 350 : 225;
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.height = H + 'px';
+      }
+
+      tick += 0.16; // constant clock speed!
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = css('--foreground', '#fff');
+      const muted = css('--muted-foreground', '#888');
+      const border = css('--card-border', '#333');
+      const c1 = css('--chart-1', '#3b82f6');
+      const c2 = css('--chart-2', '#f59e0b');
+      const ok = css('--success', '#10b981');
+
+      const stacked = W < 460;
+      const leftCx  = stacked ? W * 0.5 : W * 0.25;
+      const leftCy  = stacked ? 95 : H * 0.54;
+      const rightCx = stacked ? W * 0.5 : W * 0.74;
+      const rightCy = stacked ? 265 : H * 0.54;
+
+      // Divider
+      ctx.save();
+      ctx.strokeStyle = border;
+      ctx.beginPath();
+      if (stacked) { ctx.moveTo(16, 182); ctx.lineTo(W - 16, 182); }
+      else { ctx.moveTo(W * 0.49, 14); ctx.lineTo(W * 0.49, H - 14); }
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = '600 12px sans-serif';
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText('EACH EXTRA BIT DOUBLES THE RING', leftCx, stacked ? 16 : 18);
+      ctx.fillText(packedMode ? '1 BUCKET = MULTIPLIED CROWD' : 'SEPARATE SHAPES = TINY', rightCx, stacked ? 200 : 18);
+
+      // === LEFT: Concentric doubling rings (2^1, 2^2, ..., 2^6) ===
+      const maxR = stacked ? 70 : Math.min(82, W * 0.16);
+      for (let rIdx = 1; rIdx <= 6; rIdx++) {
+        const rad = (rIdx / 6) * maxR;
+        const nDots = 1 << rIdx; // 2, 4, 8, 16, 32, 64
+        const isTarget = rIdx === level;
+
+        ctx.save();
+        ctx.strokeStyle = isTarget ? c1 : muted;
+        ctx.globalAlpha = isTarget ? 0.55 : 0.16;
+        ctx.lineWidth = isTarget ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.arc(leftCx, leftCy, rad, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Dots around ring
+        const curStep = Math.floor(tick) % nDots;
+        for (let k = 0; k < nDots; k++) {
+          const a = (k / nDots) * Math.PI * 2 - Math.PI / 2;
+          const dx = leftCx + Math.cos(a) * rad;
+          const dy = leftCy + Math.sin(a) * rad;
+          ctx.beginPath();
+          const dotR = isTarget ? (nDots >= 32 ? 2.2 : 3.2) : 1.5;
+          ctx.arc(dx, dy, dotR, 0, Math.PI * 2);
+          ctx.fillStyle = isTarget ? (k <= curStep ? c1 : muted) : muted;
+          ctx.globalAlpha = isTarget ? (k <= curStep ? 0.95 : 0.3) : 0.18;
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Moving runner dot on target ring + target shape waiting at top (12 o'clock)
+        if (isTarget) {
+          const progress = (tick % nDots) / nDots;
+          const runnerAngle = progress * Math.PI * 2 - Math.PI / 2;
+          const rx = leftCx + Math.cos(runnerAngle) * rad;
+          const ry = leftCy + Math.sin(runnerAngle) * rad;
+
+          // Target goal shape at top of ring
+          const hit = progress > 0.93 || progress < 0.05;
+          drawPolygon(leftCx, leftCy - rad, 8, level + 1, hit ? ok : fg, hit ? 0.45 : 0.12, 0);
+
+          // Moving dot
+          ctx.beginPath();
+          ctx.arc(rx, ry, 5, 0, Math.PI * 2);
+          ctx.fillStyle = hit ? ok : c1;
+          ctx.fill();
+        }
+      }
+      // Center seed point
+      ctx.beginPath();
+      ctx.arc(leftCx, leftCy, 3, 0, Math.PI * 2);
+      ctx.fillStyle = fg;
+      ctx.fill();
+
+      // === RIGHT: 3 Small Separate Shapes (2 + 3 + 4 = 9 dots) vs. Multiplied Grid (2^2 * 3^2 * 5^1 = 180 dots!) ===
+      if (!packedMode) {
+        // 3 clean separate small polygons pulsing fast!
+        const sp = stacked ? 50 : Math.min(56, W * 0.09);
+        const shapes = [
+          { x: rightCx - sp, sides: 2, r: 16, col: c1 },
+          { x: rightCx,      sides: 3, r: 18, col: ok },
+          { x: rightCx + sp, sides: 4, r: 18, col: c2 }
+        ];
+        const fastIdx = Math.floor(tick * 1.4) % 9;
+        let seen = 0;
+        shapes.forEach((s, si) => {
+          drawPolygon(s.x, rightCy, s.r, s.sides, s.col, 0.14, tick * 0.04);
+          for (let i = 0; i < s.sides; i++) {
+            const a = tick * 0.04 + (i / s.sides) * Math.PI * 2 - Math.PI / 2;
+            const px = s.x + (s.sides === 2 ? (i === 0 ? -s.r : s.r) : Math.cos(a) * s.r);
+            const py = rightCy + (s.sides === 2 ? 0 : Math.sin(a) * s.r);
+            const active = seen === fastIdx;
+            ctx.beginPath();
+            ctx.arc(px, py, active ? 6 : 3.8, 0, Math.PI * 2);
+            ctx.fillStyle = active ? fg : s.col;
+            ctx.fill();
+            seen++;
+          }
+        });
+      } else {
+        // Multiplied crowd inside ONE big container (15 x 10 = 150 unary dots to crawl through one by one!)
+        const cols = 15, rows = 10, total = cols * rows;
+        const boxW = Math.min(190, stacked ? W * 0.72 : W * 0.36);
+        const boxH = 122;
+        const x0 = rightCx - boxW / 2, y0 = rightCy - boxH / 2;
+
+        // Outer single bucket circle/frame
+        ctx.save();
+        ctx.strokeStyle = c2;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x0 - 8, y0 - 8, boxW + 16, boxH + 16);
+        ctx.restore();
+
+        const walkIdx = Math.floor(tick * 2.2) % total;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            const dx = x0 + (c / (cols - 1)) * boxW;
+            const dy = y0 + (r / (rows - 1)) * boxH;
+            ctx.beginPath();
+            if (idx === walkIdx) {
+              ctx.arc(dx, dy, 5, 0, Math.PI * 2);
+              ctx.fillStyle = fg;
+              ctx.fill();
+            } else {
+              ctx.arc(dx, dy, 2.3, 0, Math.PI * 2);
+              ctx.fillStyle = idx < walkIdx ? c2 : muted;
+              ctx.globalAlpha = idx < walkIdx ? 0.85 : 0.25;
+              ctx.fill();
+              ctx.globalAlpha = 1;
+            }
+          }
+        }
+      }
+
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+
+    document.getElementById('ringSlider').oninput = (e) => {
+      level = Number(e.target.value);
+      document.getElementById('shapeGlyph').textContent = glyphs[level];
+    };
+    document.getElementById('packToggle').onclick = () => {
+      packedMode = !packedMode;
+    };
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

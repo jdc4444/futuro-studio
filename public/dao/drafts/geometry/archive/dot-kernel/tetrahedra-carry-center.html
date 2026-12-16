@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tetrahedra and the carry center</title><style>:root{--foreground:#151515;--background:white;--muted-foreground:#666}body{max-width:48rem;margin:auto;padding:1rem;color:var(--foreground);background:var(--background);font:1rem/1.5 system-ui,sans-serif}.viz-row,.viz-controls{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}svg{display:block;width:100%}button,input{font:inherit}input[type=range]{accent-color:#222}h3{font-weight:500}</style><body><div id="tetra-carry-view">
+  <h3>The carry at the center</h3>
+  <svg role="img" aria-label="Two tetrahedra connect alternating corners of a cube. Six arrows run from the shared center to face centers. The ring marks the active three-bit corner."></svg>
+  <div class="viz-row text-small"><span>━ Even ones</span><span>┄ Odd ones</span><span>◎ Current corner</span></div>
+  <div class="viz-controls">
+    <label class="form-label">Tick <output class="count tabular-nums" aria-live="polite"></output>
+      <input class="clock form-range" type="range" min="0" max="16" value="8">
+    </label>
+    <label class="form-label">Rotate <output class="angle tabular-nums">26°</output>
+      <input class="turn form-range" type="range" min="-180" max="180" value="26">
+    </label>
+  </div>
+</div>
+<style>
+#tetra-carry-view svg {display:block;width:100%;touch-action:pan-y;cursor:grab}
+#tetra-carry-view svg text {font:inherit;fill:var(--foreground);stroke:var(--background);stroke-width:3.5;paint-order:stroke;stroke-linejoin:round}
+#tetra-carry-view .viz-controls {margin-top:.65em}
+</style>
+<script>
+(()=>{
+const root=document.getElementById("tetra-carry-view");
+const svg=root.querySelector("svg"),clock=root.querySelector(".clock"),turn=root.querySelector(".turn");
+const ns="http://www.w3.org/2000/svg",fg="var(--foreground)",bg="var(--background)",muted="var(--muted-foreground)";
+const corners=Array.from({length:8},(_,i)=>[i>>2,(i>>1)&1,i&1].map(b=>2*b-1));
+const names=["East","West","North","South","Up","Down"];
+const faces=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+function add(tag,attrs){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);svg.appendChild(e);return e}
+function line(a,b,color,width,dash="",opacity=1){return add("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:color,"stroke-width":width,"stroke-dasharray":dash,opacity})}
+function dot(p,r,fill,stroke,width){add("circle",{cx:p[0],cy:p[1],r,fill,stroke,"stroke-width":width})}
+function draw(){
+ const w=Math.max(270,svg.clientWidth),h=Math.min(414,w+40),s=Math.min(w*.25,h*.268),center=[w/2,h/2];
+ const a=Number(turn.value)*Math.PI/180,e=.38,n=Number(clock.value),low=n%8,high=Math.floor(n/8)%2;
+ svg.setAttribute("viewBox","0 0 "+w+" "+h);svg.style.height=h+"px";svg.replaceChildren();
+ function project([x,y,z]){const side=x*Math.cos(a)+y*Math.sin(a),depth=-x*Math.sin(a)+y*Math.cos(a);return [center[0]+s*side,center[1]-s*(z*Math.cos(e)+depth*Math.sin(e))]}
+ const ps=corners.map(project),fs=faces.map(project);
+ for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){
+ const diff=corners[i].filter((v,k)=>v!==corners[j][k]).length;
+ if(diff===1)line(ps[i],ps[j],muted,1,"",.34);
+ }
+ for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){
+ const diff=corners[i].filter((v,k)=>v!==corners[j][k]).length;
+ if(diff===2){const odd=corners[i].filter(x=>x===1).length%2;line(ps[i],ps[j],fg,1.5,odd?"4 4":"",odd?.62:.76)}
+ }
+ fs.forEach(p=>{const dx=p[0]-center[0],dy=p[1]-center[1],m=Math.hypot(dx,dy),x=dx/m,y=dy/m;
+ line(center,p,muted,1.5);add("polygon",{points:[p,[p[0]-9*x+3*y,p[1]-9*y-3*x],[p[0]-9*x-3*y,p[1]-9*y+3*x]].map(k=>k.join(",")).join(" "),fill:muted})});
+ ps.forEach((p,i)=>{dot(p,3.6,fg,fg,1);if(i===low)dot(p,8.5,"none",fg,2)});
+ dot(center,8.5,high?fg:bg,fg,2.3);
+ const used=[...ps,...fs,center].map(p=>[p[0]-7,p[1]-7,p[0]+7,p[1]+7]);
+ function label(p,value,preferred){
+ const length=value.length*7.6+6;let best=null;
+ for(const radius of [16,25,38,51,65])for(const offset of [0,.65,-.65,1.25,-1.25,2,-2,3.14]){
+ const angle=preferred+offset,dx=Math.cos(angle),dy=Math.sin(angle);
+ const x=p[0]+radius*dx+dx*length*.49,y=p[1]+radius*dy;
+ const box=[x-length/2,y-9,x+length/2,y+9];
+ if(box[0]<1||box[2]>w-1||box[1]<1||box[3]>h-1)continue;
+ const overlap=used.reduce((t,b)=>t+Math.max(0,Math.min(b[2],box[2])-Math.max(b[0],box[0]))*Math.max(0,Math.min(b[3],box[3])-Math.max(b[1],box[1])),0);
+ const score=overlap*8+radius+3*Math.abs(offset);if(!best||score<best.score)best={x,y,box,score,radius};
+ }
+ if(!best)return;used.push(best.box);if(best.radius>22)line(p,[best.x,best.y],muted,.8);
+ const t=add("text",{x:best.x,y:best.y,"text-anchor":"middle","dominant-baseline":"central"});t.textContent=value;
+ }
+ label(center,"carry",-.85);
+ ps.forEach((p,i)=>label(p,i.toString(2).padStart(3,"0"),Math.atan2(p[1]-center[1],p[0]-center[0])));
+ fs.forEach((p,i)=>label(p,names[i],Math.atan2(p[1]-center[1],p[0]-center[0])));
+ root.querySelector(".count").textContent=n+" · "+n.toString(2).padStart(4,"0").slice(0,-3)+" │ "+low.toString(2).padStart(3,"0");
+ root.querySelector(".angle").textContent=turn.value+"°";
+}
+let drag=null;
+svg.onpointerdown=ev=>{drag=[ev.clientX,Number(turn.value)];svg.setPointerCapture(ev.pointerId)};
+svg.onpointermove=ev=>{if(!drag)return;turn.value=((Math.round(drag[1]+(ev.clientX-drag[0])*.7)+540)%360)-180;draw()};
+svg.onpointerup=svg.onpointercancel=()=>{drag=null};
+clock.oninput=turn.oninput=draw;new ResizeObserver(draw).observe(root);draw();
+})();
+</script>
+</body></html>

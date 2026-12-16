@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Eight ticks</title><style>
+*{box-sizing:border-box}body{background:white;color:#181818;margin:0;font:15px/1.45 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:8px 16px 24px}canvas{display:block;width:100%;height:min(64vh,550px);touch-action:none;cursor:grab}canvas:active{cursor:grabbing}section{text-align:center}output{display:block;white-space:pre;font:19px ui-monospace,monospace}p{margin:5px 0;color:#525252;font-size:14px}nav{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}button,select{font:inherit;background:#fff;border:1px solid #aaa;border-radius:3px;padding:5px 9px;color:#171717}button{cursor:pointer}#step{color:white;background:#191919}input{width:100%;accent-color:#171717;margin:12px 0}details{margin:16px auto 0;max-width:530px}summary{cursor:pointer}</style>
+<main><canvas tabindex="0" aria-label="Three-dimensional tetrahedron. Drag or use arrow keys to orbit."></canvas><section><output id="word"></output><p id="status"></p><input id="slide" type="range" min="0" max="8" value="0" aria-label="Tick from zero to eight"><nav><button id="play">Pause</button><button id="step">One tick</button><button id="back">Back</button><button id="seam">Before carry</button><button id="home">Restart</button><select id="hz" aria-label="Ticks per second"><option>0.5</option><option selected>1</option><option>2</option></select> Hz</nav><p>Drag to orbit. The open afterimage marks the corner that just flipped.</p></section><details><summary>How the turn works</summary><p>The center, an edge, a triangle and a regular tetrahedron occupy the first four clock states. The walk keeps the center and crosses only faces that contain it. From each incoming face, the two other faces are the two forward branches. The clock explores one branch, reflects back, then explores the other.</p><p>Ticks five and seven restore the original tetrahedron. On tick eight the three lower places roll over and the center turns on. Every outer corner is exactly one edge from it.</p></details></main>
+<script>
+// A unit-edge regular tetrahedron with its first vertex at the origin.
+// The seed's marked entry face is OAB. The mark orders its two forward branches.
+const origin = [0, 0, 0];
+const seed = [[1, 0, 0], [.5, Math.sqrt(3)/2, 0], [.5, Math.sqrt(3)/6, Math.sqrt(2/3)]];
+const width = 3, period = 2 ** width;
+function flip(corners, opposite) {
+  const a = corners[(opposite+1)%3], b = corners[(opposite+2)%3], c = corners[opposite];
+  const next = corners.slice();
+  // c projects to (a+b)/3 on the plane through O,a,b.
+  next[opposite] = c.map((v,i) => 2*(a[i]+b[i])/3-v);
+  return next;
+}
+function kernel(tick) {
+  const word = tick % period, carry = Math.floor(tick / period);
+  let corners = seed, incoming = 2, inside = word-3, path = '';
+  for (let depth = width-2; depth>0 && inside>0; depth--) {
+    // A forward edge, a complete child tour, and that same edge in reverse.
+    const branchTicks = 2 ** (depth+1)-2;
+    if (inside === branchTicks || inside === 2*branchTicks) break;
+    const bit = Number(inside>branchTicks);
+    inside -= bit*branchTicks+1;
+    incoming = (incoming+1+bit)%3;
+    corners = flip(corners,incoming);
+    path += bit;
+  }
+  return {word,carry,center:carry%2,corners:corners.slice(0,Math.min(3,word)),path};
+}
+function trace() {
+  const points=[],ids=new Map(),states=[];
+  function record(p,t){
+    const key=p.map(v=>Math.round(v*1e9)).join(',');
+    if(!ids.has(key)){ids.set(key,points.length);points.push({p,first:t})}
+    return ids.get(key);
+  }
+  for(let n=0;n<period;n++){
+    const s=kernel(n),corners=s.corners.map(p=>record(p,n));
+    const previous=states[n-1]?.corners||[];
+    const changed=corners.findIndex((id,i)=>id!==previous[i]);
+    states.push({corners,changed,old:previous[changed]??-1,count:points.length});
+  }
+  return {points,states};
+}
+
+const {points,states}=trace(), $=id=>document.getElementById(id), canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+let n=0,yaw=5.70,elev=-.30,ref=[],projected=[],size=1,playing=true,base=0,started=performance.now(),drag=null;
+function circle(x,y,r,fill,stroke,w=1){ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke()}}
+function line(a,b,color,w){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()}
+function layout(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);size=Math.min(w,h)*.446;
+ projected=points.map(({p:[x,y,z],first})=>{
+ const side=x*Math.cos(yaw)+z*Math.sin(yaw),a=z*Math.cos(yaw)-x*Math.sin(yaw),depth=y*Math.sin(elev)+a*Math.cos(elev);
+ return {x:w/2+side*size,y:h/2-(y*Math.cos(elev)-a*Math.sin(elev))*size,depth,first};
+ });ref=projected.slice().sort((a,b)=>a.depth-b.depth);draw();
+}
+function draw(){
+ const s=kernel(n),frame=states[s.word],o={x:canvas.clientWidth/2,y:canvas.clientHeight/2};
+ ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);
+ for(const v of ref){if(v.first>s.word)continue;const k=(v.depth+1)/2,shade=Math.round(194-99*k);circle(v.x,v.y,(1.6+2*k)*size/222,'rgb('+[shade,shade,shade].join(',')+')')}
+ const corners=frame.corners.map(id=>projected[id]),all=[o,...corners];
+ for(let j=1;j<all.length;j++)for(let i=0;i<j;i++){
+   const fixed=i!==frame.changed+1&&j!==frame.changed+1;
+   line(all[i],all[j],fixed?'#292929':'#777',fixed?1.5:1);
+ }
+ if(frame.old>=0){const v=projected[frame.old];circle(v.x,v.y,5,'white','#777',1.3)}
+ corners.forEach((v,i)=>circle(v.x,v.y,i===frame.changed?5.7:3.9,'#171717','white',1));
+ circle(o.x,o.y,6.3,s.center?'#151515':'white','#141414',2);
+ $('word').textContent=s.center+'   |   '+s.word.toString(2).padStart(width,'0');
+ $('status').textContent='Tick '+n+' · '+(["Center off", "Line", "Triangle", "Home tetrahedron", "First branch \u00b7 out", "First branch \u00b7 home", "Second branch \u00b7 out", "Second branch \u00b7 home", "Carry \u00b7 center on"])[n];
+ $('slide').value=n;
+}
+function run(on){playing=on;base=n;started=performance.now();$('play').textContent=on?'Pause':n===period?'Replay':'Play'}
+function jump(t){n=Math.min(period,Math.max(0,t));run(false);draw()}
+$('step').onclick=()=>jump(n+1);$('back').onclick=()=>jump(n-1);$('home').onclick=()=>jump(0);$('play').onclick=()=>{if(!playing&&n===period){n=0;draw()}run(!playing)};
+$('seam').onclick=()=>jump(period-1);
+$('slide').oninput=e=>jump(Number(e.target.value));$('hz').onchange=()=>run(playing);
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+canvas.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.009;elev-=(e.clientY-drag[1])*.009;drag=[e.clientX,e.clientY];layout()}};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>drag=null;
+canvas.onkeydown=e=>{const delta={ArrowRight:[.1,0],ArrowLeft:[-.1,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(delta){e.preventDefault();yaw+=delta[0];elev+=delta[1];layout()}};
+function frame(now){if(playing){const t=base+Math.floor(Math.max(0,now-started)*Number($('hz').value)/1000);if(t!==n){n=Math.min(period,t);draw();if(n===period)run(false)}}requestAnimationFrame(frame)}
+window.addEventListener('resize',layout);layout();requestAnimationFrame(frame);
+</script></html>

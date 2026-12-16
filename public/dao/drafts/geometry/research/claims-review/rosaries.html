@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Rosaries around one pearl</title>
+<style>:root{--text-primary:#191919;--text-secondary:#5f5e5a;--border-strong:#b4b2a9;--bg-primary:#ffffff;--bg-neutral:#f1efe8;--radius:8px}body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;padding:0 1rem;color:#191919}.lab{font-size:13px;color:#5f5e5a;line-height:1.6}</style>
+<p class="lab">Review 13.285, with closed.py (C8 to C10). After Jos: "every pearl is the center of a dandelion, and the ends of the dandelions themselves are the centers of dandelions, except the lines arent there just curves like this that you can calculate from the lines that arent there", and "so the vajra is just 2 or more of these rosaries around one pearl". A closed space, drawn as a sphere seen from above one pearl. Each loop through the pearl is a rosary. With two or more, they all cross again at one other place, the pearl opposite. The coloured ring is light leaving the pearl; the small rings on it are dandelions at its ends, and the thin ring just ahead is their outer edge, where the light will be next. Lines turns the rosaries off and leaves the curves.</p>
+<div style="padding:0.5rem 0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:var(--text-secondary)">
+<span>Rosaries around the pearl</span>
+<button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="8">8</button>
+<button data-l="lines" style="white-space:nowrap;margin-left:12px">Lines</button><button data-l="dan" style="white-space:nowrap">Dandelions</button>
+</div>
+<svg id="rs" width="100%" viewBox="0 0 680 500" role="img"><title>Rosaries around one pearl on a closed space</title><desc>A sphere seen from above one pole. Loops through the pearl at the pole all pass through the opposite pearl. A ring of light leaves the pearl, reaches the opposite pearl and comes back.</desc></svg>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:4px">
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">The rosaries all meet again at</div><div style="font-size:20px;font-weight:500" id="rs1"></div></div>
+<div style="background:var(--bg-neutral);border-radius:var(--radius);padding:10px 14px"><div style="font-size:13px;color:var(--text-secondary)">The ring of light is</div><div style="font-size:20px;font-weight:500" id="rs2"></div></div>
+</div>
+</div>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('rs'),CX=340,CY=250,R=205,TL=0.9,N=2,ph=0.3,on={lines:1,dan:1},C='var(--text-primary)',C2='var(--text-secondary)',B='var(--border-strong)',ZAG='#1D9E75',ZIG='#7F77DD',ct=Math.cos(TL),st=Math.sin(TL);
+function el(t,o){var e=document.createElementNS(NS,t);for(var k in o)e.setAttribute(k,o[k]);svg.appendChild(e);return e;}
+function pj(p){return [CX+R*p[0],CY-R*(-p[1]*st+p[2]*ct),p[1]*ct+p[2]*st>=0];}
+function curve(fn,n,o){var f='',b='',q=pj(fn(0)),i,p;for(i=1;i<=n;i++){p=pj(fn(i/n));var s='M'+q[0].toFixed(1)+' '+q[1].toFixed(1)+'L'+p[0].toFixed(1)+' '+p[1].toFixed(1);if(q[2]&&p[2])f+=s;else b+=s;q=p;}
+ if(b)el('path',{d:b,fill:'none',stroke:o.c,'stroke-width':o.w,opacity:o.o*0.28});if(f)el('path',{d:f,fill:'none',stroke:o.c,'stroke-width':o.w,opacity:o.o});}
+function pt(th,fi){return [Math.sin(th)*Math.cos(fi),Math.sin(th)*Math.sin(fi),Math.cos(th)];}
+function dot(p,r,fill,o){var q=pj(p);el('circle',{cx:q[0].toFixed(1),cy:q[1].toFixed(1),r:r,fill:fill,stroke:C,'stroke-width':1.5,opacity:q[2]?o:o*0.45});}
+function draw(){while(svg.lastChild)svg.removeChild(svg.lastChild);var k,out=ph<=Math.PI,th=out?ph:2*Math.PI-ph,col=out?ZAG:ZIG,rho=0.2;
+ el('circle',{cx:CX,cy:CY,r:R,fill:'none',stroke:B,'stroke-width':1});
+ if(on.lines)for(k=0;k<N;k++)(function(fi){curve(function(t){return pt(2*Math.PI*t,fi);},96,{c:C,w:1.3,o:0.9});})(Math.PI*k/N+0.4);
+ var nx=out?th+rho:th-rho;if(nx>0.02&&nx<Math.PI-0.02)curve(function(t){return pt(nx,2*Math.PI*t);},72,{c:col,w:1,o:0.5});
+ curve(function(t){return pt(th,2*Math.PI*t);},72,{c:col,w:2.6,o:1});
+ if(on.dan&&th>0.12&&th<Math.PI-0.12)for(k=0;k<2*N;k++)(function(fi){var c=pt(th,fi),u=[Math.cos(th)*Math.cos(fi),Math.cos(th)*Math.sin(fi),-Math.sin(th)],v=[-Math.sin(fi),Math.cos(fi),0];
+  curve(function(t){var s=2*Math.PI*t,a=Math.cos(rho),b=Math.sin(rho);return [a*c[0]+b*(Math.cos(s)*u[0]+Math.sin(s)*v[0]),a*c[1]+b*(Math.cos(s)*u[1]+Math.sin(s)*v[1]),a*c[2]+b*(Math.cos(s)*u[2]+Math.sin(s)*v[2])];},28,{c:C2,w:1,o:0.7});
+  dot(c,3.2,'var(--bg-primary, #fff)',1);})(Math.PI*k/N+0.4);
+ dot([0,0,1],7,'var(--bg-primary, #fff)',1);if(N>=2)dot([0,0,-1],7,'var(--bg-primary, #fff)',1);
+ document.getElementById('rs1').textContent=N>=2?'the opposite pearl':'nothing marked: one loop alone';
+ document.getElementById('rs2').textContent=out?'going out':'coming home, flipped';
+ var bs=document.querySelectorAll('button[data-l]');for(var b=0;b<bs.length;b++)bs[b].style.opacity=on[bs[b].getAttribute('data-l')]?1:0.45;}
+var ns=document.querySelectorAll('button[data-n]');for(var a=0;a<ns.length;a++)ns[a].onclick=function(){N=Number(this.getAttribute('data-n'));draw();};
+var ls=document.querySelectorAll('button[data-l]');for(var c=0;c<ls.length;c++)ls[c].onclick=function(){var k=this.getAttribute('data-l');on[k]=on[k]?0:1;draw();};
+setInterval(function(){ph+=0.012;if(ph>=2*Math.PI)ph=0;draw();},40);draw();
+})();
+</script>

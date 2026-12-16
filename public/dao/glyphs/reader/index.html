@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Symbol reader · Futuro Studio</title>
+<link rel="stylesheet" href="../type.css"><link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<header class="mast"><a href="../">← Glyph standard</a><nav aria-label="Dao"><a href="../witnesses/">Inscribed forms</a><a href="/dao/glyph-die/">Glyph die</a></nav></header>
+<main>
+<header class="intro"><div><p class="eyebrow">Futuro Studio / Dao</p><h1>Symbol reader</h1></div>
+<div class="open"><label for="file">Open edition <span aria-hidden="true">↗</span></label><input id="file" type="file" accept=".zip,.fse"><small>Reads the file on this device.</small></div></header>
+<section class="bar"><div><h2 id="editionName">Opening study…</h2><small id="editionScope"></small></div>
+<div class="paging"><button id="prev" aria-label="Previous page">←</button><label for="number">Page</label><input type="number" id="number" min="1" value="1"><span id="total"></span><button id="next" aria-label="Next page">→</button></div></section>
+<section class="workspace">
+<div class="canvas-col">
+<div id="layers" aria-label="Abstraction level"></div>
+<div class="sheet" id="sheet"><img id="drawing" alt="Page drawing"><img id="overlay" alt="" hidden><svg id="selection" viewBox="0 0 792 612" aria-hidden="true"></svg></div>
+<div class="under"><label>Source overlay <input id="opacity" type="range" min="0" max="100" value="0"></label><a id="export" download>Download page ↧</a></div>
+<p id="layerNote"></p>
+<section id="unitPanel" hidden><div id="unitBody"></div></section>
+</div>
+<aside>
+<section class="find"><label for="query">Find in this edition</label><input id="query" type="search" placeholder="Text, form or page" autocomplete="off"><div id="results" aria-live="polite"></div></section>
+<section><h3>Page register</h3><div id="stats"></div><div id="seen"></div></section>
+<section id="inspect" hidden><h3>Selected form</h3><div id="inspection"></div></section>
+<details id="emitUnit"><summary>Reader output</summary><p>Export the placed signs, constituent links, readings and measured shapes on this page. A saved reading opens offline.</p><button id="saveUnit">Save page reading</button> <label class="import-unit">Open a reading<input id="loadUnit" type="file" accept=".json"></label></details>
+<details id="transcript"><summary>Reading and dictionary</summary><div id="reading"></div></details>
+<details><summary>Key pages</summary><div id="landmarks"></div></details>
+</aside>
+</section>
+<p id="feedback" role="status" aria-live="polite"></p>
+<details class="method"><summary>How the levels relate</summary>
+<p>Source keeps the page in colour. Ink follows its measured contrast on a sampling grid. Fine and broad families centre each connected silhouette without rotating or reflecting it. Fine families record coverage in 12 × 12 cells. Broad families record presence in 4 × 4.</p>
+<p>Type sets recognized lines in their original locations. Signs places the forms identified from source evidence. Image-classifier suggestions have their own switch. The reading register retains OCR confidence, editorial transcriptions and literal hits from the frozen Geometry dictionary.</p>
+<p>Google Creative Lab’s AutoDraw suggests artist-drawn forms from a sketch. Quick, Draw! records stroke sequences and provides simplified versions. Source, standard form and suggested name remain individually inspectable here. <a href="https://experiments.withgoogle.com/autodraw">AutoDraw ↗</a> · <a href="https://github.com/googlecreativelab/quickdraw-dataset">Quick, Draw! ↗</a></p></details>
+<dialog id="unitReplay"><header><h2 id="replayHeader">Placed reading</h2><button id="closeReplay" aria-label="Close reading">Close</button></header><div id="replayLenses" role="group" aria-label="Reading lenses"></div><svg id="replayDrawing" viewBox="0 0 792 612" aria-label="Placed reading"></svg><div id="replayBody"></div></dialog>
+</main><script defer src="archive.js"></script><script defer src="reader.js"></script><script defer src="units.js"></script>
+</body></html>

@@ -1,0 +1,39 @@
+Chip ladder data — notices
+==========================
+
+The files in this folder and public/dao/chip-ladder-data.js are derived from
+open layout published under the Apache License, Version 2.0. A copy of the
+licence is in LICENSE-APACHE-2.0 beside this file. They are converted forms
+(drawn polygons decomposed into boxes, per layer; see docs/dao-chip-ladder.md),
+not the original files; the conversion scripts are in scripts/chip-ladder/.
+
+SKY130 standard cells (sky130_fd_sc_hd)
+  Copyright 2020 The SkyWater PDK Authors. Apache-2.0.
+  https://github.com/google/skywater-pdk-libs-sky130_fd_sc_hd at ac7fb61f06e6470b94e8afdf7c25268f62fbd7b1
+  Used in: chip-ladder-data.js (cells inv_1, nand2_1, xor2_1, ha_1, maj3_1, fa_1,
+  dfxtp_1, dfrtp_1), and inside every layout below.
+
+dao_counter4 (dao_counter4.gds; "counter" in chip-ladder-data.js)
+  Netlist: scripts/chip-ladder/counter/dao_counter4.v (this repository).
+  Hardened with LibreLane 3.0.17 (Apache-2.0) on sky130A, open_pdks
+  8afc8346a57fe1ab7934ba5a6056ea8b43078e71. The GDS contains SKY130 cells as above.
+
+TinyQV, a RISC-V SoC (cpu.json, cpu.bin.gz; "cpu" in chip-ladder-data.js)
+  Copyright Michael Bell. Apache-2.0.
+  Layout as hardened for Tiny Tapeout 06:
+  https://github.com/TinyTapeout/tinytapeout-06 at a0a6d975825bfad0ffda6e3a2d4319b73990bdf0,
+  projects/tt_um_MichaelBell_tinyQV/tt_um_MichaelBell_tinyQV.gds
+  (sha256 86df27369d45a674683a09821d3d21ef3e13c27c9cbdbbff606eb3f63e87536b),
+  built from https://github.com/MichaelBell/tt06-tinyQV at 0d835e1b6d6b50d286636be224f873f3d8d38220.
+
+Tiniest GPU V2 (gpu.json, gpu.bin.gz; "gpu" in chip-ladder-data.js)
+  Copyright Matt Pongsagon. Apache-2.0.
+  Layout as hardened for Tiny Tapeout SKY 25b:
+  https://github.com/TinyTapeout/tinytapeout-sky-25b at 64aeadbbed0de7135987da9d80db20e81c4020c0,
+  projects/tt_um_pongsagon_tinygpu_v2/tt_um_pongsagon_tinygpu_v2.oas
+  (sha256 f0baf09d7899b06ac3958a320dfdd45429d2ab2339977f4306da4aca299eb9af),
+  built from https://github.com/pongsagon/tt_um_pongsagon_tinygpu_v2 at 98b605f6ff91ccce131f6a39e1b024c6f06c1e1a.
+
+Changes made: layouts were read with KLayout, each layer's polygons merged and
+cut into axis-parallel boxes covering exactly the same area, coordinates
+divided by the 5 nm grid, and written as typed arrays. Nothing was redrawn.

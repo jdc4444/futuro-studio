@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folio: how many cards fit a page with their words</title>
+<style>@font-face{font-family:Raleway;src:url(/fonts/book-raleway.woff2);font-display:swap}</style>
+<style>
+  :root { --ink:#111; --mute:#73736e; --line:rgba(17,17,17,.13); --bg:#fff; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font:14px/1.4 Raleway,"Helvetica Neue",Helvetica,Arial,sans-serif; font-variant-numeric:lining-nums tabular-nums; }
+  header { position:fixed; inset:0 0 auto 0; z-index:5; background:var(--bg);
+    padding:10px 20px 8px; display:flex; flex-wrap:wrap; gap:4px 26px; align-items:baseline; }
+  .group { display:flex; gap:12px; align-items:baseline; }
+  .group .k { font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--mute); }
+  button { all:unset; cursor:pointer; font:inherit; font-size:13px; color:var(--mute); padding:14px 2px 6px; min-width:20px; text-align:center;
+    border-bottom:2px solid transparent; }
+  button[aria-pressed="true"] { color:var(--ink); border-bottom-color:var(--ink); }
+  #wrap { position:absolute; inset:96px 0 0 0; overflow:auto; }
+  #sizer { margin:12px auto 24px; position:relative; }
+  #scale { transform-origin:0 0; position:absolute; left:0; top:0; }
+  .sheetpage { position:absolute; left:0; }
+  body.noanim .card, body.noanim .card img, body.noanim .turn { transition:none !important; }
+  /* a card has two sides and turns about its upright axis. In 3D the turn is seen in perspective; in 2D it is the same turn seen flat */
+  .card { perspective:900px; }
+  body.d2 .card { perspective:none; }
+  .card.two { overflow:visible; cursor:pointer; }
+  .turn { position:absolute; inset:0; transform-style:preserve-3d; transition:transform .7s linear; }
+  .card.flipped .turn { transform:rotateY(180deg); }
+  .side { position:absolute; inset:0; overflow:hidden; background:var(--bg); backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .side.back { transform:rotateY(180deg); }
+  .ring2 { display:inline-block; width:8px; height:8px; border-radius:50%; border:1px solid var(--ink); margin-right:3px; vertical-align:-1px; }
+  .ring2.f { background:var(--ink); } .ring2.h { border-color:var(--mute); }
+  .door { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* one card alone: the others draw in to nothing at their own places, and come back out from there */
+  .card.gone { overflow:hidden !important; pointer-events:none; }
+  /* for testing: a dot in the corner of every card and block; a press on it turns the thing over at once, with no wait and no double click to mistake it for */
+  button.turnDot { position:absolute; top:6px; right:6px; display:block; width:12px; height:12px; min-width:0; min-height:0; margin:0; padding:0; font-size:0; line-height:0; appearance:none; -webkit-appearance:none;
+    border-radius:50%; background:var(--ink); border:2px solid var(--bg); box-sizing:content-box; cursor:pointer; z-index:3; }
+  .turnDot::before { content:""; position:absolute; inset:-9px; }                 /* a larger place to press than the dot itself */
+  .card.gone .turnDot { display:none; }
+  .card.following { transition:none !important; }            /* while two fingers are closing, the card stays under them */
+  /* one card in full: every block whole, each under its label; a block the card does not have is shown as "none", unless blanks are hidden */
+  .full .blk { border-top:1px solid var(--line); padding:10px 0 13px; }
+  .full .v { font-size:14px; line-height:1.45; margin-top:4px; }
+  .full .mute { color:var(--mute); }
+  .full .cr { display:grid; grid-template-columns:1fr 1fr; column-gap:24px; }
+  .full .credit { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .full .th { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-top:6px; }
+  .full .q { margin:0 0 9px; }
+  .full a { color:inherit; text-decoration:underline; text-decoration-color:var(--mute); text-underline-offset:3px; }
+  .full video.film { display:block; width:100%; object-fit:cover; background:#0a0a0a; }
+  /* the back of a block is its shortest sign: a word, or the picture made as coarse as still tells it apart */
+  .sign { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px; font-weight:500; letter-spacing:-.02em; line-height:1.1; }
+  .sign .tracked { font-size:11px; font-weight:400; letter-spacing:.04em; color:var(--mute); margin-top:8px; }
+  canvas.mosaic { display:block; width:100%; height:100%; image-rendering:pixelated; }
+  #measure { position:absolute; left:-99999px; top:0; visibility:hidden; }
+  #wrap { touch-action:pan-x pan-y; }
+  /* 2D is the click of the coin (coin.py K1 to K4): nothing turns; the other side comes across the card behind one moving edge, solid, at one even speed.
+     3D is the turn. Click twice, or turn twice, and it is as it was. */
+  body.d2 .turn, body.d2 .flip, body.d2 .card.flipped .turn, body.d2 .card.flipped .flip { transform:none; transition:none; transform-style:flat; }
+  body.d2 .side, body.d2 .flip .face { backface-visibility:visible; -webkit-backface-visibility:visible; }   /* flat: no depth to sort by, so the back is simply laid over the front */
+  body.d2 .side.back, body.d2 .flip .face.back { z-index:1; }
+  body.d2 .side.back, body.d2 .flip .face.back { transform:none; backface-visibility:visible; -webkit-backface-visibility:visible; background:var(--bg);
+    clip-path:inset(0 100% 0 0); transition:clip-path .45s linear; }
+  body.d2 .card.flipped .side.back, body.d2 .card.flipped .flip .face.back { clip-path:inset(0 0 0 0); }
+  body.noanim .side.back, body.noanim .flip .face.back { transition:none !important; }
+  .card { position:absolute; overflow:hidden; transition:left .45s cubic-bezier(.22,1,.36,1), top .45s cubic-bezier(.22,1,.36,1),
+    width .45s cubic-bezier(.22,1,.36,1), height .45s cubic-bezier(.22,1,.36,1), transform .2s linear; transform-origin:50% 0; }
+  .card img { display:block; width:100%; object-fit:cover; background:#eee; transition:height .45s cubic-bezier(.22,1,.36,1), width .45s cubic-bezier(.22,1,.36,1); }
+  .place { font-size:11px; color:var(--mute); letter-spacing:.04em; white-space:nowrap; }
+  .kind { font-size:11px; color:var(--ink); white-space:nowrap; }
+  .title { font-weight:500; letter-spacing:-.02em; overflow:hidden; }
+  .lab { font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--mute); }
+  .val { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row { height:60px; padding-top:10px; border-top:1px solid var(--line); overflow:hidden; }
+  .marks { font-size:11px; color:var(--mute); white-space:nowrap; overflow:hidden; }
+  .ring { display:inline-block; width:8px; height:8px; border-radius:50%; border:1px solid var(--ink); margin-right:3px; vertical-align:-1px; }
+  .ring.f { background:var(--ink); }
+  .ring.h { border-color:var(--mute); }
+  /* the dot is plain; what the card has is on its other side, and a press turns it over */
+  .flip { position:relative; width:40px; height:18px; margin:4px auto 2px; transform-style:preserve-3d; transition:transform .4s linear; cursor:pointer; }
+  .card.flipped .flip { transform:rotateY(180deg); }
+  .flip .face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; align-items:center; justify-content:center; }
+  .flip .back { transform:rotateY(180deg); }
+  .flip .back .ring { width:6px; height:6px; margin:0 1px; vertical-align:0; }
+  .dot { display:block; width:18px; height:18px; }
+  .dot circle { fill:var(--ink); }
+  body.noanim .flip { transition:none !important; }
+  .tag { font-size:11px; line-height:1.4; text-align:center; white-space:nowrap; }
+  .src { font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); padding-top:3px; white-space:nowrap; overflow:hidden; }
+  .card.on { outline:1px solid var(--ink); outline-offset:2px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="group" id="g-cards"><span class="k">Cards</span></div>
+  <div class="group" id="g-page"><span class="k">Page</span></div>
+  <div class="group" id="g-size"><span class="k">Size</span></div>
+  <div class="group" id="g-dims"><span class="k">Dims</span></div>
+  <div class="group" id="g-blanks"><span class="k">Blanks</span></div>
+</header>
+<div id="wrap"><div id="sizer"><div id="scale"></div></div></div>
+<script>
+// The same floors and the same sums as folio.py, so the page and the check agree.
+const F = { thumb:92, touch:44, gx:12, gy:10, title:13, label:11, lh:1.4, head:150, row:60, charEm:.52, medianChars:25.5, p90Chars:38, docHead:0 };
+const TLINE = F.title*F.lh, LLINE = F.label*F.lh, CHAR = F.title*F.charEm;
+const still = w => w*9/16;
+const tileH = w => still(w) + 2*TLINE + LLINE;
+const W_MED = Math.max(F.thumb, Math.ceil(F.medianChars/2*CHAR));
+const PAGES = { "phone":[390,844], "this pane":[616,819], "A4 sheet":[794,1123], "laptop":[1440,900] };
+const SIZES = [
+  ["sheet",      320, w => still(w) + F.head + 4*F.row],
+  ["large tile", 200, w => still(w) + F.head + LLINE],
+  ["small tile", W_MED, tileH],
+  ["line",       320, w => F.touch],
+  ["dot",        F.touch, w => F.touch] ];
+// a dot's cell holds its label whole: as wide as the longest word among the doc's labels, as tall as the most words in one
+const meter = document.createElement("canvas").getContext("2d");
+function sizeDots(cards) {
+  meter.font = `${F.label}px ${getComputedStyle(document.body).fontFamily}`;
+  const labels = cards.map(c => (c.label || c.word || "").split(" "));
+  const w = Math.max(F.touch, Math.ceil(Math.max(0, ...labels.flat().map(x => meter.measureText(x).width))) + 6);
+  const lines = Math.max(1, ...labels.map(l => l.length)), h = Math.max(F.touch, Math.ceil(26 + lines * LLINE));
+  const dot = SIZES.find(z => z[0] === "dot"); dot[1] = w; dot[2] = () => h;
+}
+const grid = (W,H,w,h) => Math.max(0, Math.floor((W+F.gx)/(w+F.gx))) * Math.max(0, Math.floor((H+F.gy)/(h+F.gy)));
+const bound = (W,H) => grid(W,H,W_MED,tileH(W_MED));
+function best(n, W, H, force) {
+  let out = null;
+  for (let c = 1; c <= n; c++) {
+    const r = Math.ceil(n/c), w = (W-(c-1)*F.gx)/c;
+    for (let i = 0; i < SIZES.length; i++) {
+      if (force != null && i !== force) continue;
+      const [name, wmin, hmin] = SIZES[i], gy = (name === "line" || name === "dot") ? 0 : F.gy, h = (H-(r-1)*gy)/r;   // rows of lines and dots touch, as they do when the size is forced
+      if (w >= wmin && h >= hmin(w)) { if (!out || i < out.i) out = { i, name, c, r, w, h, gy }; break; }
+    }
+  }
+  return out;
+}
+const state = { n:3, page:"laptop", size:"auto", dims:"3D", blanks:"show", one:null, block:null, from:null, deck:[], shown:[] };   // block: the id of a block opened alone, or null; from: where it stood before it was opened   // one: the card opened alone by a double click, or null
+const $ = s => document.querySelector(s);
+const pad = (k, n) => String(k).padStart(String(n).length < 2 ? 2 : String(n).length, "0");
+const esc = s => String(s).replace(/[&<>"]/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[m]));
+const BL = ["credits","recognition","press","quotations"];
+const GREY = new URLSearchParams(location.search).get("dot") === "grey";
+// THE ONE STORE. deck.json is read once and frozen: nothing in it can be changed, moved or added to by this page.
+// A card holds its blocks. A block is in one place only, inside its card, and its id is the path to it through that card ("day-one/still/0").
+// A doc holds ids and nothing else. Everything drawn is read through these few functions at the moment it is drawn; nothing is copied out and kept.
+let DECK = null; const CARD = new Map();            // CARD: each card by its id; the values are the cards in DECK themselves
+const freeze = o => { if (o && typeof o === "object" && !Object.isFrozen(o)) { Object.freeze(o); Object.values(o).forEach(freeze); } return o; };
+const KIND = { credits:"credits", recognition:"recognition", press:"press", quotations:"quotation", stills:"still" };
+const of = (c, kind) => c.blocks.filter(b => b.kind === kind);                    // a card's blocks of one kind: the blocks themselves
+const the = (c, kind) => c.blocks.find(b => b.kind === kind) || null;
+const lines = c => (the(c, "credits") || { lines:[] }).lines;
+const nOf = (c, b) => b === "credits" ? lines(c).length : of(c, KIND[b] || b).length;   // counted when asked; no tally is stored
+const rolesOf = c => lines(c).filter(x => x[1] === DECK.owner).map(x => x[0]);        // his roles on a card, read off its credits
+const firstOf = c => ({ credit:lines(c).find(x => x[1] === DECK.owner) || lines(c)[0] || null, recognition:(of(c, "recognition")[0] || {}).label || null,
+    press:of(c, "press").map(x => x.label), quotation:of(c, "quotation")[0] || null });
+const wholeOf = c => ({ credits:lines(c), recognition:of(c, "recognition"), press:of(c, "press"), quotations:of(c, "quotation"), stills:of(c, "still").map(b => b.src),
+    headline:(the(c, "headline") || {}).text || null, paragraph:(the(c, "paragraph") || {}).text || null, film:the(c, "film"), watch:of(c, "watch") });
+// Follow an id: first to its card, then, through that card, to the block. There is no other way to a block.
+function resolve(ref) { const cid = ref.split("/")[0], card = CARD.get(cid); if (!card) return null; if (ref === cid) return { ref, card, block:null };
+  const block = card.blocks.find(b => b.id === ref); return block ? { ref, card, block } : null; }
+const docOf = id => DECK.docs.find(d => d.id === id);
+// A block is the bottom layer and a card of its own. Its front is itself; its back is the card it lives in, read off its id.
+function blockFront(b, card, w) {
+  if (b.kind === "still") return `<img src="${b.src}" alt="" style="height:${still(w)}px">`;
+  if (b.kind === "film") return `<img src="${card.poster}" alt="" style="height:${still(w)}px">`;
+  if (b.kind === "credits") { const mine = b.lines.find(x => x[1] === DECK.owner) || b.lines[0];
+    return `<div class="lab" style="padding-top:2px">Credits · ${b.lines.length}</div><div class="val" style="margin-top:8px">${esc(mine[0])}</div><div class="val">${esc(mine[1])}</div>`; }
+  if (b.kind === "quotation") return `<div class="lab" style="padding-top:2px">Quotation</div><div class="val" style="margin-top:8px;white-space:normal">“${esc(b.text)}” ${esc(b.source || "")}</div>`;
+  if (b.kind === "paragraph" || b.kind === "headline") return `<div class="lab" style="padding-top:2px">${b.kind}</div><div class="val" style="margin-top:8px;white-space:normal">${esc(b.text)}</div>`;
+  return `<div class="lab" style="padding-top:2px">${b.kind}</div><div class="val" style="margin-top:8px">${esc(b.label || "")}</div>`;
+}
+// One block alone, whole: what a double click on a block pops into.
+function blockFull(b, card, w) {
+  const lab = t => `<div class="lab" style="padding:2px 0 8px">${t}</div>`;
+  let body;
+  if (b.kind === "still") body = `<img src="${b.src}" alt="" style="height:${still(w)}px">`;
+  else if (b.kind === "film") body = `<video class="film" src="${esc(b.src)}" poster="${card.poster}" controls preload="none" playsinline style="height:${still(w)}px"></video>`;
+  else if (b.kind === "credits") body = lab("Credits · " + b.lines.length) + `<div class="v cr">${b.lines.map(x => `<div class="credit"><span class="mute">${esc(x[0])}</span> · ${esc(x[1])}</div>`).join("")}</div>`;
+  else if (b.kind === "quotation") body = lab("Quotation") + `<div class="v" style="font-size:20px;line-height:1.4">“${esc(b.text)}” <span class="mute">${esc(b.source || "")}</span></div>`;
+  else if (b.kind === "paragraph" || b.kind === "headline") body = lab(b.kind) + `<div class="v" style="font-size:18px">${esc(b.text)}</div>`;
+  else body = lab(b.kind) + `<div class="v" style="font-size:18px"><a class="item" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.label)}</a></div>`;
+  return `<div class="full" data-kind="${b.kind}">${body}</div>`;
+}
+// The back of a block is its shortest sign, measured by ../block_backs.py and kept on the block as `short`.
+// Text: the fewest whole words of its own that tell it from the other blocks of its card. Image: the picture itself as a square of k by k tiles,
+// the coarsest that still tells it from every other image in the deck; the tiles are made from the block's own picture when it is drawn.
+const isImage = b => b.kind === "still" || b.kind === "film";
+// The sign of a text block names it as he names it ("aguita credits"): the card's own word, then what kind of block it is.
+// Where the card has more than one block of that kind, the block's own measured word is added, to tell it from the others.
+// Nothing of this is stored: it is put together from the card's label, the block's kind and the block's `short` when it is drawn.
+const signOf = (b, card) => isImage(b) ? null : [card.label, b.kind].concat(of(card, b.kind).length > 1 ? [String(b.short)] : []).join(" ");
+function blockBack(b, card, w, h) {
+  if (isImage(b)) return `<canvas class="mosaic" data-src="${b.kind === "film" ? card.poster : b.src}" data-k="${b.short || 1}" width="${b.short || 1}" height="${b.short || 1}"></canvas>`;
+  const t = signOf(b, card), longest = Math.max(3, ...t.split(" ").map(x => x.length)), lines = Math.min(3, t.split(" ").length);
+  // the block's own measured word is kept in sight, small, where the sign does not already carry it: he knew a block by it at once (13.184), so it stays tracked
+  const own = String(b.short), tracked = t.split(" ").includes(own) ? "" : `<div class="tracked" data-tracked="${esc(own)}">${esc(own)}</div>`;
+  return `<div class="sign" data-sign="${esc(t)}" style="font-size:${Math.round(Math.max(12, Math.min(64, (w - 24) / longest / 0.62, ((h || 200) - 44) / lines / 1.15)))}px"><div class="main">${esc(t)}</div>${tracked}</div>`;
+}
+const pictures = new Map();                          // each picture is fetched once by the browser; nothing of it is kept in the store
+function drawMosaics() {
+  document.querySelectorAll("#scale canvas.mosaic:not([data-done])").forEach(cv => { const src = cv.dataset.src, k = +cv.dataset.k, BASE = 120;
+    if (!pictures.has(src)) pictures.set(src, new Promise((ok, no) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = no; im.src = src; }));
+    pictures.get(src).then(im => { const t = document.createElement("canvas"); t.width = t.height = BASE; const x = t.getContext("2d", { willReadFrequently:true }); x.drawImage(im, 0, 0, BASE, BASE);
+      const d = x.getImageData(0, 0, BASE, BASE).data, n = BASE / k, out = cv.getContext("2d"), px = out.createImageData(k, k);
+      for (let ty = 0; ty < k; ty++) for (let tx = 0; tx < k; tx++) { let r = 0, g = 0, bl = 0;
+        for (let y = Math.floor(ty * n); y < Math.floor((ty + 1) * n); y++) for (let xx = Math.floor(tx * n); xx < Math.floor((tx + 1) * n); xx++) { const i = (y * BASE + xx) * 4; r += d[i]; g += d[i + 1]; bl += d[i + 2]; }
+        const m = Math.floor(n) * Math.floor(n), j = (ty * k + tx) * 4; px.data[j] = r / m; px.data[j + 1] = g / m; px.data[j + 2] = bl / m; px.data[j + 3] = 255; }
+      out.putImageData(px, 0, 0); cv.dataset.done = "1"; }).catch(() => { cv.dataset.done = "failed"; }); });
+}
+const BLs = c => state.blanks === "hide" ? BL.filter(b => nOf(c, b)) : BL;     // with blanks hidden, a block the card does not have gets no mark and no row
+const rings = c => BLs(c).map(b => `<span class="ring ${nOf(c, b) ? "f" : "h"}" title="${nOf(c, b) ? nOf(c, b) + " " + b : "no " + b}"></span>`).join("");
+const ringsCounted = c => BLs(c).map(b => `<span title="${nOf(c, b) ? nOf(c, b) + " " + b : "no " + b}" style="margin-right:9px"><span class="ring ${nOf(c, b) ? "f" : "h"}"></span>${nOf(c, b) || ""}</span>`).join("");
+const marksText = c => BLs(c).map(b => nOf(c, b) ? `${nOf(c, b)} ${b}` : `no ${b}`).join(" · ");
+function pick(n) {                                  // his three first, then the deck in its own order
+  if (n === "mixed") return [];
+  const three = docOf("three").refs.map(r => resolve(r).card);          // his three, by id
+  const rest = state.deck.filter(c => !three.includes(c));
+  return three.concat(rest).slice(0, n);
+}
+function shared(cards) {
+  const out = [];
+  const roles = cards.map(c => new Set(rolesOf(c).map(r => r.toLowerCase())));
+  const common = [...roles[0]].filter(r => roles.every(s => s.has(r)));
+  if (common.length) out.push("he was " + common.join(", ") + " on all " + cards.length);
+  if (new Set(cards.map(c => c.kind)).size === 1) out.push("all " + cards[0].kind.toLowerCase());
+  if (new Set(cards.map(c => c.year)).size === 1) out.push("all " + cards[0].year);
+  return out;
+}
+function inner(c, k, N, L) {
+  const place = `${pad(k, N)} / ${pad(N, N)}`, sw = L.w, sh = still(sw);
+  // at dot size the front is a plain dot and the card's word; the back holds the four marks, and a press turns the dot over.
+  // ?dot=grey shades the front by how many of the four blocks the card has (kept as an alt, not the default)
+  // the word under it is measured, not picked: the title's most distinguishable whole word (see ../label.py), never a cut one
+  if (L.name === "dot") { const has = BL.filter(b => nOf(c, b)).length, label = c.label || c.word || "";
+    return `<div class="flip"><div class="face front"><svg class="dot" viewBox="-9 -9 18 18"><circle r="8"${GREY ? ` style="fill-opacity:${has / 4}"` : ""}/></svg></div><div class="face back">${rings(c)}</div></div><div class="tag" data-label="${esc(label)}">${label.split(" ").map(esc).join("<br>")}</div>`; }
+  if (L.name === "line") return `<div style="display:flex;gap:14px;align-items:baseline;height:${F.touch}px;padding-top:12px;border-top:1px solid var(--line)">
+      <span class="place" style="flex:0 0 auto">${place}</span><span class="title" style="font-size:14px;white-space:nowrap;text-overflow:ellipsis;flex:1 1 0;min-width:0">${esc(c.title)}</span>
+      <span class="kind" style="flex:0 1 auto;min-width:0;max-width:38%;overflow:hidden;text-overflow:ellipsis">${esc(c.kind)} · ${c.year}</span><span class="marks" style="flex:0 0 auto">${rings(c)}</span></div>`;
+  if (L.name === "small tile") return `<img src="${c.poster}" alt="" style="height:${sh}px"><div class="title" style="font-size:${F.title}px;line-height:${F.lh};height:${2*TLINE}px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(c.title)}</div>
+      <div class="marks" style="height:${LLINE}px">${place}${sw >= 150 ? " · " + c.year : ""} &nbsp;${rings(c)}</div>`;
+  const head = `<div style="height:${F.head}px;padding-top:14px;overflow:hidden"><div style="display:flex;justify-content:space-between;gap:10px"><span class="place">${place} · ${c.year}</span><span class="kind" style="min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(c.kind)}</span></div>
+      <div class="title" style="font-size:${Math.min(30, Math.max(18, sw/12))}px;line-height:1.05;margin-top:12px;max-height:98px">${esc(c.title).replace(" — ", " —<br>")}</div></div>`;
+  if (L.name === "large tile") return `<img src="${c.poster}" alt="" style="height:${sh}px">${head}<div class="marks" style="height:${LLINE}px">${sw >= 330 ? marksText(c) : ringsCounted(c)}</div>`;
+  const f = firstOf(c), row = (lab, val, n, what) => !val && state.blanks === "hide" ? "" : `<div class="row"><div class="lab">${lab}${n > 1 ? " · " + n : ""}</div><div class="val" ${val ? "" : 'style="color:var(--mute)"'}>${val ? esc(val) : "none"}</div></div>`;
+  return `<img src="${c.poster}" alt="" style="height:${sh}px">${head}
+      ${row("Credits", f.credit ? f.credit[0] + " · " + f.credit[1] : null, nOf(c, "credits"))}
+      ${row("Recognition", f.recognition, nOf(c, "recognition"))}
+      ${row("Press", f.press.join("   "), nOf(c, "press"))}
+      ${row("Quotation", f.quotation ? "“" + f.quotation.text + "” " + f.quotation.source : null, nOf(c, "quotations"))}`;
+}
+// The back of a card is just its thumbnail, the full size of the card: the still fills the whole back, cropped to the card's shape,
+// with nothing else on it. (His words, December 11. Drafts 08 to 11 put his roles there; draft 12 had the still at its own size.)
+// A dot is too small for a still, so its back keeps the four marks.
+function back(c, k, N, L) { return `<img src="${c.poster}" alt="" style="width:100%;height:100%;object-fit:cover">`; }
+// One card in full: the still, the head, then every block whole, each under its label, in the page's own order.
+// Headline and paragraph are blocks too. His site fills the paragraph on 2 of the 50 and the headline on none; a blank block is shown as "none".
+const FULL = ["headline", "paragraph", "stills", "credits", "recognition", "press", "quotations"];
+function fullCard(c, k, N, w) {
+  const f = wholeOf(c), hide = state.blanks === "hide";
+  const tw = (w - 18) / 4, th = Math.round(tw * 9 / 16);
+  // a line of press or recognition is a link to where it was said, opened in a tab of its own; a line with no address stays plain words
+  const link = x => typeof x === "string" || !x.url ? `<span class="item">${esc(x.label || x)}</span>` : `<a class="item" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)}</a>`;
+  // the film: the whole film where the site has it, with its own controls, still until it is played; otherwise the short loop
+  const top = f.film ? `<video class="film" src="${esc(f.film.src)}" poster="${c.poster}" controls preload="none" playsinline data-whole="${f.film.whole ? 1 : 0}" style="height:${still(w)}px"></video>`
+      : `<img src="${c.poster}" alt="" style="height:${still(w)}px">`;
+  const watch = (f.watch || []).map(x => `<div class="v watch">${link(x)}</div>`).join("");
+  const has = { headline:!!f.headline, paragraph:!!f.paragraph, stills:f.stills.length, credits:f.credits.length, recognition:f.recognition.length, press:f.press.length, quotations:f.quotations.length };
+  const body = {
+    headline: () => `<div class="v" style="font-size:20px;font-weight:500;letter-spacing:-.02em">${esc(f.headline)}</div>`,
+    paragraph: () => `<div class="v">${esc(f.paragraph)}</div>`,
+    stills: () => `<div class="th">${of(c, "still").map(b => `<img class="thumb" data-ref="${b.id}" loading="lazy" src="${b.src}" alt="" style="height:${th}px">`).join("")}</div>`,
+    credits: () => `<div class="v cr">${f.credits.map(x => `<div class="credit"><span class="mute">${esc(x[0])}</span> · ${esc(x[1])}</div>`).join("")}</div>`,
+    recognition: () => `<div class="v">${f.recognition.map(x => `<div>${link(x)}</div>`).join("")}</div>`,
+    press: () => `<div class="v">${f.press.map(x => `<span style="margin-right:14px;white-space:nowrap">${link(x)}</span>`).join(" ")}</div>`,
+    quotations: () => `<div class="v">${f.quotations.map(x => `<p class="q item" data-ref="${x.id}">“${esc(x.text)}” <span class="mute">${esc(x.source || "")}</span></p>`).join("")}</div>` };
+  const blk = b => { const n = has[b]; if (!n && hide) return "";
+    const single = { credits:the(c, "credits"), paragraph:the(c, "paragraph"), headline:the(c, "headline") }[b];
+    return `<div class="blk${n ? "" : " blank"}" data-block="${b}"${single ? ` data-ref="${single.id}"` : ""}><div class="lab">${b[0].toUpperCase() + b.slice(1)}${n > 1 ? " · " + n : ""}</div>${n ? body[b]() : '<div class="v mute">none</div>'}</div>`; };
+  return `<div class="full">${top}
+      <div style="padding:14px 0 16px"><div style="display:flex;justify-content:space-between;gap:10px"><span class="place">${pad(k, N)} / ${pad(N, N)} · ${c.year}</span><span class="kind">${esc(c.kind)}</span></div>
+      <div class="title" style="font-size:${Math.min(34, Math.max(20, w / 22))}px;line-height:1.08;margin-top:12px">${esc(c.title).replace(" — ", " —<br>")}</div>${watch}</div>
+      ${FULL.map(blk).join("")}</div>`;
+}
+function measure(html, w) { let m = $("#measure"); if (!m) { m = document.createElement("div"); m.id = "measure"; $("#scale").appendChild(m); }
+  m.style.width = w + "px"; m.innerHTML = html; const h = Math.ceil(m.scrollHeight); m.innerHTML = ""; return h; }
+const PGAP = 28;                                    // room between one page and the next
+function capacity(n, W, H, i) {                     // a forced size: how many to a page, and how many across
+  const [name, wmin, hmin] = SIZES[i]; let out = null;
+  const gy = (name === "line" || name === "dot") ? 0 : F.gy;
+  for (let c = 1; c <= n; c++) {
+    const w = (W - (c-1)*F.gx) / c; if (w < wmin) break;
+    const h = hmin(w), rows = Math.floor((H + gy) / (h + gy)), cap = c * rows;
+    if (rows >= 1 && (!out || cap > out.cap)) out = { i, name, c, r:rows, w, h, cap, gy };
+  }
+  return out;
+}
+function plan() {                                   // what goes where; no drawing here, so it can be checked by itself
+  const [W, H] = PAGES[state.page], usableH = H;
+  if (state.n === "mixed") {
+    const blocks = docOf("mixed").refs.map(resolve);                     // each: { ref, card, block }, the block being the one in its card
+    const w = (W - 2*F.gx) / 3;
+    return { W, H, usableH, blocks, cards:blocks.map(x => x.card), L:{ name:"blocks", c:3, r:1, w, h:Math.min(usableH, still(w) + 60), cap:3, gy:F.gy }, pages:1, forced:false };
+  }
+  const cards = pick(state.n), N = cards.length; sizeDots(cards);
+  if (state.size === "auto") {
+    const L = best(N, W, usableH, null);
+    if (L) return { W, H, usableH, cards, L: Object.assign(L, { cap:L.c * L.r, cellH:L.h, h:Math.min(L.h, SIZES[L.i][2](L.w)) }), pages:1, forced:false };
+    // auto never shows nothing: when no size holds the doc on one page, the smallest size runs over pages, and the page says so
+    const D = capacity(N, W, usableH, SIZES.findIndex(z => z[0] === "dot"));
+    return { W, H, usableH, cards, L: D && Object.assign(D, { cellH:D.h }), pages: D ? Math.ceil(N / D.cap) : 0, forced:true, over:true };
+  }
+  const L = capacity(N, W, usableH, SIZES.findIndex(z => z[0] === state.size));
+  return { W, H, usableH, cards, L: L && Object.assign(L, { cellH:L.h }), pages: L ? Math.ceil(N / L.cap) : 0, forced:true };
+}
+function render() {
+  document.body.classList.toggle("d2", state.dims === "2D");
+  $("#wrap").style.top = document.querySelector("header").offsetHeight + "px";      // the controls may wrap onto a third line in a narrow window; the page starts under them
+  const P = plan(), { W, H, cards, L, blocks } = P, N = cards.length, scaleEl = $("#scale");
+  const avail = $("#wrap").getBoundingClientRect();
+  const fitW = (avail.width - 40) / W, fitH = (avail.height - 40) / H;
+  // one card alone: a double click opens it at the fullest size that fits one page; a pinch (or Escape) pops back up to the doc
+  let one = state.one != null && !blocks && L ? cards.find(c => c.n === state.one) : null; if (!one) state.one = null;
+  const oneW = Math.max(SIZES[0][1], Math.min(W, (H - F.head - 4 * F.row) * 16 / 9)), LS = { name:"full", w:oneW, h:0, c:1, r:1, cap:1, gy:0 };
+  const oneHTML = one ? fullCard(one, cards.indexOf(one) + 1, N, oneW) : ""; if (one) LS.h = measure(oneHTML, oneW);
+  // one block alone: a double click on a block, in a doc or inside a card in full, pops into it; a pinch comes back one level
+  let ob = state.block ? resolve(state.block) : null; if (!ob || !ob.block || !L) { ob = null; state.block = null; }
+  const obHTML = ob ? blockFull(ob.block, ob.card, oneW) : "", obH = ob ? Math.max(still(oneW), measure(obHTML, oneW)) : 0;
+  const placeBlock = el => { el.style.left = ((W - oneW) / 2) + "px"; el.style.top = "0px"; el.style.width = oneW + "px"; el.style.height = obH + "px";
+    el.innerHTML = `<div class="turn"><div class="side front">${obHTML}</div><div class="side back">${blockBack(ob.block, ob.card, oneW, obH)}</div></div>`;
+    el.className = "card two" + (el.classList.contains("flipped") ? " flipped" : ""); el.dataset.ref = ob.ref; el.dataset.back = ""; el.dataset.n = ""; el.dataset.title = ob.block.kind + " of " + ob.card.title; el.dataset.marks = ""; el.dataset.page = 0; };
+  const s = Math.min(1, P.pages > 1 && !one && !ob ? fitW : Math.min(fitW, fitH));
+  // a doc that does not fit one page runs on below as one unbroken column of rows: no page breaks are drawn, so none are left as gaps
+  const runOn = !one && !ob && P.pages > 1 && L, rowH = L ? (L.cellH === undefined ? L.h : L.cellH) + L.gy : 0;
+  const totalH = ob ? Math.max(H, obH) : one ? Math.max(H, LS.h) : runOn ? Math.ceil(N / L.c) * rowH - L.gy : H;
+  scaleEl.style.transform = `scale(${s})`; scaleEl.style.width = W + "px"; scaleEl.style.height = totalH + "px";
+  $("#sizer").style.width = (W * s) + "px"; $("#sizer").style.height = (totalH * s) + "px";
+  scaleEl.querySelectorAll(".sheetpage").forEach(e => e.remove());
+  const sh = blocks || !N ? [] : shared(cards);
+  const headText = blocks ? "A doc of three blocks from two cards" : `A doc of ${N} cards` + (sh.length ? " · " + sh.join(" · ") : "");
+  for (let p = 0; p < 1; p++) {
+    const pg = document.createElement("div"); pg.className = "sheetpage"; pg.dataset.p = p;
+    pg.style.top = (p * (H + PGAP)) + "px"; pg.style.width = W + "px"; pg.style.height = totalH + "px";
+    scaleEl.insertBefore(pg, scaleEl.firstChild);
+  }
+  const old = new Map([...scaleEl.querySelectorAll(".card")].map(e => [e.dataset.key, e])), keep = new Set();
+  state.shown = [];
+  if (L) cards.forEach((c, i) => {
+    const key = blocks ? "r:" + blocks[i].ref : "c" + c.n; keep.add(key);
+    let el = old.get(key);
+    if (!el) { el = document.createElement("div"); el.className = "card"; el.dataset.key = key; scaleEl.appendChild(el);
+      el.style.left = (W/2) + "px"; el.style.top = (H/2) + "px"; el.style.width = "0px"; el.style.height = "0px"; el.getBoundingClientRect(); }
+    const countedPage = Math.floor(i / L.cap), pageNo = 0, col = i % L.c, row = Math.floor(i / L.c);
+    const left = col * (L.w + F.gx), top = row * rowH;
+    el.dataset.n = blocks ? "" : c.n; el.classList.toggle("gone", !!one && c !== one);
+    el.dataset.ref = blocks ? blocks[i].ref : c.id; el.dataset.back = "";
+    if (ob) {                                          // a block is open alone: it is drawn full, and everything else draws in to nothing where it stands
+      if (blocks && blocks[i].ref === ob.ref) { placeBlock(el); state.shown.push({ key, n:null, title:el.dataset.title, page:0, left:(W - oneW) / 2, top:0, w:oneW, h:obH }); return; }
+      el.classList.add("gone"); const from = c === one && state.from ? state.from : null;
+      el.style.left = (from ? from.left + from.w / 2 : c === one ? W / 2 : left + L.w / 2) + "px"; el.style.top = (from ? from.top + from.h / 2 : c === one ? 120 : Math.min(top + L.h / 2, H)) + "px"; el.style.width = "0px"; el.style.height = "0px";
+      state.shown.push({ key, n:c.n, title:c.title, page:0, left, top, w:0, h:0 }); return;
+    }
+    if (one) {
+      el.dataset.title = c.title; el.dataset.marks = marksText(c); el.dataset.page = 0; el.dataset.place = i + 1;
+      if (c !== one) { el.style.left = (left + L.w / 2) + "px"; el.style.top = Math.min(top + L.h / 2, H) + "px"; el.style.width = "0px"; el.style.height = "0px";
+        state.shown.push({ key, n:c.n, title:c.title, page:0, left, top, w:0, h:0 }); return; }
+      const l1 = (W - LS.w) / 2, t1 = 0;
+      el.style.left = l1 + "px"; el.style.top = t1 + "px"; el.style.width = LS.w + "px"; el.style.height = LS.h + "px";
+      el.innerHTML = `<div class="turn"><div class="side front">${oneHTML}</div><div class="side back">${back(c, i + 1, N, LS)}</div></div>`;
+      el.classList.add("two"); state.shown.push({ key, n:c.n, title:c.title, page:0, left:l1, top:t1, w:LS.w, h:LS.h }); return;
+    }
+    el.style.left = left + "px"; el.style.top = top + "px"; el.style.width = L.w + "px"; el.style.height = L.h + "px";
+    if (blocks) {
+      const x = blocks[i], firstOfRun = i === 0 || blocks[i-1].card !== x.card;
+      el.innerHTML = `<div class="turn"><div class="side front">${blockFront(x.block, x.card, L.w)}${firstOfRun ? `<div class="src">from ${esc(x.card.title)}</div>` : ""}</div><div class="side back">${blockBack(x.block, x.card, L.w, L.h)}</div></div>`;
+    } else if (L.name === "dot") el.innerHTML = inner(c, i + 1, N, L);
+    else el.innerHTML = `<div class="turn"><div class="side front">${inner(c, i + 1, N, L)}</div><div class="side back">${back(c, i + 1, N, L)}</div></div>`;
+    el.classList.toggle("two", !!blocks || L.name !== "dot");
+    el.dataset.title = c.title; el.dataset.marks = marksText(c); el.dataset.page = pageNo; el.dataset.place = i + 1;
+    state.shown.push({ key, n:c.n, title:c.title, page:countedPage, left, top, w:L.w, h:L.h });
+  });
+  if (ob && !blocks) {                                 // popped into from a card: the block gets an element of its own, growing out of where it stood in the card
+    const key = "r:" + ob.ref; keep.add(key); let el = old.get(key);
+    if (!el) { el = document.createElement("div"); el.className = "card"; el.dataset.key = key; scaleEl.appendChild(el); const f0 = state.from || { left:W / 2, top:H / 2, w:0, h:0 };
+      el.style.left = f0.left + "px"; el.style.top = f0.top + "px"; el.style.width = f0.w + "px"; el.style.height = f0.h + "px"; el.getBoundingClientRect(); }
+    el.classList.remove("gone"); placeBlock(el); state.shown.push({ key, n:null, title:el.dataset.title, page:0, left:(W - oneW) / 2, top:0, w:oneW, h:obH });
+  }
+  old.forEach((e, k) => { if (keep.has(k)) return;
+    if (k.startsWith("r:") && !blocks && !document.body.classList.contains("noanim")) {   // a block popped out of: it draws back in to where it stood in its card, and only then is taken away
+      const f0 = state.from || { left:W / 2, top:H / 2, w:0, h:0 }; e.classList.add("gone"); e.style.left = (f0.left + f0.w / 2) + "px"; e.style.top = (f0.top + f0.h / 2) + "px"; e.style.width = "0px"; e.style.height = "0px"; e.dataset.key = "leaving"; setTimeout(() => e.remove(), 520);
+    } else e.remove(); });
+  const b = bound(W, P.usableH), where = { "phone":"on a phone", "this pane":"in this pane", "A4 sheet":"on an A4 sheet", "laptop":"on a laptop" }[state.page];
+  const plural = n => n === "small tile" || n === "large tile" ? n + "s" : n + "s";
+  let what;
+  if (blocks) { const by = new Map(); blocks.forEach(x => by.set(x.card, (by.get(x.card) || []).concat(x.block.kind)));
+    what = `A doc of ${blocks.length} blocks out of ${by.size} cards: ` + [...by].map(([cd, ks]) => `${ks.length} of ${cd.title} (${[...new Set(ks)].join(", ")})`).join("; "); }
+  else if (!L) what = `Not even one ${state.size} fits ${where.replace(/^on |^in /, "")}`;
+  else if (P.forced) what = L.cap >= N ? `${N} cards as ${plural(L.name)} ${where}: all on one page, ${L.c} across`
+      : `${N} cards as ${plural(L.name)} do not fit one page ${where.replace(/^on |^in /, "of ")}: ${L.cap} fit, so they run on below, ${P.pages} pages' worth`;
+  else what = `${N} cards ${where}: ${plural(L.name)}, ${L.c} across by ${L.r} down`;
+  if (one) what = `${one.title}, in full ${where}. Pinch, or press Escape, to go back to the ${N} cards`;
+  if (ob) what = `One block alone, ${where}: the ${ob.block.kind} of ${ob.card.title}. Pinch, or press Escape, to go back ${one ? "to the card" : "to the doc"}`;
+  document.title = what; drawMosaics();
+  scaleEl.querySelectorAll(".card").forEach(el => { if (el.querySelector(".turn, .flip") && !el.querySelector(":scope > .turnDot")) el.insertAdjacentHTML("beforeend", '<button class="turnDot" type="button" aria-label="Turn over" title="Turn over"></button>'); });
+  window.__folio = { n:state.n, page:state.page, size:state.size, forced:P.forced, pages:P.pages, layout:L && { name:L.name, c:L.c, r:L.r, w:L.w, h:L.h, cap:L.cap }, bound:b, shown:state.shown, head:headText, say:what, block:ob ? ob.ref : null, one:one ? one.n : null, oneLayout:one ? { w:LS.w, h:LS.h } : null };
+}
+function group(id, items, key) {
+  const g = $(id);
+  items.forEach(v => { const b = document.createElement("button"); b.textContent = v; b.dataset.v = v;
+    b.addEventListener("click", () => { state[key] = isNaN(+v) ? v : +v; if (key === "n" || key === "size") { state.one = null; state.block = null; } sync(); render(); }); g.appendChild(b); });
+}
+function sync() {
+  document.querySelectorAll("header button").forEach(b => {
+    const k = b.parentElement.id === "g-cards" ? "n" : b.parentElement.id === "g-page" ? "page" : b.parentElement.id === "g-dims" ? "dims" : b.parentElement.id === "g-blanks" ? "blanks" : "size";
+    b.setAttribute("aria-pressed", String(state[k]) === b.dataset.v);
+  });
+}
+$("#scale").addEventListener("pointerover", e => { const c = e.target.closest(".card"); if (c) c.title = c.dataset.title + " · " + c.dataset.marks; });
+// One click turns a card over. Two clicks close together open that card alone, and are not two turns: the turn waits a moment to see whether a second click comes.
+let clickTimer = null, clickCard = null;      // the card whose turn is waiting, if any
+let first = null;                             // the first click of what may become a double click: what was clicked, when, and whether its turn has begun
+const flip = c => { if (c && c.querySelector(".flip, .turn")) c.classList.toggle("flipped"); };
+$("#scale").addEventListener("click", e => { const c = e.target.closest(".card");
+  if (c && e.target.closest(".turnDot")) { clearTimeout(clickTimer); clickTimer = null; first = null; return flip(c); }   // the testing dot: turn now, every press, however fast
+  if (!c || e.target.closest("a, video") || e.detail > 1) return;   // a link and the film have their own click
+  if (document.body.classList.contains("noanim")) return flip(c);          // the page's own check presses and reads at once
+  clearTimeout(clickTimer); if (clickTimer && clickCard && clickCard !== c) flip(clickCard);   // a click on another card settles the turn that was waiting: it is not lost
+  clickTimer = null; if (performance.now() - (state.openedAt || 0) < 450) return;
+  clickCard = c; const mine = first = { card:c, target:e.target, t:performance.now(), turned:false };
+  clickTimer = setTimeout(() => { clickTimer = null; flip(c); mine.turned = true; }, 240); });
+// Two clicks close together pop in: on a block (in a doc, or inside a card in full), into that block alone; on a card, into that card in full.
+function popIn(target) {
+  const hit = target.closest && target.closest("[data-ref]"), ref = hit && hit.dataset.ref, c = target.closest && target.closest(".card");
+  if (ref && ref.includes("/") && state.block == null && resolve(ref)) {
+    const sc = $("#scale"), sr = sc.getBoundingClientRect(), k = sr.width / sc.offsetWidth, r = hit.getBoundingClientRect();
+    state.from = { left:(r.left - sr.left) / k, top:(r.top - sr.top) / k, w:r.width / k, h:r.height / k }; state.block = ref; state.openedAt = performance.now(); render(); return true; }
+  if (c && c.dataset.n && state.one == null && state.block == null) { state.one = +c.dataset.n; state.openedAt = performance.now(); render(); return true; }
+  return false; }
+// The second click of a double click, however slow it is and wherever it lands. Found by his hand (13.182): a slower double click let the turn begin,
+// and the second click then fell beside the turning card, so nothing opened and the card was left turned. What is opened is what the FIRST click was on;
+// and if the turn had already begun, it is taken back.
+function secondClick(e) {
+  if (e.target.closest && e.target.closest("a, video, header, .turnDot")) return;
+  // the browser sends both a second click and a double click for the one press; one is enough. (The page's own check sends its own, one after another, and each counts.)
+  if (!document.body.classList.contains("noanim") && Math.abs(e.timeStamp - (state.secondAt || -1e9)) < 80) return; state.secondAt = e.timeStamp;
+  clearTimeout(clickTimer); clickTimer = null;
+  const f = first && performance.now() - first.t < 1200 && document.contains(first.target) ? first : null; first = null;
+  if (f && f.turned) flip(f.card);
+  popIn(f ? f.target : e.target);
+}
+document.addEventListener("dblclick", secondClick);
+document.addEventListener("click", e => { if (e.detail > 1 && !document.body.classList.contains("noanim")) secondClick(e); });
+// Pressing the picture of the film plays it, and pressing again pauses it, where the browser's own controls have not already done so.
+// (Found by a real click: in Chrome the play button works and the picture itself does nothing.)
+let filmWas = null;
+$("#scale").addEventListener("pointerdown", e => { const v = e.target.closest("video.film"); filmWas = v ? v.paused : null; }, true);
+$("#scale").addEventListener("click", e => { const v = e.target.closest("video.film"); if (!v || filmWas === null) return;
+  const r = v.getBoundingClientRect(); if (e.clientY > r.bottom - 56 * (r.height / v.offsetHeight)) return;      // the strip of controls along the bottom is the browser's
+  const was = filmWas; setTimeout(() => { if (v.paused === was) was ? v.play().catch(() => {}) : v.pause(); }, 0); });
+// A pinch pops back up from one card to the doc: two fingers on a trackpad (the browser sends it as a wheel with ctrl held), two fingers on glass, or Escape.
+function pop() { if (state.block != null) { state.block = null; render(); return true; }      // one level at a time: out of a block first, then out of a card
+  if (state.one == null) return false; state.one = null; render(); return true; }
+const FLOOR = 0.72;                                   // how small the card gets under the fingers before it lets go
+let pinchSum = 0, letGo = null, spread0 = 0;
+const fingers = new Map();
+function follow(p) {                                  // p: how far the pinch has closed, 0 to 1
+  const el = (state.one != null || state.block != null) && document.querySelector("#scale .card.two:not(.gone)"); if (!el) return;
+  p = Math.max(0, Math.min(1, p)); el.classList.add("following"); el.style.transform = `scale(${1 - (1 - FLOOR) * p})`; window.__folio.follow = p;
+  if (p >= 1) { release(); pop(); } }
+function release() {                                  // fingers lifted, or the floor passed: the card goes back to its own size, or on to its place
+  pinchSum = 0; spread0 = 0; clearTimeout(letGo); window.__folio && (window.__folio.follow = 0);
+  document.querySelectorAll("#scale .card").forEach(el => { el.classList.remove("following"); el.style.transform = ""; }); }
+addEventListener("wheel", e => { if (!e.ctrlKey) return; e.preventDefault(); if (state.one == null && state.block == null) return;
+  pinchSum = Math.max(0, pinchSum + e.deltaY); clearTimeout(letGo); letGo = setTimeout(release, 260); follow(pinchSum / 60); }, { passive:false });
+addEventListener("gesturestart", e => e.preventDefault());
+addEventListener("gesturechange", e => { e.preventDefault(); if (state.one != null || state.block != null) follow((1 - e.scale) / (1 - FLOOR)); });
+addEventListener("gestureend", () => release());
+const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); };
+let lastTap = { t:0, x:0, y:0 };
+addEventListener("pointerdown", e => { if (e.pointerType !== "touch") return; fingers.set(e.pointerId, e); if (fingers.size === 2) spread0 = spread(); });
+addEventListener("pointermove", e => { if (!fingers.has(e.pointerId)) return; fingers.set(e.pointerId, e); if (fingers.size === 2 && spread0 && (state.one != null || state.block != null)) follow((1 - spread() / spread0) / (1 - FLOOR)); });
+["pointerup", "pointercancel"].forEach(t => addEventListener(t, e => { if (!fingers.has(e.pointerId)) return; const two = fingers.size === 2; fingers.delete(e.pointerId); if (two) return release();
+  // two taps close together in one place are a double click, for a finger
+  const now = performance.now(), c = e.target.closest && e.target.closest("#scale .card");
+  if (t === "pointerup" && c && !e.target.closest("a, video, .turnDot") && now - lastTap.t < 380 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) { clearTimeout(clickTimer); clickTimer = null; lastTap.t = 0; popIn(e.target); }
+  else lastTap = { t:now, x:e.clientX, y:e.clientY }; }));
+addEventListener("keydown", e => { if (e.key === "Escape" || e.key === "Backspace") pop(); });
+addEventListener("resize", render);
+// Is the store kept the way it is meant to be? Blocks in their cards, once; docs only pointing; nothing copied, moved or changed by this page.
+window.__storeCheck = async function () {
+  const fails = [], want = (ok, what) => { if (!ok) fails.push(what); }, wait = () => new Promise(r => setTimeout(r, 0)), seen = {};
+  const frozen = o => !o || typeof o !== "object" || (Object.isFrozen(o) && Object.values(o).every(frozen));
+  want(frozen(DECK), "the store is not frozen all the way down");
+  const got = performance.getEntriesByType("resource").map(e => e.name.split("?")[0].split("/").pop()).filter(n => n.endsWith(".json"));
+  want(got.includes("deck.json") && got.every(n => n === "deck.json"), "the page read a data file other than the one store: " + got.join(", "));
+  want(!("full" in state) && state.deck === DECK.cards, "the page keeps a list of cards of its own beside the store");
+  const all = DECK.cards.flatMap(c => c.blocks); seen.cards = DECK.cards.length; seen.blocks = all.length;
+  want(new Set(all.map(b => b.id)).size === all.length, "a block id is used twice");
+  want(DECK.cards.every(c => c.blocks.every(b => { const r = resolve(b.id); return r && r.block === b && r.card === c && b.id.startsWith(c.id + "/"); })), "a block is not reached, through its own card, as the very block in that card");
+  want(DECK.cards.every(c => !("counts" in c) && !("first" in c) && !("roles" in c) && !("stills" in c)), "a card carries a tally or a copied line of its own");
+  want(DECK.docs.every(d => Object.keys(d).join() === "id,refs" && d.refs.every(r => typeof r === "string" && /^[a-z0-9-]+(\/[a-z]+(\/\d+)?)?$/.test(r) && resolve(r))), "a doc holds something other than ids that lead somewhere");
+  want(!/http/.test(JSON.stringify(DECK.docs)), "an address is written in a doc");
+  const b0 = DECK.cards[0].blocks[0], n0 = DECK.cards[0].blocks.length, src0 = b0.src;
+  try { b0.src = "changed"; } catch (e) {} try { DECK.cards[0].blocks.push({ id:"x" }); } catch (e) {} try { DECK.docs[0].refs.push("x"); } catch (e) {}
+  want(b0.src === src0 && DECK.cards[0].blocks.length === n0 && !DECK.docs[0].refs.includes("x"), "the store let itself be changed");
+  const was = { n:state.n, page:state.page, size:state.size, one:state.one }; state.block = null; state.one = null; document.body.classList.add("noanim");   // the check starts from the doc, whatever was open
+  // the back of a block is its own shortest sign: its measured word and nothing else, or its own picture as k by k tiles and nothing else
+  const backIsSign = (bk, r, name) => { const b = r.block, cv = bk.querySelector("canvas.mosaic"), sg = bk.querySelector(".sign");
+    if (isImage(b)) want(cv && !sg && +cv.dataset.k === b.short && cv.width === b.short && cv.height === b.short && cv.dataset.src === (b.kind === "film" ? r.card.poster : b.src) && bk.textContent.trim() === "" && !bk.querySelector("img"), `the back of ${name} is not its own picture as ${b.short} by ${b.short} tiles`);
+    else { const t = signOf(b, r.card), sibs = of(r.card, b.kind).length;
+      want(t === r.card.label + " " + b.kind + (sibs > 1 ? " " + b.short : ""), `the sign of ${name} is not its card's word, its kind, and its own word only where it has siblings`);
+      const mn = sg && sg.querySelector(".main"), tk = sg && sg.querySelector(".tracked"), carried = t.split(" ").includes(String(b.short));
+      want(sg && !cv && mn && mn.textContent === t && !bk.querySelector("img") && sg.scrollWidth <= sg.clientWidth + 1 && sg.scrollHeight <= sg.clientHeight + 1, `the back of ${name} is not its sign, whole`);
+      want(carried ? !tk : tk && tk.textContent === String(b.short), `the measured word of ${name} is not kept in sight beside its sign`); } };
+  { const all = DECK.cards.flatMap(c => c.blocks.filter(b => !isImage(b)).map(b => signOf(b, c))); seen.signs = all.length; seen.signsDistinct = new Set(all).size; }
+  want(DECK.cards.every(c => c.blocks.every(b => isImage(b) ? Number.isInteger(b.short) && b.short >= 1 : typeof b.short === "string" && b.short.length > 0)), "a block has no shortest sign");
+  // cards on the page: each is drawn from, and marked with, its own id
+  state.n = 6; state.size = "auto"; state.one = null; sync(); render(); await wait();
+  const cs = [...document.querySelectorAll("#scale .card")];
+  want(cs.length === 6 && cs.every(e => { const r = resolve(e.dataset.ref); return r && !r.block && r.card === state.deck.find(c => c.n === +e.dataset.n); }), "a card on the page is not marked with its own id");
+  // the mixed doc: each cell is one block, drawn as a card of its own: front the block, back the card it lives in
+  state.n = "mixed"; sync(); render(); await wait();
+  const doc = docOf("mixed"), cells = [...document.querySelectorAll("#scale .card")]; seen.mixed = cells.length;
+  want(cells.length === doc.refs.length && cells.every((e, i) => e.dataset.ref === doc.refs[i]), "the mixed doc does not draw its ids, in order, one cell each");
+  cells.forEach((e, i) => { const r = resolve(e.dataset.ref), fr = e.querySelector(".side.front"), bk = e.querySelector(".side.back"), im = fr && fr.querySelector("img");
+    want(r && r.block && fr && bk, `cell ${i + 1} is not a two-sided card of one block`); if (!r || !fr || !bk) return;
+    if (r.block.kind === "still") want(im && im.getAttribute("src") === r.block.src, `cell ${i + 1} does not show its own still`);
+    if (r.block.kind === "credits") want(fr.textContent.includes("Credits · " + r.block.lines.length) && r.block.lines.some(x => fr.textContent.includes(x[1])), `cell ${i + 1} does not show its own credits`);
+    backIsSign(bk, r, `cell ${i + 1}`);
+    const tn = e.querySelector(".turn"), up = () => state.dims === "2D" ? (/100%/.test(getComputedStyle(bk).clipPath) ? 1 : -1) : new DOMMatrix(getComputedStyle(tn).transform).m11;
+    tn.dispatchEvent(new MouseEvent("click", { bubbles:true })); want(Math.abs(up() + 1) < .01, `a press does not turn cell ${i + 1} to its back`);
+    tn.dispatchEvent(new MouseEvent("click", { bubbles:true })); want(Math.abs(up() - 1) < .01, `a second press does not turn cell ${i + 1} to its front`); });
+  const runs = doc.refs.map(r => r.split("/")[0]).filter((c, i, a) => i === 0 || a[i - 1] !== c).length;
+  want(document.querySelectorAll("#scale .src").length === runs, "the source marks are not one for each run of blocks out of one card");
+  want(document.title.includes(String(doc.refs.length) + " blocks") && [...new Set(doc.refs.map(r => resolve(r).card.title))].every(t => document.title.includes(t)), "the page's line about the mixed doc is not read off the doc");
+  // pop into a block, and back: from the mixed doc
+  const vis = () => [...document.querySelectorAll("#scale .card")].filter(e => e.getBoundingClientRect().width > 1), box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(","); };
+  const pinch = async () => { dispatchEvent(new WheelEvent("wheel", { deltaY:60, ctrlKey:true, bubbles:true, cancelable:true })); await wait(); };
+  const dbl = async el => { el.dispatchEvent(new MouseEvent("dblclick", { bubbles:true })); await wait(); };
+  const before = [...document.querySelectorAll("#scale .card")].map(box), last = doc.refs[doc.refs.length - 1], rl = resolve(last);
+  await dbl(document.querySelectorAll("#scale .card")[doc.refs.length - 1].querySelector(".side.front"));
+  let v = vis(); want(window.__folio.block === last && v.length === 1 && v[0].dataset.ref === last, "a double click on a block of the mixed doc does not open that block alone");
+  if (v[0]) { want(rl.block.kind !== "credits" || v[0].querySelectorAll(".side.front .credit").length === rl.block.lines.length, "the block alone does not show itself whole");
+    backIsSign(v[0].querySelector(".side.back"), rl, "the block alone"); }
+  await pinch(); want(window.__folio.block === null && [...document.querySelectorAll("#scale .card")].map(box).join("|") === before.join("|"), "a pinch does not put the mixed doc back as it was");
+  // pop into a card, then into one of its blocks, and back out one level at a time
+  state.n = 6; sync(); render(); await wait(); const six = [...document.querySelectorAll("#scale .card")].map(box), c2 = state.deck.find(c => c.n === +document.querySelectorAll("#scale .card")[1].dataset.n);
+  await dbl(document.querySelectorAll("#scale .card")[1].firstElementChild); want(window.__folio.one === c2.n && window.__folio.block === null, "a double click on a card does not open the card");
+  const th = vis()[0] && vis()[0].querySelector(".thumb[data-ref]"), tr = th && th.dataset.ref; want(!!th && resolve(tr) && resolve(tr).card === c2, "the stills inside a card in full do not carry their own ids");
+  if (th) { await dbl(th); v = vis(); const im = v[0] && v[0].querySelector(".side.front img");
+    want(window.__folio.block === tr && window.__folio.one === c2.n && v.length === 1 && v[0].dataset.ref === tr && im && im.getAttribute("src") === resolve(tr).block.src, "a double click on a still inside a card does not open that still alone");
+    await pinch(); v = vis(); want(window.__folio.block === null && window.__folio.one === c2.n && v.length === 1 && +v[0].dataset.n === c2.n, "a pinch out of a block does not come back to its card");
+    await pinch(); want(window.__folio.one === null && [...document.querySelectorAll("#scale .card")].map(box).join("|") === six.join("|"), "a second pinch does not come back to the doc"); seen.popped = 2; }
+  state.block = null; state.one = null; Object.assign(state, was); sync(); render(); document.body.classList.remove("noanim");
+  return { cards:seen.cards, blocks:seen.blocks, mixedCells:seen.mixed, popped:seen.popped || 0, signs:seen.signs, signsDistinct:seen.signsDistinct, fails };
+};
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (state.deck.length) render(); });
+// The page's own check: every setting of cards by page by size. Returns what it found; changes nothing but the view.
+window.__folioCheck = async function (onlyPage, dims, blanks) {
+  state.blanks = blanks || "show"; const hide = state.blanks === "hide";
+  document.body.classList.add("noanim");
+  const frame = () => { void document.body.offsetHeight; return new Promise(r => setTimeout(r, 0)); };   // a timer, not a frame: a page in a hidden pane gets no frames
+  const fails = [], notes = [], seen = { settings:0, cardsDrawn:0, titlesCut:0, pagesMax:0 };
+  const want = (ok, where, what) => { if (!ok) fails.push(where + ": " + what); };
+  const rs0 = cards => cards.map(c => c.getBoundingClientRect());
+  // which side is toward you: in 3D by the turn itself; in 2D by whether the edge has crossed the card
+  const sideUp = (turnEl, backEl) => state.dims === "2D" ? (/100%/.test(getComputedStyle(backEl).clipPath) ? 1 : -1)
+      : new DOMMatrix(getComputedStyle(turnEl).transform).m11;
+  if (dims) state.dims = dims;
+  for (const page of Object.keys(PAGES).filter(k => !onlyPage || k === onlyPage)) for (const n of [3, 6, 15, 50, "mixed"]) for (const size of ["auto", "sheet", "large tile", "small tile", "line", "dot"]) {
+    if (n === "mixed" && size !== "auto") continue;
+    state.page = page; state.n = n; state.size = size; sync(); render(); await frame();
+    const here = `${n} on ${page} as ${size} in ${state.dims}`, f = window.__folio, N = n === "mixed" ? 3 : n; seen.settings++;
+    const cards = [...document.querySelectorAll("#scale .card")], pages = [...document.querySelectorAll("#scale .sheetpage")];
+    if (!f.layout) { fails.push(here + ": the page shows nothing"); continue; }
+    seen.cardsDrawn += cards.length; seen.pagesMax = Math.max(seen.pagesMax, f.pages);
+    want(cards.length === N, here, `drew ${cards.length} of ${N}`);
+    want(pages.length === 1, here, `${pages.length} page boxes drawn; there should be one unbroken run`);
+    if (cards.length > f.layout.c) { const tops = [...new Set(rs0(cards).map(r => Math.round(r.top)))].sort((a, b) => a - b), gaps = tops.slice(1).map((t, j) => t - tops[j]);
+      want(Math.max(...gaps) - Math.min(...gaps) <= 2, here, `the rows are not evenly spaced (gaps from ${Math.min(...gaps)} to ${Math.max(...gaps)})`); }
+    if (f.forced) want(f.pages === Math.ceil(N / f.layout.cap), here, "page count is not cards over capacity, rounded up");
+    else want(f.pages === 1, here, "auto used more than one page");
+    const pr = pages.map(p => p.getBoundingClientRect()), rs = cards.map(c => c.getBoundingClientRect());
+    cards.forEach((c, i) => { const r = rs[i], P = pr.find(q => +pages[pr.indexOf(q)].dataset.p === +c.dataset.page);
+      want(P && r.left >= P.left - 1 && r.right <= P.right + 1 && r.top >= P.top - 1 && r.bottom <= P.bottom + 1, here, `card ${c.dataset.place} is outside its page`);
+      want(c.scrollHeight <= c.clientHeight + 1, here, `card ${c.dataset.place} holds more than its box shows (${c.scrollHeight} in ${c.clientHeight})`);
+      want(+c.dataset.place === i + 1, here, "places are not 1 to N in order"); });
+    let overlap = 0;
+    for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i], b = rs[j];
+      if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) overlap++; }
+    want(overlap === 0, here, overlap + " pairs of cards overlap");
+    if (n !== "mixed") {
+      const shownCards = pick(n);
+      cards.forEach((c, i) => { const d = shownCards[i];
+        const rings = c.querySelectorAll(".ring"), filled = c.querySelectorAll(".ring.f").length, should = BL.filter(b => nOf(d, b)).length;
+        if (rings.length) want(rings.length === (hide ? should : 4) && filled === should, here, `card ${i + 1} shows ${filled} filled marks, should be ${should}`);
+        const fl = c.querySelector(".flip"); if (fl || f.layout.name === "dot") {
+          want(!!fl && !!c.querySelector(".front .dot circle") && c.querySelectorAll(".back .ring").length === (hide ? BL.filter(b => nOf(d, b)).length : 4), here, `card ${i + 1} has no dot with a front and a back`);
+          const drawn = [...c.querySelectorAll(".back .ring")].map(q => q.classList.contains("f") ? 1 : 0).join(""), is = BL.map(b => nOf(d, b) ? 1 : 0).filter(v => v || !hide).join("");
+          want(drawn === is, here, `the back of card ${i + 1} reads ${drawn}, should be ${is}`);
+          if (fl) { const facing = () => sideUp(fl, fl.querySelector(".back"));   // 1 is the front toward you, -1 the back
+            want(Math.abs(facing() - 1) < .01, here, `card ${i + 1} does not start front up`);
+            fl.dispatchEvent(new MouseEvent("click", { bubbles:true })); want(Math.abs(facing() + 1) < .01, here, `a press does not turn card ${i + 1} over`);
+            const bk = fl.querySelector(".back").getBoundingClientRect(); want(bk.width <= fl.getBoundingClientRect().width + 1 && [...fl.querySelectorAll(".back .ring")].every(q => { const r = q.getBoundingClientRect(); return r.left >= bk.left - 1 && r.right <= bk.right + 1; }), here, `the back of card ${i + 1} does not fit`);
+            fl.dispatchEvent(new MouseEvent("click", { bubbles:true })); want(Math.abs(facing() - 1) < .01, here, `a second press does not turn card ${i + 1} back`); seen.flips = (seen.flips || 0) + 1; }
+          const tg = c.querySelector(".tag"); want(tg && d.label && tg.dataset.label === d.label && tg.innerText.replace(/\s+/g, " ").trim() === d.label, here, `card ${i + 1} does not carry its measured label whole`);
+          if (tg) { const tr = tg.getBoundingClientRect(), cr = c.getBoundingClientRect(); want(tg.scrollWidth <= tg.clientWidth + 1 && tr.bottom <= cr.bottom + 1 && tr.left >= cr.left - 1 && tr.right <= cr.right + 1, here, `the label of card ${i + 1} does not fit its cell`); }
+          seen.dots = (seen.dots || 0) + 1; seen.wholeWords = (seen.wholeWords || 0) + 1; }
+        const tn = c.querySelector(".turn"); if (f.layout.name !== "dot") {
+          want(!!tn && !!c.querySelector(".side.front") && !!c.querySelector(".side.back"), here, `card ${i + 1} has no front and back`);
+          if (tn) { const facing = () => sideUp(tn, c.querySelector(".side.back")), bk = c.querySelector(".side.back");
+            want(Math.abs(facing() - 1) < .01, here, `card ${i + 1} does not start front up`);
+            tn.dispatchEvent(new MouseEvent("click", { bubbles:true })); want(Math.abs(facing() + 1) < .01, here, `a press does not turn card ${i + 1} over`);
+            const im = bk.querySelectorAll("img"); want(im.length === 1 && im[0].getAttribute("src") === d.poster && bk.textContent.trim() === "", here, `the back of card ${i + 1} is not just its thumbnail`);
+            if (im[0]) { const a = c.getBoundingClientRect(), b2 = im[0].getBoundingClientRect(); want(Math.abs(a.width - b2.width) <= 1 && Math.abs(a.height - b2.height) <= 1 && getComputedStyle(im[0]).objectFit === "cover", here, `the thumbnail on the back of card ${i + 1} does not fill the card`); }
+            want(bk.scrollHeight <= bk.clientHeight + 1, here, `the back of card ${i + 1} holds more than it shows`);
+            tn.dispatchEvent(new MouseEvent("click", { bubbles:true })); want(Math.abs(facing() - 1) < .01, here, `a second press does not turn card ${i + 1} back`); seen.turns = (seen.turns || 0) + 1; } }
+        if (hide) { const ft = (c.querySelector(".side.front") || c).textContent; want(!/\bnone\b|\bno (credits|recognition|press|quotations)\b/.test(ft) && !c.querySelector(".ring.h"), here, `card ${i + 1} still shows a blank though blanks are hidden`); }
+        { const td = c.querySelector(":scope > .turnDot"), tu = c.querySelector(".turn, .flip"), bkk = c.querySelector(".side.back, .flip .back");
+          want(!!td && !!tu, here, `card ${i + 1} has no dot to turn it by`);
+          if (td && tu) { td.dispatchEvent(new MouseEvent("click", { bubbles:true, detail:1 })); want(Math.abs(sideUp(tu, bkk) + 1) < .01, here, `the dot does not turn card ${i + 1} over`);
+            td.dispatchEvent(new MouseEvent("click", { bubbles:true, detail:2 })); want(Math.abs(sideUp(tu, bkk) - 1) < .01, here, `a second press on the dot, even as fast as a double click, does not turn card ${i + 1} back`); seen.dotTurns = (seen.dotTurns || 0) + 1; } }
+        const mk = c.querySelector(".marks"); if (mk) want(mk.scrollWidth <= mk.clientWidth + 1, here, `the marks of card ${i + 1} are cut`);
+        const kd = c.querySelector(".kind"); if (kd && kd.scrollWidth > kd.clientWidth + 1) seen.kindsCut = (seen.kindsCut || 0) + 1;
+        const pl0 = c.querySelector(".place"); if (pl0 && kd) want(pl0.getBoundingClientRect().right <= kd.getBoundingClientRect().left + 1, here, `place and kind of card ${i + 1} run into each other`);
+        const pl = c.querySelector(".place"); if (pl) want(pl.textContent.trim().startsWith(pad(i + 1, N) + " / "), here, `card ${i + 1} reads place "${pl.textContent.trim()}"`);
+        const t = c.querySelector(".title"); if (t) {
+          // measured by letting the title take its own height and comparing; scrollHeight misreads tight lines as cut
+          const shown = t.getBoundingClientRect().height, mh = t.style.maxHeight, hh = t.style.height;
+          t.style.maxHeight = "none"; t.style.height = "auto"; const natural = t.getBoundingClientRect().height; t.style.maxHeight = mh; t.style.height = hh;
+          const oneLine = getComputedStyle(t).whiteSpace === "nowrap";
+          const cut = oneLine ? t.scrollWidth > t.clientWidth + 1 : natural > shown + 1; if (cut) seen.titlesCut++;
+          if (cut && (f.layout.name === "sheet" || f.layout.name === "large tile")) fails.push(here + `: title of card ${i + 1} is cut at a size that should hold it`); }
+      });
+      if (f.layout.name === "dot") { const tg = cards.map(c => ((c.querySelector(".tag") || {}).dataset || {}).label); want(new Set(tg).size === tg.length, here, "two dots carry the same word"); }
+      const roles = shownCards.map(c => new Set(rolesOf(c).map(r => r.toLowerCase()))), common = [...roles[0]].filter(r => roles.every(s => s.has(r)));
+      want(common.every(r => f.head.includes(r)) && (common.length > 0) === f.head.includes("he was"), here, "the doc's head does not say what the cards share");
+      want(f.say.includes(String(N)), here, "the line under the page does not give the number of cards");
+    } else {
+      want(document.querySelectorAll("#scale .src").length === 2, here, "a doc of three blocks from two cards should carry two source marks");
+    }
+  }
+  // through and back: a double click opens one card alone; a pinch pops back up; so does Escape
+  for (const page of Object.keys(PAGES).filter(k => !onlyPage || k === onlyPage)) for (const n of [6, 50]) {
+    state.page = page; state.n = n; state.size = "auto"; state.one = null; sync(); render(); await frame();
+    const here = `${n} on ${page}, through and back`, cs = () => [...document.querySelectorAll("#scale .card")], box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(","); };
+    const before = cs().map(box), pick = cs()[1], want1 = +pick.dataset.n;
+    pick.firstElementChild.dispatchEvent(new MouseEvent("dblclick", { bubbles:true })); await frame();
+    const open = cs().filter(c => c.getBoundingClientRect().width > 1), pg = document.querySelector("#scale .sheetpage").getBoundingClientRect();
+    want(window.__folio.one === want1 && open.length === 1 && +open[0].dataset.n === want1, here, "a double click does not open that card alone");
+    if (open[0]) { const r = open[0].getBoundingClientRect(), t = open[0].querySelector(".side.front .title");
+      want(r.left >= pg.left - 1 && r.right <= pg.right + 1 && r.top >= pg.top - 1 && r.bottom <= pg.bottom + 1, here, "the one card is not inside the page");
+      const fr = open[0].querySelector(".side.front"), dd = state.deck.find(x => x.n === want1), ff = wholeOf(dd), blks = [...fr.querySelectorAll(".blk")].map(b => b.dataset.block);
+      const count = b => fr.querySelectorAll(`.blk[data-block="${b}"] ${b === "credits" ? ".credit" : b === "stills" ? ".thumb" : ".item"}`).length;
+      want(!!ff && ["credits", "recognition", "press", "quotations"].every(b => count(b) === nOf(dd, b)) && count("stills") === ff.stills.length, here, "the one card does not show every block whole");
+      const blank = ["headline", "paragraph", "stills", "credits", "recognition", "press", "quotations"].filter(b => !(b === "headline" ? ff.headline : b === "paragraph" ? ff.paragraph : (b === "stills" ? ff.stills.length : nOf(dd, b))));
+      if (hide) want(blank.every(b => !blks.includes(b)) && !fr.querySelector(".blank") && !/\bnone\b/.test(fr.textContent), here, "the one card still shows a blank block though blanks are hidden");
+      else want(blks.join() === "headline,paragraph,stills,credits,recognition,press,quotations" && fr.querySelectorAll(".blank").length === blank.length && blank.every(b => /none/.test(fr.querySelector(`.blk[data-block="${b}"]`).textContent)), here, "the one card does not show headline, paragraph and every other block, with a blank one marked none");
+      want(fr.scrollHeight <= fr.clientHeight + 1, here, "the one card holds more than it shows");
+      const vid = fr.querySelector("video.film"); want(!!vid && !!ff.film && vid.getAttribute("src") === ff.film.src && vid.getAttribute("poster") === dd.poster && vid.controls && vid.paused && vid.preload === "none", here, "the one card does not carry its film, still and with its own controls");
+      const lines = ["recognition", "press"].flatMap(b => ff[b].map((x, j) => [x, fr.querySelectorAll(`.blk[data-block="${b}"] .item`)[j]]));
+      want(lines.every(([x, a]) => a && a.tagName === "A" && a.getAttribute("href") === x.url && a.target === "_blank" && /noopener/.test(a.rel) && a.textContent === x.label), here, "a line of press or recognition is not a link to its own address");
+      seen.links = (seen.links || 0) + lines.length;
+      const a0 = fr.querySelector("a.item, video.film"), wasFlipped = open[0].classList.contains("flipped"), stop = e => e.preventDefault();
+      addEventListener("click", stop, true); a0.dispatchEvent(new MouseEvent("click", { bubbles:true, cancelable:true })); removeEventListener("click", stop, true);
+      want(open[0].classList.contains("flipped") === wasFlipped, here, "a click on a link or the film also turns the card");
+      // the pinch: part-way the card is smaller and still open; let go and it is whole again; past the floor it pops
+      dispatchEvent(new WheelEvent("wheel", { deltaY:30, ctrlKey:true, bubbles:true, cancelable:true })); await frame();
+      const sc = new DOMMatrix(getComputedStyle(open[0]).transform).a; want(window.__folio.one === want1 && sc < 0.9 && sc > FLOOR, here, `half a pinch does not bring the card part-way down (scale ${sc.toFixed(2)})`);
+      await new Promise(r => setTimeout(r, 330)); want(window.__folio.one === want1 && new DOMMatrix(getComputedStyle(open[0]).transform).a > 0.99, here, "letting go of half a pinch does not let the card back to its size");
+      seen.blankShown = (seen.blankShown || 0) + (hide ? 0 : blank.length);
+      if (t) { const sh0 = t.getBoundingClientRect().height, mh = t.style.maxHeight; t.style.maxHeight = "none"; const nat = t.getBoundingClientRect().height; t.style.maxHeight = mh; want(nat <= sh0 + 1, here, "the one card's title is cut"); } }
+    want(cs().length === n, here, "the other cards were taken away instead of drawn in");
+    dispatchEvent(new WheelEvent("wheel", { deltaY:60, ctrlKey:true, bubbles:true, cancelable:true })); await frame();
+    want(window.__folio.one === null && cs().map(box).join("|") === before.join("|"), here, "a pinch does not put every card back where it was");
+    cs()[1].firstElementChild.dispatchEvent(new MouseEvent("dblclick", { bubbles:true })); await frame();
+    dispatchEvent(new KeyboardEvent("keydown", { key:"Escape", bubbles:true })); await frame();
+    want(window.__folio.one === null && cs().map(box).join("|") === before.join("|"), here, "Escape does not put every card back where it was");
+    seen.through = (seen.through || 0) + 1;
+  }
+  state.one = null; state.blanks = "show"; sync(); render();
+  document.body.classList.remove("noanim");
+  const kinds = {}; fails.forEach(f => { const k = f.split(": ").slice(1).join(": ").replace(/card \d+/g, "a card").replace(/\d+/g, "n"); kinds[k] = (kinds[k] || 0) + 1; });
+  return { settings:seen.settings, cardsDrawn:seen.cardsDrawn, mostPages:seen.pagesMax, titlesCut:seen.titlesCut, kindsCut:seen.kindsCut || 0, dots:seen.dots || 0, flips:seen.flips || 0, dotTurns:seen.dotTurns || 0, through:seen.through || 0, links:seen.links || 0, blankShown:seen.blankShown || 0, turns:seen.turns || 0, doorsFolded:seen.doorsFolded || 0, wholeWords:seen.wholeWords || 0, fails, kinds, notes };
+};
+fetch("deck.json").then(r => r.json()).then(deck => {
+  DECK = freeze(deck); DECK.cards.forEach(c => CARD.set(c.id, c)); state.deck = DECK.cards;
+  group("#g-cards", ["3","6","15","50","mixed"], "n");
+  group("#g-page", Object.keys(PAGES), "page");
+  group("#g-size", ["auto","sheet","large tile","small tile","line","dot"], "size");
+  group("#g-dims", ["2D","3D"], "dims");
+  group("#g-blanks", ["show","hide"], "blanks");
+  sync(); render();
+});
+</script>
+</body>
+</html>

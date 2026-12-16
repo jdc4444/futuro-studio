@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The counter as a clock, at any speed</title>
+<style>:root{--tp:#191919;--ts:#5f5e5a;--bs:#b4b2a9;--b:#d3d1c7}body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;padding:0 1rem;color:#191919}.lab{font-size:13px;color:#5f5e5a}button{margin:0 6px 6px 0;white-space:nowrap}</style>
+<p class="lab">Review 13.264, with planck_clock.py. A second alt of the clock, at his asking: all 203 circles are in it, each turning at its true rate, and the speed can be set. Eight circles are shown at a time; the rest are counted. Place k goes once round in 2^(k+1) Planck times. The rates are exact; where each dot starts is not meaningful.</p>
+<p><label for="sp">Speed</label> <input type="range" id="sp" min="-44" max="18" step="0.01" value="0" style="width:70%"></p>
+<p><button data-v="-43.27">Planck time</button><button data-v="-23.5">Proton</button><button data-v="-18.6">Atom</button><button data-v="0">Real time</button><button data-v="4.94">A day a second</button><button data-v="7.5">A year a second</button><button data-v="17.2">Whole universe</button></p>
+<svg id="ck" width="100%" viewBox="0 0 680 440" role="img"><title>The counter as a clock, at any speed</title></svg>
+<p>One second here is <b id="k1">1.00 s</b>. Circles turning faster than shown: <b id="k2">142</b>. Slower: <b id="k3">53</b>.</p>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('ck'),TP=5.3912e-44,YR=31557600,cx=215,cy=205,r0=58,st=15,phase={},last=Date.now();
+var marks=[[0,'Planck'],[66,'proton'],[82,'atom'],[116,'metre'],[144,'second'],[160,'day'],[169,'year'],[175,'life'],[202,'universe']];
+function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;svg.appendChild(e);return e;}
+function fmt(s){if(s<1e-42)return (s/TP).toFixed(1)+' Planck times';if(s<1e-3)return s.toExponential(1).replace('e-',' × 10^-')+' s';if(s<60)return s.toFixed(2)+' s';if(s<3600)return (s/60).toFixed(1)+' min';if(s<86400)return (s/3600).toFixed(1)+' hours';if(s<YR)return (s/86400).toFixed(1)+' days';var y=s/YR;if(y<1e3)return y.toFixed(1)+' years';if(y<1e6)return (y/1e3).toFixed(1)+' thousand years';if(y<1e9)return (y/1e6).toFixed(1)+' million years';return (y/1e9).toFixed(1)+' billion years';}
+function period(k){return Math.pow(2,k+1)*TP;}
+function win(){var s=Math.pow(10,Number(document.getElementById('sp').value)),kc=Math.round(Math.log2(4*s/TP))-1,ks=[];for(var k=kc-3;k<=kc+4;k++)if(k>=0&&k<=202)ks.push(k);return {s:s,ks:ks};}
+var dots=[],sig='';
+function build(w){while(svg.lastChild)svg.removeChild(svg.lastChild);dots=[];var lo=w.ks[0],hi=w.ks[w.ks.length-1];
+ if(lo>0){el('circle',{cx:cx,cy:cy,r:44,fill:'#b4b2a9',opacity:0.5});el('text',{x:cx,y:cy-4,'text-anchor':'middle','font-size':12,fill:'#191919'},lo+' faster');el('text',{x:cx,y:cy+12,'text-anchor':'middle','font-size':12,fill:'#191919'},'circles');}
+ for(var i=0;i<w.ks.length;i++){var k=w.ks[i],r=r0+(k-(hi-7))*st;el('circle',{cx:cx,cy:cy,r:r,fill:'none',stroke:'#b4b2a9','stroke-width':1});dots.push({k:k,r:r,e:el('circle',{cx:cx,cy:cy-r,r:5,fill:'#191919'})});}
+ if(hi<202)for(var j=0;j<5;j++)el('circle',{cx:cx,cy:cy,r:r0+8*st+j*5,fill:'none',stroke:'#d3d1c7','stroke-width':1});
+ el('text',{x:440,y:44,'font-size':13,fill:'#191919'},'Once round, in real time');
+ for(var m=w.ks.length-1,n=0;m>=0;m--,n++){var kk=w.ks[m];el('text',{x:440,y:72+n*24,'font-size':12,fill:'#5f5e5a'},'place '+kk);el('text',{x:520,y:72+n*24,'font-size':12,fill:'#191919'},fmt(period(kk)));}
+ var bx=40,bw=600,by=400;el('line',{x1:bx,y1:by,x2:bx+bw,y2:by,stroke:'#b4b2a9'});
+ for(var q=0;q<marks.length;q++){var x=bx+marks[q][0]/202*bw;el('line',{x1:x,y1:by-4,x2:x,y2:by+4,stroke:'#b4b2a9'});el('text',{x:x,y:by+(q%2?30:18),'text-anchor':'middle','font-size':12,fill:'#5f5e5a'},marks[q][1]);}
+ el('rect',{x:bx+lo/202*bw,y:by-9,width:Math.max(6,(hi-lo)/202*bw),height:18,fill:'#191919',opacity:0.25,rx:3});
+ document.getElementById('k1').textContent=fmt(w.s);document.getElementById('k2').textContent=lo;document.getElementById('k3').textContent=202-hi;}
+function frame(){var w=win(),g=w.ks.join(',')+'|'+w.s;if(g!==sig){build(w);sig=g;}
+ var now=Date.now(),dt=Math.min(0.2,(now-last)/1000);last=now;
+ for(var i=0;i<dots.length;i++){var d=dots[i],p=(phase[d.k]||0)+dt*w.s/period(d.k);p-=Math.floor(p);phase[d.k]=p;var a=2*Math.PI*p;d.e.setAttribute('cx',(cx+d.r*Math.sin(a)).toFixed(1));d.e.setAttribute('cy',(cy-d.r*Math.cos(a)).toFixed(1));}}
+var bs=document.querySelectorAll('button[data-v]');for(var b=0;b<bs.length;b++)bs[b].onclick=function(){document.getElementById('sp').value=this.getAttribute('data-v');frame();};
+document.getElementById('sp').oninput=frame;setInterval(frame,40);frame();
+})();
+</script>

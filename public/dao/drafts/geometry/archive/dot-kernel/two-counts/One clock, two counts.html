@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>One clock, two counts</title><style>
+*{box-sizing:border-box}body{background:white;color:#171717;margin:0;font:16px/1.45 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:20px}h1{font-size:clamp(22px,4vw,30px);letter-spacing:-.05em;font-weight:500;margin:0}#graphic{touch-action:pan-y;cursor:grab}#graphic svg{display:block;width:100%}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:7px}button,select,input,textarea{font:inherit;border:1px solid #aaa;background:white;color:inherit;border-radius:3px;padding:5px 10px}button{cursor:pointer}button:disabled{opacity:.4;cursor:default}#step{background:#191919;color:white}#note{margin:6px 0 12px;min-height:24px}.row{display:grid;grid-template-columns:26px 33px 1fr;align-items:center;padding:4px 7px}.active{background:#f1f1ef}.dot{text-align:center}.num,textarea,.mono{font-family:ui-monospace,monospace}#listing{margin:10px 0;border-block:1px solid #ddd;padding:7px 0}details{margin:16px 0}summary{cursor:pointer}p{margin:8px 0}small{color:#595959}textarea{display:block;width:100%;min-height:115px;margin:8px 0}input{width:8em;max-width:100%}label{display:inline-block;margin-right:8px}#err{color:#9f1818}#exact{overflow-wrap:anywhere}select{max-width:100%}</style><main><h1>One clock, two counts</h1><div id="graphic" tabindex="0" aria-label="Drag horizontally or use arrow keys to orbit the counters"></div><small>Each center opens at zero. The outer corners follow the tetrahedral turn.</small><p id="note" aria-live="polite"></p><div class="controls"><button id="play">Run</button><button id="step">One tick</button><button id="restart">Restart</button><select id="rate" aria-label="Clock rate"><option>1</option><option>2</option><option>4</option><option>8</option></select> Hz</div><div id="listing" aria-label="Program and active instruction"></div><details id="editor"><summary>Edit program or starting counts</summary><label>Starting A <input id="startA" inputmode="numeric" value="3"></label><label>Starting B <input id="startB" inputmode="numeric" value="0"></label><textarea id="src" spellcheck="false" aria-label="Program, one instruction per line"></textarea><small>GIVE A 3 adds one to A and goes to line 3. TAKE B 2 4 takes one from B and goes to line 2, or goes to line 4 if B is already empty. HALT ends the run.</small><p class="controls"><button id="load">Load program</button><button id="example">Load carry example</button></p><p id="err" role="alert"></p><small id="exact"></small></details></main><script>
+
+// A unit-edge regular tetrahedron with its first vertex at the origin.
+// The seed's marked entry face is OAB. The mark orders its two forward branches.
+const origin = [0, 0, 0];
+const seed = [[1, 0, 0], [.5, Math.sqrt(3)/2, 0], [.5, Math.sqrt(3)/6, Math.sqrt(2/3)]];
+const width = 3, period = 2 ** width;
+function flip(corners, opposite) {
+  const a = corners[(opposite+1)%3], b = corners[(opposite+2)%3], c = corners[opposite];
+  const next = corners.slice();
+  // c projects to (a+b)/3 on the plane through O,a,b.
+  next[opposite] = c.map((v,i) => 2*(a[i]+b[i])/3-v);
+  return next;
+}
+function kernel(tick) {
+  const word = tick % period, carry = Math.floor(tick / period);
+  let corners = seed, incoming = 2, inside = word-3, path = '';
+  for (let depth = width-2; depth>0 && inside>0; depth--) {
+    // A forward edge, a complete child tour, and that same edge in reverse.
+    const branchTicks = 2 ** (depth+1)-2;
+    if (inside === branchTicks || inside === 2*branchTicks) break;
+    const bit = Number(inside>branchTicks);
+    inside -= bit*branchTicks+1;
+    incoming = (incoming+1+bit)%3;
+    corners = flip(corners,incoming);
+    path += bit;
+  }
+  return {word,carry,center:carry%2,corners:corners.slice(0,Math.min(3,word)),path};
+}
+
+const doubling = 'TAKE A 2 4\nGIVE B 3\nGIVE B 1\nHALT';
+const transfer = 'TAKE A 2 3\nGIVE B 1\nHALT';
+function compile(source) {
+  const rows=source.trim().split(/\r?\n/);
+  return rows.map((line,index)=>{
+    const tok=line.trim().toUpperCase().split(/\s+/);
+    const [op,r]=tok;
+    if(op==='HALT' && tok.length===1) return {op};
+    if(!['GIVE','TAKE'].includes(op) || !['A','B'].includes(r) || tok.length!==(op==='GIVE'?3:4))
+      throw Error('Check the instruction on line '+(index+1)+'.');
+    const targets=tok.slice(2).map(v=>{
+      if(!/^[1-9]\d*$/.test(v)||Number(v)>rows.length) throw Error('Line '+(index+1)+' points outside the program.');
+      return Number(v)-1;
+    });
+    return {op,r,go:targets[0],zero:targets[1]};
+  });
+}
+function count(value){
+  if(!/^\d+$/.test(value.trim()))throw Error('Each starting count must be a whole number of zero or more.');
+  return BigInt(value.trim());
+}
+function initial(A,B){return {A,B,pc:0,t:0n,note:'Ready'};}
+function advance(s,program) {
+  const {op,r,go,zero}=program[s.pc];
+  if(op==='HALT')return s;
+  const empty=op==='TAKE' && s[r]===0n;
+  const before=s[r],after=empty?before:op==='GIVE'?before+1n:before-1n;
+  const pc=empty?zero:go;
+  let note=empty?r+' is empty':(op==='GIVE'?'Gave one to ':'Took one from ')+r;
+  if(after/8n>before/8n)note+=' · carry';
+  if(after/8n<before/8n)note+=' · borrow';
+  note+=program[pc].op==='HALT'?' → halt':' → line '+(pc+1);
+  return {...s,[r]:after,pc,t:s.t+1n,note};
+}
+function describe(i){
+  if(i.op==='HALT')return 'Halt';
+  if(i.op==='GIVE')return 'Give one to '+i.r+' → '+(i.go+1);
+  return 'Take one from '+i.r+' → '+(i.go+1)+'　 /　 empty → '+(i.zero+1);
+}
+
+const gradients='<defs><radialGradient id="on" cx="32%" cy="24%" r="78%"><stop stop-color="#939393"/><stop offset=".3" stop-color="#454545"/><stop offset=".76" stop-color="#1a1a1a"/><stop offset="1" stop-color="#080808"/></radialGradient><radialGradient id="off" cx="32%" cy="24%" r="82%"><stop stop-color="white"/><stop offset=".62" stop-color="#fbfbfb"/><stop offset="1" stop-color="#d3d3d3"/></radialGradient></defs>';
+function ball(x,y,r,on){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#'+(on?'on':'off')+')" stroke="'+(on?'#232323':'#777')+'" stroke-width="1"/>'}
+function caption(x,y,value,size=17,ink='#222',family='sans-serif'){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+ink+'" font-family="'+family+'" font-size="'+size+'">'+value+'</text>'}
+function short(v){return v.length<24?v:v.slice(0,8)+'…'+v.slice(-12)}
+function diagram(s,yaw=5.7,elev=-.30) {
+  let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 286" role="img" aria-label="Two independent tetrahedral counters">'+gradients+'<rect width="720" height="286" fill="white"/>';
+  for(const [key,center] of [['A',165],['B',518]]){
+    const val=s[key],word=Number(val%8n),raw=[origin,...kernel(word).corners];
+    const ps=raw.map(([x,y,z])=>{
+      const v=z*Math.cos(yaw)-x*Math.sin(yaw);
+      return [center+99*(x*Math.cos(yaw)+z*Math.sin(yaw)),136-99*(y*Math.cos(elev)-v*Math.sin(elev)),y*Math.sin(elev)+v*Math.cos(elev)];
+    });
+    for(let j=1;j<ps.length;j++)for(let i=0;i<j;i++)svg+='<line x1="'+ps[i][0]+'" y1="'+ps[i][1]+'" x2="'+ps[j][0]+'" y2="'+ps[j][1]+'" stroke="#858585" stroke-width="1.2"/>';
+    ps.map((p,j)=>({p,j})).sort((a,b)=>a.p[2]-b.p[2]).forEach(({p,j})=>svg+=ball(p[0],p[1],j===0?13:6.4,j!==0||val!==0n));
+    svg+=caption(center,229,key+' = '+short(val.toString()),22);
+    svg+=caption(center,256,short(val.toString(2).padStart(3,'0')),15,'#555','monospace');
+  }
+  return svg+'</svg>';
+}
+
+const $=id=>document.getElementById(id);
+let program=compile(doubling),saved=initial(3n,0n),s=saved,timer=null,yaw=5.7,elev=-.3,drag;
+function stop(){if(timer!==null)clearInterval(timer);timer=null}
+function halted(){return program[s.pc].op==='HALT'}
+function render(){
+ $('graphic').innerHTML=diagram(s,yaw,elev);$('note').textContent='Tick '+s.t+' · '+s.note+((halted()&&s.t===0n)?' · halted':'');
+ $('play').textContent=timer!==null?'Pause':'Run';$('step').disabled=halted();$('play').disabled=halted();
+ $('listing').innerHTML=program.map((i,n)=>'<div class="row '+(n===s.pc?'active':'')+'"><span class="dot">'+(n===s.pc?'●':'')+'</span><span class="num">'+(n+1)+'</span><span>'+describe(i)+'</span></div>').join('');
+ $('exact').textContent='Current counts　 A = '+s.A+'　 B = '+s.B;
+}
+function tick(){s=advance(s,program);if(halted())stop();render()}
+function play(){timer=setInterval(tick,1000/Number($('rate').value));render()}
+$('play').onclick=()=>{if(timer!==null){stop();render()}else if(!halted())play()};
+$('step').onclick=()=>{stop();tick()};$('restart').onclick=()=>{stop();s=saved;render()};
+$('rate').onchange=()=>{if(timer!==null){stop();play()}};
+function load(){stop();try{
+ const p=compile($('src').value),start=initial(count($('startA').value),count($('startB').value));
+ program=p;saved=start;s=start;$('err').textContent='';$('editor').open=false;
+ }catch(e){$('err').textContent=e.message}render()}
+$('src').value=doubling;$('load').onclick=load;
+$('example').onclick=()=>{$('src').value=transfer;$('startA').value='1';$('startB').value='7';load()};
+$('editor').ontoggle=()=>{if($('editor').open){stop();render()}};
+const g=$('graphic');g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+g.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.009;elev-=(e.clientY-drag[1])*.009;drag=[e.clientX,e.clientY];render()}};
+g.onpointerup=g.onpointercancel=g.onlostpointercapture=()=>drag=null;
+g.onkeydown=e=>{const d={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(d){e.preventDefault();yaw+=d[0];elev+=d[1];render()}};
+render();</script></html>

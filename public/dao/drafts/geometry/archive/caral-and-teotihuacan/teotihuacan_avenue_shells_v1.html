@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teotihuacan Avenue of the Dead · 7-Shell Moon Pyramid, Sun Cajones, Muon Cone &amp; Tlalocan Mercury Tunnel (WebGL2)</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #000000; color: #f4f5f1;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased; user-select: none;
+      transition: background 180ms ease, color 180ms ease;
+    }
+    body.paper-bg { background: #e8e8e8; color: #16171a; }
+    body.engine-off .hud-tl, body.engine-off .hud-tr { display: none; }
+    body.paper-bg .cap-main { color: #141518; text-shadow: none; }
+    body.paper-bg .cap-sub  { color: rgba(20,21,24,0.62); }
+    body.paper-bg .scrubber-row { background: rgba(255,255,255,0.78); border-color: rgba(0,0,0,0.14); }
+    body.paper-bg #lbl-turn { color: rgba(20,21,24,0.75) !important; }
+    body.paper-bg .pill { background: rgba(255,255,255,0.76); border-color: rgba(0,0,0,0.18); color: rgba(20,21,24,0.78); }
+    body.paper-bg .pill.on { background: #18191c; color: #ffffff; border-color: #18191c; }
+    canvas#glcanvas, canvas#hudcanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+    }
+    canvas#glcanvas { cursor: grab; touch-action: none; }
+    canvas#glcanvas:active { cursor: grabbing; }
+    canvas#hudcanvas { pointer-events: none; }
+
+    .hud-tl {
+      position: fixed; top: 14px; left: 18px;
+      display: flex; flex-direction: column; gap: 5px;
+      font-size: 12px; letter-spacing: 0.025em; color: rgba(244,245,241,0.84);
+      pointer-events: none; font-variant-numeric: tabular-nums;
+      background: rgba(0, 0, 0, 0.50); padding: 8px 11px;
+      border-radius: 10px; border: 1px solid rgba(255,255,255,0.09);
+      max-width: 515px;
+    }
+    .title-line { font-size: 12.5px; font-weight: 600; color: #ffffff; letter-spacing: 0.04em; text-transform: uppercase; }
+    .sub-line { font-size: 11.5px; color: rgba(244,245,241,0.64); line-height: 1.45; }
+
+    .hud-tr {
+      position: fixed; top: 14px; right: 18px;
+      text-align: right; font-size: 11.5px; line-height: 1.56;
+      color: rgba(244,245,241,0.74); letter-spacing: 0.02em;
+      pointer-events: none; font-variant-numeric: tabular-nums;
+      background: rgba(0, 0, 0, 0.54); padding: 8px 12px;
+      border-radius: 10px; border: 1px solid rgba(255,255,255,0.09);
+      max-width: 495px;
+    }
+    .hud-tr strong { color: #ffffff; font-weight: 600; }
+    .ok { color: #58e09b; }
+    .warn { color: #f2c16b; }
+    .fail { color: #ff6464; font-weight: 600; }
+    .gran { color: #ff8e75; }
+
+    .legend-bar {
+      display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-size: 11px; color: rgba(244,245,241,0.74); margin-top: 2px;
+    }
+    .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+    .audit-drawer {
+      position: fixed; top: 124px; left: 18px;
+      max-width: 555px; max-height: calc(100vh - 285px);
+      overflow-y: auto; padding: 14px 16px;
+      background: rgba(11, 12, 15, 0.96);
+      border: 1px solid rgba(255,255,255,0.20); border-radius: 10px;
+      font-size: 12px; line-height: 1.52; color: rgba(244,245,241,0.86);
+      display: none; pointer-events: auto; z-index: 10;
+    }
+    .audit-drawer.open { display: block; }
+    .audit-drawer h3 { margin: 0 0 7px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #f2c16b; }
+    .audit-drawer ul { margin: 0 0 10px; padding-left: 16px; }
+    .audit-drawer li { margin-bottom: 6px; }
+    .tag { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; padding: 1px 5px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.24); margin-right: 5px; }
+
+    .bottom-wrap {
+      position: fixed; left: 0; right: 0; bottom: 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      pointer-events: none;
+    }
+    .caption {
+      text-align: center; padding: 0 20px; min-height: 34px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
+    }
+    .cap-main { font-size: 13.5px; font-weight: 500; color: #ffffff; letter-spacing: 0.02em; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
+    .cap-sub  { font-size: 11px; color: rgba(244,245,241,0.58); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+
+    .scrubber-row {
+      display: flex; align-items: center; gap: 8px;
+      width: min(760px, 94vw); pointer-events: auto;
+      background: rgba(8, 9, 12, 0.75); padding: 4px 10px;
+      border-radius: 999px; border: 1px solid rgba(255,255,255,0.13);
+    }
+    input#scrub { flex: 1; accent-color: #f2c16b; cursor: pointer; height: 4px; }
+
+    .controls {
+      display: flex; align-items: center; gap: 5px;
+      pointer-events: auto; flex-wrap: wrap; justify-content: center;
+      padding: 0 10px;
+    }
+    .pill {
+      background: rgba(10, 11, 14, 0.78); border: 1px solid rgba(255,255,255,0.20);
+      border-radius: 999px; padding: 4px 10px;
+      font-family: inherit; font-size: 11px; letter-spacing: 0.025em;
+      color: rgba(244,245,241,0.76); cursor: pointer;
+      transition: color 130ms ease, border-color 130ms ease, background 130ms ease;
+    }
+    .pill:hover { color: #ffffff; border-color: rgba(255,255,255,0.78); }
+    .pill.on { color: #ffffff; border-color: rgba(255,255,255,0.68); background: rgba(255,255,255,0.12); }
+    .pill.pin { color: #ffd97d; border-color: #d89a43; background: rgba(216,154,67,0.22); }
+    .pill.cam.on { color: #ffb8a8; border-color: #ff7f66; background: rgba(255,127,102,0.18); }
+    .pill.safe.on { color: #b9f3d5; border-color: #58a882; background: rgba(88,168,130,0.20); }
+    .pill.danger.on { color: #ffd0d0; border-color: #ff6464; background: rgba(255,100,100,0.22); }
+    .pill.play { border-style: dashed; border-color: rgba(255,255,255,0.6); color: #ffffff; min-width: 56px; }
+    .sep { width: 1px; height: 14px; background: rgba(255,255,255,0.18); margin: 0 2px; }
+  </style>
+</head>
+<body>
+  <canvas id="glcanvas" aria-label="WebGL2 GPU-instanced discrete-block 3D structural and geophysical engine of Teotihuacan: 7-Shell Moon Pyramid, Sun Pyramid cellular cajones and muon cone, Feathered Serpent Pyramid and Tlalocan mercury tunnel on real Copernicus GLO-30 Cerro Gordo topography"></canvas>
+  <canvas id="hudcanvas"></canvas>
+
+  <div class="hud-tl">
+    <div class="title-line">TEOTIHUACAN 15.4° GRID · 7-SHELL MOON, SUN CAJONES &amp; TLALOCAN ENGINE</div>
+    <div id="hud-counts" class="sub-line"></div>
+    <div id="hud-legend" class="legend-bar">
+      <span><i class="sw" style="background:#7a6f5d"></i>Tepetate Tuff DEM</span>
+      <span><i class="sw" style="background:#b99668"></i>Cajón Earth/Adobe</span>
+      <span><i class="sw" style="background:#f2eee6"></i>Chingú Lime Estuco</span>
+      <span><i class="sw" style="background:#9d3d35"></i>Vesicular Tezontle</span>
+      <span><i class="sw" style="background:#6d7886"></i>Cut Andesite Lajas</span>
+      <span><i class="sw" style="background:#5ec8f8"></i>Inner Shells &amp; Mercury</span>
+    </div>
+  </div>
+
+  <div id="hud-integrity" class="hud-tr"></div>
+
+  <div id="audit-drawer" class="audit-drawer">
+    <h3>Teotihuacan Architecture, Petrography, Muon/ERT Geophysics &amp; 1D Mechanics</h3>
+    <ul>
+      <li><span class="tag">SURVEYED</span><strong>Moon Pyramid · <code>7</code> Nested Concentric Shells (<code>Buildings 1 → 7</code>, Sugiyama &amp; Cabrera Castro 2007, <em>Ancient Mesoamerica</em> 18:109–125):</strong>
+        <code>B1</code> (<code>23.5×23.5 m</code>, <code>4°</code> off grid) $	o$ <code>B2</code> (<code>29.3 m</code>, grid-aligned) $	o$ <code>B3</code> (<code>31.3 m</code>) $	o$ <strong><code>B4</code> (<code>89.2×88.9 m</code>, <code>~3×</code> linear / <code>8.09×</code> area / <code>~20–27×</code> volume leap + <code>Burials 2 &amp; 6</code>)</strong> $	o$ <code>B5</code> (<code>89.2×104 m</code>, first <em>talud-tablero</em> + <code>Burial 3</code>) $	o$ <code>B6</code> (<code>144×118 m</code>, <code>Burials 4 &amp; 5</code> timber-roofed tomb) $	o$ <code>B7</code> (<code>149×130 m + Adosada × 43–46 m</code>, <code>426,628 m³ ≈ 0.776 Mt</code>) + <code>−15 m</code> ERT/ANT cave anomaly (Argote et al. 2020) framed by real Copernicus GLO-30 <strong>Cerro Gordo (<code>+3,055.3 m ASL</code>)</strong>.</li>
+      <li><span class="tag">SEEN · MUON</span><strong>Sun Pyramid · Unified Mound, <code>−8 m</code> Cloverleaf Cave &amp; <code>~20%</code> Muon Density Asymmetry (Sugiyama, Sugiyama &amp; Sarabia 2013; Aguilar &amp; Menchaca-Rocha 2014, SEEN):</strong>
+        <code>222.7 × 224.8 × 64 m</code> (<code>1,184,828 m³ ≈ 2.133 Mt</code> at <code>1.80 t/m³</code>; note <code>"1 million tons"</code> rounding in Aguilar 2014 p. 2). Batres (<code>1906–1910</code>) stripped <code>4–7 m</code> of outer facing and carved an erroneous <strong>5th terrace</strong> out of <strong>4 original <em>talud</em> bodies</strong> (toggle <code>Key B</code>). Below floor (<code>−8 m</code>), a <code>103 m</code> man-made tunnel ends in a 4-lobed cloverleaf cave <strong><code>36 m</code> west of the symmetry axis</strong>, where UNAM’s MWPC muon tracker measured an <strong><code>≈ 20%</code> lower bulk density on the sun-baked South flank</strong> (dropping unsealed <code>46°</code> skin stability from <code>SF 2.62× → 0.74×</code>).</li>
+      <li><span class="tag">TLALOCAN</span><strong>Ciudadela (<code>400×400 m</code>) &amp; Feathered Serpent Pyramid (<code>65×65 m</code>, <code>7</code> tiers, Sugiyama 2005; Gómez Chávez 2017):</strong>
+        <code>~360</code> tenoned <code>1.8 t</code> andesite serpent/<em>Cipactli</em> heads &amp; cantilevered <em>tablero lajas</em> backed by lightweight vesicular <strong><em>tezontle</em></strong> (<code>1.08 t/m³</code>, halving bending to <code>0.31 MPa</code>, <code>SF 39.1×</code>; tenon overturning <code>SF 2.72×</code> static / <code>1.77×</code> @ <code>0.22g</code>). Directly beneath at <code>−14 to −17 m</code> runs the sealed <code>103 m</code> <em>Proyecto Tlalocan</em> tunnel with pyrite walls, metallic spheres, <code>4</code> greenstone figures &amp; <strong>liquid mercury pools</strong>.</li>
+      <li><span class="tag">1D BOUNDS</span><strong>Janssen <em>Cajones</em>, Kirsch <em>Tepetate</em> Arching &amp; Quarry Provenance (<code>RAN</code>):</strong>
+        Internal <code>~4 m</code> cellular <em>cajones</em> (Janssen 1895) cut lateral fill pressure <strong><code>8.76×</code></strong> (<code>347 → 39.7 kPa</code> vs. <code>11.11 MN/m</code> Rankine blowout). Kirsch arched hoop compression holds unlined <em>tepetate</em> (<code>UCS 3.8–6.5 MPa</code>) tunnels in Sun (<code>2.61 MPa</code>, <code>SF 1.46–2.49×</code>) &amp; <em>Tlalocan</em> (<code>1.72 MPa</code>, <code>SF 2.20–3.77×</code>), whereas Moon <code>Burial 5</code>’s flat timber roof collapsed upon fungal rot (<code>SF 1.63× → 0.17×</code>) and Giza’s <code>3.31 MPa</code> Khufu would crush a <em>tepetate</em> tunnel (<code>8.74 MPa</code>, <code>SF 0.43×</code>). Quicklime <em>estuco</em> hauled <code>40–60 km</code> from Chingú/Tula (Barba et al. 2009); <em>tezontle</em> mined from subterranean quarry tunnels (Manzanilla et al. 1996).</li>
+    </ul>
+  </div>
+
+  <div class="bottom-wrap">
+    <div class="caption">
+      <div id="cap-main" class="cap-main"></div>
+      <div id="cap-sub" class="cap-sub"></div>
+    </div>
+
+    <div class="scrubber-row">
+      <button id="btn-play" class="pill play" title="Play / Pause start-to-finish Teotihuacan tunnels, 7 nested Moon shells &amp; Avenue construction (Space)">Pause</button>
+      <button id="btn-prev" class="pill" title="Step back 1 turn (←)">‹</button>
+      <input id="scrub" type="range" min="0" max="59.95" step="0.05" value="52.5" aria-label="60-turn Teotihuacan timeline scrubber" />
+      <button id="btn-next" class="pill" title="Step forward 1 turn (→)">›</button>
+      <span id="lbl-turn" style="font-size:11px;min-width:68px;text-align:right;color:rgba(244,245,241,0.75)">T 52.5 / 60</span>
+      <button id="btn-speed" class="pill" title="Cycle animation speed">1.2×</button>
+    </div>
+
+    <!-- Row 1: Camera Targets -->
+    <div class="controls">
+      <button id="cam-avenue"    class="pill cam on" title="Frame entire 15.4° Avenue of the Dead (Moon, Sun, Ciudadela) + real Copernicus GLO-30 Cerro Gordo volcano (Key G)">Avenue &amp; Cerro Gordo</button>
+      <button id="cam-moon"      class="pill cam" title="Zoom into Moon Pyramid cutaway showing all 7 Nested Concentric Shells (Buildings 1→7), Burials 2–6 &amp; −15 m ERT Cave (Key K)">Moon · 7 Nested Shells</button>
+      <button id="cam-sun"       class="pill cam" title="Zoom into Sun Pyramid 4 m Janssen Cajones, −8 m Cloverleaf Tunnel (36 m W of axis) &amp; UNAM Muon Cone (Key P)">Sun · Cajones &amp; Muon Cave</button>
+      <button id="cam-ciudadela" class="pill cam" title="Zoom into Ciudadela 7-Tier Feathered Serpent Pyramid, cantilevered andesite lajas, 1.8 t serpent tenons &amp; Adosada (Key H)">Ciudadela · Feathered Serpent</button>
+      <button id="cam-tlalocan"  class="pill cam" title="Dive into −15 m, 103 m Proyecto Tlalocan subterranean tunnel: 18 plugs, pyrite spheres &amp; liquid mercury pools (Key N)">Tlalocan −15 m Mercury Tunnel</button>
+    </div>
+
+    <!-- Row 2: Structural & Geophysical Modes, Section Cuts & Seam Toggles -->
+    <div class="controls">
+      <button id="mode-1" class="pill safe on" title="True Volcanic Petrography: Tepetate Tuff, Tezontle Scoria, Cut Andesite Lajas, Chingú Lime Estuco &amp; 7 Nested Shells (Key 1)">1 · Volcanic Stone &amp; 7 Shells</button>
+      <button id="mode-2" class="pill safe" title="3D Stress (0 → 1.13 MPa), 8.76× Janssen Cajón Relief, Kirsch Tunnel Hoops &amp; UNAM Muon 20% South Density Deficit (Key 2)">2 · Stress, Cajones &amp; Muon Δρ</button>
+      <button id="mode-3" class="pill safe" title="0.22g Quake + Historical Damage: Tepetate tunnels &amp; tenons hold; Batres dry South skin slumps (SF 0.74×) &amp; Burial 5 timber rots (SF 0.17×)! (Key 3)">3 · Quake, S-Slump &amp; Burial 5</button>
+      <button id="mode-4" class="pill danger" title="Counterfactual: Without 4 m Janssen Cajones (11.11 MN/m Rankine blowout!) + Dense-Stone Overturn &amp; Khufu-on-Tepetate Tunnel Crush (SF 0.43×) (Key 4)">4 · No-Cajón Blowout &amp; Crush</button>
+      <span class="sep"></span>
+      <button id="btn-xray"   class="pill on" title="Cycle Fill Look: Pagoda Semi-Opaque -> Sculptural (shapes3d) -> shapes3d Paper -> Light X-Ray (Key F / V)">Fill · Pagoda Semi-Opaque</button>
+      <button id="btn-engine" class="pill" title="Toggle Game Engine mode: OFF = clean boundary-merged shapes3d/Pagoda volumes; ON = discrete WebGL2 cajones, lajas, tenons &amp; shells (Key E)">Game Engine · off</button>
+      <button id="btn-cut"    class="pill" title="Cycle Section Cut across Sun, Moon &amp; Feathered Serpent: Whole (360°) -> Meridian Half-Cut -> Quarter Cut (Key C)">Cut · Whole (360°)</button>
+      <button id="btn-shells" class="pill on" title="Peel Moon Pyramid Outer Shells (All 7 Shells -> Peel to B4 State Leap -> Peel to B1 Off-Grid Core) (Key X)">Moon Shells · All 7</button>
+      <button id="btn-batres" class="pill on" title="Toggle Sun Pyramid Restoration Seam: Original 4-Body Chingú Estuco (~71 m) vs. Batres 1906 Stripped 5-Body Profile (64 m) (Key B)">Sun · Original 4-Body</button>
+      <button id="btn-quarry" class="pill on" title="Toggle Cave/Quarry Provenance: Manzanilla Excavated Scoria Tunnels + 50km Chingú Lime vs. Heyden Natural-Lava-Tube Model (Key Q)">Quarries · Scoria + 50km Lime</button>
+      <button id="btn-grid"   class="pill on" style="opacity:0.86" title="Lowkey orientation toggle: True 15.42° East-of-North Teotihuacan Tonalpohualli Horizon Grid vs. Cardinal-Aligned Cut (Key M)">Grid · True 15.4° E-of-N</button>
+      <button id="btn-scale"  class="pill" title="Overlay 1:1 metric scale ghosts (Khufu 230.3×146.6 m, Caral Mayor 153.5×28 m, Delphi Apollo 60.3×23.8 m, 1.70 m Pythia &amp; 100 m bar) + Unreal/Blender/WebGL2 translator (Key S)">1:1 Scale Ghost</button>
+      <button id="btn-before" class="pill" title="Jump to Turn 0.0: Untouched Copernicus GLO-30 Cerro Gordo volcanic piedmont &amp; tepetate hardpan (Key 0)">0 · Before</button>
+      <button id="btn-audit"  class="pill" title="Open primary citations, UNAM muon data &amp; 1D mechanics bounds (Key A)">Citations &amp; audit</button>
+      <a href="teotihuacan_v2_strict_1to1.html" class="pill" style="text-decoration:none;opacity:0.88" title="Open Back-Pocket Strict 1:1 Surveyed Edition (1:1 cajón honeycomb, 360 tenon heads &amp; 7 nested shells)">Strict 1:1 ↗</a>
+      <a href="caral_pyramid_complex_v1.html" class="pill" style="text-decoration:none;opacity:0.88" title="Open Caral-Supe 6-Pyramid Shicra &amp; Fire-Altar Engine">Caral ↗</a>
+      <a href="delphi_sanctuary_v1.html" class="pill" style="text-decoration:none;opacity:0.88" title="Open Standardized Delphi Sanctuary-to-Marmaria 1:1 Real-DEM Engine">Delphi ↗</a>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TEOTIHUACAN 1:1 METRIC ARCHITECTURAL, GEOPHYSICAL & MECHANICS ENGINE
+    //   1.000 world unit = 1.000 metre = 100.0 Unreal cm
+    //   Genuine 30m Copernicus WorldDEM-30 San Juan Valley + Cerro Gordo (+2,274..+3,055.3 m ASL; Datum Y=0 = +2,281.0 m ASL)
+    // =========================================================================
+    const STRICT_1TO1 = false;
+
+    const VAL_META = {"xMin": -720.0, "xMax": 720.0, "zMin": -1420.0, "zMax": 1120.0, "nx": 44, "nz": 52, "scale": 0.05, "datumASL": 2281.0, "aslMin": 2274.1, "aslMax": 2322.5};
+    const VAL_B64  = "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TQA6AC4AYQCbAKMApgCqAIoAbwBrAGEASgBTAFoAZwBnAGQARgBPAGsAcwBzAHQAFwAIADMAKQAtADIAMwBBAD4ANQBCADEAMAAvADwASgBHAFIAZwB6AIMAUgBHAIQAsAC0ALYAqAClAKIAkQB8AG0ATwBoAIQAigByAFkASgBfAGoAZgBrACkAIAAoACoAMgA5ADUARABEAC8ALgBPAGIAZABiAGYAZABdAHgAhwChAHEAXgCDAKQAugCwAKYArwClAKAAkgCOAH8AgwCIAI4AegBuAHEAdQCFAJAAhAA+ADsAUQBZAEAASwBKAEIARQBQAE4AaQCCAIgAagCCAJIAhwCZAKwAswCbAIQAtADQAMcAsACyAL4AsgCjANQA3QC/AJMAiACSAIwAiwCUAJ4ArgC1AJsAUABaAG0AVwBKAGUAZQBLAEcAWABrAJAAjACUAJsAmACeAJ8ApgDIAMwAsQCbAMgA5gDQAKQAnwDOAMoAvgDpAAMB5ACqAI8AngCRALEAyQCyAJUAiACYAF4AYABgAHEAYgB5AHwAfQB2AHIAgwClAKYArwC1AMQAzADPANkA6QDxANYAtgC/AL8AvwC/AL8AvwC/AL8AvwC/APIAyAC6ALYArAC6AMUAuwCYAG8AoABoAIcAhACKAIcAngCaAJoAkgCdAKQAywDTANUA4wDqAPAABwETASUBJwEFAdcA4QDhAOEA4QDhAOEA4QDhAOEA4QDoAOUAyQDKAMwAywDHAMoAugCuAJsAnACrAKMAmACaAJsAmACkALwAwADPAOwAAgEbAREBEAE5AUkBPQFIAVMBKgHwAPAA8ADwAPAA8ADwAPAA8ADwAPAA+AAOAekA5ADqAN0A0gDLANcAzwDWAKgAvwCyAKcAmgCjAKYAqwCxAMwA5wAHARYBIQEYASIBPwFNAUEBXwF6AU4B/AD8APwA/AD8APwA/AD8APwA/AD8AAIBDgH9AP0AAAHkAKsAqgCUAI4AmwDbANIAxAC1ALsAtACiALgAxADWAP0AKAEfAQYBDQEXATIBQQEzAUsBbwFQAQ8BDwEPAQ8BDwEPAQ8BDwEPAQ8BDwEDATEBLwH5AP8A9gDpANkAxQC2AMMA3wDbAN8A7ADoAOMAzgDOAMwA6wAQASABFQEXASMBMgE7AUYBWAFPAV4BRgEdAR0BHQEdAR0BHQEdAR0BHQEdAR0BBgEbARYBEAEQAQUBAQH5APkA6gDzAPsAAAH6AP8A+wD5APYA8wD3AA0BKAEtATABPwFWAWIBbgFxAWwBfAF9AWABKAEoASgBKAEoASgBKAEoASgBKAEoARgBKgELARUBFAEaAQ8BBgH8APoA9wAYARsBGAEKAQABAgEFAQwBHQEuARoBKAEvAUYBYQFtAYABeQF1AYkBiwFuATYBNgE2ATYBNgE2ATYBNgE2ATYBNgESASQBIwEgAR4BKAEkAR0BFgEBAfUAJwEsATsBOAEnARYBGQEYASQBMAEoATsBSwFVAUoBVwF8AY8BuQGyAaIBiQFjAX8BjAGAAYYBdAFlAVcBUAFbAVQBOwE8ASABKgErAS4BLQEmASoBJQETAVcBWwFkAVYBRgErASkBQAFMAUoBRAE7AVIBaAGDAZIBsQGvAcIBngGBAYkBaQGlAYgBegGMAZUBfAFTATwBMgEjASYBKwEsATIBMgE2ATUBMwE0ASkBHgGGAXgBdAFoAVYBUwFcAV8BWwFmAU4BUgFrAYwBnQGtAeMBtAGlAYcBewGQAX8BpAGQAXkBkQGVAYIBTwFBAUIBOAEsAS0BLgFOAU4BRAFHAUABPgE4ATMBjQGJAYIBcwFpAWEBXAF2AXkBcgFzAXUBhwGiAbMBuwG3Ac4B7gHbAdIBsAGLAc8BzQGuAaEBmQGDAWoBVwFQAU4BRwE6AU8BUgFUAVMBOgE0AUgBRQE1AaMBnAGcAZQBigFwAVQBVgF9AY4BkQGUAaEBqAGyAbsB0AHiAeQB4AHkAb0BnQHFAb8BpwGYAYQBfAFyAXQBgAF9AWwBZwFeAWMBYQFMAUEBRAFKAU4BWQHHAb0BtwGuAaUBnAFxAVMBXgGLAbgBrgG6AdEB4AHcAeAB8AEFAgQCCALaAa4B1wG1AZ8BlQGRAYYBhAGNAY4BkAGIAW4BbAFrAV8BTAFBAUABSQFTAWMB6gHcAdQB0QHOAb4BsAGFAWUBfwG4AccB3QHrAfoBDQIPAiECIgIPAhUC+wG5Ae0B4QG7AaMBmwGXAZUBlAGcAaQBkgF2AWIBbwFiAUkBQAE5AT8BTgFaARMC/gH0Ae0B8gH3AegB2gHDAb0BwwHbAfEB+wH6AfEBAQLFAcUBxQHFAcUBvQHFAcUBxQHFAcQBrAGlAaIBqQGdAY8BgQF3AXoBYgFCAT4BOgE9AVgBRQEnAiQCFwIOAgYC/AH1AfIB7wHuAeIB5AH8AfcBBgITAg0C3wHfAd8B3wHHAcgBygHfAd8B3wEEAtMBugG6AcEBuAGlAZYBhwF+AXcBZwFUAUoBRgFVAUsBPgI4AjACIgIiAioCIwIOAgICAwL/AfsBAAIHAhICGAIfAusB6wHrAesB3AHWAeMB6wHrAesB+wHTAbUBxgHOAc8BvAGiAZIBigGBAXIBZQFYAVIBXwFIAWUCYQJTAkICOwI7AjACJwIeAhwCEQIMAhsCGgIyAikCHgLyAfIB8gHyAfIB8gHyAfIB8gHyAfQB2QHKAdABzgHTAckBwwGsAZkBkwGTAYoBigF1AXcBYwGQAoECewJuAlwCTwJFAjsCPAIvAioCPQI8AkACRwI5AjMCFAIUAhQCFAIUAhQCFAIUAhQCDQIKAu0B6gH8Ae0B3wHSAcQBtwGsAaoBqAGlAZkBlgGXAX0BsAK9Ap8CjwKPAnECXgJVAlICSQJQAmcCUwJOAkwCSAJQAioCKgIqAioCKgIqAioCKgIoAigCFQLzAeAB6gHpAfUBEgLaAbcBtwG0AbUBsgGmAaABpgGQAcYCoQKQAp4CmQKNAoECeQJuAnICZwJpAloCVwJTAkwCUQIYAhgCGAIYAhgCGAIYAhgCGAIYAhsC+wH0Af4B+AHlAdgB0AHJAcEByAHGAcABvgGpAacBrgHHApQCiAKoAqUCrAKjAp0CkQKAAnECcQJ7AncCfAKAAmsCbQJZAkoCQwJRAlICPwIrAjACLAIlAhQCDQIKAgMCBgLsAe8B6gHpAeEBywHJAcgBygGiAbkBBAP3AuwCzwLJAr4CvwK4AqYCmwKSAo0CiQKAAnUCaQJsAmUCYAJqAlICWQJiAmQCSwJAAjUCKQIpAgoCBwL3AfMB7gH3AQQC+QHfAdIB2wHIAcgBsQGpASMDEwMAA/UC8wLUAsYCyAK+ArQCrwKjApQCkwKRAokCegJ2AmoCZwJeAlwCVwJNAjQCLQIpAigCFwIHAgUC/QH0AfMB6gHwAesB5QHeAdwB1AHLAb8BtAEwAyMDIQMFA/oC8QL1AuoC4QLXAsUCwAK1Aq4CqQKpApsChAJ3Am0CZQJdAk8CSQI9AjMCMgIrAiUCFAIVAhwCIQIIAgMCAwL1AfEB6wHgAdMBxQHKAcMBPgM4AzIDJQMQA/0C9QL3AuwC2ALPAs4CwgK2AqwCpgKYAowCggJ5AmwCYQJeAlcCRwI5Aj4COgI+AjcCKAIgAhwCFQIGAhYCAgL6AfMB8gHoAdkB0gHFAQ==";
+    const GOR_META = {"xMin": -3400.0, "xMax": 3400.0, "zMin": 1000.0, "zMax": 7200.0, "nx": 40, "nz": 32, "scale": 0.05, "datumASL": 2281.0, "aslMin": 2293.7, "aslMax": 3055.3};
+    const GOR_B64  = "5Q8qDBcI7AeIB+IFlgSfA24DXgMrAwID1gLrAiYDHgPqArACgwJ5AkICBwLpAdMBrgFxAVUBQwEfAf4AAAH+AAgBIQExATYBSQFBAWkBeQEoEaYNMwt3CUsIEQdFBQ8EJwRFBDwE8wOvA30DjgOfAzwD9gK9AmsCSQIyAuIBwgGtAYYBagFHARkBEQEKARsBGQE0AT4BXgFqAXIBcgGHASEPMAwDCnwILQcHBuQEeQSFBZsFewUjBYUECQTnA84DjAMmA6ICdwKVAhYCCgLeAdQBpgGCAVkBRwEkASoBIgErAS0BOQFPAXQBfgGHAZUBzAzlCmEJOAgMBxsG2AVqBfoFFwbvBVsFIAWDBC8E2AM1A8ICsgLAApkCVQIoAv8BuwGgAXsBWgFJATsBPQEzATUBRgFLAVwBcgGZAZoBqQGhDBULdQlkCHkH2QZyBhgGIQYQBs4FfgUqBa0EKgSoAxIDLgNgAy8DpgK1AkUC8QHQAaoBdgFZAUUBRwE8AU0BkQFWAVIBcAF8AZMBpgG6Aa8LYQunCbgIAgh4B/gGsQZlBi4G5wWPBSEFlAT8A3UDgAO5A7MDhQNDA/ECWgIIAt0ByAGlAWsBXgFhAVcBbAFfAWcBfQGEAaYBvwG8AdMBsgpRCqMJ+ghgCOMHbAcHB68GWQb+BZIFJAVlBOAD0AP7AxwE/AO2A28DKAOzAkICEQLbAa4BjQF6AWQBbwFuAWMBfwGIAZ4BugHLAdsB9wHJCZMJagkGCZcIPAihBzgH3waABgIGcAXABEMEQgQwBFsEZQQqBOgDmQMcA6cCXwIyAusBswGkAZIBeAF9AXwBhAF9AZEBngG2AcwB4wEJAsUJEwmzCIcIOQj4B7QHNQfLBmwG/gU2BcEE0wS7BKEEqQSQBFMEAASkAzUD1gKXAmwCDgLYAbEBmAGcAYQBiQGVAZoBnAGpAawB3gH7ARcCBQpcCaQI9wfAB2UHDAeyBpQGeQZ4BgEGoQVtBSgFCwX7BM0ElgQoBMEDYwMVA70CeQJQAvwB0gGrAZkBmwGFAZ4BnwGvAb4B2QHqARoC7gHSCUYJuAggCKQHJgfKBscGqQaUBoUGZAb7Bb8FiwWRBWAFIwXWBGQECgS+A3MDFQO7AnoCSwIEAtQBrAGXAZkBpgGoAbQBwwHdAfsBIAIuAucJSwnGCDYIsgdOBxYHMgceB/4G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";
+
+    function decodeInt16(b64) {
+      const bin = atob(b64);
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return new Int16Array(u8.buffer);
+    }
+    const VAL_DEM = decodeInt16(VAL_B64);
+    const GOR_DEM = decodeInt16(GOR_B64);
+
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    function sampleDem(arr, meta, x, z) {
+      const fx = clamp01((x - meta.xMin) / (meta.xMax - meta.xMin)) * (meta.nx - 1);
+      const fz = clamp01((z - meta.zMin) / (meta.zMax - meta.zMin)) * (meta.nz - 1);
+      const x0 = Math.min(meta.nx - 2, Math.floor(fx)), z0 = Math.min(meta.nz - 2, Math.floor(fz));
+      const tx = fx - x0, tz = fz - z0;
+      const v00 = arr[z0 * meta.nx + x0], v10 = arr[z0 * meta.nx + x0 + 1];
+      const v01 = arr[(z0 + 1) * meta.nx + x0], v11 = arr[(z0 + 1) * meta.nx + x0 + 1];
+      return ((1 - tz) * ((1 - tx) * v00 + tx * v10) + tz * ((1 - tx) * v01 + tx * v11)) * meta.scale;
+    }
+
+    function piedmontYM(x, z) {
+      if (z > 1080.0) return sampleDem(GOR_DEM, GOR_META, x, z);
+      return sampleDem(VAL_DEM, VAL_META, x, z);
+    }
+
+    // Surveyed Monument Anchors along the 15.42° Avenue of the Dead (x = 0 centerline; +Z = Teotihuacan North toward Cerro Gordo!)
+    const SUN = { cx: 195.0, cz: 0.0, bx: 222.7, bz: 224.8, h4: 65.0, hTemple: 6.2, hBatres: 63.5, yBase: 0.0 };
+    const MOON_POS = { cx: 0.0, cz: 725.0, yBase: 0.0 };
+    const FSP = { cx: 245.0, cz: -940.0, b: 65.0, h: 21.0, tiers: 7, yBase: 0.0 };
+    const CIUDADELA = { cx: 185.0, cz: -940.0, side: 400.0, yBase: 0.0 };
+    const SCORIA_QUARRY = { cx: 385.0, cz: 135.0 }; // Excavated pyroclastic tezontle quarry tunnels behind Sun Pyramid (Manzanilla 1996)
+
+    // All 7 Surveyed Nested Shells of the Pyramid of the Moon (Sugiyama & Cabrera Castro 2007)
+    const MOON_SHELLS = [
+      { id: 1, ew: 23.5,  ns: 23.5,  h: 5.5,  tiers: 1, yaw: 0.070, t0: 8.0,  t1: 11.5, label: 'B1 (~100 CE · 23.5m · 4° off grid)' },
+      { id: 2, ew: 29.3,  ns: 29.3,  h: 7.5,  tiers: 1, yaw: 0.0,   t0: 12.0, t1: 15.5, label: 'B2 (~150 CE · 29.3m · grid-aligned)' },
+      { id: 3, ew: 31.3,  ns: 31.3,  h: 9.0,  tiers: 2, yaw: 0.0,   t0: 16.0, t1: 19.5, label: 'B3 (~200 CE · 31.3m)' },
+      { id: 4, ew: 89.2,  ns: 88.9,  h: 22.0, tiers: 3, yaw: 0.0,   t0: 24.0, t1: 30.0, label: 'B4 (~250 CE · 89.2×88.9m · 9× area / 20–27× vol leap)' },
+      { id: 5, ew: 89.2,  ns: 104.0, h: 27.0, tiers: 4, yaw: 0.0,   t0: 31.0, t1: 36.5, label: 'B5 (~300 CE · 104m · first talud-tablero)' },
+      { id: 6, ew: 144.0, ns: 118.0, h: 38.0, tiers: 4, yaw: 0.0,   t0: 37.5, t1: 43.5, label: 'B6 (~350 CE · 144m · Burial 5 timber roof)' },
+      { id: 7, ew: 149.0, ns: 130.0, h: 43.0, tiers: 4, yaw: 0.0,   t0: 44.5, t1: 50.5, label: 'B7 (~400 CE · 149×130m + Adosada · 0.78 Mt)' },
+    ];
+
+    SUN.yBase = Math.round(piedmontYM(SUN.cx, SUN.cz) * 10) / 10;
+    MOON_POS.yBase = Math.round(piedmontYM(MOON_POS.cx, MOON_POS.cz) * 10) / 10;
+    FSP.yBase = Math.round(piedmontYM(FSP.cx, FSP.cz) * 10) / 10;
+    CIUDADELA.yBase = FSP.yBase;
+
+    // Material IDs:
+    //   0: Cemented Tepetate Volcanic Hardpan & Cerro Gordo DEM
+    //   1: Internal Janssen Cajón Earth/Tepetate/Adobe Retaining Fill
+    //   2: Imported Chingú/Tula Burnished Quicklime Estuco Plaster (white with red border)
+    //   3: Vesicular Red-Black Tezontle Volcanic Scoria Concrete (1.08 t/m³)
+    //   4: Cut Cerro Gordo/Malinalco Andesite Lajas & Tenoned Serpent Heads (2.58 t/m³)
+    //   5: Inner Moon Pyramid Shells (B1..B6) / Subterranean Liquid Mercury & Pyrite Orbs
+    //   6: Batres 1906 Stripped 5-Body Sun Profile / Burial 5 Decaying Timber Beams
+    const MAT_TEPETATE = 0, MAT_CAJON = 1, MAT_ESTUCO = 2, MAT_TEZONTLE = 3, MAT_ANDESITE = 4, MAT_SHELL_MERC = 5, MAT_TIMBER_BATRES = 6;
+
+    function computeTeoStressMPa(H, B, dx, yLocal, dz, inTunnelArch = false) {
+      if (inTunnelArch) return 0.98;
+      const u = clamp01(yLocal / H);
+      const hw = Math.max(1.0, 0.5 * B * (1 - 0.72 * u));
+      const rNorm = clamp01(Math.max(Math.abs(dx), Math.abs(dz)) / hw);
+      const colH = Math.max(0.6, H * (1 - 0.75 * rNorm) - yLocal);
+      const hydro = (1800 * 9.81 * colH) / 1e6; // up to 1.13 MPa
+      const arch = 0.72 + 0.36 * Math.sin(Math.min(1, rNorm * 1.3) * Math.PI * 0.82);
+      return hydro * lerp(arch, 1.0, u);
+    }
+
+    const FLOATS_PER_BLOCK = 11;
+    const MAX_BLOCKS = STRICT_1TO1 ? 430000 : 130000;
+    const instanceData = new Float32Array(MAX_BLOCKS * FLOATS_PER_BLOCK);
+    let totalInstances = 0;
+    const specialMonoliths = [];
+
+    function pushBlock(cx, cy, cz, sx, sy, sz, rotYawOrPitch, matId, stressMPa, tAppear, tRemove, isSpecial = false) {
+      if (totalInstances >= MAX_BLOCKS) return;
+      if (isSpecial) {
+        specialMonoliths.push({ cx, cy, cz, sx, sy, sz, rot: rotYawOrPitch, matId, stressMPa, tAppear, tRemove });
+      }
+      const o = totalInstances * FLOATS_PER_BLOCK;
+      instanceData[o]     = cx;
+      instanceData[o + 1] = cy;
+      instanceData[o + 2] = cz;
+      instanceData[o + 3] = sx;
+      instanceData[o + 4] = sy;
+      instanceData[o + 5] = sz;
+      instanceData[o + 6] = rotYawOrPitch;
+      instanceData[o + 7] = isSpecial ? (matId + 10) : matId;
+      instanceData[o + 8] = stressMPa;
+      instanceData[o + 9] = tAppear;
+      instanceData[o + 10] = tRemove;
+      totalInstances++;
+    }
+
+    // tRemove special tags decoded on GPU & Clean Renderer:
+    //   991..997: Moon Pyramid Shells B1..B7 (culled when uMaxMoonShell < shellId!)
+    //   984: Sun Original 4-Body Estuco Shell + Summit Temple (shown when uBatresMode == 0)
+    //   985: Sun Batres 1906 Stripped 5-Body Profile (shown when uBatresMode == 1)
+    //   982: Manzanilla Excavated Scoria Quarry Tunnel Benches (excavated when uQuarryMode == 1)
+    function buildTeotihuacanWorld() {
+      // -----------------------------------------------------------------------
+      // A. REAL COPERNICUS GLO-30 TEPETATE PIEDMONT & EXCAVATED SCORIA QUARRY TUNNELS
+      // -----------------------------------------------------------------------
+      const qStep = STRICT_1TO1 ? 26.0 : 38.0;
+      for (let gx = -520; gx <= 560; gx += qStep) {
+        for (let gz = -1260; gz <= 980; gz += qStep) {
+          const ySurf = piedmontYM(gx, gz);
+          const rScoria = Math.hypot((gx - SCORIA_QUARRY.cx) / 78.0, (gz - SCORIA_QUARRY.cz) / 62.0);
+          // Canalized Rio San Juan channel crossing orthogonal to Avenue at z in [-735, -695]
+          const inRio = Math.abs(gz - (-715.0)) < 18.0;
+          if (rScoria < 0.98) {
+            pushBlock(gx, ySurf - 13.0, gz, qStep - 0.6, 6.0, qStep - 0.6, 0, MAT_TEPETATE, 0.35, -1, 999);
+            pushBlock(gx, ySurf - 4.5, gz, qStep - 0.6, 8.5, qStep - 0.6, 0, MAT_TEZONTLE, 0.25, -1, -5.5); // Excavated scoria collapse depressions!
+          } else if (inRio) {
+            pushBlock(gx, ySurf - 7.0, gz, qStep - 0.6, 5.0, qStep - 0.6, 0, MAT_TEPETATE, 0.2, -1, 999);
+            pushBlock(gx, ySurf - 2.0, gz, qStep - 0.6, 4.0, qStep - 0.6, 0, MAT_TEPETATE, 0.1, -1, 6.5); // Straightened Turn 6.5!
+          } else {
+            pushBlock(gx, ySurf - 4.0, gz, qStep - 0.8, 8.0, qStep - 0.8, 0, MAT_TEPETATE, 0.18, -1, 999);
+          }
+        }
+      }
+
+      // Avenue of the Dead stepped spine & Moon/Sun Plaza pavements (Turns 6..14)
+      for (let az = -1120; az <= 630; az += 28) {
+        const yAv = piedmontYM(0, az) + 0.35;
+        pushBlock(0, yAv, az, 42.0, 0.7, 26.5, 0, MAT_ESTUCO, 0.10, 6.5 + ((az + 1120) / 1750) * 5.0, 999);
+      }
+
+      // -----------------------------------------------------------------------
+      // B. THREE SUBTERRANEAN UNDERWORLD TUNNELS CARVED IN TEPETATE (Turns 2..7)
+      //    1) Sun Pyramid -8.0 m Tunnel (103 m E -> 4-lobed cloverleaf 36 m W of symmetry axis!)
+      //    2) Ciudadela Feathered Serpent -15.0 m Proyecto Tlalocan Tunnel (18 plugs + mercury + pyrite orbs!)
+      //    3) Moon Pyramid -15.0 m ERT/ANT Subterranean Cave (Argote et al. 2020)
+      // -----------------------------------------------------------------------
+      // 1. Sun Pyramid -8.0 m tunnel & 4-leafed cloverleaf chamber at x = SUN.cx - 36.0 = +159.0 m!
+      const ySunTun = SUN.yBase - 8.0;
+      const xSunClover = SUN.cx - 36.0; // Exact 36 m west of vertical symmetry axis (Aguilar & Menchaca-Rocha 2014 p. 2, SEEN)!
+      for (let i = 0; i < 18; i++) {
+        const xx = lerp(SUN.cx - 139.0, xSunClover, i / 17);
+        pushBlock(xx, ySunTun, SUN.cz + 1.4, 5.4, 2.5, 0.65, 0, MAT_TEZONTLE, 0.98, 2.5 + i * 0.12, 999, true);
+        pushBlock(xx, ySunTun, SUN.cz - 1.4, 5.4, 2.5, 0.65, 0, MAT_TEZONTLE, 0.98, 2.5 + i * 0.12, 999, true);
+        pushBlock(xx, ySunTun + 1.5, SUN.cz, 5.4, 0.55, 3.2, 0, MAT_TEPETATE, 0.08, 2.6 + i * 0.12, 999, true); // Kirsch arched tepetate crown!
+      }
+      // 4-lobed cloverleaf chamber + UNAM 1x1 m MWPC Muon Detector box inside!
+      for (const [lx, lz] of [[0, 4.8], [0, -4.8], [4.8, 0], [-3.8, 0]]) {
+        pushBlock(xSunClover + lx, ySunTun + 0.4, SUN.cz + lz, 4.4, 3.2, 4.4, 0, MAT_TEZONTLE, 0.98, 4.8, 999, true);
+      }
+      pushBlock(xSunClover, ySunTun - 0.2, SUN.cz, 1.8, 1.9, 1.8, 0, MAT_SHELL_MERC, 0.12, 51.5, 999, true); // UNAM Muon Tracker!
+
+      // 2. Ciudadela Feathered Serpent -15.0 m Proyecto Tlalocan Tunnel (103 m long, 15 m vertical shaft, 3 cruciform chambers, liquid mercury & pyrite spheres!)
+      const yTlal = FSP.yBase - 15.0;
+      const xShaft = FSP.cx - 103.0;
+      for (let sy = 0; sy < 6; sy++) {
+        pushBlock(xShaft, FSP.yBase - 2.5 - sy * 2.4, FSP.cz, 2.8, 2.2, 2.8, 0, MAT_ANDESITE, 0.45, 3.0 + sy * 0.2, 999, true);
+      }
+      for (let i = 0; i < 18; i++) {
+        const xx = lerp(xShaft, FSP.cx, i / 17);
+        pushBlock(xx, yTlal, FSP.cz + 1.5, 5.4, 2.6, 0.65, 0, MAT_TEPETATE, 0.65, 3.5 + i * 0.15, 999, true);
+        pushBlock(xx, yTlal, FSP.cz - 1.5, 5.4, 2.6, 0.65, 0, MAT_TEPETATE, 0.65, 3.5 + i * 0.15, 999, true);
+        // 18 deliberate stone blockade plugs (Gomez Chavez 2017)
+        pushBlock(xx, yTlal - 0.1, FSP.cz, 0.65, 2.2, 2.3, 0, MAT_ANDESITE, 0.55, 23.0 + i * 0.05, 999, true);
+      }
+      // Three cruciform terminal chambers directly beneath Feathered Serpent Pyramid center + reflective liquid mercury pool & golden pyrite spheres!
+      for (const [cxOff, czOff] of [[0, 0], [0, 6.2], [0, -6.2]]) {
+        pushBlock(FSP.cx + cxOff, yTlal - 1.2, FSP.cz + czOff, 5.6, 0.45, 5.6, 0, MAT_SHELL_MERC, 0.10, 5.8, 999, true); // Liquid mercury pool!
+      }
+      for (let sp = 0; sp < 8; sp++) {
+        const a = (sp / 8) * Math.PI * 2;
+        pushBlock(FSP.cx + 2.2 * Math.cos(a), yTlal - 0.5, FSP.cz + 2.2 * Math.sin(a), 0.75, 0.75, 0.75, 0, MAT_TIMBER_BATRES, 0.05, 6.0, 999, true);
+      }
+
+      // 3. Moon Pyramid -15.0 m ERT/ANT Subterranean Cave (Argote et al. 2020)
+      pushBlock(MOON_POS.cx, MOON_POS.yBase - 15.0, MOON_POS.cz - 4.0, 13.5, 4.2, 13.5, 0, MAT_SHELL_MERC, 0.62, 2.2, 999, true);
+
+      // -----------------------------------------------------------------------
+      // C. PYRAMID OF THE SUN: 4 m JANSSEN CELLULAR CAJONES + 4-BODY ESTUCO vs. BATRES 5-BODY!
+      // -----------------------------------------------------------------------
+      buildSunPyramidWithCajones();
+
+      // -----------------------------------------------------------------------
+      // D. PYRAMID OF THE MOON: ALL 7 NESTED CONCENTRIC SHELLS (Buildings 1 -> 7) + BURIAL 5 TIMBER ROOF!
+      // -----------------------------------------------------------------------
+      buildMoonSevenNestedShells();
+
+      // -----------------------------------------------------------------------
+      // E. LA CIUDADELA (400x400 m) & 7-TIER FEATHERED SERPENT PYRAMID (CANTILEVERED LAJAS + 360 TENONS!)
+      // -----------------------------------------------------------------------
+      buildCiudadelaAndFeatheredSerpent();
+    }
+
+    function buildSunPyramidWithCajones() {
+      const N = STRICT_1TO1 ? 84 : 34;
+      const H = SUN.h4;
+      const dh = H / N;
+      const blockW = STRICT_1TO1 ? 2.4 : 5.4;
+
+      // 3 basal pre-pyramid shrines (Sugiyama, Sugiyama & Sarabia 2013, Turns 7..10)
+      for (let s = -1; s <= 1; s++) {
+        pushBlock(SUN.cx - 18.0, SUN.yBase + 2.2, SUN.cz + s * 16.0, 14.0, 4.4, 11.0, 0, MAT_SHELL_MERC, 0.85, 7.5 + (s + 1) * 0.5, 999, true);
+      }
+
+      for (let c = 0; c < N; c++) {
+        const u = (c + 0.5) / N;
+        const yW = SUN.yBase + (c + 0.5) * dh;
+        const tApp = lerp(11.0, 23.5, u);
+
+        // 1) ORIGINAL 4-BODY STEPPED TALUD PROFILE IN WHITE CHINGU ESTUCO (tRemove = 984)
+        const b4Idx = Math.min(3, Math.floor(u * 4));
+        const b4Local = (u * 4) - b4Idx;
+        const setback4 = b4Idx * 0.045;
+        const slope4 = u * 0.68 + setback4;
+        const hx4 = Math.max(8.0, 0.5 * SUN.bx * (1 - slope4));
+        const hz4 = Math.max(8.0, 0.5 * SUN.bz * (1 - slope4));
+
+        // 2) BATRES 1906 STRIPPED 5-BODY PROFILE (-5.5 m stripped per side + artificial 5th terrace step between bodies 3 & 4, tRemove = 985)
+        const b5Idx = Math.min(4, Math.floor(u * 5));
+        const setback5 = b5Idx * 0.042;
+        const hx5 = Math.max(6.5, 0.5 * (SUN.bx - 11.0) * (1 - (u * 0.67 + setback5)));
+        const hz5 = Math.max(6.5, 0.5 * (SUN.bz - 11.0) * (1 - (u * 0.67 + setback5)));
+
+        const nx = Math.max(3, Math.round((2 * hx4) / blockW));
+        const stepX = (2 * hx4) / nx;
+
+        for (let i = 0; i < nx; i++) {
+          const f = (i + 0.5) / nx;
+          const dx4 = lerp(-hx4, hx4, f), dz4 = lerp(-hz4, hz4, f);
+          const dx5 = lerp(-hx5, hx5, f), dz5 = lerp(-hz5, hz5, f);
+          const stN = computeTeoStressMPa(H, SUN.bx, dx4, u * H, +hz4);
+          const stS = computeTeoStressMPa(H, SUN.bx, dx4, u * H, -hz4);
+
+          // Original 4-Body gleaming white Chingu quicklime estuco shell (984)
+          const mat4 = (b4Local > 0.88) ? MAT_TEZONTLE : MAT_ESTUCO;
+          pushBlock(SUN.cx + dx4, yW, SUN.cz + hz4, stepX - 0.06, dh - 0.04, 2.2, 0, mat4, stN, tApp, 984);
+          pushBlock(SUN.cx + dx4, yW, SUN.cz - hz4, stepX - 0.06, dh - 0.04, 2.2, 0, mat4, stS, tApp, 984);
+          if (i > 0 && i < nx - 1) {
+            pushBlock(SUN.cx + hx4, yW, SUN.cz + dz4, 2.2, dh - 0.04, stepX - 0.06, 0, mat4, stN, tApp, 984);
+            pushBlock(SUN.cx - hx4, yW, SUN.cz + dz4, 2.2, dh - 0.04, stepX - 0.06, 0, mat4, stN, tApp, 984);
+          }
+
+          // Batres 1906 Stripped 5-Body dark volcanic/exposed core shell (985)
+          const mat5 = (b5Idx === 3) ? MAT_TIMBER_BATRES : MAT_ANDESITE; // Highlights Batres's artificial 5th terrace band!
+          pushBlock(SUN.cx + dx5, yW, SUN.cz + hz5, (2*hx5/nx) - 0.06, dh - 0.04, 2.1, 0, mat5, stN, tApp, 985);
+          pushBlock(SUN.cx + dx5, yW, SUN.cz - hz5, (2*hx5/nx) - 0.06, dh - 0.04, 2.1, 0, mat5, stS, tApp, 985);
+          if (i > 0 && i < nx - 1) {
+            pushBlock(SUN.cx + hx5, yW, SUN.cz + dz5, 2.1, dh - 0.04, (2*hz5/nx) - 0.06, 0, mat5, stN, tApp, 985);
+            pushBlock(SUN.cx - hx5, yW, SUN.cz + dz5, 2.1, dh - 0.04, (2*hz5/nx) - 0.06, 0, mat5, stN, tApp, 985);
+          }
+        }
+
+        // 3) INTERNAL 4.0 m JANSSEN CELLULAR CAJON GRID (caps lateral earth thrust 8.76x: 347 -> 39.7 kPa!)
+        const cajPitch = STRICT_1TO1 ? 4.0 : 7.5;
+        const innerH = hx5 - 2.5;
+        if (innerH > cajPitch) {
+          const nCaj = Math.floor(innerH / cajPitch);
+          for (let iz = -nCaj; iz <= nCaj; iz++) {
+            const dz = iz * cajPitch;
+            const isWall = (Math.abs(iz) % 2 === 0);
+            const st = computeTeoStressMPa(H, SUN.bx, 0, u * H, dz);
+            pushBlock(SUN.cx - 0.5 * cajPitch, yW, SUN.cz + dz, cajPitch - 0.08, dh - 0.05, cajPitch - 0.08, 0, isWall ? MAT_TEZONTLE : MAT_CAJON, st, tApp - 0.15, 999);
+          }
+          for (let ix = -nCaj; ix <= -1; ix++) {
+            const dx = ix * cajPitch;
+            const isWall = (Math.abs(ix) % 2 === 0);
+            const st = computeTeoStressMPa(H, SUN.bx, dx, u * H, 0);
+            pushBlock(SUN.cx + dx, yW, SUN.cz - 0.5 * cajPitch, cajPitch - 0.08, dh - 0.05, cajPitch - 0.08, 0, isWall ? MAT_TEZONTLE : MAT_CAJON, st, tApp - 0.15, 999);
+          }
+        }
+      }
+
+      // Perished Summit Temple atop Original 4-Body Sun Pyramid (+65..+71.2 m, tRemove = 984!)
+      pushBlock(SUN.cx, SUN.yBase + 68.1, SUN.cz, 15.5, 6.2, 15.5, 0, MAT_ESTUCO, 0.08, 23.8, 984);
+      // Western Sun Adosada stepped talud-tablero fore-platform (Turns 32..36)
+      for (let t = 0; t < 3; t++) {
+        const sc = 1 - t * 0.20;
+        pushBlock(SUN.cx - 122.0 + t * 5.0, SUN.yBase + (t + 0.5) * 5.8, SUN.cz, 34.0 * sc, 5.6, 54.0 * sc, 0, t % 2 === 0 ? MAT_ESTUCO : MAT_TEZONTLE, 0.25, 32.0 + t * 1.1, 999);
+      }
+    }
+
+    function buildMoonSevenNestedShells() {
+      // Build all 7 nested concentric pyramids (Buildings 1 -> 7) inside one another!
+      for (const sh of MOON_SHELLS) {
+        const isOuter = (sh.id === 7);
+        const N = STRICT_1TO1 ? Math.max(8, Math.round(sh.h / 0.85)) : Math.max(5, Math.round(sh.h / 2.2));
+        const dh = sh.h / N;
+        const bW = STRICT_1TO1 ? 1.9 : 4.2;
+        const remTag = 990 + sh.id; // 991..997 so Key X peels outer shells layer-by-layer!
+
+        for (let c = 0; c < N; c++) {
+          const u = (c + 0.5) / N;
+          const yW = MOON_POS.yBase + (c + 0.5) * dh;
+          const tierIdx = Math.min(sh.tiers - 1, Math.floor(u * sh.tiers));
+          const tierFrac = (u * sh.tiers) - tierIdx;
+          // Talud-tablero introduced at Building 5 (sh.id >= 5): vertical cantilevered tablero overhang on upper 42% of each tier!
+          const isTablero = (sh.id >= 5) && (tierFrac > 0.56);
+          const scale = (1.0 - 0.58 * u) + (isTablero ? 0.024 : 0.0);
+          const hx = 0.5 * sh.ew * scale, hz = 0.5 * sh.ns * scale;
+          const nx = Math.max(2, Math.round((2 * hx) / bW));
+          const nz = Math.max(2, Math.round((2 * hz) / bW));
+          const sx = (2 * hx) / nx, sz = (2 * hz) / nz;
+          const tApp = lerp(sh.t0, sh.t1, u);
+          const mat = isOuter ? (isTablero ? MAT_ANDESITE : MAT_ESTUCO) : (sh.id === 4 ? MAT_TEZONTLE : MAT_SHELL_MERC);
+          const st = computeTeoStressMPa(43.0, 149.0, hx, u * sh.h, hz);
+
+          for (let i = 0; i < nx; i++) {
+            const dx = -hx + (i + 0.5) * sx;
+            pushBlock(MOON_POS.cx + dx, yW, MOON_POS.cz + hz, sx - 0.05, dh - 0.03, 1.4, sh.yaw, mat, st, tApp, remTag, !isOuter);
+            pushBlock(MOON_POS.cx + dx, yW, MOON_POS.cz - hz, sx - 0.05, dh - 0.03, 1.4, sh.yaw, mat, st, tApp, remTag, !isOuter);
+          }
+          for (let j = 1; j < nz - 1; j++) {
+            const dz = -hz + (j + 0.5) * sz;
+            pushBlock(MOON_POS.cx + hx, yW, MOON_POS.cz + dz, 1.4, dh - 0.03, sz - 0.05, sh.yaw, mat, st, tApp, remTag, !isOuter);
+            pushBlock(MOON_POS.cx - hx, yW, MOON_POS.cz + dz, 1.4, dh - 0.03, sz - 0.05, sh.yaw, mat, st, tApp, remTag, !isOuter);
+          }
+        }
+      }
+
+      // Moon Pyramid Burial 5 (inside Building 6 at y = +22 m, 4.0 m span roofed with flat horizontal pine/oak timber beams that rot & collapse in Mode 3!)
+      const yB5 = MOON_POS.yBase + 22.0;
+      pushBlock(MOON_POS.cx - 2.3, yB5, MOON_POS.cz, 0.6, 2.4, 4.2, 0, MAT_ANDESITE, 0.32, 39.5, 999, true);
+      pushBlock(MOON_POS.cx + 2.3, yB5, MOON_POS.cz, 0.6, 2.4, 4.2, 0, MAT_ANDESITE, 0.32, 39.5, 999, true);
+      for (let b = 0; b < 7; b++) {
+        // Flat horizontal timber lintel beams (MAT_TIMBER_BATRES inside Moon -> drops in Mode 3!)
+        pushBlock(MOON_POS.cx, yB5 + 1.35, MOON_POS.cz - 1.8 + b * 0.6, 4.8, 0.32, 0.48, 0, MAT_TIMBER_BATRES, 0.71, 40.0, 999, true);
+      }
+      // Building 7 Southern 5-Tier Talud-Tablero Adosada anchoring Moon Plaza (Turns 48..52)
+      for (let t = 0; t < 5; t++) {
+        const sc = 1 - t * 0.14;
+        pushBlock(MOON_POS.cx, MOON_POS.yBase + (t + 0.5) * 3.2, MOON_POS.cz - 78.0 + t * 3.5, 52.0 * sc, 3.0, 34.0 * sc, 0, t % 2 === 0 ? MAT_ESTUCO : MAT_ANDESITE, 0.24, 48.0 + t * 0.7, 997);
+      }
+    }
+
+    function buildCiudadelaAndFeatheredSerpent() {
+      // 1. 400 x 400 m Ciudadela Perimeter Embankment Platforms (Turns 14..22)
+      const cH = 6.5, cHW = 200.0;
+      const segs = STRICT_1TO1 ? 36 : 18;
+      const step = (2 * cHW) / segs;
+      for (let i = 0; i < segs; i++) {
+        const pos = -cHW + (i + 0.5) * step;
+        pushBlock(CIUDADELA.cx + pos, CIUDADELA.yBase + cH * 0.5, CIUDADELA.cz + cHW, step - 0.3, cH, 24.0, 0, MAT_ESTUCO, 0.16, 14.5 + i * 0.1, 999);
+        pushBlock(CIUDADELA.cx + pos, CIUDADELA.yBase + cH * 0.5, CIUDADELA.cz - cHW, step - 0.3, cH, 24.0, 0, MAT_ESTUCO, 0.16, 14.5 + i * 0.1, 999);
+        if (Math.abs(pos) > 26.0) { // Western ceremonial entrance gap onto Avenue
+          pushBlock(CIUDADELA.cx - cHW, CIUDADELA.yBase + cH * 0.5, CIUDADELA.cz + pos, 26.0, cH, step - 0.3, 0, MAT_ESTUCO, 0.16, 15.0 + i * 0.1, 999);
+        }
+        pushBlock(CIUDADELA.cx + cHW, CIUDADELA.yBase + cH * 0.5, CIUDADELA.cz + pos, 24.0, cH, step - 0.3, 0, MAT_ESTUCO, 0.16, 15.0 + i * 0.1, 999);
+      }
+
+      // 2. 7-Tier Feathered Serpent Pyramid (65 x 65 x 21 m): Sloped Talud + Cantilevered Andesite Lajas + Vesicular Tezontle Tablero + Tenoned 1.8t Serpent Heads!
+      const T = FSP.tiers;
+      const tierH = FSP.h / T; // 3.0 m per tier (1.3 m sloped talud + 0.18 m cantilevered andesite laja + 1.52 m vertical tezontle tablero!)
+      for (let t = 0; t < T; t++) {
+        const u = t / T;
+        const hw = 0.5 * FSP.b * (1 - 0.56 * u);
+        const yTal = FSP.yBase + t * tierH + 0.65;
+        const yLaj = FSP.yBase + t * tierH + 1.38;
+        const yTab = FSP.yBase + t * tierH + 2.22;
+        const tApp = 16.0 + t * 1.1;
+
+        const nPerSide = STRICT_1TO1 ? Math.max(6, Math.round((2 * hw) / 2.2)) : Math.max(4, Math.round((2 * hw) / 4.8));
+        const pStep = (2 * hw) / nPerSide;
+
+        for (let i = 0; i < nPerSide; i++) {
+          const lat = -hw + (i + 0.5) * pStep;
+          for (let f = 0; f < 4; f++) {
+            const dx = (f === 0 || f === 1) ? lat : (f === 2 ? hw : -hw);
+            const dz = (f === 0) ? hw : (f === 1 ? -hw : lat);
+            const isNS = (f < 2);
+            // Sloped Talud base block
+            pushBlock(FSP.cx + dx, yTal, FSP.cz + dz, isNS ? pStep - 0.05 : 1.6, 1.25, isNS ? 1.6 : pStep - 0.05, 0, MAT_ESTUCO, 0.32, tApp, 999);
+            // Cantilevered Cut-Andesite Shelf Laja (+0.40 m overhang, SF = 39.1x!)
+            const outX = (f === 2 ? 0.38 : (f === 3 ? -0.38 : 0)), outZ = (f === 0 ? 0.38 : (f === 1 ? -0.38 : 0));
+            pushBlock(FSP.cx + dx + outX * 0.5, yLaj, FSP.cz + dz + outZ * 0.5, isNS ? pStep - 0.04 : 2.1, 0.20, isNS ? 2.1 : pStep - 0.04, 0, MAT_ANDESITE, 0.31, tApp + 0.2, 999, true);
+            // Lightweight Vesicular Tezontle-Concrete Tablero Panel (1.08 t/m³)
+            pushBlock(FSP.cx + dx + outX * 0.35, yTab, FSP.cz + dz + outZ * 0.35, isNS ? pStep - 0.06 : 1.7, 1.45, isNS ? 1.7 : pStep - 0.06, 0, MAT_TEZONTLE, 0.22, tApp + 0.3, 999);
+            // Megalithic 1.8 t Tenoned Andesite Feathered-Serpent / Cipactli Head (~360 total in 1:1!)
+            pushBlock(FSP.cx + dx + outX * 1.45, yTab, FSP.cz + dz + outZ * 1.45, isNS ? 0.72 : 1.55, 0.76, isNS ? 1.55 : 0.72, 0, MAT_ANDESITE, 0.41, tApp + 0.45, 999, true);
+          }
+        }
+        // Interior fill of FSP
+        pushBlock(FSP.cx - 0.25 * hw, FSP.yBase + (t + 0.5) * tierH, FSP.cz, hw * 0.85, tierH - 0.08, hw * 1.65, 0, MAT_CAJON, 0.36, tApp - 0.1, 999);
+      }
+
+      // FSP Western Adosada Platform (~300-350 CE, built to conceal burned western serpent facade, Turns 34..38!)
+      for (let t = 0; t < 4; t++) {
+        const sc = 1 - t * 0.16;
+        pushBlock(FSP.cx - 38.0 + t * 2.5, FSP.yBase + (t + 0.5) * 3.8, FSP.cz, 24.0 * sc, 3.6, 48.0 * sc, 0, MAT_ESTUCO, 0.24, 34.0 + t * 0.9, 999);
+      }
+    }
+
+    buildTeotihuacanWorld();
+
+    // =========================================================================
+    // WEBGL2 SHADERS & PIPELINE
+    // =========================================================================
+    const glCanvas = document.getElementById('glcanvas');
+    const hudCanvas = document.getElementById('hudcanvas');
+    const hctx = hudCanvas.getContext('2d');
+    const gl = glCanvas.getContext('webgl2', { antialias: true, alpha: false });
+
+    const VS_SRC = `#version 300 es
+    precision highp float;
+    precision highp int;
+    layout(location = 0) in vec3 aPos;
+    layout(location = 1) in vec3 aNorm;
+    layout(location = 2) in vec4 iCenterRot;
+    layout(location = 3) in vec4 iSizeMat;
+    layout(location = 4) in vec3 iStressTime;
+
+    uniform mat4 uViewProj;
+    uniform float uTurn;
+    uniform int uCutMode;
+    uniform int uMaxMoonShell; // 7 (all), 4 (B4 leap), or 1 (B1 off-grid core)
+    uniform int uBatresMode;   // 0: Original 4-Body Estuco | 1: Batres 1906 Stripped 5-Body
+    uniform int uQuarryMode;   // 1: Manzanilla Scoria Quarry Tunnels | 0: Heyden Natural Cave
+    uniform int uTrueGrid;     // 1: Rotate world by true 15.42 deg E-of-N | 0: Cardinal-Aligned
+    uniform int uVisualMode;
+    uniform float uModeElapsed;
+    uniform int uXrayMode;
+    uniform int uPass;
+
+    out vec3 vNorm;
+    out vec3 vLocal;
+    out float vMat;
+    out float vStress;
+    out float vHash;
+    out float vFail;
+    out float vIsVault;
+    out vec3 vWorld;
+
+    vec3 nearestTeoMonument(vec3 p) {
+      float dS = max(abs(p.x - 195.0), abs(p.z - 0.0)) / 122.0;
+      float dM = max(abs(p.x - 0.0),   abs(p.z - 725.0)) / 92.0;
+      float dF = max(abs(p.x - 245.0), abs(p.z - (-940.0))) / 42.0;
+      if (dS <= dM && dS <= dF) return vec3(195.0, 0.0, dS);
+      if (dM <= dF)             return vec3(0.0, 725.0, dM);
+      return vec3(245.0, -940.0, dF);
+    }
+
+    void main() {
+      float rawMat = iSizeMat.w;
+      bool isVault = (rawMat >= 9.5);
+      float matId = isVault ? (rawMat - 10.0) : rawMat;
+      float tApp = iStressTime.y;
+      float tRem = iStressTime.z;
+      vec3 ctr = iCenterRot.xyz;
+
+      if (uPass == 1 && !isVault) { gl_Position = vec4(2.0, 2.0, 2.0, 0.0); return; }
+      if (uPass == 2 && isVault)  { gl_Position = vec4(2.0, 2.0, 2.0, 0.0); return; }
+
+      // Decode Moon Pyramid nested shell tags (991..997)
+      if (tRem >= 990.5 && tRem <= 997.5) {
+        int shId = int(tRem - 990.0 + 0.5);
+        if (shId > uMaxMoonShell) { gl_Position = vec4(2.0, 2.0, 2.0, 0.0); return; }
+      }
+      // Decode Sun Pyramid Original 4-Body (984) vs Batres 1906 5-Body (985)
+      if (abs(tRem - 984.0) < 0.2 && uBatresMode == 1) { gl_Position = vec4(2.0, 2.0, 2.0, 0.0); return; }
+      if (abs(tRem - 985.0) < 0.2 && uBatresMode == 0) { gl_Position = vec4(2.0, 2.0, 2.0, 0.0); return; }
+
+      float effRem = (tRem < 0.0) ? ((uQuarryMode == 1) ? -tRem : 999.0) : ((tRem > 900.0) ? 999.0 : tRem);
+      if (tApp >= 0.0 && uTurn < tApp) { gl_Position = vec4(2.0, 2.0, 2.0, 0.0); return; }
+      if (uTurn > effRem + 0.45) { gl_Position = vec4(2.0, 2.0, 2.0, 0.0); return; }
+
+      vec3 mon = nearestTeoMonument(ctr);
+      if (uCutMode >= 1 && matId > 0.5 && !isVault && mon.z < 1.06) {
+        if (uCutMode == 1 && ctr.x > mon.x + 0.2) { gl_Position = vec4(2.0, 2.0, 2.0, 0.0); return; }
+        if (uCutMode == 2 && ctr.x > mon.x + 0.2 && ctr.z > mon.y + 0.2) { gl_Position = vec4(2.0, 2.0, 2.0, 0.0); return; }
+      }
+
+      float grow = (tApp < 0.0) ? 1.0 : clamp((uTurn - tApp) / 0.38, 0.0, 1.0);
+      float peel = clamp((uTurn - (effRem - 0.15)) / 0.55, 0.0, 1.0);
+      float scaleAnim = grow * (1.0 - peel);
+
+      vec3 scaled = aPos * iSizeMat.xyz * scaleAnim;
+      float yaw = iCenterRot.w;
+      float cy = cos(yaw), sy = sin(yaw);
+      vec3 rotP = vec3(scaled.x * cy + scaled.z * sy, scaled.y, -scaled.x * sy + scaled.z * cy);
+      vec3 rotN = vec3(aNorm.x * cy + aNorm.z * sy,  aNorm.y,  -aNorm.x * sy + aNorm.z * cy);
+
+      vec3 worldP = ctr + rotP;
+      worldP.y += (1.0 - grow) * 6.0 + peel * 8.0;
+
+      vFail = 0.0;
+      // Mode 3: 0.22g Quake + Batres Desiccated South Slump (SF 0.74x, Muon ~20% S deficit) + Moon Burial 5 Timber Roof Rot Collapse (SF 0.17x)!
+      if (uVisualMode == 3 && matId > 0.5) {
+        float damp = exp(-uModeElapsed * 2.7);
+        worldP.x += damp * sin(uModeElapsed * 25.0 + worldP.y * 0.05) * (0.34 * clamp(worldP.y / 65.0, 0.0, 1.0));
+        float settle = smoothstep(0.0, 1.35, uModeElapsed);
+        // 1) Sun Pyramid South Flank Desiccation Slump (when stripped / dry South side z < -35 near Sun!)
+        if (abs(ctr.x - 195.0) < 118.0 && ctr.z < -35.0 && ctr.y > 4.0) {
+          float sFrac = clamp((-ctr.z - 35.0) / 75.0, 0.0, 1.0);
+          worldP.z -= settle * 6.8 * sFrac * (uBatresMode == 1 ? 1.35 : 0.45);
+          worldP.y -= settle * 3.6 * sFrac * (uBatresMode == 1 ? 1.35 : 0.45);
+          vFail = 0.85;
+        }
+        // 2) Moon Pyramid Burial 5 Flat Timber-Beam Roof Rot Collapse (at ctr.z ~ 725, y ~ 36)
+        if (isVault && abs(matId - 6.0) < 0.3 && ctr.z > 600.0) {
+          worldP.y -= settle * 2.1;
+          vFail = 1.0;
+        }
+      }
+
+      // Mode 4: Counterfactual — Without 4 m Janssen Cajones (11.11 MN/m Rankine blowout!) + Khufu-on-Tepetate Tunnel Crush (SF 0.43x)!
+      if (uVisualMode == 4 && matId > 0.5) {
+        float blow = smoothstep(0.0, 1.45, uModeElapsed);
+        vec2 outDir = normalize(vec2(ctr.x - mon.x, ctr.z - mon.y) + vec2(0.001));
+        if (mon.z < 1.08 && ctr.y > 0.0) {
+          float hF = clamp(ctr.y / 65.0, 0.0, 1.0);
+          worldP.xz += outDir * (blow * 26.0 * (1.0 - 0.5 * hF));
+          worldP.y  -= blow * 15.0 * hF;
+          vFail = 1.0;
+        } else if (isVault && ctr.y < 0.0) {
+          // Subterranean tepetate tunnel crushed under counterfactual 3.31 MPa Khufu-scale stone head (8.74 MPa > 3.8-6.5 MPa)!
+          worldP.y -= blow * 1.8;
+          vFail = 1.0;
+        }
+      }
+
+      // Apply True 15.42 deg East-of-North Mesoamerican Tonalpohualli Grid Rotation when uTrueGrid == 1!
+      if (uTrueGrid == 1) {
+        float gAng = 0.26913; // 15.42 degrees in radians
+        float cg = cos(gAng), sg = sin(gAng);
+        worldP = vec3(worldP.x * cg + worldP.z * sg, worldP.y, -worldP.x * sg + worldP.z * cg);
+        rotN   = vec3(rotN.x * cg + rotN.z * sg,     rotN.y,   -rotN.x * sg + rotN.z * cg);
+      }
+
+      vNorm = rotN;
+      vLocal = aPos;
+      vMat = matId;
+      vStress = iStressTime.x;
+      vIsVault = isVault ? 1.0 : 0.0;
+      vWorld = ctr;
+      vHash = fract(sin(float(gl_InstanceID) * 12.9898) * 43758.5453);
+      gl_Position = uViewProj * vec4(worldP, 1.0);
+    }`;
+
+    const FS_SRC = `#version 300 es
+    precision highp float;
+    precision highp int;
+    in vec3 vNorm;
+    in vec3 vLocal;
+    in float vMat;
+    in float vStress;
+    in float vHash;
+    in float vFail;
+    in float vIsVault;
+    in vec3 vWorld;
+
+    uniform int uVisualMode;
+    uniform int uXrayMode;
+    uniform int uPass;
+    out vec4 outColor;
+
+    vec3 heatColor(float mpa) {
+      float t = clamp(mpa / 1.18, 0.0, 1.0);
+      vec3 c0 = vec3(0.18, 0.46, 0.92);
+      vec3 c1 = vec3(0.24, 0.86, 0.68);
+      vec3 c2 = vec3(0.98, 0.78, 0.30);
+      vec3 c3 = vec3(0.98, 0.34, 0.24);
+      if (t < 0.33) return mix(c0, c1, t / 0.33);
+      if (t < 0.68) return mix(c1, c2, (t - 0.33) / 0.35);
+      return mix(c2, c3, (t - 0.68) / 0.32);
+    }
+
+    void main() {
+      vec3 base;
+      int m = int(vMat + 0.5);
+      if (m == 0)      base = vec3(0.47, 0.43, 0.36); // Tepetate volcanic hardpan
+      else if (m == 1) base = vec3(0.73, 0.59, 0.41); // Internal Janssen cajon earth/adobe fill
+      else if (m == 2) base = vec3(0.94, 0.92, 0.88); // Chingu burnished quicklime estuco
+      else if (m == 3) base = vec3(0.64, 0.25, 0.22); // Vesicular red-black tezontle scoria
+      else if (m == 4) base = vec3(0.44, 0.48, 0.54); // Cut Cerro Gordo/Malinalco andesite
+      else if (m == 5) base = vec3(0.36, 0.78, 0.95); // Nested Moon inner shells & liquid mercury
+      else             base = vec3(0.88, 0.66, 0.26); // Batres 5th terrace / pyrite spheres / Burial 5 timber
+
+      base *= (0.93 + 0.14 * vHash);
+
+      if (uVisualMode == 2) {
+        if (m == 0 && vIsVault < 0.5) base = vec3(0.25, 0.27, 0.30);
+        else {
+          base = heatColor(vStress);
+          // Highlight UNAM Muon Detector ~20% South-side lower-density moisture deficit on Sun Pyramid!
+          if (abs(vWorld.x - 195.0) < 116.0 && vWorld.z < -15.0 && vWorld.y > 2.0) {
+            base = mix(base, vec3(0.98, 0.52, 0.20), 0.55);
+          }
+        }
+      } else if (vFail > 0.3) {
+        base = mix(base, vec3(0.96, 0.28, 0.25), vFail);
+      }
+
+      vec3 n = normalize(vNorm);
+      vec3 sunDir = normalize(vec3(-0.48, 0.76, 0.43));
+      float diff = max(dot(n, sunDir), 0.0);
+      float lambert = 0.24 + 0.76 * diff;
+      vec3 av = abs(vLocal);
+      float edge = max(min(av.x, av.y), max(min(av.y, av.z), min(av.x, av.z)));
+
+      if (uXrayMode == 3) {
+        if (m == 0 && vIsVault < 0.5) {
+          float wGrid = smoothstep(0.47, 0.498, edge);
+          outColor = vec4(vec3(0.77), 1.0 - 0.10 * wGrid);
+          return;
+        }
+        float shade = (10.0 + lambert * 32.0) / 255.0;
+        vec3 mono = (vIsVault > 0.5) ? vec3(shade * 1.48 + 0.10, shade * 0.86, shade * 0.78) : vec3(shade);
+        outColor = vec4(mono, 1.0);
+        return;
+      }
+
+      vec3 fillDir = normalize(vec3(0.65, 0.30, -0.55));
+      float fill = max(dot(n, fillDir), 0.0);
+      float sky  = 0.5 + 0.5 * n.y;
+      vec3 lit = base * (0.28 + 0.72 * diff + 0.18 * fill + 0.10 * sky);
+
+      if ((uXrayMode == 1 || uXrayMode == 2) && uPass == 2) {
+        float wire = smoothstep(0.468, 0.498, edge);
+        bool richBody = (uXrayMode == 1);
+        float faceA = (m == 0) ? 0.010 : (richBody ? 0.085 : 0.025);
+        float wireA = (m == 0) ? 0.048 : (richBody ? 0.18 : 0.16);
+        outColor = vec4(mix(lit, lit * 1.18 + vec3(0.04), wire), mix(faceA, wireA, wire));
+        return;
+      }
+
+      if ((uXrayMode == 1 || uXrayMode == 2) && uPass == 1) {
+        float wire = smoothstep(0.45, 0.496, edge);
+        outColor = vec4(mix(lit * 1.06, base * 1.32 + vec3(0.08), wire * 0.5), 1.0);
+        return;
+      }
+
+      float subtleSeam = smoothstep(0.465, 0.50, edge);
+      outColor = vec4(base * lambert * (1.0 - 0.07 * subtleSeam), 1.0);
+    }`;
+
+    function compileShader(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+      return sh;
+    }
+
+    let prog = null, vao = null, uLocs = {};
+    if (gl) {
+      prog = gl.createProgram();
+      gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS_SRC));
+      gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS_SRC));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+
+      uLocs = {
+        uViewProj:     gl.getUniformLocation(prog, 'uViewProj'),
+        uTurn:         gl.getUniformLocation(prog, 'uTurn'),
+        uCutMode:      gl.getUniformLocation(prog, 'uCutMode'),
+        uMaxMoonShell: gl.getUniformLocation(prog, 'uMaxMoonShell'),
+        uBatresMode:   gl.getUniformLocation(prog, 'uBatresMode'),
+        uQuarryMode:   gl.getUniformLocation(prog, 'uQuarryMode'),
+        uTrueGrid:     gl.getUniformLocation(prog, 'uTrueGrid'),
+        uVisualMode:   gl.getUniformLocation(prog, 'uVisualMode'),
+        uModeElapsed:  gl.getUniformLocation(prog, 'uModeElapsed'),
+        uXrayMode:     gl.getUniformLocation(prog, 'uXrayMode'),
+        uPass:         gl.getUniformLocation(prog, 'uPass'),
+      };
+
+      const cubeVerts = new Float32Array([
+        -0.5,-0.5, 0.5, 0,0,1,   0.5,-0.5, 0.5, 0,0,1,   0.5, 0.5, 0.5, 0,0,1,  -0.5, 0.5, 0.5, 0,0,1,
+         0.5,-0.5,-0.5, 0,0,-1, -0.5,-0.5,-0.5, 0,0,-1, -0.5, 0.5,-0.5, 0,0,-1,  0.5, 0.5,-0.5, 0,0,-1,
+         0.5,-0.5, 0.5, 1,0,0,   0.5,-0.5,-0.5, 1,0,0,   0.5, 0.5,-0.5, 1,0,0,   0.5, 0.5, 0.5, 1,0,0,
+        -0.5,-0.5,-0.5,-1,0,0,  -0.5,-0.5, 0.5,-1,0,0,  -0.5, 0.5, 0.5,-1,0,0,  -0.5, 0.5,-0.5,-1,0,0,
+        -0.5, 0.5, 0.5, 0,1,0,   0.5, 0.5, 0.5, 0,1,0,   0.5, 0.5,-0.5, 0,1,0,  -0.5, 0.5,-0.5, 0,1,0,
+        -0.5,-0.5,-0.5, 0,-1,0,  0.5,-0.5,-0.5, 0,-1,0,  0.5,-0.5, 0.5, 0,-1,0, -0.5,-0.5, 0.5, 0,-1,0,
+      ]);
+      const cubeIdx = new Uint16Array([
+        0,1,2, 0,2,3,  4,5,6, 4,6,7,  8,9,10, 8,10,11,
+        12,13,14, 12,14,15,  16,17,18, 16,18,19,  20,21,22, 20,22,23,
+      ]);
+
+      vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      const vbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, cubeVerts, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+
+      const ibo = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, cubeIdx, gl.STATIC_DRAW);
+
+      const instBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+      const gpuPack = new Float32Array(totalInstances * 11);
+      for (let i = 0; i < totalInstances; i++) {
+        const s = i * 11;
+        gpuPack[s]     = instanceData[s];
+        gpuPack[s + 1] = instanceData[s + 1];
+        gpuPack[s + 2] = instanceData[s + 2];
+        gpuPack[s + 3] = instanceData[s + 6];
+        gpuPack[s + 4] = instanceData[s + 3];
+        gpuPack[s + 5] = instanceData[s + 4];
+        gpuPack[s + 6] = instanceData[s + 5];
+        gpuPack[s + 7] = instanceData[s + 7];
+        gpuPack[s + 8] = instanceData[s + 8];
+        gpuPack[s + 9] = instanceData[s + 9];
+        gpuPack[s + 10] = instanceData[s + 10];
+      }
+      gl.bufferData(gl.ARRAY_BUFFER, gpuPack, gl.STATIC_DRAW);
+
+      const stride = 11 * 4;
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, stride, 0);  gl.vertexAttribDivisor(2, 1);
+      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, stride, 16); gl.vertexAttribDivisor(3, 1);
+      gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 3, gl.FLOAT, false, stride, 32); gl.vertexAttribDivisor(4, 1);
+
+      gl.bindVertexArray(null);
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+    }
+
+    function mat4Perspective(fovRad, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovRad * 0.5), nf = 1 / (near - far);
+      return new Float32Array([f / aspect, 0, 0, 0,  0, f, 0, 0,  0, 0, (far + near) * nf, -1,  0, 0, (2 * far * near) * nf, 0]);
+    }
+    function mat4LookAt(eye, ctr, up) {
+      let zx = eye[0] - ctr[0], zy = eye[1] - ctr[1], zz = eye[2] - ctr[2];
+      let zL = Math.hypot(zx, zy, zz) || 1; zx /= zL; zy /= zL; zz /= zL;
+      let xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+      let xL = Math.hypot(xx, xy, xz) || 1; xx /= xL; xy /= xL; xz /= xL;
+      const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+      return new Float32Array([
+        xx, yx, zx, 0,  xy, yy, zy, 0,  xz, yz, zz, 0,
+        -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+        -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+        -(zx * eye[0] + zy * eye[1] + zz * eye[2]), 1,
+      ]);
+    }
+    function mat4Mul(a, b) {
+      const out = new Float32Array(16);
+      for (let c = 0; c < 4; c++)
+        for (let r = 0; r < 4; r++)
+          out[c * 4 + r] = a[0 * 4 + r] * b[c * 4 + 0] + a[1 * 4 + r] * b[c * 4 + 1] + a[2 * 4 + r] * b[c * 4 + 2] + a[3 * 4 + r] * b[c * 4 + 3];
+      return out;
+    }
+
+    // --- STATE & CAMERA PRESETS ---
+    const PERIOD = 60;
+    let curU = 52.5;
+    let playing = true;
+    const SPEEDS = [0.6, 1.2, 2.4];
+    let speedIdx = 1, speedMul = 1.2;
+
+    let cutMode = 0;
+    let xrayMode = 1;
+    let engineMode = STRICT_1TO1 ? 1 : 0;
+    const SHELL_CYCLE = [7, 4, 1];
+    let maxMoonShell = 7;
+    let batresMode = 0; // 0: Original 4-Body Chingu Estuco (~71 m) | 1: Batres 1906 Stripped 5-Body (64 m)
+    let quarryMode = 1; // 1: Manzanilla Scoria Tunnels + 50 km Chingu Lime | 0: Heyden Natural-Lava-Tube
+    let trueGrid = 1;   // 1: True 15.42° East-of-North Tonalpohualli Horizon Grid | 0: Cardinal-Aligned
+    let scaleGhost = 0;
+    let visualMode = 1;
+    let modeTriggerTime = 0;
+    let auditOpen = false;
+    let activeCamKey = 'avenue';
+
+    function rotGridPt(p) {
+      if (!trueGrid) return p;
+      const a = 0.26913, ca = Math.cos(a), sa = Math.sin(a);
+      return [p[0] * ca + p[2] * sa, p[1], -p[0] * sa + p[2] * ca];
+    }
+    function projectWorldToHUD(ptRaw, vp, w, h) {
+      const pt = rotGridPt(ptRaw);
+      const cx = vp[0]*pt[0] + vp[4]*pt[1] + vp[8]*pt[2] + vp[12];
+      const cy = vp[1]*pt[0] + vp[5]*pt[1] + vp[9]*pt[2] + vp[13];
+      const cw = vp[3]*pt[0] + vp[7]*pt[1] + vp[11]*pt[2] + vp[15];
+      if (cw <= 0.1) return null;
+      return [(0.5 + 0.5 * (cx / cw)) * w, (0.5 - 0.5 * (cy / cw)) * h];
+    }
+
+    const CAM_PRESETS = {
+      avenue:    { yaw: 2.65,  pitch: 0.24, dist: 1480, targetRaw: [95, 34, -80] },
+      moon:      { yaw: -2.55, pitch: 0.27, dist: 275,  targetRaw: [0, 26, 725] },
+      sun:       { yaw: -1.18, pitch: 0.22, dist: 335,  targetRaw: [195, 28, 0] },
+      ciudadela: { yaw: -1.05, pitch: 0.28, dist: 215,  targetRaw: [235, 10, -940] },
+      tlalocan:  { yaw: -1.25, pitch: 0.32, dist: 95,   targetRaw: [225, -13, -940] },
+    };
+    let cam = { yaw: CAM_PRESETS.avenue.yaw, pitch: CAM_PRESETS.avenue.pitch, dist: CAM_PRESETS.avenue.dist, target: rotGridPt(CAM_PRESETS.avenue.targetRaw) };
+    let goalCam = { ...cam, target: [...cam.target] };
+    let dragging = false, dragStart = null;
+    let animTime = 0;
+
+    function flyToCam(key) {
+      activeCamKey = key;
+      const p = CAM_PRESETS[key];
+      goalCam = { yaw: p.yaw, pitch: p.pitch, dist: p.dist, target: rotGridPt(p.targetRaw) };
+      if ((xrayMode === 0 || xrayMode === 3) && (key === 'moon' || key === 'sun') && cutMode === 0) cutMode = 1;
+      syncBtns();
+    }
+
+    // =========================================================================
+    // CLEAN ARCHITECTURAL BOUNDARY-MERGED STUDIO RENDERER (Game Engine · OFF)
+    // =========================================================================
+    const SUN_L = (() => { const m = Math.hypot(-0.48, 0.76, 0.43); return [-0.48/m, 0.76/m, 0.43/m]; })();
+
+    function heatRGB(mpa) {
+      const t = clamp01(mpa / 1.18);
+      const c0 = [46, 118, 235], c1 = [61, 219, 173], c2 = [250, 199, 76], c3 = [250, 88, 62];
+      const mixC = (a, b, f) => [Math.round(lerp(a[0], b[0], f)), Math.round(lerp(a[1], b[1], f)), Math.round(lerp(a[2], b[2], f))];
+      if (t < 0.33) return mixC(c0, c1, t / 0.33);
+      if (t < 0.68) return mixC(c1, c2, (t - 0.33) / 0.35);
+      return mixC(c2, c3, (t - 0.68) / 0.32);
+    }
+
+    function matBaseRGB(matId, stressMPa, isVault) {
+      if (visualMode === 2) return (matId === MAT_TEPETATE && !isVault) ? [65, 68, 74] : heatRGB(stressMPa);
+      if (matId === MAT_TEPETATE) return [120, 110, 92];
+      if (matId === MAT_CAJON)    return [186, 150, 104];
+      if (matId === MAT_ESTUCO)   return [240, 236, 226];
+      if (matId === MAT_TEZONTLE) return [164, 64, 56];
+      if (matId === MAT_ANDESITE) return [114, 124, 138];
+      if (matId === MAT_SHELL_MERC) return [92, 200, 245];
+      return [226, 168, 66];
+    }
+
+    function drawCleanArchitecturalStudy(hctx, w, h, eye, viewM, vpM) {
+      const isMonoPaper = (xrayMode === 3);
+      const isOpaque    = (xrayMode === 0 || xrayMode === 3);
+      const isPagoda    = (xrayMode === 1);
+      const modeEl      = Math.max(0, animTime - modeTriggerTime);
+
+      hctx.fillStyle = isMonoPaper ? '#e8e8e8' : '#000000';
+      hctx.fillRect(0, 0, w, h);
+
+      const marks = [];
+      const projPt = pRaw => {
+        const p = rotGridPt(pRaw);
+        const cx = vpM[0]*p[0] + vpM[4]*p[1] + vpM[8]*p[2] + vpM[12];
+        const cy = vpM[1]*p[0] + vpM[5]*p[1] + vpM[9]*p[2] + vpM[13];
+        const cw = vpM[3]*p[0] + vpM[7]*p[1] + vpM[11]*p[2] + vpM[15];
+        if (cw <= 0.4) return null;
+        const zEye = viewM[2]*p[0] + viewM[6]*p[1] + viewM[10]*p[2] + viewM[14];
+        return [(0.5 + 0.5 * (cx / cw)) * w, (0.5 - 0.5 * (cy / cw)) * h, zEye];
+      };
+
+      const pushPoly = (vertsRaw, rgbBase, alphaFront, alphaBack, edgeAlpha = 0, isVault = false) => {
+        const verts = vertsRaw.map(rotGridPt);
+        const ax = verts[1][0]-verts[0][0], ay = verts[1][1]-verts[0][1], az = verts[1][2]-verts[0][2];
+        const bx = verts[2][0]-verts[0][0], by = verts[2][1]-verts[0][1], bz = verts[2][2]-verts[0][2];
+        let nx = ay*bz - az*by, ny = az*bx - ax*bz, nz = ax*by - ay*bx;
+        const nL = Math.hypot(nx, ny, nz);
+        if (nL < 1e-5) return;
+        nx /= nL; ny /= nL; nz /= nL;
+
+        let cx = 0, cy = 0, cz = 0;
+        for (const v of verts) { cx += v[0]; cy += v[1]; cz += v[2]; }
+        cx /= verts.length; cy /= verts.length; cz /= verts.length;
+        const front = (nx*(eye[0]-cx) + ny*(eye[1]-cy) + nz*(eye[2]-cz)) >= 0;
+        if (!front && alphaBack <= 0.001) return;
+
+        const pts = []; let zSum = 0;
+        for (const vRaw of vertsRaw) {
+          const p = projPt(vRaw);
+          if (!p) return;
+          pts.push(p); zSum += p[2];
+        }
+        const fnx = front ? nx : -nx, fny = front ? ny : -ny, fnz = front ? nz : -nz;
+        const d = 0.25 + 0.75 * Math.max(0, fnx*SUN_L[0] + fny*SUN_L[1] + fnz*SUN_L[2]);
+        const a = front ? alphaFront : alphaBack;
+
+        let fillCol, strokeCol = null;
+        if (isMonoPaper) {
+          const sh = Math.round(10 + d * 32);
+          fillCol = isVault ? `rgb(${Math.min(255, sh + 52)}, ${Math.round(sh * 0.9)}, ${Math.round(sh * 0.85)})` : `rgb(${sh},${sh},${sh})`;
+          strokeCol = fillCol;
+        } else {
+          const r = Math.min(255, Math.round(rgbBase[0] * d)), g = Math.min(255, Math.round(rgbBase[1] * d)), b = Math.min(255, Math.round(rgbBase[2] * d));
+          fillCol = `rgba(${r},${g},${b},${a.toFixed(3)})`;
+          if (isOpaque) strokeCol = `rgb(${r},${g},${b})`;
+          else if (edgeAlpha > 0.005) strokeCol = `rgba(${Math.min(255,r+32)},${Math.min(255,g+32)},${Math.min(255,b+32)},${(front ? edgeAlpha : edgeAlpha*0.35).toFixed(3)})`;
+        }
+        marks.push({ kind: 'poly', pts, fillCol, strokeCol, lw: isOpaque ? 0.45 : (isVault ? 0.85 : 0.68), z: (zSum / pts.length) + (isVault ? 0.18 : 0) });
+      };
+
+      const pushLine3 = (pts3, col, lw = 1.0) => {
+        const pts = []; let zSum = 0;
+        for (const v of pts3) { const p = projPt(v); if (!p) return; pts.push(p); zSum += p[2]; }
+        if (pts.length >= 2) marks.push({ kind: 'line', pts, strokeCol: col, lw, z: zSum / pts.length });
+      };
+
+      // 1. Real Copernicus GLO-30 San Juan Valley Terrain + Cerro Gordo (+3,055.3 m ASL!) Northern Volcano Silhouette!
+      const gridCol = isMonoPaper ? 'rgba(0,0,0,0.11)' : 'rgba(244,245,241,0.11)';
+      for (let iz = 0; iz <= 20; iz++) {
+        const z = lerp(-1320, 1020, iz / 20), row = [];
+        for (let ix = 0; ix <= 24; ix++) { const x = lerp(-560, 620, ix / 24); row.push([x, piedmontYM(x, z), z]); }
+        pushLine3(row, gridCol, 0.8);
+      }
+      for (let ix = 0; ix <= 16; ix++) {
+        const x = lerp(-560, 620, ix / 16), col = [];
+        for (let iz = 0; iz <= 28; iz++) { const z = lerp(-1320, 1020, iz / 28); col.push([x, piedmontYM(x, z), z]); }
+        pushLine3(col, gridCol, 0.75);
+      }
+      // Genuine Copernicus GLO-30 Cerro Gordo dormant stratovolcano ridge contours behind the Moon Pyramid!
+      const gordoCol = isMonoPaper ? 'rgba(20,20,20,0.22)' : 'rgba(130, 168, 214, 0.28)';
+      for (let iz = 0; iz <= 12; iz++) {
+        const z = lerp(1200, 6600, iz / 12), row = [];
+        for (let ix = 0; ix <= 26; ix++) { const x = lerp(-3100, 3100, ix / 26); row.push([x, piedmontYM(x, z), z]); }
+        pushLine3(row, gordoCol, 1.05);
+      }
+      // Canalized Rio San Juan (Turn 6.5) & Avenue of the Dead centerline
+      if (curU > 6.2) {
+        pushLine3([[-560, piedmontYM(-200,-715)-2.0, -715], [620, piedmontYM(200,-715)-2.0, -715]], isMonoPaper ? 'rgba(20,60,90,0.45)' : 'rgba(94,200,248,0.52)', 1.6);
+        pushLine3([[-21, piedmontYM(0,-1120)+0.4, -1120], [-21, piedmontYM(0,630)+0.4, 630]], 'rgba(240,236,226,0.32)', 1.1);
+        pushLine3([[ 21, piedmontYM(0,-1120)+0.4, -1120], [ 21, piedmontYM(0,630)+0.4, 630]], 'rgba(240,236,226,0.32)', 1.1);
+      }
+      // Manzanilla (1996) excavated pyroclastic scoria quarry tunnel depressions behind Sun Pyramid
+      if (quarryMode === 1 && curU > 5.0) {
+        for (let b = 1; b <= 2; b++) {
+          const ring = [];
+          for (let s = 0; s <= 24; s++) {
+            const th = (s / 24) * Math.PI * 2;
+            const px = SCORIA_QUARRY.cx + 74 * (b / 2.2) * Math.cos(th), pz = SCORIA_QUARRY.cz + 58 * (b / 2.2) * Math.sin(th);
+            ring.push([px, piedmontYM(px, pz) - 4.5, pz]);
+          }
+          pushLine3(ring, isMonoPaper ? 'rgba(40,40,40,0.4)' : 'rgba(226,160,62,0.52)', 1.15);
+        }
+      }
+
+      const qShake = (visualMode === 3) ? (Math.exp(-modeEl * 2.7) * Math.sin(modeEl * 25.0) * 0.34) : 0;
+      const settle = (visualMode === 3) ? clamp01(modeEl / 1.35) : 0;
+      const blow   = (visualMode === 4) ? clamp01(modeEl / 1.45) : 0;
+
+      // 2. Emit 1:1 Subterranean Tunnels, Nested Inner Moon Shells, Burial 5 Timber Roof & FSP Tenon Heads!
+      const emitBox = (cx, cy, cz, sx, sy, sz, rgb, aF, aB, eA, isV) => {
+        const hx = sx*0.5, hy = sy*0.5, hz = sz*0.5;
+        const V = [
+          [cx-hx,cy-hy,cz-hz],[cx+hx,cy-hy,cz-hz],[cx+hx,cy-hy,cz+hz],[cx-hx,cy-hy,cz+hz],
+          [cx-hx,cy+hy,cz-hz],[cx+hx,cy+hy,cz-hz],[cx+hx,cy+hy,cz+hz],[cx-hx,cy+hy,cz+hz],
+        ];
+        pushPoly([V[4],V[7],V[6],V[5]], rgb, aF, aB, eA, isV);
+        pushPoly([V[0],V[1],V[2],V[3]], rgb, aF, aB, eA, isV);
+        pushPoly([V[3],V[2],V[6],V[7]], rgb, aF, aB, eA, isV);
+        pushPoly([V[1],V[0],V[4],V[5]], rgb, aF, aB, eA, isV);
+        pushPoly([V[2],V[1],V[5],V[6]], rgb, aF, aB, eA, isV);
+        pushPoly([V[0],V[3],V[7],V[4]], rgb, aF, aB, eA, isV);
+      };
+
+      for (const sm of specialMonoliths) {
+        if (sm.tRemove >= 991 && sm.tRemove <= 997 && (sm.tRemove - 990) > maxMoonShell) continue;
+        // Thin dense inner shell blocks in Clean Studio mode (since Clean Studio draws smooth nested frustums below!)
+        if (sm.tRemove >= 991 && sm.tRemove <= 996) continue;
+        if (sm.tAppear >= 0 && curU < sm.tAppear) continue;
+        const grow = sm.tAppear < 0 ? 1 : clamp01((curU - sm.tAppear) / 0.38);
+        let rgb = matBaseRGB(sm.matId, sm.stressMPa, true);
+        let dy = (1 - grow) * 3.5;
+        if (visualMode === 3 && sm.matId === MAT_TIMBER_BATRES && sm.cz > 600) { rgb = [245, 72, 68]; dy -= settle * 2.1; }
+        if (visualMode === 4 && sm.cy < 0) { rgb = [245, 72, 68]; dy -= blow * 1.8; }
+        emitBox(sm.cx + qShake * 0.4, sm.cy + dy, sm.cz, sm.sx * grow, sm.sy * grow, sm.sz * grow, rgb, isOpaque ? 1.0 : 0.80, isOpaque ? 0 : 0.18, isOpaque ? 0 : 0.55, true);
+      }
+
+      // 3. Clean Boundary-Merged Frustum Helper (draws Sun 4-Body vs Batres 5-Body, all 7 Nested Moon Shells, & 7-Tier Feathered Serpent!)
+      const drawSteppedFrustum = (cx, y0, cz, Lx, Lz, H, tiers, pBuild, matMain, matAccent, customAlpha, yaw = 0, isSun = false) => {
+        if (pBuild <= 0.002) return;
+        const aF = isOpaque ? 1.0 : (customAlpha || (isPagoda ? 0.46 : 0.20));
+        const aB = isOpaque ? 0.0 : (isPagoda ? 0.14 : 0.05);
+        const eA = isOpaque ? 0.0 : (isPagoda ? 0.36 : 0.25);
+        const maxT = Math.ceil(pBuild * tiers - 1e-6);
+
+        for (let t = 0; t < maxT; t++) {
+          const u0 = t / tiers, u1 = Math.min((t + 1) / tiers, pBuild);
+          if (u1 - u0 < 1e-4) continue;
+          const sc0 = (1.0 - 0.66 * u0) + blow * 0.26;
+          const sc1 = (1.0 - 0.66 * u1) - 0.025 + blow * 0.28;
+          const hx0 = 0.5 * Lx * sc0, hz0 = 0.5 * Lz * sc0;
+          const hx1 = 0.5 * Lx * sc1, hz1 = 0.5 * Lz * sc1;
+          const yt0 = y0 + u0 * H - blow * 12 * u0;
+          const yt1 = y0 + u1 * H - blow * 12 * u1;
+
+          const st = computeTeoStressMPa(H, Lx, hx0 * 0.4, 0.5*(u0+u1)*H, 0);
+          let rgb = matBaseRGB((t === 3 && isSun && batresMode === 1) ? MAT_TIMBER_BATRES : (t % 2 === 0 ? matMain : matAccent), st, false);
+          if (blow > 0.05) rgb = [242, 74, 68];
+
+          // South slump offset on Sun Pyramid in Mode 3
+          const sSlumpZ = (isSun && visualMode === 3) ? (-settle * 6.5 * (batresMode ? 1.35 : 0.45) * 0.5*(u0+u1)) : 0;
+          const sSlumpY = (isSun && visualMode === 3) ? (-settle * 3.4 * (batresMode ? 1.35 : 0.45) * 0.5*(u0+u1)) : 0;
+          const rgbSouth = (isSun && (visualMode === 2 || visualMode === 3)) ? [246, 132, 62] : rgb;
+
+          const rotLocal = (dx, yv, dz) => {
+            if (Math.abs(yaw) < 1e-4) return [cx + dx + qShake * (yv / 65), yv, cz + dz];
+            const ca = Math.cos(yaw), sa = Math.sin(yaw);
+            return [cx + dx*ca + dz*sa, yv, cz - dx*sa + dz*ca];
+          };
+
+          const xE0 = (cutMode === 1) ? 0 : hx0, xE1 = (cutMode === 1) ? 0 : hx1;
+          const xNE0 = (cutMode >= 1) ? 0 : hx0, xNE1 = (cutMode >= 1) ? 0 : hx1;
+
+          pushPoly([rotLocal(-hx0,yt0,-hz0), rotLocal(-hx0,yt0,hz0), rotLocal(-hx1,yt1,hz1), rotLocal(-hx1,yt1,-hz1)], rgb, aF, aB, eA);
+          pushPoly([rotLocal(xE0,yt0,-hz0+sSlumpZ), rotLocal(-hx0,yt0,-hz0+sSlumpZ), rotLocal(-hx1,yt1+sSlumpY,-hz1+sSlumpZ), rotLocal(xE1,yt1+sSlumpY,-hz1+sSlumpZ)], rgbSouth, aF, aB, eA);
+          pushPoly([rotLocal(-hx0,yt0,hz0), rotLocal(xNE0,yt0,hz0), rotLocal(xNE1,yt1,hz1), rotLocal(-hx1,yt1,hz1)], rgb, aF, aB, eA);
+          if (cutMode === 0) {
+            pushPoly([rotLocal(hx0,yt0,hz0), rotLocal(hx0,yt0,-hz0), rotLocal(hx1,yt1,-hz1), rotLocal(hx1,yt1,hz1)], rgb, aF, aB, eA);
+          } else if (cutMode === 2) {
+            pushPoly([rotLocal(hx0,yt0,0), rotLocal(hx0,yt0,-hz0), rotLocal(hx1,yt1,-hz1), rotLocal(hx1,yt1,0)], rgb, aF, aB, eA);
+          }
+          // Section cut plane showing internal Janssen cellular cajon honeycomb!
+          if (cutMode >= 1 && (isSun || tiers >= 4)) {
+            const cRGB = matBaseRGB(MAT_CAJON, st, false);
+            pushPoly([rotLocal(0,yt0,hz0), rotLocal(0,yt0,cutMode===2?0:-hz0), rotLocal(0,yt1,cutMode===2?0:-hz1), rotLocal(0,yt1,hz1)], cRGB, isOpaque ? 1.0 : 0.34, 0, eA);
+          }
+          pushPoly([rotLocal(-hx1,yt1,hz1), rotLocal(xNE1,yt1,hz1), rotLocal(xNE1,yt1,-hz1), rotLocal(-hx1,yt1,-hz1)], rgb, aF * 0.9, aB, eA);
+        }
+      };
+
+      // A. Sun Pyramid (Original 4-Body 222.7x224.8x65m + 6.2m Temple vs Batres 1906 Stripped 5-Body!)
+      const pSun = clamp01((curU - 11.0) / 12.5);
+      if (batresMode === 0) {
+        drawSteppedFrustum(SUN.cx, SUN.yBase, SUN.cz, SUN.bx, SUN.bz, SUN.h4, 4, pSun, MAT_ESTUCO, MAT_ESTUCO, null, 0, true);
+        if (curU > 23.6) emitBox(SUN.cx, SUN.yBase + 68.1, SUN.cz, 15.5, 6.2, 15.5, matBaseRGB(MAT_ESTUCO, 0.08, false), isOpaque?1:0.65, 0.15, 0.45, false);
+      } else {
+        drawSteppedFrustum(SUN.cx, SUN.yBase, SUN.cz, SUN.bx - 11.0, SUN.bz - 11.0, SUN.hBatres, 5, pSun, MAT_ANDESITE, MAT_CAJON, null, 0, true);
+      }
+      if (curU > 32.0) {
+        drawSteppedFrustum(SUN.cx - 118.0, SUN.yBase, SUN.cz, 34.0, 54.0, 17.0, 3, clamp01((curU - 32.0)/4.0), MAT_ESTUCO, MAT_TEZONTLE);
+      }
+
+      // B. Moon Pyramid: All 7 Nested Concentric Shells (B1 -> B7) glowing inside one another!
+      for (const sh of MOON_SHELLS) {
+        if (sh.id > maxMoonShell) continue;
+        const pM = clamp01((curU - sh.t0) / (sh.t1 - sh.t0));
+        const isTopVisible = (sh.id === maxMoonShell) || (curU < sh.t1 + 1.5);
+        const alpha = isTopVisible ? (isPagoda ? 0.46 : 0.22) : 0.24;
+        const m1 = (sh.id === 7) ? MAT_ESTUCO : (sh.id === 4 ? MAT_TEZONTLE : MAT_SHELL_MERC);
+        const m2 = (sh.id >= 5) ? MAT_ANDESITE : m1;
+        drawSteppedFrustum(MOON_POS.cx, MOON_POS.yBase, MOON_POS.cz, sh.ew, sh.ns, sh.h, sh.tiers, pM, m1, m2, alpha, sh.yaw, false);
+      }
+      if (maxMoonShell >= 7 && curU > 48.0) {
+        drawSteppedFrustum(MOON_POS.cx, MOON_POS.yBase, MOON_POS.cz - 74.0, 52.0, 34.0, 15.5, 5, clamp01((curU - 48.0)/3.5), MAT_ESTUCO, MAT_ANDESITE);
+      }
+
+      // C. La Ciudadela (400x400 m) & 7-Tier Feathered Serpent Pyramid + Adosada
+      const pFsp = clamp01((curU - 16.0) / 8.0);
+      drawSteppedFrustum(FSP.cx, FSP.yBase, FSP.cz, FSP.b, FSP.b, FSP.h, 7, pFsp, MAT_TEZONTLE, MAT_ANDESITE, isPagoda ? 0.56 : 0.28);
+      if (curU > 34.0) {
+        drawSteppedFrustum(FSP.cx - 35.0, FSP.yBase, FSP.cz, 24.0, 48.0, 14.8, 4, clamp01((curU - 34.0)/3.6), MAT_ESTUCO, MAT_ESTUCO);
+      }
+      if (curU > 14.5) {
+        const gC = clamp01((curU - 14.5) / 5.0), cY = CIUDADELA.yBase + 3.2 * gC;
+        emitBox(CIUDADELA.cx, cY, CIUDADELA.cz + 200, 400, 6.4 * gC, 22, matBaseRGB(MAT_ESTUCO, 0.15, false), isOpaque?1:0.38, 0.10, 0.30, false);
+        emitBox(CIUDADELA.cx, cY, CIUDADELA.cz - 200, 400, 6.4 * gC, 22, matBaseRGB(MAT_ESTUCO, 0.15, false), isOpaque?1:0.38, 0.10, 0.30, false);
+        emitBox(CIUDADELA.cx + 200, cY, CIUDADELA.cz, 22, 6.4 * gC, 376, matBaseRGB(MAT_ESTUCO, 0.15, false), isOpaque?1:0.38, 0.10, 0.30, false);
+      }
+
+      // 4. Quarry & 50 km Chingu Quicklime Import Vectors + UNAM Muon Acceptance Cone!
+      if (curU > 10.5 && quarryMode === 1 && !isMonoPaper) {
+        const pushArc = (pA, pB, lift, col) => {
+          const mid = [(pA[0]+pB[0])*0.5, Math.max(pA[1],pB[1])+lift, (pA[2]+pB[2])*0.5], pts = [];
+          for (let s = 0; s <= 14; s++) { const t = s/14, mt = 1-t; pts.push([mt*mt*pA[0]+2*mt*t*mid[0]+t*t*pB[0], mt*mt*pA[1]+2*mt*t*mid[1]+t*t*pB[1], mt*mt*pA[2]+2*mt*t*mid[2]+t*t*pB[2]]); }
+          pushLine3(pts, col, 1.35);
+        };
+        pushArc([SCORIA_QUARRY.cx, SUN.yBase - 3, SCORIA_QUARRY.cz], [SUN.cx + 45, SUN.yBase + 34, SUN.cz], 28, 'rgba(88,224,155,0.62)'); // Local tezontle scoria tunnels
+        pushArc([-520, SUN.yBase + 12, 820], [SUN.cx - 45, SUN.yBase + 42, SUN.cz], 65, 'rgba(255,142,117,0.58)'); // 40-60 km Chingu/Tula quicklime import!
+        pushArc([65, MOON_POS.yBase + 65, 1180], [MOON_POS.cx, MOON_POS.yBase + 28, MOON_POS.cz], 45, 'rgba(94,200,248,0.55)'); // Cerro Gordo andesite blocks!
+      }
+      // UNAM Cosmic-Muon Acceptance Cone from -8 m Cloverleaf Detector (x = 159.0 m, 36 m W of Sun apex!)
+      if ((visualMode === 2 || curU > 51.0) && !isMonoPaper) {
+        const det = [SUN.cx - 36.0, SUN.yBase - 8.0, SUN.cz];
+        for (const [tx, tz] of [[SUN.cx + 55, 85], [SUN.cx + 55, -85], [SUN.cx - 95, 85], [SUN.cx - 95, -85]]) {
+          pushLine3([det, [tx, SUN.yBase + 68, tz]], 'rgba(94, 200, 248, 0.45)', 1.15);
+        }
+      }
+
+      marks.sort((a, b) => a.z - b.z);
+      for (const m of marks) {
+        hctx.beginPath();
+        hctx.moveTo(m.pts[0][0], m.pts[0][1]);
+        for (let i = 1; i < m.pts.length; i++) hctx.lineTo(m.pts[i][0], m.pts[i][1]);
+        if (m.kind === 'poly') {
+          hctx.closePath(); hctx.fillStyle = m.fillCol; hctx.fill();
+          if (m.strokeCol) { hctx.strokeStyle = m.strokeCol; hctx.lineWidth = m.lw; hctx.stroke(); }
+        } else {
+          hctx.strokeStyle = m.strokeCol; hctx.lineWidth = m.lw; hctx.stroke();
+        }
+      }
+    }
+
+    function drawFrame() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth, h = window.innerHeight;
+      if (glCanvas.width !== Math.round(w * dpr) || glCanvas.height !== Math.round(h * dpr)) {
+        glCanvas.width = hudCanvas.width = Math.round(w * dpr);
+        glCanvas.height = hudCanvas.height = Math.round(h * dpr);
+      }
+
+      if (!dragging) {
+        cam.yaw   = lerp(cam.yaw,   goalCam.yaw,   0.12);
+        cam.pitch = lerp(cam.pitch, goalCam.pitch, 0.12);
+        cam.dist  = lerp(cam.dist,  goalCam.dist,  0.12);
+        for (let i = 0; i < 3; i++) cam.target[i] = lerp(cam.target[i], goalCam.target[i], 0.12);
+      }
+
+      const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+      const eye = [cam.target[0] + cam.dist * cp * sy, cam.target[1] + cam.dist * sp, cam.target[2] + cam.dist * cp * cy];
+      const viewM = mat4LookAt(eye, cam.target, cp >= 0 ? [0, 1, 0] : [0, -1, 0]);
+      const projM = mat4Perspective((38 * Math.PI) / 180, Math.max(0.2, w / Math.max(1, h)), 3.0, 9500.0);
+      const vpM = mat4Mul(projM, viewM);
+
+      glCanvas.style.opacity = engineMode ? '1' : '0';
+
+      if (engineMode && gl && prog) {
+        gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+        if (xrayMode === 3) gl.clearColor(0.91, 0.91, 0.91, 1.0);
+        else gl.clearColor(0.0, 0.0, 0.0, 1.0);
+        gl.depthMask(true);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        gl.useProgram(prog);
+        gl.uniformMatrix4fv(uLocs.uViewProj, false, vpM);
+        gl.uniform1f(uLocs.uTurn, curU);
+        gl.uniform1i(uLocs.uCutMode, cutMode);
+        gl.uniform1i(uLocs.uMaxMoonShell, maxMoonShell);
+        gl.uniform1i(uLocs.uBatresMode, batresMode);
+        gl.uniform1i(uLocs.uQuarryMode, quarryMode);
+        gl.uniform1i(uLocs.uTrueGrid, trueGrid);
+        gl.uniform1i(uLocs.uVisualMode, visualMode);
+        gl.uniform1f(uLocs.uModeElapsed, Math.max(0, animTime - modeTriggerTime));
+        gl.uniform1i(uLocs.uXrayMode, xrayMode);
+
+        gl.bindVertexArray(vao);
+        if (xrayMode === 1 || xrayMode === 2) {
+          gl.disable(gl.BLEND); gl.depthMask(true);
+          gl.uniform1i(uLocs.uPass, 1);
+          gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, totalInstances);
+
+          gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+          gl.uniform1i(uLocs.uPass, 2);
+          gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, totalInstances);
+          gl.depthMask(true); gl.disable(gl.BLEND);
+        } else {
+          gl.disable(gl.BLEND); gl.depthMask(true);
+          gl.uniform1i(uLocs.uPass, 0);
+          gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, totalInstances);
+        }
+        gl.bindVertexArray(null);
+      }
+
+      hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!engineMode) drawCleanArchitecturalStudy(hctx, w, h, eye, viewM, vpM);
+      else hctx.clearRect(0, 0, w, h);
+
+      const drawHudArrow = (pA, pB, col) => {
+        const a = projectWorldToHUD(pA, vpM, w, h), b = projectWorldToHUD(pB, vpM, w, h);
+        if (!a || !b) return;
+        const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+        if (L < 6) return;
+        const ux = dx / L, uy = dy / L;
+        hctx.save();
+        hctx.strokeStyle = col; hctx.fillStyle = col; hctx.lineWidth = 2.1;
+        hctx.beginPath(); hctx.moveTo(a[0], a[1]); hctx.lineTo(b[0], b[1]); hctx.stroke();
+        hctx.beginPath(); hctx.moveTo(b[0], b[1]);
+        hctx.lineTo(b[0] - ux * 8 - uy * 4.2, b[1] - uy * 8 + ux * 4.2);
+        hctx.lineTo(b[0] - ux * 8 + uy * 4.2, b[1] - uy * 8 - ux * 4.2);
+        hctx.closePath(); hctx.fill();
+        hctx.restore();
+      };
+
+      const drawTag = (p3, text, col = '#ffffff') => {
+        const s = projectWorldToHUD(p3, vpM, w, h);
+        if (!s || s[0] < -80 || s[0] > w + 80 || s[1] < -40 || s[1] > h + 40) return;
+        hctx.save();
+        hctx.font = '500 11.5px -apple-system, BlinkMacSystemFont, sans-serif';
+        hctx.textAlign = 'center';
+        const tw = hctx.measureText(text).width + 12;
+        hctx.fillStyle = 'rgba(6, 7, 10, 0.74)';
+        hctx.fillRect(s[0] - tw * 0.5, s[1] - 11, tw, 17);
+        hctx.fillStyle = col;
+        hctx.fillText(text, s[0], s[1] + 1);
+        hctx.restore();
+      };
+
+      // Subterranean Kirsch tepetate arch diversion vectors
+      const vaultsVis = (xrayMode === 1 || xrayMode === 2) || (cutMode >= 1);
+      if (vaultsVis && curU > 15 && xrayMode !== 3) {
+        const clov = [SUN.cx - 36.0, SUN.yBase - 5.0, SUN.cz];
+        drawHudArrow([SUN.cx - 36.0, SUN.yBase + 28.0, SUN.cz], clov, '#f2c16b');
+        drawHudArrow(clov, [SUN.cx - 36.0, SUN.yBase - 12.0, SUN.cz + 14.0], '#58e09b');
+        drawHudArrow(clov, [SUN.cx - 36.0, SUN.yBase - 12.0, SUN.cz - 14.0], '#58e09b');
+      }
+
+      // 1:1 CROSS-CIVILIZATION METRIC SCALE GHOSTS (Key S — Khufu 230.3x146.6 m, Caral Mayor 153.5x28 m, Delphi Apollo 60.3x23.8 m, 1.70 m Pythia & 100 m bar!)
+      if (scaleGhost) {
+        const drawWire = (cx, y0, cz, L, W, H, topR, col) => {
+          const hx0 = 0.5*L, hz0 = 0.5*W, hx1 = hx0*topR, hz1 = hz0*topR, y1 = y0 + H;
+          const B = [[cx-hx0,y0,cz-hz0],[cx+hx0,y0,cz-hz0],[cx+hx0,y0,cz+hz0],[cx-hx0,y0,cz+hz0],[cx-hx0,y0,cz-hz0]];
+          const T = [[cx-hx1,y1,cz-hz1],[cx+hx1,y1,cz-hz1],[cx+hx1,y1,cz+hz1],[cx-hx1,y1,cz+hz1],[cx-hx1,y1,cz-hz1]];
+          const strokeP = pts => {
+            hctx.save(); hctx.strokeStyle = col; hctx.lineWidth = 1.6; hctx.setLineDash([5, 4]);
+            hctx.beginPath(); let ok = false;
+            for (const p of pts) { const s = projectWorldToHUD(p, vpM, w, h); if (!s) continue; if (!ok) { hctx.moveTo(s[0],s[1]); ok=true; } else hctx.lineTo(s[0],s[1]); }
+            if (ok) hctx.stroke(); hctx.restore();
+          };
+          strokeP(B); if (topR > 0.02) strokeP(T);
+          for (let i = 0; i < 4; i++) strokeP([B[i], T[i]]);
+        };
+        // Superimpose Khufu directly over/beside Sun Pyramid (same ~225-230 m square base, 2.26x taller!)
+        drawWire(SUN.cx, SUN.yBase, SUN.cz, 230.35, 230.35, 146.6, 0.01, 'rgba(242, 193, 107, 0.78)');
+        drawTag([SUN.cx, SUN.yBase + 150.0, SUN.cz], '1:1 GHOST · Giza Khufu (230.35×146.6 m — same base as Sun Pyramid, 2.26× taller!)', '#f2c16b');
+        drawWire(-145, SUN.yBase, 0, 153.5, 109.4, 28.0, 0.42, 'rgba(88, 224, 155, 0.80)');
+        drawTag([-145, SUN.yBase + 32.0, 0], '1:1 GHOST · Caral Pirámide Mayor (153.5×109.4×28.0 m)', '#58e09b');
+        drawWire(0, SUN.yBase, -85, 60.32, 23.82, 13.8, 1.0, 'rgba(94, 200, 248, 0.90)');
+        drawTag([0, SUN.yBase + 17.5, -85], '1:1 GHOST · Delphi Temple of Apollo (60.32×23.82×13.8 m) + 1.70 m Pythia', '#5ec8f8');
+        drawHudArrow([-50, SUN.yBase + 1.5, -135], [50, SUN.yBase + 1.5, -135], '#58e09b');
+        drawTag([0, SUN.yBase + 5.0, -135], '100.00 m Surveyed Scale Bar (= 120.48 TMU @ 0.83 m · 10,000 UE cm)', '#58e09b');
+      }
+
+      if (engineMode || (curU < 0.45 && xrayMode !== 3)) {
+        if (curU < 0.45) {
+          drawTag([0, 42, 200], 'Turn 0.0 BEFORE · Copernicus GLO-30 Cerro Gordo (+3,055.3 m ASL) & untouched tepetate piedmont', '#f2c16b');
+        } else if (engineMode) {
+          drawTag([0, 620, 4200], 'Cerro Gordo Volcano [Copernicus GLO-30 · +3,055.3 m ASL · True Northern Horizon Anchor]', '#5ec8f8');
+          drawTag([SUN.cx, SUN.yBase + 76, SUN.cz], `PIRÁMIDE DEL SOL [222.7×224.8 m · 2.133 Mt · ${batresMode ? 'Batres 1906 5-Body Stripped' : 'Original 4-Body Estuco'}]`, '#ffffff');
+          drawTag([SUN.cx - 36, SUN.yBase - 12, SUN.cz], '−8 m Cloverleaf Cave (36 m W of axis) + UNAM Muon Cone (20% S Δρ)', '#5ec8f8');
+          drawTag([MOON_POS.cx, MOON_POS.yBase + 52, MOON_POS.cz], `PIRÁMIDE DE LA LUNA [Shells 1→${maxMoonShell} · 0.776 Mt · −15 m ERT Cave]`, '#ffffff');
+          drawTag([FSP.cx, FSP.yBase + 27, FSP.cz], 'FEATHERED SERPENT (65×65 m · 7 Tiers · Tezontle Lajas + −15 m Tlalocan Mercury Tunnel)', '#ffb3a3');
+        }
+      }
+
+      updateHudText();
+    }
+
+    function updateHudText() {
+      document.getElementById('lbl-turn').textContent = `T ${curU.toFixed(1)} / 60`;
+      const scEl = document.getElementById('scrub');
+      if (document.activeElement !== scEl) scEl.value = curU.toFixed(2);
+
+      const fSun = clamp01((curU - 11.0) / 12.5);
+      const fMoon = clamp01((curU - 8.0) / 42.5) * (maxMoonShell === 7 ? 1 : (maxMoonShell === 4 ? 0.198 : 0.0035));
+      const fFsp = clamp01((curU - 16.0) / 8.0);
+      const totVol = Math.round(1184828 * fSun + 426628 * fMoon + 47214 * fFsp);
+      const totMt  = (2.133 * fSun + 0.776 * fMoon + 0.091 * fFsp).toFixed(2);
+
+      document.getElementById('hud-counts').innerHTML =
+        `${STRICT_1TO1 ? 'Strict 1:1 Surveyed Edition' : 'Smooth Studio Edition'} (<strong>${totalInstances.toLocaleString()}</strong> GPU blocks; tunnels &amp; shells <strong>1:1</strong>) · Copernicus GLO-30 DEM (<code>2,274–3,055.3 m ASL</code>) · Built: <strong>${totVol.toLocaleString()} / 1,658,670 m³</strong> (<strong>${totMt} / 3.00 Mt</strong>)`;
+
+      let integrityHTML = '';
+      if (visualMode === 4) {
+        integrityHTML =
+          `<div>[1D BOUND] No Cellular Cajones: <span class="fail">✗ 11.11 MN/m RANKINE BLOWOUT (347 kPa bursts outer veneer!)</span></div>` +
+          `<div>[COUNTERFACTUAL] Khufu (3.31 MPa) on Tepetate: <span class="fail">✗ 8.74 MPa &gt; 3.8–6.5 MPa CRUSHES −8 m TUNNEL (SF 0.43×)</span></div>` +
+          `<div>Proof: <strong>64 m earth-core Sun Pyramid required 4 m Janssen cajones &amp; broad 32.5° slope for tepetate</strong></div>`;
+      } else if (visualMode === 3) {
+        integrityHTML =
+          `<div>[SEEN · MUON] 20% South Density Deficit (Aguilar 2014): <span class="warn">Stripped 46° South skin SF 0.74× (slumps!) vs North SF 2.62×</span></div>` +
+          `<div>Moon Burial 5 Flat Timber Roof: <span class="fail">✗ Fungal rot 21.4 → 70.8 MPa (SF 1.63× → 0.17× caved in!)</span></div>` +
+          `<div>Kirsch Tepetate Tunnels &amp; 0.22g Tenons: <span class="ok">✓ Arched Tunnels SF 1.46–3.77× · Serpent Tenons SF 1.77×</span></div>`;
+      } else {
+        integrityHTML =
+          `<div>[1D BOUND] 4 m Janssen Cajones: <strong>347 → 39.7 kPa</strong> (<span class="ok">✓ 8.76× Lateral Pressure Cut</span>)</div>` +
+          `<div>[1D BOUND] Tezontle Lajas (1.08 t/m³) &amp; 1.8 t Tenons: <strong>0.31 / 0.41 MPa</strong> (<span class="ok">✓ SF 39.1× / Overturn 2.72×</span>)</div>` +
+          `<div>[1D BOUND] Tepetate Tunnels &amp; Bearing: <strong>2.61 / 1.72 MPa wall hoop</strong> (<span class="ok">✓ SF 1.46–3.77× · Base SF 3.4–8.0×</span>)</div>` +
+          `<div>[SEAM] Sun Profile &amp; Grid: <span class="gran">${batresMode ? 'Batres 1906 Stripped 5-Body' : 'Original 4-Body Chingú Estuco'} · ${trueGrid ? '15.42° E-of-N Grid' : 'Aligned Cut'}</span></div>`;
+      }
+      if (scaleGhost) {
+        const tx = cam.target[0], ty = cam.target[1], tz = cam.target[2];
+        integrityHTML += `<div>[1:1 SCALE/DEM] Elevation: <strong>+${(2281 + ty).toFixed(1)} m ASL</strong> · 1.000 m = 1.205 TMU (0.83 m) = 100 UE cm</div>` +
+          `<div>WebGL2 <code>(${tx.toFixed(1)}, ${ty.toFixed(1)}, ${tz.toFixed(1)}) m</code> = Blender <code>(${tx.toFixed(1)}, ${(-tz).toFixed(1)}, ${ty.toFixed(1)}) m</code> = UE <code>(${(-tz*100).toFixed(0)}, ${(tx*100).toFixed(0)}, ${(ty*100).toFixed(0)}) cm</code></div>`;
+      }
+      document.getElementById('hud-integrity').innerHTML = integrityHTML;
+
+      let cap = '';
+      if (curU < 0.45) {
+        cap = 'Turn 0.0 · BEFORE: Untouched Copernicus GLO-30 San Juan volcanic piedmont (+2,281 m) rising to Cerro Gordo (+3,055.3 m ASL) — zero tunnels, zero mounds';
+      } else if (curU < 8.0) {
+        cap = 'Turns 0–8 · Subterranean Underworld & Quarry Tunnels: −8 m Sun cloverleaf cave (36 m W of axis), −15 m Tlalocan mercury tunnel, −15 m Moon cave & Río San Juan';
+      } else if (curU < 24.0) {
+        cap = 'Turns 8–24 · Early Moon Shells (B1→B3), Unified 2.13 Mt Sun Pyramid (4 m Janssen Cajones) & 7-Tier Feathered Serpent Pyramid with Tezontle-Backed Lajas';
+      } else if (curU < 37.5) {
+        cap = 'Turns 24–37 · Moon Building 4 State Leap (~3× linear / 9× area / 20–27× volume + Burials 2 & 6), Building 5 (first talud-tablero) & Adosada Concealment';
+      } else if (curU < 51.0) {
+        cap = 'Turns 37–51 · Moon Buildings 6 & 7 Concentric Completion (0.776 Mt, Burial 5 timber tomb & 5-tier Moon Adosada) framed directly under Cerro Gordo';
+      } else {
+        cap = `Turns 51–60 · Complete 15.4° Teotihuacan Triad (3.00 Mt) + UNAM Cosmic-Muon Tracker Cone (20% South Density Deficit · ${batresMode ? 'Batres 1906 5-Body' : 'Original 4-Body Estuco'})`;
+      }
+      document.getElementById('cap-main').textContent = cap;
+      document.getElementById('cap-sub').textContent =
+        'Row 1 flies from Cerro Gordo & 7-Shell Moon cutaway into Sun Cajones & −15 m Tlalocan Mercury Tunnel · Row 2 tests Muon S-Slump, Burial 5 Rot & 1:1 Scale Ghosts';
+    }
+
+    let lastTs = null;
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.max(0, Math.min((ts - lastTs) / 1000, 0.05));
+      lastTs = ts;
+      animTime += dt;
+      if (playing && !dragging) curU = ((curU + dt * 1.25 * speedMul) % PERIOD + PERIOD) % PERIOD;
+      drawFrame();
+      requestAnimationFrame(tick);
+    }
+
+    glCanvas.addEventListener('pointerdown', e => { dragging = true; dragStart = { x: e.clientX, y: e.clientY }; glCanvas.setPointerCapture(e.pointerId); });
+    glCanvas.addEventListener('pointermove', e => {
+      if (!dragging || !dragStart) return;
+      const upSign = Math.cos(cam.pitch) >= 0 ? 1 : -1;
+      cam.yaw   -= (e.clientX - dragStart.x) * 0.006 * upSign;
+      cam.pitch = Math.max(-0.22, Math.min(1.42, cam.pitch + (e.clientY - dragStart.y) * 0.006));
+      goalCam.yaw = cam.yaw; goalCam.pitch = cam.pitch;
+      dragStart = { x: e.clientX, y: e.clientY };
+    });
+    glCanvas.addEventListener('pointerup', () => { dragging = false; });
+    glCanvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      cam.dist = Math.max(24, Math.min(3400, cam.dist * (e.deltaY > 0 ? 1.07 : 0.93)));
+      goalCam.dist = cam.dist;
+    }, { passive: false });
+
+    function syncBtns() {
+      document.getElementById('btn-play').textContent = playing ? 'Pause' : 'Play';
+      document.getElementById('btn-speed').textContent = `${speedMul}×`;
+      for (const k of ['avenue', 'moon', 'sun', 'ciudadela', 'tlalocan']) {
+        document.getElementById('cam-' + k).classList.toggle('on', activeCamKey === k);
+      }
+      for (const m of [1, 2, 3, 4]) {
+        document.getElementById('mode-' + m).classList.toggle('on', visualMode === m);
+      }
+      document.body.classList.toggle('paper-bg', xrayMode === 3);
+      document.body.classList.toggle('engine-off', !engineMode);
+
+      const xrayNames = { 1: 'Fill · Pagoda Semi-Opaque', 0: 'Fill · Sculptural (shapes3d)', 3: 'Fill · shapes3d Paper', 2: 'Fill · Light X-Ray' };
+      document.getElementById('btn-xray').textContent = xrayNames[xrayMode];
+
+      const eBtn = document.getElementById('btn-engine');
+      eBtn.textContent = engineMode ? 'Game Engine · on' : 'Game Engine · off';
+      eBtn.classList.toggle('pin', Boolean(engineMode));
+
+      const cutNames = ['Cut · Whole (360°)', 'Cut · Meridian (All 3)', 'Cut · Quarter (All 3)'];
+      const cBtn = document.getElementById('btn-cut');
+      cBtn.textContent = cutNames[cutMode];
+      cBtn.classList.toggle('on', cutMode > 0);
+
+      const shBtn = document.getElementById('btn-shells');
+      shBtn.textContent = maxMoonShell === 7 ? 'Moon Shells · All 7' : (maxMoonShell === 4 ? 'Moon Shells · Peel to B4' : 'Moon Shells · B1 Core');
+      shBtn.classList.toggle('pin', maxMoonShell < 7);
+
+      const bBtn = document.getElementById('btn-batres');
+      bBtn.textContent = batresMode ? 'Sun · Batres 1906 (5-Body)' : 'Sun · Original 4-Body';
+      bBtn.classList.toggle('pin', Boolean(batresMode));
+
+      const qBtn = document.getElementById('btn-quarry');
+      qBtn.textContent = quarryMode ? 'Quarries · Scoria + 50km Lime' : 'Model · Heyden Natural Cave';
+      qBtn.classList.toggle('pin', !quarryMode);
+
+      const gBtn = document.getElementById('btn-grid');
+      gBtn.textContent = trueGrid ? 'Grid · True 15.4° E-of-N' : 'Grid · Cardinal Aligned';
+      gBtn.classList.toggle('on', Boolean(trueGrid));
+
+      document.getElementById('btn-scale').classList.toggle('pin', Boolean(scaleGhost));
+      document.getElementById('btn-before').classList.toggle('pin', !playing && curU < 0.45);
+      document.getElementById('btn-audit').classList.toggle('on', auditOpen);
+      document.getElementById('audit-drawer').classList.toggle('open', auditOpen);
+    }
+
+    document.getElementById('btn-play').addEventListener('click', () => { playing = !playing; syncBtns(); });
+    document.getElementById('btn-prev').addEventListener('click', () => { curU = (curU + PERIOD - 1) % PERIOD; syncBtns(); });
+    document.getElementById('btn-next').addEventListener('click', () => { curU = (curU + 1) % PERIOD; syncBtns(); });
+    document.getElementById('scrub').addEventListener('input', e => { curU = parseFloat(e.target.value) || 0; syncBtns(); });
+    document.getElementById('btn-speed').addEventListener('click', () => { speedIdx = (speedIdx + 1) % SPEEDS.length; speedMul = SPEEDS[speedIdx]; syncBtns(); });
+
+    document.getElementById('cam-avenue').addEventListener('click',    () => flyToCam('avenue'));
+    document.getElementById('cam-moon').addEventListener('click',      () => { if (curU < 45) curU = 52.5; flyToCam('moon'); });
+    document.getElementById('cam-sun').addEventListener('click',       () => { if (curU < 24) curU = 52.5; flyToCam('sun'); });
+    document.getElementById('cam-ciudadela').addEventListener('click', () => { if (curU < 24) curU = 52.5; flyToCam('ciudadela'); });
+    document.getElementById('cam-tlalocan').addEventListener('click',  () => { if (curU < 24) curU = 52.5; flyToCam('tlalocan'); });
+
+    for (const m of [1, 2, 3, 4]) {
+      document.getElementById('mode-' + m).addEventListener('click', () => { visualMode = m; modeTriggerTime = animTime; syncBtns(); });
+    }
+    const FILL_CYCLE = [1, 0, 3, 2];
+    document.getElementById('btn-xray').addEventListener('click', () => {
+      xrayMode = FILL_CYCLE[(FILL_CYCLE.indexOf(xrayMode) + 1) % FILL_CYCLE.length];
+      if ((xrayMode === 0 || xrayMode === 3) && (activeCamKey === 'moon' || activeCamKey === 'sun') && cutMode === 0) cutMode = 1;
+      syncBtns();
+    });
+    document.getElementById('btn-engine').addEventListener('click', () => { engineMode = engineMode ? 0 : 1; syncBtns(); });
+    document.getElementById('btn-cut').addEventListener('click',    () => { cutMode = (cutMode + 1) % 3; syncBtns(); });
+    document.getElementById('btn-shells').addEventListener('click', () => {
+      maxMoonShell = SHELL_CYCLE[(SHELL_CYCLE.indexOf(maxMoonShell) + 1) % SHELL_CYCLE.length];
+      if (curU < 48) curU = 52.5;
+      flyToCam('moon');
+    });
+    document.getElementById('btn-batres').addEventListener('click', () => { batresMode = batresMode ? 0 : 1; syncBtns(); });
+    document.getElementById('btn-quarry').addEventListener('click', () => { quarryMode = quarryMode ? 0 : 1; syncBtns(); });
+    document.getElementById('btn-grid').addEventListener('click',   () => { trueGrid = trueGrid ? 0 : 1; flyToCam(activeCamKey); });
+    document.getElementById('btn-scale').addEventListener('click',  () => { scaleGhost = scaleGhost ? 0 : 1; if (scaleGhost && !engineMode) engineMode = 1; syncBtns(); });
+    document.getElementById('btn-before').addEventListener('click', () => { curU = 0.0; playing = false; flyToCam('avenue'); syncBtns(); });
+    document.getElementById('btn-audit').addEventListener('click',  () => { auditOpen = !auditOpen; syncBtns(); });
+
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space') { e.preventDefault(); playing = !playing; syncBtns(); }
+      else if (e.code === 'ArrowRight') { curU = (curU + 1) % PERIOD; syncBtns(); }
+      else if (e.code === 'ArrowLeft')  { curU = (curU + PERIOD - 1) % PERIOD; syncBtns(); }
+      else if (e.key === '1') { visualMode = 1; modeTriggerTime = animTime; syncBtns(); }
+      else if (e.key === '2') { visualMode = 2; modeTriggerTime = animTime; syncBtns(); }
+      else if (e.key === '3') { visualMode = 3; modeTriggerTime = animTime; syncBtns(); }
+      else if (e.key === '4') { visualMode = 4; modeTriggerTime = animTime; syncBtns(); }
+      else if (e.key === 'f' || e.key === 'F' || e.key === 'v' || e.key === 'V') document.getElementById('btn-xray').click();
+      else if (e.key === 'e' || e.key === 'E') document.getElementById('btn-engine').click();
+      else if (e.key === 'g' || e.key === 'G') document.getElementById('cam-avenue').click();
+      else if (e.key === 'k' || e.key === 'K') document.getElementById('cam-moon').click();
+      else if (e.key === 'p' || e.key === 'P') document.getElementById('cam-sun').click();
+      else if (e.key === 'h' || e.key === 'H') document.getElementById('cam-ciudadela').click();
+      else if (e.key === 'n' || e.key === 'N') document.getElementById('cam-tlalocan').click();
+      else if (e.key === 'c' || e.key === 'C') document.getElementById('btn-cut').click();
+      else if (e.key === 'x' || e.key === 'X') document.getElementById('btn-shells').click();
+      else if (e.key === 'b' || e.key === 'B') document.getElementById('btn-batres').click();
+      else if (e.key === 'q' || e.key === 'Q') document.getElementById('btn-quarry').click();
+      else if (e.key === 'm' || e.key === 'M') document.getElementById('btn-grid').click();
+      else if (e.key === 's' || e.key === 'S') document.getElementById('btn-scale').click();
+      else if (e.key === '0') document.getElementById('btn-before').click();
+      else if (e.key === 'a' || e.key === 'A') document.getElementById('btn-audit').click();
+    });
+
+    syncBtns();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

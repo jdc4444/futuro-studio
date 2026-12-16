@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rosetta Geometry · Voice · Lineage · Primitives · Math</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      color: #f3f3f4;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    canvas#world {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas#world:active { cursor: grabbing; }
+
+    /* Top-left minimal binary / state counter */
+    .hud-tl {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.72);
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .dots { display: inline-flex; align-items: center; gap: 4px; }
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      background: transparent;
+      transition: background 220ms ease;
+    }
+    .dot.on { background: #ffffff; border-color: #ffffff; }
+
+    .hud-tr {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.44);
+      letter-spacing: 0.03em;
+      pointer-events: none;
+    }
+
+    /* Bottom-center quiet caption + whisper mode switcher + two-row icon dock */
+    .bottom-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      pointer-events: none;
+    }
+    .caption {
+      text-align: center;
+      padding: 0 20px;
+      min-height: 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+    .cap-main {
+      font-size: 14px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.92);
+      letter-spacing: 0.02em;
+    }
+    .cap-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.48);
+      letter-spacing: 0.02em;
+    }
+
+    .mode-strip {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      pointer-events: auto;
+    }
+    .sub-strip {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      pointer-events: auto;
+      margin-top: -4px;
+    }
+    .sub-strip.show { display: flex; }
+    .sub-btn {
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      letter-spacing: 0.03em;
+      color: rgba(255, 255, 255, 0.44);
+      cursor: pointer;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+    .sub-btn:hover { color: rgba(255, 255, 255, 0.86); border-color: rgba(255, 255, 255, 0.36); }
+    .sub-btn.on { color: #ffffff; border-color: rgba(255, 255, 255, 0.65); }
+    .mode-btn {
+      background: none;
+      border: none;
+      padding: 2px 0 4px;
+      font-family: inherit;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.36);
+      cursor: pointer;
+      position: relative;
+      transition: color 160ms ease;
+    }
+    .mode-btn:hover { color: rgba(255, 255, 255, 0.78); }
+    .mode-btn.on { color: rgba(255, 255, 255, 0.96); }
+    .mode-btn.on::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #ffffff;
+      transform: translateX(-50%);
+    }
+
+    .dock-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      pointer-events: auto;
+    }
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.34);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+    .icon-btn:hover { color: rgba(255, 255, 255, 0.92); }
+    .icon-btn.on { color: rgba(255, 255, 255, 0.92); }
+    .icon-btn.framed {
+      width: 34px;
+      height: 34px;
+      border: 1px dashed rgba(255, 255, 255, 0.45);
+      color: rgba(255, 255, 255, 0.95);
+    }
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="world" aria-label="3D Rosetta and binary carry geometry around empty zero origin"></canvas>
+
+  <!-- Top-left minimal binary state indicator -->
+  <div class="hud-tl">
+    <span id="hud-dots" class="dots"></span>
+    <span id="hud-bits">0100</span>
+    <span id="hud-mode" style="color:rgba(255,255,255,0.44)">· Voice</span>
+  </div>
+  <div id="hud-tr" class="hud-tr">objective · IPA articulation</div>
+
+  <!-- Bottom caption + whisper mode switcher + minimalist icon dock -->
+  <div class="bottom-wrap">
+    <div class="caption">
+      <div id="cap-main" class="cap-main">3D · Voice · 4 articulation lobes</div>
+      <div id="cap-sub" class="cap-sub">lips · tongue-tip · open throat · velar (||v|| = 1)</div>
+    </div>
+
+    <!-- Whisper mode selector: strictly separates Voice, Lineage, Primitives, Math, Relation, and RPS -->
+    <div class="mode-strip" role="tablist" aria-label="Geometry spaces">
+      <button class="mode-btn" data-mode="0" title="0D empty origin (Key 1)">0</button>
+      <button class="mode-btn" data-mode="1" title="Objective IPA vocal-tract geometry (Key 2)">Voice</button>
+      <button class="mode-btn" data-mode="2" title="Strictly verified genetic cognates only (Key 3)">Lineage</button>
+      <button class="mode-btn" data-mode="3" title="Interpretive 4 physical primitives: Cut · Stone · Cover · Voice (Key 4)">Primitives</button>
+      <button class="mode-btn" data-mode="4" title="Exact binary carry cube {0,1}³ (Key 5)">Math</button>
+      <button class="mode-btn" data-mode="5" title="Cross-space Relation: Mouth (IPA) + Primitives + Lineage (Key 6)">Relation</button>
+      <button class="mode-btn on" data-mode="6" title="Pure Z₃ Rock–Paper–Scissors Lightcone: Hand A vs Hand B across 0 (Key 7)">RPS</button>
+    </div>
+
+    <!-- Relation / RPS sub-toggle -->
+    <div id="rel-strip" class="sub-strip" role="group" aria-label="Relation and RPS controls">
+      <button class="sub-btn" data-rel="stella" title="Interlocked dual stella octangula inside {0,1}³ (Key S)">Stella · 35/36</button>
+      <button class="sub-btn on" data-rel="lightcone" title="True apex-to-apex tip-to-tip lightcone touching at 0 (Key L)">Lightcone · tip-to-tip</button>
+      <button class="sub-btn" data-rel="nested" title="Concentric co-aligned 1-to-1 stress test (Key N)">Nested · 14/36</button>
+      <button id="btn-lc-rps" class="sub-btn on" title="Step 120° Z₃ cycle: Tie -> Hand A wins -> Hand B wins (Key R)">Z₃ · 0°</button>
+      <button id="btn-lc-inv" class="sub-btn on" title="Toggle Z₂ point-inverted (−p, 60°) vs mirrored (y → −y) lower cone (Key I)">Z₂ · mirror</button>
+    </div>
+
+    <!-- Row 1: Layer toggles -->
+    <div class="dock-row" role="group" aria-label="Drawing layers">
+      <button id="tog-hull" class="icon-btn on" title="Outer wireframe (white)" aria-label="Outer wireframe">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+      </button>
+      <button id="tog-core" class="icon-btn on" title="Inner amber core (cognates / dual octahedron)" aria-label="Inner amber core">
+        <svg viewBox="0 0 24 24"><polygon points="12 4 20 18 4 18"/></svg>
+      </button>
+      <button id="tog-edges" class="icon-btn on" title="Steel-blue diagonals" aria-label="Steel-blue diagonals">
+        <svg viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/></svg>
+      </button>
+      <button id="tog-shells" class="icon-btn on" title="Concentric shells" aria-label="Concentric shells">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg>
+      </button>
+      <button id="tog-labels" class="icon-btn" title="Show whisper labels" aria-label="Show whisper labels">
+        <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="17" x2="14" y2="17"/></svg>
+      </button>
+      <button id="tog-orbit" class="icon-btn on" title="Auto-orbit" aria-label="Auto-orbit">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-24 12 12)"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+      </button>
+    </div>
+
+    <!-- Row 2: Tour playback -->
+    <div class="dock-row" role="group" aria-label="Tour playback">
+      <button id="btn-prev" class="icon-btn" title="Previous space (←)" aria-label="Previous space">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button id="btn-play" class="icon-btn framed" title="Auto-tour Play / Pause (Space)" aria-label="Play or Pause tour">
+        <svg id="ico-play" viewBox="0 0 24 24"><polygon points="8 5 19 12 8 19" fill="currentColor"/></svg>
+      </button>
+      <button id="btn-next" class="icon-btn" title="Next space (→)" aria-label="Next space">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // --- OBJECTIVE FEATURE BASIS (IPA + LANGUAGE FAMILY + VERIFIED COGNATES) ---
+    const FEATURES = [
+      { id: 'pLab', ch: 'ipa', lbl: 'lips' },
+      { id: 'pCor', ch: 'ipa', lbl: 'tongue-tip' },
+      { id: 'pVel', ch: 'ipa', lbl: 'velar' },
+      { id: 'pOpn', ch: 'ipa', lbl: 'open throat' },
+      { id: 'mStp', ch: 'ipa', lbl: 'stop' },
+      { id: 'mFri', ch: 'ipa', lbl: 'fricative' },
+      { id: 'mNas', ch: 'ipa', lbl: 'nasal' },
+      { id: 'mRho', ch: 'ipa', lbl: 'rhotic' },
+      { id: 'mLat', ch: 'ipa', lbl: 'lateral' },
+      { id: 'mGld', ch: 'ipa', lbl: 'glide/vowel' },
+      { id: 'vVcd', ch: 'ipa', lbl: 'voiced' },
+      { id: 'fPIE',  ch: 'fam', lbl: 'Indo-European' },
+      { id: 'fSem',  ch: 'fam', lbl: 'Semitic' },
+      { id: 'fSino', ch: 'fam', lbl: 'Sino-Tibetan' },
+      { id: 'fEgy',  ch: 'fam', lbl: 'Egyptian' },
+      { id: 'fBab',  ch: 'fam', lbl: 'Nursery' },
+      { id: 'cEl',   ch: 'cog', lbl: 'Sem *ʔil-' },
+      { id: 'cYah',  ch: 'cog', lbl: 'Sem h-w-y' },
+      { id: 'cAb',   ch: 'cog', lbl: 'Sem *ʔab-' },
+      { id: 'cDhe',  ch: 'cog', lbl: 'PIE *dʰeh₁-' },
+      { id: 'cMeh',  ch: 'cog', lbl: 'PIE *méh₁-' },
+      { id: 'cGno',  ch: 'cog', lbl: 'PIE *ǵneh₃-' },
+    ];
+    const fMap = Object.fromEntries(FEATURES.map(f => [f.id, f]));
+
+    const LOBE_NAMES = ['Lips', 'Tongue-tip', 'Open throat', 'Velar'];
+    const PRIM_NAMES = ['Cut', 'Stone', 'Cover', 'Voice'];
+    // Regular tetrahedron vertices on r = 0.98 for the 4 interpretive primitives
+    const PRIM_VERTS = [
+      [ 0.565,  0.565,  0.565], // 0: Cut
+      [ 0.565, -0.565, -0.565], // 1: Stone
+      [-0.565,  0.565, -0.565], // 2: Cover
+      [-0.565, -0.565,  0.565], // 3: Voice
+    ];
+
+    // 36 Rosetta words:
+    //   lobe = objective IPA place (0 Lips, 1 Tongue-tip, 2 Open throat, 3 Velar)
+    //   prim = interpretive physical primitive (0 Cut, 1 Stone, 2 Cover, 3 Voice) — ONLY used in Primitives mode!
+    const TERMS = [
+      { lbl: '無 *ma',     ipa: '/ma/ · Old Chinese',    lobe: 0, prim: 2, cog: false, f: ['pLab','mNas','vVcd','fSino'] },
+      { lbl: '道 *lˤuʔ',   ipa: '/lˤ/ · Old Chinese',    lobe: 1, prim: 0, cog: false, f: ['pCor','mLat','vVcd','fSino'] },
+      { lbl: '反 *panʔ',   ipa: '/p/ · Old Chinese',     lobe: 0, prim: 0, cog: false, f: ['pLab','mStp','fSino'] },
+      { lbl: 'El',         ipa: '/ʔ/ · Semitic',         lobe: 2, prim: 2, cog: true,  f: ['pOpn','mStp','fSem','cEl'] },
+      { lbl: 'Ilah',       ipa: '/ʔ/ · Semitic',         lobe: 2, prim: 2, cog: true,  f: ['pOpn','mStp','fSem','cEl'] },
+      { lbl: 'Yah',        ipa: '/j/ · Hebrew',          lobe: 2, prim: 3, cog: true,  f: ['pOpn','mGld','vVcd','fSem','cYah'] },
+      { lbl: 'יהוה',       ipa: '/j/ · Hebrew',          lobe: 2, prim: 3, cog: true,  f: ['pOpn','mGld','vVcd','fSem','cYah'] },
+      { lbl: 'Abraham',    ipa: '/ʔ/ · Semitic',         lobe: 2, prim: 1, cog: true,  f: ['pOpn','mStp','fSem','cAb'] },
+      { lbl: 'Amen',       ipa: '/ʔ/ · Hebrew',          lobe: 2, prim: 3, cog: false, f: ['pOpn','mStp','fSem'] },
+      { lbl: 'Belimah',    ipa: '/b/ · Hebrew',          lobe: 0, prim: 2, cog: false, f: ['pLab','mStp','vVcd','fSem'] },
+      { lbl: 'Da’at',      ipa: '/d/ · Hebrew',          lobe: 1, prim: 3, cog: false, f: ['pCor','mStp','vVcd','fSem'] },
+      { lbl: 'Tiferet',    ipa: '/t/ · Hebrew',          lobe: 1, prim: 1, cog: false, f: ['pCor','mStp','fSem'] },
+      { lbl: 'Malkhut',    ipa: '/m/ · Hebrew',          lobe: 0, prim: 1, cog: false, f: ['pLab','mNas','vVcd','fSem'] },
+      { lbl: 'Shamayim',   ipa: '/ʃ/ · Hebrew',          lobe: 1, prim: 2, cog: false, f: ['pCor','mFri','fSem'] },
+      { lbl: 'Ra',         ipa: '/r/ · Egyptian',        lobe: 1, prim: 2, cog: false, f: ['pCor','mRho','vVcd','fEgy'] },
+      { lbl: 'Meh',        ipa: '/m/ · Egyptian',        lobe: 0, prim: 1, cog: false, f: ['pLab','mNas','vVcd','fEgy'] },
+      { lbl: 'Abba',       ipa: '/a,b/ · Nursery',       lobe: 0, prim: 1, cog: true,  f: ['pLab','mStp','vVcd','fBab','cAb'] },
+      { lbl: 'Amma',       ipa: '/a,m/ · Nursery',       lobe: 0, prim: 1, cog: false, f: ['pLab','mNas','vVcd','fBab'] },
+      { lbl: 'Da',         ipa: '/d/ · Nursery',         lobe: 1, prim: 3, cog: false, f: ['pCor','mStp','vVcd','fBab'] },
+      { lbl: 'Om/Aum',     ipa: '/oː/ · Sanskrit',       lobe: 2, prim: 3, cog: false, f: ['pOpn','mGld','vVcd','fPIE'] },
+      { lbl: 'Śūnya',      ipa: '/ɕ/ · Sanskrit',        lobe: 1, prim: 2, cog: false, f: ['pCor','mFri','fPIE'] },
+      { lbl: 'Rama',       ipa: '/r/ · Sanskrit',        lobe: 1, prim: 3, cog: false, f: ['pCor','mRho','vVcd','fPIE'] },
+      { lbl: 'Ṛta',        ipa: '/r̩/ · Sanskrit',        lobe: 1, prim: 0, cog: false, f: ['pCor','mRho','vVcd','fPIE'] },
+      { lbl: 'Brahma',     ipa: '/b/ · Sanskrit',        lobe: 0, prim: 1, cog: false, f: ['pLab','mStp','vVcd','fPIE'] },
+      { lbl: 'Karma',      ipa: '/k/ · Sanskrit',        lobe: 3, prim: 0, cog: false, f: ['pVel','mStp','fPIE'] },
+      { lbl: 'Logos',      ipa: '/l/ · Greek',           lobe: 1, prim: 3, cog: false, f: ['pCor','mLat','vVcd','fPIE'] },
+      { lbl: 'Gnosis',     ipa: '/g/ · Greek',           lobe: 3, prim: 3, cog: true,  f: ['pVel','mStp','vVcd','fPIE','cGno'] },
+      { lbl: '*dwóh₁',     ipa: '/d/ · PIE',             lobe: 1, prim: 0, cog: false, f: ['pCor','mStp','vVcd','fPIE'] },
+      { lbl: '*dyeu-',     ipa: '/dʲ/ · PIE',            lobe: 1, prim: 2, cog: false, f: ['pCor','mStp','vVcd','fPIE'] },
+      { lbl: 'Measure',    ipa: '/m/ · PIE *méh₁-',      lobe: 0, prim: 0, cog: true,  f: ['pLab','mNas','vVcd','fPIE','cMeh'] },
+      { lbl: 'Meter',      ipa: '/m/ · PIE *méh₁-',      lobe: 0, prim: 0, cog: true,  f: ['pLab','mNas','vVcd','fPIE','cMeh'] },
+      { lbl: 'facere',     ipa: '/dʰ→f/ · PIE *dʰeh₁-',  lobe: 0, prim: 0, cog: true,  f: ['pLab','mFri','fPIE','cDhe'] },
+      { lbl: 'addere',     ipa: '/d/ · PIE *dʰeh₁-',     lobe: 1, prim: 0, cog: true,  f: ['pCor','mStp','vVcd','fPIE','cDhe'] },
+      { lbl: 'Name',       ipa: '/n/ · PIE *h₁nómn̥',     lobe: 1, prim: 3, cog: false, f: ['pCor','mNas','vVcd','fPIE'] },
+      { lbl: '*ḱerd-',     ipa: '/kʲ/ · PIE',            lobe: 3, prim: 1, cog: false, f: ['pVel','mStp','fPIE'] },
+      { lbl: 'docēre',     ipa: '/d/ · Latin',           lobe: 1, prim: 3, cog: false, f: ['pCor','mStp','vVcd','fPIE'] },
+    ];
+
+    // Exact {0,1}³ cube & dual octahedron for Math mode
+    const CUBE_S = 0.58; // 0.58 * sqrt(3) ≈ 1.004 (sits cleanly on ||v|| = 1)
+    const CUBE_VERTS = Array.from({ length: 8 }, (_, idx) => {
+      const a = (idx >> 2) & 1, b = (idx >> 1) & 1, c = idx & 1;
+      const sum = a + b + c;
+      return {
+        idx,
+        bits: `${a}${b}${c}`,
+        a, b, c,
+        s: sum & 1,
+        carry: sum >= 2 ? 1 : 0,
+        pos: [a ? CUBE_S : -CUBE_S, b ? CUBE_S : -CUBE_S, c ? CUBE_S : -CUBE_S],
+      };
+    });
+    const CUBE_EDGES = [];
+    for (let i = 0; i < 8; i++)
+      for (let j = i + 1; j < 8; j++) {
+        const d = i ^ j;
+        if (d === 1 || d === 2 || d === 4) CUBE_EDGES.push([i, j]);
+      }
+    const CUBE_DIAGS = [[0, 7], [1, 6], [2, 5], [3, 4]]; // antipodal complement chords through 0
+
+    // Dual octahedron (6 face-centers of {0,1}³ cube = 6 bit-threshold planes = T0 ∩ T1)
+    const OCT_VERTS = [
+      [ CUBE_S, 0, 0], [-CUBE_S, 0, 0],
+      [0,  CUBE_S, 0], [0, -CUBE_S, 0],
+      [0, 0,  CUBE_S], [0, 0, -CUBE_S],
+    ];
+    const OCT_EDGES = [
+      [0,2],[0,3],[0,4],[0,5],
+      [1,2],[1,3],[1,4],[1,5],
+      [2,4],[2,5],[3,4],[3,5],
+    ];
+
+    // Exact Stella Octangula partition of {0,1}³ into two dual inscribed tetrahedra:
+    //   T0 (even parity: 000, 011, 101, 110) = Voice (4 IPA lobes)
+    //   T1 (odd  parity: antipodes of T0)   = Primitives (Cut, Stone, Cover, Voice)
+    // Relative orientation of T1 vs T0 is SOLVED empirically across all 4! = 24 permutations
+    // by minimizing antipodal crossings across 0 on the actual 36-word contingency table!
+    const T0_VOICE = [
+      [-CUBE_S, -CUBE_S, -CUBE_S], // 0: Lips (000)
+      [-CUBE_S,  CUBE_S,  CUBE_S], // 1: Tongue-tip (011)
+      [ CUBE_S, -CUBE_S,  CUBE_S], // 2: Open throat (101)
+      [ CUBE_S,  CUBE_S, -CUBE_S], // 3: Velar (110)
+    ];
+    const ODD_ANTIPODES = T0_VOICE.map(([x, y, z]) => [-x, -y, -z]);
+
+    // Build 4×4 contingency table C[lobe][prim] and find unique minimum-crossing permutation
+    const CONTINGENCY = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+    TERMS.forEach(t => { CONTINGENCY[t.lobe][t.prim]++; });
+
+    function perms4(arr) {
+      if (arr.length <= 1) return [arr];
+      const out = [];
+      for (let i = 0; i < arr.length; i++) {
+        const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+        for (const p of perms4(rest)) out.push([arr[i], ...p]);
+      }
+      return out;
+    }
+
+    let bestPerm = [0, 1, 2, 3], bestCross = Infinity;
+    let bestAlignPerm = [0, 1, 2, 3], bestAlignScore = -1;
+    for (const perm of perms4([0, 1, 2, 3])) {
+      let score = 0;
+      for (let l = 0; l < 4; l++) score += CONTINGENCY[l][perm[l]];
+      if (score < bestCross) { bestCross = score; bestPerm = perm; }
+      if (score > bestAlignScore) { bestAlignScore = score; bestAlignPerm = perm; }
+    }
+    // 1) Stella (interlocked dual): T1_PRIM[p] sits opposite Voice lobe l where bestPerm[l] === p
+    const T1_PRIM = [0, 1, 2, 3].map(p => [...ODD_ANTIPODES[bestPerm.indexOf(p)]]);
+    const CROSSING_TERMS = TERMS.filter(t => bestPerm[t.lobe] === t.prim).map(t => t.lbl);
+
+    // 2) Nested (concentric co-aligned): inner blue T0 (0.64×) aligned directly inside outer white T1 (1.04×)
+    const T0_NESTED = T0_VOICE.map(([x, y, z]) => [x * 0.64, y * 0.64, z * 0.64]);
+    const T1_NESTED = [0, 1, 2, 3].map(p => {
+      const [x, y, z] = T0_VOICE[bestAlignPerm.indexOf(p)];
+      return [x * 1.04, y * 1.04, z * 1.04];
+    });
+
+    // 3) Lightcone (true apex-to-apex / hourglass touching at 0):
+    //    Two exact regular tetrahedra (edge L = 1.06) sharing a SINGLE vertex at 0 = (0,0,0):
+    //    - Upper cone (+y): 3 oral closures (Lips, Tongue-tip, Velar) tapering to Open throat at 0
+    //    - Lower cone (-y): Voice apex at 0 flaring down to 3 world primitives (Stone, Cover, Cut)
+    const LC_L = 1.06;
+    const LC_H = LC_L * Math.sqrt(2 / 3); // ~0.865
+    const LC_R = LC_L / Math.sqrt(3);     // ~0.612
+    const ang0 = 0, ang1 = (2 * Math.PI) / 3, ang2 = (4 * Math.PI) / 3;
+
+    // Counter-rotating Lightcone: upper rotates +th, lower rotates -th (zero net torque around 0!).
+    //   th = 0°  -> mirrored (y -> -y)
+    //   th = 30° -> exact point-inverted lightcone (-p = (-x, -y, -z)), straight rays through 0!
+    function buildLightconeT0(th) {
+      return [
+        [LC_R * Math.cos(ang0 + th), LC_H, LC_R * Math.sin(ang0 + th)], // 0: Lips
+        [LC_R * Math.cos(ang1 + th), LC_H, LC_R * Math.sin(ang1 + th)], // 1: Tongue-tip
+        [0, 0, 0],                                                      // 2: Open throat (apex at 0)
+        [LC_R * Math.cos(ang2 + th), LC_H, LC_R * Math.sin(ang2 + th)], // 3: Velar
+      ];
+    }
+    function buildLightconeT1(th) {
+      return [
+        [LC_R * Math.cos(ang2 - th), -LC_H, LC_R * Math.sin(ang2 - th)], // 0: Cut   (at 30°: opposite Lips)
+        [LC_R * Math.cos(ang0 - th), -LC_H, LC_R * Math.sin(ang0 - th)], // 1: Stone (at 30°: opposite Tongue-tip)
+        [LC_R * Math.cos(ang1 - th), -LC_H, LC_R * Math.sin(ang1 - th)], // 2: Cover (at 30°: opposite Velar)
+        [0, 0, 0],                                                       // 3: Voice (apex at 0)
+      ];
+    }
+
+    let relStyle = 'lightcone'; // 'stella' | 'lightcone' | 'nested'
+    let lightconeInvert = false; // start mirrored so the 3-step 120° Z₃ cycle is immediately legible; toggle Z₂ −p anytime!
+    let rpsStep = 0;            // unbounded monotonic counter; rpsStep % 3 = 0 (0°), 1 (+120°), 2 (−120°)
+    let curLcTwist = 0;
+    let tgtLcTwist = 0;
+
+    function syncLightconeTarget() {
+      tgtLcTwist = (lightconeInvert ? Math.PI / 6 : 0) + rpsStep * (Math.PI / 3);
+    }
+
+    function lightconePairingSummary() {
+      const k = ((rpsStep % 3) + 3) % 3;
+      const deg = k === 0 ? '0°' : (k === 1 ? '+120°' : '−120°');
+      // Base mouth corners: 0=Lips, 1=Tongue-tip, 3=Velar; Base prim corners: 1=Stone, 2=Cover, 0=Cut
+      const mouthIdx = [0, 1, 3];
+      const primOrder = [1, 2, 0]; // Stone, Cover, Cut
+      // At mirror (invert=false): mouth[m] aligns vertically with primOrder[(m + k) % 3]
+      // At −p (invert=true): straight ray through 0 links mouth[m] to primOrder[(m + k + 2) % 3]
+      const shift = lightconeInvert ? (k + 2) % 3 : k;
+      const pairs = mouthIdx.map((l, m) => {
+        const p = primOrder[(m + shift) % 3];
+        return { txt: `${LOBE_NAMES[l]}↔${PRIM_NAMES[p]} (${CONTINGENCY[l][p]})`, n: CONTINGENCY[l][p] };
+      });
+      const total = pairs.reduce((a, b) => a + b.n, 0);
+      return {
+        deg,
+        k,
+        total,
+        line: pairs.map(p => p.txt).join(' · '),
+        verb: lightconeInvert ? 'opposite rays' : 'aligned pairs',
+      };
+    }
+
+    function scatterAroundPoint(center, pt, idxInGroup, totalInGroup, ringR, pullScale, seed) {
+      const dx = pt[0] - center[0], dy = pt[1] - center[1], dz = pt[2] - center[2];
+      const len = Math.hypot(dx, dy, dz) || 1;
+      const nx = dx / len, ny = dy / len, nz = dz / len;
+      const up = Math.abs(ny) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+      let ux = ny * up[2] - nz * up[1], uy = nz * up[0] - nx * up[2], uz = nx * up[1] - ny * up[0];
+      const ul = Math.hypot(ux, uy, uz) || 1; ux /= ul; uy /= ul; uz /= ul;
+      const vx = ny * uz - nz * uy, vy = nz * ux - nx * uz, vz = nx * uy - ny * ux;
+      const ang = (idxInGroup / Math.max(1, totalInGroup)) * Math.PI * 2 + seed;
+      return [
+        center[0] + dx * pullScale + (ux * Math.cos(ang) + vx * Math.sin(ang)) * ringR,
+        center[1] + dy * pullScale + (uy * Math.cos(ang) + vy * Math.sin(ang)) * ringR,
+        center[2] + dz * pullScale + (uz * Math.cos(ang) + vz * Math.sin(ang)) * ringR,
+      ];
+    }
+
+    function computeRelLayout(style, thOverride) {
+      const th = thOverride !== undefined ? thOverride : tgtLcTwist;
+      const t0 = style === 'nested' ? T0_NESTED : (style === 'lightcone' ? buildLightconeT0(th) : T0_VOICE);
+      const t1 = style === 'nested' ? T1_NESTED : (style === 'lightcone' ? buildLightconeT1(th) : T1_PRIM);
+      const vPos = new Array(TERMS.length);
+      const pPos = new Array(TERMS.length);
+      const byL = [[],[],[],[]], byP = [[],[],[],[]];
+      TERMS.forEach((t, i) => { byL[t.lobe].push(i); byP[t.prim].push(i); });
+
+      if (style === 'lightcone') {
+        const c0 = [0, LC_H * 0.55, 0], c1 = [0, -LC_H * 0.55, 0];
+        for (let g = 0; g < 4; g++) {
+          byL[g].forEach((idx, k) => {
+            if (g === 2) {
+              // Open throat sits right in the upper throat of the 0 apex!
+              const a = (k / Math.max(1, byL[g].length)) * Math.PI * 2;
+              vPos[idx] = [Math.cos(a) * 0.11, 0.13, Math.sin(a) * 0.11];
+            } else {
+              vPos[idx] = scatterAroundPoint(c0, t0[g], k, byL[g].length, 0.11, 0.88, g * 0.5);
+            }
+          });
+          byP[g].forEach((idx, k) => {
+            if (g === 3) {
+              // Voice sits right in the lower throat of the 0 apex!
+              const a = (k / Math.max(1, byP[g].length)) * Math.PI * 2 + 0.3;
+              pPos[idx] = [Math.cos(a) * 0.11, -0.13, Math.sin(a) * 0.11];
+            } else {
+              pPos[idx] = scatterAroundPoint(c1, t1[g], k, byP[g].length, 0.11, 0.88, g * 0.7 + 0.3);
+            }
+          });
+        }
+        return { t0, t1, vPos, pPos };
+      }
+
+      const r0 = style === 'nested' ? 0.11 : 0.15;
+      const p1 = style === 'nested' ? 0.90 : 0.84;
+      for (let g = 0; g < 4; g++) {
+        byL[g].forEach((idx, k) => { vPos[idx] = scatterAroundPoint([0,0,0], t0[g], k, byL[g].length, r0, 0.84, g * 0.5); });
+        byP[g].forEach((idx, k) => { pPos[idx] = scatterAroundPoint([0,0,0], t1[g], k, byP[g].length, 0.15, p1, g * 0.7 + 0.3); });
+      }
+      return { t0, t1, vPos, pPos };
+    }
+
+    const REL_META = {
+      stella: {
+        epistemic: `stella octangula · ${TERMS.length - bestCross}/${TERMS.length} cube-edge adjacent`,
+        main: `Relation · Stella (interlocked dual · ${TERMS.length - bestCross}/${TERMS.length} edge-adjacent)`,
+        sub: `1 crossing across 0 (${CROSSING_TERMS.join(', ')}) · blue: Mouth (IPA) · white: Primitives · amber: Lineage`,
+      },
+      lightcone: {
+        epistemic: `lightcone · apex-to-apex at 0 (Open throat ↔ Voice)`,
+        main: `Relation · Lightcone · Mouth (+y) meets Primitives (−y) tip-to-tip at 0`,
+        sub: `upper base: Lips · Tongue-tip · Velar → 0 (Open throat / Voice) → lower base: Stone · Cover · Cut`,
+      },
+      nested: {
+        epistemic: `nested concentric · ${bestAlignScore}/${TERMS.length} aligned · ${TERMS.length - bestAlignScore} cross-wired`,
+        main: `Relation · Nested 1-to-1 test (${bestAlignScore}/${TERMS.length} = ${Math.round(bestAlignScore / TERMS.length * 100)}% radial)`,
+        sub: `${TERMS.length - bestAlignScore}/36 words still slash sideways · sound-to-meaning is not 1-to-1`,
+      },
+    };
+
+    let tgtT0 = buildLightconeT0(curLcTwist);
+    let tgtT1 = buildLightconeT1(curLcTwist);
+    let curT0 = buildLightconeT0(curLcTwist);
+    let curT1 = buildLightconeT1(curLcTwist);
+    let tgtRelVoice = TERMS.map(() => [0, 0, 0]);
+    let curRelVoice = TERMS.map(() => [0, 0, 0]);
+
+    // Pure Rock-Paper-Scissors (Hand A vs Hand B across 0 = Shoot!)
+    // Ordered in the exact cyclic beat direction: 0: Stone -> 1: Cut -> 2: Cover -> 0: Stone
+    const RPS_SHORT = ['Stone', 'Cut', 'Cover'];
+    function buildRpsHand(signY, th) {
+      return [
+        [LC_R * Math.cos(ang0 + th), signY * LC_H, LC_R * Math.sin(ang0 + th)], // 0: Stone
+        [LC_R * Math.cos(ang1 + th), signY * LC_H, LC_R * Math.sin(ang1 + th)], // 1: Cut
+        [LC_R * Math.cos(ang2 + th), signY * LC_H, LC_R * Math.sin(ang2 + th)], // 2: Cover
+        [0, 0, 0],                                                               // 3: Shoot! (0)
+      ];
+    }
+    let curRpsA = buildRpsHand(1, 0);
+    let curRpsB = buildRpsHand(-1, 0);
+
+    // 7 Strictly Separated Geometry Spaces
+    const MODES = [
+      { id: 'origin',   bits: '0000', name: '0D · Origin',   epistemic: 'empty zero · unmarked rest', chs: [],
+        main: '0D · 1 empty origin (0)', sub: 'zero vector · silence · neutral schwa /ə/ · no carry' },
+      { id: 'voice',    bits: '0100', name: 'Voice (IPA)',   epistemic: 'objective · mouth physics', chs: ['ipa'],
+        main: '3D · Voice · 4 vocal-tract lobes', sub: 'white tetra: Lips · Tongue-tip · Open throat · Velar (||v|| = 1)' },
+      { id: 'lineage',  bits: '0011', name: 'Lineage',       epistemic: 'objective · verified cognates', chs: ['cog'],
+        main: 'Lineage · 5 proven cognate pairs · 26 orphans', sub: 'amber core: El–Ilah · Yah–יהוה · Abba–Abraham · Measure–Meter · facere–addere' },
+      { id: 'prim',     bits: '1010', name: 'Primitives',    epistemic: 'interpretive · 4 physical metaphors', chs: ['prim'],
+        main: '3D · Primitives · Cut · Stone · Cover · Voice', sub: 'interpretive semantic map · amber chords show where cognates align' },
+      { id: 'math',     bits: '1110', name: 'Math ({0,1}³)', epistemic: 'exact math · 8 binary addresses', chs: ['math'],
+        main: '3D · 8 addresses · {0,1}³ carry cube', sub: 'white cube: Hamming edges · amber octahedron: 6 bit-planes · blue: complement diagonals' },
+      { id: 'relation', bits: '1111', name: 'Relation',      epistemic: `min-crossing fit · ${TERMS.length - bestCross}/${TERMS.length} cube-edge adjacent`, chs: ['rel'],
+        main: `Relation · min-crossing stella octangula (${TERMS.length - bestCross}/${TERMS.length} edge-adjacent)`,
+        sub: `1 crossing across 0 (${CROSSING_TERMS.join(', ')}) · blue: Voice · white: Primitives · amber: Lineage` },
+      { id: 'rps',      bits: '0110', name: 'RPS (Z₃)',      epistemic: 'exact Z₃ cycle · Stone → Cut → Cover → Stone', chs: ['rps'],
+        main: 'RPS · 0° · TIE (0 mod 3)',
+        sub: 'Stone = Stone · Cut = Cut · Cover = Cover · press R to step +120°' },
+    ];
+
+    let modeIdx = 6; // Open directly on pure RPS (Z₃) so Hand A vs Hand B is unmistakable!
+    let playing = false;
+    let phaseTimer = 0;
+    const MODE_DURATION = 7.5;
+
+    const layers = { hull: true, core: true, edges: true, shells: true, labels: false, orbit: true };
+
+    let S = [], sharedMat = [], isOrphan = [];
+    let hullVerts = [[0,0,0],[0,0,0],[0,0,0],[0,0,0]];
+    const curPos = TERMS.map(() => [0, 0, 0]);
+    const tgtPos = TERMS.map(() => [0, 0, 0]);
+    const curHull = [[0,0,0],[0,0,0],[0,0,0],[0,0,0]];
+    let initialized = false;
+
+    let rotY = 0.56, rotX = 0.34, dragging = false, dragStart = null, moved = 0;
+    // focus: -2 = none, -1 = origin 0, 0..35 = Rosetta word, 100..107 = Math cube address 000..111
+    let hoverIdx = -2;
+    let lockedIdx = -2;
+
+    function solveCosineMatrix(channels) {
+      const active = new Set(channels);
+      const N = TERMS.length;
+      S = Array.from({ length: N }, () => new Float64Array(N));
+      sharedMat = Array.from({ length: N }, () => Array.from({ length: N }, () => []));
+      isOrphan = new Array(N).fill(false);
+
+      const activeF = TERMS.map((t, i) => {
+        const list = t.f.filter(id => active.has(fMap[id].ch));
+        if (!list.length) isOrphan[i] = true;
+        return list;
+      });
+      for (let i = 0; i < N; i++) {
+        const setI = new Set(activeF[i]), ni = Math.sqrt(activeF[i].length);
+        for (let j = i; j < N; j++) {
+          const nj = Math.sqrt(activeF[j].length);
+          const sh = activeF[j].filter(id => setI.has(id));
+          S[i][j] = S[j][i] = (ni > 0 && nj > 0) ? (sh.length / (ni * nj)) : 0;
+          sharedMat[i][j] = sharedMat[j][i] = sh;
+        }
+      }
+      for (let i = 0; i < N; i++) if (!isOrphan[i]) {
+        let any = false;
+        for (let j = 0; j < N; j++) if (j !== i && S[i][j] > 0) { any = true; break; }
+        if (!any) isOrphan[i] = true;
+      }
+      return activeF;
+    }
+
+    function solveEigenvectors() {
+      const N = TERMS.length;
+      const actIdx = [];
+      for (let i = 0; i < N; i++) if (!isOrphan[i]) actIdx.push(i);
+      const Mlen = actIdx.length;
+      if (Mlen < 2) return actIdx;
+
+      const A = Array.from({ length: Mlen }, (_, r) => Float64Array.from(actIdx, c => S[actIdx[r]][c]));
+      const rm = new Float64Array(Mlen); let grand = 0;
+      for (let i = 0; i < Mlen; i++) { let s = 0; for (let j = 0; j < Mlen; j++) s += A[i][j]; rm[i] = s / Mlen; grand += rm[i]; }
+      grand /= Mlen;
+      for (let i = 0; i < Mlen; i++) for (let j = 0; j < Mlen; j++) A[i][j] = A[i][j] - rm[i] - rm[j] + grand;
+
+      const V = Array.from({ length: Mlen }, (_, i) => { const r = new Float64Array(Mlen); r[i] = 1; return r; });
+      for (let it = 0; it < 550; it++) {
+        let p = 0, q = 1, mv = 0;
+        for (let i = 0; i < Mlen; i++) for (let j = i + 1; j < Mlen; j++) { const v = Math.abs(A[i][j]); if (v > mv) { mv = v; p = i; q = j; } }
+        if (mv < 1e-8) break;
+        const app = A[p][p], aqq = A[q][q], apq = A[p][q];
+        const tau = (aqq - app) / (2 * apq);
+        const t = tau >= 0 ? 1 / (tau + Math.sqrt(1 + tau * tau)) : -1 / (-tau + Math.sqrt(1 + tau * tau));
+        const c = 1 / Math.sqrt(1 + t * t), s = t * c;
+        for (let k = 0; k < Mlen; k++) if (k !== p && k !== q) {
+          const mkp = A[k][p], mkq = A[k][q];
+          A[k][p] = A[p][k] = c * mkp - s * mkq;
+          A[k][q] = A[q][k] = s * mkp + c * mkq;
+        }
+        A[p][p] = c*c*app - 2*s*c*apq + s*s*aqq;
+        A[q][q] = s*s*app + 2*s*c*apq + c*c*aqq;
+        A[p][q] = A[q][p] = 0;
+        for (let k = 0; k < Mlen; k++) {
+          const vkp = V[k][p], vkq = V[k][q];
+          V[k][p] = c * vkp - s * vkq;
+          V[k][q] = s * vkp + c * vkq;
+        }
+      }
+
+      const pairs = Array.from({ length: Mlen }, (_, i) => ({ val: A[i][i], idx: i })).sort((a, b) => b.val - a.val);
+      const t3 = [pairs[0], pairs[1] || { val: 0, idx: 0 }, pairs[2] || { val: 0, idx: 0 }];
+      const coords = actIdx.map((_, r) => [
+        V[r][t3[0].idx] * Math.sqrt(Math.max(0, t3[0].val)),
+        V[r][t3[1].idx] * Math.sqrt(Math.max(0, t3[1].val)),
+        V[r][t3[2].idx] * Math.sqrt(Math.max(0, t3[2].val)),
+      ]);
+      let maxR = 1e-6;
+      coords.forEach(([x,y,z]) => { maxR = Math.max(maxR, Math.hypot(x,y,z)); });
+
+      actIdx.forEach((orig, r) => {
+        const ang = orig * 2.39996;
+        const x = coords[r][0] / maxR, y = coords[r][1] / maxR, z = coords[r][2] / maxR;
+        const nrm = Math.hypot(x, y, z) || 1;
+        const rad = (MODES[modeIdx].id === 'lineage') ? 0.62 : (TERMS[orig].cog ? 0.66 : 0.86);
+        const spread = 0.095;
+        tgtPos[orig] = [
+          (x / nrm) * rad + Math.cos(ang) * spread,
+          (y / nrm) * rad + Math.sin(ang * 1.3) * spread,
+          (z / nrm) * rad + Math.sin(ang) * spread,
+        ];
+      });
+
+      const orphans = N - Mlen;
+      let oc = 0;
+      for (let i = 0; i < N; i++) if (isOrphan[i]) {
+        const a = (oc / Math.max(1, orphans)) * Math.PI * 2;
+        tgtPos[i] = [Math.cos(a) * 1.46, Math.sin(a * 2) * 0.24, Math.sin(a) * 1.46];
+        oc++;
+      }
+      return actIdx;
+    }
+
+    function buildAndSolve() {
+      const m = MODES[modeIdx];
+      const N = TERMS.length;
+      S = Array.from({ length: N }, () => new Float64Array(N));
+      sharedMat = Array.from({ length: N }, () => Array.from({ length: N }, () => []));
+      isOrphan = new Array(N).fill(false);
+
+      if (m.id === 'origin') {
+        for (let i = 0; i < N; i++) { isOrphan[i] = true; tgtPos[i] = [0, 0, 0]; }
+        hullVerts = [[0,0,0],[0,0,0],[0,0,0],[0,0,0]];
+      } else if (m.id === 'voice') {
+        solveCosineMatrix(['ipa', 'cog']);
+        // Keep eigenvectors purely on IPA so Voice is 100% mouth physics!
+        solveCosineMatrix(['ipa']);
+        const actIdx = solveEigenvectors();
+        // Record cognate shared tags only for amber highlight without moving IPA coordinates
+        for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+          const cogSh = TERMS[i].f.filter(id => fMap[id].ch === 'cog' && TERMS[j].f.includes(id));
+          if (cogSh.length) {
+            sharedMat[i][j] = [...sharedMat[i][j], ...cogSh];
+            sharedMat[j][i] = [...sharedMat[j][i], ...cogSh];
+          }
+        }
+        hullVerts = [0,1,2,3].map(lb => {
+          let sx = 0, sy = 0, sz = 0, cnt = 0;
+          actIdx.forEach(i => {
+            if (TERMS[i].lobe === lb) { sx += tgtPos[i][0]; sy += tgtPos[i][1]; sz += tgtPos[i][2]; cnt++; }
+          });
+          if (!cnt) return [0, 0, 0];
+          const l = Math.hypot(sx, sy, sz) || 1;
+          return [(sx / l) * 0.98, (sy / l) * 0.98, (sz / l) * 0.98];
+        });
+      } else if (m.id === 'lineage') {
+        solveCosineMatrix(['cog']);
+        solveEigenvectors();
+        hullVerts = [[0,0,0],[0,0,0],[0,0,0],[0,0,0]];
+      } else if (m.id === 'prim') {
+        // Interpretive 4-fold map: Cut, Stone, Cover, Voice — aligned to T1_PRIM for smooth morph into Relation
+        hullVerts = T1_PRIM.map(v => [...v]);
+        const byPrim = [[], [], [], []];
+        TERMS.forEach((t, i) => byPrim[t.prim].push(i));
+        for (let p = 0; p < 4; p++) {
+          const v = T1_PRIM[p];
+          // Build local orthonormal tangent frame around corner v
+          const len = Math.hypot(v[0], v[1], v[2]) || 1;
+          const nx = v[0]/len, ny = v[1]/len, nz = v[2]/len;
+          const up = Math.abs(ny) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+          let ux = ny*up[2] - nz*up[1], uy = nz*up[0] - nx*up[2], uz = nx*up[1] - ny*up[0];
+          const ul = Math.hypot(ux, uy, uz) || 1; ux/=ul; uy/=ul; uz/=ul;
+          const vx = ny*uz - nz*uy, vy = nz*ux - nx*uz, vz = nx*uy - ny*ux;
+          const members = byPrim[p];
+          members.forEach((idx, k) => {
+            const ang = (k / members.length) * Math.PI * 2 + p * 0.6;
+            const ringR = TERMS[idx].cog ? 0.16 : 0.26;
+            const depth = TERMS[idx].cog ? 0.68 : 0.80;
+            tgtPos[idx] = [
+              nx * depth + (ux * Math.cos(ang) + vx * Math.sin(ang)) * ringR,
+              ny * depth + (uy * Math.cos(ang) + vy * Math.sin(ang)) * ringR,
+              nz * depth + (uz * Math.cos(ang) + vz * Math.sin(ang)) * ringR,
+            ];
+          });
+        }
+        // Populate S for intra-primitive blue links & amber cognate chords
+        for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+          const cogSh = TERMS[i].f.filter(id => fMap[id].ch === 'cog' && TERMS[j].f.includes(id));
+          if (cogSh.length) {
+            S[i][j] = S[j][i] = 1.0;
+            sharedMat[i][j] = sharedMat[j][i] = cogSh;
+          } else if (TERMS[i].prim === TERMS[j].prim) {
+            S[i][j] = S[j][i] = 0.78;
+          }
+        }
+      } else if (m.id === 'math') {
+        // Pure exact {0,1}³ carry cube: send words quietly to faint outer horizon so math stays unmixed!
+        for (let i = 0; i < N; i++) {
+          isOrphan[i] = true;
+          const a = (i / N) * Math.PI * 2;
+          tgtPos[i] = [Math.cos(a) * 1.54, Math.sin(a * 3) * 0.22, Math.sin(a) * 1.54];
+        }
+        hullVerts = [[0,0,0],[0,0,0],[0,0,0],[0,0,0]];
+      } else if (m.id === 'relation') {
+        // Cross-space Relation: morph smoothly between Dual, Tip-to-Tip, and Hourglass!
+        const lay = computeRelLayout(relStyle);
+        tgtT0 = lay.t0.map(v => [...v]);
+        tgtT1 = lay.t1.map(v => [...v]);
+        hullVerts = lay.t1.map(v => [...v]);
+        for (let i = 0; i < N; i++) {
+          tgtRelVoice[i] = [...lay.vPos[i]];
+          tgtPos[i] = [...lay.pPos[i]];
+        }
+        for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+          const cogSh = TERMS[i].f.filter(id => fMap[id].ch === 'cog' && TERMS[j].f.includes(id));
+          if (cogSh.length) {
+            S[i][j] = S[j][i] = 1.0;
+            sharedMat[i][j] = sharedMat[j][i] = cogSh;
+          }
+        }
+      }
+
+      if (!initialized) {
+        for (let i = 0; i < N; i++) {
+          curPos[i] = [...tgtPos[i]];
+          curRelVoice[i] = [...tgtRelVoice[i]];
+        }
+        for (let k = 0; k < 4; k++) {
+          curHull[k] = [...hullVerts[k]];
+          curT0[k] = [...tgtT0[k]];
+          curT1[k] = [...tgtT1[k]];
+        }
+        initialized = true;
+      }
+      updateHud();
+    }
+
+    function updateHud() {
+      const m = MODES[modeIdx];
+      const dotsEl = document.getElementById('hud-dots');
+      dotsEl.innerHTML = '';
+      for (const ch of m.bits) {
+        const s = document.createElement('span');
+        s.className = 'dot' + (ch === '1' ? ' on' : '');
+        dotsEl.appendChild(s);
+      }
+      document.getElementById('hud-bits').textContent = m.bits;
+      document.getElementById('hud-mode').textContent = `· ${m.name}`;
+      const lcInfo = lightconePairingSummary();
+      const rpsK = ((rpsStep % 3) + 3) % 3;
+      const rpsLabel = rpsK === 0 ? '0° · TIE' : (rpsK === 1 ? '+120° · Hand A wins' : '−120° · Hand B wins');
+
+      document.getElementById('hud-tr').textContent =
+        m.id === 'rps'
+          ? `Z₃ cycle · ${rpsLabel} · press R to throw`
+          : (m.id === 'relation'
+            ? (relStyle === 'lightcone'
+              ? `Z₃ ${lcInfo.deg} · ${lightconeInvert ? 'Z₂ −p rays' : 'Z₂ mirror'} · ${lcInfo.total} ${lcInfo.verb}`
+              : REL_META[relStyle].epistemic)
+            : m.epistemic);
+
+      document.querySelectorAll('.mode-btn').forEach((btn, idx) => {
+        btn.classList.toggle('on', idx === modeIdx);
+      });
+      const relStrip = document.getElementById('rel-strip');
+      relStrip.classList.toggle('show', m.id === 'relation' || m.id === 'rps');
+      relStrip.querySelectorAll('.sub-btn[data-rel]').forEach(btn => {
+        btn.style.display = m.id === 'relation' ? 'inline-block' : 'none';
+        btn.classList.toggle('on', btn.dataset.rel === relStyle);
+      });
+      const rpsBtn = document.getElementById('btn-lc-rps');
+      rpsBtn.style.display = (m.id === 'rps' || (m.id === 'relation' && relStyle === 'lightcone')) ? 'inline-block' : 'none';
+      rpsBtn.classList.toggle('on', rpsK !== 0);
+      rpsBtn.textContent = m.id === 'rps' ? `Step 120° · ${rpsLabel}` : `Z₃ · ${lcInfo.deg}`;
+
+      const invBtn = document.getElementById('btn-lc-inv');
+      invBtn.style.display = (m.id === 'relation' && relStyle === 'lightcone') ? 'inline-block' : 'none';
+      invBtn.classList.toggle('on', lightconeInvert);
+      invBtn.textContent = lightconeInvert ? 'Z₂ · −p' : 'Z₂ · mirror';
+
+      const focus = lockedIdx >= -1 ? lockedIdx : hoverIdx;
+      if (focus === -1) {
+        document.getElementById('cap-main').textContent = '0 · empty origin (0, 0, 0)';
+        document.getElementById('cap-sub').textContent =
+          m.id === 'math'
+            ? 'center of {0,1}³ symmetry · complement reflection axis'
+            : (m.id === 'relation'
+              ? (relStyle === 'lightcone'
+                ? 'shared tip-to-tip apex · Open throat (above) meets Voice (below): Yah · יהוה · Om/Aum · Amen'
+                : (relStyle === 'nested'
+                  ? `shared center of concentric tetrahedra · ${bestAlignScore}/36 radial, ${TERMS.length - bestAlignScore}/36 cross-wired`
+                  : `min-crossing axis across 0 · only ${CROSSING_TERMS.join(', ')} crosses diameter (${TERMS.length - bestCross}/${TERMS.length} edge-adjacent)`))
+              : 'zero vector · silence · neutral schwa /ə/ · unmarked rest');
+      } else if (focus >= 100 && focus < 108 && m.id === 'math') {
+        const v = CUBE_VERTS[focus - 100];
+        const comp = CUBE_VERTS[7 - v.idx];
+        const sum = v.a + v.b + v.c;
+        document.getElementById('cap-main').textContent =
+          `${v.bits}   ·   (${v.a}, ${v.b}, ${v.c}) → sum ${v.s}, carry ${v.carry}`;
+        document.getElementById('cap-sub').textContent =
+          sum >= 2
+            ? `raw sum ${sum} ≥ 2 → threshold fold −2 · complement ${comp.bits} across 0`
+            : `raw sum ${sum} < 2 → no carry · complement ${comp.bits} across 0`;
+      } else if (focus >= 0 && focus < TERMS.length && m.id !== 'math' && m.id !== 'rps') {
+        const t = TERMS[focus];
+        if (m.id === 'prim' || m.id === 'relation') {
+          const cogPeers = [];
+          for (let j = 0; j < TERMS.length; j++)
+            if (j !== focus && sharedMat[focus][j].some(id => fMap[id].ch === 'cog')) {
+              const p = TERMS[j];
+              cogPeers.push(`${p.lbl} (${LOBE_NAMES[p.lobe]} → ${PRIM_NAMES[p.prim]})`);
+            }
+          document.getElementById('cap-main').textContent =
+            `${t.lbl}   ·   Voice: ${LOBE_NAMES[t.lobe]}   →   Primitive: ${PRIM_NAMES[t.prim]}`;
+          document.getElementById('cap-sub').textContent =
+            `${t.ipa}` + (cogPeers.length ? ` · Lineage cognate: ${cogPeers.join(', ')}` : ' · independent (no verified cognate in set)');
+        } else {
+          const nbrs = [];
+          for (let j = 0; j < TERMS.length; j++) if (j !== focus && S[focus][j] > 0) nbrs.push({ lbl: TERMS[j].lbl, c: S[focus][j] });
+          nbrs.sort((a, b) => b.c - a.c);
+          document.getElementById('cap-main').textContent = `${t.lbl}   ·   ${t.ipa}`;
+          document.getElementById('cap-sub').textContent = nbrs.length
+            ? (m.id === 'lineage' ? 'verified cognate: ' : 'nearest cosine: ') +
+              nbrs.slice(0, 5).map(n => `${n.lbl} (${n.c.toFixed(2)})`).join(' · ')
+            : 'orphan (0.00 verified cognate overlap)';
+        }
+      } else if (m.id === 'rps') {
+        const matchups = rpsK === 0
+          ? 'Stone = Stone · Cut = Cut · Cover = Cover (draw)'
+          : (rpsK === 1
+            ? 'Hand A beats Hand B: Stone crushes Cut · Cut slices Cover · Cover wraps Stone'
+            : 'Hand B beats Hand A: Stone crushes Cut · Cut slices Cover · Cover wraps Stone');
+        document.getElementById('cap-main').textContent =
+          `RPS · ${rpsLabel} (${rpsK === 0 ? '0 mod 3' : (rpsK === 1 ? '+1 mod 3' : '−1 mod 3')})`;
+        document.getElementById('cap-sub').textContent = matchups + ' · click Step 120° or press R';
+      } else {
+        document.getElementById('cap-main').textContent =
+          m.id === 'relation'
+            ? (relStyle === 'lightcone'
+              ? `Relation · Lightcone · Z₃ ${lcInfo.deg} (${lcInfo.k === 0 ? '0 mod 3' : (lcInfo.k === 1 ? '+1 mod 3' : '−1 mod 3')}) · ${lightconeInvert ? '−p rays' : 'mirrored'}`
+              : REL_META[relStyle].main)
+            : m.main;
+        document.getElementById('cap-sub').textContent =
+          m.id === 'relation'
+            ? (relStyle === 'lightcone'
+              ? `${lcInfo.verb}: ${lcInfo.line} · Stone → Cut → Cover → Stone`
+              : REL_META[relStyle].sub)
+            : m.sub;
+      }
+    }
+
+    const cv = document.getElementById('world');
+    const ctx = cv.getContext('2d');
+    let projected = [];
+    let relVoiceProjected = [];
+    let cubeProjected = [];
+
+    function proj(p, w, h) {
+      const [x, y, z] = p;
+      const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+      const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+      const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+      const fov = 3.8;
+      const base = Math.min(w, h) * 0.32;
+      const sc = base * (fov / (fov - z2));
+      return { sx: w / 2 + x1 * sc, sy: h / 2 - y2 * sc, z: z2, sc };
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = window.innerWidth, h = window.innerHeight;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w / 2, cy = h / 2;
+      const baseR = Math.min(w, h) * 0.32;
+      const m = MODES[modeIdx];
+      const focus = lockedIdx >= -1 ? lockedIdx : hoverIdx;
+
+      // 1. Concentric whisper-thin white shells (Dao · Futuro signature)
+      if (layers.shells) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(cx, cy, baseR * 1.05, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+        ctx.beginPath(); ctx.arc(cx, cy, baseR * 1.90, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      projected = curPos.map((p, idx) => ({ idx, ...proj(p, w, h) }));
+      relVoiceProjected = curRelVoice.map((p, idx) => ({ idx, ...proj(p, w, h) }));
+      cubeProjected = CUBE_VERTS.map(v => ({ idx: 100 + v.idx, v, ...proj(v.pos, w, h) }));
+
+      // --- MODE: PURE Z₃ ROCK-PAPER-SCISSORS LIGHTCONE (HAND A vs HAND B ACROSS 0 = SHOOT!) ---
+      if (m.id === 'rps') {
+        const pA = curRpsA.map(p => proj(p, w, h));
+        const pB = curRpsB.map(p => proj(p, w, h));
+        const oPt = proj([0, 0, 0], w, h);
+        const rpsK = ((rpsStep % 3) + 3) % 3;
+
+        // 1. Hand A cone (+y, steel-blue) and Hand B cone (-y, crisp white)
+        if (layers.hull) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(83, 137, 199, 0.85)';
+          ctx.lineWidth = 1.25;
+          for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+            ctx.beginPath(); ctx.moveTo(pA[i].sx, pA[i].sy); ctx.lineTo(pA[j].sx, pA[j].sy); ctx.stroke();
+          }
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+            ctx.beginPath(); ctx.moveTo(pB[i].sx, pB[i].sy); ctx.lineTo(pB[j].sx, pB[j].sy); ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 2. Vertical matchup chords between aligned corners: A[i] directly above B[(i + rpsK) % 3]
+        if (layers.edges) {
+          for (let i = 0; i < 3; i++) {
+            const j = (i + rpsK) % 3;
+            const top = pA[i], bot = pB[j];
+            ctx.save();
+            if (rpsK === 0) {
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+              ctx.setLineDash([4, 4]);
+              ctx.lineWidth = 1.2;
+            } else if (rpsK === 1) {
+              ctx.strokeStyle = '#5389c7'; // Hand A (blue) beats Hand B -> arrow points DOWN
+              ctx.lineWidth = 1.8;
+            } else {
+              ctx.strokeStyle = '#d99342'; // Hand B (amber) beats Hand A -> arrow points UP
+              ctx.lineWidth = 1.8;
+            }
+            ctx.beginPath();
+            ctx.moveTo(top.sx, top.sy);
+            ctx.lineTo(bot.sx, bot.sy);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const mx = (top.sx + bot.sx) * 0.5, my = (top.sy + bot.sy) * 0.5;
+            if (rpsK === 1 || rpsK === 2) {
+              const from = rpsK === 1 ? top : bot;
+              const to = rpsK === 1 ? bot : top;
+              const ang = Math.atan2(to.sy - from.sy, to.sx - from.sx);
+              const sz = 7.5;
+              ctx.beginPath();
+              ctx.moveTo(mx - Math.cos(ang - 0.5) * sz, my - Math.sin(ang - 0.5) * sz);
+              ctx.lineTo(mx + Math.cos(ang) * 3, my + Math.sin(ang) * 3);
+              ctx.lineTo(mx - Math.cos(ang + 0.5) * sz, my - Math.sin(ang + 0.5) * sz);
+              ctx.stroke();
+            } else {
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(mx - 4, my - 2); ctx.lineTo(mx + 4, my - 2);
+              ctx.moveTo(mx - 4, my + 2); ctx.lineTo(mx + 4, my + 2);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+
+        // 3. Center 0 = "Shoot!" timing hinge
+        ctx.save();
+        ctx.beginPath(); ctx.arc(oPt.sx, oPt.sy, 4.4, 0, Math.PI * 2);
+        ctx.fillStyle = '#000000'; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.68)';
+        ctx.fillText('0 · Shoot!', oPt.sx + 9, oPt.sy + 4);
+        ctx.restore();
+
+        // 4. Vertices & crisp labels for Hand A (top, blue) and Hand B (bottom, white/amber)
+        for (let i = 0; i < 3; i++) {
+          ctx.save();
+          ctx.beginPath(); ctx.arc(pA[i].sx, pA[i].sy, rpsK === 1 ? 4.8 : 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = '#5389c7'; ctx.fill();
+          ctx.font = '500 12px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.fillStyle = 'rgba(138, 184, 236, 0.96)';
+          ctx.fillText(`A · ${RPS_SHORT[i]}`, pA[i].sx + 8, pA[i].sy + 4);
+
+          ctx.beginPath(); ctx.arc(pB[i].sx, pB[i].sy, rpsK === 2 ? 4.8 : 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = rpsK === 2 ? '#e6a252' : '#ffffff'; ctx.fill();
+          ctx.fillStyle = rpsK === 2 ? 'rgba(235, 174, 98, 0.96)' : 'rgba(255, 255, 255, 0.92)';
+          ctx.fillText(`B · ${RPS_SHORT[i]}`, pB[i].sx + 8, pB[i].sy + 4);
+          ctx.restore();
+        }
+        return;
+      }
+
+      // --- MODE: RELATION (STELLA / LIGHTCONE / NESTED) ---
+      if (m.id === 'relation') {
+        const oPt = proj([0,0,0], w, h);
+
+        // 1. Faint outer {0,1}³ Math cube (only in Stella mode, where T0 ∪ T1 = cube!)
+        if (layers.hull && relStyle === 'stella') {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+          ctx.lineWidth = 0.85;
+          CUBE_EDGES.forEach(([i, j]) => {
+            ctx.beginPath();
+            ctx.moveTo(cubeProjected[i].sx, cubeProjected[i].sy);
+            ctx.lineTo(cubeProjected[j].sx, cubeProjected[j].sy);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // 2. Blue Mouth (IPA) Tetrahedron T0 + White Primitives Tetrahedron T1
+        if (layers.hull) {
+          const t0p = curT0.map(p => proj(p, w, h));
+          const t1p = curT1.map(p => proj(p, w, h));
+
+          // In Nested mode, draw crisp radial alignment rays linking matched blue → white tips!
+          if (relStyle === 'nested') {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+            ctx.setLineDash([3, 3]);
+            ctx.lineWidth = 0.9;
+            for (let l = 0; l < 4; l++) {
+              const pIdx = bestAlignPerm[l];
+              ctx.beginPath();
+              ctx.moveTo(t0p[l].sx, t0p[l].sy);
+              ctx.lineTo(t1p[pIdx].sx, t1p[pIdx].sy);
+              ctx.stroke();
+            }
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(83, 137, 199, 0.78)';
+          ctx.lineWidth = 1.1;
+          for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+            ctx.beginPath(); ctx.moveTo(t0p[i].sx, t0p[i].sy); ctx.lineTo(t0p[j].sx, t0p[j].sy); ctx.stroke();
+          }
+          t0p.forEach((pt, idx) => {
+            if (relStyle === 'lightcone' && idx === 2) return; // shared 0 apex labeled cleanly below
+            ctx.beginPath(); ctx.arc(pt.sx, pt.sy, 3.0, 0, Math.PI * 2);
+            ctx.fillStyle = '#5389c7'; ctx.fill();
+            ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillStyle = 'rgba(130, 178, 232, 0.88)';
+            ctx.fillText(LOBE_NAMES[idx], pt.sx + 7, pt.sy + 4);
+          });
+          ctx.restore();
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.80)';
+          ctx.lineWidth = 1.1;
+          for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+            ctx.beginPath(); ctx.moveTo(t1p[i].sx, t1p[i].sy); ctx.lineTo(t1p[j].sx, t1p[j].sy); ctx.stroke();
+          }
+          t1p.forEach((pt, idx) => {
+            if (relStyle === 'lightcone' && idx === 3) return; // shared 0 apex labeled cleanly below
+            ctx.beginPath(); ctx.arc(pt.sx, pt.sy, 3.0, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff'; ctx.fill();
+            ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.fillText(PRIM_NAMES[idx], pt.sx + 7, pt.sy + 4);
+          });
+          if (relStyle === 'lightcone') {
+            // Subtle directed chevrons along Stone (1) -> Cut (0) -> Cover (2) -> Stone (1) showing Z₃ chirality!
+            const cycleEdges = [[1, 0], [0, 2], [2, 1]];
+            ctx.save();
+            ctx.strokeStyle = 'rgba(217, 147, 66, 0.72)';
+            ctx.lineWidth = 1.1;
+            cycleEdges.forEach(([a, b]) => {
+              const pa = t1p[a], pb = t1p[b];
+              const mx = (pa.sx + pb.sx) * 0.5, my = (pa.sy + pb.sy) * 0.5;
+              const ang = Math.atan2(pb.sy - pa.sy, pb.sx - pa.sx);
+              const sz = 5;
+              ctx.beginPath();
+              ctx.moveTo(mx - Math.cos(ang - 0.55) * sz, my - Math.sin(ang - 0.55) * sz);
+              ctx.lineTo(mx, my);
+              ctx.lineTo(mx - Math.cos(ang + 0.55) * sz, my - Math.sin(ang + 0.55) * sz);
+              ctx.stroke();
+            });
+            ctx.restore();
+
+            ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillStyle = 'rgba(130, 178, 232, 0.82)';
+            ctx.fillText('Open throat', oPt.sx + 10, oPt.sy - 5);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+            ctx.fillText('Voice', oPt.sx + 10, oPt.sy + 11);
+          }
+          ctx.restore();
+        }
+
+        // 3. Inner Amber Dual Octahedron (only in Stella mode, where T0 ∩ T1 = octahedron!)
+        if (layers.core && relStyle === 'stella') {
+          const octP = OCT_VERTS.map(p => proj(p, w, h));
+          ctx.save();
+          ctx.strokeStyle = 'rgba(212, 141, 63, 0.36)';
+          ctx.lineWidth = 0.9;
+          OCT_EDGES.forEach(([i, j]) => {
+            ctx.beginPath(); ctx.moveTo(octP[i].sx, octP[i].sy); ctx.lineTo(octP[j].sx, octP[j].sy); ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // Find cognate peers of focused word (if any) so both cognates illuminate together!
+        const focSet = new Set();
+        if (focus >= 0 && focus < TERMS.length) {
+          focSet.add(focus);
+          for (let j = 0; j < TERMS.length; j++) if (j !== focus && S[focus][j] > 0) focSet.add(j);
+        }
+
+        // 4. Cross-space Word Bridges (in Lightcone mode, curving smoothly through the 0 waist!)
+        if (layers.edges) {
+          for (let i = 0; i < TERMS.length; i++) {
+            const lit = focSet.has(i);
+            const vp = relVoiceProjected[i], pp = projected[i];
+            const isTipMatch = relStyle === 'nested' && bestAlignPerm[TERMS[i].lobe] === TERMS[i].prim;
+            ctx.save();
+            const grad = ctx.createLinearGradient(vp.sx, vp.sy, pp.sx, pp.sy);
+            grad.addColorStop(0, '#5389c7');
+            grad.addColorStop(1, '#ffffff');
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = lit ? 1.55 : (isTipMatch ? 1.05 : 0.65);
+            ctx.globalAlpha = lit ? 0.96 : (focus >= 0 ? 0.06 : (isTipMatch ? 0.52 : 0.22));
+            ctx.beginPath();
+            ctx.moveTo(vp.sx, vp.sy);
+            if (relStyle === 'lightcone') {
+              ctx.quadraticCurveTo(oPt.sx, oPt.sy, pp.sx, pp.sy);
+            } else {
+              ctx.lineTo(pp.sx, pp.sy);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 5. Warm Amber Lineage Chords (verified historical cognates across both Voice & Primitive ends)
+        if (layers.core) {
+          ctx.save();
+          ctx.strokeStyle = '#d48d3f';
+          for (let i = 0; i < TERMS.length; i++) {
+            for (let j = i + 1; j < TERMS.length; j++) {
+              if (S[i][j] <= 0) continue;
+              const lit = focSet.has(i) || focSet.has(j);
+              ctx.lineWidth = lit ? 1.85 : 1.2;
+              ctx.globalAlpha = lit ? 1.0 : (focus >= 0 ? 0.16 : 0.78);
+              // Connect primitive ends & voice ends in warm amber
+              ctx.beginPath();
+              ctx.moveTo(projected[i].sx, projected[i].sy);
+              ctx.lineTo(projected[j].sx, projected[j].sy);
+              ctx.stroke();
+              ctx.setLineDash([3, 3]);
+              ctx.beginPath();
+              ctx.moveTo(relVoiceProjected[i].sx, relVoiceProjected[i].sy);
+              ctx.lineTo(relVoiceProjected[j].sx, relVoiceProjected[j].sy);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+          }
+          ctx.restore();
+        }
+
+        // 6. Empty 0 Center
+        const o = proj([0,0,0], w, h);
+        ctx.save();
+        ctx.beginPath(); ctx.arc(o.sx, o.sy, focus === -1 ? 5.2 : 3.4, 0, Math.PI * 2);
+        ctx.fillStyle = '#000000'; ctx.fill();
+        ctx.strokeStyle = focus === -1 ? '#ffffff' : 'rgba(255,255,255,0.55)';
+        ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.restore();
+
+        // 7. Word Dots (blue at Voice end, white/amber at Primitive end)
+        for (let i = 0; i < TERMS.length; i++) {
+          const lit = focSet.has(i);
+          const isMain = i === focus;
+          const t = TERMS[i];
+          const vp = relVoiceProjected[i], pp = projected[i];
+          const a = lit ? 1 : (focus >= 0 ? 0.16 : 0.62);
+          ctx.save();
+          ctx.globalAlpha = a;
+          // Voice dot (blue)
+          ctx.beginPath(); ctx.arc(vp.sx, vp.sy, isMain ? 4.4 : (lit ? 3.4 : 2.1), 0, Math.PI * 2);
+          ctx.fillStyle = '#5389c7'; ctx.fill();
+          // Primitive dot (white or amber if verified cognate)
+          ctx.beginPath(); ctx.arc(pp.sx, pp.sy, isMain ? 4.8 : (lit ? 3.8 : (t.cog ? 2.8 : 2.2)), 0, Math.PI * 2);
+          ctx.fillStyle = isMain ? '#ffffff' : (t.cog ? '#d99342' : '#ffffff'); ctx.fill();
+
+          if (lit || layers.labels) {
+            ctx.font = `${isMain ? '500' : '400'} 12px -apple-system, BlinkMacSystemFont, sans-serif`;
+            ctx.fillStyle = isMain ? '#ffffff' : (t.cog ? 'rgba(225, 165, 92, 0.92)' : 'rgba(255, 255, 255, 0.78)');
+            ctx.fillText(t.lbl, pp.sx + 7, pp.sy + 4);
+            if (lit) {
+              ctx.fillStyle = 'rgba(130, 178, 232, 0.9)';
+              ctx.fillText(t.lbl, vp.sx + 7, vp.sy + 4);
+            }
+          }
+          ctx.restore();
+        }
+        return;
+      }
+
+      // --- MODE: EXACT MATH {0,1}³ CUBE ---
+      if (m.id === 'math') {
+        // Subtle ghost horizon of the 36 words (kept strictly unmixed outside the math cube)
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+        projected.forEach(pt => {
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, 1.4, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+
+        // Steel-blue antipodal complement diagonals through 0
+        if (layers.edges) {
+          ctx.save();
+          ctx.strokeStyle = '#5389c7';
+          CUBE_DIAGS.forEach(([i, j]) => {
+            const inv = focus === 100 + i || focus === 100 + j;
+            ctx.lineWidth = inv ? 1.5 : 0.9;
+            ctx.globalAlpha = inv ? 0.95 : (focus >= 100 ? 0.18 : 0.62);
+            ctx.beginPath();
+            ctx.moveTo(cubeProjected[i].sx, cubeProjected[i].sy);
+            ctx.lineTo(cubeProjected[j].sx, cubeProjected[j].sy);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // Inner warm amber dual octahedron (the 6 single-bit boundary planes of {0,1}³)
+        if (layers.core) {
+          const octP = OCT_VERTS.map(p => proj(p, w, h));
+          ctx.save();
+          ctx.strokeStyle = '#d48d3f';
+          ctx.lineWidth = 1.05;
+          ctx.globalAlpha = focus >= 100 ? 0.32 : 0.84;
+          OCT_EDGES.forEach(([i, j]) => {
+            ctx.beginPath();
+            ctx.moveTo(octP[i].sx, octP[i].sy);
+            ctx.lineTo(octP[j].sx, octP[j].sy);
+            ctx.stroke();
+          });
+          octP.forEach(pt => {
+            ctx.beginPath(); ctx.arc(pt.sx, pt.sy, 2.2, 0, Math.PI * 2);
+            ctx.fillStyle = '#d99342'; ctx.fill();
+          });
+          ctx.restore();
+        }
+
+        // Outer white {0,1}³ cube wireframe + 8 binary address vertices
+        if (layers.hull) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.86)';
+          ctx.lineWidth = 1.1;
+          CUBE_EDGES.forEach(([i, j]) => {
+            const inv = focus === 100 + i || focus === 100 + j;
+            ctx.globalAlpha = inv ? 1.0 : (focus >= 100 ? 0.32 : 0.86);
+            ctx.beginPath();
+            ctx.moveTo(cubeProjected[i].sx, cubeProjected[i].sy);
+            ctx.lineTo(cubeProjected[j].sx, cubeProjected[j].sy);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // Empty 0 center
+        const o = proj([0,0,0], w, h);
+        ctx.save();
+        ctx.beginPath(); ctx.arc(o.sx, o.sy, focus === -1 ? 5.2 : 3.4, 0, Math.PI * 2);
+        ctx.fillStyle = '#000000'; ctx.fill();
+        ctx.strokeStyle = focus === -1 ? '#ffffff' : 'rgba(255,255,255,0.55)';
+        ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.restore();
+
+        // 8 crisp white cube corner dots (amber ring when carry = 1!)
+        const sortedCube = [...cubeProjected].sort((a, b) => a.z - b.z);
+        sortedCube.forEach(pt => {
+          const isFoc = pt.idx === focus;
+          const r = isFoc ? 5.5 : 3.4;
+          ctx.save();
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2);
+          ctx.fillStyle = pt.v.carry ? '#e6a252' : '#ffffff';
+          ctx.fill();
+          if (isFoc || layers.labels) {
+            ctx.font = `${isFoc ? '500' : '400'} 12px -apple-system, BlinkMacSystemFont, sans-serif`;
+            ctx.fillStyle = isFoc ? '#ffffff' : 'rgba(255,255,255,0.72)';
+            ctx.fillText(pt.v.bits, pt.sx + r + 6, pt.sy + 4);
+          }
+          ctx.restore();
+        });
+        return;
+      }
+
+      // --- MODES: ORIGIN / VOICE / LINEAGE / PRIMITIVES ---
+
+      // 2. Outer White 4-Corner Tetrahedron (Voice = 4 IPA lobes; Primitives = Cut·Stone·Cover·Voice)
+      if (layers.hull && (m.id === 'voice' || m.id === 'prim')) {
+        const lp = curHull.map(p => proj(p, w, h));
+        const names = m.id === 'voice' ? LOBE_NAMES : PRIM_NAMES;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)';
+        ctx.lineWidth = 1.05;
+        for (let i = 0; i < 4; i++) {
+          for (let j = i + 1; j < 4; j++) {
+            ctx.beginPath(); ctx.moveTo(lp[i].sx, lp[i].sy); ctx.lineTo(lp[j].sx, lp[j].sy); ctx.stroke();
+          }
+        }
+        lp.forEach((pt, idx) => {
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff'; ctx.fill();
+          if (layers.labels || m.id === 'prim') {
+            ctx.font = '12px -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillStyle = layers.labels ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.44)';
+            ctx.fillText(names[idx], pt.sx + 7, pt.sy + 4);
+          }
+        });
+        ctx.restore();
+      }
+
+      // 3. Cool Steel-Blue Cosine / Group Diagonals
+      if (layers.edges && m.id !== 'origin' && m.id !== 'lineage') {
+        const N = TERMS.length;
+        for (let i = 0; i < N; i++) {
+          for (let j = i + 1; j < N; j++) {
+            const cos = S[i][j];
+            if (cos <= 0) continue;
+            const isCogPair = sharedMat[i][j].some(id => fMap[id].ch === 'cog');
+            if (isCogPair) continue;
+            const inv = focus >= 0 && focus < N && (i === focus || j === focus);
+            if (!inv && cos < 0.74) continue;
+            // In Primitives mode, thin out intra-cluster mesh so it stays crisp and airy
+            if (m.id === 'prim' && !inv && ((i + j) % 3 !== 0)) continue;
+            const pi = projected[i], pj = projected[j];
+            ctx.save();
+            ctx.strokeStyle = '#5389c7';
+            ctx.lineWidth = inv ? 1.35 : 0.72;
+            ctx.globalAlpha = inv ? 0.92 : (focus >= 0 ? 0.12 : 0.42);
+            ctx.beginPath(); ctx.moveTo(pi.sx, pi.sy); ctx.lineTo(pj.sx, pj.sy); ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      // 4. Inner Warm Amber Core (Strictly Verified Genetic Cognates!)
+      if (layers.core && m.id !== 'origin') {
+        const N = TERMS.length;
+        ctx.save();
+        ctx.strokeStyle = '#d48d3f';
+        for (let i = 0; i < N; i++) {
+          for (let j = i + 1; j < N; j++) {
+            const isPair = sharedMat[i][j].some(id => fMap[id].ch === 'cog');
+            if (!isPair) continue;
+            const inv = focus >= 0 && focus < N && (i === focus || j === focus);
+            const pi = projected[i], pj = projected[j];
+            ctx.lineWidth = inv ? 1.8 : 1.35;
+            ctx.globalAlpha = inv ? 1.0 : (focus >= 0 ? 0.22 : 0.92);
+            ctx.beginPath(); ctx.moveTo(pi.sx, pi.sy); ctx.lineTo(pj.sx, pj.sy); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 5. Center Empty 0 Origin Point (○)
+      const o = proj([0,0,0], w, h);
+      const oFocus = focus === -1 || m.id === 'origin';
+      ctx.save();
+      ctx.beginPath(); ctx.arc(o.sx, o.sy, oFocus ? 5.2 : 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = m.id === 'origin' ? '#ffffff' : '#000000';
+      ctx.fill();
+      ctx.strokeStyle = oFocus ? '#ffffff' : 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
+
+      // 6. All 36 Word Dots
+      const sorted = [...projected].sort((a, b) => a.z - b.z);
+      sorted.forEach(pt => {
+        const i = pt.idx;
+        if (m.id === 'origin') return;
+        const t = TERMS[i];
+        const orph = isOrphan[i];
+        const isFoc = i === focus;
+        const isNbr = focus >= 0 && focus < TERMS.length && !isFoc && S[focus][i] > 0;
+        const isAmb = t.cog && !orph;
+        const r = isFoc ? 5.2 : (isNbr ? 3.8 : (orph ? 1.8 : (isAmb ? 3.1 : 2.6)));
+
+        ctx.save();
+        const depthA = Math.max(0.28, Math.min(1, 0.68 + pt.z * 0.32));
+        ctx.globalAlpha = isFoc || isNbr ? 1 : (orph ? 0.24 : (focus >= 0 ? 0.22 : depthA));
+        ctx.beginPath(); ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2);
+        ctx.fillStyle = isFoc ? '#ffffff' : (isAmb ? '#d99342' : (orph ? 'rgba(255,255,255,0.45)' : '#ffffff'));
+        ctx.fill();
+
+        if (isFoc || isNbr || (layers.labels && !orph)) {
+          ctx.font = `${isFoc ? '500' : '400'} 12px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.fillStyle = isFoc ? '#ffffff' : (isAmb ? 'rgba(225, 165, 92, 0.92)' : 'rgba(255, 255, 255, 0.74)');
+          ctx.fillText(t.lbl, pt.sx + r + 6, pt.sy + 4);
+        }
+        ctx.restore();
+      });
+    }
+
+    let lastTs = null;
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+
+      if (layers.orbit && !dragging) rotY += dt * 0.22;
+
+      if (playing && lockedIdx === -2) {
+        phaseTimer += dt;
+        if (phaseTimer >= MODE_DURATION) {
+          phaseTimer = 0;
+          modeIdx = (modeIdx + 1) % MODES.length;
+          buildAndSolve();
+        }
+      }
+
+      if ((MODES[modeIdx].id === 'rps' || (MODES[modeIdx].id === 'relation' && relStyle === 'lightcone')) && Math.abs(tgtLcTwist - curLcTwist) > 1e-4) {
+        curLcTwist += (tgtLcTwist - curLcTwist) * 0.13;
+        if (MODES[modeIdx].id === 'relation') {
+          const lay = computeRelLayout('lightcone', curLcTwist);
+          for (let k = 0; k < 4; k++) { tgtT0[k] = lay.t0[k]; tgtT1[k] = lay.t1[k]; }
+          for (let i = 0; i < TERMS.length; i++) { tgtRelVoice[i] = lay.vPos[i]; tgtPos[i] = lay.pPos[i]; }
+        }
+      }
+      {
+        const rpsTh = rpsStep * (Math.PI / 3);
+        const curTh = (MODES[modeIdx].id === 'rps') ? curLcTwist : rpsTh;
+        const tA = buildRpsHand(1, curTh);
+        const tB = buildRpsHand(-1, -curTh);
+        for (let k = 0; k < 4; k++) for (let c = 0; c < 3; c++) {
+          curRpsA[k][c] += (tA[k][c] - curRpsA[k][c]) * 0.18;
+          curRpsB[k][c] += (tB[k][c] - curRpsB[k][c]) * 0.18;
+        }
+      }
+
+      for (let i = 0; i < TERMS.length; i++)
+        for (let k = 0; k < 3; k++) {
+          curPos[i][k] += (tgtPos[i][k] - curPos[i][k]) * 0.14;
+          curRelVoice[i][k] += (tgtRelVoice[i][k] - curRelVoice[i][k]) * 0.14;
+        }
+      for (let l = 0; l < 4; l++)
+        for (let k = 0; k < 3; k++) {
+          curHull[l][k] += (hullVerts[l][k] - curHull[l][k]) * 0.14;
+          curT0[l][k] += (tgtT0[l][k] - curT0[l][k]) * 0.14;
+          curT1[l][k] += (tgtT1[l][k] - curT1[l][k]) * 0.14;
+        }
+
+      draw();
+      requestAnimationFrame(tick);
+    }
+
+    function pickNode(clientX, clientY) {
+      const m = MODES[modeIdx];
+      const o = proj([0,0,0], window.innerWidth, window.innerHeight);
+      let best = -2, bestD = 18;
+      const od = Math.hypot(o.sx - clientX, o.sy - clientY);
+      if (od < bestD) { bestD = od; best = -1; }
+      if (m.id === 'math') {
+        cubeProjected.forEach(pt => {
+          const d = Math.hypot(pt.sx - clientX, pt.sy - clientY);
+          if (d < bestD) { bestD = d; best = pt.idx; }
+        });
+      } else if (m.id === 'relation') {
+        projected.forEach(pt => {
+          const d = Math.hypot(pt.sx - clientX, pt.sy - clientY);
+          if (d < bestD) { bestD = d; best = pt.idx; }
+        });
+        relVoiceProjected.forEach(pt => {
+          const d = Math.hypot(pt.sx - clientX, pt.sy - clientY);
+          if (d < bestD) { bestD = d; best = pt.idx; }
+        });
+      } else if (m.id !== 'origin') {
+        projected.forEach(pt => {
+          const d = Math.hypot(pt.sx - clientX, pt.sy - clientY);
+          if (d < bestD) { bestD = d; best = pt.idx; }
+        });
+      }
+      return best;
+    }
+
+    cv.addEventListener('pointerdown', e => {
+      dragging = true; moved = 0; dragStart = { x: e.clientX, y: e.clientY };
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (dragging && dragStart) {
+        const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
+        moved += Math.hypot(dx, dy);
+        rotY += dx * 0.006; rotX = Math.max(-1.25, Math.min(1.25, rotX + dy * 0.006));
+        dragStart = { x: e.clientX, y: e.clientY };
+      } else {
+        const h = pickNode(e.clientX, e.clientY);
+        if (h !== hoverIdx) { hoverIdx = h; updateHud(); }
+      }
+    });
+    cv.addEventListener('pointerup', e => {
+      if (moved < 6) {
+        const hit = pickNode(e.clientX, e.clientY);
+        lockedIdx = (hit === lockedIdx) ? -2 : hit;
+        updateHud();
+      }
+      dragging = false;
+    });
+
+    function setMode(idx) {
+      phaseTimer = 0;
+      lockedIdx = -2;
+      hoverIdx = -2;
+      modeIdx = (idx + MODES.length) % MODES.length;
+      if (MODES[modeIdx].id === 'rps') {
+        tgtLcTwist = rpsStep * (Math.PI / 3);
+      } else if (MODES[modeIdx].id === 'relation') {
+        syncLightconeTarget();
+      }
+      buildAndSolve();
+    }
+
+    function syncPlayIcon() {
+      const ico = document.getElementById('ico-play');
+      ico.innerHTML = playing
+        ? '<line x1="9" y1="6" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="18"/>'
+        : '<polygon points="8 5 19 12 8 19" fill="currentColor"/>';
+    }
+
+    function setRelStyle(st) {
+      relStyle = st;
+      lockedIdx = -2;
+      hoverIdx = -2;
+      if (MODES[modeIdx].id !== 'relation') {
+        modeIdx = 5;
+      }
+      buildAndSolve();
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => setMode(Number(btn.dataset.mode)));
+    });
+    function stepRpsCycle() {
+      rpsStep += 1;
+      if (MODES[modeIdx].id === 'rps') {
+        tgtLcTwist = rpsStep * (Math.PI / 3);
+        updateHud();
+        return;
+      }
+      syncLightconeTarget();
+      if (MODES[modeIdx].id !== 'relation' || relStyle !== 'lightcone') {
+        modeIdx = 6;
+        tgtLcTwist = rpsStep * (Math.PI / 3);
+        buildAndSolve();
+      } else {
+        updateHud();
+      }
+    }
+    function toggleLightconeInvert() {
+      lightconeInvert = !lightconeInvert;
+      syncLightconeTarget();
+      if (MODES[modeIdx].id !== 'relation' || relStyle !== 'lightcone') {
+        modeIdx = 5;
+        relStyle = 'lightcone';
+        buildAndSolve();
+      } else {
+        updateHud();
+      }
+    }
+
+    document.querySelectorAll('#rel-strip .sub-btn[data-rel]').forEach(btn => {
+      btn.addEventListener('click', () => setRelStyle(btn.dataset.rel));
+    });
+    document.getElementById('btn-lc-rps').addEventListener('click', stepRpsCycle);
+    document.getElementById('btn-lc-inv').addEventListener('click', toggleLightconeInvert);
+    document.getElementById('btn-play').addEventListener('click', () => { playing = !playing; syncPlayIcon(); });
+    document.getElementById('btn-prev').addEventListener('click', () => setMode(modeIdx - 1));
+    document.getElementById('btn-next').addEventListener('click', () => setMode(modeIdx + 1));
+
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space') { e.preventDefault(); playing = !playing; syncPlayIcon(); }
+      else if (e.code === 'ArrowRight') setMode(modeIdx + 1);
+      else if (e.code === 'ArrowLeft') setMode(modeIdx - 1);
+      else if (e.key >= '1' && e.key <= '7') setMode(Number(e.key) - 1);
+      else if (e.key === 's' || e.key === 'S') setRelStyle('stella');
+      else if (e.key === 'l' || e.key === 'L') setRelStyle('lightcone');
+      else if (e.key === 'n' || e.key === 'N') setRelStyle('nested');
+      else if (e.key === 'r' || e.key === 'R') stepRpsCycle();
+      else if (e.key === 'i' || e.key === 'I') toggleLightconeInvert();
+    });
+
+    [['tog-hull','hull'], ['tog-core','core'], ['tog-edges','edges'], ['tog-shells','shells'], ['tog-labels','labels'], ['tog-orbit','orbit']].forEach(([id, key]) => {
+      const btn = document.getElementById(id);
+      btn.addEventListener('click', () => {
+        layers[key] = !layers[key];
+        btn.classList.toggle('on', layers[key]);
+      });
+    });
+
+    syncPlayIcon();
+    buildAndSolve();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

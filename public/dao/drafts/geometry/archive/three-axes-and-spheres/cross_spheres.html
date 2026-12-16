@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>The 3D + Defines Two Concentric Spheres (Inner R = 1, Outer R = √3)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-1.5 space-y-1.5 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1">
+        <button id="b1" class="px-2.5 py-1 rounded border border-[var(--card-border)] text-[var(--muted-foreground)]">1. + Tips (R = 1)</button>
+        <button id="b2" class="px-2.5 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)]">2. 1st Pyramid Defines Sphere (4 pts)</button>
+        <button id="b3" class="px-2.5 py-1 rounded border border-[var(--card-border)] text-[var(--muted-foreground)]">3. Both Pyramids Share It (8 pts, R = √3)</button>
+      </div>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block cursor-grab"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+
+    const crossTips = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+    const evenTet = [[-1,-1,-1],[1,1,-1],[1,-1,1],[-1,1,1]]; // R = sqrt(3)
+    const oddTet  = [[1,-1,-1],[-1,1,-1],[-1,-1,1],[1,1,1]]; // R = sqrt(3)
+
+    let mode = 2; // 1, 2, 3
+    let yaw = 0.58, pitch = 0.32;
+    let drag = false, lx = 0, ly = 0;
+
+    function css(name, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+    }
+
+    function proj(v, cx, cy, sc) {
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = v[0] * cyw - v[2] * syw;
+      const z1 = v[0] * syw + v[2] * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const y2 = v[1] * cp - z1 * sp;
+      const z2 = v[1] * sp + z1 * cp;
+      return { px: cx + x1 * sc, py: cy - y2 * sc, z: z2 };
+    }
+
+    // Draw a crisp 3D wireframe sphere (outer silhouette circle + 3 great-circle rings in XY, YZ, XZ planes)
+    function drawSphereShell(radius, cx, cy, sc, col, alpha) {
+      ctx.save();
+      ctx.strokeStyle = col;
+
+      // Outer orthographic silhouette circle of the sphere!
+      ctx.globalAlpha = alpha * 1.4;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * sc, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 3 orthogonal great circles rotating in 3D so the sphere reads clearly as a 3D globe
+      ctx.globalAlpha = alpha * 0.75;
+      ctx.lineWidth = 1.0;
+      ctx.setLineDash([3, 3]);
+      const segs = 48;
+      [0, 1, 2].forEach(plane => {
+        ctx.beginPath();
+        for (let s = 0; s <= segs; s++) {
+          const a = (s / segs) * Math.PI * 2;
+          const c = Math.cos(a) * radius, sn = Math.sin(a) * radius;
+          const v = plane === 0 ? [c, sn, 0] : (plane === 1 ? [c, 0, sn] : [0, c, sn]);
+          const p = proj(v, cx, cy, sc);
+          if (s === 0) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py);
+        }
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function setMode(m) {
+      mode = m;
+      [1, 2, 3].forEach(i => {
+        document.getElementById('b' + i).className = i === m
+          ? 'px-2.5 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)]'
+          : 'px-2.5 py-1 rounded border border-[var(--card-border)] text-[var(--muted-foreground)]';
+      });
+    }
+
+    function frame() {
+      if (!drag) yaw += 0.005;
+
+      const W = Math.max(300, wrap.clientWidth);
+      const H = 235;
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.height = H + 'px';
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = css('--foreground', '#fff');
+      const muted = css('--muted-foreground', '#888');
+      const gold = css('--chart-2', '#f59e0b');
+      const blue = css('--chart-1', '#3b82f6');
+
+      const cx = W * 0.5, cy = H * 0.46;
+      const sc = Math.min(48, H * 0.205); // so R = sqrt(3) * 48 ≈ 83px fits comfortably!
+      const S3 = Math.sqrt(3);
+
+      // Always draw the 3D + through the center (0,0,0)
+      ctx.save();
+      ctx.strokeStyle = gold;
+      ctx.globalAlpha = mode === 1 ? 0.95 : 0.45;
+      ctx.lineWidth = mode === 1 ? 2.2 : 1.4;
+      [[0,1],[2,3],[4,5]].forEach(([a, b]) => {
+        const p1 = proj(crossTips[a], cx, cy, sc), p2 = proj(crossTips[b], cx, cy, sc);
+        ctx.beginPath(); ctx.moveTo(p1.px, p1.py); ctx.lineTo(p2.px, p2.py); ctx.stroke();
+      });
+      ctx.restore();
+
+      crossTips.forEach(v => {
+        const p = proj(v, cx, cy, sc);
+        ctx.beginPath();
+        ctx.arc(p.px, p.py, mode === 1 ? 5 : 3, 0, Math.PI * 2);
+        ctx.fillStyle = gold;
+        ctx.globalAlpha = mode === 1 ? 1 : 0.55;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+
+      // Center origin dot
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.fillStyle = fg;
+      ctx.fill();
+
+      if (mode === 1) {
+        // Inner sphere of radius R = 1 through the 6 tips of the 3D +
+        drawSphereShell(1.0, cx, cy, sc, gold, 0.55);
+      } else {
+        // Outer sphere of radius R = sqrt(3) around the exact same center!
+        drawSphereShell(S3, cx, cy, sc, blue, 0.48);
+
+        // Radius spoke from center (0,0,0) out to one corner to show R = sqrt(3) visually
+        const pSpoke = proj(evenTet[1], cx, cy, sc);
+        ctx.save();
+        ctx.strokeStyle = fg;
+        ctx.setLineDash([2, 3]);
+        ctx.globalAlpha = 0.6;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(pSpoke.px, pSpoke.py); ctx.stroke();
+        ctx.restore();
+
+        // Draw Even Pyramid (4 corners -> uniquely locks in the 3D sphere!)
+        const ePts = evenTet.map(v => proj(v, cx, cy, sc));
+        ctx.save();
+        ctx.strokeStyle = blue;
+        ctx.lineWidth = 1.8;
+        ctx.globalAlpha = 0.85;
+        for (let i = 0; i < 4; i++) {
+          for (let j = i + 1; j < 4; j++) {
+            ctx.beginPath(); ctx.moveTo(ePts[i].px, ePts[i].py); ctx.lineTo(ePts[j].px, ePts[j].py); ctx.stroke();
+          }
+        }
+        ctx.restore();
+        ePts.forEach(p => {
+          ctx.beginPath(); ctx.arc(p.px, p.py, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = blue; ctx.fill();
+        });
+
+        // In mode 3, add Odd Pyramid + faint cube showing ALL 8 corners touch the EXACT SAME sphere!
+        if (mode === 3) {
+          const oPts = oddTet.map(v => proj(v, cx, cy, sc));
+          ctx.save();
+          ctx.strokeStyle = fg;
+          ctx.lineWidth = 1.6;
+          ctx.globalAlpha = 0.75;
+          ctx.setLineDash([4, 3]);
+          for (let i = 0; i < 4; i++) {
+            for (let j = i + 1; j < 4; j++) {
+              ctx.beginPath(); ctx.moveTo(oPts[i].px, oPts[i].py); ctx.lineTo(oPts[j].px, oPts[j].py); ctx.stroke();
+            }
+          }
+          ctx.restore();
+          oPts.forEach(p => {
+            ctx.beginPath(); ctx.arc(p.px, p.py, 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = fg; ctx.fill();
+          });
+        }
+      }
+
+      ctx.font = '12px sans-serif';
+      ctx.fillStyle = muted;
+      ctx.textAlign = 'center';
+      const msg = mode === 1
+        ? 'The 6 tips of the 3D + all sit at distance R = 1 from the center → inner sphere.'
+        : mode === 2
+        ? 'In 3D, 4 non-flat points (1st △-pyramid, Tick 7) uniquely lock in a sphere (radius R = √3).'
+        : 'Tick 8 adds the 2nd △-pyramid — all 8 corners (±1,±1,±1) land on that exact same R = √3 sphere.';
+      ctx.fillText(msg, cx, H - 8);
+
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+
+    document.getElementById('b1').onclick = () => setMode(1);
+    document.getElementById('b2').onclick = () => setMode(2);
+    document.getElementById('b3').onclick = () => setMode(3);
+
+    canvas.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener('pointerup', () => drag = false);
+    canvas.addEventListener('pointermove', e => {
+      if (!drag) return;
+      yaw += (e.clientX - lx) * 0.012;
+      pitch = Math.max(-1.45, Math.min(1.45, pitch + (e.clientY - ly) * 0.012));
+      lx = e.clientX; ly = e.clientY;
+    });
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

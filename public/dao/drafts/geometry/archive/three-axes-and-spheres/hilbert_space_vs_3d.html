@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Classical Tip-Hopping vs. Hilbert-Space Superposition Glide on the R = 1 Sphere</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-1.5 space-y-1.5 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <span class="text-[var(--muted-foreground)]">Same <code class="font-mono">90° +</code> and <code class="font-mono">R = 1</code> sphere:</span>
+      <div class="flex items-center gap-1.5">
+        <button id="measureBtn" class="px-2.5 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)]">⚡ Measure (Snap to 1 Tip)</button>
+        <button id="resumeBtn" class="px-2 py-1 rounded border border-[var(--card-border)]">Glide (Superposition)</button>
+      </div>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="block"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+
+    const tips = [[1,0,0], [0,1,0], [0,0,1], [-1,0,0], [0,-1,0], [0,0,-1]];
+    let t = 0;
+    let snappedTip = null; // null = smooth Hilbert-sphere glide, 0..2 = collapsed onto 1 axis tip!
+    let trail = [];
+
+    function css(name, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+    }
+
+    function proj(v, cx, cy, sc) {
+      const yaw = 0.62, pitch = 0.36;
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = v[0] * cyw - v[2] * syw;
+      const z1 = v[0] * syw + v[2] * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const y2 = v[1] * cp - z1 * sp;
+      return [cx + x1 * sc, cy - y2 * sc];
+    }
+
+    function drawCrossAndSphere(cx, cy, sc, fg, muted, gold) {
+      // R = 1 sphere silhouette
+      ctx.save();
+      ctx.strokeStyle = muted;
+      ctx.globalAlpha = 0.32;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, sc, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 3 perpendicular 90° axes through (0,0,0)
+      ctx.strokeStyle = gold;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1.5;
+      [[0,3],[1,4],[2,5]].forEach(([a, b]) => {
+        const p1 = proj(tips[a], cx, cy, sc), p2 = proj(tips[b], cx, cy, sc);
+        ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+      });
+      ctx.restore();
+
+      tips.forEach(v => {
+        const [px, py] = proj(v, cx, cy, sc);
+        ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2);
+        ctx.fillStyle = gold; ctx.globalAlpha = 0.65; ctx.fill(); ctx.globalAlpha = 1;
+      });
+    }
+
+    function frame() {
+      t += 0.022;
+
+      const W = Math.max(300, Math.floor(wrap.clientWidth));
+      const stacked = W < 460;
+      const H = stacked ? 350 : 215;
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = css('--foreground', '#fff');
+      const muted = css('--muted-foreground', '#888');
+      const border = css('--card-border', '#333');
+      const blue = css('--chart-1', '#3b82f6');
+      const gold = css('--chart-2', '#f59e0b');
+
+      const lx = stacked ? W * 0.5 : W * 0.25, ly = stacked ? 92 : 104;
+      const rx = stacked ? W * 0.5 : W * 0.75, ry = stacked ? 264 : 104;
+      const sc = stacked ? 54 : Math.min(62, W * 0.135);
+
+      ctx.strokeStyle = border;
+      ctx.beginPath();
+      if (stacked) { ctx.moveTo(16, 178); ctx.lineTo(W - 16, 178); }
+      else { ctx.moveTo(W * 0.5, 12); ctx.lineTo(W * 0.5, H - 24); }
+      ctx.stroke();
+
+      ctx.font = '600 12px sans-serif';
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.fillText('CLASSICAL: JUMPS TIP TO TIP ONLY', lx, 18);
+      ctx.fillText('HILBERT SPACE: GLIDES ON SPHERE', rx, stacked ? 196 : 18);
+
+      // === LEFT: Classical discrete hop on tips only ===
+      drawCrossAndSphere(lx, ly, sc, fg, muted, gold);
+      const hopIdx = Math.floor(t * 0.9) % 6;
+      const [hx, hy] = proj(tips[hopIdx], lx, ly, sc);
+      ctx.beginPath(); ctx.arc(hx, hy, 7, 0, Math.PI * 2);
+      ctx.fillStyle = fg; ctx.fill();
+
+      // === RIGHT: Hilbert Space unit vector |ψ⟩ gliding smoothly over x² + y² + z² = 1! ===
+      drawCrossAndSphere(rx, ry, sc, fg, muted, gold);
+
+      let psi;
+      if (snappedTip !== null) {
+        psi = tips[snappedTip];
+      } else {
+        const vx = Math.cos(t * 1.1) * Math.sin(t * 0.63 + 0.8);
+        const vy = Math.sin(t * 0.85 + 0.4);
+        const vz = Math.sin(t * 1.1) * Math.cos(t * 0.52);
+        const L = Math.hypot(vx, vy, vz) || 1;
+        psi = [vx / L, vy / L, vz / L];
+        trail.push(psi);
+        if (trail.length > 55) trail.shift();
+      }
+
+      // Smooth spherical path trail
+      if (trail.length > 2 && snappedTip === null) {
+        ctx.save();
+        ctx.strokeStyle = blue;
+        ctx.lineWidth = 1.8;
+        ctx.globalAlpha = 0.7;
+        ctx.beginPath();
+        trail.forEach((v, idx) => {
+          const [px, py] = proj(v, rx, ry, sc);
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Vector arrow from center (0,0,0) to |ψ⟩ on the R=1 sphere + dotted shadow projections onto the + axes!
+      const [qx, qy] = proj(psi, rx, ry, sc);
+      if (snappedTip === null) {
+        [[psi[0],0,0], [0,psi[1],0], [0,0,psi[2]]].forEach(comp => {
+          const [cxp, cyp] = proj(comp, rx, ry, sc);
+          ctx.save();
+          ctx.strokeStyle = blue;
+          ctx.globalAlpha = 0.4;
+          ctx.setLineDash([2, 2]);
+          ctx.beginPath(); ctx.moveTo(cxp, cyp); ctx.lineTo(qx, qy); ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      ctx.save();
+      ctx.strokeStyle = blue;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(qx, qy); ctx.stroke();
+      ctx.restore();
+
+      ctx.beginPath(); ctx.arc(qx, qy, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = snappedTip !== null ? gold : blue;
+      ctx.fill();
+
+      // Bottom readout showing Pythagoras x² + y² + z² = 1.00 always holds!
+      const p0 = (psi[0]**2).toFixed(2), p1 = (psi[1]**2).toFixed(2), p2 = (psi[2]**2).toFixed(2);
+      ctx.font = '12px monospace';
+      ctx.fillStyle = muted;
+      const msg = snappedTip !== null
+        ? `Measured! Collapsed onto 1 tip of the + (${p0} + ${p1} + ${p2} = 1.00)`
+        : `Superposition on R=1 sphere: ${p0} + ${p1} + ${p2} = 1.00 (remove the 3D cap → Hilbert Space)`;
+      ctx.fillText(msg, W * 0.5, H - 6);
+
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+
+    document.getElementById('measureBtn').onclick = () => {
+      // Pick axis tip weighted by |psi_i|^2 (Born rule!)
+      const vx = Math.cos(t * 1.1) * Math.sin(t * 0.63 + 0.8);
+      const vy = Math.sin(t * 0.85 + 0.4);
+      const vz = Math.sin(t * 1.1) * Math.cos(t * 0.52);
+      const L2 = vx*vx + vy*vy + vz*vz || 1;
+      const r = Math.random();
+      let axis = 0;
+      if (r < (vx*vx)/L2) axis = vx >= 0 ? 0 : 3;
+      else if (r < (vx*vx + vy*vy)/L2) axis = vy >= 0 ? 1 : 4;
+      else axis = vz >= 0 ? 2 : 5;
+      snappedTip = axis;
+      trail = [];
+    };
+    document.getElementById('resumeBtn').onclick = () => {
+      snappedTip = null;
+    };
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

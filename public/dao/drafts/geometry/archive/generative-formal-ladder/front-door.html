@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Geometry of Nothing — From One Turn to Space, Matter, Life &amp; Gravity</title>
+<style>
+  :root {
+    --bg: #080a0f;
+    --card: #10141e;
+    --card2: #151b28;
+    --border: #232d42;
+    --text: #eef2f9;
+    --muted: #9aa8be;
+    --gold: #f5c451;
+    --blue: #60a5fa;
+    --green: #34d399;
+    --red: #f87171;
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    line-height: 1.62;
+  }
+  .hero {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 44px 24px 26px;
+    border-bottom: 1px solid var(--border);
+  }
+  .eyebrow {
+    color: var(--gold);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    margin: 8px 0 12px;
+    font-size: clamp(1.75rem, 3.3vw, 2.55rem);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+  .hero p.lead {
+    margin: 0;
+    max-width: 780px;
+    color: var(--muted);
+    font-size: 1.04rem;
+  }
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .tag {
+    font-size: 0.76rem;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .tag.core { background: rgba(52,211,153,0.13); color: var(--green); border: 1px solid rgba(52,211,153,0.38); }
+  .tag.lens { background: rgba(245,196,81,0.13); color: var(--gold); border: 1px solid rgba(245,196,81,0.38); }
+  .tag.rule { background: rgba(167,139,250,0.14); color: var(--violet); border: 1px solid rgba(167,139,250,0.4); }
+
+  .stage-strip {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(8, 10, 15, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+  }
+  .stage-strip-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    align-items: center;
+  }
+  .step-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.79rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .step-pill:hover { color: var(--text); border-color: #3a4a6b; }
+  .step-pill.active {
+    background: rgba(96, 165, 250, 0.16);
+    color: var(--text);
+    border-color: var(--blue);
+  }
+
+  .workspace {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 24px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 26px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .workspace { grid-template-columns: 1fr; }
+    .visual-pane { position: static !important; }
+  }
+  .story-pane {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 26px;
+  }
+  .story-step-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--blue);
+  }
+  .story-pane h2 {
+    margin: 6px 0 12px;
+    font-size: 1.42rem;
+    line-height: 1.25;
+  }
+  .story-pane p { margin: 0 0 14px; color: #d5deec; font-size: 0.96rem; }
+  .callout {
+    padding: 13px 15px;
+    border-radius: 10px;
+    margin: 14px 0;
+    font-size: 0.89rem;
+  }
+  .callout.added {
+    background: rgba(167, 139, 250, 0.11);
+    border: 1px solid rgba(167, 139, 250, 0.36);
+    color: #e9d5ff;
+  }
+  .callout.breaks {
+    background: rgba(248, 113, 113, 0.1);
+    border: 1px solid rgba(248, 113, 113, 0.36);
+    color: #fecaca;
+  }
+  .callout.true {
+    background: rgba(52, 211, 153, 0.1);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #bbf7d0;
+  }
+  .word-box {
+    background: #090c12;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8rem;
+    color: var(--gold);
+    line-height: 1.55;
+    margin: 12px 0;
+    overflow-x: auto;
+  }
+  .nav-arrows {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  button.nav-btn {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 16px;
+    border-radius: 9px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.nav-btn:hover:not(:disabled) { border-color: var(--blue); }
+  button.nav-btn:disabled { opacity: 0.38; cursor: default; }
+
+  .visual-pane {
+    position: sticky;
+    top: 64px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .canvas-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  canvas {
+    width: 100%;
+    height: 370px;
+    background: #06080d;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: block;
+  }
+  .controls-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    font-size: 0.85rem;
+  }
+  .controls-box label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    font-weight: 550;
+  }
+  input[type="checkbox"], input[type="range"] { accent-color: var(--blue); }
+
+  .footer-map {
+    max-width: 1080px;
+    margin: 0 auto 60px;
+    padding: 0 24px;
+  }
+  .footer-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+  }
+  .footer-card h3 { margin: 0 0 12px; font-size: 1.05rem; }
+  .ladder-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+  .ladder-table th, .ladder-table td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ladder-table th { color: var(--muted); font-weight: 600; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: rgba(255,255,255,0.07);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.85em;
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="eyebrow">Geometry of Nothing · Visual Front Door</div>
+  <h1>From One Turn to Space, Matter, Life, and Gravity</h1>
+  <p class="lead">
+    What begins as a geometric reading of <em>Dao De Jing</em> 42—an open circle drawing back to a single dot, a line, a triangle, and a returning loop—turns out to run as a 43-word self-handing-off computer program and a 3-bit cube of two interlocking pyramids. This guide walks step by step from that core (<code>0</code>) up through seven tested floors of geometry, physics, and biology (<code>+1</code> to <code>+7</code>), showing clearly <strong>what comes for free</strong>, <strong>what is a human or symbolic reading</strong>, and <strong>the exact new rule nature requires at every floor higher</strong>.
+  </p>
+  <div class="legend-bar">
+    <span class="tag core">Green = Follows Automatically From Math &amp; Code</span>
+    <span class="tag lens">Gold = Visual, Perceptual, or Historical Lens</span>
+    <span class="tag rule">Purple = New Law of Nature Required (Breaks If Unchecked)</span>
+  </div>
+</section>
+
+<div class="stage-strip">
+  <div class="stage-strip-inner" id="pillStrip"></div>
+</div>
+
+<div class="workspace">
+  <div class="story-pane">
+    <div class="story-step-label" id="stepEyebrow"></div>
+    <h2 id="stepTitle"></h2>
+    <div id="stepBody"></div>
+    <div class="nav-arrows">
+      <button class="nav-btn" id="prevBtn">← Previous Step</button>
+      <button class="nav-btn" id="nextBtn">Next Step →</button>
+    </div>
+  </div>
+
+  <div class="visual-pane">
+    <div class="canvas-header">
+      <span id="canvasCaption">Interactive Demonstration</span>
+      <span id="canvasStatus" style="color:var(--green)">Live</span>
+    </div>
+    <canvas id="stageCanvas" width="600" height="400"></canvas>
+    <div class="controls-box" id="stageControls"></div>
+  </div>
+</div>
+
+<section class="footer-map">
+  <div class="footer-card">
+    <h3>The Complete Build Sheet at a Glance (Nothing Broken Below)</h3>
+    <table class="ladder-table">
+      <thead>
+        <tr>
+          <th>Step</th>
+          <th>One Rule Added</th>
+          <th>What Unlocks</th>
+          <th>What Breaks Without It</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>Film</code></td><td>One whole turn returns to empty</td><td>Circle → dot → line → polygons → circle; ripple carry <code>1w</code></td><td>A bare 1-bit loop forgets how many turns passed</td></tr>
+        <tr><td><code>0</code></td><td><strong><code>Way</code></strong> (3 word rules, 43 words)</td><td>All computation, structural self-recognition, <code>seed₀ → seed₁ → seed₂</code></td><td>Dropping Line 3 leaves 2-line <code>S/K</code> blind to its own tree</td></tr>
+        <tr><td><code>+1</code></td><td><strong>Three switches</strong> <code>(x, y, z)</code></td><td>Cube, 2 parity pyramids, 3 pillars, Star of David, human RGB wheel</td><td>1 cube (8 corners) ≠ 10-node Tree of Life; RGB ≠ all physical light</td></tr>
+        <tr><td><code>+2</code></td><td><strong>Midpoint halving</strong> <code>½ → ∞</code></td><td><code>(½, ½, ½)</code> BCC center (29.3% faster 3D search) &amp; smooth 3D space</td><td>Smooth 3D space (<code>3N</code> numbers) is still not quantum space (<code>2^N</code>)</td></tr>
+        <tr><td><code>+3</code></td><td><strong>Quarter-turn <code>i</code></strong> (never erase)</td><td>Wave superposition, entanglement, decoherence, &amp; 8-corner light-cone wave</td><td>Ordinary chances never cancel to <code>0</code>; raw erasing violates quantum laws</td></tr>
+        <tr><td><code>+4</code></td><td><strong>Swap flips sign</strong> <code>(-)</code></td><td>Pauli "no roommates" shells <code>2, 8, 18, 32</code>, Carbon’s 4 hands, chemistry</td><td>Binary doubling guesses <code>16 ≠ 18</code>; Carbon collapses to <code>1s⁶</code> (0 bonds)</td></tr>
+        <tr><td><code>+5</code></td><td><strong>Local dials &amp; ring rest</strong> <code>v &gt; 0</code></td><td><code>1/r</code> electrical pull, massless light, and Higgs mass (<code>W/Z</code>)</td><td>Resting at <code>0</code> leaves force carriers and electrons weightless</td></tr>
+        <tr><td><code>+6</code></td><td><strong>Fresh <code>0</code> stream</strong> (fuel + check)</td><td>Living cell division (<code>1 → 2 → 4 → 8 → 16</code>) around <code>Way</code>’s handoff</td><td>Zero fuel freezes at 1 cell; no spell-check mutates daughters into junk</td></tr>
+        <tr><td><code>+7</code></td><td><strong>Flexible pyramid edges</strong> + clock</td><td>BCC flat <code>360°</code> baseline + Regge angle-gap gravity bending light</td><td>Equal-sided pyramids miss flat space by <code>+7.36°</code>; frozen edges = 0 gravity</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+(function () {
+  const STAGES = [
+    {
+      pill: 'Opening · The Turn',
+      eyebrow: 'Visual Origin · Dao De Jing 42',
+      title: 'One Whole Turn Counts as One',
+      caption: 'Circle -> Point -> Line -> Polygons -> Circle',
+      html: `
+        <p>Everything in this archive starts from one visual sentence: <strong>"One whole turn counts as one."</strong></p>
+        <p>In the opening film (<em>Dao 42 — Original Fill</em>), an empty circle brightens evenly, draws back into a single point (<em>one</em>), stretches into a segment (<em>two</em>), opens into a triangle (<em>three</em>), then a square, a pentagon, and higher polygons until the corners read as a smooth circle again.</p>
+        <div class="callout true"><strong>The Carry Clock:</strong> In binary arithmetic, that return is literal ripple carry. When a filled place (<code>1</code>) completes its turn back to empty (<code>0</code>), its return nudges the next place up by one (<code>011 + 1 = 100</code>). Reading the bits after the leading <code>1</code> visits every finite binary word <code>w</code> in existence without skipping or repeating a single one.</div>
+      `,
+    },
+    {
+      pill: '0 · Way (43 Words)',
+      eyebrow: 'Step 0 · The Core Program',
+      title: 'One Word ("Way") That Recognizes Itself and Passes the Baton',
+      caption: '43-Word Tree Calculus & Generational Baton Pass',
+      html: `
+        <p>Can that progression be written using <strong>only words from Chapter 42, zero punctuation, starting with <code>Way</code></strong>, and still run as a complete computer language? Yes—in <strong>3 lines (43 words, 7 distinct words)</strong>:</p>
+        <div class="word-box">Way Way embrace one embrace two embrace begets one<br/>Way Way one embrace embrace two embrace three embrace begets two three embrace one three embrace embrace<br/>Way Way one embrace two embrace embrace three embrace all embrace begets all one embrace two embrace</div>
+        <div class="callout true"><strong>Proven in Code:</strong> Those three rules pass all <code>129,958</code> combinator expressions through 8 leaves with zero collisions, run a binary ripple-carry counter from blank memory, single-step arbitrary programs alongside an infinite loop, assemble a <code>13,737</code>-bit copy of their own seed, verify every branch matches, hand over live work twice (<code>seed₀ → seed₁ → seed₂</code>), and erase each retired parent via Line 1.</div>
+        <div class="callout breaks"><strong>What Breaks With Only 2 Lines:</strong> Cutting Line 3 shrinks the rules to 28 words, which still computes—but turns programs into sealed black boxes that can no longer look inside a daughter copy to recognize themselves.</div>
+      `,
+    },
+    {
+      pill: '+1 · Cube & Star',
+      eyebrow: 'Step +1 · Three Independent Switches',
+      title: 'Three Bits Build Two Interlocking Pyramids, Three Pillars, and Human Color',
+      caption: 'Drag Sightline Slider -> 3 Pillars & Star of David',
+      html: `
+        <p>Add <strong>one rule</strong>: run three binary switches side by side as a 3D corner address <code>(x, y, z)</code> from <code>000</code> to <code>111</code>.</p>
+        <div class="callout true"><strong>What Comes Automatically:</strong> Corners with an even count of <code>1</code>s and corners with an odd count of <code>1</code>s form <strong>two mirror-image 3D pyramids</strong>. Look straight down the <code>000 → 111</code> diagonal (drag the slider to <code>100%</code>): Black and White line up at the center hub, the corners fall into <strong>3 vertical pillars</strong>, and the 6 outer corners flatten into an exact <strong>Star of David</strong> (Red/Green/Blue primary triangle crossed with Cyan/Magenta/Yellow secondary triangle).</div>
+        <div class="callout breaks"><strong>Two Honest Boundaries (Gold Lenses):</strong><br/>1. <strong>One cube is not the 10-node Tree of Life:</strong> One cube has 8 corners, 12 edges, and 0 triangles; the traditional Tree of Life has 10 nodes, 22 paths, and 16 triangles (toggle the extension checkbox to add the center dot, stacked lower triad, and carry-out stem).<br/>2. <strong>Human eyes vs. physical light:</strong> A pure yellow laser and a red+green mix have totally different physical wavelengths, yet hit the exact same <code>(R,G,B)</code> point because human eyes only have 3 color cones.</div>
+      `,
+    },
+    {
+      pill: '+2 · Center Dot (½)',
+      eyebrow: 'Step +2 · The Midpoint Rule',
+      title: 'Halving Drops the (½, ½, ½) Center Dot and Smooths Out the Grid',
+      caption: 'Body-Centered Cubic (BCC) & Smooth 3D Limit',
+      html: `
+        <p>Historically, whole numbers couldn't split a unit in half, so math added <strong>fractions (<code>½</code>)</strong> and filled in every gap.</p>
+        <div class="callout added"><strong>One Rule Added:</strong> Between any two points sits a halfway point, repeatable forever.</div>
+        <div class="callout true"><strong>Why Computer Graphics Loves This Dot:</strong> The very first halfway point between <code>000</code> and <code>111</code> lands dead-center at <strong><code>(½, ½, ½)</code></strong>. Putting a sample dot at every cube center (a <strong>Body-Centered Cubic</strong> grid) captures 3D space using <strong>29.3% fewer points</strong> than a plain corner grid—provably the best uniform grid possible in 3D—and kills diagonal contour glitches when separating solid "earth" from empty "sky." Repeating the halving melts the blocky cube into smooth 3D space.</div>
+        <div class="callout breaks"><strong>What Removing the Grid Does NOT Do:</strong> Melting the 3D grid gives ordinary smooth 3D space (<code>24</code> coordinates for 8 particles)—<strong>not</strong> quantum Hilbert space (<code>256</code> states for 8 bits).</div>
+      `,
+    },
+    {
+      pill: '+3 · Quantum Wave (i)',
+      eyebrow: 'Step +3 · The Reversible Quarter-Turn',
+      title: 'Never Erase, Only Rotate: Wave Cancellation and Light Cones on the Cube',
+      caption: 'Wave Phase Cancellation & 8-Corner Dirac Light Cone',
+      html: `
+        <p>To cross into real quantum mechanics, removing the grid isn't enough—you have to add nature’s <strong>quarter-turn rule</strong>.</p>
+        <div class="callout added"><strong>One Rule Added:</strong> Nothing is ever erased; states rotate reversibly using complex wave angles (<code>i² = -1</code>), so opposite wave arrows can subtract and cancel out.</div>
+        <div class="callout true"><strong>Two Big Payoffs (Including a Surprise on Your Cube):</strong><br/>1. <strong>Superposition &amp; Decoherence:</strong> Two open paths can now cancel to exact zero. And <code>Way</code>’s old Line-1 "erase" rule isn't broken—it becomes <em>swapping the discarded branch into a background bit</em>, which is literally how quantum decoherence works!<br/>2. <strong>Einstein’s Light Cone on the 8 Corners:</strong> When a 2-state quantum spin arrow steps <code>±1</code> along your 3 cube switches in one tick, it hops strictly onto the <strong>8 diagonal cube corners</strong>—and at zoomed-out scales automatically forms a spherical <strong>relativistic Dirac light cone</strong> (within <code>0.03%</code>).</div>
+      `,
+    },
+    {
+      pill: '+4 · Chemistry (-)',
+      eyebrow: 'Step +4 · Swap Flips the Sign',
+      title: 'Why Binary Doubling Breaks at 18—and One Minus Sign Creates Chemistry',
+      caption: 'Carbon Atom (6 Electrons): Toggle "No Roommates" Rule',
+      html: `
+        <p>At first glance, atomic shells look like binary doubling: <code>2</code>, then <code>8</code>. But the third shell holds <strong><code>18</code>, not <code>16</code></strong> (<code>2, 8, 18, 32, 50</code>).</p>
+        <div class="callout added"><strong>One Rule Added (Grassmann / Pauli):</strong> Swapping two identical electrons flips the wave’s sign (<code>+</code> becomes <code>-</code>). If two try to share the exact same spot and spin, <code>x = -x</code> forces <code>x = 0</code>—no roommates allowed.</div>
+        <div class="callout breaks"><strong>Flip the Checkbox Off to Watch Chemistry Disappear:</strong> Without that minus sign, all 6 electrons of a Carbon atom fall into the bottom ring (<code>1s⁶</code>), leaving <strong>zero outer hands</strong> to bond with anything. Turn it on, and 2 fill the inner ring while <strong>4 pop into the outer ring</strong>—giving Carbon its 4 bonding hands and building the entire Periodic Table.</div>
+      `,
+    },
+    {
+      pill: '+5 · Forces & Higgs',
+      eyebrow: 'Step +5 · Local Dials & Off-Center Rest',
+      title: 'Link Wires Carry 1/r Forces, and the Wine-Bottle Floor Gives Matter Mass',
+      caption: 'Wine-Bottle Higgs Floor: Resting at v > 0 Instead of 0',
+      html: `
+        <p>Even a relativistic quantum wave on the cube is still weightless and doesn't pull on other particles yet.</p>
+        <div class="callout added"><strong>One Two-Part Rule Added (Weyl / Higgs):</strong><br/>1. Let every point set its wave angle locally, joined to neighbors by <strong>link wires</strong> (which in 3D automatically create the <code>1/r</code> electrical pull atoms need!).<br/>2. Give one paired field a <strong>wine-bottle energy floor</strong> whose lowest point sits on a circle <code>v &gt; 0</code> instead of <code>0</code>.</div>
+        <div class="callout true"><strong>What Unlocks:</strong> Force carriers (<code>W</code> and <code>Z</code>) and electrons moving through that non-zero floor gain <strong>mass</strong>, while <strong>light (the photon)</strong> slips along the circular trough with <strong>strictly zero mass</strong>. <em>(Fine print: our specific universe’s ~19 dial strengths, like electron charge, still have to be measured by experiment.)</em></div>
+      `,
+    },
+    {
+      pill: '+6 · Living Mitosis',
+      eyebrow: 'Step +6 · Fresh Zeros In, Heat Out',
+      title: 'Fuel and Spell-Check Turn Way’s Baton Pass Into Dividing Cells',
+      caption: '1 -> 2 -> 4 -> 8 -> 16 Cells (Toggle Fuel & Spell-Check)',
+      html: `
+        <p>You don't need a mysterious "life force" rule to get cell division—because <strong>Step <code>0</code> (<code>Way</code>) already has the self-copying, self-checking software core</strong>.</p>
+        <div class="callout added"><strong>One Rule Added (Schrödinger / Landauer):</strong> Enclose a compartment and let <strong>fresh <code>0</code> bits stream in as fuel</strong> while warm scrambled bits exit as heat.</div>
+        <div class="callout breaks"><strong>Test Both Biological Walls Live:</strong> In a warm world, random bit-flips hit while copying DNA. Because Step <code>+3</code> forbids free erasing, fixing a parity typo requires swapping the error onto a fresh incoming <code>0</code> bit and dumping it as heat (<code>k_B T ln 2</code>). Uncheck <strong>Fuel</strong> and division freezes at 1 cell; uncheck <strong>Spell-Check</strong> and mutations wreck the lineage within 4 divisions.</div>
+      `,
+    },
+    {
+      pill: '+7 · Pyramid Gravity',
+      eyebrow: 'Step +7 · Flexible Pyramid Edges',
+      title: 'BCC Pyramids Tile Flat 360° Space—Until Mass Opens a Gravity Angle Gap',
+      caption: '6 BCC Pyramids Around Mass Hinge Bending Light',
+      html: `
+        <p>What about curved spacetime (Einstein’s gravity)? Here your <code>(½, ½, ½)</code> cube center delivers one last gift.</p>
+        <div class="callout breaks"><strong>Aristotle’s Trap:</strong> Equal-sided regular pyramids have <code>70.53°</code> corners—5 around an edge only reach <code>352.64°</code>, leaving a permanent <code>+7.36°</code> gap. They cannot build flat 3D space!</div>
+        <div class="callout true"><strong>Your BCC Pyramids Fit Flat Space to 0.000000°:</strong> Connecting cube corners to <code>(½, ½, ½)</code> centers splits space into BCC pyramids whose corners are exact <code>90°</code> (<code>×4 = 360°</code>) and <code>60°</code> (<code>×6 = 360°</code>)—zero gap.</div>
+        <div class="callout added"><strong>One Final Rule Added (Regge Gravity + Causal Clock):</strong> Let mass stretch outward pyramid edges locally while keeping your discrete tick clock as causal time. Around mass, the 6 pyramids no longer close to <code>360°</code>—an <strong>angle-gap wedge</strong> opens (<code>~1/r</code>), bending any passing straight light ray inward with zero background coordinates!</div>
+      `,
+    },
+  ];
+
+  const st = {
+    idx: 0,
+    t: 0,
+    s1Rule3: true,
+    s2Diag: 1.0,
+    s2Etz: false,
+    s3Subdiv: 3,
+    s4Cancel: true,
+    s5Pauli: true,
+    s6Wine: true,
+    s7Fuel: true,
+    s7Check: true,
+    s8Mass: 0.14,
+  };
+
+  const pillStrip = document.getElementById('pillStrip');
+  const eyebrow = document.getElementById('stepEyebrow');
+  const title = document.getElementById('stepTitle');
+  const body = document.getElementById('stepBody');
+  const caption = document.getElementById('canvasCaption');
+  const statusEl = document.getElementById('canvasStatus');
+  const controls = document.getElementById('stageControls');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const canvas = document.getElementById('stageCanvas');
+  const ctx = canvas.getContext('2d');
+
+  STAGES.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'step-pill';
+    b.textContent = s.pill;
+    b.onclick = () => selectStage(i);
+    pillStrip.appendChild(b);
+  });
+
+  prevBtn.onclick = () => { if (st.idx > 0) selectStage(st.idx - 1); };
+  nextBtn.onclick = () => { if (st.idx < STAGES.length - 1) selectStage(st.idx + 1); };
+
+  function buildControls(i) {
+    if (i === 0) {
+      controls.innerHTML = `<span style="color:var(--muted)">Continuous loop: Open circle → fill → point (1) → line (2) → triangle (3) → polygons → circle</span>`;
+    } else if (i === 1) {
+      controls.innerHTML = `<label><input type="checkbox" id="k1" ${st.s1Rule3 ? 'checked' : ''}/> Keep Line 3 (<code>open</code> — allows self-recognition &amp; baton pass)</label>`;
+      document.getElementById('k1').onchange = (e) => { st.s1Rule3 = e.target.checked; };
+    } else if (i === 2) {
+      controls.innerHTML = `
+        <label>Tilt onto <code>[1,1,1]</code> Sightline: <input type="range" id="k2d" min="0" max="100" value="${Math.round(st.s2Diag * 100)}"/></label>
+        <label><input type="checkbox" id="k2e" ${st.s2Etz ? 'checked' : ''}/> Add 2nd Cube + Center + Carry-Out (10-Node Tree of Life)</label>
+      `;
+      document.getElementById('k2d').oninput = (e) => { st.s2Diag = Number(e.target.value) / 100; };
+      document.getElementById('k2e').onchange = (e) => { st.s2Etz = e.target.checked; };
+    } else if (i === 3) {
+      controls.innerHTML = `<label>Halving Depth (<code>0</code> = hollow cube, <code>1</code> = BCC center, <code>5</code> = smooth limit): <input type="range" id="k3" min="0" max="5" value="${st.s3Subdiv}"/></label>`;
+      document.getElementById('k3').oninput = (e) => { st.s3Subdiv = Number(e.target.value); };
+    } else if (i === 4) {
+      controls.innerHTML = `<label><input type="checkbox" id="k4" ${st.s4Cancel ? 'checked' : ''}/> Enable Quarter-Turn Wave Phase (<code>i² = -1</code>)</label>`;
+      document.getElementById('k4').onchange = (e) => { st.s4Cancel = e.target.checked; };
+    } else if (i === 5) {
+      controls.innerHTML = `<label><input type="checkbox" id="k5" ${st.s5Pauli ? 'checked' : ''}/> Enable "Swap Flips Sign" (Pauli No-Roommates Rule on Carbon)</label>`;
+      document.getElementById('k5').onchange = (e) => { st.s5Pauli = e.target.checked; };
+    } else if (i === 6) {
+      controls.innerHTML = `<label><input type="checkbox" id="k6" ${st.s6Wine ? 'checked' : ''}/> Enable Off-Center Wine-Bottle Higgs Floor (<code>v &gt; 0</code>)</label>`;
+      document.getElementById('k6').onchange = (e) => { st.s6Wine = e.target.checked; };
+    } else if (i === 7) {
+      controls.innerHTML = `
+        <label><input type="checkbox" id="k7f" ${st.s7Fuel ? 'checked' : ''}/> Fresh <code>0</code> Fuel Stream</label>
+        <label><input type="checkbox" id="k7c" ${st.s7Check ? 'checked' : ''}/> Parity Spell-Check</label>
+      `;
+      document.getElementById('k7f').onchange = (e) => { st.s7Fuel = e.target.checked; };
+      document.getElementById('k7c').onchange = (e) => { st.s7Check = e.target.checked; };
+    } else if (i === 8) {
+      controls.innerHTML = `<label>Central Mass <code>GM = ${st.s8Mass.toFixed(2)}</code> (0 = flat 360° BCC pyramids): <input type="range" id="k8" min="0" max="24" value="${Math.round(st.s8Mass * 100)}"/></label>`;
+      document.getElementById('k8').oninput = (e) => { st.s8Mass = Number(e.target.value) / 100; };
+    }
+  }
+
+  function selectStage(i) {
+    st.idx = i;
+    Array.from(pillStrip.children).forEach((el, k) => el.classList.toggle('active', k === i));
+    const s = STAGES[i];
+    eyebrow.textContent = s.eyebrow;
+    title.textContent = s.title;
+    body.innerHTML = s.html;
+    caption.textContent = s.caption;
+    prevBtn.disabled = i === 0;
+    nextBtn.disabled = i === STAGES.length - 1;
+    buildControls(i);
+  }
+
+  function drawOpening(t) {
+    const cx = 300, cy = 195, R = 120;
+    const phase = (t * 0.45) % 8; // 8-beat visual story
+    ctx.strokeStyle = '#f5c451';
+    ctx.lineWidth = 2.6;
+
+    if (phase < 1.3) {
+      // Open circle brightening evenly
+      const alpha = Math.min(1, phase / 1.1) * 0.35;
+      ctx.fillStyle = `rgba(245, 196, 81, ${alpha})`;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      label('Open circle fills evenly ("The Way gives rise to one")');
+    } else if (phase < 2.3) {
+      // Draws back to a single point
+      const u = (phase - 1.3);
+      const r = Math.max(5, R * (1 - u));
+      ctx.fillStyle = '#f5c451';
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      label('Draws back to a single point (1)');
+    } else if (phase < 3.3) {
+      // Extends into a line
+      const u = Math.min(1, phase - 2.3);
+      ctx.beginPath(); ctx.moveTo(cx - R * u, cy); ctx.lineTo(cx + R * u, cy); ctx.stroke();
+      dot(cx - R * u, cy); dot(cx + R * u, cy);
+      label('Extends into a line (2)');
+    } else {
+      // Polygons 3 -> 4 -> 5 -> 6 -> 8 -> 16 -> Circle
+      const n = Math.min(24, Math.floor(3 + (phase - 3.3) * 3.8));
+      ctx.fillStyle = 'rgba(96, 165, 250, 0.12)';
+      ctx.beginPath();
+      for (let k = 0; k < n; k++) {
+        const a = -Math.PI / 2 + (k * 2 * Math.PI) / n;
+        const x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+        k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      label(n < 14 ? `${n}-sided polygon opens along an edge` : 'Returns to a circle (carry to next order: 1000)');
+    }
+    function dot(x, y) { ctx.fillStyle = '#f5c451'; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); }
+    function label(txt) { ctx.fillStyle = '#9aa8be'; ctx.font = '600 13px Inter, sans-serif'; ctx.fillText(txt, 24, 372); }
+  }
+
+  function drawStage0(t) {
+    statusEl.textContent = st.s1Rule3 ? 'Self-Handoff Active' : 'Blind (2-Line Wall)';
+    statusEl.style.color = st.s1Rule3 ? 'var(--green)' : 'var(--red)';
+    const step = Math.floor((t * 0.8) % 3);
+    const gens = [
+      { name: 'seed_0 (gen0)', sub: 'Counts 1w + steps jobs', col: '#60a5fa' },
+      { name: 'seed_1 (gen1)', sub: 'Assembled from 13,737 carry bits', col: '#34d399' },
+      { name: 'seed_2 (gen2)', sub: '2nd handoff 2 ticks later', col: '#a78bfa' },
+    ];
+    gens.forEach((g, i) => {
+      const active = st.s1Rule3 ? i === step : i === 0;
+      const retired = st.s1Rule3 && i < step;
+      const x = 34 + i * 184, y = 120;
+      ctx.fillStyle = active ? 'rgba(52,211,153,0.14)' : 'rgba(255,255,255,0.03)';
+      ctx.strokeStyle = active ? g.col : (retired ? '#334155' : '#475569');
+      ctx.lineWidth = active ? 2.5 : 1.2;
+      ctx.beginPath(); ctx.roundRect(x, y, 164, 130, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = retired ? '#64748b' : '#f1f5f9';
+      ctx.font = '700 13px ui-monospace, monospace';
+      ctx.fillText(g.name, x + 14, y + 34);
+      ctx.font = '11.5px Inter, sans-serif';
+      ctx.fillStyle = '#9aa8be';
+      ctx.fillText(retired ? 'Erased by Line 1 (K)' : g.sub.slice(0, 22), x + 14, y + 62);
+      ctx.fillStyle = active ? g.col : '#64748b';
+      ctx.fillText(active ? '● RUNNING LIVE' : (retired ? '○ RETIRED (0 leaves)' : (st.s1Rule3 ? '◌ WAITING' : '✕ BLOCKED')), x + 14, y + 102);
+    });
+    ctx.fillStyle = '#9aa8be'; ctx.font = '12.5px ui-monospace, monospace';
+    ctx.fillText(st.s1Rule3 ? 'Binary carry 1w: 11000 -> Handoff 1 -> 10100 -> Handoff 2 (Omega alive!)' : 'Line 3 disabled: cannot open 2-child forks to verify treeEq(cand, me)!', 24, 355);
+  }
+
+  function drawStage1(t) {
+    statusEl.textContent = st.s2Etz ? '2-Cube Etz Chaim (10V/22E)' : 'Single 3-Bit Cube (8V/12E)';
+    statusEl.style.color = st.s2Etz ? 'var(--gold)' : 'var(--green)';
+    const cx = 300, cy = 200, S = 102;
+    // Blend from tilted 3D view (u=0) to exact [1,1,1] isometric Star-of-David sightline (u=1)
+    const u = st.s2Diag;
+    const az = (1 - u) * (t * 0.5) + u * (Math.PI / 4);
+    const el = (1 - u) * 0.32 + u * Math.atan(1 / Math.SQRT2);
+    function proj(x, y, z) {
+      const X0 = x - 0.5, Y0 = y - 0.5, Z0 = z - 0.5;
+      const x1 = X0 * Math.cos(az) - Y0 * Math.sin(az);
+      const y1 = X0 * Math.sin(az) + Y0 * Math.cos(az);
+      const z2 = y1 * Math.sin(el) + Z0 * Math.cos(el);
+      const y2 = y1 * Math.cos(el) - Z0 * Math.sin(el);
+      return [cx + x1 * S * 1.45, cy - y2 * S * 1.45, z2];
+    }
+    const corners = Array.from({ length: 8 }, (_, n) => {
+      const b = [(n >> 2) & 1, (n >> 1) & 1, n & 1];
+      return { n, b, parity: b[0] ^ b[1] ^ b[2], p: proj(b[0], b[1], b[2]) };
+    });
+    // Cube edges
+    ctx.strokeStyle = 'rgba(148,163,184,0.25)'; ctx.lineWidth = 1.2;
+    for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) {
+      const d = i ^ j;
+      if (d === 1 || d === 2 || d === 4) {
+        ctx.beginPath(); ctx.moveTo(corners[i].p[0], corners[i].p[1]); ctx.lineTo(corners[j].p[0], corners[j].p[1]); ctx.stroke();
+      }
+    }
+    // Dual parity triangles / tetrahedra
+    const drawTet = (ids, col) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2;
+      for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+        ctx.beginPath(); ctx.moveTo(corners[ids[i]].p[0], corners[ids[i]].p[1]); ctx.lineTo(corners[ids[j]].p[0], corners[ids[j]].p[1]); ctx.stroke();
+      }
+    };
+    drawTet([1, 2, 4, 7], 'rgba(248,113,113,0.75)');
+    drawTet([0, 3, 5, 6], 'rgba(56,189,248,0.75)');
+
+    corners.forEach((c) => {
+      ctx.fillStyle = `rgb(${c.b[0]*255},${c.b[1]*255},${c.b[2]*255})`;
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(c.p[0], c.p[1], 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+
+    if (st.s2Etz) {
+      const center = proj(0.5, 0.5, 0.5);
+      const lower1 = proj(1, 0, -0.75), lower2 = proj(0, 1, -0.75), malkuth = proj(0.5, 0.5, -1.25);
+      [center, lower1, lower2, malkuth].forEach((pt, idx) => {
+        ctx.fillStyle = idx === 0 ? '#f5c451' : '#a78bfa';
+        ctx.beginPath(); ctx.arc(pt[0], pt[1], 8, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = '#f5c451'; ctx.font = '600 12px Inter, sans-serif';
+      ctx.fillText('Added: BCC Tiferet (1/2,1/2,1/2) + Lower Triad + Carry-Out Malkuth', 22, 372);
+    } else {
+      ctx.fillStyle = '#9aa8be'; ctx.font = '600 12px Inter, sans-serif';
+      ctx.fillText(u > 0.94 ? 'Exact [1,1,1] Sightline: 3 Vertical Pillars + Star of David + Central Grayscale Hub' : 'Drag slider right to align onto the [1,1,1] Black-White diagonal', 22, 372);
+    }
+  }
+
+  function drawStage2() {
+    const k = st.s3Subdiv;
+    statusEl.textContent = k === 0 ? 'Hollow Cube (Z^3)' : (k === 1 ? 'BCC Optimal Grid (+29.3%)' : `Smooth R^3 Limit (2^-${k})`);
+    const cx = 300, cy = 195, R = 118;
+    ctx.strokeStyle = '#334155'; ctx.strokeRect(cx - R, cy - R, R * 2, R * 2);
+    const n = 2 ** k;
+    for (let ix = 0; ix <= n; ix++) {
+      for (let iy = 0; iy <= n; iy++) {
+        const x = cx - R + (ix / n) * R * 2, y = cy - R + (iy / n) * R * 2;
+        ctx.fillStyle = '#60a5fa';
+        ctx.beginPath(); ctx.arc(x, y, Math.max(1.4, 5 - k * 0.7), 0, Math.PI * 2); ctx.fill();
+        if (k >= 1 && ix < n && iy < n) {
+          const bx = x + R / n, by = y + R / n;
+          ctx.fillStyle = '#f5c451';
+          ctx.beginPath(); ctx.arc(bx, by, Math.max(1.4, 5.5 - k * 0.7), 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+    if (k >= 3) {
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(cx, cy, R * 0.78, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = '#9aa8be'; ctx.font = '12.5px Inter, sans-serif';
+    ctx.fillText(k === 0 ? 'Corners only: diagonal voids & jagged rotation' : 'Gold dots = (1/2,1/2,1/2) BCC midpoints -> smooth SO(3) space R^3 (still classical!)', 22, 372);
+  }
+
+  function drawStage3(t) {
+    statusEl.textContent = st.s4Cancel ? 'Quantum Unitary + Light Cone' : 'Classical (No Cancellation)';
+    statusEl.style.color = st.s4Cancel ? 'var(--green)' : 'var(--gold)';
+    // Left: two waves adding vs canceling
+    ctx.fillStyle = '#9aa8be'; ctx.font = '600 12px Inter, sans-serif';
+    ctx.fillText('Path A + Path B Interference', 34, 34);
+    for (let row = 0; row < 3; row++) {
+      const baseY = 95 + row * 85;
+      ctx.strokeStyle = row === 0 ? '#60a5fa' : (row === 1 ? '#a78bfa' : (st.s4Cancel ? '#34d399' : '#f5c451'));
+      ctx.lineWidth = 2.2; ctx.beginPath();
+      for (let x = 0; x <= 230; x += 3) {
+        const wA = Math.sin(x * 0.06 - t * 3);
+        const wB = st.s4Cancel ? Math.sin(x * 0.06 - t * 3 + Math.PI) : Math.sin(x * 0.06 - t * 3);
+        const val = row === 0 ? wA : (row === 1 ? wB : (st.s4Cancel ? (wA + wB) : 1.1));
+        const py = baseY - val * 24;
+        x === 0 ? ctx.moveTo(34 + x, py) : ctx.lineTo(34 + x, py);
+      }
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#cbd5e1'; ctx.fillText(st.s4Cancel ? 'Sum = 0 (Destructive Cancellation!)' : 'Classical Sum > 0 (Never Cancels)', 34, 315);
+
+    // Right: 8-corner BCC Dirac spherical light cone
+    const cx = 445, cy = 195;
+    ctx.fillStyle = '#9aa8be'; ctx.fillText('8-Corner BCC Dirac Light-Cone Wave', 335, 34);
+    const rad = 20 + ((t * 42) % 105);
+    if (st.s4Cancel) {
+      ctx.strokeStyle = 'rgba(52,211,153,0.75)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+    }
+    for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
+      ctx.fillStyle = '#60a5fa';
+      ctx.beginPath(); ctx.arc(cx + dx * 65, cy + dy * 65, 6, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function drawStage4(t) {
+    statusEl.textContent = st.s5Pauli ? 'Carbon: 4 Bonding Hands (1s² 2s² 2p²)' : 'Collapsed Bosonic Carbon (1s⁶ · 0 Bonds)';
+    statusEl.style.color = st.s5Pauli ? 'var(--green)' : 'var(--red)';
+    const cx = 300, cy = 195;
+    ctx.fillStyle = '#f5c451'; ctx.beginPath(); ctx.arc(cx, cy, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#080a0f'; ctx.font = '700 11px Inter, sans-serif'; ctx.fillText('C+6', cx - 11, cy + 4);
+
+    [58, 125].forEach((r, idx) => {
+      ctx.strokeStyle = idx === 1 && !st.s5Pauli ? 'rgba(248,113,113,0.22)' : '#334155';
+      ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    });
+
+    const innerCount = st.s5Pauli ? 2 : 6;
+    const outerCount = st.s5Pauli ? 4 : 0;
+    for (let i = 0; i < innerCount; i++) {
+      const a = t * 1.4 + (i * 2 * Math.PI) / innerCount;
+      ctx.fillStyle = st.s5Pauli ? '#60a5fa' : '#f87171';
+      ctx.beginPath(); ctx.arc(cx + 58 * Math.cos(a), cy + 58 * Math.sin(a), 7, 0, Math.PI * 2); ctx.fill();
+    }
+    for (let i = 0; i < outerCount; i++) {
+      const a = -t * 0.9 + (i * 2 * Math.PI) / outerCount;
+      ctx.fillStyle = '#34d399';
+      ctx.beginPath(); ctx.arc(cx + 125 * Math.cos(a), cy + 125 * Math.sin(a), 8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#9aa8be'; ctx.font = '12.5px Inter, sans-serif';
+    ctx.fillText(st.s5Pauli ? 'Pauli shells 2n² = 2, 8, 18, 32 (4 outer electrons ready to build molecules!)' : 'No sign-flip on swap: all 6 electrons crowd into 1s⁶ -> zero chemistry!', 24, 372);
+  }
+
+  function drawStage5(t) {
+    statusEl.textContent = st.s6Wine ? 'Symmetry Broken (v > 0 · W/Z Massive)' : 'Unbroken Bowl (v = 0 · Everything Massless)';
+    statusEl.style.color = st.s6Wine ? 'var(--green)' : 'var(--gold)';
+    const ox = 80, oy = 250, w = 440;
+    const mu2 = st.s6Wine ? -1.0 : 0.8;
+    ctx.strokeStyle = st.s6Wine ? '#a78bfa' : '#60a5fa';
+    ctx.lineWidth = 3; ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const p = -1.55 + (3.1 * i) / 120;
+      const V = mu2 * p * p + 0.5 * p ** 4;
+      const x = ox + (i / 120) * w, y = oy - V * 105;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    const pBall = st.s6Wine ? 1.0 + 0.08 * Math.sin(t * 4) : 0.08 * Math.sin(t * 3);
+    const vBall = mu2 * pBall * pBall + 0.5 * pBall ** 4;
+    const bx = ox + ((pBall + 1.55) / 3.1) * w, by = oy - vBall * 105;
+    ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(bx, by - 8, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#9aa8be'; ctx.font = '12.5px Inter, sans-serif';
+    ctx.fillText(st.s6Wine ? 'Resting off-center at v > 0 gives W/Z & electrons mass while light stays massless' : 'Resting at 0: force carriers and electrons stay completely massless', 24, 372);
+  }
+
+  function drawStage6(t) {
+    const ok = st.s7Fuel && st.s7Check;
+    statusEl.textContent = !st.s7Fuel ? 'Frozen at 1 Cell (No Fuel)' : (st.s7Check ? 'Healthy Mitosis (1 -> 16)' : 'Error Catastrophe (Mutated)');
+    statusEl.style.color = ok ? 'var(--green)' : 'var(--red)';
+    const cx = 300, cy = 195;
+    if (!st.s7Fuel) {
+      ctx.fillStyle = 'rgba(96,165,250,0.18)'; ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#9aa8be'; ctx.font = '12.5px Inter, sans-serif';
+      ctx.fillText('Zero incoming fresh-0 fuel: Landauer heat barrier blocks division at 1 cell.', 24, 372);
+      return;
+    }
+    const count = 16;
+    for (let i = 0; i < count; i++) {
+      const ring = i < 4 ? 46 : 112;
+      const a = (i < 4 ? (i * Math.PI) / 2 : ((i - 4) * Math.PI) / 6) + Math.sin(t + i) * 0.04;
+      const x = cx + ring * Math.cos(a), y = cy + ring * Math.sin(a);
+      const viable = st.s7Check || i % 6 === 0;
+      ctx.fillStyle = viable ? 'rgba(52,211,153,0.2)' : 'rgba(248,113,113,0.2)';
+      ctx.strokeStyle = viable ? '#34d399' : '#f87171';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = '#9aa8be'; ctx.font = '12.5px Inter, sans-serif';
+    ctx.fillText(st.s7Check ? 'Fuel + [7,4] parity repair: 16/16 daughter cells carry an intact Way genome' : 'No parity repair: thermal bit-flips corrupt daughters past self-recognition', 24, 372);
+  }
+
+  function drawStage7() {
+    const m = st.s8Mass;
+    const gapDeg = m * 380; // visual scaling matching Regge deficit wedge
+    const wedgeDeg = (360 - gapDeg) / 6;
+    statusEl.textContent = m < 0.005 ? 'Flat 360° BCC Space (0° Gap)' : `Curved Space (Gap +${gapDeg.toFixed(1)}°)`;
+    statusEl.style.color = m < 0.005 ? 'var(--green)' : 'var(--gold)';
+    const cx = 300, cy = 200, R = 132;
+    const wRad = (wedgeDeg * Math.PI) / 180;
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(96,165,250,0.16)' : 'rgba(167,139,250,0.16)';
+      ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + R * Math.cos(i * wRad), cy + R * Math.sin(i * wRad));
+      ctx.lineTo(cx + R * Math.cos((i + 1) * wRad), cy + R * Math.sin((i + 1) * wRad));
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    if (gapDeg > 0.5) {
+      ctx.fillStyle = 'rgba(245,196,81,0.24)'; ctx.strokeStyle = '#f5c451'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R * 0.9, 6 * wRad, Math.PI * 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    const bend = ((gapDeg * 0.5) * Math.PI) / 180;
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.moveTo(65, cy - 78); ctx.lineTo(cx, cy - 78);
+    ctx.lineTo(cx + 210 * Math.cos(bend), cy - 78 + 210 * Math.sin(bend));
+    ctx.stroke();
+    ctx.fillStyle = '#f5c451'; ctx.beginPath(); ctx.arc(cx, cy, 6 + m * 34, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#9aa8be'; ctx.font = '12.5px Inter, sans-serif';
+    ctx.fillText(m < 0.005 ? '6 BCC pyramids meet at 6 x 60° = 360.0° -> green light ray travels dead straight' : `Mass stretches radial edges -> +${gapDeg.toFixed(1)}° Regge gap bends the green light ray inward`, 24, 372);
+  }
+
+  function frame(now) {
+    st.t = now * 0.001;
+    ctx.fillStyle = '#06080d';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (st.idx === 0) drawOpening(st.t);
+    else if (st.idx === 1) drawStage0(st.t);
+    else if (st.idx === 2) drawStage1(st.t);
+    else if (st.idx === 3) drawStage2();
+    else if (st.idx === 4) drawStage3(st.t);
+    else if (st.idx === 5) drawStage4(st.t);
+    else if (st.idx === 6) drawStage5(st.t);
+    else if (st.idx === 7) drawStage6(st.t);
+    else drawStage7();
+    requestAnimationFrame(frame);
+  }
+
+  selectStage(0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

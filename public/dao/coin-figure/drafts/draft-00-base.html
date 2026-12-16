@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#000000" />
+  <title>First question &amp; Ruled loom — Dao · Futuro</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --stage: #000000;
+      --ink: #f4f5f1;
+      --mute: #8e8f8a;
+      --dim: #5c5d59;
+      --lift: #0d0d0d;
+      --line: rgba(244, 245, 241, 0.11);
+      --dock-h: 54px;
+      --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+      font: 13px/1.42 Raleway, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-variant-numeric: lining-nums tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    html[data-stage="light"] {
+      color-scheme: light;
+      --stage: #f4f5f1;
+      --ink: #171816;
+      --mute: #5f605b;
+      --dim: #8e8f8a;
+      --lift: #ffffff;
+      --line: rgba(23, 24, 22, 0.13);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 540px;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--stage);
+      color: var(--ink);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .symbols {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    main, #world {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #world {
+      touch-action: none;
+      cursor: grab;
+    }
+    #world:active { cursor: grabbing; }
+    button {
+      all: unset;
+      box-sizing: border-box;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      color: var(--mute);
+      font: inherit;
+      font-variant-numeric: lining-nums tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    button:hover,
+    button:focus-visible,
+    button[aria-expanded="true"],
+    button[aria-pressed="true"] {
+      color: var(--ink);
+    }
+    button:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+    button svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    /* ── Single Whisper-Quiet Top Matte Bar (/dao/dao.css) ── */
+    .topbar {
+      position: fixed;
+      z-index: 62;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .title-cluster {
+      pointer-events: auto;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--mute);
+      font-size: 13px;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .search-icon {
+      width: 15px;
+      height: 15px;
+      flex: none;
+      fill: none;
+      stroke: var(--dim);
+      stroke-width: 1.4;
+      stroke-linecap: round;
+    }
+    .triad-cluster {
+      pointer-events: auto;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #7c7d78;
+      font-size: 11.5px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .triad-btn {
+      min-height: 32px;
+      padding: 0 3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: inherit;
+    }
+    .triad-sep {
+      color: var(--dim);
+      pointer-events: none;
+    }
+
+    /* ── Single Floating Centered Caption (zero border/box) ── */
+    #caption {
+      position: fixed;
+      z-index: 20;
+      inset: auto 8% max(13%, calc(var(--dock-h) + 18px + env(safe-area-inset-bottom)));
+      text-align: center;
+      white-space: pre-line;
+      pointer-events: none;
+      color: var(--mute);
+      font-size: clamp(12.5px, 1.25vw, 14.5px);
+      line-height: 1.44;
+    }
+
+    /* ── 4-Icon Matte Bottom Dock ── */
+    .dock {
+      position: fixed;
+      z-index: 60;
+      bottom: max(8px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(56px, 1fr);
+      align-items: center;
+      gap: 12px;
+      width: min(440px, 86vw);
+    }
+    .dock-btn {
+      min-width: 48px;
+      min-height: 44px;
+      color: #b8b9b4;
+    }
+    html[data-stage="light"] .dock-btn {
+      color: var(--mute);
+    }
+
+    /* ── Tucked Matte Study Sheet (opened by :: or title) ── */
+    .sheet {
+      position: fixed;
+      z-index: 75;
+      left: 50%;
+      bottom: calc(var(--dock-h) + 14px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: min(560px, calc(100vw - 28px));
+      background: var(--lift);
+      border: 1px solid var(--line);
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--dim);
+    }
+    .study-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .study-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 0;
+      text-align: left;
+      font-size: 12.5px;
+      color: var(--mute);
+    }
+    .study-item[aria-pressed="true"] {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1.5px;
+    }
+    .study-tag {
+      font-size: 11px;
+      color: var(--dim);
+      white-space: nowrap;
+    }
+    .sheet-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      padding-top: 6px;
+      border-top: 1px solid var(--line);
+      font-size: 11.5px;
+      color: var(--mute);
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+    .pill-btn {
+      font-size: 11.5px;
+      color: var(--mute);
+    }
+    .pill-btn[aria-pressed="true"] {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5.2"/><path d="m12.8 12.8 4 4"/></symbol>
+    <symbol id="i-index" viewBox="0 0 20 20"><g fill="currentColor" stroke="none"><circle cx="6" cy="6" r="1.7"/><circle cx="14" cy="6" r="1.7"/><circle cx="6" cy="14" r="1.7"/><circle cx="14" cy="14" r="1.7"/></g></symbol>
+    <symbol id="i-prev" viewBox="0 0 20 20"><path d="m12 5-5 5 5 5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 20 20"><path d="m7 4.5 8.5 5.5-8.5 5.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 20 20"><path d="M7 4.5v11m6-11v11" stroke-width="2.1"/></symbol>
+    <symbol id="i-bits" viewBox="0 0 20 20"><circle cx="6.2" cy="10" r="2.9"/><circle cx="14.5" cy="10" r="2.9" fill="currentColor"/></symbol>
+  </svg>
+
+  <main aria-label="Dao study stage">
+    <canvas id="world" tabindex="0" aria-label="Live figure. Drag to turn, left and right arrows step turns, I toggles afterimage inverse, L cycles layers, D toggles 2D and 3D."></canvas>
+    <div id="caption"></div>
+  </main>
+
+  <header class="topbar" aria-label="Study and universal triad">
+    <button id="titleTrigger" class="title-cluster" type="button" aria-expanded="false" aria-controls="study-sheet" title="Choose study or alt">
+      <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-search"/></svg>
+      <span id="studyTitle">First question · What is your favourite color?</span>
+    </button>
+    <div class="triad-cluster" role="group" aria-label="Universal Player Triad">
+      <button id="dimBtn" class="triad-btn" type="button" aria-pressed="true" title="Cycle 2D <-> 3D continuous homotopy (D)">3D</button>
+      <span class="triad-sep" aria-hidden="true">·</span>
+      <button id="layerBtn" class="triad-btn" type="button" aria-pressed="false" title="Cycle Layers of Abstraction L0..L6 (L)">S1</button>
+      <button id="inverseBtn" class="triad-btn" type="button" aria-pressed="false" aria-label="Toggle inverse: optical afterimage, Bolt/Dot, and >< vs <> (I)" title="Toggle Inverse ○● (I)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-bits"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="dock" aria-label="Transport">
+    <button id="indexBtn" class="dock-btn" type="button" aria-label="Figures and alts" title="Figures and alts" aria-expanded="false" aria-controls="study-sheet">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-index"/></svg>
+    </button>
+    <button id="prevBtn" class="dock-btn" type="button" aria-label="Previous turn" title="Previous turn (Left arrow)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-prev"/></svg>
+    </button>
+    <button id="playBtn" class="dock-btn" type="button" aria-label="Play or pause" title="Play or pause (Space)" aria-pressed="true">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use id="playGlyph" href="#i-pause"/></svg>
+    </button>
+    <button id="nextBtn" class="dock-btn" type="button" aria-label="Next turn" title="Next turn (Right arrow)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-next"/></svg>
+    </button>
+  </nav>
+
+  <section id="study-sheet" class="sheet" role="dialog" aria-modal="false" aria-label="Studies and alts" hidden>
+    <div class="sheet-head">
+      <span>Dao Visual Standard · 4 Linked Studies</span>
+      <span id="sheetCoord">L5 · R0002:B0141</span>
+    </div>
+    <div class="study-list" id="studyList"></div>
+    <div class="sheet-pills">
+      <div class="pill-group" id="layerPills"></div>
+      <div class="pill-group">
+        <button id="paperFlipBtn" class="pill-btn" type="button" aria-pressed="false" title="Exchange dark void and warm-paper light reading">Warm paper</button>
+        <button id="chimeBtn" class="pill-btn" type="button" title="Sauveur C = 256 Hz harmonic pluck">♪ 256 Hz</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const TAU = Math.PI * 2;
+      // Exact /dao/harp.js 7-stop RoPE spectral palette
+      const SPECTRAL_STOPS = [
+        [222, 34, 76],   // 0.00 Crimson
+        [245, 112, 24],  // 0.18 Vermilion
+        [238, 190, 24],  // 0.34 Solar Gold
+        [36, 188, 96],   // 0.50 Emerald
+        [14, 178, 214],  // 0.68 Prismatic Cyan
+        [52, 110, 240],  // 0.84 Ultramarine
+        [156, 68, 238]   // 1.00 Spectral Violet
+      ];
+
+      // Exact 8 corners of the 3-bit RGB cube Q_3 = {0,1}^3 centered in [-1, 1]^3
+      // Down the [1,1,1] sightline: 111 (White) sits directly over 000 (Black) at (0,0)!
+      const CUBE_BITS = [
+        { bits: '000', name: 'Black',   after: '111 · White',   p: [-1, -1, -1], rgb: [118, 120, 126] },
+        { bits: '001', name: 'Blue',    after: '110 · Yellow',  p: [-1, -1,  1], rgb: [59, 130, 246] },
+        { bits: '010', name: 'Green',   after: '101 · Magenta', p: [-1,  1, -1], rgb: [52, 211, 153] },
+        { bits: '011', name: 'Cyan',    after: '100 · Red',     p: [-1,  1,  1], rgb: [56, 189, 248] },
+        { bits: '100', name: 'Red',     after: '011 · Cyan',    p: [ 1, -1, -1], rgb: [248, 113, 113] },
+        { bits: '101', name: 'Magenta', after: '010 · Green',   p: [ 1, -1,  1], rgb: [236, 72, 153] },
+        { bits: '110', name: 'Yellow',  after: '001 · Blue',    p: [ 1,  1, -1], rgb: [250, 204, 21] },
+        { bits: '111', name: 'White',   after: '000 · Black',   p: [ 1,  1,  1], rgb: [248, 250, 252] }
+      ];
+      // Perimeter cycle around [1,1,1] axis matching Image 1 clockwise from top-left:
+      // 010 Emerald (top-left) -> 110 Yellow (top-right) -> 100 Red (right) -> 101 Magenta (bot-right) -> 001 Blue (bot-left) -> 011 Cyan (left)
+      const HEX_RING = [2, 6, 4, 5, 1, 3];
+
+      const STUDIES = [
+        {
+          id: 'first-question',
+          title: 'First question · What is your favourite color?',
+          invTitle: 'First question · Optical afterimage & lightning carry',
+          badge: 'S1',
+          steps: 9,
+          defaultStep: 8,
+          defaultDim3D: false,
+          tag: '111 · Bolt ↔ Dot'
+        },
+        {
+          id: 'ruled-loom',
+          title: 'Ruled loom · One shared waist',
+          invTitle: 'Ruled loom · One shared equator',
+          badge: 'F',
+          steps: 28,
+          defaultStep: 7,
+          defaultDim3D: true,
+          tag: '112 threads · >< ↔ <>'
+        },
+        {
+          id: 'giza-courses',
+          title: 'Giza · Three pyramids · 474 surveyed courses',
+          invTitle: 'Giza · Interior chambers & surveyed courses',
+          badge: 'L5',
+          steps: 24,
+          defaultStep: 23,
+          defaultDim3D: true,
+          tag: 'Petrie 1883 · 0.55px'
+        },
+        {
+          id: 'angkor-lotus',
+          title: 'Angkor Wat · Nine lotus towers from one point',
+          invTitle: 'Angkor Wat · Pañcaratha contour afterimage',
+          badge: 'L5',
+          steps: 24,
+          defaultStep: 23,
+          defaultDim3D: true,
+          tag: '28-pt contour · 0.6px'
+        }
+      ];
+
+      const LAYERS = ['All', 'L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6'];
+
+      // Orthonormal basis where Z_cam aligns with [1,1,1]/sqrt(3) so d=0 (2D) views the exact Image 1 hexagon!
+      // Horizontal screen X: e_u = (1, 0, -1)/sqrt(2)? Let's orient so 010 (-1,1,-1) is top-left (-0.5, +sqrt(3)/2)
+      // and 110 (1,1,-1) is top-right (+0.5, +sqrt(3)/2), 100 (1,-1,-1) is right (+1, 0), 011 (-1,1,1) is left (-1, 0)!
+      // Check:
+      //   X_axis = (2, -1, -1) / sqrt(6) -> dot(100=[1,-1,-1]) = 4/sqrt(6) > 0 (right!); dot(011=[-1,1,1]) = -4/sqrt(6) < 0 (left!);
+      //                                     dot(010=[-1,1,-1]) = -2/sqrt(6); dot(110=[1,1,-1]) = +2/sqrt(6)!
+      //   Y_axis = (0, 1, -1) / sqrt(2)  -> dot(100=[1,-1,-1]) = 0; dot(011=[-1,1,1]) = 0;
+      //                                     dot(010=[-1,1,-1]) = +2/sqrt(2) > 0 (top!); dot(110=[1,1,-1]) = +2/sqrt(2) > 0 (top!)!
+      //   Z_axis = (1, 1, 1) / sqrt(3)   -> dot(111) = +sqrt(3), dot(000) = -sqrt(3), X=0, Y=0!
+      // EXACT IMAGE 1 ORIENTATION BY PURE LINEAR ALGEBRA!
+      const INV_S6 = 1 / Math.sqrt(6), INV_S2 = 1 / Math.sqrt(2), INV_S3 = 1 / Math.sqrt(3);
+      function cubeToDiagFrame(p) {
+        return [
+          (2 * p[0] - p[1] - p[2]) * INV_S6,
+          (p[1] - p[2]) * INV_S2,
+          (p[0] + p[1] + p[2]) * INV_S3
+        ];
+      }
+
+      const canvas = document.getElementById('world');
+      const ctx = canvas.getContext('2d');
+      const captionEl = document.getElementById('caption');
+      const studyTitleEl = document.getElementById('studyTitle');
+      const dimBtn = document.getElementById('dimBtn');
+      const layerBtn = document.getElementById('layerBtn');
+      const inverseBtn = document.getElementById('inverseBtn');
+      const indexBtn = document.getElementById('indexBtn');
+      const titleTrigger = document.getElementById('titleTrigger');
+      const prevBtn = document.getElementById('prevBtn');
+      const playBtn = document.getElementById('playBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const sheet = document.getElementById('study-sheet');
+      const paperFlipBtn = document.getElementById('paperFlipBtn');
+
+      let studyIdx = 0;
+      let turn = STUDIES[0].defaultStep;
+      let phase = 0;
+      let playing = true;
+      let is3D = false; // Image 1 opens in exact [1,1,1] hexagonal poise; drag or tap 3D to tilt!
+      let layerIdx = 0;
+      let inverseOn = false;
+      let paperLight = false;
+
+      let yaw = 0.0, pitch = 0.0;
+      let targetYaw = 0.0, targetPitch = 0.0;
+      let dimBlend = 0.0, invBlend = 0.0, paperBlend = 0.0;
+      let drag = false, lx = 0, ly = 0;
+      let width = 800, height = 600, dpr = 1;
+
+      function spectralRgb(u) {
+        const x = Math.max(0, Math.min(1, u)) * (SPECTRAL_STOPS.length - 1);
+        const i = Math.min(SPECTRAL_STOPS.length - 2, Math.floor(x));
+        const f = x - i;
+        const A = SPECTRAL_STOPS[i], B = SPECTRAL_STOPS[i + 1];
+        return [
+          A[0] + (B[0] - A[0]) * f,
+          A[1] + (B[1] - A[1]) * f,
+          A[2] + (B[2] - A[2]) * f
+        ];
+      }
+
+      function cssRgba(rgb, alpha) {
+        const p = paperBlend;
+        let r = rgb[0], g = rgb[1], b = rgb[2];
+        if (p > 1e-3) {
+          // Hue-preserving lightness turnover on warm paper (/dao/stage.js shift)
+          const hi = Math.max(r, g, b), lo = Math.min(r, g, b), mid = 0.5 * (hi + lo);
+          const want = mid + (248 - 2 * mid) * p * 0.86;
+          const shift = want - mid;
+          r = Math.max(0, Math.min(255, r + shift));
+          g = Math.max(0, Math.min(255, g + shift));
+          b = Math.max(0, Math.min(255, b + shift));
+        }
+        return 'rgba(' + Math.round(r) + ',' + Math.round(g) + ',' + Math.round(b) + ',' + alpha.toFixed(3) + ')';
+      }
+
+      function afterimageRgb(rgb, amt) {
+        return [
+          rgb[0] + (255 - 2 * rgb[0]) * amt,
+          rgb[1] + (255 - 2 * rgb[1]) * amt,
+          rgb[2] + (255 - 2 * rgb[2]) * amt
+        ];
+      }
+
+      function setSheetOpen(open) {
+        sheet.hidden = !open;
+        indexBtn.setAttribute('aria-expanded', String(open));
+        titleTrigger.setAttribute('aria-expanded', String(open));
+      }
+      indexBtn.addEventListener('click', () => setSheetOpen(sheet.hidden));
+      titleTrigger.addEventListener('click', () => setSheetOpen(sheet.hidden));
+
+      // Build sheet study list & layer pills
+      const studyListEl = document.getElementById('studyList');
+      STUDIES.forEach((st, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'study-item';
+        b.dataset.sidx = String(idx);
+        b.innerHTML = '<span>' + st.title + '</span><span class="study-tag">' + st.tag + '</span>';
+        b.addEventListener('click', () => selectStudy(idx));
+        studyListEl.appendChild(b);
+      });
+
+      const layerPillsEl = document.getElementById('layerPills');
+      LAYERS.forEach((lv, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pill-btn';
+        b.dataset.lidx = String(idx);
+        b.textContent = lv;
+        b.addEventListener('click', () => { layerIdx = idx; syncChrome(); });
+        layerPillsEl.appendChild(b);
+      });
+
+      function selectStudy(idx) {
+        studyIdx = idx;
+        const st = STUDIES[idx];
+        turn = st.defaultStep;
+        phase = 0;
+        is3D = st.defaultDim3D;
+        if (st.id === 'first-question') {
+          targetYaw = is3D ? 0.44 : 0.0;
+          targetPitch = is3D ? 0.30 : 0.0;
+        } else if (st.id === 'ruled-loom') {
+          targetYaw = 0.38;
+          targetPitch = 0.16;
+        } else if (st.id === 'giza-courses') {
+          targetYaw = 0.58;
+          targetPitch = 0.36;
+        } else {
+          targetYaw = 0.52;
+          targetPitch = 0.40;
+        }
+        syncChrome();
+      }
+
+      function stepTurn(delta) {
+        const st = STUDIES[studyIdx];
+        turn = (turn + delta + st.steps) % st.steps;
+        phase = 0;
+        syncChrome();
+      }
+
+      prevBtn.addEventListener('click', () => { playing = false; stepTurn(-1); });
+      nextBtn.addEventListener('click', () => { playing = false; stepTurn(1); });
+      playBtn.addEventListener('click', () => { playing = !playing; syncChrome(); });
+
+      dimBtn.addEventListener('click', () => {
+        is3D = !is3D;
+        if (is3D && Math.hypot(targetYaw, targetPitch) < 0.05) {
+          targetYaw = 0.46;
+          targetPitch = 0.28;
+        } else if (!is3D) {
+          targetYaw = 0.0;
+          targetPitch = 0.0;
+        }
+        syncChrome();
+      });
+
+      layerBtn.addEventListener('click', () => {
+        layerIdx = (layerIdx + 1) % LAYERS.length;
+        syncChrome();
+      });
+
+      inverseBtn.addEventListener('click', () => {
+        inverseOn = !inverseOn;
+        syncChrome();
+      });
+
+      paperFlipBtn.addEventListener('click', () => {
+        paperLight = !paperLight;
+        document.documentElement.dataset.stage = paperLight ? 'light' : 'dark';
+        paperFlipBtn.setAttribute('aria-pressed', String(paperLight));
+      });
+
+      // Sauveur C = 256 Hz pluck
+      let ac = null;
+      document.getElementById('chimeBtn').addEventListener('click', () => {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!ac) ac = new AC();
+        if (ac.state === 'suspended') ac.resume();
+        const t0 = ac.currentTime + 0.01;
+        [256, 384, 512, 768].forEach((hz, i) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(hz, t0 + i * 0.07);
+          g.gain.setValueAtTime(0.0001, t0 + i * 0.07);
+          g.gain.exponentialRampToValueAtTime(0.06 / (i + 1), t0 + i * 0.07 + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.07 + 0.95);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(t0 + i * 0.07);
+          osc.stop(t0 + i * 0.07 + 1.0);
+        });
+      });
+
+      function syncChrome() {
+        const st = STUDIES[studyIdx];
+        const lv = LAYERS[layerIdx];
+        studyTitleEl.textContent = inverseOn ? st.invTitle : st.title;
+        dimBtn.textContent = is3D ? (st.id === 'ruled-loom' ? '4D' : '3D') : '2D';
+        dimBtn.setAttribute('aria-pressed', String(is3D));
+        layerBtn.textContent = lv === 'All' ? st.badge : lv;
+        layerBtn.setAttribute('aria-pressed', String(lv !== 'All'));
+        inverseBtn.setAttribute('aria-pressed', String(inverseOn));
+        playBtn.setAttribute('aria-pressed', String(playing));
+        document.getElementById('playGlyph').setAttribute('href', playing ? '#i-pause' : '#i-play');
+        document.getElementById('sheetCoord').textContent = (lv === 'All' ? st.badge : lv) + ' · R0002:B0141';
+
+        document.querySelectorAll('[data-sidx]').forEach(b => {
+          b.setAttribute('aria-pressed', String(Number(b.dataset.sidx) === studyIdx));
+        });
+        document.querySelectorAll('[data-lidx]').forEach(b => {
+          b.setAttribute('aria-pressed', String(Number(b.dataset.lidx) === layerIdx));
+        });
+      }
+
+      function resize() {
+        width = window.innerWidth || 800;
+        height = window.innerHeight || 600;
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      canvas.addEventListener('pointerdown', e => {
+        drag = true; lx = e.clientX; ly = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+        if (!is3D) { is3D = true; syncChrome(); }
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!drag) return;
+        targetYaw += (e.clientX - lx) * 0.0065;
+        targetPitch = Math.max(-1.25, Math.min(1.25, targetPitch + (e.clientY - ly) * 0.0065));
+        yaw = targetYaw;
+        pitch = targetPitch;
+        lx = e.clientX; ly = e.clientY;
+      });
+      canvas.addEventListener('pointerup', () => { drag = false; });
+
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !sheet.hidden) setSheetOpen(false);
+        else if (e.key === 'ArrowRight') { playing = false; stepTurn(1); }
+        else if (e.key === 'ArrowLeft') { playing = false; stepTurn(-1); }
+        else if (e.key === ' ') { e.preventDefault(); playing = !playing; syncChrome(); }
+        else if (e.key === 'i' || e.key === 'I') { inverseOn = !inverseOn; syncChrome(); }
+        else if (e.key === 'l' || e.key === 'L') { layerIdx = (layerIdx + 1) % LAYERS.length; syncChrome(); }
+        else if (e.key === 'd' || e.key === 'D') dimBtn.click();
+        else if (e.key >= '1' && e.key <= '4') selectStudy(Number(e.key) - 1);
+      });
+
+      // Continuous Super-2D (d=0 orthographic) <-> 3D (d=1 perspective) homotopy P_d(x, y, d*z)
+      function projectHomotopy(p, scaleR) {
+        const d = dimBlend;
+        const cy = Math.cos(yaw * d), sy = Math.sin(yaw * d);
+        const cp = Math.cos(pitch * d), sp = Math.sin(pitch * d);
+        const x0 = p[0], y0 = p[1], z0 = p[2] * d;
+        const x1 = x0 * cy - z0 * sy;
+        const z1 = x0 * sy + z0 * cy;
+        const y2 = y0 * cp - z1 * sp;
+        const z2 = y0 * sp + z1 * cp;
+        const f0 = 4.4;
+        const s = scaleR / Math.max(0.35, 1 - (d * z2) / f0);
+        return [width * 0.5 + x1 * s, height * 0.472 - y2 * s, z2];
+      }
+
+      function maxAllowedLayer(defaultMax) {
+        const lv = LAYERS[layerIdx];
+        if (lv === 'All' || lv === 'L6') return defaultMax;
+        return Number(lv.slice(1));
+      }
+
+      // ── STUDY 1: First question · What is your favourite color? (Image 1 + Bolt & Dot Afterimage) ──
+      function drawFirstQuestion(scaleR, tCont) {
+        const lvMax = maxAllowedLayer(6);
+        const corners = CUBE_BITS.map(c => {
+          const df = cubeToDiagFrame(c.p);
+          const sc = 0.612; // sqrt(6)/4 * 1 -> unit hexagon radius 1.0!
+          return {
+            ...c,
+            pos: [df[0] * sc, df[1] * sc, df[2] * sc * 0.58],
+            col: afterimageRgb(c.rgb, invBlend),
+            pr: null
+          };
+        });
+        corners.forEach(c => { c.pr = projectHomotopy(c.pos, scaleR); });
+        const originPr = projectHomotopy([0, 0, 0], scaleR);
+
+        // Step 0..7: 3-bit Lightning Bolt walk 000 -> 001 -> 010 -> 011 -> 100 -> 101 -> 110 -> 111; Step 8: 111 White / 000 Black whole-turn carry dot!
+        const activeStep = turn; // 0..8
+        const isWholeCarry = activeStep === 8;
+
+        // 1. Subtle dielectric glass dual triangles (Image 1: even-parity cyan △ vs odd-parity coral ▽)
+        if (lvMax >= 2) {
+          const triEven = [corners[3].pr, corners[6].pr, corners[5].pr]; // 011 Cyan, 110 Yellow, 101 Magenta
+          const triOdd  = [corners[2].pr, corners[4].pr, corners[1].pr]; // 010 Green, 100 Red, 001 Blue
+          const cEven = afterimageRgb([56, 189, 248], invBlend);
+          const cOdd  = afterimageRgb([248, 113, 113], invBlend);
+
+          ctx.beginPath();
+          ctx.moveTo(triEven[0][0], triEven[0][1]);
+          ctx.lineTo(triEven[1][0], triEven[1][1]);
+          ctx.lineTo(triEven[2][0], triEven[2][1]);
+          ctx.closePath();
+          ctx.fillStyle = cssRgba(cEven, 0.042);
+          ctx.fill();
+          ctx.strokeStyle = cssRgba(cEven, 0.72);
+          ctx.lineWidth = 1.05;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(triOdd[0][0], triOdd[0][1]);
+          ctx.lineTo(triOdd[1][0], triOdd[1][1]);
+          ctx.lineTo(triOdd[2][0], triOdd[2][1]);
+          ctx.closePath();
+          ctx.fillStyle = cssRgba(cOdd, 0.036);
+          ctx.fill();
+          ctx.strokeStyle = cssRgba(cOdd, 0.70);
+          ctx.lineWidth = 1.05;
+          ctx.stroke();
+        }
+
+        // 2. Six 0.55px radial spokes from center pearl to the 6 chromatic corners
+        if (lvMax >= 1) {
+          ctx.strokeStyle = cssRgba([244, 245, 241], 0.30);
+          ctx.lineWidth = 0.55;
+          for (let k = 0; k < 6; k++) {
+            const c = corners[HEX_RING[k]];
+            ctx.beginPath();
+            ctx.moveTo(originPr[0], originPr[1]);
+            ctx.lineTo(c.pr[0], c.pr[1]);
+            ctx.stroke();
+          }
+          // When tilted in 3D, also show the 111-000 polar axis hairline
+          if (dimBlend > 0.03) {
+            ctx.beginPath();
+            ctx.moveTo(corners[0].pr[0], corners[0].pr[1]);
+            ctx.lineTo(corners[7].pr[0], corners[7].pr[1]);
+            ctx.stroke();
+          }
+        }
+
+        // 3. Outer Spectral Hexagon (vertex-to-vertex linear RGB gradients, width 2.05px matching Image 1)
+        if (lvMax >= 3) {
+          ctx.lineCap = 'round';
+          for (let k = 0; k < 6; k++) {
+            const A = corners[HEX_RING[k]];
+            const B = corners[HEX_RING[(k + 1) % 6]];
+            const grad = ctx.createLinearGradient(A.pr[0], A.pr[1], B.pr[0], B.pr[1]);
+            grad.addColorStop(0, cssRgba(A.col, 0.96));
+            grad.addColorStop(1, cssRgba(B.col, 0.96));
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 2.05;
+            ctx.beginPath();
+            ctx.moveTo(A.pr[0], A.pr[1]);
+            ctx.lineTo(B.pr[0], B.pr[1]);
+            ctx.stroke();
+          }
+        }
+
+        // 4. 3-Bit Binary Lightning Bolt path (000 -> 001 -> 010 -> 011 -> 100 [pierces center!] -> 101 -> 110 -> 111 -> 1000 center dot)
+        if (lvMax >= 4 && !isWholeCarry) {
+          const boltLim = Math.min(7, activeStep + phase);
+          const fullSegs = Math.floor(boltLim);
+          const segFrac = boltLim - fullSegs;
+          ctx.lineCap = 'round';
+          for (let s = 0; s <= fullSegs && s < 7; s++) {
+            const pA = corners[s].pr;
+            const pB = corners[s + 1].pr;
+            const q = s < fullSegs ? 1 : segFrac;
+            if (q <= 0.001) continue;
+            const xEnd = pA[0] + (pB[0] - pA[0]) * q;
+            const yEnd = pA[1] + (pB[1] - pA[1]) * q;
+            const isCenterBolt = (s === 3); // 011 -> 100 pierces straight through (0,0,0)!
+            ctx.strokeStyle = isCenterBolt ? cssRgba([250, 204, 21], 0.92) : cssRgba([244, 245, 241], 0.68);
+            ctx.lineWidth = isCenterBolt ? 1.35 : 0.95;
+            ctx.beginPath();
+            ctx.moveTo(pA[0], pA[1]);
+            ctx.lineTo(xEnd, yEnd);
+            ctx.stroke();
+          }
+        }
+
+        // 5. Six chromatic vertex jewels (r = 3.6px)
+        if (lvMax >= 1) {
+          for (let k = 0; k < 6; k++) {
+            const idx = HEX_RING[k];
+            const c = corners[idx];
+            const isCurrent = !isWholeCarry && idx === activeStep;
+            ctx.beginPath();
+            ctx.arc(c.pr[0], c.pr[1], isCurrent ? 4.6 : 3.5, 0, TAU);
+            ctx.fillStyle = cssRgba(c.col, 1.0);
+            ctx.fill();
+            if (isCurrent) {
+              ctx.beginPath();
+              ctx.arc(c.pr[0], c.pr[1], 7.4, 0, TAU);
+              ctx.strokeStyle = cssRgba(c.col, 0.55);
+              ctx.lineWidth = 0.9;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // 6. Center Pearl: 111 · White (or 000 · Black hollow afterimage ring when Inverse ○● is active!)
+        const pearlPr = dimBlend > 0.03 ? corners[7].pr : originPr;
+        if (dimBlend > 0.03) {
+          // Also draw 000 Black back-pole hollow ring in 3D
+          ctx.beginPath();
+          ctx.arc(corners[0].pr[0], corners[0].pr[1], 3.4, 0, TAU);
+          ctx.strokeStyle = cssRgba([160, 162, 158], 0.65);
+          ctx.lineWidth = 1.0;
+          ctx.stroke();
+        }
+        const pearlR = isWholeCarry ? 5.2 : 4.2;
+        if (invBlend < 0.5) {
+          ctx.beginPath();
+          ctx.arc(pearlPr[0], pearlPr[1], pearlR, 0, TAU);
+          ctx.fillStyle = cssRgba([255, 255, 255], 1.0);
+          ctx.fill();
+        } else {
+          // Optical afterimage: 000 · Black hollow imprint ring where the 111 · White pearl stood!
+          ctx.beginPath();
+          ctx.arc(pearlPr[0], pearlPr[1], pearlR + 0.6, 0, TAU);
+          ctx.fillStyle = paperLight ? '#f4f5f1' : '#000000';
+          ctx.fill();
+          ctx.strokeStyle = cssRgba([244, 245, 241], 0.92);
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+        }
+
+        if (isWholeCarry) {
+          captionEl.textContent = inverseOn
+            ? '000 · Black · afterimage 111 · White'
+            : '111 · White · afterimage 000 · Black';
+        } else {
+          const cur = CUBE_BITS[activeStep];
+          const boltNote = activeStep === 3
+            ? ' · 011 → 100 lightning carry pierces zero'
+            : (activeStep === 7 ? ' · next tick carries all three places into one center dot' : '');
+          captionEl.textContent = inverseOn
+            ? ('Afterimage of ' + cur.bits + ' · ' + cur.after + boltNote)
+            : (cur.bits + ' · ' + cur.name + ' · afterimage ' + cur.after + boltNote);
+        }
+      }
+
+      // ── STUDY 2: Ruled loom · One shared waist (><) vs One shared equator (<>) (Image 2, 112 straight threads) ──
+      function drawRuledLoom(scaleR, tCont) {
+        const lvMax = maxAllowedLayer(6);
+        const LOOM_FANS = 4, LOOM_N = 28;
+        const twist = (tCont / 28) * TAU * 0.25;
+        // invBlend = 0 -> >< Shared waist (Image 2 exact Rank-1 hyperboloid pinch: 112 straight lines through central ring!)
+        // invBlend = 1 -> <> Shared equator (112 straight lines from opposite poles (0,+0.98,0) & (0,-0.98,0) meeting on wide equator ring!)
+        const m = invBlend;
+
+        const visibleFans = lvMax === 0 ? 0 : (lvMax === 1 ? 1 : (lvMax === 2 ? 2 : LOOM_FANS));
+        const stepReveal = lvMax >= 3 ? LOOM_N : Math.max(4, Math.round(((turn + 1) / 28) * LOOM_N));
+
+        const segs = [];
+        for (let fan = 0; fan < visibleFans; fan++) {
+          for (let k = 0; k < stepReveal; k++) {
+            const u = k / (LOOM_N - 1);
+            const thetaTop = fan * (Math.PI / 2) + u * 1.75 + twist * 0.45;
+            const thetaBot = thetaTop + Math.PI * 0.86;
+
+            // >< Shared waist endpoints
+            const wA = [Math.cos(thetaTop) * 0.96, 0.96, Math.sin(thetaTop) * 0.96];
+            const wB = [Math.cos(thetaBot) * 0.82, -0.96, Math.sin(thetaBot) * 0.82];
+
+            // <> Shared equator endpoints (upper half fans from North pole to wide equator; lower half from South pole to wide equator)
+            const isUpper = (fan % 2 === 0);
+            const eqAng = thetaTop + (isUpper ? 0 : Math.PI * 0.25);
+            const eqPt = [Math.cos(eqAng) * 0.94, 0.0, Math.sin(eqAng) * 0.94];
+            const polePt = [0.0, isUpper ? 0.98 : -0.98, 0.0];
+            const eA = isUpper ? polePt : eqPt;
+            const eB = isUpper ? eqPt : polePt;
+
+            // Every thread stays 100% STRAIGHT at every value of m in [0, 1]!
+            const A = [wA[0] + (eA[0] - wA[0]) * m, wA[1] + (eA[1] - wA[1]) * m, wA[2] + (eA[2] - wA[2]) * m];
+            const B = [wB[0] + (eB[0] - wB[0]) * m, wB[1] + (eB[1] - wB[1]) * m, wB[2] + (eB[2] - wB[2]) * m];
+
+            const pA = projectHomotopy(A, scaleR);
+            const pB = projectHomotopy(B, scaleR);
+            const col = spectralRgb(u);
+            segs.push({
+              z: 0.5 * (pA[2] + pB[2]),
+              pA, pB, col,
+              boundary: (k === 0 || k === LOOM_N - 1)
+            });
+          }
+        }
+
+        segs.sort((a, b) => a.z - b.z);
+        ctx.lineCap = 'round';
+        for (let i = 0; i < segs.length; i++) {
+          const s = segs[i];
+          ctx.strokeStyle = cssRgba(s.col, 0.58);
+          ctx.lineWidth = 0.92;
+          ctx.beginPath();
+          ctx.moveTo(s.pA[0], s.pA[1]);
+          ctx.lineTo(s.pB[0], s.pB[1]);
+          ctx.stroke();
+
+          if (s.boundary) {
+            for (const pt of [s.pA, s.pB]) {
+              ctx.beginPath();
+              ctx.arc(pt[0], pt[1], 1.85, 0, TAU);
+              ctx.fillStyle = paperLight ? '#f4f5f1' : '#000000';
+              ctx.fill();
+              ctx.strokeStyle = cssRgba(s.col, 0.85);
+              ctx.lineWidth = 0.95;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Central ring: narrow 0.095 waist ring for ><, breathing continuously out to 0.94 equator ring for <>!
+        const ringR = 0.092 + (0.94 - 0.092) * m;
+        ctx.beginPath();
+        for (let i = 0; i <= 72; i++) {
+          const a = (i / 72) * TAU;
+          const pr = projectHomotopy([ringR * Math.cos(a), 0.02 * (1 - m), ringR * Math.sin(a)], scaleR);
+          if (i === 0) ctx.moveTo(pr[0], pr[1]); else ctx.lineTo(pr[0], pr[1]);
+        }
+        ctx.strokeStyle = cssRgba([216, 154, 67], 0.88);
+        ctx.lineWidth = 1.15;
+        ctx.stroke();
+
+        if (lvMax === 0 || m > 0.65) {
+          for (const py of (m > 0.65 ? [0.98 * m, -0.98 * m] : [0])) {
+            const p0 = projectHomotopy([0, py, 0], scaleR);
+            ctx.beginPath();
+            ctx.arc(p0[0], p0[1], lvMax === 0 ? 4.4 : 2.8, 0, TAU);
+            ctx.fillStyle = cssRgba([244, 245, 241], 0.95);
+            ctx.fill();
+          }
+        }
+
+        const stepStr = 'Step ' + String(turn + 1).padStart(2, '0') + ' of 28';
+        captionEl.textContent = inverseOn
+          ? (stepStr + ' · Shared equator <> · all 112 straight threads enclose one diamond chamber from two poles')
+          : (stepStr + ' · Shared waist >< · all 112 straight threads pinch through one ring near zero');
+      }
+
+      // ── STUDY 3: Giza · Three pyramids · 474 Petrie-surveyed courses (0.55px hairlines, zero solid fills) ──
+      const PYRAMIDS = [
+        // Surveyed Petrie 1883 plateau offsets & royal ratios (Khufu 210 courses, Khafre 196, Menkaure 68)
+        { name: 'Khufu',    cx:  0.46, cz: -0.38, b: 0.44,  h: 0.56,  courses: 210, hueU: 0.34 },
+        { name: 'Khafre',   cx: -0.14, cz:  0.14, b: 0.412, h: 0.542, courses: 196, hueU: 0.56 },
+        { name: 'Menkaure', cx: -0.66, cz:  0.62, b: 0.205, h: 0.265, courses: 68,  hueU: 0.72 }
+      ];
+
+      function drawGizaCourses(scaleR) {
+        const lvMax = maxAllowedLayer(6);
+        const progress = lvMax < 6 && LAYERS[layerIdx] !== 'All'
+          ? (lvMax / 5)
+          : ((turn + 1) / 24);
+        const groundY = -0.30;
+
+        // L0: Survey origin pearl at Khafre center
+        const pOrig = projectHomotopy([0, groundY, 0], scaleR);
+        ctx.beginPath();
+        ctx.arc(pOrig[0], pOrig[1], 3.8, 0, TAU);
+        ctx.fillStyle = cssRgba([244, 245, 241], 0.96);
+        ctx.fill();
+
+        // L1: Cardinal survey cross (+) & SW Giza diagonal sightline
+        if (progress >= 0.08 && lvMax >= 1) {
+          ctx.strokeStyle = cssRgba([142, 143, 138], 0.32);
+          ctx.lineWidth = 0.55;
+          for (const [a, b] of [[[-1.08, groundY, 0], [1.08, groundY, 0]], [[0, groundY, -1.05], [0, groundY, 1.05]], [[-0.92, groundY, 0.86], [0.94, groundY, -0.82]]]) {
+            const pA = projectHomotopy(a, scaleR), pB = projectHomotopy(b, scaleR);
+            ctx.beginPath(); ctx.moveTo(pA[0], pA[1]); ctx.lineTo(pB[0], pB[1]); ctx.stroke();
+          }
+        }
+
+        let drawnCourses = 0;
+        for (const pyr of PYRAMIDS) {
+          const colBase = spectralRgb(pyr.hueU);
+          const col = invBlend > 0.5 ? spectralRgb((pyr.hueU + 0.5) % 1) : colBase;
+          const b = pyr.b;
+          const baseCorners = [
+            [pyr.cx - b, groundY, pyr.cz - b],
+            [pyr.cx + b, groundY, pyr.cz - b],
+            [pyr.cx + b, groundY, pyr.cz + b],
+            [pyr.cx - b, groundY, pyr.cz + b]
+          ];
+          const apex = [pyr.cx, groundY + pyr.h, pyr.cz];
+
+          // L2: Base square perimeter + corner hollow beads
+          if (progress >= 0.16 && lvMax >= 2) {
+            ctx.strokeStyle = cssRgba(col, 0.72);
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            baseCorners.forEach((pt, idx) => {
+              const pr = projectHomotopy(pt, scaleR);
+              if (idx === 0) ctx.moveTo(pr[0], pr[1]); else ctx.lineTo(pr[0], pr[1]);
+            });
+            ctx.closePath();
+            ctx.stroke();
+
+            for (const pt of baseCorners) {
+              const pr = projectHomotopy(pt, scaleR);
+              ctx.beginPath();
+              ctx.arc(pr[0], pr[1], 1.9, 0, TAU);
+              ctx.fillStyle = paperLight ? '#f4f5f1' : '#000000';
+              ctx.fill();
+              ctx.strokeStyle = cssRgba(col, 0.85);
+              ctx.lineWidth = 0.85;
+              ctx.stroke();
+            }
+          }
+
+          // L3: 4 razor-straight arris ribs + plumb axis to apex
+          if (progress >= 0.28 && lvMax >= 3) {
+            const apPr = projectHomotopy(apex, scaleR);
+            ctx.strokeStyle = cssRgba(col, invBlend > 0.5 ? 0.35 : 0.78);
+            ctx.lineWidth = 0.85;
+            for (const pt of baseCorners) {
+              const pr = projectHomotopy(pt, scaleR);
+              ctx.beginPath(); ctx.moveTo(pr[0], pr[1]); ctx.lineTo(apPr[0], apPr[1]); ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.arc(apPr[0], apPr[1], 2.1, 0, TAU);
+            ctx.fillStyle = paperLight ? '#f4f5f1' : '#000000';
+            ctx.fill();
+            ctx.strokeStyle = cssRgba([238, 190, 24], 0.92);
+            ctx.lineWidth = 0.95;
+            ctx.stroke();
+          }
+
+          // L4: Internal Khufu Chambers, Grand Gallery, Ascending/Descending Passages & Star Shafts (spotlit in Inverse ○●!)
+          if (pyr.name === 'Khufu' && progress >= 0.42 && lvMax >= 4) {
+            const chAlpha = 0.48 + 0.48 * invBlend;
+            const chCol = [56, 189, 248];
+            const passages = [
+              [[pyr.cx, groundY + 0.09, pyr.cz - b], [pyr.cx, groundY - 0.11, pyr.cz + 0.08]], // Descending to subterranean
+              [[pyr.cx, groundY + 0.01, pyr.cz - 0.16], [pyr.cx, groundY + 0.11, pyr.cz - 0.02]], // Ascending
+              [[pyr.cx, groundY + 0.11, pyr.cz - 0.02], [pyr.cx, groundY + 0.19, pyr.cz + 0.04]], // Grand Gallery
+              [[pyr.cx, groundY + 0.11, pyr.cz - 0.02], [pyr.cx, groundY + 0.11, pyr.cz + 0.02]], // Queen's chamber passage
+              [[pyr.cx, groundY + 0.19, pyr.cz + 0.04], [pyr.cx, groundY + 0.36, pyr.cz - 0.19]], // N star shaft
+              [[pyr.cx, groundY + 0.19, pyr.cz + 0.04], [pyr.cx, groundY + 0.35, pyr.cz + 0.24]]  // S star shaft
+            ];
+            ctx.strokeStyle = cssRgba(chCol, chAlpha);
+            ctx.lineWidth = 0.95 + 0.3 * invBlend;
+            for (const [uA, uB] of passages) {
+              const pA = projectHomotopy(uA, scaleR), pB = projectHomotopy(uB, scaleR);
+              ctx.beginPath(); ctx.moveTo(pA[0], pA[1]); ctx.lineTo(pB[0], pB[1]); ctx.stroke();
+            }
+            // King's Chamber wireframe box
+            const kcY = groundY + 0.19, kw = 0.035, kd = 0.018, kh = 0.022;
+            const kc = projectHomotopy([pyr.cx, kcY + kh * 0.5, pyr.cz + 0.045], scaleR);
+            ctx.beginPath();
+            ctx.arc(kc[0], kc[1], 2.5, 0, TAU);
+            ctx.fillStyle = cssRgba([238, 190, 24], chAlpha);
+            ctx.fill();
+          }
+
+          // L5: All 210 + 196 + 68 = 474 Petrie-surveyed horizontal masonry courses in crisp 0.52px hairlines!
+          if (progress >= 0.50 && lvMax >= 5) {
+            const fracCourses = Math.min(1, (progress - 0.46) / 0.54);
+            const nDraw = Math.max(1, Math.round(pyr.courses * fracCourses));
+            drawnCourses += nDraw;
+            const courseAlpha = invBlend > 0.5 ? 0.16 : 0.34;
+            ctx.strokeStyle = cssRgba(col, courseAlpha);
+            ctx.lineWidth = 0.52;
+            ctx.beginPath();
+            for (let c = 1; c <= nDraw; c++) {
+              // Petrie non-uniform course thickness modulation (thicker lower strata + periodic thicker beds)
+              const u = Math.pow(c / (pyr.courses + 1), 0.94);
+              const y = groundY + pyr.h * u;
+              const r = b * (1 - u);
+              const p0 = projectHomotopy([pyr.cx - r, y, pyr.cz - r], scaleR);
+              const p1 = projectHomotopy([pyr.cx + r, y, pyr.cz - r], scaleR);
+              const p2 = projectHomotopy([pyr.cx + r, y, pyr.cz + r], scaleR);
+              const p3 = projectHomotopy([pyr.cx - r, y, pyr.cz + r], scaleR);
+              ctx.moveTo(p0[0], p0[1]);
+              ctx.lineTo(p1[0], p1[1]);
+              ctx.lineTo(p2[0], p2[1]);
+              ctx.lineTo(p3[0], p3[1]);
+              ctx.closePath();
+            }
+            ctx.stroke();
+          }
+        }
+
+        const stepStr = 'Step ' + String(turn + 1).padStart(2, '0') + ' of 24';
+        captionEl.textContent = inverseOn
+          ? (stepStr + ' · Interior chambers & star shafts spotlit inside ' + drawnCourses + ' of 474 straight surveyed courses')
+          : (stepStr + ' · Giza plateau · ' + drawnCourses + ' of 474 Petrie-surveyed courses drawn as 0.52px straight hairlines');
+      }
+
+      // ── STUDY 4: Angkor Wat · Nine 28-vertex pañcaratha curved lotus towers unfolding from one center dot ──
+      function pancarathaRadius(theta) {
+        // Exact 5-projection stepped cruciform Hindu-Khmer ratha plan (28 vertices around 2pi)
+        const c4 = Math.abs(Math.cos(2 * theta));
+        const ratha = 1.0 + 0.16 * Math.pow(c4, 3) + 0.08 * Math.cos(4 * theta);
+        return ratha;
+      }
+
+      function drawAngkorLotus(scaleR) {
+        const lvMax = maxAllowedLayer(6);
+        const progress = lvMax < 6 && LAYERS[layerIdx] !== 'All'
+          ? (lvMax / 5)
+          : ((turn + 1) / 24);
+        const baseY = -0.34;
+
+        // L0: Central Mount Meru seed pearl
+        const pMeru = projectHomotopy([0, baseY, 0], scaleR);
+        ctx.beginPath();
+        ctx.arc(pMeru[0], pMeru[1], 4.0, 0, TAU);
+        ctx.fillStyle = cssRgba([244, 245, 241], 0.96);
+        ctx.fill();
+
+        // L1: West-East axial Naga causeway & North-South sacred cross (+)
+        if (progress >= 0.08 && lvMax >= 1) {
+          ctx.strokeStyle = cssRgba([142, 143, 138], 0.36);
+          ctx.lineWidth = 0.55;
+          for (const [a, b] of [[[-1.12, baseY, 0], [1.12, baseY, 0]], [[0, baseY, -1.08], [0, baseY, 1.08]]]) {
+            const pA = projectHomotopy(a, scaleR), pB = projectHomotopy(b, scaleR);
+            ctx.beginPath(); ctx.moveTo(pA[0], pA[1]); ctx.lineTo(pB[0], pB[1]); ctx.stroke();
+          }
+        }
+
+        // L2 & L3: Three nested stepped sandstone gallery enclosures (outer moat wall, 2nd gallery, Bakan terrace)
+        const tiers = [
+          { w: 0.92, y0: baseY,        y1: baseY + 0.05, uCol: 0.58 },
+          { w: 0.64, y0: baseY + 0.05, y1: baseY + 0.14, uCol: 0.46 },
+          { w: 0.38, y0: baseY + 0.14, y1: baseY + 0.27, uCol: 0.34 }
+        ];
+        if (progress >= 0.16 && lvMax >= 2) {
+          tiers.forEach((tr, ti) => {
+            const col = spectralRgb(invBlend > 0.5 ? (tr.uCol + 0.45) % 1 : tr.uCol);
+            const heights = lvMax >= 3 && progress >= 0.28 ? [tr.y0, tr.y1] : [tr.y0];
+            for (const yy of heights) {
+              ctx.strokeStyle = cssRgba(col, yy === tr.y1 ? 0.64 : 0.38);
+              ctx.lineWidth = yy === tr.y1 ? 0.8 : 0.55;
+              ctx.beginPath();
+              const N_PERIM = 40;
+              for (let i = 0; i <= N_PERIM; i++) {
+                const a = (i / N_PERIM) * TAU;
+                // Rounded-corner stepped rectangular Khmer gallery plan (Lame superellipse + corner ratha indent)
+                const ca = Math.cos(a), sa = Math.sin(a);
+                const maxC = Math.max(Math.abs(ca), Math.abs(sa)) || 1;
+                const indent = 1 - 0.055 * Math.pow(Math.abs(Math.sin(2 * a)), 2);
+                const px = (ca / maxC) * tr.w * indent;
+                const pz = (sa / maxC) * tr.w * indent;
+                const pr = projectHomotopy([px, yy, pz], scaleR);
+                if (i === 0) ctx.moveTo(pr[0], pr[1]); else ctx.lineTo(pr[0], pr[1]);
+              }
+              ctx.stroke();
+            }
+          });
+        }
+
+        // L4: Four axial ogival corbelled gallery vaults + steep scalloped Bakan stairways
+        if (progress >= 0.40 && lvMax >= 4) {
+          const vaultCol = spectralRgb(invBlend > 0.5 ? 0.86 : 0.68);
+          ctx.strokeStyle = cssRgba(vaultCol, 0.52);
+          ctx.lineWidth = 0.65;
+          for (let dir = 0; dir < 4; dir++) {
+            const ang = dir * (Math.PI / 2);
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            // 10 scalloped stair treads rising from 2nd gallery (0.64) to Bakan terrace (0.38)
+            for (let s = 0; s <= 10; s++) {
+              const q = s / 10;
+              const rad = 0.64 - (0.64 - 0.38) * q;
+              const yy = baseY + 0.14 + 0.13 * q;
+              const perpX = -sa * 0.045, perpZ = ca * 0.045;
+              const pA = projectHomotopy([ca * rad - perpX, yy, sa * rad - perpZ], scaleR);
+              const pB = projectHomotopy([ca * rad + perpX, yy, sa * rad + perpZ], scaleR);
+              ctx.beginPath(); ctx.moveTo(pA[0], pA[1]); ctx.lineTo(pB[0], pB[1]); ctx.stroke();
+            }
+            // Ogival corbelled cruciform roof ribs joining center Bakan to the 4 corner towers
+            for (let rib = 0; rib < 5; rib++) {
+              const rq = rib / 4;
+              const hVault = 0.065 * Math.pow(Math.sin(rq * Math.PI), 0.72);
+              const pA = projectHomotopy([ca * 0.12 + (-sa) * (rq - 0.5) * 0.07, baseY + 0.27 + hVault, sa * 0.12 + ca * (rq - 0.5) * 0.07], scaleR);
+              const pB = projectHomotopy([ca * 0.38 + (-sa) * (rq - 0.5) * 0.07, baseY + 0.27 + hVault, sa * 0.38 + ca * (rq - 0.5) * 0.07], scaleR);
+              ctx.beginPath(); ctx.moveTo(pA[0], pA[1]); ctx.lineTo(pB[0], pB[1]); ctx.stroke();
+            }
+          }
+        }
+
+        // L5: All 9 curved pañcaratha lotus towers (1 central Meru + 4 inner Bakan quincunx + 4 middle corner prangs)
+        // Profile R(u) = R0 * (1 - 0.68 * u^1.44) * (1 + 0.055 * sin(7*pi*u)) — authentic Khmer lotus-bud curve!
+        const towers = [
+          { x:  0.00, z:  0.00, yBase: baseY + 0.27, r0: 0.135, h: 0.54, rings: 18, uCol: 0.32 },
+          { x:  0.35, z:  0.35, yBase: baseY + 0.27, r0: 0.088, h: 0.34, rings: 13, uCol: 0.20 },
+          { x: -0.35, z:  0.35, yBase: baseY + 0.27, r0: 0.088, h: 0.34, rings: 13, uCol: 0.20 },
+          { x: -0.35, z: -0.35, yBase: baseY + 0.27, r0: 0.088, h: 0.34, rings: 13, uCol: 0.20 },
+          { x:  0.35, z: -0.35, yBase: baseY + 0.27, r0: 0.088, h: 0.34, rings: 13, uCol: 0.20 },
+          { x:  0.61, z:  0.61, yBase: baseY + 0.14, r0: 0.068, h: 0.22, rings: 9,  uCol: 0.76 },
+          { x: -0.61, z:  0.61, yBase: baseY + 0.14, r0: 0.068, h: 0.22, rings: 9,  uCol: 0.76 },
+          { x: -0.61, z: -0.61, yBase: baseY + 0.14, r0: 0.068, h: 0.22, rings: 9,  uCol: 0.76 },
+          { x:  0.61, z: -0.61, yBase: baseY + 0.14, r0: 0.068, h: 0.22, rings: 9,  uCol: 0.76 }
+        ];
+
+        let contourCount = 0;
+        if (progress >= 0.48 && lvMax >= 5) {
+          const buildFrac = Math.min(1, (progress - 0.45) / 0.55);
+          const N_V = 28;
+          for (const tw of towers) {
+            const col = spectralRgb(invBlend > 0.5 ? (tw.uCol + 0.5) % 1 : tw.uCol);
+            const nRings = Math.max(2, Math.round(tw.rings * buildFrac));
+            contourCount += nRings;
+
+            // Horizontal 28-vertex pañcaratha lotus-tier contour rings (0.58px hairlines)
+            ctx.strokeStyle = cssRgba(col, 0.54);
+            ctx.lineWidth = 0.58;
+            for (let ri = 0; ri <= nRings; ri++) {
+              const u = ri / tw.rings;
+              const tierWave = 1 + 0.055 * Math.sin(7 * Math.PI * u);
+              const rad = tw.r0 * (1 - 0.72 * Math.pow(u, 1.44)) * tierWave;
+              const yy = tw.yBase + tw.h * u;
+              ctx.beginPath();
+              for (let v = 0; v <= N_V; v++) {
+                const th = (v / N_V) * TAU;
+                const rr = rad * pancarathaRadius(th);
+                const pr = projectHomotopy([tw.x + rr * Math.cos(th), yy, tw.z + rr * Math.sin(th)], scaleR);
+                if (v === 0) ctx.moveTo(pr[0], pr[1]); else ctx.lineTo(pr[0], pr[1]);
+              }
+              ctx.stroke();
+            }
+
+            // 8 vertical curved lotus-bud meridian flutes converging into the hollow crown ring
+            ctx.strokeStyle = cssRgba(col, 0.42);
+            ctx.lineWidth = 0.55;
+            for (let fl = 0; fl < 8; fl++) {
+              const th = (fl / 8) * TAU;
+              const rShape = pancarathaRadius(th);
+              ctx.beginPath();
+              for (let ri = 0; ri <= nRings; ri++) {
+                const u = ri / tw.rings;
+                const rad = tw.r0 * (1 - 0.72 * Math.pow(u, 1.44)) * (1 + 0.055 * Math.sin(7 * Math.PI * u)) * rShape;
+                const pr = projectHomotopy([tw.x + rad * Math.cos(th), tw.yBase + tw.h * u, tw.z + rad * Math.sin(th)], scaleR);
+                if (ri === 0) ctx.moveTo(pr[0], pr[1]); else ctx.lineTo(pr[0], pr[1]);
+              }
+              ctx.stroke();
+            }
+
+            if (buildFrac > 0.92) {
+              const crown = projectHomotopy([tw.x, tw.yBase + tw.h + 0.015, tw.z], scaleR);
+              ctx.beginPath();
+              ctx.arc(crown[0], crown[1], tw.x === 0 ? 2.6 : 1.9, 0, TAU);
+              ctx.fillStyle = paperLight ? '#f4f5f1' : '#000000';
+              ctx.fill();
+              ctx.strokeStyle = cssRgba([238, 190, 24], 0.92);
+              ctx.lineWidth = 0.95;
+              ctx.stroke();
+            }
+          }
+        }
+
+        const stepStr = 'Step ' + String(turn + 1).padStart(2, '0') + ' of 24';
+        captionEl.textContent = inverseOn
+          ? (stepStr + ' · Angkor Wat afterimage · 9 curved pañcaratha lotus towers (' + contourCount + ' contour rings from Meru zero)')
+          : (stepStr + ' · Angkor Wat · 9 curved 28-point pañcaratha lotus towers (' + contourCount + ' contour rings from Meru zero)');
+      }
+
+      let last = performance.now();
+      function frame(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - last) * 0.001));
+        last = now;
+
+        const st = STUDIES[studyIdx];
+        if (playing) {
+          const turnSec = st.id === 'first-question' ? 1.45 : 0.88;
+          phase += dt / turnSec;
+          if (phase >= 1) {
+            turn = (turn + Math.floor(phase)) % st.steps;
+            phase = phase % 1;
+          }
+          if (is3D && !drag && st.id !== 'first-question') {
+            targetYaw += dt * 0.15;
+          }
+        }
+
+        dimBlend += ((is3D ? 1 : 0) - dimBlend) * Math.min(1, dt * 7.5);
+        invBlend += ((inverseOn ? 1 : 0) - invBlend) * Math.min(1, dt * 8.0);
+        paperBlend += ((paperLight ? 1 : 0) - paperBlend) * Math.min(1, dt * 8.0);
+        yaw += (targetYaw - yaw) * Math.min(1, dt * 7.5);
+        pitch += (targetPitch - pitch) * Math.min(1, dt * 7.5);
+
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const bg = Math.round(244 * paperBlend);
+        ctx.fillStyle = 'rgb(' + bg + ',' + bg + ',' + Math.max(0, bg - Math.round(3 * paperBlend)) + ')';
+        ctx.fillRect(0, 0, width, height);
+
+        const scaleR = Math.min(width * 0.32, height * 0.305);
+        const tCont = turn + phase;
+
+        if (st.id === 'first-question') drawFirstQuestion(scaleR, tCont);
+        else if (st.id === 'ruled-loom') drawRuledLoom(scaleR, tCont);
+        else if (st.id === 'giza-courses') drawGizaCourses(scaleR);
+        else drawAngkorLotus(scaleR);
+
+        ctx.restore();
+        requestAnimationFrame(frame);
+      }
+
+      syncChrome();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

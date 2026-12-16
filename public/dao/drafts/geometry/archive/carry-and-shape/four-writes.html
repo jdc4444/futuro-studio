@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The shape of four writes</title>
+<style>
+*{box-sizing:border-box}body{background:white;color:#151515;font:16px/1.45 Arial,Helvetica,sans-serif;margin:0}main{max-width:700px;margin:auto;padding:24px clamp(14px,4vw,32px)}h1{font-size:clamp(24px,5vw,34px);letter-spacing:-.04em;font-weight:500;margin:0}p{margin:5px 0}canvas{display:block;width:100%;height:clamp(215px,37vh,350px);touch-action:none;cursor:grab}button{background:white;border:1px solid #bbb;border-radius:3px;color:inherit;font:inherit;cursor:pointer;padding:5px 12px}button:focus-visible{outline:2px solid #555}nav{display:flex;gap:7px;align-items:center;margin:12px 0}#step{color:white;background:#161616}#stage{margin-left:auto;font-size:14px}.row{display:grid;grid-template-columns:6em repeat(4,1fr);align-items:center;gap:4px;margin:4px 0}.row span,.row button{text-align:center;font:15px monospace}.row button{padding:4px 0}.score{border-top:1px solid #ccc;padding-top:10px}details{margin-top:14px;font-size:14px}summary{cursor:pointer}#status{min-height:2.8em;font-size:14px}
+</style><main><h1>The shape of four writes</h1><p>Write the pair. Follow it. Place each word by the ticks on which it appeared.</p><canvas id="space" aria-label="Drag to rotate the geometry of the written words"></canvas><nav><button id="step">Step</button><button id="play">Play</button><button id="restore">Restore</button><span id="stage"></span></nav>
+<section class="score"><div class="row" id="addresses"><small>Address</small></div><div class="row" id="memory"><small>Stored pair</small></div><div class="row" id="written"><small>Written</small></div></section><p id="status" aria-live="polite"></p><details><summary>Where the positions come from</summary><p>Each tick gives every word one coordinate. Write 1 for the word emitted and 0 for every other word. A dot’s coordinates are its history of appearances. Lines show the distances between these histories.</p><p>In the original run each of the four words appears once. Any two histories differ in exactly two places, so every edge measures √2. Three such points fit in a plane. Four need three dimensions. The camera can translate and rotate this shape freely.</p><p>Click a stored pair to cycle its value. Try changing the pair under 00 from 01 to 11. Step through four writes again. Only two distinct words appear, so the shape is a segment.</p></details></main>
+<script id="kernel">function execute(memory,ticks){
+  let address=0;
+  const writes=[];
+  for(let t=0;t<ticks;t++){
+    const pair=memory[address];
+    writes.push(pair);
+    address=pair;
+  }
+  const labels=[...new Set(writes)];
+  const traces=labels.map(label=>writes.map(pair=>Number(pair===label)));
+  const basis=[],points=[];
+  const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+  for(const trace of traces){
+    const delta=trace.map((v,i)=>v-traces[0][i]);
+    let residual=delta.slice();
+    for(const axis of basis){
+      const along=dot(residual,axis);
+      residual=residual.map((v,i)=>v-along*axis[i]);
+    }
+    const length=Math.sqrt(dot(residual,residual));
+    if(length>1e-9) basis.push(residual.map(v=>v/length));
+    const p=basis.map(axis=>dot(delta,axis));
+    while(p.length<3)p.push(0);
+    points.push(p);
+  }
+  const center=[0,1,2].map(i=>points.reduce((s,p)=>s+p[i],0)/(points.length||1));
+  return {writes,address,labels,traces,points:points.map(p=>p.map((v,i)=>v-center[i])),dimension:basis.length};
+}</script><script>
+const el=id=>document.getElementById(id), bits=n=>n.toString(2).padStart(2,'0');
+const initial=[1,2,3,0],mem=initial.slice(),canvas=el('space'),ctx=canvas.getContext('2d');
+let t=0,timer=null,yaw=.46,pitch=-.23,drag;
+for(let i=0;i<4;i++){
+  const label=document.createElement('span');label.textContent=bits(i);el('addresses').append(label);
+  const b=document.createElement('button');b.onclick=()=>{stop();mem[i]=(mem[i]+1)%4;t=0;draw()};el('memory').append(b);
+  el('written').append(document.createElement('span'));
+}
+function draw(){
+  const r=execute(mem,t),w=canvas.clientWidth,h=canvas.clientHeight,dpr=devicePixelRatio||1;
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.scale(dpr,dpr);
+  const scale=Math.min(w*.28,h*.37);
+  const pos=r.points.map(([x,y,z])=>{
+    const side=x*Math.cos(yaw)+z*Math.sin(yaw),depth=z*Math.cos(yaw)-x*Math.sin(yaw);
+    return [w/2+side*scale,h*.52-(y*Math.cos(pitch)-depth*Math.sin(pitch))*scale,y*Math.sin(pitch)+depth*Math.cos(pitch)];
+  });
+  ctx.lineWidth=1;ctx.strokeStyle='#777';
+  pos.forEach(([x,y],i)=>pos.slice(0,i).forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke()}));
+  pos.map((p,i)=>({p,i})).sort((a,b)=>a.p[2]-b.p[2]).forEach(({p:[x,y,z],i})=>{
+    const rad=6+z*.9;ctx.fillStyle='#171717';ctx.beginPath();ctx.arc(x,y,rad,0,2*Math.PI);ctx.fill();
+    ctx.textAlign='center';ctx.font='14px monospace';ctx.strokeStyle='white';ctx.lineWidth=4;ctx.strokeText(bits(r.labels[i]),x,y-13);ctx.fillText(bits(r.labels[i]),x,y-13);
+  });
+  mem.forEach((v,i)=>{const b=el('memory').children[i+1];b.textContent=bits(v);b.setAttribute('aria-label','Change pair at '+bits(i)+', currently '+bits(v));el('written').children[i+1].textContent=i<t?bits(r.writes[i]):'··'});
+  const shapes=['','point','segment','triangle','tetrahedron'];
+  el('stage').textContent=t+'/4'+(t?' · '+shapes[pos.length]:'');
+  el('status').textContent=t===0?'Press Step to write the first pair from address 00.':('Wrote '+bits(r.writes[t-1])+'. Next address '+bits(r.address)+'. '+(t===4&&mem.every((x,i)=>x===r.writes[i])?'The written word reproduces the stored word.':''));
+}
+function stop(){clearInterval(timer);timer=null;el('play').textContent='Play'}
+function next(){t=t===4?1:t+1;draw()}
+el('step').onclick=()=>{stop();next()};
+el('play').onclick=()=>{if(timer!==null){stop();return}next();timer=setInterval(next,1300);el('play').textContent='Pause'};
+el('restore').onclick=()=>{stop();mem.splice(0,4,...initial);t=0;yaw=.46;pitch=-.23;draw()};
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.009;pitch+=(e.clientY-drag[1])*.009;drag=[e.clientX,e.clientY];draw()}};
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null;new ResizeObserver(draw).observe(canvas);draw();
+</script></html>

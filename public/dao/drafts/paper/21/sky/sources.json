@@ -1,0 +1,9 @@
+{
+  "hiptdat.gz": "https://heasarc.gsfc.nasa.gov/FTP/heasarc/dbase/tdat_files/heasarc_hipparcos.tdat.gz",
+  "hyg.csv": "https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv",
+  "la2004": "https://ssp.imcce.fr/insola/earth/online/earth/La2004/INSOLN.LA2004.BTL.ASC",
+  "egyptian_dendera.json": "https://raw.githubusercontent.com/Stellarium/stellarium/master/skycultures/egyptian_dendera/index.json",
+  "greek_almagest.json": "https://raw.githubusercontent.com/Stellarium/stellarium/master/skycultures/greek_almagest/index.json",
+  "chinese.json": "https://raw.githubusercontent.com/Stellarium/stellarium/master/skycultures/chinese/index.json",
+  "modern.json": "https://raw.githubusercontent.com/Stellarium/stellarium/master/skycultures/modern/index.json"
+}

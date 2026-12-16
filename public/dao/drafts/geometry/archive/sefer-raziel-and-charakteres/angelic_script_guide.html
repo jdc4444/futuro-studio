@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animated Guide to Angelic Script &amp; Charaktêres · Geometry of Nothing</title>
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #9696a0;
+      --card: #151518;
+      --card-border: #26262c;
+      --border: #2e2e36;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #5ea1ff;
+      --chart-2: #f5b942;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #5f5f68;
+        --card: #f5f5f7;
+        --card-border: #e4e4ea;
+        --border: #d4d4dc;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #c27803;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+    .page { max-width: 720px; margin: 28px auto; padding: 0 18px 36px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .topbar h1 { font-size: 18px; font-weight: 600; margin: 0; }
+    .back { font-size: 12px; color: var(--muted-foreground); text-decoration: none; }
+    .back:hover { color: var(--foreground); text-decoration: underline; }
+    .controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--card-border); font-size: 12px;
+    }
+    .btn-row { display: flex; align-items: center; gap: 6px; }
+    .btn {
+      padding: 5px 11px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--card); color: var(--foreground); font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .btn.primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+    .seg {
+      display: inline-flex; align-items: center; gap: 2px;
+      border-radius: 6px; border: 1px solid var(--border); background: var(--card); padding: 2px;
+    }
+    .seg button {
+      border: 0; background: transparent; color: var(--muted-foreground);
+      padding: 4px 9px; border-radius: 4px; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .seg button.active { background: var(--primary); color: var(--primary-foreground); }
+    .stage-wrap { width: 100%; overflow-x: auto; margin-top: 12px; }
+    svg { width: 100%; min-width: 320px; max-width: 640px; margin: 0 auto; height: auto; display: block; user-select: none; }
+    .footer { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--card-border); display: flex; flex-direction: column; gap: 10px; font-size: 12px; }
+    .stage-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    @media (min-width: 640px) { .stage-bar { grid-template-columns: repeat(4, 1fr); } }
+    .stage-btn {
+      padding: 6px 9px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted-foreground);
+      font-size: 12px; font-weight: 500; text-align: left; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .stage-title { font-weight: 600; color: var(--foreground); margin-bottom: 2px; }
+    .stage-desc { margin: 0; color: var(--muted-foreground); line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <h1>Animated Guide to Angelic Script &amp; Charaktêres</h1>
+      <a class="back" href="/dao/?index=1&amp;plates=signs">← Index</a>
+    </div>
+
+    <div class="controls">
+      <div class="btn-row">
+        <button id="btn-play" type="button" class="btn primary">Pause</button>
+        <button id="btn-replay" type="button" class="btn">Replay</button>
+      </div>
+      <div class="seg">
+        <button data-mode="shaddai" type="button" class="mode-btn">שדי Shaddai</button>
+        <button data-mode="yhwh" type="button" class="mode-btn">יהוה YHWH</button>
+        <button data-mode="seals" type="button" class="mode-btn">Page Seals</button>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <svg id="svg-stage" viewBox="0 0 600 218" role="img" aria-label="Animated angelic script transformation"></svg>
+    </div>
+
+    <div class="footer">
+      <div id="stage-bar" class="stage-bar"></div>
+      <div>
+        <div id="stage-title" class="stage-title"></div>
+        <p id="stage-desc" class="stage-desc"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, text = null) {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+
+    const STAGE_INFO = {
+      word: [
+        { short: '1. Base Hebrew', title: 'Stage 1 · Start with Sacred Hebrew (Read Right → Left)',
+          desc: 'Readable angelic script begins with standard Hebrew divine names—here the exact word written at the bottom right of the Sefer Raziel page.' },
+        { short: '2. Strip to Skeleton', title: 'Stage 2 · Reduce to Geometric Constellation Strokes',
+          desc: 'Scribes strip away calligraphic serifs into clean geometric stems, hooks, and curves—treating each letter like lines joining stars.' },
+        { short: '3. Add Star-Rings', title: 'Stage 3 · Cap Endpoints with Tiny Circles (“Eyes” / Lunettes)',
+          desc: 'Small hollow rings are placed on every stroke tip. Historically inspired by ancient Greco-Egyptian charaktêres and celestial constellations, this turns ordinary letters into “angelic” writing.' },
+        { short: '4. Seal & Frame', title: 'Stage 4 · Lock the Name with Flanking Protective Seals',
+          desc: 'In amulets, readable angelic words are often paired with non-verbal ringed seals (crosses, staves, hexagrams) to close and guard the charm.' },
+      ],
+      seals: [
+        { short: '1. Sacred Axis', title: 'Stage 1 · Lay Out the Geometric Axes (No Phonetic Value)',
+          desc: 'Unlike ringed Hebrew words, pure charaktêres don’t spell letters at all—they start from symmetrical crosses, grids, and staves.' },
+        { short: '2. Crossbars', title: 'Stage 2 · Intersect & Multiply the Barriers',
+          desc: 'Adding triple bars, rungs, or 6-way spokes visually “binds” or blocks hostile forces (like weapons or spirits) from passing through.' },
+        { short: '3. Add Star-Rings', title: 'Stage 3 · Cap Every Tip with Rings (Charaktêres)',
+          desc: 'Placing circles at every open endpoint seals the energy inside the glyph—turning simple geometry into the signature ring-letter style of Sefer Raziel.' },
+        { short: '4. Active Amulet', title: 'Stage 4 · Ready to Copy onto Parchment',
+          desc: 'These exact four shapes—ringed X, 3-rung ladder, 6-spoke star, and triple-bar staff—all appear directly on the Sefer Raziel amulet page.' },
+      ]
+    };
+
+    const MODES = {
+      shaddai: {
+        kind: 'word', rtl: true,
+        caption: 'שדי (Shaddai — “Almighty”) · As written at bottom-right of Sefer Raziel',
+        glyphs: [
+          { hebrew: 'י', label: 'Yod (i)', cx: 165, cy: 108, strokes: ['M -18 -24 L 6 -24 L 6 2'], rings: [[-18, -24], [6, 2]] },
+          { hebrew: 'ד', label: 'Dalet (d)', cx: 295, cy: 108, strokes: ['M -34 -24 L 24 -24', 'M 10 -24 L 10 30'], rings: [[-34, -24], [24, -24], [10, 30]] },
+          { hebrew: 'ש', label: 'Shin (sh)', cx: 435, cy: 108, strokes: ['M -38 -24 C -36 30, 2 34, 38 -24', 'M 0 -24 C -2 4, -8 14, -14 22'], rings: [[-38, -24], [0, -24], [38, -24]] }
+        ],
+        flanks: [
+          { cx: 68, cy: 108, strokes: ['M -18 -18 L 18 18', 'M 18 -18 L -18 18'], rings: [[-18,-18],[18,18],[18,-18],[-18,18]] },
+          { cx: 532, cy: 108, strokes: ['M 0 -28 L 0 28', 'M -16 -12 L 16 -12', 'M -16 12 L 16 12'], rings: [[0,-28],[0,28],[-16,-12],[16,-12],[-16,12],[16,12]] }
+        ]
+      },
+      yhwh: {
+        kind: 'word', rtl: true,
+        caption: 'יהוה (YHWH — The Tetragrammaton) · Rendered in ring-letter angelic style',
+        glyphs: [
+          { hebrew: 'ה', label: 'He (h)', cx: 145, cy: 108, strokes: ['M -24 -24 L 22 -24 L 22 28', 'M -16 -4 L -16 28'], rings: [[-24, -24], [22, 28], [-16, -4], [-16, 28]] },
+          { hebrew: 'ו', label: 'Vav (w)', cx: 255, cy: 108, strokes: ['M -10 -24 L 6 -24 L 6 28'], rings: [[-10, -24], [6, 28]] },
+          { hebrew: 'ה', label: 'He (h)', cx: 360, cy: 108, strokes: ['M -24 -24 L 22 -24 L 22 28', 'M -16 -4 L -16 28'], rings: [[-24, -24], [22, 28], [-16, -4], [-16, 28]] },
+          { hebrew: 'י', label: 'Yod (y)', cx: 460, cy: 108, strokes: ['M -16 -24 L 6 -24 L 6 2'], rings: [[-16, -24], [6, 2]] }
+        ],
+        flanks: [
+          { cx: 58, cy: 108, strokes: ['M -15 -15 L 15 15', 'M 15 -15 L -15 15'], rings: [[-15,-15],[15,15],[15,-15],[-15,15]] },
+          { cx: 542, cy: 108, strokes: ['M -15 -15 L 15 15', 'M 15 -15 L -15 15'], rings: [[-15,-15],[15,15],[15,-15],[-15,15]] }
+        ]
+      },
+      seals: {
+        kind: 'seals', rtl: false,
+        caption: 'Four non-verbal charaktêres taken directly from the Sefer Raziel page',
+        glyphs: [
+          { hebrew: '', label: 'Ringed X', cx: 95, cy: 108, baseStrokes: ['M -26 -26 L 26 26'], extraStrokes: ['M 26 -26 L -26 26'], rings: [[-26,-26],[26,26],[26,-26],[-26,26]] },
+          { hebrew: '', label: '3-Rung Ladder', cx: 232, cy: 108, baseStrokes: ['M -26 -26 L -26 26', 'M 26 -26 L 26 26'], extraStrokes: ['M -26 -20 L 26 -20', 'M -26 0 L 26 0', 'M -26 20 L 26 20'], rings: [[-26,-20],[26,-20],[-26,0],[26,0],[-26,20],[26,20]] },
+          { hebrew: '', label: '6-Spoke Star', cx: 372, cy: 108, baseStrokes: ['M 0 -30 L 0 30'], extraStrokes: ['M -26 -15 L 26 15', 'M 26 -15 L -26 15'], rings: [[0,-30],[0,30],[-26,-15],[26,15],[26,-15],[-26,15]] },
+          { hebrew: '', label: 'Triple Staff', cx: 508, cy: 108, baseStrokes: ['M 0 -36 L 0 36'], extraStrokes: ['M -24 -18 L 24 -18', 'M -24 0 L 24 0', 'M -24 18 L 24 18'], rings: [[0,-36],[0,36],[-24,-18],[24,-18],[-24,0],[24,0],[-24,18],[24,18]] }
+        ],
+        flanks: []
+      }
+    };
+
+    let modeKey = 'shaddai', playing = true, time = 0, holdTimer = 0, lastTs = null, scene = null;
+    const STAGE_SPEED = 0.42, END_HOLD = 1.6;
+    const svg = document.getElementById('svg-stage'), stageBar = document.getElementById('stage-bar');
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+    const easeOut = t => 1 - Math.pow(1 - clamp01(t), 3);
+
+    function buildScene() {
+      svg.innerHTML = '';
+      const mode = MODES[modeKey];
+      const defs = el('defs');
+      const filt = el('filter', { id: 'ring-glow', x: '-40%', y: '-40%', width: '180%', height: '180%' });
+      filt.appendChild(el('feGaussianBlur', { stdDeviation: '2.2', result: 'b' }));
+      const m = el('feMerge');
+      m.appendChild(el('feMergeNode', { in: 'b' }));
+      m.appendChild(el('feMergeNode', { in: 'SourceGraphic' }));
+      filt.appendChild(m);
+      defs.appendChild(filt);
+      svg.appendChild(defs);
+
+      svg.appendChild(el('text', { x: 300, y: 18, 'text-anchor': 'middle', 'font-size': '12', fill: 'var(--muted-foreground)' }, mode.caption));
+      if (mode.rtl) svg.appendChild(el('text', { x: 560, y: 38, 'text-anchor': 'end', 'font-size': '12', fill: 'var(--muted-foreground)', opacity: '0.85' }, '← Read right-to-left'));
+
+      [68, 108, 148].forEach((y, idx) => {
+        svg.appendChild(el('line', { x1: 24, y1: y, x2: 576, y2: y, stroke: 'var(--border)', 'stroke-width': 1, 'stroke-dasharray': idx === 1 ? 'none' : '3 5', opacity: idx === 1 ? 0.35 : 0.4 }));
+      });
+
+      const glyphRefs = [];
+      mode.glyphs.forEach(g => {
+        const grp = el('g', { transform: `translate(${g.cx}, ${g.cy})` });
+        let hebText = null;
+        if (g.hebrew) {
+          hebText = el('text', { x: 0, y: 24, 'text-anchor': 'middle', 'font-size': '78', 'font-weight': '700', fill: 'var(--foreground)', opacity: '1' }, g.hebrew);
+          grp.appendChild(hebText);
+        }
+        const basePaths = [], extraPaths = [];
+        (mode.kind === 'word' ? g.strokes : g.baseStrokes).forEach(d => {
+          const p = el('path', { d, fill: 'none', stroke: 'var(--chart-1)', 'stroke-width': 3.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+          grp.appendChild(p);
+          const len = p.getTotalLength();
+          p.setAttribute('stroke-dasharray', len); p.setAttribute('stroke-dashoffset', len);
+          basePaths.push({ p, len });
+        });
+        (mode.kind === 'word' ? [] : g.extraStrokes).forEach(d => {
+          const p = el('path', { d, fill: 'none', stroke: 'var(--chart-1)', 'stroke-width': 3.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+          grp.appendChild(p);
+          const len = p.getTotalLength();
+          p.setAttribute('stroke-dasharray', len); p.setAttribute('stroke-dashoffset', len);
+          extraPaths.push({ p, len });
+        });
+        const ringEls = g.rings.map(([rx, ry]) => {
+          const c = el('circle', { cx: rx, cy: ry, r: 0, fill: 'var(--background)', stroke: 'var(--chart-2)', 'stroke-width': 2.6, filter: 'url(#ring-glow)' });
+          grp.appendChild(c); return c;
+        });
+        grp.appendChild(el('text', { x: 0, y: 76, 'text-anchor': 'middle', 'font-size': '12', fill: 'var(--muted-foreground)' }, g.label));
+        svg.appendChild(grp);
+        glyphRefs.push({ hebText, basePaths, extraPaths, ringEls });
+      });
+
+      const flankRefs = [];
+      mode.flanks.forEach(f => {
+        const grp = el('g', { transform: `translate(${f.cx}, ${f.cy})`, opacity: '0' });
+        const paths = f.strokes.map(d => {
+          const p = el('path', { d, fill: 'none', stroke: 'var(--muted-foreground)', 'stroke-width': 2.2, 'stroke-linecap': 'round' });
+          grp.appendChild(p);
+          const len = p.getTotalLength();
+          p.setAttribute('stroke-dasharray', len); p.setAttribute('stroke-dashoffset', len);
+          return { p, len };
+        });
+        const rings = f.rings.map(([rx, ry]) => {
+          const c = el('circle', { cx: rx, cy: ry, r: 0, fill: 'var(--background)', stroke: 'var(--muted-foreground)', 'stroke-width': 2 });
+          grp.appendChild(c); return c;
+        });
+        svg.appendChild(grp);
+        flankRefs.push({ grp, paths, rings });
+      });
+
+      const frameRect = el('rect', { x: 24, y: 46, width: 552, height: 124, rx: 12, fill: 'none', stroke: 'var(--chart-2)', 'stroke-width': 1.4, 'stroke-dasharray': '6 5', opacity: '0' });
+      svg.appendChild(frameRect);
+      scene = { mode, glyphRefs, flankRefs, frameRect };
+
+      stageBar.innerHTML = '';
+      STAGE_INFO[mode.kind].forEach((inf, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = inf.short;
+        b.className = 'stage-btn';
+        b.addEventListener('click', () => jumpToStage(idx));
+        stageBar.appendChild(b);
+      });
+    }
+
+    function renderAtTime(t) {
+      if (!scene) return;
+      const { mode, glyphRefs, flankRefs, frameRect } = scene;
+      const stageIdx = Math.min(Math.floor(t), 3);
+      const infos = STAGE_INFO[mode.kind];
+      document.getElementById('stage-title').textContent = infos[stageIdx].title;
+      document.getElementById('stage-desc').textContent = infos[stageIdx].desc;
+
+      Array.from(stageBar.children).forEach((btn, idx) => {
+        const active = idx === stageIdx, done = idx < stageIdx;
+        btn.style.backgroundColor = active ? 'var(--primary)' : 'var(--card)';
+        btn.style.color = active ? 'var(--primary-foreground)' : (done ? 'var(--foreground)' : 'var(--muted-foreground)');
+        btn.style.borderColor = active ? 'var(--primary)' : (done ? 'var(--chart-2)' : 'var(--border)');
+      });
+
+      if (mode.kind === 'word') {
+        const skelP = easeOut(t - 1), ringP = easeOut(t - 2), sealP = easeOut(t - 3);
+        const total = glyphRefs.length;
+        glyphRefs.forEach((gr, i) => {
+          const rtlIdx = (total - 1) - i;
+          const localSkel = easeOut((t - 1 - rtlIdx * 0.18) / (1 - (total - 1) * 0.14));
+          const localRing = easeOut((t - 2 - rtlIdx * 0.16) / (1 - (total - 1) * 0.12));
+          if (gr.hebText) gr.hebText.setAttribute('opacity', (t < 1 ? 0.95 : Math.max(0.12, 0.95 - skelP * 0.83)).toFixed(2));
+          gr.basePaths.forEach(({ p, len }) => {
+            p.setAttribute('stroke-dashoffset', (len * (1 - localSkel)).toFixed(1));
+            p.setAttribute('stroke', ringP > 0.25 ? 'var(--foreground)' : 'var(--chart-1)');
+          });
+          gr.ringEls.forEach(c => {
+            c.setAttribute('r', (6.2 * localRing).toFixed(2));
+            c.setAttribute('opacity', localRing > 0.02 ? '1' : '0');
+          });
+        });
+        flankRefs.forEach(fl => {
+          fl.grp.setAttribute('opacity', sealP.toFixed(2));
+          fl.paths.forEach(({ p, len }) => p.setAttribute('stroke-dashoffset', (len * (1 - sealP)).toFixed(1)));
+          const rVal = 4.2 * easeOut((t - 3.35) / 0.55);
+          fl.rings.forEach(c => c.setAttribute('r', rVal.toFixed(2)));
+        });
+        frameRect.setAttribute('opacity', (0.55 * sealP).toFixed(2));
+      } else {
+        const ringP = easeOut(t - 2), sealP = easeOut(t - 3);
+        glyphRefs.forEach((gr, i) => {
+          const bLocal = easeOut((t - i * 0.12) / 0.6);
+          const eLocal = easeOut((t - 1 - i * 0.12) / 0.6);
+          const rLocal = easeOut((t - 2 - i * 0.12) / 0.6);
+          gr.basePaths.forEach(({ p, len }) => {
+            p.setAttribute('stroke-dashoffset', (len * (1 - bLocal)).toFixed(1));
+            p.setAttribute('stroke', ringP > 0.25 ? 'var(--foreground)' : 'var(--chart-1)');
+          });
+          gr.extraPaths.forEach(({ p, len }) => {
+            p.setAttribute('stroke-dashoffset', (len * (1 - eLocal)).toFixed(1));
+            p.setAttribute('stroke', ringP > 0.25 ? 'var(--foreground)' : 'var(--chart-1)');
+          });
+          gr.ringEls.forEach(c => {
+            c.setAttribute('r', (5.8 * rLocal).toFixed(2));
+            c.setAttribute('opacity', rLocal > 0.02 ? '1' : '0');
+          });
+        });
+        frameRect.setAttribute('opacity', (0.55 * sealP).toFixed(2));
+      }
+    }
+
+    function syncControls() {
+      document.getElementById('btn-play').textContent = playing ? 'Pause' : 'Play';
+      document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === modeKey));
+    }
+
+    function jumpToStage(idx) {
+      playing = false; time = idx + 0.99; holdTimer = 0; syncControls(); renderAtTime(time);
+    }
+
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+      if (playing) {
+        if (time < 4) time = Math.min(time + dt * STAGE_SPEED, 4);
+        else { holdTimer += dt; if (holdTimer >= END_HOLD) { time = 0; holdTimer = 0; } }
+        renderAtTime(time);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      if (!playing && time >= 3.98) { time = 0; holdTimer = 0; }
+      playing = !playing; syncControls();
+    });
+    document.getElementById('btn-replay').addEventListener('click', () => {
+      time = 0; holdTimer = 0; playing = true; syncControls(); renderAtTime(time);
+    });
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        modeKey = btn.dataset.mode; time = 0; holdTimer = 0; playing = true;
+        buildScene(); syncControls(); renderAtTime(time);
+      });
+    });
+
+    buildScene();
+    syncControls();
+    renderAtTime(0);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

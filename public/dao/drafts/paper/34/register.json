@@ -1,0 +1,1825 @@
+{
+ "items": [
+  {
+   "id": "sun",
+   "area": "Mexica",
+   "name": "Tonalpohualli",
+   "method": "AztecTonalpohualli",
+   "shape": "stone",
+   "plates": [
+    "sun",
+    "sun-photo",
+    "fejervary"
+   ],
+   "rule": "Thirteen numbers pass through twenty signs. A pair returns after 260 days.",
+   "limit": "The ring follows the Keepscases drawing. The red selection and Caso correlation are interpretive.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "xihuitl",
+   "area": "Mexica",
+   "name": "Xihuitl",
+   "method": "AztecXihuitl",
+   "shape": "season",
+   "plates": [
+    "sun-photo",
+    "sun"
+   ],
+   "rule": "Eighteen twenties end in five separate days.",
+   "limit": "Months and days start at one. The stone is shown for comparison.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "tzolkin",
+   "area": "Maya",
+   "name": "Tzolk’in",
+   "method": "MayanTzolkin",
+   "shape": "signs",
+   "plates": [],
+   "rule": "The next day advances both the number and the sign.",
+   "limit": "This edition uses numbered positions or tally marks. Only the first and last signs are named in the source caption. The others follow a proposed order.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "haab",
+   "area": "Maya",
+   "name": "Haab",
+   "method": "MayanHaab",
+   "shape": "months",
+   "plates": [],
+   "rule": "Each month starts at zero. Wayeb has only five positions.",
+   "limit": "This edition uses numbered positions or tally marks. Every painted variant stays in its own group. Interior names follow the proposed plate order.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "long",
+   "area": "Maya",
+   "name": "Long Count",
+   "method": "MayanCount",
+   "shape": "long",
+   "plates": [],
+   "rule": "The five places carry by 20, 18, 20 and 20 from right to left.",
+   "limit": "GMT 584283. The bar and dot numerals here are a modern transcription. A hollow oval stands for zero.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "bali",
+   "area": "Bali",
+   "name": "Pawukon",
+   "method": "BalinesePawukon",
+   "shape": "tika",
+   "plates": [],
+   "rule": "Thirty weeks of seven on a carved board. Several other counts share the same day.",
+   "limit": "We use the upper left as the first day for this diagram. The inlays and the moving pointer are separate observations.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "akan",
+   "area": "Akan",
+   "name": "Day names",
+   "method": "AkanName",
+   "shape": "pairs",
+   "plates": [],
+   "rule": "A six-part prefix meets a seven-part stem. Every possible pair occurs in 42 days.",
+   "limit": "Ordinal positions use the published calculation. Local names and the historical anchor need separate checks.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "china",
+   "area": "China",
+   "name": "Lunisolar year",
+   "method": "Chinese",
+   "shape": "china",
+   "plates": [
+    "animals",
+    "heji"
+   ],
+   "rule": "A leap month repeats a number. The stem and branch change with the year.",
+   "limit": "Hong Kong Observatory dates govern 2025–27. Other years use the Paper 32 ICU table. The carvings illustrate a later animal cycle.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "japan",
+   "area": "Japan",
+   "name": "Lunisolar model",
+   "method": "Japanese",
+   "shape": "lunar",
+   "plates": [
+    "edo"
+   ],
+   "rule": "A new moon opens a month. A winter solstice anchors the month sequence.",
+   "limit": "A projection with a fixed UTC+9 day boundary. The woodcut has its own date in 1867.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "korea",
+   "area": "Korea",
+   "name": "Lunisolar model",
+   "method": "Korean",
+   "shape": "lunar",
+   "plates": [],
+   "rule": "A 60-year count accompanies numbered lunar months.",
+   "limit": "The package uses its Korean cycle epoch and historical time zones. This is a calculated comparison.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "vietnam",
+   "area": "Vietnam",
+   "name": "Lunisolar model",
+   "method": "Vietnamese",
+   "shape": "lunar",
+   "plates": [],
+   "rule": "The interval between new moons is assigned to days in Hanoi.",
+   "limit": "The model uses UTC+8 before 1968 and UTC+7 thereafter. Regional practice varies.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "egypt",
+   "area": "Nile valley",
+   "name": "Egyptian civil",
+   "method": "Egyptian",
+   "shape": "season",
+   "plates": [
+    "kom",
+    "dendera"
+   ],
+   "rule": "Twelve thirty-day months leave five days outside the months.",
+   "limit": "A calculated wandering year. The relief and star tables are separate witnesses.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "armenia",
+   "area": "Armenia",
+   "name": "Armenian",
+   "method": "Armenian",
+   "shape": "season",
+   "plates": [],
+   "rule": "A fixed 365-day year groups twelve thirties and five extra days.",
+   "limit": "The position uses the Armenian era. No particular manuscript is implied.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "coptic",
+   "area": "Egypt",
+   "name": "Coptic",
+   "method": "Coptic",
+   "shape": "season",
+   "plates": [],
+   "rule": "Twelve months of thirty lead to a short month of five or six days.",
+   "limit": "A leap day enters the short month.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "ethiopia",
+   "area": "Ethiopia",
+   "name": "Ethiopic",
+   "method": "Ethiopic",
+   "shape": "season",
+   "plates": [],
+   "rule": "The last month can have five days or six.",
+   "limit": "The year is reckoned in the Ethiopic era used by the model.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "babylon",
+   "area": "Babylonia",
+   "name": "Lunar months",
+   "method": "Babylonian",
+   "shape": "lunar",
+   "plates": [
+    "mul"
+   ],
+   "rule": "A model of crescent visibility sets the start of the month. An extra month may follow VI or XII.",
+   "limit": "This late model is separate from the MUL.APIN II rule. The photograph shows tablet I.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "hebrew",
+   "area": "Jewish calendar",
+   "name": "Fixed Hebrew",
+   "method": "Hebrew",
+   "shape": "lunar",
+   "plates": [
+    "jewish"
+   ],
+   "rule": "A leap year distinguishes Adar I and Adar II. Month numbers start with Nisan.",
+   "limit": "The year number changes at Tishri. The separate 2023 illustration omits the leap month.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "hebrew-sky",
+   "area": "Jewish calendar",
+   "name": "Crescent model",
+   "method": "HebrewObservational",
+   "shape": "lunar",
+   "plates": [],
+   "rule": "Calculate the crescent near Jaffa and count from a spring new year.",
+   "limit": "A historical model. An observation or a court decision could differ.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "samaritan",
+   "area": "Samaritan tradition",
+   "name": "Samaritan",
+   "method": "Samaritan",
+   "shape": "lunar",
+   "plates": [],
+   "rule": "Successive conjunctions define numbered months in this model.",
+   "limit": "The algorithm is a reconstruction. It cannot certify an observance.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "hijri",
+   "area": "Islamic calendar",
+   "name": "Tabular Hijri",
+   "method": "Islamic",
+   "shape": "lunar",
+   "plates": [
+    "hijra",
+    "multi"
+   ],
+   "rule": "Count lunar months with arithmetic leap days.",
+   "limit": "The Ottoman scroll illustrates a separate historical calculation. Local sightings may differ.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "crescent",
+   "area": "Islamic calendar",
+   "name": "Crescent visibility",
+   "method": "IslamicObservational",
+   "shape": "lunar",
+   "plates": [
+    "hijra"
+   ],
+   "rule": "The visibility test changes the date of the first day.",
+   "limit": "A calculated crescent near Cairo. It supplies no local sighting report.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "saudi",
+   "area": "Arabian Peninsula",
+   "name": "Saudi model",
+   "method": "IslamicUmmAlQura",
+   "shape": "lunar",
+   "plates": [],
+   "rule": "A rule at Mecca assigns a new civil month.",
+   "limit": "Model of a Saudi calendar rule. Official announcements and published tables take precedence.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "persia",
+   "area": "Iran",
+   "name": "Persian arithmetic",
+   "method": "PersianArithmetic",
+   "shape": "sunyear",
+   "plates": [],
+   "rule": "Six longer months lead into the second half of the year.",
+   "limit": "This arithmetic approximation can depart from the equinox calendar.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "persia-sky",
+   "area": "Iran",
+   "name": "Persian equinox",
+   "method": "PersianAstronomical",
+   "shape": "sunyear",
+   "plates": [],
+   "rule": "The March equinox sets the new year in this astronomical calculation.",
+   "limit": "This is a computed Tehran reference, without official calendar corrections.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "badi",
+   "area": "Bahá’í",
+   "name": "Badí‘ arithmetic",
+   "method": "Bahai",
+   "shape": "nineteen",
+   "plates": [],
+   "rule": "Nineteen months of nineteen days leave four or five days before the last month.",
+   "limit": "Month zero identifies Ayyám-i-Há. The first year is counted within a Váḥid.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "badi-sky",
+   "area": "Bahá’í",
+   "name": "Badí‘ equinox",
+   "method": "BahaiAstro",
+   "shape": "nineteen",
+   "plates": [],
+   "rule": "The equinox calculation can move Naw-Rúz by a day.",
+   "limit": "Astronomical model. Consult the community calendar for observance.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "india-old",
+   "area": "South Asia",
+   "name": "Old Hindu solar",
+   "method": "HinduSolarOld",
+   "shape": "sunyear",
+   "plates": [
+    "india"
+   ],
+   "rule": "Equal mean solar intervals lead to unequal counts of whole days.",
+   "limit": "The astronomical engraving is a later comparison.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "india-old-moon",
+   "area": "South Asia",
+   "name": "Old Hindu lunar",
+   "method": "HinduLunarOld",
+   "shape": "lunar",
+   "plates": [
+    "india"
+   ],
+   "rule": "Mean lunar and solar periods decide when a month repeats.",
+   "limit": "This arithmetic model counts lunar dates. A lunar date and a civil day can differ.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "india-sun",
+   "area": "South Asia",
+   "name": "Hindu solar · traditional",
+   "method": "HinduSolarModern",
+   "shape": "sunyear",
+   "plates": [
+    "india"
+   ],
+   "rule": "Traditional solar calculations place the boundary at a change of sign.",
+   "limit": "One regional convention. The plate is a chart of the ecliptic.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "india-moon",
+   "area": "South Asia",
+   "name": "Hindu lunar · traditional",
+   "method": "HinduLunarModern",
+   "shape": "lunar",
+   "plates": [
+    "india"
+   ],
+   "rule": "The tithi at the daily boundary can repeat or be skipped.",
+   "limit": "A doubled mark identifies a repeated lunar date. The calculation uses a particular school.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "tibet",
+   "area": "Tibet",
+   "name": "Phug-lugs",
+   "method": "Tibetan",
+   "shape": "lunar",
+   "plates": [
+    "tibet"
+   ],
+   "rule": "Corrections to the mean motions allow doubled and omitted dates.",
+   "limit": "The linked protective diagram illustrates a different use of the animal cycle.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "iceland",
+   "area": "Iceland",
+   "name": "Misseri",
+   "method": "Icelandic",
+   "shape": "week",
+   "plates": [],
+   "rule": "Count weeks from the start of summer or winter. Some years insert a week.",
+   "limit": "The weekdays retain the model’s Sunday origin.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "julian",
+   "area": "Roman tradition",
+   "name": "Julian",
+   "method": "Julian",
+   "shape": "grid",
+   "plates": [
+    "multi"
+   ],
+   "rule": "The month table gains a day every fourth year.",
+   "limit": "Proleptic Julian dates. See the two different April dates on the Ottoman leaf.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "gregory",
+   "area": "Civil reference",
+   "name": "Gregorian",
+   "method": "Gregorian",
+   "shape": "grid",
+   "plates": [
+    "multi"
+   ],
+   "rule": "A century year skips its leap day unless divisible by four hundred.",
+   "limit": "The civil label used to compare the clocks.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "iso",
+   "area": "Week count",
+   "name": "ISO week",
+   "method": "IsoWeek",
+   "shape": "week",
+   "plates": [],
+   "rule": "Monday begins the week. Week one contains the first Thursday.",
+   "limit": "The week year can differ from the printed civil year.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "french",
+   "area": "France",
+   "name": "Republican · arithmetic",
+   "method": "FrenchArithmetic",
+   "shape": "season",
+   "plates": [
+    "paris"
+   ],
+   "rule": "Three decades of ten days form a month. Five or six days close the year.",
+   "limit": "An arithmetic continuation beyond historical use. The engraving represents year II.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "french-sky",
+   "area": "France",
+   "name": "Republican · equinox",
+   "method": "FrenchRevolutionary",
+   "shape": "season",
+   "plates": [
+    "paris"
+   ],
+   "rule": "The Paris autumn equinox starts this version of the year.",
+   "limit": "Calculated continuation. Extra days form their own group.",
+   "period": null,
+   "scope": "Cambridge"
+  },
+  {
+   "id": "ganzhi",
+   "area": "China",
+   "name": "Sexagenary days",
+   "method": "ChineseDayName",
+   "shape": "pairs",
+   "plates": [
+    "heji"
+   ],
+   "rule": "Two sequences of ten and twelve move together. Only half the pairings occur.",
+   "limit": "The order is a modern guide. The Shang inscription remains available for comparison.",
+   "period": null,
+   "scope": "Extension"
+  },
+  {
+   "id": "rome",
+   "area": "Rome",
+   "name": "Kalends, Nones, Ides",
+   "method": "Roman",
+   "shape": "roman",
+   "plates": [
+    "fasti"
+   ],
+   "rule": "The count goes backwards, including both today and the target day.",
+   "limit": "The model follows a Julian month. The fragmentary wall calendar predates that reform.",
+   "period": null,
+   "scope": "Extension"
+  },
+  {
+   "id": "olympiad",
+   "area": "Greek reckoning",
+   "name": "Olympiad",
+   "method": "Olympiad",
+   "shape": "olymp",
+   "plates": [],
+   "rule": "Each numbered Olympiad contains four years.",
+   "limit": "A year label by Julian year. The actual starting day of the games is outside this model.",
+   "period": null,
+   "scope": "Extension"
+  },
+  {
+   "id": "india-astro",
+   "area": "South Asia",
+   "name": "Hindu solar · astronomical",
+   "method": "HinduSolarAstro",
+   "shape": "sunyear",
+   "plates": [
+    "india"
+   ],
+   "rule": "Modern astronomy replaces the solar motion calculation.",
+   "limit": "One chosen rule for the day boundary.",
+   "period": null,
+   "scope": "Extension"
+  },
+  {
+   "id": "india-astro-moon",
+   "area": "South Asia",
+   "name": "Hindu lunar · astronomical",
+   "method": "HinduLunarAstro",
+   "shape": "lunar",
+   "plates": [
+    "india"
+   ],
+   "rule": "Modern astronomical positions supply the lunar dates.",
+   "limit": "The local choice of sunrise and month origin still matters.",
+   "period": null,
+   "scope": "Extension"
+  },
+  {
+   "id": "saka",
+   "area": "India",
+   "name": "National Śaka",
+   "method": "Saka",
+   "shape": "sunyear",
+   "plates": [],
+   "rule": "Chaitra begins on March 22, or March 21 in a Gregorian leap year.",
+   "limit": "This civil calendar was adopted in 1957. Earlier dates here are projections.",
+   "period": null,
+   "scope": "Extension"
+  },
+  {
+   "id": "thai",
+   "area": "Thailand",
+   "name": "Thai solar",
+   "method": "Thai",
+   "shape": "grid",
+   "plates": [],
+   "rule": "The modern Buddhist era number changes at the beginning of January.",
+   "limit": "The present year offset is projected across the whole range. Older new years varied.",
+   "period": null,
+   "scope": "Extension"
+  },
+  {
+   "id": "sami",
+   "area": "Sámi",
+   "name": "Seasonal count",
+   "method": "364",
+   "shape": "staves",
+   "plates": [
+    "staff",
+    "runes"
+   ],
+   "rule": "Thirteen groups of four weeks make 364 days.",
+   "limit": "An ordinal study of one reported arrangement. The plates depict distinct objects. We leave the seasonal reset open.",
+   "period": 364,
+   "scope": "Extension"
+  },
+  {
+   "id": "coligny",
+   "area": "Gaul",
+   "name": "Coligny",
+   "method": "62",
+   "shape": "gaul",
+   "plates": [
+    "gaul",
+    "coligny"
+   ],
+   "rule": "Count the month positions in sixteen columns. Two columns hold three entries instead of four.",
+   "limit": "This month layout follows a proposed reconstruction. A surviving fragment and a restored slot have different status.",
+   "period": 62,
+   "scope": "Extension"
+  },
+  {
+   "id": "meton",
+   "area": "Greek astronomy",
+   "name": "Metonic dial",
+   "method": "235",
+   "shape": "spiral",
+   "plates": [],
+   "rule": "Five turns carry 235 lunar months in nineteen years.",
+   "limit": "A mathematical spiral with the documented number of divisions. No start date or month names supplied.",
+   "period": 235,
+   "scope": "Extension"
+  },
+  {
+   "id": "saros",
+   "area": "Greek astronomy",
+   "name": "Saros dial",
+   "method": "223",
+   "shape": "spiral",
+   "plates": [],
+   "rule": "Four turns carry 223 lunar months.",
+   "limit": "A division count. A cell by itself makes no eclipse prediction.",
+   "period": 223,
+   "scope": "Extension"
+  },
+  {
+   "id": "stone",
+   "area": "Levant · Late Natufian",
+   "name": "The mind’s eye",
+   "method": "13",
+   "shape": "stonework",
+   "plates": [],
+   "rule": "Six and seven make thirteen. Five and seven make twelve.",
+   "limit": "This edition uses numbered positions or tally marks. The pairing is a demonstration. The unit of the incisions is unknown.",
+   "period": 13,
+   "scope": "Extension"
+  },
+  {
+   "id": "leaf",
+   "area": "Thessaloniki",
+   "name": "One day on one leaf",
+   "method": "Leaf",
+   "shape": "leaf",
+   "plates": [
+    "multi"
+   ],
+   "rule": "One sheet compares several readings of the same day. Select 20 Apr 1911 to check the print.",
+   "limit": "An arrangement after the 1911 sheet. The upper left follows the Julian day field. The upper right uses tabular Hijri. No Ottoman era conversion is assumed.",
+   "period": null,
+   "scope": "Extension"
+  },
+  {
+   "id": "cross",
+   "area": "Central Mexico",
+   "name": "Four quarters",
+   "method": "260",
+   "shape": "front",
+   "plates": [
+    "fejervary"
+   ],
+   "rule": "Follow five groups of thirteen in each quarter of the painted cross.",
+   "limit": "This is a proposed traversal. The red points sample twenty drawn paths and have no assigned civil epoch. Individual dots remain to be checked.",
+   "period": 260,
+   "scope": "Extension"
+  },
+  {
+   "id": "venus",
+   "area": "Maya · Dresden",
+   "name": "Venus table",
+   "method": "2920",
+   "shape": "venus",
+   "plates": [],
+   "rule": "Five groups of 584 days span eight groups of 365.",
+   "limit": "One ideal table. The plotted bands omit historical corrections and current astronomical positions.",
+   "period": 2920,
+   "scope": "Extension"
+  },
+  {
+   "id": "stations",
+   "area": "Maya",
+   "name": "819-day stations",
+   "method": "3276",
+   "shape": "stations",
+   "plates": [],
+   "rule": "Four stations advance by 819 days each.",
+   "limit": "The four positions are a diagram of the intervals. Planetary interpretations remain open.",
+   "period": 3276,
+   "scope": "Extension"
+  },
+  {
+   "id": "yuga",
+   "area": "South Asia",
+   "name": "Two divisions of a yuga",
+   "method": "20",
+   "shape": "yuga",
+   "plates": [],
+   "rule": "Compare four unequal parts in the ratio 4 to 3 to 2 to 1 with four equal parts.",
+   "limit": "A comparison at one twentieth of the whole per step. No epoch or planetary synchrony follows.",
+   "period": 20,
+   "scope": "Extension"
+  },
+  {
+   "id": "nak",
+   "area": "South Asia",
+   "name": "Nakṣatras",
+   "method": "108",
+   "shape": "mansion",
+   "plates": [
+    "india"
+   ],
+   "rule": "Divide the circle into 27 sectors and each sector into four quarters.",
+   "limit": "The equal-sector convention gives 108 quarters. Traditions with 28 mansions use a different partition.",
+   "period": 108,
+   "scope": "Extension"
+  },
+  {
+   "id": "manazil",
+   "area": "Arabic astronomy",
+   "name": "Manāzil",
+   "method": "28",
+   "shape": "mansion",
+   "plates": [],
+   "rule": "Follow a sequence of 28 lunar stations.",
+   "limit": "Equal spacing here represents order. The markers give no measured star positions or civil days.",
+   "period": 28,
+   "scope": "Extension"
+  }
+ ],
+ "art": {
+  "fejervary": {
+   "id": "fejervary",
+   "name": "Fejérváry-Mayer",
+   "limit": "A reproduction of page one. The resemblance to Madrid alone says nothing about who copied whom.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Codex_Fej%C3%A9v%C3%A1ry-Mayer_01.JPG",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/6/61/Codex_Fej%C3%A9v%C3%A1ry-Mayer_01.JPG",
+   "rights": "CC BY-SA 4.0",
+   "credit": "Chaccard, after FAMSI",
+   "locator": "Plate of page 1 · 2013 reproduction",
+   "source": "Codex Fejérváry-Mayer · p. 1",
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/fejervary.svg",
+   "original": "../33/sources/codex.jpg",
+   "origin": "5b758e47ae3aa52ea9bd875c6430f706d8d89f6f3fe4e984fb73709fff7676b1",
+   "digest": "d56c532f10189deaff84b21d1c448c97e1ef9fed44a150b9198ff1b38dc5705a"
+  },
+  "heji": {
+   "id": "heji",
+   "name": "Heji 37986",
+   "limit": "This crop retains the tilt and wear of the inscription. Individual characters are not assigned readings here.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Heji_37986_Ganzhi_table.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/8/85/Heji_37986_Ganzhi_table.jpg",
+   "rights": "CC0",
+   "credit": "Gary Lee Todd · rotated and cropped by Kanguole",
+   "locator": "Heji 37986 · 2021 crop of Shang ox scapula",
+   "source": "Shang · Heji 37986",
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/heji.svg",
+   "original": "../33/sources/heji.jpg",
+   "origin": "780305a8b91c2aaceb8ef691eca440ce01683dc4ada85affb97b3eaf9eb7365e",
+   "digest": "442977acbb1d3bff0b1d3da00c524377d18afae065e571f579be706ed0f8a9e9"
+  },
+  "animals": {
+   "id": "animals",
+   "name": "Twelve animals",
+   "limit": "The Qing carvings are later examples. Their position in the photograph does not establish a traditional starting point.",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "rights": "Public Domain, The Met Open Access",
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "locator": null,
+   "source": "The Met · 02.18.730a–l",
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/animals.svg",
+   "original": "../33/sources/DT5058.jpg",
+   "origin": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "digest": "f0736e4c578602350ac933d001b5553b14594cda85f8aa15f1010c0119435c22"
+  },
+  "mul": {
+   "id": "mul",
+   "name": "MUL.APIN I",
+   "limit": "This is tablet I. The month rule used in Paper 32 comes from tablet II. Shadows in the wedges are not a transcription.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:MulApin-BritishMuseum.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/4/41/MulApin-BritishMuseum.jpg",
+   "rights": "CC BY-SA 4.0",
+   "credit": "British Museum",
+   "locator": "MUL.APIN I · BM image 152339001",
+   "source": "British Museum · image 152339001",
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/mul.svg",
+   "original": "../33/sources/tablet.jpg",
+   "origin": "ff5eaf799e205f5ab6ea78890c3fc86db031cd6d2e11fba17a1147028c98d02f",
+   "digest": "9c161a065e87716c1b1475a97fffa2d6d8b6d31b98ed2bec2736c6ed949eed44"
+  },
+  "kom": {
+   "id": "kom",
+   "name": "Kom Ombo",
+   "limit": "An oblique photograph of a section of the calendar. The trace includes lighting and damage.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Kom_Ombo_Temple_Calendar_2.JPG",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/0/00/Kom_Ombo_Temple_Calendar_2.JPG",
+   "rights": "CC BY-SA 3.0",
+   "credit": "© Ad Meskens / Wikimedia Commons",
+   "locator": "Kom Ombo Temple · register 2",
+   "source": "Temple of Kom Ombo · section 2",
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/kom.svg",
+   "original": "../33/sources/kom.jpg",
+   "origin": "415ffdd8af79778cecc2e0d0a660aed0ca8ebfe1dda89df243ffbde108e7eb2a",
+   "digest": "21c2b58a5993ad9306b03fc651cdb8a8c1773386d11c7ec0fab5eee7144caa5a"
+  },
+  "dendera": {
+   "id": "dendera",
+   "name": "Dendera",
+   "limit": "A historical engraving of a ceiling relief. The lines include shading added by the engraver. This is a sky diagram.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Denderah_%28Dandara%29_%28Tentyris%29._Zodiaque_sculpt%C3%A9_au_plafond_de_l%27une_des_salles_sup%C3%A9rieures_du_Grand_Temple_%28NYPL_b14212718-1268116%29.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/8/85/Denderah_%28Dandara%29_%28Tentyris%29._Zodiaque_sculpt%C3%A9_au_plafond_de_l%27une_des_salles_sup%C3%A9rieures_du_Grand_Temple_%28NYPL_b14212718-1268116%29.jpg",
+   "rights": "Public domain",
+   "credit": "Imprimerie impériale · NYPL b14212718-1268116",
+   "locator": "1809 Description de l’Égypte · NYPL 510d47e0-1048-a3d9-e040-e00a18064a99",
+   "source": "Description de l’Égypte · 1809",
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/dendera.svg",
+   "original": "../33/sources/dendera.jpg",
+   "origin": "3166c6190a5041f5c647845b7a44ee1dbcf5c8e05543fb1e19380370eb9bd0d2",
+   "digest": "f7b662ce47adb38a5fd7e149c6d4e562215c013bb149920475710a8270fc9de7"
+  },
+  "sun": {
+   "id": "sun",
+   "name": "Sun Stone",
+   "limit": "The 2009 drawing is an interpretation of the stone. The photograph is a separate record.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Aztec_calendar.svg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Aztec_calendar.svg",
+   "rights": "CC BY-SA 3.0",
+   "credit": "Keepscases after the Mexica Sun Stone",
+   "locator": "2009 diagram",
+   "source": "Piedra del Sol · Keepscases",
+   "parent": null,
+   "slot": null,
+   "status": "Published SVG",
+   "file": "art/sun.svg",
+   "original": "../33/sources/sun.svg",
+   "origin": "cb48ee4bda19db9415a3006c9ab5963f1d8ad12ea6bcfa73aa10d02467ad1582",
+   "digest": "19d1fdd1e1b6e51c3df118d026ba2dd2ca9462ca5c43950f7a6c5bed5c8e89fc"
+  },
+  "sun-photo": {
+   "id": "sun-photo",
+   "name": "Sun Stone · relief",
+   "limit": "This trace follows contrast in the photograph. Shadows and damaged edges remain. No radial correction was applied.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Aztec_sun_stone_-_National_Museum_of_Antropology_-_Mexico_2024.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Aztec_sun_stone_-_National_Museum_of_Antropology_-_Mexico_2024.jpg",
+   "rights": "CC BY-SA 4.0",
+   "credit": "José Luiz · Museo Nacional de Antropología",
+   "locator": "Sun Stone · 2024 photograph",
+   "source": "Museo Nacional de Antropología",
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/sun-photo.svg",
+   "original": "../33/sources/sol.jpg",
+   "origin": "f2e0ce392f2d1ec74dff699ee83882958e298e88597dd8a92d4835e04e1c7356",
+   "digest": "59194578a661d67eeb5df8995bfbd67fe6f58ed110ebf074cbe7c4c6f6d47fc9"
+  },
+  "fasti": {
+   "id": "fasti",
+   "name": "Fasti Antiates Maiores",
+   "limit": "Wall fragments and the modern mount share one photograph. The trace leaves losses visible and fills no missing dates.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Fasti_Antiates_Maiores_%2814786905184%29.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Fasti_Antiates_Maiores_%2814786905184%29.jpg",
+   "rights": "CC BY-SA 2.0",
+   "credit": "Amphipolis · Museo Nazionale Romano",
+   "locator": "Fasti Antiates Maiores · fragments, 2014 photograph",
+   "source": "Museo Nazionale Romano",
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/fasti.svg",
+   "original": "../33/sources/fasti.jpg",
+   "origin": "1b70bbc3a3c6b2dfca5e7d7c4ea58d1c16cd208cee65948ab741e641c6cb9385",
+   "digest": "6e2bbeecb5e98089801bbb92c6a7559e236ffaffe2e278082ad117f9b4a6f565"
+  },
+  "dravle": {
+   "id": "dravle",
+   "name": "Drävle",
+   "limit": "A comparison for how a motif returns. The trace selects the visible red paint, which can differ from the original cuts.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:U_1163,_Dr%C3%A4vle.JPG",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/8/88/U_1163%2C_Dr%C3%A4vle.JPG",
+   "rights": "CC BY-SA 3.0",
+   "credit": "Berig",
+   "locator": "Wikimedia Commons · original, unchanged",
+   "source": "U 1163 · Drävle",
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/dravle.svg",
+   "original": "../33/sources/U1163.jpg",
+   "origin": "1703d9d92a863ccb188baecf90b1bf6a589c90bb5149a4e3611912732ba887e2",
+   "digest": "df05fa63f2e15bbc149a18ac5741356589e7a255ea2a7ea9a9e644ec1d37e019"
+  },
+  "ramsund": {
+   "id": "ramsund",
+   "name": "Ramsund",
+   "limit": "A published drawing of Sö 101. The numbered editorial labels are omitted from the path layer. No day count is inferred.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Sigurd.svg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Sigurd.svg",
+   "rights": "Public domain",
+   "credit": "Nordisk familjebok · Gizmo II, Liquid 2003 and Editor at Large",
+   "locator": "Sö 101 Ramsund line drawing",
+   "source": "Sö 101 · Nordisk familjebok",
+   "parent": null,
+   "slot": null,
+   "status": "Published SVG",
+   "file": "art/ramsund.svg",
+   "original": "../33/sources/ram.svg",
+   "origin": "ddefba37090aaf7e688821784eca9e0ba066905b5cf3d3cece05fc253bf8b40c",
+   "digest": "fe047e80f369d6e476cc841a99524d8df2fe808c1d35f5db3ff665bb4f633baf"
+  },
+  "ramsund-photo": {
+   "id": "ramsund-photo",
+   "name": "Ramsund · rock",
+   "limit": "A trace of paint on the photographed rock. Sunlight, shadow and uneven paint interrupt parts of the band.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Ramsundritzung.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Ramsundritzung.jpg",
+   "rights": "CC BY-SA 4.0",
+   "credit": "Pbuergler",
+   "locator": "Wikimedia Commons · original, unchanged",
+   "source": "Sö 101 · bedrock",
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/ramsund-photo.svg",
+   "original": "../33/sources/ramsundritzung_1.jpg",
+   "origin": "4df355f1903144270b8dff774c2de77e50a8d3bdd37ce5e390b867321d26f0b4",
+   "digest": "b84f8b4095a7e34b85cdd1cfb4a19634036a1398c4fc0b0f3e949f9f36adbb5a"
+  },
+  "jade-01": {
+   "id": "jade-01",
+   "name": "Figure 1",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "rights": "Public Domain, The Met Open Access",
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "locator": null,
+   "source": "The Met · 02.18.730a–l · R1 C1",
+   "parent": "animals",
+   "slot": 1,
+   "status": "Photograph order",
+   "file": "art/jade-01.svg",
+   "original": "../33/sources/DT5058.jpg",
+   "origin": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "digest": "19fe3b3c15ba69e87a7bfdd85dd3782cba7bbe2a13cb512f697f5d3de55caf52"
+  },
+  "jade-02": {
+   "id": "jade-02",
+   "name": "Figure 2",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "rights": "Public Domain, The Met Open Access",
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "locator": null,
+   "source": "The Met · 02.18.730a–l · R1 C2",
+   "parent": "animals",
+   "slot": 2,
+   "status": "Photograph order",
+   "file": "art/jade-02.svg",
+   "original": "../33/sources/DT5058.jpg",
+   "origin": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "digest": "01abf99bd384dffbc38d6f3c5249f0d6e54835dc0d360c84f42248aa1cdb660e"
+  },
+  "jade-03": {
+   "id": "jade-03",
+   "name": "Figure 3",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "rights": "Public Domain, The Met Open Access",
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "locator": null,
+   "source": "The Met · 02.18.730a–l · R1 C3",
+   "parent": "animals",
+   "slot": 3,
+   "status": "Photograph order",
+   "file": "art/jade-03.svg",
+   "original": "../33/sources/DT5058.jpg",
+   "origin": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "digest": "f07bb4f8f3b909c7a017b66039decc0774ec6c456c7d666800230ad33f9d2253"
+  },
+  "jade-04": {
+   "id": "jade-04",
+   "name": "Figure 4",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "rights": "Public Domain, The Met Open Access",
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "locator": null,
+   "source": "The Met · 02.18.730a–l · R1 C4",
+   "parent": "animals",
+   "slot": 4,
+   "status": "Photograph order",
+   "file": "art/jade-04.svg",
+   "original": "../33/sources/DT5058.jpg",
+   "origin": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "digest": "2734d39c2b6a3190948dbc92efc1fcecc16416d5f8e3b270c001a84d1b3a0b6d"
+  },
+  "jade-05": {
+   "id": "jade-05",
+   "name": "Figure 5",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "rights": "Public Domain, The Met Open Access",
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "locator": null,
+   "source": "The Met · 02.18.730a–l · R2 C1",
+   "parent": "animals",
+   "slot": 5,
+   "status": "Photograph order",
+   "file": "art/jade-05.svg",
+   "original": "../33/sources/DT5058.jpg",
+   "origin": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "digest": "e0c965d4d4d2e387dd79936a7500a305d5c6d698b69eb8f53720281907fefc7b"
+  },
+  "jade-06": {
+   "id": "jade-06",
+   "name": "Figure 6",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "rights": "Public Domain, The Met Open Access",
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "locator": null,
+   "source": "The Met · 02.18.730a–l · R2 C2",
+   "parent": "animals",
+   "slot": 6,
+   "status": "Photograph order",
+   "file": "art/jade-06.svg",
+   "original": "../33/sources/DT5058.jpg",
+   "origin": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "digest": "de1818e7993c3cd5ccfde5b75d9919d725fe96424a7974879ac327c20c0db842"
+  },
+  "jade-07": {
+   "id": "jade-07",
+   "name": "Figure 7",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "rights": "Public Domain, The Met Open Access",
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "locator": null,
+   "source": "The Met · 02.18.730a–l · R2 C3",
+   "parent": "animals",
+   "slot": 7,
+   "status": "Photograph order",
+   "file": "art/jade-07.svg",
+   "original": "../33/sources/DT5058.jpg",
+   "origin": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "digest": "05f24949b300f9f787f1ccdcf26e1ff67cf3696a65aea725d358c85d674ab925"
+  },
+  "jade-08": {
+   "id": "jade-08",
+   "name": "Figure 8",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "rights": "Public Domain, The Met Open Access",
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "locator": null,
+   "source": "The Met · 02.18.730a–l · R2 C4",
+   "parent": "animals",
+   "slot": 8,
+   "status": "Photograph order",
+   "file": "art/jade-08.svg",
+   "original": "../33/sources/DT5058.jpg",
+   "origin": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "digest": "7b41cbaf21cb679423811cc822312dd1ae235efc99bcca14febfc118884ebbd4"
+  },
+  "jade-09": {
+   "id": "jade-09",
+   "name": "Figure 9",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "rights": "Public Domain, The Met Open Access",
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "locator": null,
+   "source": "The Met · 02.18.730a–l · R3 C1",
+   "parent": "animals",
+   "slot": 9,
+   "status": "Photograph order",
+   "file": "art/jade-09.svg",
+   "original": "../33/sources/DT5058.jpg",
+   "origin": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "digest": "2f498f198ab14a546d37eedea8078413d6d41fc20b58cd293c514d25ed4b46c9"
+  },
+  "jade-10": {
+   "id": "jade-10",
+   "name": "Figure 10",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "rights": "Public Domain, The Met Open Access",
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "locator": null,
+   "source": "The Met · 02.18.730a–l · R3 C2",
+   "parent": "animals",
+   "slot": 10,
+   "status": "Photograph order",
+   "file": "art/jade-10.svg",
+   "original": "../33/sources/DT5058.jpg",
+   "origin": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "digest": "859a2fc53a6dc07e06337fa293fb8cd2c3b6f46ee98b3857b75aadbabee3f973"
+  },
+  "jade-11": {
+   "id": "jade-11",
+   "name": "Figure 11",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "rights": "Public Domain, The Met Open Access",
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "locator": null,
+   "source": "The Met · 02.18.730a–l · R3 C3",
+   "parent": "animals",
+   "slot": 11,
+   "status": "Photograph order",
+   "file": "art/jade-11.svg",
+   "original": "../33/sources/DT5058.jpg",
+   "origin": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "digest": "03fac46dfb6140404b0a169dc2237d31c1e67884739a08da4cbfbe12b973fc4a"
+  },
+  "jade-12": {
+   "id": "jade-12",
+   "name": "Figure 12",
+   "limit": "This index gives a location in the photograph. The animal order is left unassigned.",
+   "pageURL": "https://www.metmuseum.org/art/collection/search/42102",
+   "assetURL": "https://images.metmuseum.org/CRDImages/as/original/DT5058.jpg",
+   "rights": "Public Domain, The Met Open Access",
+   "credit": "The Metropolitan Museum of Art, Gift of Heber R. Bishop, 1902",
+   "locator": null,
+   "source": "The Met · 02.18.730a–l · R3 C4",
+   "parent": "animals",
+   "slot": 12,
+   "status": "Photograph order",
+   "file": "art/jade-12.svg",
+   "original": "../33/sources/DT5058.jpg",
+   "origin": "f5a8f6cd416f0c34c3cef989aa7877f304406520b1428f6f81cf90fad52ab58f",
+   "digest": "09da6206acb2738599a58c37a0afce1973a19004523bbb1fe48c2043cba0c183"
+  },
+  "coligny": {
+   "id": "coligny",
+   "name": "Coligny · mounted fragments",
+   "limit": "The mount and its empty spaces also leave edges.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Coligny.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/2/26/Coligny.jpg",
+   "rights": "Public domain · PDM",
+   "credit": "Coligny, Commons reproduction · Andrew Dalby upload",
+   "locator": "Coligny.jpg",
+   "source": null,
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/coligny.svg",
+   "original": "originals/coligny-source.jpg",
+   "origin": "f92cbb7edcd82aaf7dc95ad6fbf275f23085a1ba1345be8ccc56025ddb568431",
+   "digest": "a3afcc1c0db8f8507ccab95bd8d6ac3d0e853977c226b13479f77729e4c4a685"
+  },
+  "gaul": {
+   "id": "gaul",
+   "name": "Coligny · BR.001",
+   "limit": "Lugdunum photograph. Only the surviving patches are represented.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Calendrier_de_Coligny_-_BR.001_-_Mus%C3%A9e_Lugdunum.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Calendrier_de_Coligny_-_BR.001_-_Mus%C3%A9e_Lugdunum.jpg",
+   "rights": "Public domain · PDM",
+   "credit": "Lugdunum · musée et théâtres romains",
+   "locator": "Calendrier de Coligny - BR.001 - Musée Lugdunum.jpg",
+   "source": null,
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/gaul.svg",
+   "original": "originals/gaul-source.jpg",
+   "origin": "047d41c645924aafd3c1d45816097cee23ff218d5f827215d67fc9953e6303ab",
+   "digest": "fd3e11eef3df099340cb46b9cbff665f350a07d43b62efa35e56626a4b1593f6"
+  },
+  "runes": {
+   "id": "runes",
+   "name": "Sámi · 1877 plate",
+   "limit": "Eiríkr Magnússon’s printed study. Different object from the Nordiska plate.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:LappKalender.png",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/f/f4/LappKalender.png",
+   "rights": "Public domain · PDM",
+   "credit": "Eiríkr Magnússon · 1877 plate, Fingalo upload",
+   "locator": "LappKalender.png",
+   "source": null,
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/runes.svg",
+   "original": "originals/runes-source.png",
+   "origin": "106bef3f39d6abd3b853204ddacb0f84c0748bdf72e33ad9b51633df86e948b1",
+   "digest": "bbbb12497153fd09f7d261ac0a2cab99fd4f931489b2c33ca2ee273a2b98e8fc"
+  },
+  "staff": {
+   "id": "staff",
+   "name": "Sámi · Nordiska 174,930",
+   "limit": "A published drawing. Its day runes and feast signs remain distinct from the proposed seasonal count.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Nordiska_museet._InvNr._174%2C930.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/5/54/Nordiska_museet._InvNr._174%2C930.jpg",
+   "rights": "Public domain · PDM",
+   "credit": "Nordiska museet · 174,930",
+   "locator": "Nordiska museet. InvNr. 174,930.jpg",
+   "source": null,
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/staff.svg",
+   "original": "originals/staff-source.jpg",
+   "origin": "cad63c3ae320c52dde4893f09ee721dac1c8eed7750a93d4b79b700b485b67d9",
+   "digest": "6ad0aacd38bda201a099fe16e670cff06619fc57f02ae06d268f1084333538d2"
+  },
+  "india": {
+   "id": "india",
+   "name": "The Hindu ecliptic",
+   "limit": "Samuel Davis, 1799. An astronomical comparison, with no calendar epoch assigned to this chart.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Hindu_calendar.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Hindu_calendar.jpg",
+   "rights": "Public domain · PDM",
+   "credit": "Samuel Davis",
+   "locator": "Hindu calendar.jpg",
+   "source": null,
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/india.svg",
+   "original": "originals/india-source.jpg",
+   "origin": "9e69dc938cf7609e84c0f68b24d78e590c9c4eb7f18348cfedfae96a88f86f26",
+   "digest": "1d676eb67ddce9fe95e6af1c68423e6365fb916395b2c56a7d8dd25f3c83dcc2"
+  },
+  "jewish": {
+   "id": "jewish",
+   "name": "Hebrew months · 2023",
+   "limit": "Eden Aviv’s modern comparison. A twelve-sector diagram omits leap Adar.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Hebrew_Jewish_calendar.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/5/57/Hebrew_Jewish_calendar.jpg",
+   "rights": "CC0",
+   "credit": "Eden Aviv",
+   "locator": "Hebrew Jewish calendar.jpg",
+   "source": null,
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/jewish.svg",
+   "original": "originals/jewish-source.jpg",
+   "origin": "9eab1a609bc0ff5cd339dad29d1975a0f99d7b5d747481b15b51449aa787475c",
+   "digest": "2ae39288588a9e92541e9ec94cf3b7e6cd7ce8e31df20781723b0bf09de4fe10"
+  },
+  "multi": {
+   "id": "multi",
+   "name": "Ottoman date leaf",
+   "limit": "The printed 1911 leaf presents simultaneous dates. A measured threshold retains the layout.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:1911_Ottoman_Calendar.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/4/4c/1911_Ottoman_Calendar.jpg",
+   "rights": "Public domain · PDM",
+   "credit": "Unknown author · Thessaloniki, 1911",
+   "locator": "1911 Ottoman Calendar.jpg",
+   "source": null,
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/multi.svg",
+   "original": "originals/multi-source.jpg",
+   "origin": "64c7881020d91aa1145d898a6bdc3cd195cf1b96e07b713617c282fd5d4c41cb",
+   "digest": "e2a8327103b4b36c8ab9dbb4ce1ff4b1e3cdd06ce00060b21253594e0bf8b0fa"
+  },
+  "hijra": {
+   "id": "hijra",
+   "name": "Ottoman scroll",
+   "limit": "Photograph of a rolled calendar, c. 1890. Narrow columns require zoom.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Periodo_ottomano%2C_calendario_a_rotolo_ruznama%2C_per_il_calcolo_delle_date_dall%27egira%2C_turchia_1890_ca.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Periodo_ottomano%2C_calendario_a_rotolo_ruznama%2C_per_il_calcolo_delle_date_dall%27egira%2C_turchia_1890_ca.jpg",
+   "rights": "CC BY-SA 4.0",
+   "credit": "Francesco Bini",
+   "locator": "Periodo ottomano, calendario a rotolo ruznama, per il calcolo delle date dall'egira, turchia 1890 ca.jpg",
+   "source": null,
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/hijra.svg",
+   "original": "originals/hijra-source.jpg",
+   "origin": "cd4ef1d557fe4c6cbcd3c4bede2410fb23262cea79f35efe1f29485bcf352761",
+   "digest": "8dd4f9a6a12064878deb21db4911d7e2ab2e9c34d28cae6bd6475c79edb4b078"
+  },
+  "edo": {
+   "id": "edo",
+   "name": "Japanese woodcut · 1867",
+   "limit": "A Japanese calendar print. Its source year differs from the date model.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Japanese-Calendar-Color-Woodcut-1867.png",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/3/30/Japanese-Calendar-Color-Woodcut-1867.png",
+   "rights": "Public domain · PD-1923",
+   "credit": "Unknown (1867)",
+   "locator": "Japanese-Calendar-Color-Woodcut-1867.png",
+   "source": null,
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/edo.svg",
+   "original": "originals/edo-source.png",
+   "origin": "be113d5b1878058224315aa44dbc70fbba05ec7e80a3746483316ab397f65eb4",
+   "digest": "b69831305475c0456bb973e94ee28845f78b8432ae31c358f03849854fe584c1"
+  },
+  "tibet": {
+   "id": "tibet",
+   "name": "Tibetan chart",
+   "limit": "A protective astrological diagram. A comparison only.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Tibetan_calendar.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Tibetan_calendar.jpg",
+   "rights": "CC BY-SA 2.0",
+   "credit": "SHANTI Cohort",
+   "locator": "Tibetan calendar.jpg",
+   "source": null,
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/tibet.svg",
+   "original": "originals/tibet-source.jpg",
+   "origin": "06e87f30ad160a9e1978c073cd72f17927f9a8ce6c63d30db79da2808830d17c",
+   "digest": "9346660f73f1d1d288d692a5a86f6f69036726998307967f7575de63b67e8310"
+  },
+  "paris": {
+   "id": "paris",
+   "name": "Year II · Debucourt",
+   "limit": "The month columns appear below the engraved scene.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:CalendrierR%C3%A9publicainAnII1793.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/c/c0/CalendrierR%C3%A9publicainAnII1793.jpg",
+   "rights": "CC0",
+   "credit": "Philibert-Louis Debucourt (graveur)",
+   "locator": "CalendrierRépublicainAnII1793.jpg",
+   "source": null,
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/paris.svg",
+   "original": "originals/paris-source.jpg",
+   "origin": "6b14bc48ca255e18415d45d54c4bef2906495d01242b4d9822c4dffba212ad04",
+   "digest": "c5192815fb03ce5b476fce37b6a185f0277d2068bfa689dd73255f5984689bc5"
+  },
+  "batak": {
+   "id": "batak",
+   "name": "Parhalaan · Batak",
+   "limit": "The photograph includes a carved cover and a stack of leaves.",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Parhalaan.jpg",
+   "assetURL": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Parhalaan.jpg",
+   "rights": "CC BY-SA 4.0",
+   "credit": "Cicinaja",
+   "locator": "Parhalaan.jpg",
+   "source": null,
+   "parent": null,
+   "slot": null,
+   "status": null,
+   "file": "art/batak.svg",
+   "original": "originals/batak-source.jpg",
+   "origin": "44aa6bffdad2236c59b401f822676ea0c2860d7233d9deb6fc0808362d89c412",
+   "digest": "e6f7842a0186300932d1e6545af6ba2e67b109b4201ac78e3d430f2f3043d13d"
+  }
+ },
+ "front": [
+  [
+   [
+    510,
+    267
+   ],
+   [
+    556,
+    67
+   ]
+  ],
+  [
+   [
+    555,
+    47
+   ],
+   [
+    234,
+    49
+   ]
+  ],
+  [
+   [
+    239,
+    60
+   ],
+   [
+    295,
+    247
+   ]
+  ],
+  [
+   [
+    290,
+    267
+   ],
+   [
+    162,
+    111
+   ],
+   [
+    144,
+    109
+   ],
+   [
+    118,
+    115
+   ]
+  ],
+  [
+   [
+    93,
+    119
+   ],
+   [
+    90,
+    176
+   ],
+   [
+    246,
+    291
+   ]
+  ],
+  [
+   [
+    258,
+    304
+   ],
+   [
+    54,
+    254
+   ]
+  ],
+  [
+   [
+    35,
+    251
+   ],
+   [
+    31,
+    559
+   ]
+  ],
+  [
+   [
+    47,
+    558
+   ],
+   [
+    230,
+    496
+   ]
+  ],
+  [
+   [
+    252,
+    492
+   ],
+   [
+    91,
+    623
+   ],
+   [
+    85,
+    657
+   ]
+  ],
+  [
+   [
+    93,
+    681
+   ],
+   [
+    135,
+    696
+   ],
+   [
+    156,
+    688
+   ],
+   [
+    282,
+    544
+   ]
+  ],
+  [
+   [
+    301,
+    532
+   ],
+   [
+    231,
+    740
+   ]
+  ],
+  [
+   [
+    226,
+    754
+   ],
+   [
+    568,
+    751
+   ]
+  ],
+  [
+   [
+    562,
+    736
+   ],
+   [
+    504,
+    532
+   ]
+  ],
+  [
+   [
+    501,
+    523
+   ],
+   [
+    647,
+    696
+   ],
+   [
+    679,
+    684
+   ]
+  ],
+  [
+   [
+    702,
+    686
+   ],
+   [
+    705,
+    617
+   ],
+   [
+    548,
+    499
+   ]
+  ],
+  [
+   [
+    534,
+    484
+   ],
+   [
+    751,
+    547
+   ]
+  ],
+  [
+   [
+    768,
+    552
+   ],
+   [
+    772,
+    234
+   ]
+  ],
+  [
+   [
+    751,
+    243
+   ],
+   [
+    559,
+    294
+   ]
+  ],
+  [
+   [
+    538,
+    292
+   ],
+   [
+    696,
+    173
+   ],
+   [
+    707,
+    142
+   ]
+  ],
+  [
+   [
+    702,
+    109
+   ],
+   [
+    648,
+    100
+   ],
+   [
+    625,
+    112
+   ],
+   [
+    522,
+    255
+   ]
+  ]
+ ],
+ "placements": {
+  "sun": {
+   "key": "sun-photo",
+   "width": 4032,
+   "height": 1908,
+   "field": "name",
+   "steps": [
+    [
+     {
+      "center": [
+       1972.008,
+       494.416
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       1841.7973333333334,
+       519.892
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       1734.232,
+       593.4893333333333
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       1646.4813333333334,
+       686.9013333333334
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       1598.3600000000001,
+       805.7893333333334
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       1592.6986666666667,
+       924.6773333333333
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       1629.4973333333332,
+       1049.2266666666667
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       1697.4333333333334,
+       1153.9613333333334
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       1819.152,
+       1233.22
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       1943.7013333333334,
+       1281.3413333333333
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       2090.896,
+       1287.0026666666668
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       2235.26,
+       1238.8813333333333
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       2348.4866666666667,
+       1162.4533333333334
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       2427.7453333333333,
+       1057.7186666666666
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       2475.866666666667,
+       936.0
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       2475.866666666667,
+       814.2813333333334
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       2430.576,
+       701.0546666666667
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       2345.656,
+       604.812
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       2238.0906666666665,
+       534.0453333333334
+      ],
+      "radius": 51
+     }
+    ],
+    [
+     {
+      "center": [
+       2113.5413333333336,
+       494.416
+      ],
+      "radius": 51
+     }
+    ]
+   ],
+   "caption": "Twenty positions on the relief, fitted separately from the drawing. Zoom for the signs."
+  }
+ }
+}

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Orthographic 3-Bit Cube on 000 → 111 Diagonal (Top Star vs. Front 3 Pillars)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-1.5 space-y-1.5 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1">
+        <button id="v3d" class="px-2.5 py-1 rounded border border-[var(--card-border)] text-[var(--muted-foreground)]">3D Cube</button>
+        <button id="vFront" class="px-2.5 py-1 rounded border border-[var(--card-border)] text-[var(--muted-foreground)]">Front (3 Pillars)</button>
+        <button id="vTop" class="px-2.5 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)]">Top (Exact Dual △)</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="stepBtn" class="px-2.5 py-1 rounded border border-[var(--card-border)] font-mono">Count +1</button>
+        <button id="playBtn" class="px-2 py-1 rounded border border-[var(--card-border)]">Play</button>
+      </div>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block cursor-grab"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+
+    // Pure 3-bit cube corners (b2, b1, b0) in {0,1}^3, rotated ONLY so (0,0,0) is straight UP (+Y) and (1,1,1) is straight DOWN (-Y).
+    // Orthonormal basis:
+    //   eX = (0, 1, -1) / sqrt(2)         -> b1 - b2 (gives Left, Center, Right pillars in Front view!)
+    //   eY = -(1, 1, 1) / sqrt(3)         -> empty 000 at Top (+Y), full 111 at Bottom (-Y)
+    //   eZ = (2, -1, -1) / sqrt(6)        -> depth perpendicular to both
+    const S2 = Math.sqrt(2), S3 = Math.sqrt(3), S6 = Math.sqrt(6);
+    const corners = [];
+    for (let n = 0; n < 8; n++) {
+      const b2 = (n >> 2) & 1;
+      const b1 = (n >> 1) & 1;
+      const b0 = n & 1;
+      // Center cube around (0.5, 0.5, 0.5)
+      const u0 = b0 - 0.5, u1 = b1 - 0.5, u2 = b2 - 0.5;
+      const x = (u1 - u2) / S2;
+      const y = -(u0 + u1 + u2) / S3;
+      const z = (2 * u0 - u1 - u2) / S6;
+      corners.push({
+        n,
+        bits: `${b2}${b1}${b0}`,
+        even: ((b2 + b1 + b0) % 2 === 0),
+        x, y, z
+      });
+    }
+    const evenIdx = corners.filter(c => c.even).map(c => c.n); // 0, 3, 5, 6
+    const oddIdx  = corners.filter(c => !c.even).map(c => c.n); // 1, 2, 4, 7
+
+    // Start on Top View so user immediately sees the exact unwarped Star of David!
+    let yaw = 0, pitch = Math.PI / 2;
+    let targetYaw = null, targetPitch = null;
+    let count = 0; // 0..8
+    let playing = false;
+    let lastBeat = performance.now();
+
+    function css(name, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+    }
+
+    // Pure ORTHOGRAPHIC projection (no perspective distortion warping different heights!)
+    function project(p, cx, cy, sc) {
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = p.x * cyw - p.z * syw;
+      const z1 = p.x * syw + p.z * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const y2 = p.y * cp - z1 * sp;
+      const z2 = p.y * sp + z1 * cp;
+      return { px: cx + x1 * sc, py: cy - y2 * sc, z: z2 };
+    }
+
+    function setTab(id) {
+      ['v3d', 'vFront', 'vTop'].forEach(k => {
+        document.getElementById(k).className = k === id
+          ? 'px-2.5 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)]'
+          : 'px-2.5 py-1 rounded border border-[var(--card-border)] text-[var(--muted-foreground)]';
+      });
+    }
+
+    function frame(now) {
+      if (targetYaw !== null) {
+        yaw += (targetYaw - yaw) * 0.16;
+        pitch += (targetPitch - pitch) * 0.16;
+        if (Math.abs(targetYaw - yaw) < 0.002 && Math.abs(targetPitch - pitch) < 0.002) {
+          yaw = targetYaw; pitch = targetPitch;
+          targetYaw = null; targetPitch = null;
+        }
+      }
+      if (playing && now - lastBeat > 750) {
+        count = (count + 1) % 9;
+        lastBeat = now;
+      }
+
+      const W = Math.max(300, wrap.clientWidth);
+      const H = 240;
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.height = H + 'px';
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = css('--foreground', '#fff');
+      const muted = css('--muted-foreground', '#888');
+      const bg = css('--background', '#000');
+      const c1 = css('--chart-1', '#3b82f6');
+      const c2 = css('--chart-2', '#f59e0b');
+
+      const cx = W * 0.5, cy = H * 0.48;
+      const sc = Math.min(104, H * 0.43);
+
+      const pts = corners.map(c => project(c, cx, cy, sc));
+
+      // Faint 12 cube edges
+      ctx.save();
+      ctx.strokeStyle = muted;
+      ctx.globalAlpha = 0.20;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 8; i++) {
+        for (let b = 0; b < 3; b++) {
+          const j = i ^ (1 << b);
+          if (i < j) {
+            ctx.beginPath();
+            ctx.moveTo(pts[i].px, pts[i].py);
+            ctx.lineTo(pts[j].px, pts[j].py);
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+
+      // Even Tetrahedron (solid) & Odd Tetrahedron (dashed)
+      [[evenIdx, c1, false], [oddIdx, c2, true]].forEach(([idxs, col, dash]) => {
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = 0.72;
+        ctx.lineWidth = 1.8;
+        if (dash) ctx.setLineDash([4, 3]);
+        for (let i = 0; i < 4; i++) {
+          for (let j = i + 1; j < 4; j++) {
+            const a = pts[idxs[i]], b = pts[idxs[j]];
+            ctx.beginPath();
+            ctx.moveTo(a.px, a.py);
+            ctx.lineTo(b.px, b.py);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      });
+
+      // Counter lightning trail up to current count (0..7)
+      const upto = count === 8 ? 7 : count;
+      if (upto > 0 && count < 8) {
+        ctx.save();
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= upto; i++) {
+          if (i === 0) ctx.moveTo(pts[i].px, pts[i].py);
+          else ctx.lineTo(pts[i].px, pts[i].py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw 8 corners sorted by z
+      const isCarry = count === 8;
+      const orderZ = corners.map((c, i) => ({ c, p: pts[i] })).sort((a, b) => a.p.z - b.p.z);
+      orderZ.forEach(({ c, p }) => {
+        const active = !isCarry && c.n === count;
+        const col = c.even ? c1 : c2;
+        ctx.beginPath();
+        ctx.arc(p.px, p.py, active ? 8 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = active ? fg : bg;
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = active ? fg : col;
+        ctx.stroke();
+
+        // Clean label offset outward from center so Top View never overlaps!
+        const dx = p.px - cx, dy = p.py - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 8) {
+          const lx = p.px + (dx / dist) * 20;
+          const ly = p.py + (dy / dist) * 16 + 4;
+          ctx.font = '12px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = active ? fg : muted;
+          ctx.fillText(c.bits, lx, ly);
+        }
+      });
+
+      // Center carry / 000-111 axis readout
+      if (isCarry) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+        ctx.fillStyle = fg;
+        ctx.fill();
+      }
+
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = muted;
+      const caption = isCarry
+        ? 'Count 8 (1000): All 3 bits empty → 1 center carry dot.'
+        : 'Pure 3-bit cube (000..111), zero fake depths: Top = exact Star of David, Front = 3 vertical pillars.';
+      ctx.fillText(caption, cx, H - 8);
+
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+
+    document.getElementById('vTop').onclick = () => {
+      setTab('vTop'); targetYaw = 0; targetPitch = Math.PI / 2;
+    };
+    document.getElementById('vFront').onclick = () => {
+      setTab('vFront'); targetYaw = 0; targetPitch = 0;
+    };
+    document.getElementById('v3d').onclick = () => {
+      setTab('v3d'); targetYaw = 0.55; targetPitch = 0.35;
+    };
+    document.getElementById('stepBtn').onclick = () => {
+      playing = false; document.getElementById('playBtn').textContent = 'Play';
+      count = (count + 1) % 9;
+    };
+    document.getElementById('playBtn').onclick = (e) => {
+      playing = !playing;
+      e.target.textContent = playing ? 'Pause' : 'Play';
+    };
+
+    let drag = false, lx = 0, ly = 0;
+    canvas.addEventListener('pointerdown', e => {
+      drag = true; lx = e.clientX; ly = e.clientY;
+      targetYaw = null; targetPitch = null;
+      setTab('v3d');
+    });
+    window.addEventListener('pointerup', () => drag = false);
+    window.addEventListener('pointermove', e => {
+      if (!drag) return;
+      yaw += (e.clientX - lx) * 0.012;
+      pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pitch + (e.clientY - ly) * 0.012));
+      lx = e.clientX; ly = e.clientY;
+    });
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

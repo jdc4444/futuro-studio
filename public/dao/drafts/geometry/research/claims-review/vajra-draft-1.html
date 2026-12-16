@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The vajra, draft 1: a chain of diamonds</title>
+<style>:root{--text-primary:#191919;--text-secondary:#5f5e5a;--border-strong:#b4b2a9;--border:#d3d1c7;--bg-primary:#ffffff;--bg-neutral:#f1efe8;--radius:8px}body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;padding:0 1rem;color:#191919}.lab{font-size:13px;color:#5f5e5a;line-height:1.6}</style>
+<p class="lab">Review 13.281. A first plain draft, after Jos: "i am working on a shape that is like a vajra in all dimensions and nests and flips that is my intuitive shape of the cosmos", and his earlier "the lightcone is a vajra" (13.28). Made as a tweak of the hourglass figure (13.266). Time runs upward and every line is at the speed of light. The paths in each diamond are zigzags that leave a point and come home to it; every such path lies inside the diamond. The buttons 1, 2, 4, 8 cut the same span into that many ticks, as the rings of the clock do. Flip mirrors it. One dimension of space; the paths are samples drawn by chance. Whether this is his shape is his to say.</p>
+<div style="padding:0.5rem 0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:var(--text-secondary)">
+<span>Ticks in the same span</span>
+<button data-n="1">1</button><button data-n="2">2</button><button data-n="4">4</button><button data-n="8">8</button>
+<button id="vjf" style="white-space:nowrap;margin-left:12px">Flip</button><button id="vjr" style="white-space:nowrap">Other paths</button>
+</div>
+<svg id="vj" width="100%" viewBox="0 0 680 520" role="img"><title>A chain of diamonds</title><desc>Time runs upward. Zigzag paths at light speed leave a point and come home to it, filling a diamond; diamonds joined tip to tip make a chain with a bead at each joint.</desc></svg>
+<div style="display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--text-secondary);margin-top:4px">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:4px;background:#1D9E75"></span>zag</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:4px;background:#7F77DD"></span>zig</span>
+<span>● where every path meets: a tick</span><span id="vjt"></span>
+</div>
+</div>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('vj'),T=32,n=2,d0=1,seed=5,CX=340,Y0=494,Y1=26,SX=12.5,ZIG='#7F77DD',ZAG='#1D9E75',C='var(--text-primary)',B='var(--border-strong)';
+function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;}
+function rng(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+function py(t){return Y0-(t/T)*(Y0-Y1);}function px(x){return CX+x*SX;}
+function home(L){for(var tries=0;tries<6000;tries++){var d=d0,x=0,p=[0],ds=[];for(var t=0;t<L;t++){x+=d;p.push(x);ds.push(d);if(t<L-1&&rng()<0.3)d=-d;}if(x===0)return {p:p,d:ds};}return null;}
+function draw(){while(svg.lastChild)svg.removeChild(svg.lastChild);var L=T/n,i,k,t;
+ for(i=0;i<n;i++){var t0=i*L,h=L/2;
+  el('path',{d:'M'+px(0)+' '+py(t0)+' L'+px(h)+' '+py(t0+h)+' L'+px(0)+' '+py(t0+L)+' L'+px(-h)+' '+py(t0+h)+' Z',fill:'none',stroke:B,'stroke-dasharray':'4 4'});
+  for(k=0;k<7;k++){var q=home(L);if(!q)continue;var bold=k===6;for(t=0;t<L;t++)el('line',{x1:px(q.p[t]),y1:py(t0+t),x2:px(q.p[t+1]),y2:py(t0+t+1),stroke:q.d[t]>0?ZAG:ZIG,'stroke-width':bold?2.5:1,opacity:bold?1:0.3});}}
+ for(i=0;i<=n;i++)el('circle',{cx:px(0),cy:py(i*L),r:n>4?4:5.5,fill:C});
+ document.getElementById('vjt').textContent=n===1?'one diamond: one tick of the outer ring':n+' diamonds: the same span, counted on a ring '+(n===2?'one':n===4?'two':'three')+' inside';}
+var bs=document.querySelectorAll('button[data-n]');for(var b=0;b<bs.length;b++)bs[b].onclick=function(){n=Number(this.getAttribute('data-n'));draw();};
+document.getElementById('vjf').onclick=function(){d0=-d0;draw();};document.getElementById('vjr').onclick=function(){seed=(seed*31+7)|0;draw();};
+draw();
+})();
+</script>

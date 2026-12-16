@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The one sheet, draft 2: ten shapes on the clock</title>
+<style>:root{--text-primary:#191919;--text-secondary:#5f5e5a;--border-strong:#b4b2a9;--border:#d3d1c7;--bg-primary:#ffffff}body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;padding:0 1rem;color:#191919}.lab{font-size:13px;color:#5f5e5a;line-height:1.6}</style>
+<p class="lab">Review 13.274. Draft 2, after Jos: the Seated Woman moved to the wheel of three; the four things left off added as rows G to J; the six dates looked up; the axis labelled in years; and a button that folds the rows into spokes of the clock of 13.264, whose rings these are. A dot on a row says the source was set beside that shape in the review, and no more.</p>
+<div style="padding:0.5rem 0">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;font-size:12px;color:var(--text-secondary);margin:0 0 6px">
+<button id="s2b" style="white-space:nowrap">Fold onto the clock</button>
+<span style="display:flex;align-items:center;gap:6px"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="var(--text-primary)"/></svg>read on the page, in your archive, or computed here</span>
+<span style="display:flex;align-items:center;gap:6px"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="var(--text-primary)" stroke-width="1.5"/></svg>from reference pages or memory</span>
+</div>
+<svg id="s2" width="100%" viewBox="0 0 680 590" role="img"><title>Draft 2 of the one sheet</title><desc>Ten shapes, each with dated sources from the record, placed by how long ago on the clock's scale of doublings; a button folds the rows into spokes of one clock.</desc></svg>
+<div id="s2l" style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-top:6px"></div>
+</div>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('s2'),TP=5.3912e-44,YR=31557600,NOW=2026.95,P0=156,P1=184,X0=112,X1=664,RH=50,TOP=14,CX=340,CY=292,R0=40,R1=236,polar=false,C='var(--text-primary)',C2='var(--text-secondary)',B='var(--border-strong)',B2='var(--border)';
+function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;svg.appendChild(e);return e;}
+function place(y){return Math.log2(y*YR/TP)-1;}function px(p){return X0+(p-P0)/(P1-P0)*(X1-X0);}function pr(p){return R0+(p-P0)/(P1-P0)*(R1-R0);}
+var T=2026.9486,rows=[
+{n:'The count as a clock',g:'rings',it:[['Göbekli Tepe, rings of pillars',-9500,1],['Rigveda 1.164, a wheel of twelve spokes',-1200,1],['The gravity paper, a clock on a light cone',2026.9,1],['The Planck counter, 203 places',T,1]]},
+{n:'Two cones, tip to tip',g:'cones',it:[['Pakal’s lid, a tree through three worlds',683,0],['The light cone',1908,0],['Gravity on crossing light cones',2026.9,1],['The hourglass figure',T,1]]},
+{n:'A tree of paths',g:'tree',it:[['Shao Yong’s order of the hexagrams',1050,0],['Feynman’s checkerboard',1965,1],['The sum over zigzags',T,1]]},
+{n:'A wheel of three',g:'three',it:[['Seated Woman of Çatalhöyük, between two cats',-6000,0],['Centipede, snake and toad',701,1],['The three-port circulator, with spokes',2017.74,1]]},
+{n:'Two that are one',g:'two',it:[['Huainanzi, one parts into yin and yang',-139,1],['Wheeler’s one electron',1940,1],['Bell, two detectors',1964,1],['Cramer, the handshake',1986,1]]},
+{n:'Found, forgotten, found',g:'loop',it:[['Timaeus, always children',-360,1],['Ecclesiastes 1:11',-300,1],['The statue in the sand',1968,0],['Penrose, one age into the next',2006,1]]},
+{n:'A circle with a cross',g:'cross',it:[['Newgrange, a round mound with a cross inside',-3200,0],['Palenque, the Temple of the Cross',684,0],['Borobudur, round terraces, four stairways',800,0]]},
+{n:'A strip with a half twist',g:'twist',it:[['Möbius and Listing',1858,0],['Your “omnidirectional mobius strip”',2026.94,1],['The gravity paper, two turns to come home',2026.9,1]]},
+{n:'The chain from shaman to maker',g:'chain',it:[['Shamanism',-63000,1],['Calendars',-8000,1],['Master of animals',-6000,1],['Imhotep',-2650,1],['Snake goddess figurines',-1600,1],['Maenads',-500,1]]},
+{n:'Said one way, heard the other',g:'said',it:[['Daodejing 78 and 41',-300,1],['Maimonides, the Guide',1190,1],['The proof of the pudding',1605,1],['Bergson, Laughter',1900,1],['Bateson, play as a message',1955,1],['Bock, structural priming',1986,0],['Your pudding scene',T,1]]}];
+function glyph(g,cx,cy,k){var i;function ln(a,b,c,d,ds){var o={x1:cx+a*k,y1:cy+b*k,x2:cx+c*k,y2:cy+d*k,stroke:C,'stroke-width':1.5};if(ds)o['stroke-dasharray']='3 3';el('line',o);}
+ function ci(a,b,r,f){el('circle',{cx:cx+a*k,cy:cy+b*k,r:r*k,fill:f?C:'none',stroke:C,'stroke-width':1.5});}
+ if(g=='rings'){ci(0,0,6);ci(0,0,12);ci(0,0,18);ci(0,0,2,1);}
+ if(g=='cones'){ln(-14,-18,14,18);ln(14,-18,-14,18);ln(-14,-18,14,-18);ln(-14,18,14,18);}
+ if(g=='tree'){ln(0,18,0,4);ln(0,4,-10,-6);ln(0,4,10,-6);ln(-10,-6,-15,-18);ln(-10,-6,-5,-18);ln(10,-6,5,-18);ln(10,-6,15,-18);}
+ if(g=='three'){ci(0,0,18);for(i=0;i<3;i++){var a=-Math.PI/2+i*2*Math.PI/3;ln(0,0,18*Math.cos(a),18*Math.sin(a));}}
+ if(g=='two'){ci(-12,4,5);ci(12,4,5);el('path',{d:'M'+(cx-12*k)+' '+(cy-1*k)+' Q'+cx+' '+(cy-22*k)+' '+(cx+12*k)+' '+(cy-1*k),fill:'none',stroke:C,'stroke-width':1.5});}
+ if(g=='loop'){el('path',{d:'M'+(cx+16*k)+' '+(cy-6*k)+' A'+17*k+' '+17*k+' 0 1 0 '+(cx+17*k)+' '+(cy+3*k),fill:'none',stroke:C,'stroke-width':1.5});el('path',{d:'M'+(cx+10*k)+' '+(cy-10*k)+' L'+(cx+16*k)+' '+(cy-5*k)+' L'+(cx+21*k)+' '+(cy-12*k),fill:'none',stroke:C,'stroke-width':1.5});}
+ if(g=='cross'){ci(0,0,18);ln(-18,0,18,0);ln(0,-18,0,18);}
+ if(g=='twist'){el('path',{d:'M'+cx+' '+cy+' C'+(cx+10*k)+' '+(cy-16*k)+' '+(cx+24*k)+' '+(cy-10*k)+' '+(cx+18*k)+' '+cy+' C'+(cx+24*k)+' '+(cy+10*k)+' '+(cx+10*k)+' '+(cy+16*k)+' '+cx+' '+cy+' C'+(cx-10*k)+' '+(cy-16*k)+' '+(cx-24*k)+' '+(cy-10*k)+' '+(cx-18*k)+' '+cy+' C'+(cx-24*k)+' '+(cy+10*k)+' '+(cx-10*k)+' '+(cy+16*k)+' '+cx+' '+cy,fill:'none',stroke:C,'stroke-width':1.5});}
+ if(g=='chain'){for(i=0;i<4;i++)ci(-18+i*12,0,5);}
+ if(g=='said'){ln(-16,-6,16,-6);ln(-16,6,16,6,1);}}
+var ticks=[['today',0.5/365.25],['a year',1],['100 years',100],['1,000 years',1000],['10,000 years',10000]],ab='abcdefgh';
+function draw(){while(svg.lastChild)svg.removeChild(svg.lastChild);var leg=[];
+ if(!polar){ticks.forEach(function(t,i){var x=px(place(t[1]));el('line',{x1:x,y1:TOP,x2:x,y2:TOP+RH*rows.length,stroke:B2,'stroke-dasharray':'2 4'});el('text',{x:x,y:TOP+RH*rows.length+(i%2?32:17),'text-anchor':'middle','font-size':12,fill:C2},t[0]);});
+  el('text',{x:X0,y:TOP+RH*rows.length+56,'font-size':12,fill:C2},'how long ago; each step right is twice as long: the clock’s own places');}
+ else{ticks.forEach(function(t){var r=pr(place(t[1]));el('circle',{cx:CX,cy:CY,r:r,fill:'none',stroke:B2,'stroke-dasharray':'2 4'});el('text',{x:CX,y:CY-r-3,'text-anchor':'middle','font-size':12,fill:C2},t[0]);});
+  el('circle',{cx:CX,cy:CY,r:R0-8,fill:B,opacity:0.5});el('text',{x:CX,y:CY-2,'text-anchor':'middle','font-size':12,fill:C},'156 faster');el('text',{x:CX,y:CY+12,'text-anchor':'middle','font-size':12,fill:C},'circles');}
+ rows.forEach(function(r,ri){var L=String.fromCharCode(65+ri),its=r.it.map(function(q,i){return {s:q[2],p:place(Math.max(NOW-q[1],0.5/365.25)),c:ab[i]};}).sort(function(a,b){return a.p-b.p;});
+  if(!polar){var cy=TOP+RH*ri+RH/2;glyph(r.g,40,cy,0.78);el('text',{x:76,y:cy+4,'font-size':13,fill:C,'font-weight':500},L);el('line',{x1:X0,y1:cy,x2:X1,y2:cy,stroke:B});
+   its.forEach(function(q,i){var x=px(q.p),up=i%2==0,y=cy+(up?-9:9);el('line',{x1:x,y1:cy,x2:x,y2:y,stroke:B});el('circle',{cx:x,cy:y,r:5,fill:q.s?C:'var(--bg-primary, #fff)',stroke:C,'stroke-width':1.5});el('text',{x:x+(up?8:8),y:y+4,'font-size':12,fill:C2},q.c);});}
+  else{var a=-Math.PI/2+(ri+0.5)*2*Math.PI/rows.length;el('line',{x1:CX+R0*Math.cos(a),y1:CY+R0*Math.sin(a),x2:CX+R1*Math.cos(a),y2:CY+R1*Math.sin(a),stroke:B});
+   glyph(r.g,CX+(R1+30)*Math.cos(a),CY+(R1+30)*Math.sin(a),0.62);el('text',{x:CX+(R1+54)*Math.cos(a),y:CY+(R1+54)*Math.sin(a)+4,'text-anchor':'middle','font-size':13,fill:C,'font-weight':500},L);
+   its.forEach(function(q,i){var b=a+(i%2?0.07:-0.07),rr=pr(q.p);el('circle',{cx:CX+rr*Math.cos(b),cy:CY+rr*Math.sin(b),r:5,fill:q.s?C:'var(--bg-primary, #fff)',stroke:C,'stroke-width':1.5});});}
+  var parts=r.it.map(function(q,i){var y=q[1],d=y>2026.5?'2026':(y<0?Math.round(-y).toLocaleString()+' BCE':Math.round(y)+(y<1000?' CE':''));return ab[i]+' '+q[0]+' ('+d+')';});
+  leg.push('<div><b style="color:var(--text-primary);font-weight:500">'+L+'. '+r.n+'.</b> '+parts.join('; ')+'</div>');});
+ document.getElementById('s2l').innerHTML=leg.join('');document.getElementById('s2b').textContent=polar?'Lay out as rows':'Fold onto the clock';}
+document.getElementById('s2b').onclick=function(){polar=!polar;draw();};draw();
+})();
+</script>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRIBE v2 · Dao brain</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="./study.css">
+<script type="module" src="./study.js"></script>
+</head>
+<body>
+<header><a href="https://futuro.studio/dao/#laugh-and-goosebumps">Dao / Neural studies</a><a href="/dao/?index=1&amp;plates=all">Working plates</a></header>
+<main>
+  <section class="map" aria-labelledby="study-title">
+    <div class="heading"><h1 id="study-title">TRIBE v2 on the Dao brain</h1><p>Predicted cortical activity</p></div>
+    <canvas id="brain" aria-label="Rotatable cortical surface with the archived prediction for the selected frame"></canvas>
+    <div class="view"><span id="orientation"></span><div class="controls"><label class="vessels"><input type="checkbox" id="vessels" checked> Vessels</label><div><button id="left">Left</button><button id="right">Right</button><button id="back">Back</button></div></div></div>
+  </section>
+  <section class="clip" aria-label="Demo playback and color key">
+    <h2>Prediction sequence</h2><p class="source">Van Essen · timeline 0 · start 750 s</p>
+    <button type="button" id="run" disabled>Play</button>
+    <div class="track"><label for="frame">Prediction frame</label><output id="frame-label" for="frame">1 / 24</output></div>
+    <input type="range" id="frame" min="1" max="24" value="1" step="1" disabled>
+    <div class="key"><h2>Predicted activity</h2><div class="ramp"></div><div class="ticks"><span>Low</span><span>High</span></div></div>
+    <p>Each triangle carries Meta’s prediction color for the selected moment.</p>
+    <details><summary>Surface and source</summary><p>The cortex uses both hemispheres of Meta’s demo mesh, with 20,484 vertices and 40,960 triangles. The optional Dao vessels are schematic landmarks.</p>
+    <p>Use the frame slider to step through the model output. The original stimulus is available from Meta.</p><a href="https://aidemos.atmeta.com/tribev2/" rel="noreferrer">Meta’s TRIBE v2 demo ↗</a></details>
+    <p id="status" role="status">Loading archived frames…</p>
+  </section>
+</main>
+</body></html>

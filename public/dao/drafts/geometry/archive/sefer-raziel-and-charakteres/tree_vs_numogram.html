@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kabbalistic Tree of Life vs. CCRU Numogram · Geometry of Nothing</title>
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #9696a0;
+      --card: #151518;
+      --card-border: #26262c;
+      --border: #2e2e36;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #5ea1ff;
+      --chart-2: #f5b942;
+      --chart-3: #c084fc;
+      --chart-4: #fb7185;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #5f5f68;
+        --card: #f5f5f7;
+        --card-border: #e4e4ea;
+        --border: #d4d4dc;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #c27803;
+        --chart-3: #7c3aed;
+        --chart-4: #e11d48;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+    .page { max-width: 780px; margin: 28px auto; padding: 0 18px 36px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .topbar h1 { font-size: 18px; font-weight: 600; margin: 0; }
+    .back { font-size: 12px; color: var(--muted-foreground); text-decoration: none; }
+    .back:hover { color: var(--foreground); text-decoration: underline; }
+    .controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--card-border); font-size: 12px;
+    }
+    .seg {
+      display: inline-flex; align-items: center; gap: 2px;
+      border-radius: 6px; border: 1px solid var(--border); background: var(--card); padding: 2px;
+    }
+    .seg button {
+      border: 0; background: transparent; color: var(--muted-foreground);
+      padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .seg button.active { background: var(--primary); color: var(--primary-foreground); }
+    .hint { color: var(--muted-foreground); font-size: 12px; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 12px; }
+    @media (min-width: 640px) {
+      .grid.both { grid-template-columns: 1fr 1fr; }
+      .grid.both .panel-numo { border-left: 1px solid var(--card-border); padding-left: 14px; }
+    }
+    .panel { min-width: 0; display: flex; flex-direction: column; align-items: center; }
+    .panel.hidden { display: none; }
+    .panel-head { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: 12px; padding-bottom: 6px; }
+    .panel-head .title { font-weight: 600; }
+    .panel-head .sub { color: var(--muted-foreground); }
+    svg { width: 100%; max-width: 340px; height: auto; user-select: none; }
+    .node-group { cursor: pointer; outline: none; }
+    .node-circle { transition: transform 140ms ease, stroke-width 140ms ease; transform-box: fill-box; transform-origin: center; }
+    .node-group:hover .node-circle { transform: scale(1.1); }
+    .edge-line { transition: opacity 150ms ease, stroke-width 150ms ease; }
+    .inspector {
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--card-border);
+      font-size: 12px; display: flex; flex-direction: column; gap: 4px; min-height: 48px;
+    }
+    .insp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600;
+      background: var(--card); border: 1px solid var(--border);
+    }
+    .insp-title { font-weight: 600; }
+    .insp-meta, .insp-desc { color: var(--muted-foreground); margin: 0; }
+    #btn-both { display: none; }
+    @media (min-width: 640px) { #btn-both { display: inline-flex; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <h1>Kabbalistic Tree of Life vs. CCRU Decimal Numogram</h1>
+      <a class="back" href="/dao/?index=1&amp;plates=signs">← Index</a>
+    </div>
+
+    <div class="controls">
+      <div class="seg" role="tablist" aria-label="Diagram view">
+        <button id="btn-both" type="button">Side-by-Side</button>
+        <button id="btn-tree" type="button">Tree of Life</button>
+        <button id="btn-numo" type="button">Numogram</button>
+      </div>
+      <span class="hint">Click any circle to trace its connections</span>
+    </div>
+
+    <div id="diagrams-grid" class="grid both">
+      <div id="panel-tree" class="panel">
+        <div class="panel-head">
+          <span class="title">Kabbalistic Tree of Life</span>
+          <span class="sub">10 Sephirot · 22 Paths</span>
+        </div>
+        <svg id="svg-tree" viewBox="0 0 340 316" role="img" aria-label="Kabbalistic Tree of Life diagram"></svg>
+      </div>
+
+      <div id="panel-numo" class="panel panel-numo">
+        <div class="panel-head">
+          <span class="title">CCRU Numogram</span>
+          <span class="sub">10 Zones · 5 Syzygies</span>
+        </div>
+        <svg id="svg-numo" viewBox="0 0 320 316" role="img" aria-label="CCRU Numogram diagram"></svg>
+      </div>
+    </div>
+
+    <div id="inspector" class="inspector">
+      <div class="insp-row">
+        <span id="insp-badge" class="badge"></span>
+        <span id="insp-title" class="insp-title"></span>
+        <span id="insp-meta" class="insp-meta"></span>
+      </div>
+      <p id="insp-desc" class="insp-desc"></p>
+    </div>
+  </div>
+
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, text = null) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      if (text !== null) node.textContent = text;
+      return node;
+    }
+
+    const sephirot = [
+      { id: 1, name: 'Keter', en: 'Crown', pillar: 'Balance (Center)', x: 170, y: 34, desc: 'Source of divine emanation above intellect; where creation begins descending.' },
+      { id: 2, name: 'Chokhmah', en: 'Wisdom', pillar: 'Mercy (Right)', x: 250, y: 76, desc: 'First spark of creative force and raw intuition at the top of the Pillar of Mercy.' },
+      { id: 3, name: 'Binah', en: 'Understanding', pillar: 'Severity (Left)', x: 90, y: 76, desc: 'Form, structure, and analysis; shapes raw Wisdom into distinct concepts.' },
+      { id: 4, name: 'Chesed', en: 'Mercy', pillar: 'Mercy (Right)', x: 250, y: 136, desc: 'Unbounded expansion, generosity, and loving-kindness.' },
+      { id: 5, name: 'Gevurah', en: 'Severity', pillar: 'Severity (Left)', x: 90, y: 136, desc: 'Discipline, boundary, judgment, and restraint that checks Chesed.' },
+      { id: 6, name: 'Tiferet', en: 'Beauty', pillar: 'Balance (Center)', x: 170, y: 166, desc: 'Heart of the Tree; harmonizes Mercy and Severity into compassion and truth.' },
+      { id: 7, name: 'Netzach', en: 'Victory', pillar: 'Mercy (Right)', x: 250, y: 208, desc: 'Drive, endurance, instinct, and emotional momentum.' },
+      { id: 8, name: 'Hod', en: 'Splendor', pillar: 'Severity (Left)', x: 90, y: 208, desc: 'Language, intellect, logic, and patterned communication.' },
+      { id: 9, name: 'Yesod', en: 'Foundation', pillar: 'Balance (Center)', x: 170, y: 244, desc: 'Channel that gathers all higher forces and transmits them into reality.' },
+      { id: 10, name: 'Malkhut', en: 'Kingdom', pillar: 'Balance (Center)', x: 170, y: 292, desc: 'The physical world—final receiver of emanation and starting point for ascent.' },
+    ];
+
+    const treePaths = [
+      [1,2],[1,3],[1,6],
+      [2,3],[2,4],[2,6],
+      [3,5],[3,6],
+      [4,5],[4,6],[4,7],
+      [5,6],[5,8],
+      [6,7],[6,8],[6,9],
+      [7,8],[7,9],[7,10],
+      [8,9],[8,10],
+      [9,10]
+    ];
+
+    const zones = [
+      { id: 6, x: 110, y: 46, region: 'Warp', partner: 3, diff: 3, currentTo: 3, tri: 21, gateTo: 3,
+        desc: 'Upper autonomous loop (Warp). Syzygy 6::3 has difference 3, looping into Zone 3; Gate Gt-21 (2+1=3) also returns to 3.' },
+      { id: 3, x: 210, y: 46, region: 'Warp', partner: 6, diff: 3, currentTo: 3, tri: 6, gateTo: 6,
+        desc: 'Warp tractor zone. Difference 6−3=3 feeds straight back here; Gate Gt-06 links to Zone 6, sealing the upper loop.' },
+      { id: 5, x: 96, y: 106, region: 'Time-Circuit', partner: 4, diff: 1, currentTo: 1, tri: 15, gateTo: 6,
+        desc: 'Upper Torque node. Syzygy 5::4 flows via Sink (5−4=1) to Zone 1; Gate Gt-15 (1+5=6) bridges upward into the Warp.' },
+      { id: 4, x: 224, y: 106, region: 'Time-Circuit', partner: 5, diff: 1, currentTo: 1, tri: 10, gateTo: 1,
+        desc: 'Paired with 5 (4+5=9). Together they drive the Sink current (difference 1) down into Zone 1; Gate Gt-10 reduces to 1.' },
+      { id: 1, x: 96, y: 164, region: 'Time-Circuit', partner: 8, diff: 7, currentTo: 7, tri: 1, gateTo: 1,
+        desc: 'Central Torque hub. Receives the Sink current from 5::4, then with partner 8 (8−1=7) drives the current down to Zone 7.' },
+      { id: 8, x: 224, y: 164, region: 'Time-Circuit', partner: 1, diff: 7, currentTo: 7, tri: 36, gateTo: 9,
+        desc: 'Paired with 1 (1+8=9). Gate Gt-36 (3+6=9) opens a downward channel from the Time-Circuit into the bottom Plex.' },
+      { id: 7, x: 96, y: 222, region: 'Time-Circuit', partner: 2, diff: 5, currentTo: 5, tri: 28, gateTo: 1,
+        desc: 'Lower Torque tractor. Receives current from 1::8, then with partner 2 (7−2=5) loops the Hold current back up to Zone 5.' },
+      { id: 2, x: 224, y: 222, region: 'Time-Circuit', partner: 7, diff: 5, currentTo: 5, tri: 3, gateTo: 3,
+        desc: 'Paired with 7 (2+7=9). Gate Gt-03 (1+2=3) jumps upward from the Time-Circuit directly into Zone 3 of the Warp.' },
+      { id: 0, x: 110, y: 280, region: 'Plex', partner: 9, diff: 9, currentTo: 9, tri: 0, gateTo: 0,
+        desc: 'The Flatline / void. Paired with 9 (0+9=9) in the bottom Plex; Gate Gt-00 stays at zero.' },
+      { id: 9, x: 210, y: 280, region: 'Plex', partner: 0, diff: 9, currentTo: 9, tri: 45, gateTo: 9,
+        desc: 'Plex terminal sink (Cthelll). Difference 9−0=9 and Gate Gt-45 (4+5=9) both fold back into Zone 9.' },
+    ];
+
+    const syzygies = [
+      { a: 6, b: 3, region: 'Warp', color: 'var(--chart-3)' },
+      { a: 5, b: 4, region: 'Time-Circuit', color: 'var(--chart-1)' },
+      { a: 1, b: 8, region: 'Time-Circuit', color: 'var(--chart-1)' },
+      { a: 7, b: 2, region: 'Time-Circuit', color: 'var(--chart-1)' },
+      { a: 0, b: 9, region: 'Plex', color: 'var(--chart-4)' },
+    ];
+
+    const state = {
+      view: window.innerWidth >= 640 ? 'both' : 'tree',
+      selected: { type: 'tree', id: 6 }
+    };
+
+    const sephById = Object.fromEntries(sephirot.map(s => [s.id, s]));
+    const zoneById = Object.fromEntries(zones.map(z => [z.id, z]));
+
+    function renderTree() {
+      const svg = document.getElementById('svg-tree');
+      svg.innerHTML = '';
+
+      [
+        { x: 90, label: 'Severity' },
+        { x: 170, label: 'Balance' },
+        { x: 250, label: 'Mercy' },
+      ].forEach(p => {
+        svg.appendChild(el('line', {
+          x1: p.x, y1: 22, x2: p.x, y2: 302,
+          stroke: 'var(--border)', 'stroke-width': 1, 'stroke-dasharray': '2 4', opacity: 0.55
+        }));
+        svg.appendChild(el('text', {
+          x: p.x, y: 13, 'text-anchor': 'middle', 'font-size': '12',
+          fill: 'var(--muted-foreground)'
+        }, p.label));
+      });
+
+      const activeId = state.selected.type === 'tree' ? state.selected.id : null;
+
+      treePaths.forEach(([a, b]) => {
+        const na = sephById[a], nb = sephById[b];
+        const connected = activeId !== null && (a === activeId || b === activeId);
+        svg.appendChild(el('line', {
+          x1: na.x, y1: na.y, x2: nb.x, y2: nb.y,
+          class: 'edge-line',
+          stroke: connected ? 'var(--chart-2)' : 'var(--muted-foreground)',
+          'stroke-width': connected ? 2.4 : 1.3,
+          opacity: activeId === null ? 0.5 : (connected ? 0.95 : 0.22)
+        }));
+      });
+
+      sephirot.forEach(s => {
+        const isSel = activeId === s.id;
+        const isNeighbor = activeId !== null && treePaths.some(([a,b]) => (a===activeId && b===s.id) || (b===activeId && a===s.id));
+        const g = el('g', { class: 'node-group', tabindex: '0', role: 'button', 'aria-label': `${s.id} ${s.name} (${s.en})` });
+        g.addEventListener('click', () => selectNode('tree', s.id));
+        g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectNode('tree', s.id); } });
+
+        g.appendChild(el('circle', {
+          cx: s.x, cy: s.y, r: 15,
+          class: 'node-circle',
+          fill: isSel ? 'var(--chart-2)' : 'var(--card)',
+          stroke: isSel || isNeighbor ? 'var(--chart-2)' : 'var(--foreground)',
+          'stroke-width': isSel ? 2.5 : (isNeighbor ? 2 : 1.4)
+        }));
+
+        g.appendChild(el('text', {
+          x: s.x, y: s.y + 4, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700',
+          fill: isSel ? 'var(--background)' : 'var(--foreground)'
+        }, String(s.id)));
+
+        let lx = s.x + 20, ly = s.y + 4, anchor = 'start';
+        if (s.x < 110) { lx = s.x - 19; anchor = 'end'; }
+        else if (s.x > 230) { lx = s.x + 19; anchor = 'start'; }
+
+        g.appendChild(el('text', {
+          x: lx, y: ly, 'text-anchor': anchor, 'font-size': '12',
+          'font-weight': isSel ? '600' : '400',
+          fill: isSel ? 'var(--foreground)' : 'var(--muted-foreground)'
+        }, s.name));
+
+        svg.appendChild(g);
+      });
+    }
+
+    function renderNumo() {
+      const svg = document.getElementById('svg-numo');
+      svg.innerHTML = '';
+
+      const defs = el('defs');
+      [
+        ['arr-c1', 'var(--chart-1)'],
+        ['arr-c3', 'var(--chart-3)'],
+        ['arr-c4', 'var(--chart-4)'],
+        ['arr-muted', 'var(--muted-foreground)'],
+      ].forEach(([id, color]) => {
+        const m = el('marker', { id, viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse' });
+        m.appendChild(el('path', { d: 'M 0 1 L 9 5 L 0 9 z', fill: color }));
+        defs.appendChild(m);
+      });
+      svg.appendChild(defs);
+
+      [
+        { y: 18, h: 52, label: 'WARP', color: 'var(--chart-3)' },
+        { y: 78, h: 168, label: 'TORQUE', color: 'var(--chart-1)' },
+        { y: 254, h: 52, label: 'PLEX', color: 'var(--chart-4)' },
+      ].forEach(b => {
+        svg.appendChild(el('rect', {
+          x: 8, y: b.y, width: 304, height: b.h, rx: 8,
+          fill: 'var(--card)', stroke: 'var(--border)', 'stroke-width': 1, opacity: 0.45
+        }));
+        svg.appendChild(el('text', {
+          x: 16, y: b.y + 15, 'font-size': '12', 'font-weight': '600', fill: b.color, opacity: 0.9
+        }, b.label));
+      });
+
+      const activeId = state.selected.type === 'numo' ? state.selected.id : null;
+      const activeZone = activeId !== null ? zoneById[activeId] : null;
+
+      [
+        { from: 5, to: 6, d: 'M 96 90 C 96 72, 104 68, 108 62', label: 'Gt-15', lx: 78, ly: 74 },
+        { from: 2, to: 3, d: 'M 239 216 C 282 180, 276 80, 226 52', label: 'Gt-03', lx: 277, ly: 136 },
+        { from: 8, to: 9, d: 'M 224 180 C 236 218, 232 246, 218 266', label: 'Gt-36', lx: 250, ly: 244 },
+      ].forEach(gt => {
+        const hi = activeId === gt.from || activeId === gt.to;
+        svg.appendChild(el('path', {
+          d: gt.d, fill: 'none', stroke: 'var(--muted-foreground)',
+          'stroke-width': hi ? 2 : 1.2, 'stroke-dasharray': '4 3',
+          opacity: activeId === null ? 0.65 : (hi ? 0.95 : 0.25),
+          'marker-end': 'url(#arr-muted)'
+        }));
+        svg.appendChild(el('text', {
+          x: gt.lx, y: gt.ly, 'text-anchor': 'middle', 'font-size': '12',
+          fill: hi ? 'var(--foreground)' : 'var(--muted-foreground)',
+          opacity: activeId === null ? 0.85 : (hi ? 1 : 0.35)
+        }, gt.label));
+      });
+
+      syzygies.forEach(syz => {
+        const za = zoneById[syz.a], zb = zoneById[syz.b];
+        const hi = activeId === syz.a || activeId === syz.b;
+        svg.appendChild(el('line', {
+          x1: za.x + 15, y1: za.y, x2: zb.x - 15, y2: zb.y,
+          stroke: syz.color,
+          'stroke-width': hi ? 3.2 : 2,
+          opacity: activeId === null ? 0.85 : (hi ? 1 : 0.28)
+        }));
+      });
+
+      [
+        { syz: [6,3], to: 3, d: 'M 160 46 C 160 22, 200 22, 206 30', color: 'var(--chart-3)', marker: 'url(#arr-c3)' },
+        { syz: [5,4], to: 1, d: 'M 160 106 C 160 132, 126 144, 111 155', color: 'var(--chart-1)', marker: 'url(#arr-c1)' },
+        { syz: [1,8], to: 7, d: 'M 160 164 C 160 190, 126 202, 111 213', color: 'var(--chart-1)', marker: 'url(#arr-c1)' },
+        { syz: [7,2], to: 5, d: 'M 80 222 C 34 214, 34 114, 79 107', color: 'var(--chart-1)', marker: 'url(#arr-c1)' },
+        { syz: [0,9], to: 9, d: 'M 160 280 C 160 304, 200 304, 206 296', color: 'var(--chart-4)', marker: 'url(#arr-c4)' },
+      ].forEach(c => {
+        const hi = activeId !== null && (c.syz.includes(activeId) || c.to === activeId);
+        svg.appendChild(el('path', {
+          d: c.d, fill: 'none', stroke: c.color,
+          'stroke-width': hi ? 2.5 : 1.6,
+          opacity: activeId === null ? 0.8 : (hi ? 1 : 0.22),
+          'marker-end': c.marker
+        }));
+      });
+
+      zones.forEach(z => {
+        const isSel = activeId === z.id;
+        const isRel = activeZone && (z.id === activeZone.partner || z.id === activeZone.currentTo || z.id === activeZone.gateTo);
+        const col = z.region === 'Warp' ? 'var(--chart-3)' : (z.region === 'Plex' ? 'var(--chart-4)' : 'var(--chart-1)');
+
+        const g = el('g', { class: 'node-group', tabindex: '0', role: 'button', 'aria-label': `Zone ${z.id} (${z.region})` });
+        g.addEventListener('click', () => selectNode('numo', z.id));
+        g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectNode('numo', z.id); } });
+
+        g.appendChild(el('circle', {
+          cx: z.x, cy: z.y, r: 15,
+          class: 'node-circle',
+          fill: isSel ? col : 'var(--card)',
+          stroke: isSel || isRel ? col : 'var(--foreground)',
+          'stroke-width': isSel ? 2.5 : (isRel ? 2 : 1.4)
+        }));
+
+        g.appendChild(el('text', {
+          x: z.x, y: z.y + 4, 'text-anchor': 'middle', 'font-size': '13', 'font-weight': '700',
+          fill: isSel ? 'var(--background)' : 'var(--foreground)'
+        }, String(z.id)));
+
+        svg.appendChild(g);
+      });
+    }
+
+    function renderInspector() {
+      const badge = document.getElementById('insp-badge');
+      const title = document.getElementById('insp-title');
+      const meta = document.getElementById('insp-meta');
+      const desc = document.getElementById('insp-desc');
+
+      if (state.selected.type === 'tree') {
+        const s = sephById[state.selected.id];
+        badge.textContent = `Sephirah ${s.id}`;
+        title.textContent = `${s.name} (${s.en})`;
+        meta.textContent = `· Pillar of ${s.pillar}`;
+        desc.textContent = s.desc;
+      } else {
+        const z = zoneById[state.selected.id];
+        const hi = Math.max(z.id, z.partner), lo = Math.min(z.id, z.partner);
+        badge.textContent = `Zone ${z.id}`;
+        title.textContent = `${z.region} · Syzygy ${z.id}::${z.partner}`;
+        meta.textContent = `· Diff ${hi}−${lo}=${z.diff} → Zone ${z.currentTo} · Gt-${String(z.tri).padStart(2,'0')} → Zone ${z.gateTo}`;
+        desc.textContent = z.desc;
+      }
+    }
+
+    function applyView() {
+      const grid = document.getElementById('diagrams-grid');
+      const pTree = document.getElementById('panel-tree');
+      const pNumo = document.getElementById('panel-numo');
+
+      ['both', 'tree', 'numo'].forEach(k => {
+        document.getElementById(`btn-${k}`).classList.toggle('active', state.view === k);
+      });
+
+      grid.classList.toggle('both', state.view === 'both');
+      pTree.classList.toggle('hidden', state.view === 'numo');
+      pNumo.classList.toggle('hidden', state.view === 'tree');
+    }
+
+    function selectNode(type, id) {
+      state.selected = { type, id };
+      renderTree();
+      renderNumo();
+      renderInspector();
+    }
+
+    document.getElementById('btn-both').addEventListener('click', () => { state.view = 'both'; applyView(); });
+    document.getElementById('btn-tree').addEventListener('click', () => {
+      state.view = 'tree';
+      if (state.selected.type !== 'tree') state.selected = { type: 'tree', id: 6 };
+      applyView(); renderTree(); renderInspector();
+    });
+    document.getElementById('btn-numo').addEventListener('click', () => {
+      state.view = 'numo';
+      if (state.selected.type !== 'numo') state.selected = { type: 'numo', id: 5 };
+      applyView(); renderNumo(); renderInspector();
+    });
+
+    applyView();
+    renderTree();
+    renderNumo();
+    renderInspector();
+  </script>
+</body>
+</html>

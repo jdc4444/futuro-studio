@@ -1,0 +1,345 @@
+{
+ "sha256": "1546cc9382da46b7be3a30d6473b77eee265188d59e01709febbc8b141a4b979",
+ "sections": [
+  {
+   "key": "1.1",
+   "name": "Lebombo · Thaïs",
+   "operation": "Follow a row of cuts or a line that turns back.",
+   "limit": "Record breaks and missing ends separately for the two objects. A count alone gives no unit of time.",
+   "heading": "1.1 The Lebombo Bone (~44,000–42,000 BP) & Thaïs Boustrophedon Bone (~12,000 BP)",
+   "first": 69,
+   "last": 80,
+   "sha256": "7af65d69e584bcb2acefe7f67a04ad4f583dd6fc0cff954fb904e0ebca1cac47"
+  },
+  {
+   "key": "1.2",
+   "name": "Abri Blanchard",
+   "operation": "Trace a bending sequence of incisions and record the change in marks.",
+   "limit": "Check how the sequence was ordered before assigning a phase of the Moon.",
+   "heading": "1.2 Abri Blanchard Engraved Bone Plaque (~32,000–30,000 BP)",
+   "first": 81,
+   "last": 93,
+   "sha256": "f18a8a8884f2a91e3211c3c7e2d07fd9dd207ce34662ed887d073ac369087584"
+  },
+  {
+   "key": "1.3",
+   "name": "Mal’ta",
+   "operation": "Index the pits on each spiral outward from its own centre.",
+   "limit": "Separate visible pits from restored counts and proposed periods.",
+   "heading": "1.3 Mal'ta Mammoth-Ivory Spiral-Pit Plaque (~24,000–23,000 BP)",
+   "first": 94,
+   "last": 109,
+   "sha256": "e33fb3f502e36330411ef5c8b8805e8139bb2246b1d85cd5d8344da3581707a6"
+  },
+  {
+   "key": "1.4",
+   "name": "Ishango",
+   "operation": "Keep rows, groups and gaps intact before adding the cuts.",
+   "limit": "A numerical pattern can support more than one reading.",
+   "heading": "1.4 The Ishango Bone (~20,000 BP)",
+   "first": 110,
+   "last": 128,
+   "sha256": "c2c2a451426a73dc2fa08f64a90811ccaaee50756331beb7427599c3a4d867c2"
+  },
+  {
+   "key": "1.5",
+   "name": "Warren Field",
+   "operation": "Place the pits along an arc and the proposed observer on the ground.",
+   "limit": "Check the horizon, dating and contemporaneity of the pits before assigning months.",
+   "heading": "1.5 Warren Field Mesolithic Lunar-Solar Pit-Arc Monument (~8000 BCE)",
+   "first": 129,
+   "last": 143,
+   "sha256": "f037fdad5c973ec65eed8535ee771878c6f397776ce190e926b0a6275e45bf60"
+  },
+  {
+   "key": "1.6",
+   "name": "Newgrange · Knowth",
+   "operation": "Follow the path of a ray through an opening and along a passage.",
+   "limit": "Test each passage separately against its own horizon and period.",
+   "heading": "1.6 Newgrange (*Brú na Bóinne*) & Knowth Megalithic Passage Tombs (~3200 BCE)",
+   "first": 144,
+   "last": 161,
+   "sha256": "ccb018279297d4b58a15aa5de2c7f1725febe161d1ba3fdab391f83874fd9151"
+  },
+  {
+   "key": "1.7",
+   "name": "Nebra",
+   "operation": "Separate discs, crescents, dots and arcs by construction phase.",
+   "limit": "A later addition cannot determine the purpose of an earlier design by itself.",
+   "heading": "1.7 The Nebra Sky Disc (~1600 BCE)",
+   "first": 162,
+   "last": 183,
+   "sha256": "87d5bd4ad383491868f3eac18bac2868520021af7ee008003c8984de13371172"
+  },
+  {
+   "key": "1.8",
+   "name": "Berlin · Ezelsdorf-Buch",
+   "operation": "Unroll each conical surface into bands and count repeated stamps.",
+   "limit": "The choice of bands to add or omit is part of the hypothesis.",
+   "heading": "1.8 Late Bronze Age Golden Hats (*Goldhüte*: Berlin & Ezelsdorf-Buch, ~1400–800 BCE)",
+   "first": 184,
+   "last": 207,
+   "sha256": "a107c6105a87c7eb13afc28b8986b20a220e396c50e4bbac40464179ce255533"
+  },
+  {
+   "key": "2.1",
+   "name": "Goseck",
+   "operation": "Find lines of sight from an observer through the openings.",
+   "limit": "A measured direction still needs a dated horizon.",
+   "heading": "2.1 Goseck Solar Circle (~4900 BCE)",
+   "first": 210,
+   "last": 223,
+   "sha256": "b8e6f57e755d17effb5eefa976c3e165f2ca913330d680601747458bc952c0d4"
+  },
+  {
+   "key": "2.2",
+   "name": "Nabta Playa",
+   "operation": "Keep pairs of markers and local azimuths in plan.",
+   "limit": "Show positional uncertainty before selecting a sky target.",
+   "heading": "2.2 Nabta Playa Megalithic Calendar Circle (~4800–3600 BCE)",
+   "first": 224,
+   "last": 238,
+   "sha256": "7fbc4d24c3404060c9af2a2e234fadc4db491cd64669d48160dded7cde2ea266"
+  },
+  {
+   "key": "2.3",
+   "name": "Almendres",
+   "operation": "Keep the enclosure and the outlying stone in one surveyed frame.",
+   "limit": "Specify a viewpoint and phase for each alignment.",
+   "heading": "2.3 Almendres Cromlech (*Cromeleque dos Almendres*) & Almendres Menhir (~5300–3500 BCE)",
+   "first": 239,
+   "last": 261,
+   "sha256": "98ccc24c4a0f9873a42432138ec2e94837563898f286290a3e6c21a15ba0eeb0"
+  },
+  {
+   "key": "2.4",
+   "name": "Stonehenge",
+   "operation": "Use separate plans for the holes, the standing stones and the axis.",
+   "limit": "A reconstructed moving counter requires its own evidence.",
+   "heading": "2.4 Stonehenge (~3000–1600 BCE): `56` Aubrey Holes, `30` Sarsens, `19` Bluestones, and the Critical-Latitude `90°` Station Stone Rectangle",
+   "first": 262,
+   "last": 293,
+   "sha256": "def59965db477519127b413852c22001c67e2fb88a0f900077607a20f7f81f9c"
+  },
+  {
+   "key": "2.5",
+   "name": "Chankillo · Cusco",
+   "operation": "Compare the sequence of tower gaps with radial lines between named places.",
+   "limit": "A horizon observation and a ritual route have different units.",
+   "heading": "2.5 Chankillo Thirteen Towers (~300 BCE) & the Cusco Inca *Ceque* Horizon System (~1400–1532 CE)",
+   "first": 294,
+   "last": 315,
+   "sha256": "27c1ec371f0feaf589e1fd52ffad840d5bd6dd2cbe1e701a62ac15e9b57bf182"
+  },
+  {
+   "key": "3.1",
+   "name": "Babylonia · month rules",
+   "operation": "Group wedges by place and write each observation as a conditional instruction.",
+   "limit": "Keep MUL.APIN observations, later schedules and eclipse periods separate.",
+   "heading": "3.1 Babylonian Sexagesimal Place-Value (`[10, 6] = 60`), *MUL.APIN*, *Enūma Anu Enlil*, and the Metonic / Saros / Exeligmos Cycles",
+   "first": 318,
+   "last": 346,
+   "sha256": "b777469ac9201b5a5cdf36ce01d87edfbd2fceec9ff9c31d8134ab647334822a"
+  },
+  {
+   "key": "3.2",
+   "name": "Babylonian ephemerides",
+   "operation": "Apply a step or reverse a linear increment at the tabulated bound.",
+   "limit": "Choose a tablet, a column and a starting value before running it.",
+   "heading": "3.2 Babylonian Mathematical Ephemerides (`ACT`): System A Step Functions, System B Linear Zig-Zags, and Jupiter Trapezoid Integral Calculus",
+   "first": 347,
+   "last": 366,
+   "sha256": "a5fce25eb20cf04660226f806cfc7d8f08986c872635160220abc079d8b6c7ca"
+  },
+  {
+   "key": "3.3",
+   "name": "Yuga · kalpa",
+   "operation": "Compose long durations from named parts.",
+   "limit": "Keep unequal and equal subdivisions as separate textual variants.",
+   "heading": "3.3 Vedic & Siddhāntic *Yuga* / *Kalpa* Nested Cosmic Carry Odometer (`4:3:2:1` vs. Āryabhaṭa’s `4 × 1,080,000` Seam & `000…0` Grand Conjunction Reset)",
+   "first": 367,
+   "last": 409,
+   "sha256": "da296d4443ff7057e2719a3dd4b745eb1bb6d8f8f38b9222f85fed8855fb68cd"
+  },
+  {
+   "key": "3.4",
+   "name": "Maya counts",
+   "operation": "Pair the 13 and 20 cycles, combine with 365 and carry the elapsed count by 20, 18, 20, 20.",
+   "limit": "The conversion to a civil day requires a correlation. The disk is a modern explanatory drawing.",
+   "heading": "3.4 Mayan & Mesoamerican Calendar Gear-Train (*Tzolk'in*, *Haab'*, *Calendar Round*, and the `[20, 18, 20, 20]` Long Count with Zero Shell `𝋠`)",
+   "first": 410,
+   "last": 434,
+   "sha256": "e8d623620330578db994a52206145ed4dfc053e676de8a44eb522a4b2c962809"
+  },
+  {
+   "key": "3.5",
+   "name": "Dresden tables · 819 days",
+   "operation": "Read intervals across table entries and add them to a base date.",
+   "limit": "Keep Venus, eclipses and interpretations of the 819-day count distinct.",
+   "heading": "3.5 Dresden Codex Venus & Eclipse Tables and the `819`-Day *K'awiil* Planetary Synchronization Count",
+   "first": 435,
+   "last": 467,
+   "sha256": "e097035498e176fe977942900f8f164f2afe5f3369c8d9c99ac7f48d791e0bcf"
+  },
+  {
+   "key": "4.1",
+   "name": "Babylonian zodiac",
+   "operation": "Mark twelve equal longitude intervals of 30 degrees.",
+   "limit": "Specify the origin of longitude and epoch. A sign does not fix a month.",
+   "heading": "4.1 Babylonian `12 × 30°` Sidereal Zodiac (~450 / 410 BCE) vs. Hellenistic Tropical Zodiac (Hipparchus ~130 BCE Precession Seam & Ptolemy *Tetrabiblos*)",
+   "first": 483,
+   "last": 496,
+   "sha256": "04e7bb8c3c24f9fdefdc0bf45462006ceb4d6d68c05d278e93a33639340f8d56"
+  },
+  {
+   "key": "4.2",
+   "name": "Egyptian decans · Dendera",
+   "operation": "Compare diagonal star lists with a circular field of figures.",
+   "limit": "The tables and the relief come from different periods and have different layouts.",
+   "heading": "4.2 Egyptian `36` Decans (`36 × 10°` Diagonal Star Clocks, ~2100 BCE) to the Dendera Zodiac Planisphere (~50 BCE)",
+   "first": 497,
+   "last": 512,
+   "sha256": "82cf482d94fc8da6153e5c47f006fb1943873d98cab99f587417ee19ee7e1a83"
+  },
+  {
+   "key": "4.3",
+   "name": "Nakṣatras",
+   "operation": "Subdivide 27 equal sectors into four quarters each.",
+   "limit": "Retain the 28th mansion tradition as a variant.",
+   "heading": "4.3 Indian `27 / 28` *Nakṣatras* (`13°20'`), the `108` *Pāda* (`lcm(12, 27) = 108`) *Mālā* Identity, and the `28th` *Abhijit* Intercalary Seam",
+   "first": 513,
+   "last": 536,
+   "sha256": "eecb20bb89e5956c7eb5b5971e83c51a2dfdbc42f3ad8cea0f2cd5afd22e95aa"
+  },
+  {
+   "key": "4.4",
+   "name": "Chinese lodges · stems and branches",
+   "operation": "Distinguish 28 sky lodges from the simultaneous advance of 10 stems and 12 branches.",
+   "limit": "The civil animal year also needs a New Year boundary.",
+   "heading": "4.4 Chinese `28` *Xiù* (`二十八宿` Equatorial Lodges, `433 BCE`), `4` *Xiàng*, `60` *Gānzhī* (`lcm(10, 12) = 60` Parity Ring), and the *Shìpán* (`式盤`) Two-Layer Cosmic Computer",
+   "first": 537,
+   "last": 561,
+   "sha256": "fb68d1a53918395be4f3b45bdaf5eab4f850bec2e8a238dfa2a9f08a662f62bd"
+  },
+  {
+   "key": "4.5",
+   "name": "Manāzil · Paris Codex",
+   "operation": "Index the sequence of 28 mansions and the proposed sequence of 13 figures separately.",
+   "limit": "A comparison of two partitions supplies no shared epoch.",
+   "heading": "4.5 Arabic `28` *Manāzil al-Qamar* (`28 × 13 + 1 = 365 d`) & Mesoamerican `13`-Constellation Zodiac (*Paris Codex* pp. 23–24)",
+   "first": 562,
+   "last": 578,
+   "sha256": "c3f9097c470b6c13776f49267a2246e3991b5bff635052cc0d7fcf84e4edd372"
+  },
+  {
+   "key": "4.6",
+   "name": "Hellenistic aspects",
+   "operation": "Measure separations on a circle, then subdivide a sign into twelve parts.",
+   "limit": "Geometric angles and astrological readings need separate treatment.",
+   "heading": "4.6 Hellenistic Astrological Polygon Aspects (*Tetrabiblos* I.13), `12 × 12` *Dodecatemoria*, and Diurnal/Nocturnal Lot Parity Algebra",
+   "first": 579,
+   "last": 606,
+   "sha256": "3805fe81018301a0bf711f6b432d4dbaebcc67b1ee9fdb5d4d1a27990868b6ba"
+  },
+  {
+   "key": "5.1",
+   "name": "Jantar Mantar · sites",
+   "operation": "Compare observations at different latitudes against the same table.",
+   "limit": "Keep site, instrument and observation time attached.",
+   "heading": "5.1 The Five-City Masonry Network, *Zīj-i Muḥammad Shāhī*, and the Anti-Pivot-Wear Principle",
+   "first": 609,
+   "last": 628,
+   "sha256": "30d0c94fd529c3a8690a470e749b2252f77508541e174e2cb3fdeb1054d246a3"
+  },
+  {
+   "key": "5.2",
+   "name": "Samrat Yantra",
+   "operation": "Project a shadow onto an equatorial arc to read apparent solar time.",
+   "limit": "Graduation size alone cannot establish achievable accuracy.",
+   "heading": "5.2 *Vrihat Samrat Yantra* (\"Supreme Instrument\"): `27.4 m` Polar-Axis Gnomon & `2-Second` Equatorial Quadrants",
+   "first": 629,
+   "last": 643,
+   "sha256": "cd883cad44b7b6f2b6854a7fe628ec8678242ca4dc01edf271606138c865a165"
+  },
+  {
+   "key": "5.3",
+   "name": "Jai Prakash · Rama",
+   "operation": "Compare a point on a bowl with an altitude and azimuth reading in a cylinder.",
+   "limit": "Account for complementary halves and observer access.",
+   "heading": "5.3 *Jai Prakash Yantra* (\"Light of Jai\") & *Rama Yantra*: Point-Inverted Spherical Coordinate Transformers & the `○ ⊕ ● = 1` Complementary Walk-In Parity Split",
+   "first": 644,
+   "last": 664,
+   "sha256": "788f9f2b88556f22ec520fd13eb39736a32ca280855780f714d51d5c70c9ad1a"
+  },
+  {
+   "key": "5.4",
+   "name": "Rashivalaya · Narivalaya · Misra",
+   "operation": "Identify the selected axis, receiving face and shadow for each instrument.",
+   "limit": "The instrument names have different alignment rules.",
+   "heading": "5.4 *Rashivalaya Yantra* (`12` Ecliptic-Pole Gnomons), *Narivalaya* (`○ → ●` Equinox Switch), and Delhi’s *Misra Yantra*",
+   "first": 665,
+   "last": 686,
+   "sha256": "6c0aef8944b958ba11c9e57e34b0e7f61f1d817ddcfd69028df80729fca2ed7a"
+  },
+  {
+   "key": "6.1",
+   "name": "Greek planetary models",
+   "operation": "Compose rotations about chosen axes and centres.",
+   "limit": "Centre, speed and frame distinguish the models.",
+   "heading": "6.1 Greek Geometric Planetary Kinematics: Eudoxus’s Homocentric `SO(3)` Spheres (`∞` Hippopede) $\\longrightarrow$ Deferent–Epicycle (`2`-Term Fourier `S¹`) $\\longrightarrow$ Ptolemy’s Equant (Empty-Focus `O(e)` Ellipse Match)",
+   "first": 689,
+   "last": 715,
+   "sha256": "efd532caeb3b1618cd44bea23b38912843edf1018a1c78be67bab40f61b24ecb"
+  },
+  {
+   "key": "6.2",
+   "name": "Antikythera",
+   "operation": "Multiply tooth ratios and follow a pointer along a spiral scale.",
+   "limit": "Distinguish surviving teeth and inscriptions from proposed missing parts.",
+   "heading": "6.2 The Antikythera Mechanism (~150–60 BCE) — Bronze Epicyclic Differential, Spiral `S¹` Carry Dials, and Pin-and-Slot Anomaly Computer",
+   "first": 716,
+   "last": 743,
+   "sha256": "b888d63cccea433dc24fdcd1f04da8d9c12d1ee9f964a43cfd5b45c60973816c"
+  },
+  {
+   "key": "6.3",
+   "name": "Astrolabe",
+   "operation": "Project the sky onto a plane and rotate a star map over a latitude plate.",
+   "limit": "A change of latitude changes the plate.",
+   "heading": "6.3 The Planispheric Astrolabe (~150 BCE – 1391 CE): Physical Stereographic Projection `S² \\ {South Pole} → ℝ²`",
+   "first": 744,
+   "last": 768,
+   "sha256": "df660fe143d7273102255078df76655693313178fd97f3b6dcab33127b88406f"
+  },
+  {
+   "key": "6.4",
+   "name": "Geared calendars",
+   "operation": "Follow each wheel to its output pointer and retain each train separately.",
+   "limit": "An extant instrument and a described machine have different evidence.",
+   "heading": "6.4 The Byzantine Geared Sundial-Calendar (~520 CE), al-Bīrūnī’s `8`-Gear *Ḥuqq al-Qamar* (`c. 1000 CE`), and the `1221/22 CE` Isfahan Geared Astrolabe — The Unbroken Bridge to Clockwork",
+   "first": 769,
+   "last": 794,
+   "sha256": "bc8376af211911a6f38c1444ebeb531d19dfad0feeecf802f1f6433cf7204c87"
+  },
+  {
+   "key": "6.5",
+   "name": "Chinese clocks · gnomons",
+   "operation": "Compare a regulated step with the seasonal motion of a shadow.",
+   "limit": "The mechanism, tower and shadow instrument need separate records.",
+   "heading": "6.5 Chinese Mechanical Escapement Clockwork & Giant Masonry Gnomons: Yi Xing (`725 CE`), Su Song’s Kaifeng Astronomical Clock Tower (`1088–1092 CE`), and Guo Shoujing’s `12.8 m` Gaocheng Observatory (`1276 CE`)",
+   "first": 795,
+   "last": 815,
+   "sha256": "750d10a01c5c1aab76f3755b9fee4dbb5e27a0f86da10a047919c11f77e350d3"
+  },
+  {
+   "key": "6.6",
+   "name": "Oceanic navigation",
+   "operation": "Hold a bearing relative to rising or setting stars and shift a reference island in the mental journey.",
+   "limit": "Keep local names, route, navigators and school. An angular reference need not be a calendar.",
+   "heading": "6.6 Micronesian & Polynesian `32`-Star Horizon Compass (*Pāafu*) and *Etak* Moving-Island Angular Carry Navigation",
+   "first": 816,
+   "last": 837,
+   "sha256": "7b9ce1e1dd6be85fcaf002e47ce602e33bf9683f1df204f7998067bd87ff85dd"
+  }
+ ]
+}

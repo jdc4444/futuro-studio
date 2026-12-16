@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>3D Helical Lightning Flash Study (Front Tree vs. Top Triangles)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --background: #0b0b0c;
+      --foreground: #f2f2f3;
+      --muted-foreground: #8e8e96;
+      --card: #151518;
+      --card-border: #2a2a30;
+      --border: #2a2a30;
+      --primary: #f2f2f3;
+      --primary-foreground: #0b0b0c;
+      --chart-1: #4f8cff;
+      --chart-2: #f5a524;
+      --success: #17c964;
+      --warning: #f5a524;
+      --error: #f31260;
+      color-scheme: dark light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff;
+        --foreground: #111113;
+        --muted-foreground: #66666e;
+        --card: #f5f5f7;
+        --card-border: #dcdce2;
+        --border: #dcdce2;
+        --primary: #111113;
+        --primary-foreground: #ffffff;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+    }
+    html, body {
+      background: var(--background) !important;
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+    body > div {
+      max-width: 780px;
+      margin: 16px auto !important;
+      padding: 12px 16px !important;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="/dao/drafts/tw.css">
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-1.5 space-y-1.5 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1">
+        <button id="view3d" class="px-2.5 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)]">3D View</button>
+        <button id="viewFront" class="px-2.5 py-1 rounded border border-[var(--card-border)] text-[var(--muted-foreground)]">Front (Tree)</button>
+        <button id="viewTop" class="px-2.5 py-1 rounded border border-[var(--card-border)] text-[var(--muted-foreground)]">Top (Dual △)</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="spinBtn" class="px-2 py-1 rounded border border-[var(--card-border)]">Auto-Turn: On</button>
+        <button id="replayBtn" class="px-2 py-1 rounded border border-[var(--card-border)]">⚡ Replay</button>
+      </div>
+    </div>
+
+    <div id="wrap" class="w-full">
+      <canvas id="c" class="w-full block cursor-grab"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('wrap');
+
+    // Exact trig coordinates:
+    // Front view (x, y) = classic 3-pillar Tree of Life!
+    // Top view (x, z)   = two interlocking equilateral triangles (Star of David) + center spine!
+    const S3 = Math.sqrt(3) / 2; // 0.866 -> cos(30°), cos(150°)
+    const nodes = [
+      { id: 1,  name: '1',  x:  0.00, y:  1.45, z:  0.00 }, // Keter (center pole top)
+      { id: 2,  name: '2',  x:  S3,   y:  1.02, z:  0.50 }, // Chokhmah (+30°)
+      { id: 3,  name: '3',  x: -S3,   y:  1.02, z:  0.50 }, // Binah (+150°)
+      { id: 4,  name: '4',  x:  S3,   y:  0.34, z: -0.50 }, // Chesed (-30°)
+      { id: 5,  name: '5',  x: -S3,   y:  0.34, z: -0.50 }, // Gevurah (-150°)
+      { id: 6,  name: '6',  x:  0.00, y: -0.02, z:  0.00 }, // Tiferet (exact 3D center!)
+      { id: 7,  name: '7',  x:  S3,   y: -0.46, z:  0.50 }, // Netzach (+30°)
+      { id: 8,  name: '8',  x: -S3,   y: -0.46, z:  0.50 }, // Hod (+150°)
+      { id: 9,  name: '9',  x:  0.00, y: -0.92, z: -1.00 }, // Yesod (-90° apex of △1)
+      { id: 10, name: '10', x:  0.00, y: -1.45, z:  0.00 }, // Malkhut (center pole bottom)
+    ];
+    // Hidden Da'at completes the +90° apex of △2 in Top View!
+    const daat = { x: 0.00, y: 0.68, z: 1.00 };
+
+    const treeEdges = [
+      [1,2],[1,3],[1,6],[2,3],[2,4],[2,6],[3,5],[3,6],
+      [4,5],[4,6],[4,7],[5,6],[5,8],[6,7],[6,8],[6,9],
+      [7,8],[7,9],[7,10],[8,9],[8,10],[9,10]
+    ];
+    // The two interlocking equilateral triangles visible in 3D / Top View:
+    // △A: (+30°, +150°, -90°) -> nodes (2/7, 3/8, 9)
+    // △B: (-30°, -150°, +90°) -> nodes (4, 5, Da'at)
+    const triA = [nodes[1], nodes[2], nodes[8]]; // 2, 3, 9
+    const triB = [nodes[3], nodes[4], daat];     // 4, 5, Da'at
+
+    let yaw = 0.58, pitch = 0.28;
+    let targetYaw = null, targetPitch = null;
+    let autoSpin = true;
+    let prog = 0; // 0..9 lightning segments
+    let hold = 0;
+    let lastTs = null;
+
+    function css(name, fb) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+    }
+
+    function project(p, cx, cy, sc) {
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const x1 = p.x * cyw - p.z * syw;
+      const z1 = p.x * syw + p.z * cyw;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const y2 = p.y * cp - z1 * sp;
+      const z2 = p.y * sp + z1 * cp;
+      const persp = 1 / (1 - z2 * 0.12);
+      return { px: cx + x1 * sc * persp, py: cy - y2 * sc * persp, z: z2 };
+    }
+
+    function setActiveTab(id) {
+      ['view3d', 'viewFront', 'viewTop'].forEach(k => {
+        const b = document.getElementById(k);
+        b.className = k === id
+          ? 'px-2.5 py-1 rounded font-medium bg-[var(--foreground)] text-[var(--background)]'
+          : 'px-2.5 py-1 rounded border border-[var(--card-border)] text-[var(--muted-foreground)]';
+      });
+    }
+
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+
+      if (targetYaw !== null) {
+        yaw += (targetYaw - yaw) * 0.14;
+        pitch += (targetPitch - pitch) * 0.14;
+        if (Math.abs(targetYaw - yaw) < 0.004 && Math.abs(targetPitch - pitch) < 0.004) {
+          yaw = targetYaw; pitch = targetPitch;
+          targetYaw = null; targetPitch = null;
+        }
+      } else if (autoSpin) {
+        yaw += dt * 0.45;
+      }
+
+      if (prog < 9) {
+        prog = Math.min(9, prog + dt * 1.35);
+      } else {
+        hold += dt;
+        if (hold > 1.7) { prog = 0; hold = 0; }
+      }
+
+      const W = Math.max(300, wrap.clientWidth);
+      const H = 245;
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.height = H + 'px';
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = css('--foreground', '#fff');
+      const muted = css('--muted-foreground', '#888');
+      const bg = css('--background', '#000');
+      const boltCol = css('--chart-2', '#f59e0b');
+      const triCol = css('--chart-1', '#3b82f6');
+
+      const cx = W * 0.5, cy = H * 0.50;
+      const sc = Math.min(72, H * 0.30);
+
+      // Central vertical axis pole (1 -> 6 -> 10)
+      const pTop = project({ x: 0, y: 1.55, z: 0 }, cx, cy, sc);
+      const pBot = project({ x: 0, y: -1.55, z: 0 }, cx, cy, sc);
+      ctx.save();
+      ctx.strokeStyle = muted;
+      ctx.globalAlpha = 0.28;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(pTop.px, pTop.py); ctx.lineTo(pBot.px, pBot.py); ctx.stroke();
+      ctx.restore();
+
+      // Highlight the two interlocking 3D triangles (especially clear in 3D & Top View)
+      [triA, triB].forEach((triPts, idx) => {
+        const pp = triPts.map(p => project(p, cx, cy, sc));
+        ctx.save();
+        ctx.strokeStyle = triCol;
+        ctx.globalAlpha = 0.32;
+        ctx.lineWidth = 1.4;
+        if (idx === 1) ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(pp[0].px, pp[0].py);
+        ctx.lineTo(pp[1].px, pp[1].py);
+        ctx.lineTo(pp[2].px, pp[2].py);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 22 Tree paths
+      const byId = Object.fromEntries(nodes.map(n => [n.id, project(n, cx, cy, sc)]));
+      ctx.save();
+      ctx.strokeStyle = muted;
+      ctx.globalAlpha = 0.22;
+      ctx.lineWidth = 1.1;
+      treeEdges.forEach(([a, b]) => {
+        ctx.beginPath();
+        ctx.moveTo(byId[a].px, byId[a].py);
+        ctx.lineTo(byId[b].px, byId[b].py);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // Da'at dashed ghost sphere
+      const pDaat = project(daat, cx, cy, sc);
+      ctx.save();
+      ctx.strokeStyle = muted;
+      ctx.globalAlpha = 0.45;
+      ctx.setLineDash([2, 2]);
+      ctx.beginPath(); ctx.arc(pDaat.px, pDaat.py, 5.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      // 3D Lightning Flash polyline 1 -> 10
+      const seg = Math.min(Math.floor(prog), 8);
+      const frac = prog - seg;
+      ctx.save();
+      ctx.strokeStyle = boltCol;
+      ctx.lineWidth = 2.6;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let i = 0; i <= seg; i++) {
+        const p = byId[i + 1];
+        if (i === 0) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py);
+      }
+      const pA = byId[seg + 1], pB = byId[seg + 2];
+      const hx = pA.px + (pB.px - pA.px) * frac;
+      const hy = pA.py + (pB.py - pA.py) * frac;
+      ctx.lineTo(hx, hy);
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw spheres sorted back-to-front by z depth!
+      const curIdx = prog >= 8.99 ? 9 : Math.floor(prog);
+      const sorted = nodes.map((n, idx) => ({ n, idx, p: byId[n.id] })).sort((a, b) => a.p.z - b.p.z);
+      sorted.forEach(({ n, idx, p }) => {
+        const isCur = idx === curIdx;
+        const isLit = idx <= curIdx;
+        const r = (n.id === 6 || n.id === 10 || n.id === 1) ? 8.5 : 7;
+
+        ctx.beginPath();
+        ctx.arc(p.px, p.py, r, 0, Math.PI * 2);
+        ctx.fillStyle = isCur ? boltCol : (isLit ? fg : bg);
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = isLit ? boltCol : muted;
+        ctx.stroke();
+
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isCur ? bg : (isLit ? bg : fg);
+        ctx.fillText(n.name, p.px, p.py + 4);
+      });
+
+      // Spark tip
+      ctx.beginPath();
+      ctx.arc(hx, hy, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = fg;
+      ctx.fill();
+
+      // Subtle bottom caption
+      ctx.font = '12px sans-serif';
+      ctx.fillStyle = muted;
+      ctx.textAlign = 'center';
+      ctx.fillText('Click "Front (Tree)" vs "Top (Dual △)" — they are two angles of the exact same 3D lightning spiral', cx, H - 8);
+
+      ctx.restore();
+      requestAnimationFrame(tick);
+    }
+
+    document.getElementById('view3d').onclick = () => {
+      setActiveTab('view3d');
+      targetYaw = 0.62; targetPitch = 0.28;
+      autoSpin = true;
+      document.getElementById('spinBtn').textContent = 'Auto-Turn: On';
+    };
+    document.getElementById('viewFront').onclick = () => {
+      setActiveTab('viewFront');
+      autoSpin = false;
+      document.getElementById('spinBtn').textContent = 'Auto-Turn: Off';
+      targetYaw = 0; targetPitch = 0;
+    };
+    document.getElementById('viewTop').onclick = () => {
+      setActiveTab('viewTop');
+      autoSpin = false;
+      document.getElementById('spinBtn').textContent = 'Auto-Turn: Off';
+      targetYaw = 0; targetPitch = Math.PI / 2;
+    };
+    document.getElementById('spinBtn').onclick = (e) => {
+      autoSpin = !autoSpin;
+      targetYaw = null; targetPitch = null;
+      e.target.textContent = autoSpin ? 'Auto-Turn: On' : 'Auto-Turn: Off';
+    };
+    document.getElementById('replayBtn').onclick = () => { prog = 0; hold = 0; };
+
+    let drag = false, lx = 0, ly = 0;
+    canvas.addEventListener('pointerdown', e => {
+      drag = true; lx = e.clientX; ly = e.clientY;
+      autoSpin = false; targetYaw = null; targetPitch = null;
+      document.getElementById('spinBtn').textContent = 'Auto-Turn: Off';
+    });
+    window.addEventListener('pointerup', () => drag = false);
+    window.addEventListener('pointermove', e => {
+      if (!drag) return;
+      yaw += (e.clientX - lx) * 0.012;
+      pitch = Math.max(-1.55, Math.min(1.55, pitch + (e.clientY - ly) * 0.012));
+      lx = e.clientX; ly = e.clientY;
+    });
+
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

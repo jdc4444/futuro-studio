@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#111311" />
+    <title>Hypercube reader · Geometry of Nothing</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="board.css" />
+    <script defer src="frozen-phrases.js"></script>
+    <script defer src="fold.js"></script>
+    <script defer src="codec.js"></script>
+    <script defer src="corpus.js"></script>
+    <script defer src="archive.js"></script>
+    <script defer src="glyph-die.js"></script>
+    <script defer src="board.js"></script>
+  </head>
+  <body>
+    <header class="mast">
+      <div class="brand">
+        <svg aria-hidden="true" viewBox="0 0 32 32">
+          <path
+            d="M5 8 20 4l8 7-1 13-15 4-8-7z M5 8l8 7 15-4 M13 15l-1 13 M20 4l-1 13-15 4 M19 17l8 7"
+          /></svg
+        >Geometry of Nothing
+      </div>
+      <span class="edition"><i></i> Frozen dictionary <strong>v1</strong></span>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <h1>Hypercube reader</h1>
+          <p>Turn the die to read its six faces. Type your own text or choose a corpus record.</p>
+        </div>
+        <button class="outline" id="methodButton" type="button">
+          <span aria-hidden="true">⌘</span> Packet &amp; mapping
+        </button>
+      </div>
+      <div class="console">
+        <section class="instrument panel" aria-label="Packet geometry">
+          <div class="stage-head">
+            <div class="stage-name">
+              <span class="pilot"></span>
+              <h2>Projection</h2>
+            </div>
+            <div class="segments" aria-label="Projection view" id="viewButtons">
+              <button type="button" data-view="5" aria-pressed="true">Glyph die</button
+              ><button type="button" data-view="1" aria-pressed="false">Pips</button
+              ><button type="button" data-view="2" aria-pressed="false">Face</button
+              ><button type="button" data-view="3" aria-pressed="false">Cube</button
+              ><button type="button" data-view="4" aria-pressed="false">4D cube</button>
+            </div>
+          </div>
+          <div id="glyphViewer">
+            <div class="glyph-studio">
+              <canvas id="glyphCanvas" tabindex="0" aria-label="Six-sided glyph die. Drag or use the arrow keys to rotate. Home restores the three-quarter view."></canvas>
+              <div class="glyph-stage-label"><span id="glyphViewLabel">Source text</span><span id="glyphPageLabel"></span></div>
+              <div class="glyph-stage-foot"><span>Drag to turn · tap a face to read it</span><button type="button" id="glyphHome">Reset angle</button></div>
+            </div>
+            <div class="glyph-controls">
+              <label for="glyphMode">Face marks</label>
+              <select id="glyphMode"><option value="text">Text glyphs</option><option value="packet">Encoded packet</option></select>
+              <div class="glyph-pages">
+                <button type="button" id="glyphPrev" aria-label="Previous glyph die">‹</button>
+                <label for="glyphPage">Die</label><input id="glyphPage" type="number" value="1" min="1" aria-label="Glyph die number"><span id="glyphTotal"></span>
+                <button type="button" id="glyphNext" aria-label="Next glyph die">›</button>
+              </div>
+            </div>
+            <div class="glyph-tray" id="glyphFaces" aria-label="Turn a face toward you"></div>
+            <div class="glyph-readout"><span id="glyphReadout" aria-live="polite"></span><span id="glyphKey"></span></div>
+          </div>
+          <div id="packetViewer" hidden>
+          <div
+            class="stage"
+            id="stage"
+            role="group"
+            tabindex="0"
+            aria-label="Cube projection. Use the arrow keys to orbit and Home to reset the camera."
+          >
+            <div class="stage-meta">
+              <span id="viewName">Tesseract</span><span id="viewCounts">16 vertices / 32 edges</span>
+            </div>
+            <svg id="drawing" aria-hidden="true" viewBox="0 0 700 360"></svg>
+            <div class="stage-foot">
+              <span id="stageHint">Drag to orbit</span><span id="dieLegend" hidden></span
+              ><span id="axisLegend"><i></i> W edge</span>
+            </div>
+          </div>
+          <div class="geometry-tools">
+            <div id="throwRow" hidden>
+              <button type="button" id="prevThrow" aria-label="Previous throw">‹</button
+              ><output id="throwState" aria-live="polite"></output
+              ><button type="button" id="nextThrow" aria-label="Next throw">›</button>
+            </div>
+            <div id="angleRow">
+              <label for="angle">XW rotation</label
+              ><input type="range" id="angle" min="-180" max="180" value="0" step="1" /><output
+                for="angle"
+                id="angleValue"
+                >0°</output
+              >
+            </div>
+            <div id="sliceRow" hidden>
+              <label for="slice">Coordinate slice</label
+              ><select id="slice"></select>
+            </div>
+            <button type="button" id="resetView" class="text-btn">Reset view</button>
+          </div>
+          <div class="move-tools" id="moveTools">
+            <span class="move-title">Facet turn</span
+            ><label class="sr" for="turnSide">W layer to turn</label
+            ><select id="turnSide">
+              <option value="1">w = 1</option>
+              <option value="0">w = 0</option></select
+            ><button id="turnLayer" type="button">Turn XY ↺</button
+            ><button type="button" id="undoTurn" disabled>Undo</button
+            ><output id="turnCount" aria-live="polite">Home</output>
+          </div>
+          <div class="bit-board">
+            <div class="board-heading">
+              <h3>Split-flap register</h3>
+              <span id="pageRange"></span>
+            </div>
+            <div id="flaps" class="flaps" aria-label="Sixteen bit addresses"></div>
+            <div class="index-line"><span id="address"></span><span id="bitValue"></span></div>
+          </div>
+          <div class="transport">
+            <button id="play" type="button" aria-label="Play pages">
+              <span aria-hidden="true">▶</span><span id="playLabel">Play</span></button
+            ><button id="prev" type="button" aria-label="Previous page">‹</button
+            ><span class="page-number">Page <output id="pageCount">—</output></span
+            ><button id="next" type="button" aria-label="Next page">›</button
+            ><input id="pageSlider" type="range" min="1" max="1" value="1" aria-label="Packet page" />
+          </div>
+          </div>
+          <details id="foldInspect" class="fold-inspect">
+            <summary>Inspect source fold</summary>
+            <div class="fold-content">
+              <p>
+                Compare opposite layers of the original text bytes. A matching layer collapses onto its
+                representative.
+              </p>
+              <div class="fold-navigation">
+                <label for="sourcePage">Source page</label
+                ><input id="sourcePage" type="number" min="1" step="1" value="1" /><span
+                  id="sourcePageTotal"
+                ></span
+                ><span id="sourceHex"></span>
+              </div>
+              <div class="fold-evidence">
+                <svg aria-hidden="true" id="sourceGraph" viewBox="0 0 260 178"></svg>
+                <dl>
+                  <div>
+                    <dt>Source bits</dt>
+                    <dd id="sourceBits"></dd>
+                  </div>
+                  <div>
+                    <dt>Mask · WZYX</dt>
+                    <dd id="sourceMask"></dd>
+                  </div>
+                  <div>
+                    <dt>Folding axes</dt>
+                    <dd id="sourceAxes"></dd>
+                  </div>
+                  <div>
+                    <dt>Representatives</dt>
+                    <dd id="sourceReps"></dd>
+                  </div>
+                  <div>
+                    <dt>Recovered bits</dt>
+                    <dd id="sourceRecovery"></dd>
+                  </div>
+                </dl>
+              </div>
+              <div class="fold-slider">
+                <label for="foldProgress">Fold geometry</label
+                ><input id="foldProgress" type="range" min="0" max="100" step="1" value="0" /><output
+                  id="foldPercent"
+                  for="foldProgress"
+                  >0%</output
+                >
+              </div>
+              <p id="foldCost"></p>
+            </div>
+          </details>
+        </section>
+        <aside class="inspector panel" aria-label="Text and corpus">
+          <div class="inspector-head">
+            <button id="textTab" type="button" aria-pressed="true">Text</button
+            ><button id="corpusTab" type="button" aria-pressed="false">
+              Corpus<span id="corpusSize"></span>
+            </button>
+          </div>
+          <section id="textPane">
+            <div class="source-label">
+              <label class="section-label" for="source">Source text</label
+              ><button type="button" class="text-btn" id="openFile">Open UTF-8 file</button
+              ><input type="file" id="textFile" accept="text/*,.md,.csv,.json,.log,.svg,.txt" hidden />
+            </div>
+            <textarea id="source" spellcheck="false" placeholder="Type or paste text"></textarea>
+            <div class="verify-row">
+              <div id="verification" role="status"></div>
+              <button type="button" id="foldExample" class="text-btn">Try a fold</button>
+            </div>
+          </section>
+          <section id="corpusPane" hidden>
+            <label class="section-label" for="query">Find a record</label>
+            <input type="search" id="query" placeholder="Title, record ID or rule" autocomplete="off" />
+            <label class="sr" for="statusFilter">Classification</label
+            ><select id="statusFilter">
+              <option value="">All classifications</option>
+            </select>
+            <div class="payload-choice">
+              <label for="recordPayload">Encode</label
+              ><select id="recordPayload">
+                <option value="title">Title</option>
+                <option value="record">Rule record · JSON</option>
+                <option value="archive">Archive record · JSON</option>
+              </select>
+            </div>
+            <div class="results-head"><span id="resultCount" aria-live="polite"></span></div>
+            <div id="results"></div>
+            <button id="more" type="button" class="text-btn" hidden>Show more</button>
+            <p id="archiveLoad" role="status"></p>
+            <div id="recordInfo" hidden>
+              <h3 id="recordTitle"></h3>
+              <p id="recordMeta"></p>
+              <p id="recordNote"></p>
+              <p id="recordSecondary"></p>
+              <p id="recordResidual"></p>
+              <a class="text-btn" id="recordLink">Link to this reading</a>
+              <details id="archiveEvidence" class="sizes">
+                <summary>Archive evidence</summary>
+                <div id="archivePointer"></div>
+                <p id="archiveExcerpt"></p>
+                <p id="archiveSource"></p>
+              </details>
+            </div>
+            <p class="fine">
+              Rule records carry the classification and evidence. Archive records load the exact
+              canonical JSON used in the corpus measurement.
+            </p>
+          </section>
+          <section class="packet-stats">
+            <h3 class="section-label">Packet measurement</h3>
+            <label class="sr" for="encodingChoice">Packet encoding</label
+            ><select id="encodingChoice">
+              <option value="auto">Shortest packet</option>
+              <option value="fold">Force Q4 fold</option>
+              <option id="importMode" value="imported" hidden>As imported</option>
+            </select>
+            <div class="numbers">
+              <div><strong id="sourceBytes">—</strong><small>source bytes</small></div>
+              <span aria-hidden="true">→</span>
+              <div><strong id="packetBytes">—</strong><small>packet bytes</small></div>
+            </div>
+            <dl>
+              <div>
+                <dt>Size change</dt>
+                <dd id="delta">—</dd>
+              </div>
+              <div>
+                <dt>Encoding</dt>
+                <dd id="codecName">—</dd>
+              </div>
+            </dl>
+            <details class="sizes">
+              <summary>Compare encodings</summary>
+              <dl id="candidateSizes"></dl>
+            </details>
+          </section>
+        </aside>
+      </div>
+      <p class="caption" id="packetCaption" hidden>
+        <span aria-hidden="true">◆</span> Select a flap to locate its vertex. The same address follows
+        the bit through every view.
+      </p>
+    </main>
+    <dialog id="method">
+      <article>
+        <div class="dialog-title">
+          <h2>Packet &amp; mapping</h2>
+          <button type="button" id="closeDialog" aria-label="Close">×</button>
+        </div>
+        <p>
+          The glyph die reads faces 1–6 in order: front, right, top, bottom, left, back. Text mode puts
+          one source character cluster on each face. Encoded packet mode writes each framed byte as four base-six
+          digits using ∆ ↻ ○ ∑ ∂ ⊥ for digits 0–5. Continue in face order on the next die.
+          An unused face has no value. The six marks come from frozen Geometry notation; their digit
+          order is a display convention. The packet byte count measures the encoder.
+        </p>
+        <p>
+          Each 4D page holds 16 consecutive packet bits, most significant bit first in each byte. Vertex
+          <em>i</em> carries packet bit <em>16p + i</em>, where page <em>p</em> starts at zero.
+        </p>
+        <code class="formula">i = x + 2y + 4z + 8w</code>
+        <p>
+          The die reads one packet byte in four base-six digits, most significant first. Leading zeroes
+          stay in place. Each throw displays one more pip than its digit, so pips 1–6 encode digits 0–5.
+          For example, byte 255 is 1103 in base six and displays 2, 2, 1, 4 pips. The die follows
+          source-byte order.
+        </p>
+        <p>
+          Each coordinate is 0 or 1. Edges join vertices differing in one coordinate. The face fixes z
+          and w. The cube fixes w. The 4D view rotates the XW plane, projects through the fourth
+          coordinate, then draws the three-dimensional result. Dashed edges connect the two w layers.
+        </p>
+        <p>
+          A facet turn permutes the binary vertex labels on the selected w layer by (x,y) → (1−y,x). The
+          flaps keep source order while their tiles travel to new slots. Undo applies the inverse turn.
+          The repository’s sticker puzzle uses a separate three-valued grid.
+        </p>
+        <p>
+          The Q4 fold encoding reads a full 16-bit source page as a binary function on this graph. A
+          four-bit mask records the axes whose opposite layers agree. It stores one representative bit
+          per surviving vertex and copies an odd final source byte literally.
+        </p>
+        <p>
+          A text file preserves its original UTF-8 line endings and leading byte-order mark. Text edited
+          in the browser uses line feeds. Packet bytes include the header. The frozen-phrase encoding
+          shares the published v1 phrase table with the decoder.
+        </p>
+        <p>
+          Dimmed empty flaps after the packet ends are display padding. Geometry arranges the encoded
+          bits. The complete framed packet below supplies the decoder with all the information it needs.
+        </p>
+        <label class="section-label" for="hexPacket">Packet bytes · hexadecimal</label
+        ><textarea id="hexPacket" spellcheck="false" autocomplete="off"></textarea>
+        <div class="dialog-actions">
+          <button class="outline" id="copyPacket" type="button">Copy hex</button
+          ><button class="primary" id="decodePacket" type="button">Decode hex to text</button>
+        </div>
+        <div id="packetMessage" role="status"></div>
+      </article>
+    </dialog>
+    <noscript>Enable JavaScript to encode text and inspect the cube.</noscript>
+  </body>
+</html>

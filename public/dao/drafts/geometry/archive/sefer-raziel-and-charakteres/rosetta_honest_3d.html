@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rosetta 3D Eigenvector Explorer · Cosine-Normalized Around 0</title>
+<style>
+    :root {
+      --background: #0b0b0c; --foreground: #f2f2f3; --muted-foreground: #9696a0;
+      --card: #151518; --card-border: #26262c; --border: #2e2e36;
+      --primary: #f2f2f3; --primary-foreground: #0b0b0c;
+      --chart-1: #5ea1ff; --chart-2: #f5b942; --chart-3: #c084fc; --chart-4: #fb7185;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #ffffff; --foreground: #111113; --muted-foreground: #5f5f68;
+        --card: #f5f5f7; --card-border: #e4e4ea; --border: #d4d4dc;
+        --primary: #111113; --primary-foreground: #ffffff;
+        --chart-1: #2563eb; --chart-2: #c27803; --chart-3: #7c3aed; --chart-4: #e11d48;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--background) !important; color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased; line-height: 1.45;
+      padding: 20px !important; max-width: 820px; margin-left: auto !important; margin-right: auto !important;
+    }
+    button { font-family: inherit; background: transparent; color: inherit; }
+    .flex { display: flex; } .inline-flex { display: inline-flex; } .block { display: block; }
+    .flex-col { flex-direction: column; } .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; } .justify-between { justify-content: space-between; }
+    .gap-0\.5 { gap: 2px; } .gap-1 { gap: 4px; } .gap-1\.5 { gap: 6px; } .gap-2 { gap: 8px; }
+    .space-y-2 > * + * { margin-top: 8px; } .space-y-2\.5 > * + * { margin-top: 10px; }
+    .p-0 { padding: 0; } .p-0\.5 { padding: 2px; } .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; } .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; } .py-2 { padding-top: 8px; padding-bottom: 8px; }
+    .pb-2 { padding-bottom: 8px; } .pt-2 { padding-top: 8px; } .mx-auto { margin-left: auto; margin-right: auto; }
+    .w-full { width: 100%; } .h-auto { height: auto; } .h-\[306px\] { height: 380px; }
+    .min-w-0 { min-width: 0; } .min-w-\[440px\] { min-width: 440px; } .max-w-\[600px\] { max-width: 600px; }
+    .min-h-\[44px\] { min-height: 44px; } .overflow-x-auto { overflow-x: auto; }
+    .relative { position: relative; } .absolute { position: absolute; }
+    .top-2 { top: 8px; } .left-2\.5 { left: 10px; } .right-2\.5 { right: 10px; }
+    .pointer-events-none { pointer-events: none; } .select-none { user-select: none; }
+    .rounded { border-radius: 4px; } .rounded-md { border-radius: 6px; } .rounded-lg { border-radius: 8px; }
+    .border { border: 1px solid var(--border); } .border-b { border-bottom: 1px solid var(--card-border); }
+    .border-t { border-top: 1px solid var(--card-border); }
+    .bg-\[var\(--card\)\] { background: var(--card); }
+    .bg-\[var\(--primary\)\] { background: var(--primary); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+    .text-xs { font-size: 12px; } .font-medium { font-weight: 500; } .font-semibold { font-weight: 600; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .leading-snug { line-height: 1.375; } p { margin: 0; }
+
+    canvas { cursor: grab; touch-action: none; }
+    canvas:active { cursor: grabbing; }
+    .cbtn { cursor: pointer; transition: all 130ms ease; }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2 min-w-0">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="inline-flex flex-wrap items-center rounded-md border border-[var(--border)] bg-[var(--card)] p-0.5 gap-0.5">
+        <button data-p="all" type="button" class="pbtn cbtn px-2 py-0.5 rounded text-xs font-medium">All Objective</button>
+        <button data-p="ipa" type="button" class="pbtn cbtn px-2 py-0.5 rounded text-xs font-medium">IPA Mouth Only</button>
+        <button data-p="fam" type="button" class="pbtn cbtn px-2 py-0.5 rounded text-xs font-medium">Family Only</button>
+        <button data-p="cog" type="button" class="pbtn cbtn px-2 py-0.5 rounded text-xs font-medium">Strict Cognates</button>
+      </div>
+      <span id="orphan-badge" class="font-mono text-xs text-[var(--muted-foreground)]"></span>
+    </div>
+
+    <!-- 3D Canvas Viewport -->
+    <div class="relative w-full">
+      <canvas id="cv" class="w-full h-[306px] block rounded-lg border border-[var(--card-border)]"></canvas>
+      <div class="pointer-events-none absolute top-2 left-2.5 text-xs text-[var(--muted-foreground)] font-mono">
+        36 Rosetta words · Cosine S · Empty 0 origin · Drag to rotate
+      </div>
+      <div id="eigen-info" class="pointer-events-none absolute top-2 right-2.5 text-xs text-[var(--muted-foreground)] font-mono"></div>
+    </div>
+
+    <!-- Compact Selected-Node Footer -->
+    <div class="pt-1.5 border-t border-[var(--card-border)] text-xs flex flex-col gap-0.5 min-h-[42px]">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+        <span id="sel-badge" class="inline-flex items-center px-1.5 py-0.5 rounded font-mono text-xs font-semibold bg-[var(--card)] border border-[var(--border)]"></span>
+        <span id="sel-neighbors" class="text-xs text-[var(--foreground)] font-mono"></span>
+      </div>
+      <p id="sel-note" class="text-xs text-[var(--muted-foreground)] leading-snug m-0"></p>
+    </div>
+  </div>
+
+  <script>
+    // STRICTLY OBJECTIVE COLUMNS ONLY (IPA onset + Verified Language Family + Strict Dictionary Cognate)
+    const FEATURES = [
+      // 1. Objective Oldest-Attested IPA Onset Features
+      { id: 'pLab', ch: 'ipa', lbl: '[+labial]' },
+      { id: 'pCor', ch: 'ipa', lbl: '[+coronal]' },
+      { id: 'pVel', ch: 'ipa', lbl: '[+velar]' },
+      { id: 'pOpn', ch: 'ipa', lbl: '[+open/glottal]' },
+      { id: 'mStp', ch: 'ipa', lbl: '[+stop]' },
+      { id: 'mFri', ch: 'ipa', lbl: '[+fricative]' },
+      { id: 'mNas', ch: 'ipa', lbl: '[+nasal]' },
+      { id: 'mRho', ch: 'ipa', lbl: '[+rhotic /r/]' },
+      { id: 'mLat', ch: 'ipa', lbl: '[+lateral /l/]' },
+      { id: 'mGld', ch: 'ipa', lbl: '[+vowel/glide]' },
+      { id: 'vVcd', ch: 'ipa', lbl: '[+voiced]' },
+      // 2. Verified Language Families
+      { id: 'fPIE',  ch: 'fam', lbl: 'Indo-European' },
+      { id: 'fSem',  ch: 'fam', lbl: 'Semitic' },
+      { id: 'fSino', ch: 'fam', lbl: 'Sino-Tibetan' },
+      { id: 'fEgy',  ch: 'fam', lbl: 'Egyptian (Afroasiatic)' },
+      { id: 'fBab',  ch: 'fam', lbl: 'Universal Nursery' },
+      // 3. Strict Dictionary Cognates (shared verified root only)
+      { id: 'cEl',   ch: 'cog', lbl: 'Sem *ʔil- (El/Ilah)' },
+      { id: 'cYah',  ch: 'cog', lbl: 'Sem h-w-y (Yah/יהוה)' },
+      { id: 'cAb',   ch: 'cog', lbl: 'Sem *ʔab- (Abba/Abraham)' },
+      { id: 'cDhe',  ch: 'cog', lbl: 'PIE *dʰeh₁- (facere/addere)' },
+      { id: 'cMeh',  ch: 'cog', lbl: 'PIE *méh₁- (Measure/Meter)' },
+      { id: 'cGno',  ch: 'cog', lbl: 'PIE *ǵneh₃- (Gnosis/Know)' },
+    ];
+    const fMap = Object.fromEntries(FEATURES.map(f => [f.id, f]));
+
+    // 32 Attested Rosetta Words from rosetta-tokenization-and-notations.md
+    const TERMS = [
+      // Sino-Tibetan (oldest Baxter-Sagart IPA!)
+      { lbl: '無 *ma',     ipa: '/ma/ (OldCh)',    grp: 'sino', f: ['pLab','mNas','vVcd','fSino'] },
+      { lbl: '道 *lˤuʔ',   ipa: '/lˤ/ (OldCh)',    grp: 'sino', f: ['pCor','mLat','vVcd','fSino'] },
+      { lbl: '反 *panʔ',   ipa: '/p/ (OldCh)',     grp: 'sino', f: ['pLab','mStp','fSino'] },
+      // Semitic
+      { lbl: 'El',         ipa: '/ʔ/ (Sem)',       grp: 'sem',  f: ['pOpn','mStp','fSem','cEl'] },
+      { lbl: 'Ilah',       ipa: '/ʔ/ (Sem)',       grp: 'sem',  f: ['pOpn','mStp','fSem','cEl'] },
+      { lbl: 'Yah',        ipa: '/j/ (Heb)',       grp: 'sem',  f: ['pOpn','mGld','vVcd','fSem','cYah'] },
+      { lbl: 'יהוה',       ipa: '/j/ (Heb)',       grp: 'sem',  f: ['pOpn','mGld','vVcd','fSem','cYah'] },
+      { lbl: 'Abraham',    ipa: '/ʔ/ (Sem)',       grp: 'sem',  f: ['pOpn','mStp','fSem','cAb'] },
+      { lbl: 'Amen',       ipa: '/ʔ/ (Heb)',       grp: 'sem',  f: ['pOpn','mStp','fSem'] },
+      { lbl: 'Belimah',    ipa: '/b/ (Heb)',       grp: 'sem',  f: ['pLab','mStp','vVcd','fSem'] },
+      { lbl: 'Da’at',      ipa: '/d/ (Heb)',       grp: 'sem',  f: ['pCor','mStp','vVcd','fSem'] },
+      { lbl: 'Tiferet',    ipa: '/t/ (Heb)',       grp: 'sem',  f: ['pCor','mStp','fSem'] },
+      { lbl: 'Malkhut',    ipa: '/m/ (Heb)',       grp: 'sem',  f: ['pLab','mNas','vVcd','fSem'] },
+      { lbl: 'Shamayim',   ipa: '/ʃ/ (Heb)',       grp: 'sem',  f: ['pCor','mFri','fSem'] },
+      // Egyptian (Afroasiatic)
+      { lbl: 'Ra',         ipa: '/r/ (Egy)',       grp: 'egy',  f: ['pCor','mRho','vVcd','fEgy'] },
+      { lbl: 'Meh',        ipa: '/m/ (Egy)',       grp: 'egy',  f: ['pLab','mNas','vVcd','fEgy'] },
+      // Universal Nursery Babble
+      { lbl: 'Abba',       ipa: '/a,b/ (Babble)',  grp: 'bab',  f: ['pLab','mStp','vVcd','fBab','cAb'] },
+      { lbl: 'Amma',       ipa: '/a,m/ (Babble)',  grp: 'bab',  f: ['pLab','mNas','vVcd','fBab'] },
+      { lbl: 'Da',         ipa: '/d/ (Babble)',    grp: 'bab',  f: ['pCor','mStp','vVcd','fBab'] },
+      // Indo-European (Sanskrit, Greek, Latin, PIE)
+      { lbl: 'Om/Aum',     ipa: '/oː/ (Skt)',      grp: 'pie',  f: ['pOpn','mGld','vVcd','fPIE'] },
+      { lbl: 'Śūnya',      ipa: '/ɕ/ (Skt)',       grp: 'pie',  f: ['pCor','mFri','fPIE'] },
+      { lbl: 'Rama',       ipa: '/r/ (Skt)',       grp: 'pie',  f: ['pCor','mRho','vVcd','fPIE'] },
+      { lbl: 'Ṛta',        ipa: '/r̩/ (Skt)',       grp: 'pie',  f: ['pCor','mRho','vVcd','fPIE'] },
+      { lbl: 'Brahma',     ipa: '/b/ (Skt)',       grp: 'pie',  f: ['pLab','mStp','vVcd','fPIE'] },
+      { lbl: 'Karma',      ipa: '/k/ (Skt)',       grp: 'pie',  f: ['pVel','mStp','fPIE'] },
+      { lbl: 'Logos',      ipa: '/l/ (Grk)',       grp: 'pie',  f: ['pCor','mLat','vVcd','fPIE'] },
+      { lbl: 'Gnosis',     ipa: '/g/ (Grk)',       grp: 'pie',  f: ['pVel','mStp','vVcd','fPIE','cGno'] },
+      { lbl: '*dwóh₁',     ipa: '/d/ (PIE)',       grp: 'pie',  f: ['pCor','mStp','vVcd','fPIE'] },
+      { lbl: '*dyeu-',     ipa: '/dʲ/ (PIE)',      grp: 'pie',  f: ['pCor','mStp','vVcd','fPIE'] },
+      { lbl: 'Measure',    ipa: '/m/ (*méh₁-)',    grp: 'pie',  f: ['pLab','mNas','vVcd','fPIE','cMeh'] },
+      { lbl: 'Meter',      ipa: '/m/ (*méh₁-)',    grp: 'pie',  f: ['pLab','mNas','vVcd','fPIE','cMeh'] },
+      { lbl: 'facere',     ipa: '/dʰ→f/ (*dʰeh₁-)',grp: 'pie',  f: ['pLab','mFri','fPIE','cDhe'] },
+      { lbl: 'addere',     ipa: '/d/ (*dʰeh₁-)',   grp: 'pie',  f: ['pCor','mStp','vVcd','fPIE','cDhe'] },
+      { lbl: 'Name',       ipa: '/n/ (*h₁nómn̥)',   grp: 'pie',  f: ['pCor','mNas','vVcd','fPIE'] },
+      { lbl: '*ḱerd-',     ipa: '/kʲ/ (PIE)',      grp: 'pie',  f: ['pVel','mStp','fPIE'] },
+      { lbl: 'docēre',     ipa: '/d/ (Lat)',       grp: 'pie',  f: ['pCor','mStp','vVcd','fPIE'] },
+    ];
+
+    const PRESETS = {
+      all: ['ipa','fam','cog'],
+      ipa: ['ipa'],
+      fam: ['fam'],
+      cog: ['cog'],
+    };
+
+    let preset = 'all';
+    let selectedIdx = -1; // -1 = empty 0 origin!
+    let S = [], sharedMat = [], isOrphan = [], eigInfoStr = '';
+    const curPos = TERMS.map(() => [0, 0, 0]);
+    const tgtPos = TERMS.map(() => [0, 0, 0]);
+    let initialized = false, rotY = 0.6, rotX = 0.32, dragging = false, dragStart = null, movedDist = 0;
+
+    function buildCosineS() {
+      const active = new Set(PRESETS[preset]);
+      const N = TERMS.length;
+      S = Array.from({ length: N }, () => new Float64Array(N));
+      sharedMat = Array.from({ length: N }, () => Array.from({ length: N }, () => []));
+      isOrphan = new Array(N).fill(false);
+
+      const activeF = TERMS.map((t, i) => {
+        const list = t.f.filter(id => active.has(fMap[id].ch));
+        if (list.length === 0) isOrphan[i] = true;
+        return list;
+      });
+      for (let i = 0; i < N; i++) {
+        const setI = new Set(activeF[i]), ni = Math.sqrt(activeF[i].length);
+        for (let j = i; j < N; j++) {
+          const nj = Math.sqrt(activeF[j].length);
+          const sh = activeF[j].filter(id => setI.has(id));
+          S[i][j] = S[j][i] = (ni > 0 && nj > 0) ? (sh.length / (ni * nj)) : 0;
+          sharedMat[i][j] = sharedMat[j][i] = sh;
+        }
+      }
+      for (let i = 0; i < N; i++) {
+        if (!isOrphan[i]) {
+          let any = false;
+          for (let j = 0; j < N; j++) if (j !== i && S[i][j] > 0) { any = true; break; }
+          if (!any) isOrphan[i] = true;
+        }
+      }
+    }
+
+    function solveEigen() {
+      const activeIdx = [];
+      for (let i = 0; i < TERMS.length; i++) if (!isOrphan[i]) activeIdx.push(i);
+      const Mlen = activeIdx.length, orphans = TERMS.length - Mlen;
+      document.getElementById('orphan-badge').textContent = `${Mlen} connected · ${orphans} isolated`;
+
+      if (Mlen < 2) {
+        eigInfoStr = 'Too few connected';
+        TERMS.forEach((_, i) => { tgtPos[i] = [0, 0, 0]; });
+        return;
+      }
+
+      const A = Array.from({ length: Mlen }, (_, r) => Float64Array.from(activeIdx, c => S[activeIdx[r]][c]));
+      const rowMean = new Float64Array(Mlen);
+      let grand = 0;
+      for (let i = 0; i < Mlen; i++) { let s = 0; for (let j = 0; j < Mlen; j++) s += A[i][j]; rowMean[i] = s / Mlen; grand += rowMean[i]; }
+      grand /= Mlen;
+      for (let i = 0; i < Mlen; i++) for (let j = 0; j < Mlen; j++) A[i][j] = A[i][j] - rowMean[i] - rowMean[j] + grand;
+
+      const V = Array.from({ length: Mlen }, (_, i) => { const r = new Float64Array(Mlen); r[i] = 1; return r; });
+      for (let iter = 0; iter < 550; iter++) {
+        let p = 0, q = 1, maxV = 0;
+        for (let i = 0; i < Mlen; i++) for (let j = i + 1; j < Mlen; j++) { const v = Math.abs(A[i][j]); if (v > maxV) { maxV = v; p = i; q = j; } }
+        if (maxV < 1e-8) break;
+        const app = A[p][p], aqq = A[q][q], apq = A[p][q];
+        const tau = (aqq - app) / (2 * apq);
+        const t = tau >= 0 ? 1 / (tau + Math.sqrt(1 + tau * tau)) : -1 / (-tau + Math.sqrt(1 + tau * tau));
+        const c = 1 / Math.sqrt(1 + t * t), s = t * c;
+        for (let k = 0; k < Mlen; k++) if (k !== p && k !== q) {
+          const mkp = A[k][p], mkq = A[k][q];
+          A[k][p] = A[p][k] = c * mkp - s * mkq;
+          A[k][q] = A[q][k] = s * mkp + c * mkq;
+        }
+        A[p][p] = c*c*app - 2*s*c*apq + s*s*aqq;
+        A[q][q] = s*s*app + 2*s*c*apq + c*c*aqq;
+        A[p][q] = A[q][p] = 0;
+        for (let k = 0; k < Mlen; k++) {
+          const vkp = V[k][p], vkq = V[k][q];
+          V[k][p] = c * vkp - s * vkq;
+          V[k][q] = s * vkp + c * vkq;
+        }
+      }
+
+      const pairs = Array.from({ length: Mlen }, (_, i) => ({ val: A[i][i], idx: i })).sort((a, b) => b.val - a.val);
+      const totPos = pairs.reduce((acc, p) => acc + Math.max(0, p.val), 0) || 1;
+      const top3 = [pairs[0], pairs[1] || { val: 0, idx: 0 }, pairs[2] || { val: 0, idx: 0 }];
+      const pct = Math.round(((Math.max(0, top3[0].val) + Math.max(0, top3[1].val) + Math.max(0, top3[2].val)) / totPos) * 100);
+      eigInfoStr = `Top 3 PCs: ${pct}% var`;
+
+      const coords = activeIdx.map((_, r) => [
+        V[r][top3[0].idx] * Math.sqrt(Math.max(0, top3[0].val)),
+        V[r][top3[1].idx] * Math.sqrt(Math.max(0, top3[1].val)),
+        V[r][top3[2].idx] * Math.sqrt(Math.max(0, top3[2].val)),
+      ]);
+      let maxR = 1e-6;
+      coords.forEach(([x,y,z]) => { maxR = Math.max(maxR, Math.hypot(x,y,z)); });
+
+      activeIdx.forEach((origIdx, r) => {
+        const ang = origIdx * 2.39996, micro = 0.085;
+        tgtPos[origIdx] = [
+          (coords[r][0] / maxR) * 0.88 + Math.cos(ang) * micro,
+          (coords[r][1] / maxR) * 0.88 + Math.sin(ang * 1.3) * micro,
+          (coords[r][2] / maxR) * 0.88 + Math.sin(ang) * micro,
+        ];
+      });
+
+      let oCount = 0; const oTot = Math.max(1, orphans);
+      for (let i = 0; i < TERMS.length; i++) if (isOrphan[i]) {
+        const a = (oCount / oTot) * Math.PI * 2;
+        tgtPos[i] = [Math.cos(a) * 1.08, -0.96, Math.sin(a) * 1.08];
+        oCount++;
+      }
+    }
+
+    function recompute() {
+      buildCosineS(); solveEigen();
+      if (!initialized) { for (let i = 0; i < TERMS.length; i++) curPos[i] = [...tgtPos[i]]; initialized = true; }
+      document.getElementById('eigen-info').textContent = eigInfoStr;
+    }
+
+    let theme = {};
+    function readTheme() {
+      const cs = getComputedStyle(document.documentElement);
+      const get = (v, fb) => (cs.getPropertyValue(v) || '').trim() || fb;
+      theme = {
+        fg: get('--foreground', '#f2f2f3'), muted: get('--muted-foreground', '#9696a0'),
+        card: get('--card', '#151518'), border: get('--border', '#2e2e36'),
+        c1: get('--chart-1', '#5ea1ff'), c2: get('--chart-2', '#f5b942'),
+        c3: get('--chart-3', '#c084fc'), c4: get('--chart-4', '#fb7185'), c5: get('--chart-5', '#34d399'),
+      };
+    }
+
+    function grpCol(g) {
+      if (g === 'pie') return theme.c1;
+      if (g === 'sem') return theme.c2;
+      if (g === 'sino') return theme.c4;
+      if (g === 'egy') return theme.c5;
+      return theme.c3;
+    }
+
+    const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+    let projected = [];
+
+    function project3D(p, w, h) {
+      const [x, y, z] = p;
+      const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+      const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+      const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+      const fov = 3.3, sc = (Math.min(w, h) * 0.43) * (fov / (fov - z2));
+      return { sx: w / 2 + x1 * sc, sy: h / 2 - y2 * sc, z: z2 };
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = cv.getBoundingClientRect();
+      const w = Math.max(200, rect.width), h = Math.max(200, rect.height);
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const o = project3D([0,0,0], w, h);
+      ctx.save(); ctx.strokeStyle = theme.border; ctx.lineWidth = 1; ctx.setLineDash([3,4]);
+      ctx.font = '12px ui-monospace, monospace'; ctx.fillStyle = theme.muted;
+      [[[1.02,0,0],'PC1'], [[0,1.02,0],'PC2'], [[0,0,1.02],'PC3']].forEach(([p, l]) => {
+        const pt = project3D(p, w, h);
+        ctx.beginPath(); ctx.moveTo(o.sx, o.sy); ctx.lineTo(pt.sx, pt.sy); ctx.stroke();
+        ctx.globalAlpha = 0.65; ctx.fillText(l, pt.sx + 4, pt.sy + 4); ctx.globalAlpha = 1;
+      });
+      ctx.restore();
+
+      // Literal clickable 0 at origin (0,0,0)
+      const zeroSel = selectedIdx === -1;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(o.sx, o.sy, zeroSel ? 8.5 : 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = theme.card; ctx.fill();
+      ctx.lineWidth = zeroSel ? 2.6 : 1.8;
+      ctx.strokeStyle = zeroSel ? theme.fg : theme.muted;
+      ctx.stroke();
+      ctx.font = `${zeroSel ? '700' : '600'} 12px ui-monospace, monospace`;
+      ctx.fillStyle = zeroSel ? theme.fg : theme.muted;
+      ctx.fillText('0', o.sx + (zeroSel ? 12 : 10), o.sy + 4);
+      ctx.restore();
+
+      projected = curPos.map((p, idx) => ({ idx, ...project3D(p, w, h) }));
+
+      const N = TERMS.length;
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+          const cos = S[i][j];
+          if (cos <= 0) continue;
+          const inv = selectedIdx >= 0 && (i === selectedIdx || j === selectedIdx);
+          if (!inv && cos < 0.72) continue;
+          const pi = projected[i], pj = projected[j];
+          const firstCh = fMap[sharedMat[i][j][0]].ch;
+          const col = firstCh === 'ipa' ? theme.c4 : (firstCh === 'fam' ? theme.c1 : theme.c5);
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = inv ? (1.1 + cos * 2) : 0.85;
+          ctx.globalAlpha = inv ? Math.min(0.95, 0.35 + cos * 0.6) : 0.2;
+          ctx.beginPath(); ctx.moveTo(pi.sx, pi.sy); ctx.lineTo(pj.sx, pj.sy); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      const sorted = [...projected].sort((a, b) => a.z - b.z);
+      sorted.forEach(pt => {
+        const t = TERMS[pt.idx], orph = isOrphan[pt.idx];
+        const isSel = pt.idx === selectedIdx;
+        const isNbr = selectedIdx >= 0 && !isSel && S[selectedIdx][pt.idx] > 0;
+        const col = orph ? theme.muted : grpCol(t.grp);
+        const r = isSel ? 7.2 : (isNbr ? 5.2 : (orph ? 3.1 : 4.2));
+
+        ctx.save();
+        ctx.globalAlpha = isSel || isNbr ? 1 : (orph ? 0.32 : Math.max(0.38, Math.min(1, 0.66 + pt.z * 0.34)));
+        ctx.beginPath(); ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2);
+        ctx.fillStyle = isSel ? col : theme.card; ctx.fill();
+        ctx.lineWidth = isSel ? 2.4 : (isNbr ? 1.9 : 1.3);
+        ctx.strokeStyle = col; ctx.stroke();
+
+        ctx.font = `${isSel || isNbr ? '600' : '400'} 12px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.fillStyle = isSel || isNbr ? theme.fg : theme.muted;
+        ctx.fillText(t.lbl, pt.sx + r + 3.5, pt.sy + 4);
+        ctx.restore();
+      });
+    }
+
+    function updateFooter() {
+      if (selectedIdx === -1) {
+        document.getElementById('sel-badge').textContent = '0 · Empty Origin (||v|| = 0)';
+        document.getElementById('sel-neighbors').textContent = 'Colors: Blue=PIE · Gold=Semitic · Rose=Sino-Tibetan · Green=Egyptian · Purple=Babble';
+        document.getElementById('sel-note').textContent =
+          'Click any Rosetta word (try 無 *ma, 道 *lˤuʔ, Brahma, Abraham, or Karma) and switch between IPA Mouth Only, Family Only, and Strict Cognates.';
+        return;
+      }
+      const t = TERMS[selectedIdx];
+      document.getElementById('sel-badge').textContent = `${t.lbl} · ${t.ipa}`;
+      const nbrs = [];
+      for (let j = 0; j < TERMS.length; j++) if (j !== selectedIdx && S[selectedIdx][j] > 0) nbrs.push({ lbl: TERMS[j].lbl, cos: S[selectedIdx][j] });
+      nbrs.sort((a, b) => b.cos - a.cos);
+      document.getElementById('sel-neighbors').textContent = nbrs.length
+        ? 'Top cosine: ' + nbrs.slice(0, 6).map(n => `${n.lbl}(${n.cos.toFixed(2)})`).join(' · ')
+        : 'Isolated orphan (0.00 overlap in this channel).';
+
+      const active = new Set(PRESETS[preset]);
+      const cols = t.f.filter(id => active.has(fMap[id].ch)).map(id => fMap[id].lbl);
+      document.getElementById('sel-note').textContent = cols.length
+        ? `Objective features: ${cols.join(', ')}.`
+        : `Zero active features in "${preset}" — placed on the outer orphan ring.`;
+    }
+
+    function syncBtns() {
+      document.querySelectorAll('.pbtn').forEach(b => {
+        const on = b.dataset.p === preset;
+        b.classList.toggle('bg-[var(--primary)]', on);
+        b.classList.toggle('text-[var(--primary-foreground)]', on);
+        b.classList.toggle('text-[var(--muted-foreground)]', !on);
+      });
+    }
+
+    function animate() {
+      if (!dragging) rotY += 0.0028;
+      for (let i = 0; i < TERMS.length; i++)
+        for (let k = 0; k < 3; k++) curPos[i][k] += (tgtPos[i][k] - curPos[i][k]) * 0.12;
+      draw();
+      requestAnimationFrame(animate);
+    }
+
+    cv.addEventListener('pointerdown', e => { dragging = true; movedDist = 0; dragStart = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', e => {
+      if (!dragging || !dragStart) return;
+      const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
+      movedDist += Math.hypot(dx, dy);
+      rotY += dx * 0.008; rotX = Math.max(-1.25, Math.min(1.25, rotX + dy * 0.008));
+      dragStart = { x: e.clientX, y: e.clientY };
+    });
+    cv.addEventListener('pointerup', e => {
+      if (movedDist < 6) {
+        const rect = cv.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        const oPt = project3D([0, 0, 0], rect.width, rect.height);
+        let best = -2, bestD = 22;
+        if (Math.hypot(oPt.sx - mx, oPt.sy - my) < bestD) { bestD = Math.hypot(oPt.sx - mx, oPt.sy - my); best = -1; }
+        projected.forEach(pt => { const d = Math.hypot(pt.sx - mx, pt.sy - my); if (d < bestD) { bestD = d; best = pt.idx; } });
+        if (best >= -1) { selectedIdx = best; updateFooter(); }
+      }
+      dragging = false;
+    });
+
+    document.querySelectorAll('.pbtn').forEach(b => b.addEventListener('click', () => { preset = b.dataset.p; recompute(); syncBtns(); updateFooter(); }));
+    window.addEventListener('themechange', () => { readTheme(); draw(); });
+
+    readTheme();
+    recompute();
+    syncBtns();
+    updateFooter();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import {workingPlates, plateGroups} from './working-plates.js';
 import {createCarryVerse} from './carry-verse.js';
 import {createMandarin} from './mandarin.js';
 import {studies as changes, hexagrams, changeLine} from './changes.js';
@@ -31,6 +32,7 @@ const moduleGroups = [
   ['harp', harpStudies],
   ['vortex-lightning', vortexStudies],
   ['gears-and-rays', gearRayStudies],
+  ['working-plates', workingPlates],
 ];
 const moduleOf = new Map();
 for (const [modName, list] of moduleGroups) {
@@ -39,6 +41,8 @@ for (const [modName, list] of moduleGroups) {
 
 const collections = [
   ['all', 'All figures', null],
+  ['plates', 'Working plates', new Set(workingPlates.map(s => s.id))],
+  ...plateGroups,
   ['spheres', 'Spheres', new Set(spheres.map(s => s.id))],
   ['counters', 'Counters', new Set(counters.map(s => s.id))],
   ['lattices', 'Lattices', new Set(lattices.map(s => s.id))],
@@ -286,19 +290,26 @@ function studyInfo(s) {
     is3DStudy(base),
     (v.note || '') + ' ' + (v.framing || '')
   );
+  if (base.href && base.standalone) {
+    info.isDraft = true;
+    info.dimLabel = base.group;
+  }
   infoCache.set(base.id, info);
   return info;
 }
 
 // ── Organization State: Scope (Canon vs All vs Drafts), Order Mode & Rule-Bit Filters ──
-let activeScope = 'canon';
+const plateRequest = new URLSearchParams(location.search).get('plates');
+const initialCollection = plateRequest === 'all' ? 'plates' :
+  plateGroups.find(([id]) => id === 'plates-' + plateRequest)?.[0];
+let activeScope = initialCollection ? 'drafts' : 'canon';
 let activeOrderMode = 'created';
 try {
   const savedOrder = localStorage.getItem('dao-order');
   if (ORDER_MODES.some(m => m.key === savedOrder)) activeOrderMode = savedOrder;
 } catch {}
 let activeRuleMask = 0;
-let activeCollection = 'all';
+let activeCollection = initialCollection || 'all';
 let draftParentFilter = null;
 
 function compareStudies(a, b) {
@@ -660,7 +671,6 @@ function showPanel(next, restore = false, keepSearchFocus = false) {
     buildIndex();
     sortLibraryDom();
     filterLibrary();
-    updateLibraryReadout(selected);
     if (!keepSearchFocus) {
       const el = $('index').querySelector('[aria-current="true"]:not([hidden])');
       if (el) { el.focus({preventScroll: true}); el.scrollIntoView({block: 'center'}); }
@@ -808,7 +818,7 @@ function updateHistory() {
 
 function select(id, mode = 'push', keepSheet = false) {
   if (byId.get(id)?.standalone) {
-    const path = '/dao/' + id + '/';
+    const path = byId.get(id).href || '/dao/' + id + '/';
     if (mode === 'none') location.replace(path); else location.assign(path);
     return;
   }
@@ -997,6 +1007,7 @@ function updateLibraryReadout(studyOrId) {
   if (!readout) return;
   const s = typeof studyOrId === 'string' ? byId.get(studyOrId) : (byId.get(studyOrId?.id) || studyOrId);
   if (!s) { readout.textContent = ''; return; }
+  if (s.href) { readout.textContent = s.title + ' · ' + s.group; return; }
   const info = studyInfo(s);
   let suffix = '';
   if (info.isDraft && info.draftOf && byId.has(info.draftOf)) {
@@ -1045,7 +1056,10 @@ function syncOrgControls() {
   const tabsEl = $('library-tabs');
   if (tabsEl) {
     for (const t of tabsEl.children) {
-      t.setAttribute('aria-selected', String(t.dataset.collection === activeCollection));
+      const key = t.dataset.collection;
+      const plates = activeCollection.startsWith('plates') || activeScope === 'drafts';
+      if (key !== 'plates' && key !== 'all') t.hidden = key.startsWith('plates-') !== plates;
+      t.setAttribute('aria-selected', String(key === activeCollection));
     }
   }
   const q = ($('dao-search')?.value || '').trim();
@@ -1112,7 +1126,7 @@ function filterLibrary() {
     $('library-count').textContent = String(count);
   }
   syncOrgControls();
-  if (terms.length && firstVisibleId) updateLibraryReadout(firstVisibleId);
+  updateLibraryReadout(!terms.length && selected && !entryMap.get(selected.id)?.hidden ? selected : firstVisibleId);
   scheduleThumbnailPaint();
 }
 
@@ -1142,6 +1156,8 @@ function buildIndex() {
       btn.setAttribute('aria-pressed', String(key === activeScope));
       btn.onclick = () => {
         activeScope = key;
+        if ((key === 'canon' && activeCollection.startsWith('plates')) ||
+            (key === 'drafts' && !activeCollection.startsWith('plates'))) activeCollection = 'all';
         draftParentFilter = null;
         filterLibrary();
       };
@@ -1208,6 +1224,8 @@ function buildIndex() {
       tab.textContent = label;
       tab.setAttribute('aria-selected', String(id === activeCollection));
       tab.onclick = () => {
+        if (id.startsWith('plates')) activeScope = 'drafts';
+        else if (activeCollection.startsWith('plates')) activeScope = 'all';
         activeCollection = id;
         draftParentFilter = null;
         filterLibrary();
@@ -1239,6 +1257,7 @@ function buildIndex() {
       s.id,
       s.title,
       s.group || '',
+      s.keywords || '',
       s.source || '',
       s.details || '',
       view.note || '',
@@ -1253,7 +1272,7 @@ function buildIndex() {
     if (s.standalone) {
       const link = document.createElement('a');
       link.className = 'entry original-entry';
-      link.href = '/dao/' + s.id + '/';
+      link.href = s.href || '/dao/' + s.id + '/';
       link.dataset.id = s.id;
       link.dataset.search = searchText;
       name(link, s.title);
@@ -1793,4 +1812,5 @@ if (initParams.get('q') && searchInput) {
   showPanel('library', false, false);
 } else if (selected && initParams.get('index') === '1') {
   showPanel('library');
+  if (initialCollection) $('library-tabs').querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }

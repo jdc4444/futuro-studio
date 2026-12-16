@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>One dot on carry</title><style>:root{--foreground:#151515;--background:white;--muted-foreground:#666}body{max-width:48rem;margin:auto;padding:1rem;color:var(--foreground);background:var(--background);font:1rem/1.5 system-ui,sans-serif}.viz-row,.viz-controls{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}svg{display:block;width:100%}button,input{font:inherit}input[type=range]{accent-color:#222}h3{font-weight:500}</style><body><div id="seven-eight-carry-cut">
+  <h3>Seven dots in space · eight ticks in time</h3>
+  <svg class="scene" role="img" aria-label="A central open dot and six solid neighbors inside two tetrahedra. A ring steps between the eight corners. On the eighth tick the whole cluster is replaced by its filled center."></svg>
+  <div class="caption" aria-live="polite"></div>
+  <div class="marks" aria-hidden="true"></div>
+  <div class="viz-row playrow">
+    <button type="button" class="btn btn-primary play">Play</button>
+    <label class="form-label scrub">Scrub <input class="form-range" type="range" min="0" max="1000" value="0"></label>
+    <output class="tabular-nums"></output>
+  </div>
+</div>
+<style>
+#seven-eight-carry-cut .scene{display:block;width:100%}
+#seven-eight-carry-cut .caption{text-align:center;min-height:1.5em}
+#seven-eight-carry-cut .marks{display:flex;justify-content:center;gap:.6em;margin:.6em auto 1em}
+#seven-eight-carry-cut .marks span{width:.52em;height:.52em;border:1px solid var(--foreground);border-radius:50%}
+#seven-eight-carry-cut .marks span.done{background:var(--foreground)}
+#seven-eight-carry-cut .playrow{align-items:center}
+#seven-eight-carry-cut .scrub{flex:1;min-width:80px}
+#seven-eight-carry-cut output{white-space:nowrap;font-family:monospace}
+</style>
+<script>
+(()=>{
+const root=document.getElementById("seven-eight-carry-cut");
+const scene=root.querySelector(".scene"), play=root.querySelector(".play"), slider=root.querySelector("input");
+const caption=root.querySelector(".caption"), readout=root.querySelector("output"), marks=root.querySelector(".marks");
+const fg="var(--foreground)",bg="var(--background)",soft="var(--muted-foreground)";
+const corners=Array.from({length:8},(_,i)=>[i>>2,(i>>1)&1,i&1].map(b=>2*b-1));
+const six=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+const dots=Array.from({length:8},()=>marks.appendChild(document.createElement("span")));
+const beat=740,end=8*beat;
+let time=0,frame=0,running=false,start=0;
+function shape(tag,attrs){
+  const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(const [key,v] of Object.entries(attrs))node.setAttribute(key,v);
+  scene.appendChild(node);
+}
+function line(a,b,stroke,width,dash,opacity){
+  shape("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke,"stroke-width":width,"stroke-dasharray":dash,opacity});
+}
+function circle(p,r,fill,stroke,width){
+  shape("circle",{cx:p[0],cy:p[1],r,fill,stroke,"stroke-width":width});
+}
+function draw(){
+  const w=Math.max(220,Math.round(scene.getBoundingClientRect().width)),h=Math.min(385,Math.round(.88*w));
+  const n=Math.min(8,Math.floor(time/beat)),carried=n===8;
+  const unit=Math.min(.268*w,.282*h),mid=[w/2,h/2];
+  const angle=.55,elev=.38;
+  function project([x,y,z]){
+    return [mid[0]+unit*(x*Math.cos(angle)+y*Math.sin(angle)),
+      mid[1]-unit*(Math.cos(elev)*z+Math.sin(elev)*(y*Math.cos(angle)-x*Math.sin(angle)))];
+  }
+  scene.style.height=h+"px";scene.setAttribute("viewBox","0 0 "+w+" "+h);scene.replaceChildren();
+  const ps=corners.map(project),facePoints=six.map(project);
+  if(!carried){
+    for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){
+      const d=corners[i].filter((v,k)=>v!==corners[j][k]).length;
+      const odd=corners[i].filter(x=>x===1).length%2;
+      if(d===1)line(ps[i],ps[j],soft,.8,"",.33);
+      if(d===2)line(ps[i],ps[j],soft,1,odd?"3 4":"",.62);
+    }
+    facePoints.forEach(p=>line(mid,p,fg,1,"",.65));
+    const active=ps[n%8];
+    circle(active,8,"none",fg,1.8);
+    facePoints.forEach(p=>circle(p,4.8,fg,fg,1));
+  }
+  circle(mid,7,carried?fg:bg,fg,2);
+  dots.forEach((dot,i)=>dot.classList.toggle("done",i<n));
+  const status=n===0?"Six neighbors around one open center":carried?"One at the next scale":"Tick "+n+" of 8";
+  if(caption.textContent!==status)caption.textContent=status;
+  readout.textContent=(carried?"1":"0")+" │ "+(n%8).toString(2).padStart(3,"0");
+  slider.value=Math.round(1000*time/end);
+  slider.setAttribute("aria-valuetext",status+"; "+readout.textContent);
+}
+function stop(){running=false;cancelAnimationFrame(frame);play.textContent=time>=end?"Replay":"Play"}
+function step(stamp){
+  if(!running)return;
+  time=Math.min(end,stamp-start);draw();
+  if(time>=end){stop();return}
+  frame=requestAnimationFrame(step);
+}
+play.onclick=()=>{
+  if(running){stop();return}
+  if(time>=end)time=0;
+  running=true;start=performance.now()-time;play.textContent="Pause";draw();frame=requestAnimationFrame(step);
+};
+slider.oninput=()=>{time=Number(slider.value)*end/1000;stop();draw()};
+new ResizeObserver(draw).observe(root);
+draw();
+})();
+</script>
+</body></html>
