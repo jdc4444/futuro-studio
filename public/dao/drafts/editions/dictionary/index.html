@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#000000" />
+  <title>The Jazz Carry · 64-Word Zigzag Dictionary — Dao · Futuro</title>
+  <style>@font-face{font-family:Raleway;src:url(/fonts/book-raleway.woff2)}
+    :root {
+      color-scheme: dark;
+      --ink: #f4f5f1; --stage: #000000; --mute: #aaaaaa;
+      --background: #000000; --foreground: #f4f5f1; --muted-foreground: #aaaaaa;
+      --border: #26262a; --card: rgba(14, 14, 16, 0.92);
+      font: 14px Raleway, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      background: #000; color: var(--ink);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow: hidden; background: #000; color: var(--ink); }
+    #world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+    #world:active { cursor: grabbing; }
+    #register {
+      position: fixed; z-index: 4; top: max(12px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left));
+      display: flex; gap: 0.65em; align-items: center; color: #ccc; font-variant-numeric: tabular-nums; font-size: 12.5px;
+    }
+    #binary-dots { letter-spacing: 0.08em; color: #fff; font-family: ui-monospace, Menlo, monospace; }
+    #act-bar {
+      position: fixed; z-index: 4; top: max(11px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
+      display: flex; gap: 8px; align-items: center;
+    }
+    select, .pill {
+      background: #0b0b0d; color: var(--ink); border: 1px solid var(--border); border-radius: 6px;
+      padding: 4px 8px; font: inherit; font-size: 12px; cursor: pointer;
+    }
+    #sense-card {
+      position: fixed; z-index: 5; top: 48px; right: 14px; width: min(350px, calc(100vw - 28px));
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 11px 13px;
+      font-size: 12.5px; line-height: 1.45; backdrop-filter: blur(8px);
+    }
+    #sense-card[hidden] { display: none; }
+    #caption {
+      position: fixed; z-index: 3; inset: auto 8% max(13%, 72px); text-align: center;
+      white-space: pre-line; pointer-events: none; font-size: clamp(13px, 1.3vw, 17px); line-height: 1.45;
+    }
+    .dock {
+      position: fixed; z-index: 4; bottom: max(12px, env(safe-area-inset-bottom)); left: 50%;
+      transform: translateX(-50%); display: flex; gap: 4px; align-items: center;
+      background: rgba(12, 12, 14, 0.85); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px;
+    }
+    .dock button {
+      all: unset; box-sizing: border-box; display: inline-grid; place-items: center;
+      min-width: 34px; min-height: 34px; padding: 0 6px; color: #aaa; cursor: pointer; font-size: 12px; border-radius: 6px;
+    }
+    .dock button:hover, .dock button[aria-pressed="true"] { color: #fff; background: #1a1a1f; }
+    .dock svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .mute { color: var(--mute); }
+  </style>
+</head>
+<body>
+  <canvas id="world" tabindex="0"></canvas>
+  <output id="register">
+    <span id="binary-dots">○○ ○○ ○○</span>
+    <span id="pair-bits" class="mono mute">00 00 00</span>
+    <span id="sync-pill" class="pill mono">origin ○</span>
+    <button id="check-badge" type="button" class="pill mono" style="color:#58a882">7/7 PASS</button>
+  </output>
+  <div id="act-bar">
+    <select id="chorus-select" aria-label="Jump to chorus">
+      <option value="0">0–15 · Core &amp; Split Senses (1× / −2×)</option>
+      <option value="16">16–31 · Leap Over Wall: Way Library (+4×)</option>
+      <option value="32">32–47 · Geometry &amp; 8-Rung Ladder (+4×)</option>
+      <option value="48">48–63 · Readings, ┤ Seams &amp; Turn Game (+4×)</option>
+      <option value="64">64–67 · All 64 Fold Back Home (→ ○)</option>
+    </select>
+  </div>
+  <aside id="sense-card" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--border)">
+      <div><strong id="card-sense"></strong> <span id="card-kind" class="mono mute" style="font-size:11px"></span></div>
+      <button id="card-close" type="button" style="all:unset;cursor:pointer;color:#aaa;padding:2px 6px">✕</button>
+    </div>
+    <div style="display:grid;gap:4px">
+      <div><span class="mute">1. Meaning:</span> <span id="card-plain"></span></div>
+      <div><span class="mute">2. Earlier Zigzag / Outside:</span> <span id="card-deps" class="mono"></span></div>
+      <div><span class="mute">3. Form &amp; Step Size:</span> <span id="card-formula" class="mono"></span></div>
+      <div><span class="mute">4. Check &amp; /dao/:</span> <span id="card-witness" class="mono"></span></div>
+      <div><span class="mute">5. First Bead:</span> <span id="card-bead"></span></div>
+      <div><span class="mute">6. Precedent &amp; Seam:</span> <span id="card-prec"></span></div>
+    </div>
+  </aside>
+  <div id="caption"></div>
+  <nav class="dock" aria-label="Viewer">
+    <button id="btn-prev" type="button" title="Previous beat"><svg viewBox="0 0 20 20"><path d="m13 5-5 5 5 5M6 5v10"/></svg></button>
+    <button id="btn-play" type="button" title="Play / Pause">
+      <svg id="ico-play" viewBox="0 0 20 20"><path d="M7 4v12l9-6z" fill="currentColor" stroke="none"/></svg>
+      <svg id="ico-pause" viewBox="0 0 20 20" style="display:none"><path d="M7 4v12m6-12v12" stroke-width="2.4"/></svg>
+    </button>
+    <button id="btn-next" type="button" title="Next beat"><svg viewBox="0 0 20 20"><path d="m7 5 5 5-5 5m2-10v10"/></svg></button>
+    <button id="btn-four" type="button" title="Leap to next carry (+4)" class="mono">+4</button>
+    <button id="btn-sixteen" type="button" title="Big scale leap (+16)" class="mono">+16</button>
+    <button id="btn-fulltrail" type="button" aria-pressed="true">Zigzag</button>
+    <button id="btn-chords" type="button" aria-pressed="true">Chords</button>
+    <button id="btn-sound" type="button" aria-pressed="false" title="256 Hz Pythagorean 3:2 carry chords">♪</button>
+    <button id="btn-reset" type="button" title="Reset"><svg viewBox="0 0 20 20"><path d="M4 8a6.4 6.4 0 1 1 0 5M4 3v5h5"/></svg></button>
+  </nav>
+  <script>
+    // 1. Exact kernel.js Counter + leap-across (-2)^k tetrahedral geometry (wheel.js + counters.js)
+  class Counter {
+    constructor(v = 0n) { this.set(v); }
+    set(v) { this.value = BigInt(v); this.bits = [...this.value.toString(2)].reverse().map(Number); }
+    next() { let i = 0; while (this.bits[i] === 1) this.bits[i++] = 0; this.bits[i] = 1; this.value += 1n; }
+    sample(p) { return Number(this.value % BigInt(p)); }
+  }
+
+  const PAL = {
+    blue: '#518bdc', gold: '#d89a43', carryGold: '#e4aa71',
+    jade: '#58a882', coral: '#d46a6a', violet: '#9673d4', cyan: '#38bdf8', pink: '#e879a8'
+  };
+
+  // Unit tip-down regular tetrahedron from futuro.studio/dao/leap-across/ (wheel.js:176)
+  const TIP = [[0, 0, 0]].concat([0, 1, 2].map(i => {
+    const ang = Math.PI / 2 + i * 2 * Math.PI / 3;
+    return [Math.cos(ang) / Math.sqrt(3), Math.sqrt(2 / 3), Math.sin(ang) / Math.sqrt(3)];
+  }));
+
+  const digits4 = n => [n % 4, Math.floor(n / 4) % 4, Math.floor(n / 16) % 4];
+  const pairBits = n => {
+    const d = digits4(n);
+    return [d[2], d[1], d[0]].map(x => x.toString(2).padStart(2, '0')).join(' ');
+  };
+  const pairDots = n => {
+    const d = digits4(n);
+    return [d[2], d[1], d[0]].map(x => ((x & 2) ? '●' : '○') + ((x & 1) ? '●' : '○')).join(' ');
+  };
+  function stationPos(n) {
+    const d = digits4(n), p = [0, 0, 0];
+    for (let k = 0; k < 3; k++) {
+      const s = (-2) ** k, t = TIP[d[k]];
+      p[0] += t[0] * s; p[1] += t[1] * s; p[2] += t[2] * s;
+    }
+    return p;
+  }
+  function carryDepth2(n) { if (n <= 0) return 0; let d = 1, m = n; while (m % 2 === 0) { d++; m /= 2; } return d; }
+  function carryDepth4(n) { if (n <= 0) return 0; let d = 0, m = n; while (m % 4 === 0 && d < 3) { d++; m /= 4; } return d; }
+  function topSide(n) {
+    const d = digits4(n);
+    let top = -1;
+    for (let k = 0; k < 3; k++) if (d[k]) top = k;
+    return top < 0 ? 0 : (top % 2 ? -1 : 1); // +1 on +1/+4 scales (blue), -1 on -2 scale (gold)
+  }
+
+  // 2. All 64 Dictionary Stations in Exact Topological Zigzag Order (every dep.n < n!)
+  const STATIONS = [
+    { n:0,  id:'way.atom',      head:'Way (○)',      kind:'DEFINITION',   level:'science', deps:[], out:[], w:1, b:1, plain:'Ground state & single building-block word (0 = Way) at the shared (0,0,0) tip.', form:'0 := Way', wit:'rosetta-minimal-10/Way · /dao/leap-across/', bead:'dot#m1 · Dec 6', prec:'Dao 42 & Jay (2021) [M81]' },
+    { n:1,  id:'place.bit',     head:'Place',        kind:'DEFINITION',   level:'science', deps:['way.atom'], out:['P1_row'], w:1, b:1, plain:'One binary spot: empty (○ = 0) or full (● = 1). Unallocated places read empty.', form:'b_k ∈ {0, 1}', wit:'dot-kernel.md · /dao/tiny-kernel-dots/', bead:'dot#m4 · Dec 6', prec:'Euclid I Def.1 & Leibniz (1679)' },
+    { n:2,  id:'flip.tick',     head:'Flip',         kind:'DEFINITION',   level:'science', deps:['place.bit'], out:['P2_tick'], w:2, b:2, plain:'One tick exchanges empty and full (○ ↔ ●). Changing twice returns home.', form:'F(b) = 1 − b', wit:'rosetta-10/verify.cjs · /dao/film-polygons-original-fill/', bead:'astra-04#T963 · Dec 7', prec:'Shannon (1938) clocked NOT' },
+    { n:3,  id:'turn.cycle',    head:'Turn',         kind:'DEFINITION',   level:'science', deps:['place.bit','flip.tick'], out:[], w:2, b:2, plain:'One place going full and returning empty (○ → ● → ○): the unit counted next.', form:'[○ → ● → ○] ↦ ↻', wit:'dot-kernel.md · /dao/face-turn/', bead:'astra-01#m149 · Dec 7', prec:'Dao 40 (“returning is the movement”)' },
+
+    { n:4,  id:'carry.rule',    head:'Carry',        kind:'PROPOSITION',  level:'science', deps:['turn.cycle'], out:[], w:5, b:12, plain:'“One whole turn counts as one”: returning ● → ○ leaps across 0 to tick the next place.', form:'[↻ ↻] = ↻; −(2^k−1)+2^k=+1', wit:'rerun_centre.cjs · /dao/flip-carry-edges/', bead:'dot#m12 · Dec 6 08:57', prec:'Vitruvius X.9 & Archimedes [A41, A14]' },
+    { n:5,  id:'word.1w',       head:'Word 1w',      kind:'PROPOSITION',  level:'science', deps:['carry.rule'], out:[], w:6, b:16, plain:'Bits after the leading 1: positive count 1w addresses every finite word w uniquely.', form:'addr(w) = (1w)_2', wit:'rosetta-10/verify.cjs · /dao/sphere-return/', bead:'astra-02 · Dec 7', prec:'Pingala Ch.8 & Li–Vitányi [A12, M89]' },
+    { n:6,  id:'axes.ortho',    head:'Axes ⊥',       kind:'POSTULATE',    level:'science', deps:['place.bit','carry.rule'], out:['P4_axes'], w:3, b:3, plain:'Drawing choice placing 3 bits on 3 perpendicular axes in ℝ³, tick as time.', form:'e_i·e_j = δ_ij (d ≤ 3)', wit:'rosetta/verify.cjs · /dao/pure-math-3d-time/', bead:'ag-three-axes#m1 · Dec 8', prec:'Aristotle De Caelo I.1 & Hamming (1950)' },
+    { n:7,  id:'look.read',     head:'Look',         kind:'POSTULATE',    level:'science', deps:['place.bit'], out:['P5_look'], w:4, b:6, plain:'A place acting on another place’s state. Tick-only places cannot read and restore.', form:'next(x_i) = f(x_i, x_j)', wit:'cell_machine.cjs · /dao/two-registers/', bead:'claude-claims#m79 · Dec 8', prec:'Euclid Post.5 parallel & Pitt (2023)' },
+
+    { n:8,  id:'dot.cell',      head:'Dot·1 (cell)', kind:'DEFINITION',   level:'science', deps:['place.bit'], out:[], w:1, b:1, plain:'Sense 1 of Dot: an elementary 1-bit place (○/●) holding scratch state.', form:'dot_1 ≡ bit ∈ {0,1}', wit:'ROSETTA_BLIND_SPEC T0.7', bead:'dot#m4 · Dec 6', prec:'Split from VM & Hermes agent senses' },
+    { n:9,  id:'dot.center',    head:'Dot·2 (8→1)',  kind:'DEFINITION',   level:'science', deps:['carry.rule','axes.ortho'], out:[], w:2, b:4, plain:'Sense 2 of Dot: single center dot replacing the 8-corner cube on tick 8 (1000₂).', form:'{0,1}³ @ 8 ↦ ●', wit:'one-dot-on-carry.html · /dao/one-dot-on-carry/', bead:'astra-05 · Dec 7', prec:'Kadanoff (1966) block-spin step' },
+    { n:10, id:'dot.vm',        head:'Dot·3 (VM)',   kind:'CONSTRUCTION', level:'science', deps:['carry.rule','word.1w','look.read'], out:[], w:12, b:4952, plain:'Sense 3 of Dot: 2-counter machine (GIVE/TAKE/HALT) whose assembler rebuilds its 619B image.', form:'img₁ == img₂ (619 B)', wit:'dot-compact/verify.cjs · /dao/compact-assembler/', bead:'thread-continuation · Dec 7', prec:'Minsky (1961) & Bellard OTCC' },
+    { n:11, id:'return.window', head:'Return·2',     kind:'PROPOSITION',  level:'science', deps:['carry.rule'], out:[], w:3, b:8, plain:'Sense 2 of Return: lowest k places recur every 2^k ticks; 2-adic …111 + 1 = …000.', form:'n_{t+2^k} ≡ n_t (mod 2^k)', wit:'rosetta/verify.cjs · /dao/eight-turns/', bead:'astra-03 · Dec 7', prec:'Hensel (1897) 2-adic odometer' },
+
+    { n:12, id:'open.zero',     head:'Open·1 (0)',   kind:'DEFINITION',   level:'science', deps:['place.bit'], out:[], w:1, b:1, plain:'Sense 1 of Open: empty bit state 0 (○), ground circle before tick 1.', form:'open_1 := 0 (○)', wit:'rosetta/verify.cjs · /dao/film-polygons-open-circle/', bead:'thread.md#L971 · Dec 7', prec:'Oxherding Frame 8 (○)' },
+    { n:13, id:'open.relay',    head:'Open·2 (1!)',  kind:'WALL',         level:'science', deps:['open.zero'], out:[], w:1, b:1, plain:'Sense 2 of Open [WALL]: in Shannon’s relay algebra an open switch has hindrance 1 (inverse!).', form:'relay(open)=1 ≠ bit(0)', wit:'rosetta/verify.cjs · /dao/rosetta-double-blind/', bead:'ag-2df04446 · Dec 8', prec:'Shannon (1938) polarity guard' },
+    { n:14, id:'open.fork',     head:'Open·3 (fork)',kind:'DEFINITION',   level:'science', deps:['way.atom','look.read'], out:[], w:17, b:34, plain:'Sense 3 of Open: Way Rule 3, opening a 2-child fork (Way a b) to inspect syntax trees.', form:'W (W a b) c d → d a b', wit:'ladder/verify.cjs (W1.1)', bead:'ag-rosetta · Dec 8', prec:'Jay (2021) intensional rule' },
+    { n:15, id:'way.sk24',      head:'Way·3 (24w)',  kind:'WALL',         level:'science', deps:['way.atom'], out:[], w:24, b:48, plain:'Sense 3 of Way [WALL]: 24-word 2-rule S/K overlaps on W(WWWW)WW without host rule order.', form:'WW(WW) ≠ W', wit:'way24_independent_check.cjs (32/32)', bead:'codex-way · Dec 8', prec:'Caught by Dot; fixed by 43w Way' },
+
+    { n:16, id:'reduce.way43',  head:'Way-43',       kind:'CONSTRUCTION', level:'science', deps:['way.atom','look.read','open.fork'], out:['P2_tick'], w:43, b:85, plain:'43-word, 7-distinct-word, 3-rule disjoint Tree Calculus passing all 129,958 S/K trees.', form:'keep + branch + open', wit:'way_handoff.cjs · /dao/rosetta-minimal-10/', bead:'ag-rosetta · Dec 8', prec:'Schönfinkel (1924) & Jay (2021)' },
+    { n:17, id:'lib.one',       head:'one (K)',      kind:'DEFINITION',   level:'science', deps:['way.atom','reduce.way43'], out:[], w:2, b:3, plain:'Named carry 1a: (Way Way) is integer 1 and selector K / True (1 a b → a).', form:'one := (Way Way)', wit:'rosetta-minimal-10/Way', bead:'codex-way · Dec 8', prec:'Church True & von Neumann 1' },
+    { n:18, id:'lib.two',       head:'two (S)',      kind:'DEFINITION',   level:'science', deps:['lib.one'], out:[], w:3, b:5, plain:'Named carry 1b: (Way (Way Way)) is integer 2 and disjoint S-branch operator.', form:'two := (Way one)', wit:'rosetta-minimal-10/Way', bead:'codex-way · Dec 8', prec:'Girard contraction / sharing' },
+    { n:19, id:'lib.three',     head:'three (F)',    kind:'DEFINITION',   level:'science', deps:['lib.two'], out:[], w:4, b:7, plain:'Named carry 1c: (Way (Way (Way Way))) is integer 3 and selector False (3 a b → b).', form:'three := (Way two)', wit:'rosetta-minimal-10/Way · /dao/three-becomes-one/', bead:'codex-way · Dec 8', prec:'Unary-to-binary bootstrap triad' },
+
+    { n:20, id:'lib.carryInc',  head:'carryInc',     kind:'CONSTRUCTION', level:'science', deps:['carry.rule','lib.three'], out:[], w:7, b:153, plain:'Named carry 2: binary ripple-carry counter in 77 Way leaves → costs 1 library word upward.', form:'carryInc(1w) = 1w′', wit:'way_dot_acceptance.cjs · /dao/leap-across/', bead:'ag-rosetta · Dec 8', prec:'Leibniz (1703) dyadic carry' },
+    { n:21, id:'lib.pair',      head:'pair (B3)',    kind:'DEFINITION',   level:'science', deps:['lib.three'], out:[], w:3, b:9, plain:'Ordered 2-tuple (left, right) chaining bits into trees, streams, and job tables.', form:'pair(a,b) = (Way a b)', wit:'rosetta-10/verify.cjs · /dao/returning-branch/', bead:'ag-rosetta · Dec 8', prec:'Kuratowski & Church pairs' },
+    { n:22, id:'lib.parsePair', head:'parsePair',    kind:'CONSTRUCTION', level:'science', deps:['word.1w','lib.carryInc','lib.pair'], out:[], w:11, b:1200, plain:'Named carry 3: strict Catalan prefix decoder splitting 1w into (input, program).', form:'1w ↦ (input, tree)', wit:'way_dot_acceptance.cjs · /dao/dots-compile/', bead:'ag-rosetta · Dec 8', prec:'Tromp (2007) self-delimiting BLC' },
+    { n:23, id:'lib.assemble',  head:'safeAssemble', kind:'CONSTRUCTION', level:'science', deps:['lib.parsePair','open.fork'], out:[], w:10, b:2400, plain:'Named carry 4: total normal-form Way assembler rejecting ≥3-arg redexes without diverging.', form:'bits ↦ NF_Tree | Reject', wit:'way_dot_acceptance.cjs', bead:'ag-rosetta · Dec 8', prec:'Total parser before execution' },
+
+    { n:24, id:'lib.stepWay',   head:'stepWay',      kind:'CONSTRUCTION', level:'science', deps:['reduce.way43','lib.assemble'], out:[], w:14, b:4800, plain:'Named carry 5: universal 1-step Way-in-Way self-reducer inside the 43-word calculus.', form:'stepQuotedWay(⌜T⌝) = ⌜T′⌝', wit:'way_dot_acceptance.cjs · /dao/seed-handoff/', bead:'ag-rosetta · Dec 8', prec:'Turing (1936) universal step' },
+    { n:25, id:'lib.dovetail',  head:'dovetail',     kind:'CONSTRUCTION', level:'science', deps:['lib.carryInc','lib.stepWay'], out:[], w:9, b:5600, plain:'Fair scheduler advancing every admitted Way job 1 step/tick so Ω never starves halting runs.', form:'∀ job: stepQuotedWay(job)', wit:'way_dot_acceptance.cjs · /dao/every-flip-branches/', bead:'ag-rosetta · Dec 8', prec:'Schmidhuber (2000) dovetailer' },
+    { n:26, id:'lib.treeEq',    head:'treeEq',       kind:'CONSTRUCTION', level:'science', deps:['open.fork','lib.three'], out:[], w:8, b:6900, plain:'Named carry 6: node-by-node structural tree equality checking candidate against live seed.', form:'treeEq(A, B) ∈ {1, 3}', wit:'way_handoff.cjs · /dao/common-vertex/', bead:'ag-rosetta · Dec 8', prec:'Structural self-recognition' },
+    { n:27, id:'wall.blind207', head:'[WALL] 207w',  kind:'WALL',         level:'science', deps:['carry.rule','word.1w'], out:[], w:207, b:413, plain:'Blind counting from 0 stalls at 33w/yr & 207w in 10¹²⁰ cosmic ops—leaped over by naming!', form:'C_207 > 10^120 ≪ 2^13737', wit:'middle.py (M6) · /dao/leap-across/', bead:'claude-claims · Dec 9', prec:'Lloyd (2002) 10^120 ops bound' },
+
+    { n:28, id:'lib.seed0',     head:'seed₀',        kind:'CONSTRUCTION', level:'science', deps:['lib.dovetail','lib.treeEq'], out:[], w:9, b:13737, plain:'Named carry 7: complete 6,869-leaf (13,737-bit) Way seed built in short ≤14-word hops.', form:'seed₀ = compose(lib)', wit:'way_dot_acceptance.cjs · /dao/seed-handoff/', bead:'ag-rosetta · Dec 8', prec:'DreamCoder (2021) library learning' },
+    { n:29, id:'handoff.seed1', head:'Handoff·1',    kind:'CONSTRUCTION', level:'science', deps:['lib.seed0'], out:[], w:6, b:13743, plain:'Sense 1 of Handoff: seed₀ recognizes itself, builds seed₁, transfers jobs, wipes to 0.', form:'(seed₀,σ) → (0,seed₁(σ))', wit:'way_dot_acceptance.cjs · /dao/handoff-only/', bead:'thread-continuation · Dec 7', prec:'Kleene (1938) & von Neumann (1966)' },
+    { n:30, id:'handoff.seed2', head:'seed₁→seed₂',  kind:'PROPOSITION',  level:'science', deps:['handoff.seed1'], out:[], w:4, b:13743, plain:'Second carry-coupled handoff 2 ticks later, matching uninterrupted control trace bit-for-bit.', form:'Trace(0→1→2) ≡ Trace_ctrl', wit:'way_dot_acceptance.cjs · /dao/shapes-3-relay/', bead:'ag-rosetta · Dec 8', prec:'5-step dot-kernel acceptance test' },
+    { n:31, id:'lib.readerWay', head:'Reader⇄Row',   kind:'CONSTRUCTION', level:'science', deps:['dot.vm','reduce.way43'], out:[], w:15, b:19018, plain:'Cell-machine reader written as one Way tree laying down the counter whose places spell it.', form:'Reader(Way) ⇄ Counter', wit:'way_reader.cjs · /dao/returning-branch/', bead:'claude-claims · Dec 8', prec:'Ribosome ⇄ genome loop (§6)' },
+
+    { n:32, id:'geom.cube',     head:'Cube {0,1}³',  kind:'PROPOSITION',  level:'science', deps:['axes.ortho'], out:[], w:4, b:8, plain:'Three perpendicular bits form 8 corners (±1,±1,±1) at R_out=√3 with distance 2√d_H.', form:'‖v(x)−v(y)‖ = 2√d_H', wit:'rosetta/verify.cjs · /dao/honest-cube-3d/', bead:'ag-three-axes · Dec 8', prec:'Euclid XIII.18 & Hamming (1950)' },
+    { n:33, id:'geom.stella',   head:'Parity Tetra', kind:'PROPOSITION',  level:'science', deps:['geom.cube'], out:[], w:4, b:8, plain:'Even and Odd corners form two dual regular tetrahedra of edge √8.', form:'T_even ∪ T_odd = {0,1}³', wit:'rosetta/verify.cjs · /dao/dual-tetrahedra/', bead:'ag-three-axes · Dec 8', prec:'Kepler (1619) stella octangula' },
+    { n:34, id:'geom.octa',     head:'Octahedron',   kind:'PROPOSITION',  level:'science', deps:['geom.stella'], out:[], w:3, b:7, plain:'Solid intersection of Even & Odd tetrahedra is the regular octahedron |x|+|y|+|z| ≤ 1.', form:'T_even ∩ T_odd = {|x|₁≤1}', wit:'rosetta/verify.cjs · /dao/outer-cube-inner-octahedron/', bead:'ag-three-axes · Dec 8', prec:'Sefer Yetzirah 4:4 (6 + center)' },
+    { n:35, id:'geom.thuemorse',head:'Thue–Morse',   kind:'PROPOSITION',  level:'science', deps:['carry.rule','geom.stella'], out:[], w:4, b:8, plain:'Binary counting visits T_even/T_odd in Thue–Morse order 01101001, crossing 0 on new places.', form:'parity(n) = popcount mod 2', wit:'rerun_centre.cjs · /dao/lightning-vs-carry/', bead:'ag-2df04446 · Dec 8', prec:'Thue (1906) & Morse (1921)' },
+
+    { n:36, id:'lad.rgb',       head:'Rung +1 RGB',  kind:'PROPOSITION',  level:'science', deps:['geom.cube'], out:['L1_cone'], w:5, b:16, plain:'[1,1,1] projection tilts RGB onto grayscale pillar; physical metamers need 3-cone postulate.', form:'ΔLMS = 1e-15 (W2.2)', wit:'ladder/verify.cjs · /dao/rgb-hsl-pillar/', bead:'ag-lattices · Dec 8', prec:'Young (1802) & Grassmann (1853)' },
+    { n:37, id:'lad.bcc',       head:'Rung +2 BCC',  kind:'PROPOSITION',  level:'science', deps:['geom.cube'], out:['L2_half'], w:5, b:24, plain:'Adding midpoint (½,½,½) gives BCC cell, 74.05% reciprocal FCC spheres & SO(3) isotropy.', form:'Λ_BCC = ℤ³ ∪ (ℤ+½)³', wit:'ladder/verify.cjs · /dao/bcc-1-sampling/', bead:'ag-lattices · Dec 8', prec:'Petersen–Middleton & Hales (2005)' },
+    { n:38, id:'wall.hilbert',  head:'[WALL] W3.1',  kind:'WALL',         level:'science', deps:['lad.bcc'], out:[], w:3, b:12, plain:'Refining 3D grid gives ℝ^{3N} (dim 24), NOT quantum tensor space (ℂ²)^⊗8 (dim 256).', form:'3N = 24 ≠ 2^N = 256', wit:'ladder/verify.cjs · /dao/hilbert-space-vs-3d/', bead:'ag-rosetta · Dec 8', prec:'Grid removal ≠ quantum Hilbert' },
+    { n:39, id:'lad.hilbert',   head:'Rung +3 (i)',  kind:'PROPOSITION',  level:'science', deps:['reduce.way43','lad.bcc'], out:['L3_i'], w:6, b:48, plain:'Complex amplitudes + 3-qubit Stinespring swap lift Way K to unitarity & Bell CHSH 2√2.', form:'U_K|a,b,e⟩=|a,e,b⟩', wit:'ladder/verify.cjs · /dao/connes-five-letters/', bead:'ag-rosetta · Dec 8', prec:'Stinespring (1955) & Bell (1964)' },
+
+    { n:40, id:'lad.pauli',     head:'Rung +4 (−)',  kind:'PROPOSITION',  level:'science', deps:['lad.hilbert'], out:['L4_swap'], w:6, b:48, plain:'SU(2) antisymmetry + 1/r Coulomb give 2n² = [2,8,18,32] shells & tetravalent Carbon.', form:'ψ(x₂,x₁) = −ψ(x₁,x₂)', wit:'ladder/verify.cjs · /dao/four-dials-machine/', bead:'ag-rosetta · Dec 8', prec:'Grassmann (1844) & Pauli (1925)' },
+    { n:41, id:'wall.shells',   head:'[WALL] W5.1',  kind:'WALL',         level:'science', deps:['lad.pauli'], out:[], w:3, b:10, plain:'Binary doubling 2^n = [2,4,8,16] diverges from atomic shells 2n² = [2,8,18,32] at n=3.', form:'2³ = 16 ≠ 2·3² = 18', wit:'ladder/verify.cjs · /dao/five-counting-machines/', bead:'ag-rosetta · Dec 8', prec:'Bosonic Carbon collapses to 1s⁶' },
+    { n:42, id:'lad.dirac',     head:'Rung +5 QCA',  kind:'PROPOSITION',  level:'science', deps:['lad.bcc','lad.hilbert'], out:['L5_gauge'], w:7, b:56, plain:'Unitary 3-axis spinor walk hops across BCC corners and recovers Dirac lightcone dispersion.', form:'ω = √(|k|²+m²) (0.03%)', wit:'ladder/verify.cjs · /dao/what-is-d-chain/', bead:'ag-rosetta · Dec 8', prec:'D’Ariano & Perinotti (2014)' },
+    { n:43, id:'lad.higgs',     head:'Higgs v>0',    kind:'PROPOSITION',  level:'science', deps:['lad.dirac'], out:['L5_gauge'], w:6, b:56, plain:'Local SU(2)×U(1) links + μ²<0 vacuum v=√2 yield massive W/Z, Higgs, and massless photon.', form:'μ² = −1 ⇒ v = √2', wit:'ladder/verify.cjs · /dao/tuple-precedents-rosetta/', bead:'ag-rosetta · Dec 8', prec:'Weyl, Englert–Brout & Higgs' },
+
+    { n:44, id:'lad.mitosis',   head:'Rung +6 ΔG',   kind:'PROPOSITION',  level:'science', deps:['handoff.seed1'], out:['L6_fuel'], w:7, b:64, plain:'Driven cells with [7,4] Hamming repair & ΔG>0 divide 1→16 above Landauer’s k_BT ln 2 bound.', form:'Q = 688.3 k_BT ≥ N ln 2', wit:'ladder/verify.cjs · /dao/outward-pathhome-3d/', bead:'ag-rosetta · Dec 8', prec:'Schrödinger, Landauer, Eigen' },
+    { n:45, id:'neuro.kautz',   head:'2-Neuron Carry',kind:'PROPOSITION', level:'science', deps:['carry.rule'], out:[], w:4, b:12, plain:'Carry is 1 threshold neuron (≥2 of 3 on); sum is a 2nd listening to carry. Learns in 7 steps.', form:'c=𝕀[Σb≥2], r=Σb−2c', wit:'middle.py (M4–5) · /dao/bypass-1-silicon/', bead:'ag-raziel · Dec 8', prec:'Kautz (1961) & Minsky–Papert' },
+    { n:46, id:'wall.regge',    head:'[WALL] +7.36°',kind:'WALL',         level:'science', deps:['geom.stella'], out:[], w:3, b:12, plain:'Five regular equi-edged tetrahedra leave a +7.36° gap (352.64° ≠ 360°) and cannot tile 3D.', form:'5 arccos(1/3) ≠ 360°', wit:'ladder/verify.cjs · /dao/regge-paper-dome/', bead:'ag-rosetta · Dec 8', prec:'BCC Sommerville pyramids tile flat' },
+    { n:47, id:'lad.regge',     head:'Rung +7 Regge',kind:'PROPOSITION',  level:'science', deps:['lad.bcc','lad.hilbert'], out:['L7_regge'], w:8, b:64, plain:'Dynamic pyramid edge lengths lₑ>0 + causal tick foliation bend geodesics via deficit wedges.', form:'S = ∑ A_h ε_h', wit:'ladder/verify.cjs · /dao/regge-paper-dome/', bead:'ag-rosetta · Dec 8', prec:'Regge (1961), Schläfli, CDT' },
+
+    { n:48, id:'gloss.dao42',   head:'Dao 42:1 ┤',   kind:'READING',      level:'art', deps:['carry.rule','word.1w'], out:[], w:5, b:40, seam:true, plain:'“The Way gives rise to 1, 2, 3, all things” bound to binary carry; compiles to 5-byte loop.', form:'道生一…萬物 ↦ carry', wit:'dot-compact/verify.cjs · /dao/carry-verse/', bead:'dot#m5 · Dec 6', prec:'Laozi 42 [A1]; seam ┤: stated reading' },
+    { n:49, id:'gloss.euclid',  head:'Euclid XI.14 ┤',kind:'READING',     level:'art', deps:['turn.cycle','axes.ortho'], out:[], w:3, b:12, seam:true, plain:'Sphere defined by a semicircle turning full circle back home (“one whole turn counts as one”).', form:'semicircle ↻ → 1 sphere', wit:'cold_read_followup.md · /dao/sphere-formation-3d-clean/', bead:'thread-cold-read · Dec 9', prec:'Euclid XI.14; seam ┤: no binary clock' },
+    { n:50, id:'gloss.archim',  head:'Archimedes ┤', kind:'READING',      level:'art', deps:['carry.rule'], out:[], w:3, b:12, seam:true, plain:'Sand-Reckoner promotes 10⁸ (myriad myriads) to 1 unit of the 2nd order across periods.', form:'10^8 ↦ 1_(order 2)', wit:'dot-kernel.md · /dao/six-eras-of-curve/', bead:'astra-01 · Dec 7', prec:'Psammites [A14]; seam ┤: radix 10⁸ vs 2' },
+    { n:51, id:'gloss.divine',  head:'Ifá / Sikidy ┤',kind:'READING',     level:'art', deps:['carry.rule','word.1w'], out:[], w:4, b:16, seam:true, plain:'Splits Sikidy row-wise XOR (0 carry wire), Yorùbá Ifá 256-odù ROM key, and Shao Yong carry.', form:'XOR ≠ ROM[256] ≠ Carry', wit:'rosetta-tokenization.md · /dao/ase-qi/', bead:'ag-lattices · Dec 8', prec:'Eglash & Abímbọ́lá; seam ┤: XOR has 0 carry' },
+
+    { n:52, id:'ladida.laia',   head:'Ladida (∆∑∂)', kind:'LADIDA',       level:'art', deps:['flip.tick'], out:[], w:1, b:6, plain:'Sound, sign or number taken up for its form & put to work (21 documented, 10 postulated).', form:'likeness → working study', wit:'two-level-review §13 · /dao/delta-sigma-partial/', bead:'ag-raziel · Dec 8', prec:'Laia Ladaia, Cook ∆∑∂, Cratylus 397c' },
+    { n:53, id:'song.abc33',    head:'ABC · 33 lines',kind:'READING',     level:'art', deps:['turn.cycle'], out:[], w:4, b:33, plain:'Jackson 5 “ABC” and Gambino “Little Foot Big Foot” share 33 consecutive new/return line moves.', form:'12N·1R·1N·5R·14N', wit:'song-study/measure.py · /dao/relation-sky-earth-wheel/', bead:'song-study · Dec 10', prec:'The Corporation (1970) & Ut queant laxis' },
+    { n:54, id:'return.wish',   head:'Return·4 ┤',   kind:'READING',      level:'art', deps:['turn.cycle'], out:[], w:2, b:4, seam:true, plain:'In “I Want You Back”, a refrain literally returns while the speaker wishes someone would return.', form:'LZ_ref ≠ modal_wish', wit:'song-study/README.md · /dao/carry-verse/', bead:'astra-08#m1457 · Dec 8', prec:'Seam ┤: syntax drops modal desire' },
+    { n:55, id:'song.halle3',   head:'Hallelujah×3', kind:'READING',      level:'art', deps:['word.1w'], out:[], w:3, b:12, seam:true, plain:'1 spelling names 3 referents: Alignment word #875, Leonard Cohen’s song, Handel’s chorus.', form:'1 spelling ↦ 3 IDs', wit:'song-study/README.md · /dao/harp/', bead:'codex-way#m93 · Dec 8', prec:'Seam ┤: key by referent ID, not spelling' },
+
+    { n:56, id:'eq.waist',      head:'))<>((',       kind:'PROPOSITION',  level:'science', deps:['carry.rule'], out:[], w:4, b:14, plain:'Unfolding [@ @]=@ puts ))<>(( at the exact centre (depth 0): past left, exchange at 0, future right.', form:'scale 2 waist = ))<>((', wit:'middle.py (M1–3) · /dao/vortex-lightning/', bead:'claude-claims · Dec 9', prec:'Van der Corput middle-out order' },
+    { n:57, id:'jazz.surprise', head:'Jazz d − m',   kind:'PROPOSITION',  level:'science', deps:['carry.rule','eq.waist'], out:[], w:5, b:16, plain:'A listener holding m levels gets d − m bits of surprise on a depth-d carry: steady syncopated beat!', form:'surprise = max(0, d−m)', wit:'funny.py (F1–8) · /dao/rps-bevel-gears/', bead:'claude-claims · Dec 9 (13.58, 13.61)', prec:'Longuet-Higgins & Lee (1984) syncopation' },
+    { n:58, id:'room.small',    head:'Small Room',   kind:'READING',      level:'art', deps:['geom.octa'], out:[], w:3, b:9, plain:'One binary cut in 3D leaves only 8 corners, 6 directions & 1 middle—traditions hit the same furniture.', form:'{0,1}³ + (½,½,½) + carry', wit:'rosetta-tokenization.md · /dao/rosetta-stella-36/', bead:'ag-lattices#m49 · Dec 8', prec:'Euclid XIII.18 & Jakobson {0,1}³ vowels' },
+    { n:59, id:'meta.nooutside',head:'No Outside',   kind:'READING',      level:'art', deps:['lib.readerWay'], out:[], w:4, b:16, plain:'“The book writes the reader writes the book”: every open problem brings an outside helper inside.', form:'[@ @] = @', wit:'elements_and_no_outside.md · /dao/ankh-and-carry-loop/', bead:'thread-seed-ledger · Dec 9', prec:'Spinoza I.18 & Wheeler self-excited loop' },
+
+    { n:60, id:'game.bead',     head:'Bead (hash)',  kind:'TURN_PROTOCOL',level:'art', deps:['word.1w'], out:[], w:3, b:12, plain:'One saying hashed as an event (time, speaker, place, sha256); SAY/ASK/DO balance at 1.580 bits.', form:'bead = (ts, actor, sha256)', wit:'beads.py & turns_recount.py · /dao/rosary-spectral-carry/', bead:'claude-claims · Dec 9', prec:'Dot·4 = Hermes agent; Git hash chains' },
+    { n:61, id:'game.attractor',head:'Ayayaylol',    kind:'TURN_PROTOCOL',level:'art', deps:['game.bead'], out:[], w:2, b:8, plain:'Something real mistaken for a slip that surfaces anyway a few turns on (with tut-tut & yes-and).', form:'slip_t → real_{t+k}', wit:'two-level-review (13.11) · /dao/ricochet/', bead:'claude-claims · Dec 8 21:24', prec:'Plato’s Key (Hazy Research, Nov 2026)' },
+    { n:62, id:'game.bartleby', head:'Bartleby',     kind:'TURN_PROTOCOL',level:'art', deps:['game.bead'], out:[], w:2, b:8, plain:'Where carrying stops because a host, rule, or person preferred not to; logged so miss ≠ refusal.', form:'found | absent | declined', wit:'two-level-review (13.55) · /dao/handoff-only/', bead:'claude-claims · Dec 9 14:16', prec:'Melville “Bartleby, the Scrivener” (1853)' },
+    { n:63, id:'gloss.align',   head:'Alignment ★',  kind:'READING',      level:'art', deps:['place.bit','handoff.seed2','geom.stella'], out:[], w:4, b:16, plain:'“God in the head” (ex nihilo ad infinitum): 000→111 unites start & end; next tick folds all 64 home!', form:'proj_{(1,1,1)}(000)=(111)', wit:'towards_a_theory_of_alignment.md · /dao/honest-cube-star/', bead:'alignment-slack 2023 → Dec 9', prec:'Lucretius 1.150 & Leibniz 1697 medal' }
+  ];
+
+  const byId = new Map(STATIONS.map(s => [s.id, s]));
+  STATIONS.forEach(s => {
+    s.pos = stationPos(s.n);
+    s.d4 = digits4(s.n);
+    s.depth2 = carryDepth2(s.n);
+    s.depth4 = carryDepth4(s.n);
+    s.side = topSide(s.n);
+  });
+
+  // 3. Live 7/7 Geometric & Topological Verifier
+  function runChecks() {
+    let minD = Infinity;
+    for (let i = 0; i < STATIONS.length; i++) for (let j = i + 1; j < STATIONS.length; j++) {
+      const a = STATIONS[i].pos, b = STATIONS[j].pos;
+      minD = Math.min(minD, Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]));
+    }
+    const c1 = STATIONS.length === 64 && minD > 0.99;
+    let c2 = true;
+    for (let m = 0; m < 16; m++) {
+      const p0 = stationPos(4*m), d1 = m%4, d2 = Math.floor(m/4);
+      const jt = [-2*TIP[d1][0]+4*TIP[d2][0], -2*TIP[d1][1]+4*TIP[d2][1], -2*TIP[d1][2]+4*TIP[d2][2]];
+      if (Math.hypot(p0[0]-jt[0], p0[1]-jt[1], p0[2]-jt[2]) > 1e-12) c2 = false;
+    }
+    const c3 = STATIONS[1]?.pos[1] > 0 && STATIONS[4]?.pos[1] < 0 && STATIONS[16]?.pos[1] > 0;
+    const c4 = [1,2,1,3,1,2,1,4].every((v,i) => carryDepth2(i+1) === v);
+    let c5 = byId.size === STATIONS.length && STATIONS.every((s, index) => s.n === index);
+    const transOut = new Map();
+    for (const s of STATIONS) {
+      const set = new Set(s.out);
+      for (const d of s.deps) {
+        const dep = byId.get(d);
+        if (!dep || dep.n >= s.n || (s.level === 'science' && dep.level !== 'science')) c5 = false;
+        else for (const p of transOut.get(d) ?? []) set.add(p);
+      }
+      transOut.set(s.id, [...set]);
+      s.computedOutside = [...set];
+    }
+    const c6 = transOut.get('carry.rule')?.length === 2 && transOut.get('lad.regge')?.includes('L7_regge');
+    const c7 = Math.max(...STATIONS.filter(s => s.n>=17 && s.n<=30 && s.kind!=='WALL').map(s => s.w)) <= 14;
+    return [c1,c2,c3,c4,c5,c6,c7].filter(Boolean).length;
+  }
+  const passedChecks = runChecks();
+
+  // 4. Optional Sauveur 256 Hz Pythagorean 3:2 Jazz Carry Synth (inspired by sound.js)
+  let audioCtx = null, soundOn = false;
+  const QISHENG = [1, 9/8, 81/64, 4/3, 3/2, 27/16, 243/128];
+  function playBeatSound(n) {
+    if (!soundOn) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    if (n >= 64) {
+      // Fold-home warm octave resolution on C3 = 128 Hz & C4 = 256 Hz
+      [128, 192, 256].forEach((f, k) => pluck(f, now + k * 0.03, 0.45, 0.07));
+      return;
+    }
+    const d4 = carryDepth4(n), d2 = carryDepth2(n);
+    const deg = (n * 4) % 7; // cycle of fourths/fifths jazz walk!
+    const baseHz = (d4 >= 2 ? 256 : d4 === 1 ? 192 : 128) * QISHENG[deg];
+    if (d4 === 0) {
+      // Walking bass / brush riff
+      pluck(baseHz, now, 0.19, 0.06);
+    } else if (d4 === 1) {
+      // Syncopated 2-note carry leap across zero (root + 3:2 fifth + 9th)
+      [1, 3/2, 9/4].forEach((r, k) => pluck(baseHz * r * 0.75, now + k * 0.018, 0.34, 0.055));
+    } else {
+      // Big +4x chorus carry chord (4-voice Lydian 3:2 stack!)
+      [0.5, 1, 3/2, 27/16, 9/4].forEach((r, k) => pluck(256 * r, now + k * 0.022, 0.55, 0.05));
+    }
+    void d2;
+  }
+  function pluck(freq, t0, dur, gainVal) {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = freq < 180 ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(Math.min(1800, freq), t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(gainVal, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  }
+
+  // 5. Stage Renderer (leap-across + flip-carry-edges + returning-branch + outward-pathhome-3d)
+  const canvas = document.getElementById('world');
+  const ctx = canvas.getContext('2d');
+  const SPAN = 64, PERIOD = 68; // 64 zigzag stations + 4 fold-home beats
+  const clock = new Counter(0n);
+
+  let yaw = 0.48, pitch = -0.22, userZoom = 1.0;
+  let camScale = 0.72, camCenter = [0, 0.3, 0];
+  let playing = true, phase = 0, lastT = 0;
+  let showFullZigzag = true, showChords = true;
+  let hoveredN = null, selectedN = null;
+  let interactiveDots = [];
+
+  // Deterministic seed=42 studio grain from stage.js
+  const grainTile = document.createElement('canvas');
+  grainTile.width = grainTile.height = 96;
+  {
+    const gc = grainTile.getContext('2d');
+    let seed = 42;
+    for (let i = 0; i < 1150; i++) {
+      seed = (1664525 * seed + 1013904223) >>> 0;
+      gc.fillStyle = i % 2 ? 'rgba(0,0,0,0.16)' : 'rgba(255,255,255,0.20)';
+      gc.fillRect(seed % 96, Math.floor(seed / 96) % 96, 1, 1);
+    }
+  }
+  const grainPattern = ctx.createPattern(grainTile, 'repeat');
+
+  function getTheme() {
+    const cs = getComputedStyle(document.documentElement);
+    const isLight = document.documentElement.classList.contains('light');
+    const fg = cs.getPropertyValue('--foreground').trim() || (isLight ? '#171816' : '#f4f5f1');
+    const bg = cs.getPropertyValue('--background').trim() || (isLight ? '#ffffff' : '#060708');
+    const mute = cs.getPropertyValue('--muted-foreground').trim() || '#8e9299';
+    const inkRGB = isLight ? '23,24,22' : '244,245,241';
+    return { isLight, fg, bg, mute, inkRGB };
+  }
+
+  let width = 1, height = 1, dpr = 1;
+  function resize() {
+    const box = canvas.getBoundingClientRect();
+    width = Math.max(1, box.width);
+    height = Math.max(1, box.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    draw();
+  }
+  new ResizeObserver(resize).observe(canvas);
+  window.addEventListener('themechange', draw);
+
+  const ease = u => { const x = Math.max(0, Math.min(1, u)); return x * x * (3 - 2 * x); };
+  const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const mul3 = (p, s) => [p[0] * s, p[1] * s, p[2] * s];
+
+  function colorForStation(s) {
+    if (s.kind === 'WALL') return PAL.coral;
+    if (s.seam) return PAL.coral;
+    if (s.kind === 'LADIDA') return PAL.pink;
+    if (s.n >= 16 && s.n <= 31) return PAL.jade;
+    if (s.n >= 32 && s.n <= 47) return s.out.length ? PAL.violet : PAL.blue;
+    if (s.n >= 48) return PAL.cyan;
+    return s.side < 0 ? PAL.gold : PAL.blue;
+  }
+
+  function openCard(n) {
+    const s = STATIONS[n];
+    if (!s) return;
+    selectedN = n;
+    document.getElementById('card-sense').textContent = `#${s.n} · ${s.head}`;
+    const stamp = s.level === 'science'
+      ? (s.kind === 'WALL' ? 'WALL · CHECKED' : s.kind === 'POSTULATE' ? 'POSTULATE (OUTSIDE)' : `${s.kind} · PASS`)
+      : `${s.kind} · ${s.level.toUpperCase()}`;
+    document.getElementById('card-kind').textContent = stamp;
+    document.getElementById('card-plain').textContent = s.plain;
+    const inStr = s.deps.length ? s.deps.map(d => `#${byId.get(d).n} ${byId.get(d).head}`).join(', ') : '0 (origin)';
+    const outStr = s.computedOutside.length ? s.computedOutside.join(', ') : 'none';
+    document.getElementById('card-deps').textContent = `← [${inStr}] · out:[${outStr}]`;
+    document.getElementById('card-formula').textContent = `${s.form}  (${s.w}w / ${s.b}b)`;
+    document.getElementById('card-witness').textContent = s.wit;
+    document.getElementById('card-bead').textContent = s.bead;
+    document.getElementById('card-prec').textContent = s.prec;
+    document.getElementById('sense-card').hidden = false;
+    draw();
+  }
+  document.getElementById('card-close').onclick = () => {
+    selectedN = null;
+    document.getElementById('sense-card').hidden = true;
+    draw();
+  };
+  document.getElementById('check-badge').onclick = () => {
+    const turn = clock.sample(PERIOD);
+    openCard(Math.min(63, turn));
+  };
+
+  function updateHUD(turn) {
+    const n = Math.min(63, turn);
+    document.getElementById('binary-dots').textContent = turn >= 64 ? '○○ ○○ ○○' : pairDots(n);
+    document.getElementById('pair-bits').textContent = turn >= 64 ? `fold ${turn - 63}/4` : `${pairBits(n)} (#${n})`;
+    const d2 = turn >= 64 ? 7 : carryDepth2(n);
+    const bars = '▮'.repeat(Math.min(6, Math.max(1, d2)));
+    const syncEl = document.getElementById('sync-pill');
+    syncEl.textContent = turn === 0 ? 'origin ○' : (turn >= 64 ? 'carry 64→1 ●' : `d=${d2} ${bars}`);
+    syncEl.style.borderColor = d2 >= 3 ? PAL.carryGold : '';
+    document.getElementById('check-badge').textContent = `${passedChecks}/7 PASS`;
+
+    const sel = document.getElementById('chorus-select');
+    const bucket = turn >= 64 ? '64' : turn >= 48 ? '48' : turn >= 32 ? '32' : turn >= 16 ? '16' : '0';
+    if (sel.value !== bucket) sel.value = bucket;
+  }
+
+  function targetFrameFor(turn) {
+    if (turn < 4) return { scale: 0.78, center: [0, 0.42, 0] };
+    if (turn < 16) return { scale: 0.36, center: [0, -0.42, 0] };
+    return { scale: 0.175, center: [0, 1.05, 0] };
+  }
+
+  function draw() {
+    if (!width || !height) return;
+    const theme = getTheme();
+    const turn = clock.sample(PERIOD);
+    const counting = turn < SPAN;
+    const n = Math.min(turn, SPAN - 1);
+    updateHUD(turn);
+
+    // Smooth flip-carry-edges / leap-across camera pullback around shared joints!
+    const tf = targetFrameFor(counting ? n : 63);
+    camScale += (tf.scale - camScale) * 0.14;
+    camCenter = mix3(camCenter, tf.center, 0.14);
+
+    // Fold-home factor on turns 64..67 (exact leap-across + outward-pathhome-3d return to origin!)
+    const foldT = counting ? 0 : ease(((turn - SPAN) + phase) / 3.6);
+    const foldScale = 1 - foldT;
+    const foldSpin = foldT * Math.PI * 1.5;
+
+    // Jazz rest-then-whip timing (leap-across line 204 + Ma et al. pre-carry anticipation!)
+    const nextN = (n + 1) % SPAN;
+    const nextDepth4 = carryDepth4(n + 1);
+    const hold = nextDepth4 >= 2 ? 0.48 : (nextDepth4 === 1 ? 0.40 : 0.28);
+    const whip = counting ? ease((phase - hold) / (1 - hold)) : 0;
+    const rawHere = counting
+      ? (turn + 1 === SPAN && phase > hold ? mix3(STATIONS[63].pos, [0, 0, 0], whip) : mix3(STATIONS[n].pos, STATIONS[nextN].pos, whip))
+      : [0, 0, 0];
+
+    const scalePx = Math.min(width * 0.40, height * 0.40) * userZoom;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const centerY = height * 0.48;
+
+    function worldToStage(p) {
+      let x = p[0] * foldScale, y = p[1] * foldScale, z = p[2] * foldScale;
+      if (foldSpin > 0) {
+        const cs = Math.cos(foldSpin), sn = Math.sin(foldSpin);
+        const nx = x * cs + z * sn, nz = -x * sn + z * cs;
+        x = nx; z = nz;
+      }
+      const cx = (x - camCenter[0] * foldScale) * camScale;
+      const cyw = (y - camCenter[1] * foldScale) * camScale;
+      const cz = (z - camCenter[2] * foldScale) * camScale;
+      return [cx, cyw, cz];
+    }
+
+    function project(rawP) {
+      const [x, y, z] = worldToStage(rawP);
+      const v = sy * x + cy * z;
+      return [width / 2 + scalePx * (cy * x - sy * z), centerY - scalePx * (cp * y - sp * v), cp * v + sp * y];
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = theme.bg;
+    ctx.fillRect(0, 0, width, height);
+
+    const marks = [];
+    const labels = [];
+    interactiveDots = [];
+    const alphaCol = a => `rgba(${theme.inkRGB},${a})`;
+
+    const pushDot = (p, r, col, filled = true, stationIdx = null) => {
+      const pt = project(p);
+      marks.push({ kind: 'dot', pts: [pt], col: col || theme.fg, size: Math.max(0.6, r), fill: filled, z: pt[2] + 0.002, stationIdx });
+      if (stationIdx !== null) interactiveDots.push({ x: pt[0], y: pt[1], r: Math.max(10, r + 5), n: stationIdx, z: pt[2] });
+    };
+    const pushLine = (p, q, col, w = 1, dash = null) => {
+      const a = project(p), b = project(q);
+      marks.push({ kind: 'line', pts: [a, b], col: col || theme.fg, size: w, dash, z: (a[2] + b[2]) / 2 });
+    };
+    const pushLabel = (p, text, col = null, dy = -10) => {
+      labels.push({ pt: project(p), text, col: col || theme.fg, dy });
+    };
+
+    // 1. Subtle vertical axis through (0,0,0) (leap-across line 234)
+    pushLine([0, -2.4, 0], [0, 4.4, 0], alphaCol(0.11), 0.75);
+
+    // 2. Active Tetrahedral Frames at Reached Scales (exact leap-across + flip-carry-edges scaffolding!)
+    // Scale 0 (+1 at origin), Scale 1 (-2 at origin, reached at n>=3), Scale 2 (+4 at origin, reached at n>=15)
+    const drawTet = (base, scaleFactor, col, lw) => {
+      const corners = TIP.map(v => [base[0] + v[0] * scaleFactor, base[1] + v[1] * scaleFactor, base[2] + v[2] * scaleFactor]);
+      for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) pushLine(corners[i], corners[j], col, lw);
+    };
+    drawTet([0, 0, 0], 1, alphaCol(n < 4 ? 0.34 : 0.16), n < 4 ? 1.15 : 0.7);
+    if (n >= 3) drawTet([0, 0, 0], -2, alphaCol(n < 16 ? 0.28 : 0.13), n < 16 ? 1.1 : 0.7);
+    if (n >= 15) drawTet([0, 0, 0], 4, alphaCol(0.15), 0.8);
+
+    // Hang the active local +1 tetrahedron (and -2 sub-tetrahedron) right off the current shared joint! (leap-across lines 222-227)
+    if (counting && foldT < 0.5) {
+      const d = digits4(n);
+      if (n >= 16) {
+        const base4 = mul3(TIP[d[2]], 4);
+        drawTet(base4, -2, alphaCol(0.22), 0.85);
+      }
+      if (n >= 4) {
+        const baseLocal = [
+          -2 * TIP[d[1]][0] + 4 * TIP[d[2]][0],
+          -2 * TIP[d[1]][1] + 4 * TIP[d[2]][1],
+          -2 * TIP[d[1]][2] + 4 * TIP[d[2]][2]
+        ];
+        drawTet(baseLocal, 1, alphaCol(0.38), 1.05);
+      }
+    }
+
+    // 3. The Unbroken 3D Zigzag Solo Line (0 -> 1 -> ... -> n -> here)!
+    const trailStart = showFullZigzag ? 0 : Math.max(0, n - 12);
+    for (let i = trailStart; i < n; i++) {
+      const stepD4 = carryDepth4(i + 1);
+      const recent = i >= n - 8;
+      let col, lw;
+      if (stepD4 >= 2) {
+        col = PAL.jade; lw = recent ? 2.9 : 1.9;       // Big +4x chorus leap across (0,0,0)!
+      } else if (stepD4 === 1) {
+        col = PAL.carryGold; lw = recent ? 2.3 : 1.45; // -2x shared-vertex carry leap (flip-carry-edges gold!)
+      } else {
+        col = recent ? alphaCol(0.68) : alphaCol(0.26);
+        lw = recent ? 1.35 : 0.85;
+      }
+      pushLine(STATIONS[i].pos, STATIONS[i + 1].pos, col, lw);
+    }
+    // Live whip segment currently flying across space!
+    if (counting && whip > 0.01) {
+      const whipCol = nextDepth4 >= 2 ? PAL.jade : (nextDepth4 === 1 ? PAL.carryGold : theme.fg);
+      pushLine(STATIONS[n].pos, rawHere, whipCol, nextDepth4 >= 1 ? 3.1 : 1.9);
+    }
+
+    // 4. Backward Dependency Chord Arcs ("call-and-response" back to earlier zigzag stations j < focusN)
+    const focusIdx = selectedN !== null ? selectedN : (hoveredN !== null ? hoveredN : (counting ? n : null));
+    if (showChords && focusIdx !== null && foldT < 0.4) {
+      const fs = STATIONS[focusIdx];
+      for (const depId of fs.deps) {
+        const dep = byId.get(depId);
+        if (dep && dep.n <= n) {
+          // Curved 2-segment chord arc dipping slightly through their shared midpoint
+          const mid = mix3(fs.pos, dep.pos, 0.5);
+          const bow = [mid[0] * 0.82, mid[1] + 0.22, mid[2] * 0.82];
+          const chordCol = fs.level === 'art' ? PAL.cyan : PAL.violet;
+          pushLine(fs.pos, bow, chordCol, 1.3, [3, 3]);
+          pushLine(bow, dep.pos, chordCol, 1.3, [3, 3]);
+        }
+      }
+    }
+
+    // 5. Visited Word Dots Along the Zigzag (born ONLY when the counter reaches them!)
+    for (let i = 0; i <= n; i++) {
+      const s = STATIONS[i];
+      const col = colorForStation(s);
+      const isFocus = i === focusIdx || i === n;
+      const isJoint = (i % 4 === 0);
+      const r = i === n && counting ? 5.2 : (isFocus ? 4.8 : (isJoint ? 3.5 : 2.5));
+      const filled = s.kind !== 'WALL' && !s.seam;
+      pushDot(s.pos, r, col, filled, i);
+
+      // Show crisp labels on recent swing, shared carry joints, or hovered/selected word
+      const showLbl = isFocus || (i >= n - 3 && counting) || (i % 16 === 0 && n >= 16);
+      if (showLbl && foldT < 0.7) {
+        pushLabel(s.pos, s.head, isFocus ? theme.fg : col, i % 2 === 0 ? -11 : 12);
+      }
+    }
+
+    // Origin (0,0,0) anchor ring + live moving head dot (leap-across lines 235-236 & outward-pathhome-3d line 344)
+    pushDot([0, 0, 0], counting ? 3.4 : 4.2 + 4.5 * foldT, counting ? theme.fg : PAL.jade, !counting, 0);
+    if (counting) {
+      const headCol = nextDepth4 >= 2 && whip > 0 ? PAL.jade : (nextDepth4 === 1 && whip > 0 ? PAL.carryGold : theme.fg);
+      pushDot(rawHere, 6.4, headCol, true, n);
+    }
+
+    // Painter's depth-sort + studio grain rendering
+    marks.sort((a, b) => a.z - b.z);
+    for (const m of marks) {
+      ctx.save();
+      if (m.dash) ctx.setLineDash(m.dash);
+      ctx.beginPath();
+      const [x, y] = m.pts[0];
+      if (m.kind === 'dot') {
+        ctx.arc(x, y, m.size, 0, Math.PI * 2);
+        if (!m.fill) {
+          ctx.fillStyle = theme.bg; ctx.fill();
+          ctx.lineWidth = 1.6; ctx.strokeStyle = m.col; ctx.stroke();
+        } else {
+          if (m.size >= 3) {
+            const g = ctx.createRadialGradient(x - m.size * 0.33, y - m.size * 0.36, 0, x, y, m.size);
+            g.addColorStop(0, '#f4f5f1'); g.addColorStop(0.62, m.col); g.addColorStop(1, m.col);
+            ctx.fillStyle = g;
+          } else ctx.fillStyle = m.col;
+          ctx.fill();
+          ctx.fillStyle = grainPattern; ctx.fill();
+          ctx.lineWidth = 0.85; ctx.strokeStyle = m.col; ctx.stroke();
+        }
+        if (m.stationIdx !== null && (m.stationIdx === selectedN || m.stationIdx === hoveredN)) {
+          ctx.beginPath(); ctx.arc(x, y, m.size + 4, 0, Math.PI * 2);
+          ctx.lineWidth = 1.3; ctx.strokeStyle = theme.fg; ctx.stroke();
+        }
+      } else {
+        ctx.moveTo(x, y);
+        for (let i = 1; i < m.pts.length; i++) ctx.lineTo(m.pts[i][0], m.pts[i][1]);
+        ctx.lineWidth = m.size; ctx.strokeStyle = m.col; ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.font = '12px Raleway, -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const l of labels) { ctx.fillStyle = l.col; ctx.fillText(l.text, l.pt[0], l.pt[1] + l.dy); }
+    ctx.restore();
+
+    // Live Jazz / Carry Caption (leap-across + flip-carry-edges style)
+    const captionEl = document.getElementById('caption');
+    if (!counting) {
+      captionEl.textContent = turn < SPAN + 2
+        ? `64 → 1 · All four scales full — every branch folds back through its shared vertex`
+        : `○ · One whole turn of all 64 dictionary words counts as one at the next scale`;
+    } else {
+      const cur = STATIONS[n];
+      const moveNote = n + 1 === SPAN
+        ? `next: 6-bit carry (depth 7) · fold all 64 words back home to ○`
+        : nextDepth4 >= 2
+          ? `next: BIG +4× CARRY across (0,0,0) → #${n + 1} ${STATIONS[n + 1].head}`
+          : nextDepth4 === 1
+            ? `next: −2× shared-vertex carry across zero → #${n + 1} ${STATIONS[n + 1].head}`
+            : `riffing locally → #${n + 1} ${STATIONS[n + 1].head}  (click any dot for 6-line card)`;
+      captionEl.textContent = `#${cur.n} ${cur.head} — ${cur.plain}\n${moveNote}`;
+    }
+  }
+
+  // 6. Pointer Orbit, Zoom & 3D Zigzag Dot Hit-Testing
+  let dragging = false, dragMoved = false, sx0 = 0, sy0 = 0, yaw0 = 0, pitch0 = 0;
+  canvas.addEventListener('pointerdown', e => {
+    dragging = true; dragMoved = false;
+    sx0 = e.clientX; sy0 = e.clientY; yaw0 = yaw; pitch0 = pitch;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    if (dragging) {
+      const dx = e.clientX - sx0, dy = e.clientY - sy0;
+      if (Math.hypot(dx, dy) > 4) {
+        dragMoved = true;
+        yaw = yaw0 - dx * 0.008;
+        pitch = Math.max(-1.35, Math.min(1.35, pitch0 + dy * 0.008));
+        draw();
+      }
+      return;
+    }
+    let best = null, bestZ = -Infinity;
+    for (const d of interactiveDots) {
+      if (Math.hypot(mx - d.x, my - d.y) <= d.r && d.z >= bestZ) { best = d.n; bestZ = d.z; }
+    }
+    if (best !== hoveredN) {
+      hoveredN = best;
+      canvas.style.cursor = best !== null ? 'pointer' : 'grab';
+      draw();
+    }
+  });
+  canvas.addEventListener('pointerup', e => {
+    if (!dragMoved) {
+      const r = canvas.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      let best = null, bestZ = -Infinity;
+      for (const d of interactiveDots) {
+        if (Math.hypot(mx - d.x, my - d.y) <= d.r && d.z >= bestZ) { best = d.n; bestZ = d.z; }
+      }
+      if (best !== null) openCard(best);
+    }
+    dragging = false;
+  });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    userZoom = Math.max(0.55, Math.min(2.2, userZoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+    draw();
+  }, { passive: false });
+
+  // 7. Dock Controls & Syncopated Jazz Loop
+  function setPlay(on) {
+    playing = on;
+    document.getElementById('ico-play').style.display = on ? 'none' : '';
+    document.getElementById('ico-pause').style.display = on ? '' : 'none';
+  }
+  setPlay(true);
+
+  document.getElementById('btn-play').onclick = () => setPlay(!playing);
+  document.getElementById('btn-next').onclick = () => {
+    setPlay(false); phase = 0; clock.next();
+    playBeatSound(clock.sample(PERIOD));
+    draw();
+  };
+  document.getElementById('btn-prev').onclick = () => {
+    setPlay(false); phase = 0;
+    clock.set((clock.value + BigInt(PERIOD) - 1n) % BigInt(PERIOD));
+    playBeatSound(clock.sample(PERIOD));
+    draw();
+  };
+  document.getElementById('btn-four').onclick = () => {
+    const cur = clock.sample(PERIOD);
+    const jump = cur < 64 ? (4 - (cur % 4)) : 1;
+    for (let i = 0; i < jump; i++) clock.next();
+    phase = 0;
+    playBeatSound(clock.sample(PERIOD));
+    draw();
+  };
+  document.getElementById('btn-sixteen').onclick = () => {
+    const cur = clock.sample(PERIOD);
+    const jump = cur < 64 ? (16 - (cur % 16)) : (PERIOD - cur);
+    for (let i = 0; i < jump; i++) clock.next();
+    phase = 0;
+    playBeatSound(clock.sample(PERIOD));
+    draw();
+  };
+  document.getElementById('chorus-select').onchange = e => {
+    clock.set(BigInt(Number(e.target.value)));
+    phase = 0;
+    playBeatSound(clock.sample(PERIOD));
+    draw();
+  };
+  document.getElementById('btn-fulltrail').onclick = e => {
+    showFullZigzag = !showFullZigzag;
+    e.currentTarget.setAttribute('aria-pressed', String(showFullZigzag));
+    e.currentTarget.classList.toggle('text-[var(--muted-foreground)]', !showFullZigzag);
+    draw();
+  };
+  document.getElementById('btn-chords').onclick = e => {
+    showChords = !showChords;
+    e.currentTarget.setAttribute('aria-pressed', String(showChords));
+    e.currentTarget.classList.toggle('text-[var(--muted-foreground)]', !showChords);
+    draw();
+  };
+  document.getElementById('btn-sound').onclick = e => {
+    soundOn = !soundOn;
+    e.currentTarget.setAttribute('aria-pressed', String(soundOn));
+    e.currentTarget.classList.toggle('text-[var(--foreground)]', soundOn);
+    e.currentTarget.classList.toggle('text-[var(--muted-foreground)]', !soundOn);
+    if (soundOn) playBeatSound(clock.sample(PERIOD));
+  };
+  document.getElementById('btn-reset').onclick = () => {
+    userZoom = 1.0; yaw = 0.48; pitch = -0.22; phase = 0;
+    camScale = 0.78; camCenter = [0, 0.42, 0];
+    clock.set(0n);
+    draw();
+  };
+  canvas.addEventListener('keydown', e => {
+    if (e.key === ' ') { e.preventDefault(); setPlay(!playing); }
+    if (e.key === 'ArrowRight') { yaw -= 0.1; draw(); }
+    if (e.key === 'ArrowLeft') { yaw += 0.1; draw(); }
+  });
+
+  function loop(now) {
+    if (!lastT) lastT = now;
+    const dt = Math.min(0.1, (now - lastT) / 1000);
+    lastT = now;
+    if (playing) {
+      const turn = clock.sample(PERIOD);
+      // Jazz swing tempo: brisk local riffs (~0.62s), slightly wider breath on big carries (~0.92s)
+      const nextD4 = turn < 63 ? carryDepth4(turn + 1) : 2;
+      const beatSec = turn >= 64 ? 0.85 : (nextD4 >= 2 ? 0.95 : (nextD4 === 1 ? 0.76 : 0.56));
+      phase += dt / beatSec;
+      // Gently drift yaw so 3D parallax of the zigzag leaps stays vivid while hands-free
+      if (!dragging) yaw += dt * 0.09;
+      if (phase >= 1) {
+        phase -= 1;
+        clock.next();
+        playBeatSound(clock.sample(PERIOD));
+      }
+      draw();
+    } else {
+      const tf = targetFrameFor(Math.min(63, clock.sample(PERIOD)));
+      if (Math.abs(tf.scale - camScale) > 0.002) draw();
+    }
+    requestAnimationFrame(loop);
+  }
+  resize();
+  requestAnimationFrame(loop);
+  
+  </script>
+</body>
+</html>

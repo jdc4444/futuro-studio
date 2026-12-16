@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Functioning Programmable 3D Jacquard Loom (1804) · Punched-Card Prism, Griffe, V-Shed &amp; Damask Cloth Compiler</title>
+<link rel="icon" href="data:," />
+<style>
+  :root {
+    --bg: #07090e;
+    --panel: rgba(13, 16, 23, 0.89);
+    --panel-border: rgba(255, 255, 255, 0.14);
+    --fg: #f3f4f6;
+    --muted: #9ca3af;
+    --gold: #d89a43;
+    --wood: #b07840;
+    --blue: #518bdc;
+    --jade: #4da892;
+    --coral: #e06377;
+    --pill: rgba(255, 255, 255, 0.07);
+    --pill-hover: rgba(255, 255, 255, 0.15);
+  }
+  body.paper-theme {
+    --bg: #ece7dc;
+    --panel: rgba(248, 244, 236, 0.93);
+    --panel-border: rgba(35, 30, 24, 0.18);
+    --fg: #1c1917;
+    --muted: #57534e;
+    --gold: #9a5b13;
+    --wood: #7c4d1e;
+    --blue: #1d5bbf;
+    --jade: #15735e;
+    --coral: #b91c1c;
+    --pill: rgba(28, 25, 23, 0.07);
+    --pill-hover: rgba(28, 25, 23, 0.14);
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    font-size: 12px;
+  }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+  #stage:active { cursor: grabbing; }
+  .hud {
+    position: fixed; z-index: 10; background: var(--panel);
+    border: 1px solid var(--panel-border); border-radius: 10px;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    padding: 10px 12px;
+  }
+  #topBar {
+    top: 12px; left: 12px; right: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .title-block h1 { margin: 0; font-size: 13.5px; font-weight: 600; }
+  .title-block p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  button, select {
+    font: inherit; font-size: 11.5px; color: var(--fg);
+    background: var(--pill); border: 1px solid var(--panel-border);
+    border-radius: 6px; padding: 4px 9px; cursor: pointer;
+  }
+  button:hover, select:hover { background: var(--pill-hover); }
+  button.active { background: var(--gold); color: #090a0d; border-color: var(--gold); font-weight: 600; }
+  input[type="range"] { width: 82px; accent-color: var(--gold); cursor: pointer; }
+  #leftPanel { bottom: 12px; left: 12px; width: 315px; max-width: calc(100vw - 24px); line-height: 1.45; }
+  #rightPunch { bottom: 12px; right: 12px; width: 256px; text-align: center; }
+  .sec-hdr {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--gold); font-weight: 700; margin-bottom: 5px; text-align: left;
+  }
+  .kv { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+  .kv span:first-child { color: var(--muted); }
+  #punchCanvas {
+    border: 1px solid var(--panel-border); border-radius: 6px;
+    cursor: crosshair; width: 224px; height: 224px; image-rendering: pixelated;
+  }
+  .ok-badge { color: var(--jade); font-weight: 700; }
+  .wall-badge { color: var(--coral); font-weight: 700; }
+  @media (max-width: 760px) { #rightPunch { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div id="topBar" class="hud">
+  <div class="title-block">
+    <h1>Functioning Programmable 3D Jacquard Loom · Card Prism, Needles, Hooks, Griffe &amp; Interlaced Cloth</h1>
+    <p>Hualouji Drawloom → Bouchon / Falcon / Vaucanson → Jacquard (1804) → Lovelace (1843 Note G) Algebraic Weave Compiler</p>
+  </div>
+  <div class="controls">
+    <button id="playBtn" class="active">Pause</button>
+    <button id="stepPick">+1 Weft Pick</button>
+    <button id="backPick">−1 Backing Card</button>
+    <button id="resetBtn">Re-Weave</button>
+    <select id="presetSel">
+      <option value="kummer">Program: Kummer Binary-Carry Sierpiński</option>
+      <option value="dao42">Program: Dao 42 Returning Circle (○→●→○)</option>
+      <option value="ankh">Program: Egyptian Ankh Carry Loop (☥)</option>
+      <option value="hiawatha">Program: Haudenosaunee 5-Nation Belt</option>
+    </select>
+    <select id="modeSel">
+      <option value="damask">Compiler: 3-End Twill/Damask Carrier (Locked Fabric)</option>
+      <option value="raw">Compiler: Raw Unmodulated Bitmap ([WALL] Loose Threads!)</option>
+    </select>
+    <label style="color:var(--muted);font-size:11px;display:inline-flex;align-items:center;gap:4px;">Speed <input id="speedSl" type="range" min="5" max="100" value="38" /></label>
+    <button id="themeBtn">Paper</button>
+  </div>
+</div>
+
+<div id="leftPanel" class="hud">
+  <div class="sec-hdr">Live Cycle &amp; Topological Cloth Telemetry</div>
+  <div class="kv"><span>Active Card / Cam Phase:</span><strong id="rdPhase">Card 0 · Prism Press</strong></div>
+  <div class="kv"><span>4-Sided Prism Face / Shuttle:</span><strong id="rdPrism">Face 0 · Left → Right</strong></div>
+  <div class="kv"><span>Hooks Lifted by Griffe:</span><strong id="rdHooks">0 / 24 warps</strong></div>
+  <div class="kv"><span>GF(2) Matrix Rank:</span><strong id="rdRank">24 (Full Jacquard Rank)</strong></div>
+  <div class="kv"><span>Unbound Loose Warps / Wefts:</span><strong id="rdUnbound">0 / 0</strong></div>
+  <div class="kv"><span>Max Thread Float Length:</span><strong id="rdFloat">≤ 5 threads</strong></div>
+  <div class="kv"><span>Cloth Integrity Verdict:</span><strong id="rdVerdict" class="ok-badge">PASS · 1 Connected Fabric</strong></div>
+  <div class="kv"><span>1D Shed Strain / Treadle Load:</span><strong>1.20% (0.89 N) · 53.2 N foot</strong></div>
+</div>
+
+<div id="rightPunch" class="hud">
+  <div class="sec-hdr">Click Motif Grid to Punch Cards (8×8 → 24×24)</div>
+  <canvas id="punchCanvas" width="224" height="224"></canvas>
+  <div style="font-size:10.5px;color:var(--muted);margin-top:4px;">Gold = Figure (1) · Dark = Ground (0) · Red row = Current Card</div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const pCanvas = document.getElementById('punchCanvas');
+  const pCtx = pCanvas.getContext('2d');
+  const TAU = Math.PI * 2;
+
+  const BLOCKS = 8, SUB = 3, W = BLOCKS * SUB; // 24 individual warp hooks & 24 weft picks per cycle
+  let motif = Array.from({ length: BLOCKS }, () => Array(BLOCKS).fill(0));
+  let cards = [];
+  let woven = [];
+  let cardPtr = 0, prismFace = 0, shuttleDir = 1;
+  let camPhase = 0.0, playing = true, speed = 0.38, compilerMode = 'damask';
+  let yaw = -0.56, pitch = 0.34, zoom = 1.0, dragging = false, lx = 0, ly = 0;
+  let lastMs = performance.now();
+
+  function loadPreset(kind) {
+    for (let r = 0; r < BLOCKS; r++) {
+      for (let c = 0; c < BLOCKS; c++) {
+        if (kind === 'kummer') motif[r][c] = ((r & c) === c) ? 1 : 0;
+        else if (kind === 'dao42') {
+          const d = Math.hypot(r - 3.5, c - 3.5);
+          motif[r][c] = (d >= 2.1 && d <= 3.6) || d < 0.85 ? 1 : 0;
+        } else if (kind === 'ankh') {
+          const loop = Math.hypot((r - 2.0) * 1.1, (c - 3.5)) >= 1.1 && Math.hypot((r - 2.0) * 1.1, (c - 3.5)) <= 2.2 && r <= 3;
+          const cross = (r === 4 && c >= 1 && c <= 6) || (r >= 4 && (c === 3 || c === 4));
+          motif[r][c] = (loop || cross) ? 1 : 0;
+        } else {
+          // Hiawatha 5-nation belt motif
+          motif[r][c] = (r === 3 || r === 4) || ((c === 3 || c === 4) && r >= 1 && r <= 6) ? 1 : 0;
+        }
+      }
+    }
+    compileDeck(true);
+  }
+
+  function compileDeck(resetCloth = false) {
+    cards = [];
+    for (let t = 0; t < W; t++) {
+      const row = [];
+      for (let x = 0; x < W; x++) {
+        const fig = motif[Math.floor(t / SUB)][Math.floor(x / SUB)];
+        if (compilerMode === 'raw') {
+          row.push(fig);
+        } else {
+          // Self-locking 3-end damask twill carrier: Figure = 2/3 warp-up, Ground = 1/3 warp-up (never all-0 or all-1!)
+          const bit = fig ? (((x + t) % 3 !== 0) ? 1 : 0) : (((x + 2 * t) % 3 === 0) ? 1 : 0);
+          row.push(bit);
+        }
+      }
+      cards.push(row);
+    }
+    if (resetCloth) {
+      woven = [];
+      cardPtr = 0; prismFace = 0; camPhase = 0; shuttleDir = 1;
+      // Pre-weave first 10 picks so cloth fell is immediately visible on load!
+      for (let i = 0; i < 10; i++) commitPick(+1);
+    }
+    updateTelemetry();
+  }
+
+  function commitPick(dir = 1) {
+    const c = cards[((cardPtr % W) + W) % W];
+    woven.push({ bits: c.slice(), dir: shuttleDir });
+    if (woven.length > W) woven.shift();
+    shuttleDir *= -1;
+    cardPtr = (((cardPtr + dir) % W) + W) % W;
+    prismFace = (((prismFace + dir) % 4) + 4) % 4;
+  }
+
+  function gf2Rank(mat) {
+    const rows = mat.map(r => r.slice());
+    let rank = 0;
+    for (let col = 0; col < W && rank < rows.length; col++) {
+      let piv = -1;
+      for (let r = rank; r < rows.length; r++) if (rows[r][col]) { piv = r; break; }
+      if (piv < 0) continue;
+      [rows[rank], rows[piv]] = [rows[piv], rows[rank]];
+      for (let r = 0; r < rows.length; r++) {
+        if (r !== rank && rows[r][col]) for (let c = col; c < W; c++) rows[r][c] ^= rows[rank][c];
+      }
+      rank++;
+    }
+    return rank;
+  }
+
+  function updateTelemetry() {
+    const M = cards;
+    let unbW = 0, unbT = 0, maxF = 0;
+    for (let t = 0; t < W; t++) {
+      const s = M[t].reduce((a, b) => a + b, 0);
+      if (s === 0 || s === W) unbT++;
+      let cur = 1;
+      for (let x = 1; x < W; x++) { cur = M[t][x] === M[t][x - 1] ? cur + 1 : 1; maxF = Math.max(maxF, cur); }
+    }
+    for (let x = 0; x < W; x++) {
+      let s = 0, cur = 1;
+      for (let t = 0; t < W; t++) {
+        s += M[t][x];
+        if (t > 0) { cur = M[t][x] === M[t - 1][x] ? cur + 1 : 1; maxF = Math.max(maxF, cur); }
+      }
+      if (s === 0 || s === W) unbW++;
+    }
+    const rnk = gf2Rank(M);
+    const ok = unbW === 0 && unbT === 0 && maxF <= 6;
+    document.getElementById('rdRank').textContent = `${rnk} / ${W} hooks`;
+    document.getElementById('rdUnbound').textContent = `${unbW} warps / ${unbT} wefts`;
+    document.getElementById('rdFloat').textContent = `${maxF} threads`;
+    const vd = document.getElementById('rdVerdict');
+    vd.textContent = ok ? 'PASS · 1 Interlocked Fabric' : '[WALL] Unbound Loose Threads!';
+    vd.className = ok ? 'ok-badge' : 'wall-badge';
+  }
+
+  pCanvas.addEventListener('pointerdown', e => {
+    const rect = pCanvas.getBoundingClientRect();
+    const c = Math.min(BLOCKS - 1, Math.max(0, Math.floor(((e.clientX - rect.left) / rect.width) * BLOCKS)));
+    const r = Math.min(BLOCKS - 1, Math.max(0, Math.floor(((e.clientY - rect.top) / rect.height) * BLOCKS)));
+    motif[r][c] ^= 1;
+    compileDeck(false);
+  });
+
+  function drawPunchGrid() {
+    const S = pCanvas.width / BLOCKS;
+    pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+    for (let r = 0; r < BLOCKS; r++) {
+      for (let c = 0; c < BLOCKS; c++) {
+        pCtx.fillStyle = motif[r][c] ? '#d89a43' : '#181c24';
+        pCtx.fillRect(c * S + 1, r * S + 1, S - 2, S - 2);
+      }
+    }
+    const actRow = Math.floor(cardPtr / SUB);
+    pCtx.strokeStyle = '#e06377';
+    pCtx.lineWidth = 2.5;
+    pCtx.strokeRect(1, actRow * S + 1, pCanvas.width - 2, S - 2);
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(window.innerWidth * dpr);
+    canvas.height = Math.round(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    yaw += (e.clientX - lx) * 0.007;
+    pitch = Math.max(-1.2, Math.min(1.3, pitch + (e.clientY - ly) * 0.007));
+    lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoom = Math.max(0.55, Math.min(2.4, zoom * Math.exp(-e.deltaY * 0.001)));
+  }, { passive: false });
+
+  document.getElementById('playBtn').onclick = e => {
+    playing = !playing;
+    e.target.textContent = playing ? 'Pause' : 'Play';
+    e.target.classList.toggle('active', playing);
+  };
+  document.getElementById('stepPick').onclick = () => { commitPick(+1); camPhase = 0.5; };
+  document.getElementById('backPick').onclick = () => { commitPick(-1); camPhase = 0.5; };
+  document.getElementById('resetBtn').onclick = () => { compileDeck(true); };
+  document.getElementById('presetSel').onchange = e => loadPreset(e.target.value);
+  document.getElementById('modeSel').onchange = e => { compilerMode = e.target.value; compileDeck(true); };
+  document.getElementById('speedSl').oninput = e => { speed = Number(e.target.value) / 100; };
+  document.getElementById('themeBtn').onclick = () => {
+    document.body.classList.toggle('paper-theme');
+    document.getElementById('themeBtn').textContent = document.body.classList.contains('paper-theme') ? 'Dark' : 'Paper';
+  };
+
+  function project([x, y, z], cx, cy, sc) {
+    const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const x1 = cyw * x - syw * z, z1 = syw * x + cyw * z;
+    return [cx + sc * x1, cy - sc * (cp * y - sp * z1), sp * y + cp * z1];
+  }
+
+  loadPreset('kummer');
+
+  function render(now) {
+    const dt = Math.min(0.05, (now - lastMs) / 1000);
+    lastMs = now;
+    if (playing) {
+      camPhase += dt * speed * 1.4;
+      while (camPhase >= 1.0) { camPhase -= 1.0; commitPick(+1); }
+    }
+    drawPunchGrid();
+
+    const Wpx = window.innerWidth, Hpx = window.innerHeight;
+    const paper = document.body.classList.contains('paper-theme');
+    ctx.clearRect(0, 0, Wpx, Hpx);
+    const cx = Wpx * 0.48, cy = Hpx * 0.54, sc = Math.min(Wpx, Hpx) * 0.39 * zoom;
+
+    const prims = [];
+    const line3 = (a, b, col, w = 1.2, zBias = 0) => {
+      const p0 = project(a, cx, cy, sc), p1 = project(b, cx, cy, sc);
+      prims.push({ k: 'line', p0, p1, col, w, z: 0.5 * (p0[2] + p1[2]) + zBias });
+    };
+    const poly3 = (pts, stroke, fill, w = 1) => {
+      const p2 = pts.map(p => project(p, cx, cy, sc));
+      prims.push({ k: 'poly', p2, stroke, fill, w, z: p2.reduce((s, q) => s + q[2], 0) / p2.length });
+    };
+    const dot3 = (pt, r, col) => {
+      const p = project(pt, cx, cy, sc);
+      prims.push({ k: 'dot', p, r, col, z: p[2] + 0.004 });
+    };
+
+    // Mechanical cam curves over [0..1]
+    const prismTurn = Math.min(1, camPhase / 0.18);
+    const cardPress = camPhase < 0.22 ? Math.sin((camPhase / 0.22) * Math.PI * 0.5) : (camPhase > 0.86 ? Math.max(0, (1 - camPhase) / 0.14) : 1);
+    const shedLift = camPhase < 0.18 ? 0 : (camPhase < 0.38 ? (camPhase - 0.18) / 0.20 : (camPhase < 0.74 ? 1 : Math.max(0, (0.90 - camPhase) / 0.16)));
+    const shuttleU = camPhase < 0.38 ? 0 : (camPhase < 0.72 ? (camPhase - 0.38) / 0.34 : 1);
+    const reedBeat = camPhase < 0.74 ? 0 : Math.sin(((Math.min(0.96, camPhase) - 0.74) / 0.22) * Math.PI);
+
+    const activeCard = cards[cardPtr];
+    const liftedCount = activeCard.reduce((a, b) => a + b, 0);
+
+    // 1. Timber Jacquard Frame Posts & Overhead Griffe Tower
+    const woodCol = paper ? 'rgba(124,77,30,0.55)' : 'rgba(176,120,64,0.45)';
+    for (const sx of [-0.72, 0.72]) {
+      for (const sz of [-0.62, 0.62]) line3([sx, -0.56, sz], [sx, 0.78, sz], woodCol, 3.0);
+      line3([sx, 0.78, -0.62], [sx, 0.78, 0.62], woodCol, 2.6);
+      line3([sx, -0.22, -0.76], [sx, -0.22, 0.78], woodCol, 2.6);
+    }
+    // Warp beam (back -Z) & Cloth beam (front +Z)
+    line3([-0.72, -0.20, -0.76], [0.72, -0.20, -0.76], '#b07840', 6.5);
+    line3([-0.72, -0.20,  0.78], [0.72, -0.20,  0.78], '#b07840', 6.5);
+
+    // 2. Overhead 4-Sided Rotating Card Prism (Cylinder) + Chained Pasteboard Cards!
+    const pZ = -0.34 + 0.05 * cardPress, pY = 0.62;
+    const pAng = (prismFace - 1 + prismTurn) * (Math.PI * 0.5);
+    const pR = 0.085;
+    for (let f = 0; f < 4; f++) {
+      const a0 = pAng + f * Math.PI * 0.5 + Math.PI * 0.25;
+      const a1 = a0 + Math.PI * 0.5;
+      const q0 = [-0.56, pY + pR * Math.sin(a0), pZ + pR * Math.cos(a0)];
+      const q1 = [ 0.56, pY + pR * Math.sin(a0), pZ + pR * Math.cos(a0)];
+      const q2 = [ 0.56, pY + pR * Math.sin(a1), pZ + pR * Math.cos(a1)];
+      const q3 = [-0.56, pY + pR * Math.sin(a1), pZ + pR * Math.cos(a1)];
+      poly3([q0, q1, q2, q3], '#d89a43', f === 0 ? 'rgba(216,154,67,0.34)' : 'rgba(176,120,64,0.16)', 1.2);
+    }
+
+    // Rising Griffe Knife-Bar
+    const griffeY = 0.44 + 0.19 * shedLift;
+    line3([-0.60, griffeY, -0.04], [0.60, griffeY, -0.04], '#e06377', 3.4);
+
+    // 3. Individual Warp Hooks, Horizontal Spring-Needles, Heddles, Lingoes & 3D V-Shed Warps!
+    const zBack = -0.76, zHeddle = -0.04, zFell = 0.22;
+    for (let i = 0; i < W; i++) {
+      const wx = -0.52 + (i / (W - 1)) * 1.04;
+      const hole = activeCard[i] === 1;
+      const deflectZ = hole ? 0.0 : (0.045 * cardPress);
+      const hookLift = hole ? (0.19 * shedLift) : 0.0;
+      const shedY = -0.20 + (hole ? +0.13 : -0.11) * shedLift;
+
+      // Punched hole / solid dot on active prism card face
+      dot3([wx, pY, pZ + pR * 0.72], hole ? 2.8 : 1.5, hole ? '#fde047' : '#475569');
+
+      // Horizontal spring-needle from prism to hook eye
+      line3([wx, pY - 0.02, pZ + pR * 0.75], [wx, pY - 0.02, zHeddle + deflectZ + 0.05], hole ? '#4da892' : '#94a3b8', 1.0);
+
+      // Vertical hook + harness cord + lead lingoe weight
+      const hookTopY = 0.46 + hookLift + (hole ? 0 : -0.01);
+      line3([wx, shedY, zHeddle], [wx, hookTopY, zHeddle + deflectZ], hole ? '#d89a43' : 'rgba(148,163,184,0.45)', hole ? 1.5 : 0.9);
+      line3([wx, shedY, zHeddle], [wx, -0.48 + hookLift * 0.5, zHeddle], 'rgba(148,163,184,0.32)', 0.8);
+      dot3([wx, -0.48 + hookLift * 0.5, zHeddle], 2.1, '#64748b'); // Lead lingoe counterweight
+
+      // Open 3D V-Shed Warp Thread (Back Beam -> Heddle Eye -> Fell of Cloth!)
+      const warpCol = hole ? '#d89a43' : '#518bdc';
+      line3([wx, -0.20, zBack], [wx, shedY, zHeddle], warpCol, hole ? 1.45 : 1.05);
+      line3([wx, shedY, zHeddle], [wx, -0.20, zFell], warpCol, hole ? 1.45 : 1.05);
+    }
+
+    // 4. Flying Wooden Boat Shuttle & Trailing Live Weft Thread inside the V-Shed!
+    const zShuttle = -0.04 + 0.24 * reedBeat;
+    const uTrav = shuttleDir > 0 ? shuttleU : (1 - shuttleU);
+    const shX = -0.62 + uTrav * 1.24;
+    poly3([
+      [shX - 0.07, -0.20, zShuttle], [shX, -0.18, zShuttle - 0.025],
+      [shX + 0.07, -0.20, zShuttle], [shX, -0.22, zShuttle + 0.025]
+    ], '#fde047', '#e06377', 1.5);
+    const anchorX = shuttleDir > 0 ? -0.52 : 0.52;
+    if (camPhase >= 0.38) {
+      line3([anchorX, -0.20, zShuttle], [Math.max(-0.52, Math.min(0.52, shX)), -0.20, zShuttle], '#f8fafc', 1.9);
+    }
+
+    // Swinging Reed Comb
+    const zReed = -0.12 + 0.33 * reedBeat;
+    poly3([[-0.58, -0.03, zReed], [0.58, -0.03, zReed], [0.58, -0.35, zReed], [-0.58, -0.35, zReed]], 'rgba(226,232,240,0.4)', null, 1.3);
+
+    // 5. Woven 3D Interlaced Fabric Sheet (z = +0.22 .. +0.76) with Real Over/Under Crossings!
+    const nPicks = woven.length;
+    const dzPick = 0.52 / W;
+    for (let p = 0; p < nPicks; p++) {
+      const row = woven[nPicks - 1 - p]; // newest pick right at fell zFell = +0.22!
+      const pz = zFell + p * dzPick;
+      // Continuous weft pick undulating in Y (-0.20 +- 0.014) under/over warps
+      for (let i = 0; i < W; i++) {
+        const wx = -0.52 + (i / (W - 1)) * 1.04;
+        const warpOver = row.bits[i] === 1;
+        const wyWarp = -0.20 + (warpOver ? +0.011 : -0.011);
+        const wyWeft = -0.20 + (warpOver ? -0.011 : +0.011);
+        if (i < W - 1) {
+          const wxNext = -0.52 + ((i + 1) / (W - 1)) * 1.04;
+          const nextOver = row.bits[i + 1] === 1;
+          line3([wx, wyWeft, pz], [wxNext, -0.20 + (nextOver ? -0.011 : +0.011), pz],
+                paper ? '#334155' : '#e2e8f0', warpOver ? 1.1 : 2.1, warpOver ? -0.002 : 0.002);
+        }
+        const z0 = pz - dzPick * 0.5, z1 = pz + dzPick * 0.5;
+        line3([wx, wyWarp, z0], [wx, wyWarp, z1], warpOver ? '#d89a43' : '#3b82f6', warpOver ? 2.4 : 1.0, warpOver ? 0.002 : -0.002);
+      }
+      // Continuous selvedge fold loop locking adjacent picks at L/R edges!
+      if (p < nPicks - 1) {
+        const edgeX = row.dir > 0 ? 0.52 : -0.52;
+        line3([edgeX, -0.20, pz], [edgeX, -0.20, pz + dzPick], '#e2e8f0', 1.6);
+      }
+    }
+
+    prims.sort((a, b) => a.z - b.z);
+    for (const m of prims) {
+      if (m.k === 'line') {
+        ctx.beginPath(); ctx.moveTo(m.p0[0], m.p0[1]); ctx.lineTo(m.p1[0], m.p1[1]);
+        ctx.strokeStyle = m.col; ctx.lineWidth = m.w; ctx.stroke();
+      } else if (m.k === 'poly') {
+        ctx.beginPath(); ctx.moveTo(m.p2[0][0], m.p2[0][1]);
+        for (let i = 1; i < m.p2.length; i++) ctx.lineTo(m.p2[i][0], m.p2[i][1]);
+        ctx.closePath();
+        if (m.fill) { ctx.fillStyle = m.fill; ctx.fill(); }
+        if (m.stroke) { ctx.strokeStyle = m.stroke; ctx.lineWidth = m.w; ctx.stroke(); }
+      } else {
+        ctx.beginPath(); ctx.arc(m.p[0], m.p[1], m.r, 0, TAU);
+        ctx.fillStyle = m.col; ctx.fill();
+      }
+    }
+
+    const phaseName = camPhase < 0.20 ? '1 · Prism 90° Turn & Needle Read'
+      : camPhase < 0.38 ? '2 · Griffe Blades Lift Engaged Hooks'
+      : camPhase < 0.72 ? '3 · Boat Shuttle Flies Through V-Shed'
+      : '4 · Reed Beat-Up & Cloth Take-Up';
+    document.getElementById('rdPhase').textContent = `Card ${cardPtr + 1}/${W} · ${phaseName}`;
+    document.getElementById('rdPrism').textContent = `Face ${prismFace + 1}/4 · ${shuttleDir > 0 ? 'L → R' : 'R → L'}`;
+    document.getElementById('rdHooks').textContent = `${liftedCount} lifted / ${W - liftedCount} down`;
+
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

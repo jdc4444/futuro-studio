@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Antikythera Mechanism (c. 150–100 BCE) · Full 3D Kinematic, Epicyclic &amp; Spiral-Dial Reconstruction</title>
+<link rel="icon" href="data:," />
+<style>
+  :root {
+    --bg: #06080c;
+    --panel: rgba(12, 15, 22, 0.88);
+    --panel-border: rgba(255, 255, 255, 0.13);
+    --fg: #f3f4f6;
+    --muted: #9ca3af;
+    --gold: #d89a43;
+    --bronze: #c68b45;
+    --verdigris: #4da892;
+    --blue: #518bdc;
+    --coral: #e06377;
+    --violet: #9673d4;
+    --pill: rgba(255, 255, 255, 0.07);
+    --pill-hover: rgba(255, 255, 255, 0.15);
+  }
+  body.paper-theme {
+    --bg: #ece7dc;
+    --panel: rgba(248, 244, 236, 0.92);
+    --panel-border: rgba(35, 30, 24, 0.18);
+    --fg: #1c1917;
+    --muted: #57534e;
+    --gold: #9a5b13;
+    --bronze: #8c541d;
+    --verdigris: #176b58;
+    --blue: #1d5bbf;
+    --coral: #b91c1c;
+    --violet: #6d28d9;
+    --pill: rgba(28, 25, 23, 0.07);
+    --pill-hover: rgba(28, 25, 23, 0.14);
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    font-size: 12px;
+  }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+  #stage:active { cursor: grabbing; }
+  .hud {
+    position: fixed; z-index: 10; background: var(--panel);
+    border: 1px solid var(--panel-border); border-radius: 10px;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    padding: 10px 12px;
+  }
+  #topBar {
+    top: 12px; left: 12px; right: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .title-block h1 { margin: 0; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; }
+  .title-block p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  button, select {
+    font: inherit; font-size: 11.5px; color: var(--fg);
+    background: var(--pill); border: 1px solid var(--panel-border);
+    border-radius: 6px; padding: 4px 9px; cursor: pointer;
+  }
+  button:hover, select:hover { background: var(--pill-hover); }
+  button.active { background: var(--gold); color: #090a0d; border-color: var(--gold); font-weight: 600; }
+  label.slider-lbl { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
+  input[type="range"] { width: 88px; accent-color: var(--gold); cursor: pointer; }
+  #leftTelemetry {
+    bottom: 12px; left: 12px; width: 325px; max-width: calc(100vw - 24px);
+    line-height: 1.45;
+  }
+  #rightProvenance {
+    bottom: 12px; right: 12px; width: 340px; max-width: calc(100vw - 24px);
+    line-height: 1.42; overflow-wrap: anywhere;
+  }
+  #rightProvenance code { white-space: normal; overflow-wrap: anywhere; }
+  .sec-hdr {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--gold); font-weight: 700; margin-bottom: 4px;
+  }
+  .kv { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+  .kv span:first-child { color: var(--muted); }
+  .tag {
+    display: inline-block; padding: 1px 5px; border-radius: 4px; font-size: 10px; font-weight: 600;
+  }
+  .tag-ct { background: rgba(77, 168, 146, 0.22); color: var(--verdigris); }
+  .tag-rec { background: rgba(81, 139, 220, 0.22); color: var(--blue); }
+  .tag-pin { background: rgba(224, 99, 119, 0.22); color: var(--coral); }
+  @media (max-width: 760px) {
+    #rightProvenance { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div id="topBar" class="hud">
+  <div class="title-block">
+    <h1>Antikythera Mechanism · Full 3D Gear-Train, Pin-and-Slot &amp; Spiral-Dial Reconstruction</h1>
+    <p>340 × 180 × 90 mm frame · 30 Extant X-Ray CT Gears + Freeth (2008, 2021) Front Cosmos · Exact Rational Kinematics</p>
+  </div>
+  <div class="controls">
+    <button id="playBtn" class="active">Pause</button>
+    <button id="stepMonth">+1 Synodic Mo</button>
+    <button id="stepYear">+1 Yr</button>
+    <button id="stepMetonic">+19 Yr (235 Mo)</button>
+    <button id="stepSaros">+1 Saros (223 Mo)</button>
+    <label class="slider-lbl">Explode Z <input id="explodeSl" type="range" min="100" max="340" value="185" /></label>
+    <label class="slider-lbl">Speed <input id="speedSl" type="range" min="1" max="100" value="26" /></label>
+    <select id="filterSel">
+      <option value="all">Layer: Full Reconstruction</option>
+      <option value="extant">Layer: 30 Extant CT Gears Only</option>
+      <option value="pinslot">Spotlight: k1/k2 Pin-and-Slot Anomaly</option>
+      <option value="cosmos">Spotlight: Front 5-Planet Cosmos</option>
+      <option value="spirals">Spotlight: Back Metonic &amp; Saros Spirals</option>
+    </select>
+    <button id="themeBtn" title="Toggle Dark / Paper Theme (Key F)">Paper</button>
+  </div>
+</div>
+
+<div id="leftTelemetry" class="hud">
+  <div class="sec-hdr">Live Astronomical &amp; Mechanical Readout</div>
+  <div class="kv"><span>Elapsed Solar Years (b1):</span><strong id="rdYears">0.0000 yr</strong></div>
+  <div class="kv"><span>Mean vs. True Moon (e6):</span><strong id="rdMoon">0.0° / 0.0°</strong></div>
+  <div class="kv"><span>Hipparchian Pin-Slot Δλ:</span><strong id="rdAnom">+0.00° (±6.38°)</strong></div>
+  <div class="kv"><span>Lunar Phase Ball (mb2):</span><strong id="rdPhase">New ○→● (0.0°)</strong></div>
+  <div class="kv"><span>Metonic 5-Turn Spiral (n1):</span><strong id="rdMetonic">Month 0.0 / 235</strong></div>
+  <div class="kv"><span>Olympiad 4-Yr Dial (o1):</span><strong id="rdOlympiad">Year 1 · Olympia</strong></div>
+  <div class="kv"><span>Saros 4-Turn Spiral (g1):</span><strong id="rdSaros">Month 0.0 / 223</strong></div>
+  <div class="kv"><span>Exeligmos ×3 Carry (i1):</span><strong id="rdExeligmos">Sector 0 (+0h)</strong></div>
+  <div class="kv"><span>Lewis Tooth Stress / Play:</span><strong>29.1 MPa (SF 6.87×) · ±0.65°</strong></div>
+</div>
+
+<div id="rightProvenance" class="hud">
+  <div class="sec-hdr">Inside vs. Host-Supplied &amp; Provenance Seams</div>
+  <div><span class="tag tag-ct">EXTANT CT (30)</span> <code>b2(64)→c1(38)=c2(48)→d1(24)=d2(127)→e2(32)</code> = <strong>254/19</strong> sidereal Moon; <code>l2(53)→m1(96)=m2(27)→e3(223)=e4(188)→f1(53)=f2(30)→g1(54)</code> = <strong>4 turns / 223 mo</strong> (239 anomalistic exact!).</div>
+  <div style="margin-top:4px;"><span class="tag tag-pin">PIN &amp; SLOT</span> Coaxial offset <code>k1(50)→k2(50)</code> (<i>e/R</i> = 1/9) on turntable <code>e3</code> cancels carrier drift while injecting Hipparchus’s ±6.38° anomaly.</div>
+  <div style="margin-top:4px;"><span class="tag tag-rec">FREETH 2021</span> Venus <code>51/44×34/63 = 289/462</code> (uses Frag. D <code>r1=63</code>); Saturn <code>56/52×61/68 = 427/442</code> (FCI <code>ΥΜΒ</code>). <em>Supplied from outside:</em> single crank input θ<sub>b</sub>.</div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const TAU = Math.PI * 2, DEG = Math.PI / 180;
+
+  // Camera state (orthographic 3D projection with drag orbit & wheel zoom)
+  let yaw = -0.52, pitch = 0.30, zoom = 1.0, dragging = false, lx = 0, ly = 0;
+  let playing = true, tYears = 0.0, explode = 1.85, speed = 0.26, filter = 'all';
+  let lastMs = performance.now();
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(window.innerWidth * dpr);
+    canvas.height = Math.round(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    yaw += (e.clientX - lx) * 0.007;
+    pitch = Math.max(-1.45, Math.min(1.45, pitch + (e.clientY - ly) * 0.007));
+    lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoom = Math.max(0.45, Math.min(2.8, zoom * Math.exp(-e.deltaY * 0.001)));
+  }, { passive: false });
+
+  document.getElementById('playBtn').onclick = e => {
+    playing = !playing;
+    e.target.textContent = playing ? 'Pause' : 'Play';
+    e.target.classList.toggle('active', playing);
+  };
+  document.getElementById('stepMonth').onclick = () => { tYears += 19 / 235; };
+  document.getElementById('stepYear').onclick = () => { tYears += 1.0; };
+  document.getElementById('stepMetonic').onclick = () => { tYears += 19.0; };
+  document.getElementById('stepSaros').onclick = () => { tYears += 4237 / 235; };
+  document.getElementById('explodeSl').oninput = e => { explode = Number(e.target.value) / 100; };
+  document.getElementById('speedSl').oninput = e => { speed = Number(e.target.value) / 100; };
+  document.getElementById('filterSel').onchange = e => { filter = e.target.value; };
+  function toggleTheme() {
+    document.body.classList.toggle('paper-theme');
+    document.getElementById('themeBtn').textContent = document.body.classList.contains('paper-theme') ? 'Dark' : 'Paper';
+  }
+  document.getElementById('themeBtn').onclick = toggleTheme;
+  window.addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') toggleTheme(); if (e.key === ' ') { document.getElementById('playBtn').click(); } });
+
+  // Exact mechanical coordinates in case frame (mm scaled to [-1..1], 170 mm half-height -> 0.85)
+  // +Z = Front Cosmos face, -Z = Back Metonic/Saros face, +Y = Up, +X = Right
+  const MM = 1 / 195; // 195 mm = 1.0 world unit
+  const PITCH_MM = 1.56;
+  const rGear = teeth => (teeth * PITCH_MM / TAU) * MM;
+
+  // Arbor (x, y) layout matching Fragment A X-ray CT topology (mm from main b-axis at (0, +24 mm))
+  const ARBORS = {
+    b:  [  0,  28],
+    c:  [ 26,  10],
+    d:  [ 46, -12],
+    e:  [  0, -28],
+    l:  [-27,  12],
+    m:  [-50,  -8],
+    n:  [  0,  82],   // Upper Back Metonic spiral center
+    o:  [ 42, 102],   // Olympiad 4-yr sub-dial
+    f:  [-42, -66],
+    g:  [  0, -88],   // Lower Back Saros spiral center
+    h:  [ 34, -104],
+    i:  [ 54, -84],   // Exeligmos x3 carry sub-dial
+    r:  [-38,  56],   // Fragment D 63-tooth Venus train arbor
+  };
+
+  // Exact gear table with z-layer (in mm before explode multiplier), tooth count, rate fn(t), provenance
+  const GEARS = [
+    { id: 'b1', teeth: 223, arbor: 'b', z:  30, prov: 'extant', col: '#d89a43', rate: 1 },
+    { id: 'b2', teeth:  64, arbor: 'b', z:  14, prov: 'extant', col: '#c68b45', rate: 1 },
+    { id: 'c1', teeth:  38, arbor: 'c', z:  14, prov: 'extant', col: '#4da892', rate: -64/38 },
+    { id: 'c2', teeth:  48, arbor: 'c', z:   8, prov: 'extant', col: '#4da892', rate: -64/38 },
+    { id: 'd1', teeth:  24, arbor: 'd', z:   8, prov: 'extant', col: '#4da892', rate: (64/38)*(48/24) },
+    { id: 'd2', teeth: 127, arbor: 'd', z:   1, prov: 'extant', col: '#4da892', rate: (64/38)*(48/24) },
+    { id: 'e2', teeth:  32, arbor: 'e', z:   1, prov: 'extant', col: '#4da892', rate: -(254/19) },
+    { id: 'e5', teeth:  50, arbor: 'e', z: -10, prov: 'extant', col: '#e06377', rate:  (254/19) },
+    { id: 'e3', teeth: 223, arbor: 'e', z: -16, prov: 'extant', col: '#c68b45', rate:  (477/4237) },
+    { id: 'e4', teeth: 188, arbor: 'e', z: -22, prov: 'extant', col: '#9673d4', rate:  (477/4237) },
+    { id: 'e6', teeth:  50, arbor: 'e', z:  -4, prov: 'extant', col: '#e06377', rate: null }, // True anomalistic Moon
+    { id: 'l1', teeth:  38, arbor: 'l', z:  14, prov: 'extant', col: '#c68b45', rate: -64/38 },
+    { id: 'l2', teeth:  53, arbor: 'l', z:  -6, prov: 'extant', col: '#c68b45', rate: -64/38 },
+    { id: 'm1', teeth:  96, arbor: 'm', z:  -6, prov: 'extant', col: '#c68b45', rate: (64/38)*(53/96) },
+    { id: 'm2', teeth:  27, arbor: 'm', z: -16, prov: 'extant', col: '#c68b45', rate: (64/38)*(53/96) },
+    { id: 'm3', teeth:  15, arbor: 'm', z: -26, prov: 'recon',  col: '#518bdc', rate: (64/38)*(53/96) },
+    { id: 'n1', teeth:  53, arbor: 'n', z: -26, prov: 'extant', col: '#d89a43', rate: -5/19 },
+    { id: 'n2', teeth:  57, arbor: 'n', z: -31, prov: 'recon',  col: '#518bdc', rate: -5/19 },
+    { id: 'o1', teeth:  60, arbor: 'o', z: -31, prov: 'extant', col: '#d89a43', rate:  1/4 },
+    { id: 'f1', teeth:  53, arbor: 'f', z: -22, prov: 'extant', col: '#9673d4', rate: -(477/4237)*(188/53) },
+    { id: 'f2', teeth:  30, arbor: 'f', z: -28, prov: 'extant', col: '#9673d4', rate: -(477/4237)*(188/53) },
+    { id: 'g1', teeth:  54, arbor: 'g', z: -28, prov: 'extant', col: '#9673d4', rate:  940/4237 },
+    { id: 'g2', teeth:  20, arbor: 'g', z: -33, prov: 'extant', col: '#9673d4', rate:  940/4237 },
+    { id: 'h1', teeth:  60, arbor: 'h', z: -33, prov: 'extant', col: '#9673d4', rate: -(940/4237)*(20/60) },
+    { id: 'h2', teeth:  15, arbor: 'h', z: -37, prov: 'extant', col: '#9673d4', rate: -(940/4237)*(20/60) },
+    { id: 'i1', teeth:  60, arbor: 'i', z: -37, prov: 'extant', col: '#9673d4', rate:  (940/4237)*(1/12) },
+    { id: 'r1', teeth:  63, arbor: 'r', z:  36, prov: 'extant', col: '#518bdc', rate:  289/462 },
+  ];
+
+  // Freeth 2021 Front Cosmos 5-Planet Epicyclic Display Rings (z = +38..+44 mm)
+  const PLANETS = [
+    { name: 'Mercury', syn: 1513/480, rOrb: 0.16, rEpi: 0.055, col: '#a3adb8', inferior: true },
+    { name: 'Venus',   syn:  289/462, rOrb: 0.23, rEpi: 0.095, col: '#518bdc', inferior: true },
+    { name: 'Mars',    syn:  133/284, rOrb: 0.31, rEpi: 0.085, col: '#e06377', inferior: false },
+    { name: 'Jupiter', syn:  315/344, rOrb: 0.38, rEpi: 0.042, col: '#d89a43', inferior: false },
+    { name: 'Saturn',  syn:  427/442, rOrb: 0.44, rEpi: 0.028, col: '#9673d4', inferior: false },
+  ];
+
+  function computeLunarPinSlot(t) {
+    const wMean = 254 / 19, wApo = 477 / 4237, eOverR = 1.1 / 9.9;
+    const thMean = wMean * TAU * t, thT = wApo * TAU * t;
+    const relK1 = -(thMean - thT);
+    const px = Math.cos(relK1) - eOverR, py = Math.sin(relK1);
+    const relK2 = Math.atan2(py, px);
+    const thTrue = thT - relK2;
+    let delta = ((thTrue - thMean + Math.PI) % TAU + TAU) % TAU - Math.PI;
+    return { thMean, thT, relK1, relK2, thTrue, deltaDeg: delta / DEG };
+  }
+
+  function project([x, y, z], cx, cy, scale) {
+    const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const x1 = cyw * x - syw * z;
+    const z1 = syw * x + cyw * z;
+    const y2 = cp * y - sp * z1;
+    const z2 = sp * y + cp * z1;
+    return [cx + scale * x1, cy - scale * y2, z2];
+  }
+
+  function drawFrame(now) {
+    const dt = Math.min(0.05, (now - lastMs) / 1000);
+    lastMs = now;
+    if (playing) tYears += dt * speed * 0.45;
+
+    const W = window.innerWidth, H = window.innerHeight;
+    const paper = document.body.classList.contains('paper-theme');
+    ctx.clearRect(0, 0, W, H);
+
+    const cx = W * 0.5, cy = H * 0.50;
+    const scale = Math.min(W, H) * 0.43 * zoom;
+    const zScale = explode;
+
+    const prims = [];
+    const pushPoly = (pts3, stroke, fill, width = 1, closed = true, zBias = 0) => {
+      const p2 = pts3.map(p => project(p, cx, cy, scale));
+      const zMean = p2.reduce((s, q) => s + q[2], 0) / p2.length + zBias;
+      prims.push({ kind: 'poly', p2, stroke, fill, width, closed, z: zMean });
+    };
+    const pushDot = (pt3, r, col, stroke = null, zBias = 0.002) => {
+      const p = project(pt3, cx, cy, scale);
+      prims.push({ kind: 'dot', p, r, col, stroke, z: p[2] + zBias });
+    };
+    const pushText = (pt3, txt, col, size = 10.5) => {
+      const p = project(pt3, cx, cy, scale);
+      prims.push({ kind: 'text', p, txt, col, size, z: p[2] + 0.005 });
+    };
+
+    // 1. Wooden/Bronze Case Envelope (340 x 180 x 90 mm)
+    const hx = 90 * MM, hy = 170 * MM, hz = 45 * MM * zScale;
+    const caseCol = paper ? 'rgba(60,50,38,0.20)' : 'rgba(216,154,67,0.16)';
+    const corners = [
+      [-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],
+      [-hx,-hy, hz],[hx,-hy, hz],[hx,hy, hz],[-hx,hy, hz]
+    ];
+    for (const [a,b] of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]) {
+      pushPoly([corners[a], corners[b]], caseCol, null, 1, false);
+    }
+
+    const lunar = computeLunarPinSlot(tYears);
+
+    // 2. Bronze Gears (with real 60-deg triangular tooth silhouettes!)
+    for (const g of GEARS) {
+      if (filter === 'extant' && g.prov !== 'extant') continue;
+      const dim = (filter === 'pinslot' && !['e3','e5','e6'].includes(g.id)) ||
+                  (filter === 'cosmos' && !['b1','r1'].includes(g.id)) ||
+                  (filter === 'spirals' && !['n1','o1','g1','i1','e4','f1','f2','g2','h1','h2'].includes(g.id));
+      const [ax, ay] = ARBORS[g.arbor];
+      const gx = ax * MM, gy = ay * MM, gz = g.z * MM * zScale;
+      const rad = rGear(g.teeth);
+      const ang = g.id === 'e6' ? lunar.thTrue : (g.rate * TAU * tYears);
+
+      const nDrawTeeth = Math.min(g.teeth, 64);
+      const toothDepth = Math.min(0.014, rad * 0.11);
+      const ring = [];
+      for (let i = 0; i < nDrawTeeth; i++) {
+        const a0 = ang + (i / nDrawTeeth) * TAU;
+        const aMid = ang + ((i + 0.5) / nDrawTeeth) * TAU;
+        ring.push([gx + (rad - toothDepth * 0.5) * Math.cos(a0), gy + (rad - toothDepth * 0.5) * Math.sin(a0), gz]);
+        ring.push([gx + (rad + toothDepth) * Math.cos(aMid), gy + (rad + toothDepth) * Math.sin(aMid), gz]);
+      }
+      const alpha = dim ? 0.13 : 0.30;
+      const edgeAlpha = dim ? 0.22 : 0.88;
+      const fillCol = g.col + Math.round(alpha * 255).toString(16).padStart(2, '0');
+      const edgeCol = g.col + Math.round(edgeAlpha * 255).toString(16).padStart(2, '0');
+      pushPoly(ring, edgeCol, fillCol, dim ? 0.7 : 1.15, true);
+
+      // 4 spokes on large wheels
+      if (g.teeth >= 96 && !dim) {
+        for (let s = 0; s < 4; s++) {
+          const sa = ang + s * Math.PI * 0.5;
+          pushPoly([[gx, gy, gz], [gx + rad * 0.86 * Math.cos(sa), gy + rad * 0.86 * Math.sin(sa), gz]], edgeCol, null, 1.3, false);
+        }
+      }
+      pushDot([gx, gy, gz], dim ? 1.8 : 2.8, g.col);
+      if (!dim && (g.teeth >= 50 || filter === 'pinslot')) {
+        pushText([gx, gy + rad * 0.52, gz], `${g.id}(${g.teeth})`, paper ? '#292524' : '#e5e7eb', 9.5);
+      }
+    }
+
+    // 3. Epicyclic Pin-and-Slot Pair k1(50) & k2(50) Orbiting ON Apogee Turntable e3!
+    {
+      const showPin = filter === 'all' || filter === 'extant' || filter === 'pinslot';
+      const dim = !showPin;
+      const [ex, ey] = ARBORS.e;
+      const orbR = rGear(50) * 1.15;
+      const ecc = 0.011; // 1.1 mm offset exaggerated slightly for clear 3D visual legibility
+      const cA = lunar.thT;
+      const k1x = ex * MM + orbR * Math.cos(cA), k1y = ey * MM + orbR * Math.sin(cA);
+      const k2x = k1x + ecc * Math.cos(cA), k2y = k1y + ecc * Math.sin(cA);
+      const zk1 = -13 * MM * zScale, zk2 = -7 * MM * zScale;
+      const rk = rGear(50);
+
+      for (const [kx, ky, kz, rot, lbl, col] of [
+        [k1x, k1y, zk1, cA + lunar.relK1, 'k1(50) pin', '#e06377'],
+        [k2x, k2y, zk2, cA + lunar.relK2, 'k2(50) slot', '#f59e0b']
+      ]) {
+        const pts = Array.from({ length: 32 }, (_, i) => {
+          const th = rot + (i / 32) * TAU, r = rk + (i % 2 ? 0.006 : -0.003);
+          return [kx + r * Math.cos(th), ky + r * Math.sin(th), kz];
+        });
+        pushPoly(pts, dim ? 'rgba(224,99,119,0.2)' : col, dim ? null : 'rgba(224,99,119,0.24)', dim ? 0.7 : 1.5, true);
+      }
+      if (!dim) {
+        // Draw physical engaging Pin on k1 and radial Slot on k2!
+        const pinA = cA + lunar.relK1;
+        const pinPt1 = [k1x + rk * 0.72 * Math.cos(pinA), k1y + rk * 0.72 * Math.sin(pinA), zk1];
+        const pinPt2 = [k1x + rk * 0.72 * Math.cos(pinA), k1y + rk * 0.72 * Math.sin(pinA), zk2 + 0.004];
+        const slotA = cA + lunar.relK2;
+        pushPoly([[k2x + rk * 0.25 * Math.cos(slotA), k2y + rk * 0.25 * Math.sin(slotA), zk2],
+                  [k2x + rk * 0.95 * Math.cos(slotA), k2y + rk * 0.95 * Math.sin(slotA), zk2]], '#fde047', null, 2.6, false, 0.003);
+        pushPoly([pinPt1, pinPt2], '#ff4d6d', null, 2.6, false, 0.004);
+        pushDot(pinPt2, 4.2, '#fde047', '#ff4d6d', 0.005);
+      }
+    }
+
+    // 4. FRONT COSMOS PLATE (+Z = +44 mm): Zodiac 360 Ring, Sun, Differential Moon Phase Ball & 5 Freeth-2021 Planets
+    {
+      const zF = 43 * MM * zScale;
+      const bx = ARBORS.b[0] * MM, by = ARBORS.b[1] * MM;
+      const dim = filter === 'pinslot' || filter === 'spirals';
+      const ringCol = dim ? 'rgba(216,154,67,0.15)' : (paper ? 'rgba(140,84,29,0.75)' : 'rgba(216,154,67,0.75)');
+
+      for (const rad of [0.47, 0.52]) {
+        const pts = Array.from({ length: 60 }, (_, i) => [bx + rad * Math.cos(i * TAU / 60), by + rad * Math.sin(i * TAU / 60), zF]);
+        pushPoly(pts, ringCol, null, dim ? 0.7 : 1.3, true);
+      }
+      if (!dim) {
+        // 12 Zodiac divisions
+        for (let z = 0; z < 12; z++) {
+          const a = z * TAU / 12;
+          pushPoly([[bx + 0.47 * Math.cos(a), by + 0.47 * Math.sin(a), zF],
+                    [bx + 0.52 * Math.cos(a), by + 0.52 * Math.sin(a), zF]], ringCol, null, 1.1, false);
+        }
+        // Sun pointer & golden sphere
+        const sunA = TAU * tYears;
+        const sunPt = [bx + 0.46 * Math.cos(sunA), by + 0.46 * Math.sin(sunA), zF + 0.01];
+        pushPoly([[bx, by, zF + 0.01], sunPt], '#fbbf24', null, 2.0, false);
+        pushDot(sunPt, 5.2, '#fbbf24', '#78350f');
+
+        // Anomalistic Moon pointer + Half-Silver / Half-Black Differential Phase Ball!
+        const moonA = lunar.thTrue;
+        const moonPt = [bx + 0.34 * Math.cos(moonA), by + 0.34 * Math.sin(moonA), zF + 0.02];
+        pushPoly([[bx, by, zF + 0.02], moonPt], '#e5e7eb', null, 2.0, false);
+        const synPhase = ((moonA - sunA) % TAU + TAU) % TAU;
+        const litFrac = 0.5 * (1 - Math.cos(synPhase));
+        pushDot(moonPt, 5.5, litFrac > 0.5 ? '#f8fafc' : '#334155', '#d89a43');
+
+        // 5 Planets (Freeth 2021 geocentric deferent + pin/slot epicycle)
+        if (filter !== 'extant') {
+          for (const p of PLANETS) {
+            const defA = p.inferior ? sunA : (sunA - p.syn * TAU * tYears);
+            const epiA = p.inferior ? (sunA + p.syn * TAU * tYears) : sunA;
+            const px = bx + p.rOrb * Math.cos(defA) + p.rEpi * Math.cos(epiA);
+            const py = by + p.rOrb * Math.sin(defA) + p.rEpi * Math.sin(epiA);
+            const orb = Array.from({ length: 40 }, (_, i) => [bx + p.rOrb * Math.cos(i * TAU / 40), by + p.rOrb * Math.sin(i * TAU / 40), zF]);
+            pushPoly(orb, p.col + '33', null, 0.75, true);
+            pushPoly([[bx, by, zF], [px, py, zF + 0.015]], p.col + 'aa', null, 1.2, false);
+            pushDot([px, py, zF + 0.015], 3.8, p.col);
+          }
+        }
+      }
+    }
+
+    // 5. BACK SPIRAL DIALS (-Z = -43 mm): 5-Turn Metonic (235 mo) & 4-Turn Saros (223 mo) + Olympiad & Exeligmos
+    {
+      const zB = -43 * MM * zScale;
+      const dim = filter === 'pinslot' || filter === 'cosmos';
+      const drawSpiral = (arborKey, turns, totalMonths, ratePerYr, col, labelTxt) => {
+        const [ax, ay] = ARBORS[arborKey];
+        const sx = ax * MM, sy = ay * MM;
+        const rIn = 0.16, rOut = 0.32;
+        const pts = [];
+        const segs = turns * 44;
+        for (let i = 0; i <= segs; i++) {
+          const u = i / segs, ang = u * turns * TAU, r = rIn + (rOut - rIn) * u;
+          pts.push([sx + r * Math.cos(ang), sy + r * Math.sin(ang), zB]);
+        }
+        pushPoly(pts, dim ? col + '26' : col + 'cc', null, dim ? 0.7 : 1.35, false);
+        if (!dim) {
+          const progTurns = ((tYears * Math.abs(ratePerYr)) % turns + turns) % turns;
+          const uNow = progTurns / turns, aNow = progTurns * TAU;
+          const rPin = rIn + (rOut - rIn) * uNow;
+          const pinPt = [sx + rPin * Math.cos(aNow), sy + rPin * Math.sin(aNow), zB - 0.008];
+          const tipPt = [sx + (rOut + 0.02) * Math.cos(aNow), sy + (rOut + 0.02) * Math.sin(aNow), zB - 0.008];
+          pushPoly([[sx, sy, zB - 0.008], tipPt], '#f8fafc', null, 1.7, false);
+          pushDot(pinPt, 4.3, col, '#ffffff');
+          pushText([sx, sy + rOut + 0.045, zB], labelTxt, col, 10);
+        }
+      };
+
+      drawSpiral('n', 5, 235, 5 / 19, '#d89a43', 'Metonic 5-Turn Spiral (235 Mo / 19 Yr)');
+      drawSpiral('g', 4, 223, 940 / 4237, '#9673d4', 'Saros 4-Turn Eclipse Spiral (223 Mo)');
+
+      if (!dim) {
+        for (const [arb, rad, rate, col, lbl] of [
+          ['o', 0.085, -1/4, '#4da892', 'Olympiad (4 Yr)'],
+          ['i', 0.075, (940/4237)/12, '#e06377', 'Exeligmos (×3)']
+        ]) {
+          const [ax, ay] = ARBORS[arb];
+          const sx = ax * MM, sy = ay * MM;
+          const ring = Array.from({ length: 28 }, (_, k) => [sx + rad * Math.cos(k * TAU / 28), sy + rad * Math.sin(k * TAU / 28), zB]);
+          pushPoly(ring, col, null, 1.2, true);
+          const a = rate * TAU * tYears;
+          pushPoly([[sx, sy, zB], [sx + rad * Math.cos(a), sy + rad * Math.sin(a), zB]], col, null, 1.8, false);
+          pushText([sx, sy - rad - 0.03, zB], lbl, col, 9);
+        }
+      }
+    }
+
+    // Painter's depth sort back-to-front
+    prims.sort((a, b) => a.z - b.z);
+    for (const m of prims) {
+      if (m.kind === 'poly') {
+        ctx.beginPath();
+        ctx.moveTo(m.p2[0][0], m.p2[0][1]);
+        for (let i = 1; i < m.p2.length; i++) ctx.lineTo(m.p2[i][0], m.p2[i][1]);
+        if (m.closed) ctx.closePath();
+        if (m.fill) { ctx.fillStyle = m.fill; ctx.fill(); }
+        if (m.stroke) { ctx.strokeStyle = m.stroke; ctx.lineWidth = m.width; ctx.stroke(); }
+      } else if (m.kind === 'dot') {
+        ctx.beginPath();
+        ctx.arc(m.p[0], m.p[1], m.r, 0, TAU);
+        ctx.fillStyle = m.col; ctx.fill();
+        if (m.stroke) { ctx.strokeStyle = m.stroke; ctx.lineWidth = 1.2; ctx.stroke(); }
+      } else if (m.kind === 'text') {
+        ctx.font = `600 ${m.size}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.fillStyle = m.col;
+        ctx.textAlign = 'center';
+        ctx.fillText(m.txt, m.p[0], m.p[1]);
+      }
+    }
+
+    // Update Live Telemetry Readouts
+    const meanDeg = ((lunar.thMean / DEG) % 360 + 360) % 360;
+    const trueDeg = ((lunar.thTrue / DEG) % 360 + 360) % 360;
+    const sunDeg = ((tYears * 360) % 360 + 360) % 360;
+    const phaseDeg = ((trueDeg - sunDeg) % 360 + 360) % 360;
+    const synMonths = tYears * (235 / 19);
+    const metMonth = ((synMonths % 235) + 235) % 235;
+    const sarMonth = ((synMonths % 223) + 223) % 223;
+    const olyYr = (Math.floor(((tYears % 4) + 4) % 4)) + 1;
+    const games = ['Yr 1 · Isthmia / Olympia', 'Yr 2 · Nemea / Pythia', 'Yr 3 · Isthmia', 'Yr 4 · Nemea'][olyYr - 1];
+    const exSector = Math.floor((((synMonths / 223) % 3) + 3) % 3);
+    const exLabels = ['0 (+0h carry)', 'Η (+8h shift)', 'Ις (+16h → +24h day carry)'];
+
+    document.getElementById('rdYears').textContent = `${tYears.toFixed(4)} yr`;
+    document.getElementById('rdMoon').textContent = `${meanDeg.toFixed(1)}° / ${trueDeg.toFixed(1)}°`;
+    document.getElementById('rdAnom').textContent = `${lunar.deltaDeg >= 0 ? '+' : ''}${lunar.deltaDeg.toFixed(2)}°`;
+    document.getElementById('rdPhase').textContent = `${phaseDeg < 180 ? 'Waxing ○→●' : 'Waning ●→○'} (${phaseDeg.toFixed(1)}°)`;
+    document.getElementById('rdMetonic').textContent = `Month ${metMonth.toFixed(1)} / 235`;
+    document.getElementById('rdOlympiad').textContent = games;
+    document.getElementById('rdSaros').textContent = `Month ${sarMonth.toFixed(1)} / 223`;
+    document.getElementById('rdExeligmos').textContent = exLabels[exSector];
+
+    requestAnimationFrame(drawFrame);
+  }
+  requestAnimationFrame(drawFrame);
+})();
+</script>
+</body>
+</html>

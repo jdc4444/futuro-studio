@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cube end on</title>
+<style>
+  :root { --bg:#0f0f0f; --ink:#e7e7e7; --dim:#8f8f8f; --blue:#868686; --gold:#a0a0a0; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family: Times, "Times New Roman", serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  h1 { font-weight: normal; font-size: 20px; margin: 4px 0 2px; }
+  p.sub { color: var(--dim); margin: 0 0 12px; font-size: 14px; }
+  canvas { display:block; width:100%; height:auto; aspect-ratio: 4 / 3; touch-action: manipulation; }
+  #cap { min-height: 3.2em; font-size: 16px; line-height: 1.4; margin: 10px 0 6px; }
+  #ref { color: var(--dim); font-size: 13px; min-height: 1.3em; }
+  .bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  button { background:transparent; color:var(--ink); border:1px solid #3e3e3e; border-radius:4px; font: inherit; font-size:14px; padding:6px 12px; cursor:pointer; }
+  button:hover { border-color: var(--dim); }
+  #step { color: var(--dim); font-size: 13px; margin-left:auto; }
+  #checks { color: var(--dim); font-size: 13px; margin-top: 14px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>The cube end on</h1>
+  <p class="sub">One drawing that holds a flat figure, two cubes, an afterimage, an upside-down picture and an endless staircase. Local sketch for <code>illusions/ILLUSIONS.md</code>, checks E1–E5, F, G, S, BK, PH.</p>
+  <canvas id="c" width="800" height="600" aria-label="A drawing that unfolds from a point into a cube seen end on, then an endless staircase on it"></canvas>
+  <div id="cap"></div>
+  <div id="ref"></div>
+  <div class="bar">
+    <button id="back" aria-label="Previous step">◀</button>
+    <button id="play" aria-label="Play or pause">pause</button>
+    <button id="next" aria-label="Next step">▶</button>
+    <button id="again">from the point</button>
+    <span id="step"></span>
+  </div>
+  <div id="checks"></div>
+</main>
+<script>
+(() => {
+const BLUE = '#5b96ff', GOLD = '#f8d22f', GRAY = '#8f8f8f', INK = '#e7e7e7', BG = '#0f0f0f';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const capEl = document.getElementById('cap'), refEl = document.getElementById('ref'), stepEl = document.getElementById('step');
+
+// ---- the cube: corner n has places (n&1, n>>1&1, n>>2&1); drawn down the diagonal 000 -> 111
+const bits = n => [n & 1, (n >> 1) & 1, (n >> 2) & 1];
+const weight = n => bits(n).reduce((a, b) => a + b, 0);
+const parity = n => weight(n) % 2;
+const name = n => bits(n).reverse().join('');          // written with the first place on the right
+const pr = n => { const [i, j, k] = bits(n); return [(i - j) / Math.SQRT2, (2 * k - i - j) / Math.sqrt(6)]; };
+const edges = [];
+for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) if (weight(a ^ b) === 1) edges.push([a, b]);
+const inYa = e => e[0] === 0;          // the three lines at corner 000
+const inYb = e => e[1] === 7;          // the three lines at corner 111
+// carving order: the three lines from the point, round the rim, the three lines back to the point
+const order = [[0,1],[0,2],[0,4], [1,3],[3,2],[2,6],[6,4],[4,5],[5,1], [7,3],[7,6],[7,5]];
+
+// ---- an image is what is on the page: lines (solid or dashed) and dots (filled or open), at rounded places
+function image(s) {
+  const rot = p => { const c = Math.cos(s.rot), d = Math.sin(s.rot); return [p[0]*c - p[1]*d, p[0]*d + p[1]*c]; };
+  const key = p => rot(p).map(v => (Math.round(v * 1e6) / 1e6 + 0).toFixed(6)).join(',');
+  const out = new Set();
+  for (const e of edges) {
+    const dashed = s.hidden === 'a' ? inYa(e) : s.hidden === 'b' ? inYb(e) : false;
+    const ends = [key(pr(e[0])), key(pr(e[1]))].sort().join('|');
+    out.add('L ' + ends + (dashed ? ' dashed' : ''));
+  }
+  if (s.dots) {
+    for (let n = 1; n < 7; n++) out.add('D ' + key(pr(n)) + ' ' + (parity(n) ^ s.inv));
+    out.add('D ' + key([0, 0]) + ' ' + (parity(s.front) ^ s.inv));
+  }
+  return out;
+}
+const same = (A, B) => A.size === B.size && [...A].every(x => B.has(x));
+const necker = s => ({ ...s, front: 7 - s.front, hidden: s.hidden === 'a' ? 'b' : 'a' });
+const after  = s => ({ ...s, inv: 1 - s.inv });
+const half   = s => ({ ...s, rot: s.rot + Math.PI });
+const r1 = { front: 0, hidden: 'b', inv: 0, rot: 0, dots: true };
+const bare = { front: 0, hidden: null, inv: 0, rot: 0, dots: false };
+
+// the checks, run in the page
+const E1 = [0,1,2,3,4,5,6,7].every(c => { const p = pr(7 - c), q = pr(c); return Math.abs(p[0] + q[0]) < 1e-12 && Math.abs(p[1] + q[1]) < 1e-12 && weight(7 - c) === 3 - weight(c); });
+const E1img = same(image(half(necker(r1))), image(after(r1)));
+const E2 = same(image(bare), image(half(bare)));
+const len = e => Math.hypot(pr(e[0])[0] - pr(e[1])[0], pr(e[0])[1] - pr(e[1])[1]);
+const E3 = edges.every(e => Math.abs(len(e) - len(edges[0])) < 1e-12) && pr(0)[0] === pr(7)[0] && pr(0)[1] === pr(7)[1];
+const walk = [0,1,2,3,4,5,6,7];
+const E5 = walk.every((c, t) => 7 - c === walk[7 - t]) && walk.every(c => { const p = pr(7 - c), q = pr(c); return Math.abs(p[0] + q[0]) < 1e-12 && Math.abs(p[1] + q[1]) < 1e-12; });
+
+// ---- the endless staircase: lattice points, seen end on (phi = 0) or a little off the diagonal
+const vadd = (a, b) => a.map((x, i) => x + b[i]);
+const vneg = a => a.map(x => -x);
+const AXES = [[1,0,0],[0,1,0],[0,0,1]];
+const STEP6 = [...AXES, ...AXES.map(vneg)];
+const pr3 = (p, phi) => { const [i, j, k] = p; const x = (i - j) / Math.SQRT2, y = (2 * k - i - j) / Math.sqrt(6), d = (i + j + k) / Math.sqrt(3);
+  return [x, y * Math.cos(phi) + d * Math.sin(phi)]; };
+const liftPts = (steps, n) => { const pts = [[0,0,0]]; for (let m = 0; m < n; m++) pts.push(vadd(pts[m], steps[m % steps.length])); return pts; };
+const W0 = AXES, WH = AXES.map(vneg);                    // the walk x, y, z and its half-turn
+const near = (a, b) => Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9;
+// F4: three steps come home on the page and climb (1,1,1); n turns climb n(1,1,1)
+const F4 = [1,2,3,4,5].every(n => { const q = liftPts(W0, 3 * n)[3 * n]; return near(pr3(q, 0), [0, 0]) && q.every(c => c === n); });
+// F5: the six triangles walked counterclockwise climb +1, -1, ... by turns
+const rimC = [1,3,2,6,4,5].map(bits).sort((a, b) => Math.atan2(pr3(a,0)[1], pr3(a,0)[0]) - Math.atan2(pr3(b,0)[1], pr3(b,0)[0]));
+const triClimb = rimC.map((a, idx) => {
+  const b = rimC[(idx + 1) % 6]; let p = [0,0,0]; const legs = [];
+  for (const target of [pr3(a,0), pr3(b,0), [0,0]]) {
+    const cur = pr3(p, 0); const e = STEP6.find(s => near(vadd(cur, pr3(s, 0)), target)); legs.push(e); p = vadd(p, e);
+  }
+  return { a, b, climb: p[0], legs };
+});
+const F5 = triClimb.every((t, i) => t.climb === (i % 2 === 0 ? triClimb[0].climb : -triClimb[0].climb)) && Math.abs(triClimb[0].climb) === 1;
+// G2, G3 (corrected): a state is a walk and a reading. Necker turns the reading over and keeps the walk;
+// upside down undoes every step and turns the reading over; the afterimage undoes every step and keeps the reading.
+// Height (up the line drawn upright) is the walk's count of risers; drift (toward or away from the eye) is reading x climb.
+const heightOf = s => liftPts(s.w, 3)[3][2], driftOf = s => s.r * liftPts(s.w, 3)[3][0];
+const st0 = { w: W0, r: 1 }, stD = { w: W0, r: -1 }, stH = { w: WH, r: -1 }, stK = { w: WH, r: 1 };
+const G3 = heightOf(stD) === heightOf(st0) && heightOf(stH) === -heightOf(st0) && heightOf(stK) === -heightOf(st0)
+  && driftOf(stD) === -driftOf(st0) && driftOf(stH) === driftOf(st0) && driftOf(stK) === -driftOf(st0);
+// S: a sixth of a turn, (i,j,k) -> (-k,-i,-j): the page turns 60 degrees; six sixths put the walk on all six triangles,
+// climbing and descending by turns, and bring it home
+const Mx = p => [-p[2], -p[0], -p[1]];
+const rot60 = q => [q[0] * Math.cos(Math.PI / 3) - q[1] * Math.sin(Math.PI / 3), q[0] * Math.sin(Math.PI / 3) + q[1] * Math.cos(Math.PI / 3)];
+const sixWalks = [W0]; for (let k = 1; k < 6; k++) sixWalks.push(sixWalks[k - 1].map(Mx));
+const S1 = [0,1,2,3,4,5,6,7].every(n => near(rot60(pr3(bits(n), 0)), pr3(Mx(bits(n)), 0)));
+const triKey = w => liftPts(w, 3).slice(1, 3).map(p => pr3(p, 0).map(v => v.toFixed(5)).join(',')).sort().join('|');
+const S3 = S1 && new Set(sixWalks.map(triKey)).size === 6 && sixWalks.every((w, k) => liftPts(w, 3)[3][2] === (k % 2 ? -1 : 1))
+  && sixWalks[5].map(Mx).every((e, i) => e.every((c, j) => c === W0[i][j]));
+
+// BK: walk back, (a, b, c) -> (-c, -b, -a): from home it walks the same triangle the other way round and the climb turns over
+const WB = [...W0].reverse().map(vneg);
+const BK = triKey(WB) === triKey(W0) && liftPts(WB, 3)[3].every(c => c === -1)
+  && near(pr3(liftPts(WB, 1)[1], 0), pr3(liftPts(W0, 2)[2], 0));
+// PH: through a pinhole on the line of sight (eye at depth -EYE in units of i+j+k), each turn of the stair going away is drawn
+// smaller, on the same rays; a stair coming toward the eye is drawn on the other side of the centre once past it
+const EYE = 7.5, pinS = p => EYE / (p[0] + p[1] + p[2] + EYE), pin = p => pr3(p, 0).map(v => v * pinS(p));
+const upPts = liftPts(W0, 12), dnPts = liftPts(WH, 12);
+const PH = [1, 2].every(j => [0, 1, 2].every(m => { const a = pin(upPts[3 * m + j]), b = pin(upPts[3 * (m + 1) + j]);
+    return Math.hypot(...b) < Math.hypot(...a) && Math.abs(a[0] * b[1] - a[1] * b[0]) < 1e-9; }))
+  && [8, 10, 11].every(n => { const q = dnPts[n], twin = dnPts[n - 6]; const a = pin(q), b = pin(twin); return a[0] * b[0] + a[1] * b[1] < 0; });
+document.getElementById('checks').textContent =
+  'Checked in this page:\n' +
+  'E1  every corner\'s complement is drawn at its half-turn, at the mirrored depth: ' + E1 + '\n' +
+  '    the afterimage of the drawing = the Necker reversal, then upside down (lines, dashes, tones): ' + E1img + '\n' +
+  'E2  the bare drawing turned upside down is itself: ' + E2 + '\n' +
+  'E3  twelve lines of one length; 000 and 111 at one point: ' + E3 + '\n' +
+  'E5  the afterimage of the count is the count backwards, turned half round: ' + E5 + '\n' +
+  'F4  x, y, z from the middle comes home on the page every three steps, and climbs (1,1,1) each time: ' + F4 + '\n' +
+  'F5  the six triangles, walked the same way round, climb up and down by turns: ' + F5 + '\n' +
+  'G2  on the walk, Necker keeps up as up and turns the drift over; upside down turns the climb over and keeps the drift; the afterimage turns both: ' + G3 + '\n' +
+  'S   a sixth of a turn is (i,j,k) -> (-k,-i,-j) on the page; six of them put the walk on all six triangles, up and down by turns, and home: ' + S3 + '\n' +
+  'BK  walk back: the same triangle the other way round, going down: ' + BK + '\n' +
+  'PH  through a pinhole: the count shows as smaller triangles on the same rays; past the eye the stair is drawn turned half round: ' + PH;
+
+// ---- drawing
+let W = 800, H = 600, DPR = 1;
+function size() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth || 800; W = w; H = w * 3 / 4;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', size);
+
+function toScreen(p, cx, cy, R, rot) {
+  const c = Math.cos(rot), d = Math.sin(rot);
+  const x = p[0]*c - p[1]*d, y = p[0]*d + p[1]*c;
+  return [cx + x * R, cy - y * R];
+}
+function seg(a, b, cx, cy, R, rot, t, color, dashed, width) {
+  const A = toScreen(a, cx, cy, R, rot), B = toScreen(b, cx, cy, R, rot);
+  const E = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1.5; ctx.setLineDash(dashed ? [5, 6] : []);
+  ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(E[0], E[1]); ctx.stroke(); ctx.setLineDash([]);
+  return E;
+}
+function dot(P, r, filled, color, alpha) {
+  ctx.globalAlpha = alpha == null ? 1 : alpha;
+  ctx.beginPath(); ctx.arc(P[0], P[1], r, 0, Math.PI * 2);
+  if (filled) { ctx.fillStyle = color; ctx.fill(); }
+  else { ctx.fillStyle = BG; ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke(); }
+  ctx.globalAlpha = 1;
+}
+const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+
+// draw one panel from a state
+// st: {drawn: count of strokes complete, grow: progress of next stroke, hidden, dots (0..1), inv (0..1), front, rot, centreBoth, pen}
+function panel(st, cx, cy, R) {
+  for (let i = 0; i < order.length; i++) {
+    const e = order[i];
+    const t = i < st.drawn ? 1 : i === st.drawn ? st.grow : 0;
+    if (t <= 0) continue;
+    const ee = e[0] < e[1] ? e : [e[1], e[0]];
+    const dashed = st.hidden === 'a' ? inYa(ee) : st.hidden === 'b' ? inYb(ee) : false;
+    const end = seg(pr(e[0]), pr(e[1]), cx, cy, R, st.rot || 0, t, dashed ? GRAY : INK, dashed, 1.5);
+    if (st.pen && i === st.drawn && t < 1) dot(end, 3.5, true, GOLD);
+  }
+  if (st.point) dot(toScreen([0, 0], cx, cy, R, 0), 3 + 2 * st.point, true, GOLD);
+  if (st.dots > 0) {
+    for (let n = 1; n < 7; n++) {
+      const tone = Math.abs(parity(n) - st.inv);           // 1 filled, 0 open; fades between
+      const P = toScreen(pr(n), cx, cy, R, st.rot || 0);
+      dot(P, 6, false, BLUE, st.dots); dot(P, 6 * tone, true, BLUE, st.dots);
+    }
+    const C = toScreen([0, 0], cx, cy, R, 0);
+    if (st.centreBoth) { dot(C, 8, false, BLUE, st.dots); dot(C, 4, true, BLUE, st.dots); }
+    else { const tone = Math.abs(parity(st.front) - st.inv); dot(C, 6, false, BLUE, st.dots); dot(C, 6 * tone, true, BLUE, st.dots); }
+  }
+  if (st.walk) {
+    const { upto, t, back, ghost } = st.walk;
+    if (ghost) {                                          // the count, turned half round, as a faint trail
+      for (let i = 1; i < 8; i++) seg(pr(i - 1), pr(i), cx, cy, R, Math.PI, 1, GRAY, true, 1);
+    }
+    const path = back ? walk.map(c => 7 - c) : walk;
+    for (let i = 1; i <= upto; i++) seg(pr(path[i - 1]), pr(path[i]), cx, cy, R, 0, 1, GOLD, false, 2.5);
+    let P;
+    if (upto < 7) P = seg(pr(path[upto]), pr(path[upto + 1]), cx, cy, R, 0, t, GOLD, false, 2.5);
+    else P = toScreen(pr(path[7]), cx, cy, R, 0);
+    dot(P, 5, true, GOLD);
+  }
+}
+function label(text, x, y) { ctx.fillStyle = GRAY; ctx.font = '14px Times, serif'; ctx.textAlign = 'center'; ctx.fillText(text, x, y); }
+
+function arrowSeg(A, B, color, t) {
+  const E = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(E[0], E[1]); ctx.stroke();
+  if (t > 0.55) {                                         // a small chevron at the middle, pointing the way walked
+    const M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], ang = Math.atan2(B[1] - A[1], B[0] - A[0]), h = 7;
+    ctx.beginPath(); ctx.moveTo(M[0] - h * Math.cos(ang - 0.5), M[1] - h * Math.sin(ang - 0.5)); ctx.lineTo(M[0], M[1]);
+    ctx.lineTo(M[0] - h * Math.cos(ang + 0.5), M[1] - h * Math.sin(ang + 0.5)); ctx.stroke();
+  }
+  return E;
+}
+// the walker on the page (phi = 0) or off the diagonal (phi > 0); n steps done, the next at t
+function walker(steps, n, t, cx, cy, R, rot, phi, shift) {
+  const pts = liftPts(steps, n + 1);
+  const scr = p => { const q = pr3(p, phi || 0); const c = Math.cos(rot || 0), d = Math.sin(rot || 0);
+    return [cx + (q[0] * c - q[1] * d) * R, cy - (q[0] * d + q[1] * c) * R + (shift || 0)]; };
+  let P = scr(pts[0]);
+  for (let m = 0; m < n; m++) P = arrowSeg(scr(pts[m]), scr(pts[m + 1]), GOLD, 1);
+  if (t > 0) P = arrowSeg(scr(pts[n]), scr(pts[n + 1]), GOLD, t);
+  dot(P, 5, true, GOLD);
+}
+// the stack of cubes on the line of sight, cubes 0..k-1 at offsets (m,m,m)
+function stack(k, phi, cx, cy, R, shift) {
+  const scr = p => { const q = pr3(p, phi); return [cx + q[0] * R, cy - q[1] * R + shift]; };
+  for (let m = k - 1; m >= 0; m--) {
+    for (const [a, b] of edges) {
+      const A = scr(vadd(bits(a), [m, m, m])), B = scr(vadd(bits(b), [m, m, m]));
+      ctx.strokeStyle = m === 0 ? INK : GRAY; ctx.globalAlpha = m === 0 ? 1 : 0.75; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+  }
+}
+
+
+// ---- the steps: each [duration ms, caption, reference, draw(t)]
+const full = { drawn: 12, grow: 0 };
+const steps = [];
+const S = (ms, cap, ref, fn) => steps.push({ ms, cap, ref, fn });
+const one = (st) => panel(st, W / 2, H / 2, Math.min(W, H) * 0.36);
+
+S(1200, 'A point. Corner 000 and corner 111 fall here, one behind the other.', 'Seen down the long diagonal, the two ends of the cube are one point.',
+  t => one({ drawn: 0, grow: 0, point: ease(t) }));
+order.forEach((e, i) => {
+  const kind = i < 3 ? 'A line from the point: 000 to ' + name(e[1]) + '. One place turns.'
+             : i < 9 ? 'Round the rim: ' + name(e[0]) + ' to ' + name(e[1]) + '. One place turns.'
+             : 'Back to the point: ' + name(e[1]) + ' to 111. One place turns.';
+  S(i < 3 || i >= 9 ? 900 : 700, kind, 'Line ' + (i + 1) + ' of twelve, carved from its start, as a pen would draw it.',
+    t => one({ drawn: i, grow: ease(t), pen: true, point: i === 0 ? 1 : 0 }));
+});
+S(2200, 'Complete, and flat: a hexagon cut into six equal triangles.', 'E3. Twelve lines, all one length.',
+  t => one({ ...full }));
+S(2000, 'The corners as dots: filled where an odd number of places is full, open where even. At the middle, 000 is open and 111 is filled.', 'The tone of each dot is its count of full places, read two ways: odd or even.',
+  t => one({ ...full, dots: ease(t), inv: 0, centreBoth: true }));
+S(2400, 'Reading one: 000 is nearest. The three lines to 111 go behind.', 'The Necker cube, first reading.',
+  t => one({ ...full, dots: 1, inv: 0, front: 0, hidden: 'b' }));
+S(2400, 'Reading two: 111 is nearest. The same twelve lines, the other cube, the other hand.', 'A4. One drawing, two cubes, mirror images in depth.',
+  t => one({ ...full, dots: 1, inv: 0, front: 7, hidden: 'a' }));
+S(1600, 'Back to reading one.', '',
+  t => one({ ...full, dots: 1, inv: 0, front: 0, hidden: 'b' }));
+S(3600, 'Left: the Necker reversal, then the page turned upside down. Right: the afterimage, every tone turned over.', 'E1. Watch both land.',
+  t => {
+    const R = Math.min(W / 2, H) * 0.34;
+    const a = ease(t * 1.6 - 0.6);
+    panel({ ...full, dots: 1, inv: 0, front: 7, hidden: 'a', rot: Math.PI * a }, W * 0.26, H * 0.5, R);
+    panel({ ...full, dots: 1, inv: ease(t * 1.6 - 0.6), front: 0, hidden: 'b', rot: 0 }, W * 0.74, H * 0.5, R);
+    label('Necker, then upside down', W * 0.26, H * 0.93); label('afterimage', W * 0.74, H * 0.93);
+  });
+S(2800, 'They are the same picture: the same lines, the same dashes, the same tones. ' + (E1img ? 'Checked here: true.' : 'Checked here: false.'), 'E1. The afterimage of this figure is its Necker reversal turned upside down.',
+  t => {
+    const R = Math.min(W / 2, H) * 0.34;
+    panel({ ...full, dots: 1, inv: 0, front: 7, hidden: 'a', rot: Math.PI }, W * 0.26, H * 0.5, R);
+    panel({ ...full, dots: 1, inv: 1, front: 0, hidden: 'b', rot: 0 }, W * 0.74, H * 0.5, R);
+    label('=', W * 0.5, H * 0.52);
+  });
+S(3000, 'Without dots or dashes, turn the bare drawing upside down. It lands on itself.', 'E2. On the drawing alone, afterimage, Necker and upside down are one step. ' + (E2 ? 'Checked here: true.' : 'Checked here: false.'),
+  t => one({ ...full, rot: Math.PI * ease(t * 1.4 - 0.2) }));
+for (let i = 0; i < 7; i++) {
+  S(800, 'The counter walks the corners: ' + walk.slice(0, i + 2).map(name).join(' → ') + (i === 3 ? '. Here it goes back through the middle: the carry.' : '.'), 'The count 0 to 7, each corner written with the first place on the right.',
+    t => one({ ...full, walk: { upto: i, t: ease(t) } }));
+}
+for (let i = 0; i < 7; i++) {
+  S(800, 'Its afterimage, every place turned over: the same walk run backwards, ' + walk.slice(0, i + 2).map(c => name(7 - c)).join(' → ') + '.', 'E5. And it runs along the first walk turned half round (dashed). ' + (E5 ? 'Checked here: true.' : 'Checked here: false.'),
+    t => one({ ...full, walk: { upto: i, t: ease(t), back: true, ghost: true } }));
+}
+const Rm = () => Math.min(W, H) * 0.36;
+const r1panel = { ...full, dots: 1, inv: 0, front: 0, hidden: 'b' };
+for (let turn = 1; turn <= 3; turn++) {
+  S(2700, 'One stair up: one place turns, x, then y, then z. Every step is up. After three the walker is back where it began' + (turn > 1 ? ', again.' : '.'),
+    'F4. Turn ' + turn + '. Seen end on, the page never changes: the carry is hidden.',
+    t => { one(r1panel); const n = Math.min(2, Math.floor(t * 3)), tt = Math.min(1, t * 3 - n); walker(W0, n, tt, W / 2, H / 2, Rm(), 0, 0, 0); });
+}
+const PHI = 0.35, lift3 = Math.sqrt(3) * Math.sin(PHI);   // how far up the page each turn rises when the carry is shown
+S(4200, 'Show the carry: look from a little off the diagonal. The cubes stacked on the line of sight come apart, and the three turns are a stair three cubes high.',
+  'G4. Hidden, three stairs are nothing on the page. Shown, they are one whole diagonal, (1,1,1), a cube higher each turn.',
+  t => { const phi = PHI * ease(t), sh = Rm() * 0.55 * 1.5 * Math.sqrt(3) * Math.sin(phi);
+    stack(4, phi, W / 2, H / 2, Rm() * 0.55, sh); walker(W0, 9, 0, W / 2, H / 2, Rm() * 0.55, 0, phi, sh); });
+S(3000, 'The count of whole turns is the place above: three. One whole turn counts as one.', 'G4. Three gold marks, one for each turn the stair made.',
+  t => { const sh = Rm() * 0.55 * 1.5 * lift3;
+    stack(4, PHI, W / 2, H / 2, Rm() * 0.55, sh); walker(W0, 9, 0, W / 2, H / 2, Rm() * 0.55, 0, PHI, sh);
+    for (let m = 0; m < 3; m++) dot([W * 0.88, H * 0.7 - m * 22], 6, ease(t * 3 - m) > 0.5, GOLD);
+    label('turns', W * 0.88, H * 0.7 + 26); });
+S(3000, 'Hide it again. End on, the stack is one hexagon and the stair is one triangle.', 'F1. A whole line of cubes draws one hexagon.',
+  t => { const phi = PHI * (1 - ease(t)), sh = Rm() * 0.55 * 1.5 * Math.sqrt(3) * Math.sin(phi);
+    stack(4, phi, W / 2, H / 2, Rm() * 0.55, sh); walker(W0, 9, 0, W / 2, H / 2, Rm() * 0.55, 0, phi, sh); });
+S(3400, 'Necker: the same lines with 111 nearest. The walk still climbs, but now it is seen from below, and each turn carries it toward the eye instead of away.', 'D keeps up as up and turns the drift over (G2, corrected). Schröder\'s reversible staircase is this step (F2).',
+  t => { one({ ...full, dots: 1, inv: 0, front: 7, hidden: 'a' }); walker(W0, 3, 0, W / 2, H / 2, Rm(), 0, 0, 0); });
+S(3600, 'Upside down: the walk lands on the opposite triangle with every step undone. It goes down.', 'H turns the climb over and keeps the drift (G2).',
+  t => { const a = Math.PI * ease(t * 1.4 - 0.2); one({ ...r1panel, rot: a }); walker(W0, 3, 0, W / 2, H / 2, Rm(), a, 0, 0); });
+S(3200, 'Afterimage: every tone turned over, every corner to its opposite. The walk is on the opposite triangle, and it goes down.', 'K, Necker then upside down, turns the climb over and the drift too (G2). So on the walk the three steps are three; on the bare drawing they were one (G3).',
+  t => { one({ ...r1panel, inv: ease(t) }); walker(WH, 3, 0, W / 2, H / 2, Rm(), 0, 0, 0); });
+S(3600, 'Each of the six triangles, walked the same way round, is an endless stair: three go up and three go down, by turns.', 'F5. ' + (F5 ? 'Checked here: true.' : 'Checked here: false.'),
+  t => { one({ ...full });
+    triClimb.forEach((tr, i) => { if (ease(t * 2 - i / 6) <= 0) return; const c = [(pr3(tr.a,0)[0] + pr3(tr.b,0)[0]) / 3, (pr3(tr.a,0)[1] + pr3(tr.b,0)[1]) / 3];
+      ctx.fillStyle = tr.climb > 0 ? GOLD : BLUE; ctx.font = '15px Times, serif'; ctx.textAlign = 'center';
+      ctx.fillText(tr.climb > 0 ? 'up' : 'down', W / 2 + c[0] * Rm(), H / 2 - c[1] * Rm() + 5); }); });
+for (let k = 1; k <= 6; k++) {
+  const capK = k === 1 ? 'A sixth of a turn: the page turns 60 degrees. The walk lands on the next triangle, the dashes move to the other three lines, and the stair now goes down.'
+    : k === 3 ? 'Three sixths: this is upside down. The walk is on the opposite triangle, going down.'
+    : k === 6 ? 'Six sixths: home, as it began, going up.'
+    : 'Sixth ' + k + ': the next triangle, going ' + (k % 2 ? 'down' : 'up') + '.';
+  S(k === 1 ? 3600 : 2600, capK, 'S1, S2. (i, j, k) → (−k, −i, −j): a turn and a mirror at once. Triangle ' + (k + 1 > 6 ? 1 : k + 1) + ' of six.',
+    t => { const a = Math.PI / 3 * (k - 1 + ease(t * 1.3 - 0.15)); one({ ...r1panel, rot: a }); walker(W0, 3, 0, W / 2, H / 2, Rm(), a, 0, 0); });
+}
+S(3800, 'Five steps (one stair up, Necker, upside down, afterimage, a sixth of a turn) make 36 moves and reach 36 states. Only three moves undo themselves: Necker, upside down, the afterimage.', 'S3, S4 in illusions.py. Neither staircase on the tiling is one of the 36 (S5, S6).',
+  t => { one({ ...full }); triClimb.forEach(tr => { const c = [(pr3(tr.a,0)[0] + pr3(tr.b,0)[0]) / 3, (pr3(tr.a,0)[1] + pr3(tr.b,0)[1]) / 3];
+      ctx.fillStyle = tr.climb > 0 ? GOLD : BLUE; ctx.font = '15px Times, serif'; ctx.textAlign = 'center';
+      ctx.fillText(tr.climb > 0 ? 'up' : 'down', W / 2 + c[0] * Rm(), H / 2 - c[1] * Rm() + 5); }); });
+S(4200, 'Walk back: the walker turns round where it stands. The same triangle, the other way round, and the stair goes down. With this step the stair-and-landing loop comes in: 72 states, and 15 moves undo themselves.',
+  'BK1–BK4 in illusions.py. Walk back, one stair up, walk back again: that is one stair down. Walking back is the one step that does not commute with one stair up.',
+  t => { one(r1panel); const a = ease(t * 2), b = ease(t * 2 - 1);
+    if (b <= 0) { const n = Math.min(2, Math.floor(a * 3)); walker(W0, n, a * 3 - n, W / 2, H / 2, Rm(), 0, 0, 0); }
+    else { const n = Math.min(2, Math.floor(b * 3)); walker(WB, n, b * 3 - n, W / 2, H / 2, Rm(), 0, 0, 0); } });
+S(5200, 'Through a pinhole on the line of sight. The stair going away (gold) draws each turn smaller, inside the last, so the count shows. The stair coming toward the eye (blue) grows, goes through the pinhole, and comes out turned half round.',
+  'PH1, PH4. Of the twelve moves of the figure, six pass through the pinhole: the turns about the line of sight. Necker and the afterimage do not (PH2).',
+  t => { const R = Rm() * 0.42, n = Math.floor(12 * ease(t)), cx = W / 2, cy = H / 2;
+    const draw = (pts, color) => { for (let m = 1; m <= n; m++) { const a = pts[m - 1], b = pts[m], sa = pinS(a), sb = pinS(b);
+        if (sa * sb <= 0 || Math.abs(sa) > 3.2 || Math.abs(sb) > 3.2) continue;
+        const A = pin(a), B = pin(b); arrowSeg([cx + A[0] * R, cy - A[1] * R], [cx + B[0] * R, cy - B[1] * R], color, 1); } };
+    draw(upPts, GOLD); draw(dnPts, BLUE); dot([cx, cy], 3.5, true, INK); label('centre: the line of sight', cx, cy + Rm() * 1.25); });
+S(4500, 'One figure: flat, two cubes, the afterimage, upside down, and the endless staircase. Hidden, the carry closes the loop; shown, the loop is a stair.', 'The price: no climbing walk is its own half-turn (F8); on the walk the three moves that undo themselves stay three (S7).',
+  t => { one(r1panel); walker(W0, 3, 0, W / 2, H / 2, Rm(), 0, 0, 0); });
+
+// ---- clock
+let k = 0, t0 = performance.now(), playing = true, held = 0;
+function show(i) { k = (i + steps.length) % steps.length; t0 = performance.now(); held = 0; capEl.textContent = steps[k].cap; refEl.textContent = steps[k].ref; stepEl.textContent = 'step ' + (k + 1) + ' of ' + steps.length; }
+function frame(now) {
+  const s = steps[k];
+  let t = playing ? (now - t0) / s.ms : held;
+  if (playing && t >= 1) { if (k < steps.length - 1) { show(k + 1); t = 0; } else { t = 1; playing = false; held = 1; document.getElementById('play').textContent = 'play'; } }
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  steps[k].fn(Math.min(1, Math.max(0, t)));
+  requestAnimationFrame(frame);
+}
+document.getElementById('play').onclick = e => {
+  if (playing) { held = Math.min(1, (performance.now() - t0) / steps[k].ms); playing = false; e.target.textContent = 'play'; }
+  else { if (k === steps.length - 1 && held >= 1) show(0); t0 = performance.now() - held * steps[k].ms; playing = true; e.target.textContent = 'pause'; }
+};
+const stepTo = i => { show(i); held = 1; playing = false; document.getElementById('play').textContent = 'play'; };
+document.getElementById('next').onclick = () => stepTo(k + 1);
+document.getElementById('back').onclick = () => stepTo(k - 1);
+document.getElementById('again').onclick = () => { show(0); playing = true; document.getElementById('play').textContent = 'pause'; };
+window.addEventListener('keydown', e => { if (e.key === 'ArrowRight') stepTo(k + 1); if (e.key === 'ArrowLeft') stepTo(k - 1); if (e.key === ' ') { e.preventDefault(); document.getElementById('play').click(); } });
+size(); show(0); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

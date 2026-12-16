@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Way Galton Board · 203-Bit Calendar · 4D Flux-Flower — Unified Framework</title>
+<style>@font-face{font-family:Raleway;src:url(/fonts/book-raleway.woff2)}
+  :root {
+    --bg: #0b0c0e;
+    --fg: #f4f5f1;
+    --muted: rgba(244, 245, 241, 0.56);
+    --whisper: rgba(244, 245, 241, 0.14);
+    --panel: rgba(16, 18, 22, 0.86);
+    --pill: rgba(244, 245, 241, 0.08);
+    --pill-active: rgba(244, 245, 241, 0.2);
+    --accent: #d89a43;
+  }
+  body.light {
+    --bg: #f6f5f0;
+    --fg: #141619;
+    --muted: rgba(20, 22, 25, 0.58);
+    --whisper: rgba(20, 22, 25, 0.14);
+    --panel: rgba(246, 245, 240, 0.9);
+    --pill: rgba(20, 22, 25, 0.07);
+    --pill-active: rgba(20, 22, 25, 0.18);
+    --accent: #b5741e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Raleway", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-variant-numeric: lining-nums tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #stage-wrap {
+    position: fixed;
+    inset: 0;
+  }
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+  #stage:active { cursor: grabbing; }
+  #stage-labels {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .stage-tag {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--whisper);
+    border-radius: 999px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+  .topbar {
+    position: fixed;
+    top: 12px;
+    left: 14px;
+    right: 14px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .topbar-left, .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+    flex-wrap: wrap;
+  }
+  .btn, .nav-link {
+    appearance: none;
+    border: 1px solid var(--whisper);
+    background: var(--panel);
+    color: var(--fg);
+    font-family: inherit;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .btn:hover, .nav-link:hover {
+    background: var(--pill-active);
+  }
+  .btn[aria-pressed="true"] {
+    background: var(--pill-active);
+    border-color: var(--accent);
+  }
+  .study-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--fg);
+    padding: 4px 8px;
+    letter-spacing: 0.02em;
+  }
+  #caption {
+    position: fixed;
+    left: 50%;
+    bottom: 66px;
+    transform: translateX(-50%);
+    z-index: 9;
+    max-width: min(860px, 92vw);
+    text-align: center;
+    font-size: 12.5px;
+    line-height: 1.48;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--whisper);
+    border-radius: 14px;
+    padding: 7px 14px;
+    pointer-events: none;
+  }
+  .dock {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--panel);
+    border: 1px solid var(--whisper);
+    border-radius: 999px;
+    padding: 5px 9px;
+    max-width: 96vw;
+    overflow-x: auto;
+  }
+  #library {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: var(--panel);
+    backdrop-filter: blur(16px);
+    display: none;
+    flex-direction: column;
+    padding: 22px;
+    overflow-y: auto;
+  }
+  #library.open { display: flex; }
+  .lib-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 980px;
+    width: 100%;
+    margin: 0 auto 18px;
+  }
+  #lib-filter {
+    flex: 1;
+    background: var(--pill);
+    border: 1px solid var(--whisper);
+    color: var(--fg);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    outline: none;
+  }
+  .lib-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 12px;
+    max-width: 980px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .lib-card {
+    text-align: left;
+    background: var(--pill);
+    border: 1px solid var(--whisper);
+    border-radius: 14px;
+    padding: 14px;
+    color: var(--fg);
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .lib-card.active { border-color: var(--accent); background: var(--pill-active); }
+  .lib-card h3 { font-size: 14px; margin-bottom: 5px; }
+  .lib-card p { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .lib-meta { font-size: 11px; color: var(--accent); margin-bottom: 4px; letter-spacing: 0.05em; }
+  @media (max-width: 680px) {
+    .study-title { display: none; }
+    #caption { font-size: 11.5px; bottom: 62px; padding: 6px 10px; }
+  }
+</style>
+</head>
+<body>
+<div id="stage-wrap">
+  <canvas id="stage"></canvas>
+  <div id="stage-labels"></div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <button id="i-search" class="btn" type="button" title="Search &amp; Shelf (/)">⌕</button>
+    <span id="study-name" class="study-title">1 · The 6-Bit Way Galton Board</span>
+    <a class="nav-link" href="/dao/?index=1&amp;plates=framework">Working plates</a>
+  </div>
+  <div class="topbar-right">
+    <button id="i-dim" class="btn" type="button" title="Cycle 2D / 3D / 4D projection (D)">4D</button>
+    <button id="i-layer" class="btn" type="button" title="Abstraction Layer">L5 · Survey</button>
+    <button id="i-mode" class="btn" type="button" title="Toggle study parameter (M)">Twist 1/3: ON</button>
+    <button id="i-bits" class="btn" type="button" title="Invert light/dark polarity (I)">○●</button>
+  </div>
+</header>
+
+<div id="caption">Loading unified Way Galton-Board &amp; 203-bit calendar stage…</div>
+
+<nav class="dock" aria-label="Stage controls">
+  <button id="i-index" class="btn" type="button" title="Open 6-Study Shelf &amp; Live Way Codec (G)">☷ 6 Studies</button>
+  <button id="i-prev" class="btn" type="button" title="Previous Study (←)">◀</button>
+  <button id="i-play" class="btn" type="button" aria-pressed="true" title="Play / Pause (Space)">❚❚</button>
+  <button id="i-next" class="btn" type="button" title="Next Study (→)">▶</button>
+  <button id="i-step" class="btn" type="button" title="Advance 1 tick (.)">+1 Tick</button>
+  <span id="tick-readout" class="btn" style="pointer-events:none">t = 0 / 72</span>
+</nav>
+
+<section id="library" aria-label="Unified Framework Studies">
+  <div class="lib-head">
+    <input id="lib-filter" type="search" placeholder="Filter 6 studies OR type ANY word / morphemes (totol+te+tl) / sign (+ # < > >< <>)…">
+    <button id="lib-close" class="btn" type="button">Close ✕</button>
+  </div>
+  <div id="lib-grid" class="lib-grid"></div>
+</section>
+
+<script>
+(function () {
+  'use strict';
+
+  const TAU = Math.PI * 2;
+  const SPECTRAL = ['#de224c', '#f57018', '#eebe18', '#24bc60', '#0eb2d6', '#346ef0', '#9c44ee'];
+
+  // Exact dual-verified data from engine.py & independent_verify.cjs
+  const GALTON_OBSERVED_WEIGHTS = [0, 637, 331, 234, 68, 31, 10];
+  const GALTON_NULL_WEIGHTS = [20.48, 122.91, 307.27, 409.69, 307.27, 122.91, 20.48];
+  const PASCAL_ROW6 = [1, 6, 15, 20, 15, 6, 1];
+  const TOP_BINS = [
+    { mask: 1,  word: '100000', codes: 'C',       hex: '#23 剝', count: 310, mods: 7, label: 'Carry (310 · 7 modalities)' },
+    { mask: 16, word: '000010', codes: 'F',       hex: '#7 師',  count: 120, mods: 7, label: 'Flow (120 · 7 modalities)' },
+    { mask: 35, word: '110001', codes: 'C·S·U',   hex: '#42 益', count: 96,  mods: 5, label: 'C·S·U (#42 益 · 96 · 5 modalities)' },
+    { mask: 2,  word: '010000', codes: 'S',       hex: '#8 比',  count: 62,  mods: 7, label: 'Symmetry (62 · 7 modalities)' },
+    { mask: 8,  word: '000100', codes: 'N',       hex: '#15 謙', count: 62,  mods: 6, label: 'Within (62 · 6 modalities)' },
+    { mask: 3,  word: '110000', codes: 'C·S',     hex: '#20 觀', count: 46,  mods: 6, label: 'C·S (46 · 6 modalities)' },
+    { mask: 63, word: '111111', codes: 'C·S·I·N·F·U', hex: '#1 乾', count: 10, mods: 4, label: 'All 6 Pegs (#1 乾 · 10)' }
+  ];
+
+  const CALENDAR_LANDMARKS = [
+    { bit: 0.0,   name: 'Bit 0 · Planck t_P / l_P', col: '#9c44ee' },
+    { bit: 66.5,  name: 'Bit 66.5 · Proton', col: '#346ef0' },
+    { bit: 82.4,  name: 'Bit 82.4 · Atom (1 Å)', col: '#0eb2d6' },
+    { bit: 115.6, name: 'Bit 115.6 · 1 Light-Metre (Giza–Paris c)', col: '#24bc60' },
+    { bit: 143.7, name: 'Bit 144 · 1 Second = 1 Light-Second', col: '#eebe18' },
+    { bit: 160.1, name: 'Bit 160.1 · 1 Solar Day = 1 JDN = 1 Mayan Kin', col: '#d89a43' },
+    { bit: 168.6, name: 'Bit 168.6 · 1 Tropical Year (365.2422 d)', col: '#f57018' },
+    { bit: 175.0, name: 'Bit 175.0 · 80-Yr 3-Gen Living Memory Gap', col: '#de224c' },
+    { bit: 183.3, name: 'Bit 183.3 · 25,772-Yr Great Year Precession', col: '#9c44ee' },
+    { bit: 194.6, name: 'Bit 194.6 · 66 Myr Chicxulub Fire-Rain', col: '#0eb2d6' },
+    { bit: 202.3, name: 'Bit 203 · 13.8 Gyr Cosmic Horizon', col: '#f4f5f1' }
+  ];
+
+  const STUDIES = [
+    {
+      id: 'way-galton-board',
+      title: '1 · The 6-Bit [C,S,I,N,F,U] Way Galton Board',
+      layer: 'L5 · Survey',
+      dim: 3,
+      modeOn: 'View: Observed 1,311',
+      modeOff: 'View: Binomial Null',
+      desc: '1,311 real records across 10 modalities routed through 6 Way pegs [Carry, Symmetry, Inversion, Within, Flow, Machine] into 64 hexagram bins (42 cross-modal bins, 1.35 bits/item Occam compression, 12/12 blind discovery).'
+    },
+    {
+      id: 'single-calendar-203',
+      title: '2 · Single 203-Bit Calendar (Planck → Mayan → Cosmic)',
+      layer: 'L5 · Survey',
+      dim: 4,
+      modeOn: 'Epoch: 2026-12-16 (13.0.14.3.8)',
+      modeOff: 'Epoch: 2012-12-21 (13.0.0.0.0)',
+      desc: 'One 203-bit binary carry helix (l_P/t_P = c) joining Planck Bit 0, Light-Metre Bit 115.6, Second Bit 144, JDN Solar Day Bit 160.1 (Mayan 260×365 & Long Count + Sabbath/Jubilee carries), 80-yr memory Bit 175, Precession Bit 183.3, and Cosmic Bit 203.'
+    },
+    {
+      id: 'observer-causal-41',
+      title: '3 · Paper 40/41 One-Bit Observer & Causal Diamond',
+      layer: 'L2 · Planar',
+      dim: 3,
+      modeOn: 'Lorentz Boost k = 1.65',
+      modeOff: 'Symmetric Frame k = 1.00',
+      desc: 'From 1 bit and Way continuations to Myhill–Nerode excess d = u − v, causal interval T² − X² = uv ([1,6,15,20,15,6,1]), Lorentz boost invariance (u/k)(kv) = uv, and 160 tick-6 waiting vs 96 memory-requiring (72@2, 24@3) laws.'
+    },
+    {
+      id: 'pearl-circuit-10',
+      title: '4 · Paper 09 Corner Circuit & Paper 10 Day–Night Pearl',
+      layer: 'L3 · Ruled 3D',
+      dim: 3,
+      modeOn: 'Sightline: 3D fa/d Open',
+      modeOff: 'Sightline: 2D Orthographic',
+      desc: '6-ray corner circuit (gold voltage arcs dp/dθ = 0.62(r_j−r_k), blue current rings dq/dθ = −0.36sI_j, 0-bit shared-clock guardrail) coupled to the two-pearl intersection cutting Earth’s exact z = cos t day–night light ring across 30 rosary places.'
+    },
+    {
+      id: 'flux-flower-4d',
+      title: '5 · Paper 30 & Flux-Flower 4D (Z⁴ Grid + 1/3 Flower)',
+      layer: 'L6 · Canon',
+      dim: 4,
+      modeOn: 'Twist 1/3 rad: ON (Gap 0.00799)',
+      modeOff: 'Twist 1/3 rad: OFF (Collision 0)',
+      desc: 'One pearl, eight ways out on Z⁴: 16-vertex tesseract / 81-site parity circuit ("step across" on 1x clock) fused with Paper 30’s 1/3-scale, 5x-clock recursive spring flower ("step in", 72-tick return, Hermite–Lindemann exp(i/3) separation).'
+    },
+    {
+      id: 'universal-sign-lexicon',
+      title: '6 · Universal Sign Topology (+ # < > >< <>) & Arbitrary Way Codec',
+      layer: 'L4 · Codec',
+      dim: 3,
+      modeOn: 'Focus: 10 Sign Operators (+ # < > >< <>)',
+      modeOff: 'Focus: Live Word / Morpheme AST Ring',
+      desc: '32-bit Visual-Topological compiler separating +, ×, #, <, >, ><, ⋈, <>, ○, 0 across 6 modalities (586 real SVGs across 63 scripts & Paleolithic rock art) + PHOIBLE 10-bit articulatory AST across 64,289 WOLD & 972,778 words.sqlite forms (Beetle, Egg, Kumara, Turkey, or ANY typed word/sign in Search /).'
+    }
+  ];
+
+  // Canonical 10 geometric-operational sign primitives with verified 32-bit hex8 codes
+  const SIGN_PRIMITIVES = [
+    { sym: '+',  hex: '44F016B0', q6: 'C·S',         col: '#eebe18', role: 'Cardinal Meet (b1=0, d4=1)', segs: [[-1,0,1,0],[0,-1,0,1]] },
+    { sym: '×',  hex: '44F7A97A', q6: 'C·S·I·F',     col: '#f57018', role: 'Null Cone Swap (T=±X)',      segs: [[-0.9,-0.9,0.9,0.9],[-0.9,0.9,0.9,-0.9]] },
+    { sym: '#',  hex: '4DF03FF5', q6: 'C·S·N·U',     col: '#24bc60', role: '9-Bay R₂ Lattice (b1=1,d4=4)',segs: [[-1,-0.36,1,-0.36],[-1,0.36,1,0.36],[-0.36,-1,-0.36,1],[0.36,-1,0.36,1]] },
+    { sym: '<',  hex: '40461CCA', q6: 'I·F',         col: '#0eb2d6', role: 'Branch 1→2 (σx=0, dip=10)',  segs: [[-0.85,0,0.85,0.82],[-0.85,0,0.85,-0.82]] },
+    { sym: '>',  hex: '4045338A', q6: 'I·F',         col: '#346ef0', role: 'Quotient 2→1 (σx=0, dip=01)',segs: [[-0.85,0.82,0.85,0],[-0.85,-0.82,0.85,0]] },
+    { sym: '><', hex: '8067AF7A', q6: 'C·S·I·F',     col: '#de224c', role: 'Open Pinhole Waist (b0=2)',  segs: [[-0.95,0.78,-0.16,0],[-0.95,-0.78,-0.16,0],[0.16,0,0.95,0.78],[0.16,0,0.95,-0.78]] },
+    { sym: '⋈',  hex: '54E7AF7F', q6: 'C·S·I·N·F·U', col: '#9c44ee', role: 'Hourglass Join (b1=2,d4=1)', segs: [[-0.9,0.78,0.9,-0.78],[-0.9,-0.78,0.9,0.78],[-0.9,-0.78,-0.9,0.78],[0.9,-0.78,0.9,0.78]] },
+    { sym: '<>', hex: '48647FD4', q6: 'S·N',         col: '#d89a43', role: 'Causal Diamond (T²−X²=4uv)', segs: [[-0.95,0,0,0.85],[0,0.85,0.95,0],[0.95,0,0,-0.85],[0,-0.85,-0.95,0]] },
+    { sym: '○',  hex: '48787FD6', q6: 'S·N·F',       col: '#f4f5f1', role: 'Isotropic Circle (O(2)=1)',  segs: Array.from({length:24},(_,k)=>[Math.cos(TAU*k/24),Math.sin(TAU*k/24),Math.cos(TAU*(k+1)/24),Math.sin(TAU*(k+1)/24)]) },
+    { sym: '0',  hex: '48607FD4', q6: 'S·N',         col: '#24bc60', role: 'Polar Egg Oval (O(2)→D₂)',   segs: Array.from({length:24},(_,k)=>[0.66*Math.cos(TAU*k/24),Math.sin(TAU*k/24),0.66*Math.cos(TAU*(k+1)/24),Math.sin(TAU*(k+1)/24)]) }
+  ];
+
+  // Live browser-side Universal Phonological-Morphological Way Encoder for ANY arbitrary typed word/sound/morphemes
+  function liveEncodeArbitraryInput(raw) {
+    const clean = (raw || 'ḫpr+r').trim();
+    const matchedSign = SIGN_PRIMITIVES.find(s => s.sym === clean);
+    if (matchedSign) {
+      const n = parseInt(matchedSign.hex, 16) >>> 0;
+      const bits = Array.from({ length: 32 }, (_, i) => (n >>> (31 - i)) & 1);
+      return { kind: 'SIGN', input: clean, hex8: matchedSign.hex, q6: matchedSign.q6, summary: matchedSign.role, bits32: bits, segs: matchedSign.segs };
+    }
+    const morphs = clean.toLowerCase().split(/[+\-·_\s]+/).filter(Boolean);
+    const vowels = 'aeiouāēīōūáéíóúàèìòùäöüæøœɐəɨʊɛɔ';
+    const lab = 'pbmfvɸβw';
+    const strid = 'szʃʒšžčǰʦʣʧʤ';
+    const cor = 'tdnlrɾθðɲj';
+    const dor = 'kgŋxɣqχħʕhʔḫḥc';
+    const allFeats = [];
+    const skel = [];
+    for (const m of (morphs.length ? morphs : ['way'])) {
+      for (const ch of Array.from(m)) {
+        const isV = vowels.includes(ch) ? 1 : 0;
+        const isL = lab.includes(ch) ? 1 : 0;
+        const isS = strid.includes(ch) ? 1 : 0;
+        const isC = (cor.includes(ch) || isS) ? 1 : 0;
+        const isD = (!isV && !isL && !isC) || dor.includes(ch) ? 1 : 0;
+        const f10 = [isV, 1 - isV, isV || 'mnŋlrwj'.includes(ch) ? 1 : 0, isV || 'bdgvzʒmnŋlrwj'.includes(ch) ? 1 : 0, 'mnŋɲ'.includes(ch) ? 1 : 0, isV || 'fvszʃʒxɣh'.includes(ch) ? 1 : 0, isS, isL, isC, isD];
+        allFeats.push(f10);
+        if (!isV) {
+          const cl = isL ? [0,0,1] : (isS ? [1,0,0] : (isC ? [0,1,1] : [1,1,0]));
+          const key = cl.join('');
+          if (!skel.length || skel[skel.length - 1].join('') !== key) skel.push(cl);
+        }
+      }
+    }
+    while (skel.length < 4) skel.push([0, 0, 0]);
+    const skel12 = skel.slice(0, 4).flat();
+    const vs = allFeats.filter(f => f[0] === 1);
+    const vow4 = vs.length ? [vs[0][8], vs[0][7], vs[vs.length - 1][8], vs[vs.length - 1][7]] : [0, 0, 0, 0];
+    const mCnt = Math.max(1, morphs.length);
+    const mc = Math.min(3, mCnt - 1);
+    const redup = (skel.length >= 2 && skel[0].join('') !== '000' && (skel[0].join('') === skel[1].join('') || (skel.length >= 4 && skel[0].join('') === skel[2].join('')))) ? 1 : 0;
+    const isComp = mCnt >= 2 ? 1 : 0;
+    const morph4 = [(mc >> 1) & 1, mc & 1, isComp, redup];
+    const cv4 = [0, 1, 2, 3].map(k => (allFeats[k] ? (allFeats[k][0] === 0 ? 1 : 0) : 0));
+    const nSeg = allFeats.length;
+    const len2 = nSeg <= 3 ? [0, 0] : (nSeg <= 5 ? [0, 1] : (nSeg <= 8 ? [1, 0] : [1, 1]));
+    const qBits = [redup || isComp ? 1 : 0, redup ? 1 : 0, allFeats.some(f => f[6]) ? 1 : 0, isComp, allFeats.some(f => f[5] && f[1]) ? 1 : 0, mCnt >= 3 ? 1 : 0];
+    const bits32 = [...skel12, ...vow4, ...morph4, ...cv4, ...len2, ...qBits];
+    let val = 0;
+    for (const b of bits32) val = ((val << 1) | b) >>> 0;
+    const hex8 = val.toString(16).toUpperCase().padStart(8, '0');
+    const codes = ['C','S','I','N','F','U'].filter((_, i) => qBits[i]).join('·') || 'C';
+    return {
+      kind: 'LEX',
+      input: clean,
+      hex8,
+      q6: codes,
+      morphemes: mCnt,
+      segments: nSeg,
+      redup: Boolean(redup),
+      summary: `${mCnt} morpheme(s) · ${nSeg} PHOIBLE×10b segments${redup ? ' · Reduplicated' : ''}${isComp ? ' · Compound/Affixed' : ''}`,
+      bits32,
+      feats: allFeats
+    };
+  }
+  let liveCustomQuery = 'tōtol+te+tl';
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const labelsEl = document.getElementById('stage-labels');
+  const captionEl = document.getElementById('caption');
+  const studyNameEl = document.getElementById('study-name');
+  const tickEl = document.getElementById('tick-readout');
+  const dimBtn = document.getElementById('i-dim');
+  const layerBtn = document.getElementById('i-layer');
+  const modeBtn = document.getElementById('i-mode');
+  const playBtn = document.getElementById('i-play');
+  const libEl = document.getElementById('library');
+  const libGrid = document.getElementById('lib-grid');
+  const libFilter = document.getElementById('lib-filter');
+
+  const state = {
+    studyIdx: 0,
+    playing: true,
+    t: 0,
+    dim: 3,
+    modeFlag: true,
+    light: false,
+    yaw: 0.54,
+    pitch: 0.30,
+    xw: 0.35,
+    yw: 0.18,
+    zoom: 1.0,
+    dragging: false,
+    lx: 0,
+    ly: 0,
+  };
+
+  // Pre-build deterministic Galton droplets representing real compiled items
+  const DROPLETS = Array.from({ length: 48 }, (_, i) => {
+    const weights = [1, 1, 1, 1, 2, 2, 2, 3, 3, 4, 5, 6];
+    const targetW = weights[i % weights.length];
+    const bits = [0, 0, 0, 0, 0, 0];
+    for (let b = 0; b < targetW; b++) bits[(i * 5 + b * 2) % 6] = 1;
+    return { phase: i / 48, bits, color: SPECTRAL[i % SPECTRAL.length] };
+  });
+
+  // 4D -> 2D homotopy projection matching /dao & flux-flower-4d-01
+  function projectHomotopy(v, cam) {
+    let x = v[0] || 0, y = v[1] || 0, z = v[2] || 0, w = v[3] || 0;
+    if (cam.dim === 4) {
+      const cxw = Math.cos(cam.xw), sxw = Math.sin(cam.xw);
+      const nx = x * cxw - w * sxw, nw = x * sxw + w * cxw;
+      x = nx; w = nw;
+      const cyw = Math.cos(cam.yw), syw = Math.sin(cam.yw);
+      const ny = y * cyw - w * syw, nw2 = y * syw + w * cyw;
+      y = ny; w = nw2;
+    } else {
+      w = 0;
+    }
+    const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+    const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+
+    const depthFactor = cam.dim === 2 ? 0 : 1;
+    const denom = 1 - depthFactor * ((cam.dim === 4 ? w / 7.5 : 0) + z2 / 5.5);
+    if (denom < 0.08) return null;
+    const s = (cam.size * cam.zoom) / denom;
+    return [cam.cx + x1 * s, cam.cy - y2 * s, s / cam.size];
+  }
+
+  function strokeLine(a, b, color, width) {
+    if (!a || !b) return;
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.min(2.4, width);
+    ctx.stroke();
+  }
+
+  function drawPolyline(pts, cam, closed, color, width) {
+    const proj = pts.map(p => projectHomotopy(p, cam));
+    for (let i = 1; i < proj.length; i++) strokeLine(proj[i - 1], proj[i], color, width);
+    if (closed && proj.length > 2) strokeLine(proj[proj.length - 1], proj[0], color, width);
+  }
+
+  function drawBead(pt, cam, radius, color, filled) {
+    const p = projectHomotopy(pt, cam);
+    if (!p) return null;
+    const r = Math.max(1.3, radius * Math.min(1.6, Math.max(0.65, p[2])));
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], r, 0, TAU);
+    if (filled) {
+      ctx.fillStyle = color;
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.15;
+      ctx.stroke();
+    }
+    return p;
+  }
+
+  function setStageTags(tags) {
+    labelsEl.innerHTML = '';
+    for (const tg of tags) {
+      if (!tg.p) continue;
+      const el = document.createElement('div');
+      el.className = 'stage-tag';
+      el.style.left = tg.p[0].toFixed(1) + 'px';
+      el.style.top = tg.p[1].toFixed(1) + 'px';
+      if (tg.color) el.style.borderColor = tg.color;
+      el.textContent = tg.text;
+      labelsEl.appendChild(el);
+    }
+  }
+
+  // ── Study 1: 6-Bit [C,S,I,N,F,U] Way Galton Board ─────────────────────────
+  function renderGaltonBoard(cam, fg, quiet) {
+    const tags = [];
+    const pegNames = ['C · Carry', 'S · Symmetry', 'I · Inversion', 'N · Within', 'F · Flow', 'U · Machine'];
+
+    // 6 rows of binary Way pegs
+    for (let row = 0; row < 6; row++) {
+      const y = 0.68 - row * 0.17;
+      for (let col = 0; col <= row; col++) {
+        const x = (col - row * 0.5) * 0.22;
+        const p = drawBead([x, y, 0, 0], cam, 3.0, SPECTRAL[row], false);
+        if (col === row) tags.push({ p: p ? [p[0] + 54, p[1]] : null, text: pegNames[row], color: SPECTRAL[row] });
+      }
+    }
+
+    // 7 Hamming-weight columns [0..6] + 64 micro-bin depth spread in Z
+    const maxCount = 640;
+    const nullPts = [];
+    const obsPts = [];
+    for (let w = 0; w <= 6; w++) {
+      const x = (w - 3) * 0.24;
+      const baseY = -0.72;
+      const obsH = (GALTON_OBSERVED_WEIGHTS[w] / maxCount) * 0.62;
+      const nullH = (GALTON_NULL_WEIGHTS[w] / maxCount) * 0.62;
+      nullPts.push([x, baseY + nullH, -0.14, 0]);
+      obsPts.push([x, baseY + obsH, 0.12, 0]);
+
+      // Null pillar (quiet) & Observed pillar (spectral)
+      drawPolyline([[x, baseY, -0.14, 0], [x, baseY + nullH, -0.14, 0]], cam, false, quiet, 1.0);
+      const col = SPECTRAL[w % 7];
+      const activeH = state.modeFlag ? obsH : nullH;
+      drawPolyline([[x, baseY, 0.12, 0], [x, baseY + activeH, 0.12, 0]], cam, false, col, 2.1);
+      const topP = drawBead([x, baseY + activeH, 0.12, 0], cam, 3.8, col, true);
+
+      // Sub-bins in Z showing the C(6,w) hexagrams
+      const nSub = PASCAL_ROW6[w];
+      for (let s = 0; s < nSub; s++) {
+        const z = ((s - (nSub - 1) * 0.5) / 20) * 0.68;
+        drawBead([x, baseY, z, 0], cam, 1.7, quiet, w > 0);
+      }
+      if (w === 1 || w === 3 || w === 6) {
+        const val = state.modeFlag ? GALTON_OBSERVED_WEIGHTS[w] : Math.round(GALTON_NULL_WEIGHTS[w]);
+        tags.push({ p: topP ? [topP[0], topP[1] - 18] : null, text: `wt ${w}: ${val} (${nSub} bins)`, color: col });
+      }
+    }
+    drawPolyline(nullPts, cam, false, quiet, 1.1);
+    drawPolyline(obsPts, cam, false, '#d89a43', 1.45);
+
+    // Falling live droplets bouncing down the 6 Way pegs
+    const phase = (state.t / 72) % 1;
+    for (const d of DROPLETS) {
+      const u = (phase + d.phase) % 1;
+      const stepFloat = u * 7.2;
+      let x = 0, z = 0;
+      let y = 0.78;
+      let accW = 0;
+      for (let r = 0; r < 6; r++) {
+        const b = state.modeFlag ? d.bits[r] : ((Math.sin((iHash(d.phase, r) + Math.floor(state.t / 72))) > 0) ? 1 : 0);
+        if (stepFloat > r + 1) {
+          accW += b;
+          x = (accW - (r + 1) * 0.5) * 0.22;
+          y = 0.68 - (r + 1) * 0.17;
+          z = (b - 0.5) * 0.08;
+        } else if (stepFloat > r) {
+          const frac = stepFloat - r;
+          const nextW = accW + b;
+          const nx = (nextW - (r + 1) * 0.5) * 0.22;
+          const ny = 0.68 - (r + 1) * 0.17;
+          x = x + (nx - x) * frac;
+          y = (0.68 - r * 0.17) + (ny - (0.68 - r * 0.17)) * frac + Math.sin(frac * Math.PI) * 0.03;
+          break;
+        } else {
+          break;
+        }
+      }
+      if (stepFloat >= 6) {
+        const settle = Math.min(1, stepFloat - 6);
+        const tx = (accW - 3) * 0.24;
+        x = x + (tx - x) * settle;
+        y = -0.34 - settle * 0.36;
+      }
+      drawBead([x, y, z, 0], cam, 2.5, d.color, true);
+    }
+
+    const spotlight = TOP_BINS[Math.floor((state.t / 12) % TOP_BINS.length)];
+    setStageTags(tags);
+    captionEl.textContent = `6-Bit [C,S,I,N,F,U] Way Galton Board · 1,311 items across 10 modalities → 63/64 hexagram bins (42 3+-modality translation bins; 1.35 bits/item MDL gain; 12/12 blind holdout pairs, p=0.0001) · Bin ${spotlight.word} (${spotlight.label})`;
+  }
+
+  function iHash(a, b) {
+    return Math.sin(a * 91.7 + b * 17.3) * 43758.5453;
+  }
+
+  // ── Study 2: Single 203-Bit Planck -> Mayan -> Cosmic Calendar ────────────
+  function renderSingleCalendar(cam, fg, quiet) {
+    const tags = [];
+    const ang = (state.t / 72) * TAU;
+
+    // 203-bit helical binary carry spine from y = -0.80 (Planck Bit 0) to y = +0.80 (Cosmic Bit 203)
+    const spine = [];
+    for (let b = 0; b <= 203; b++) {
+      const frac = b / 203;
+      const y = -0.80 + frac * 1.60;
+      const r = 0.12 + 0.20 * Math.sin(frac * Math.PI);
+      const th = b * 0.34 + ang;
+      const w4 = 0.35 * Math.cos(frac * TAU);
+      spine.push([r * Math.cos(th), y, r * Math.sin(th), w4]);
+    }
+    drawPolyline(spine, cam, false, quiet, 0.95);
+
+    // Highlight key physical & historical landmarks along the 203-bit carry spine
+    for (let i = 0; i < CALENDAR_LANDMARKS.length; i++) {
+      const lm = CALENDAR_LANDMARKS[i];
+      const idx = Math.min(203, Math.round(lm.bit));
+      const pt = spine[idx];
+      const isJoin = Math.abs(lm.bit - 160.1) < 1;
+      const p = drawBead(pt, cam, isJoin ? 4.5 : 3.1, lm.col, true);
+      if (i % 2 === 0 || isJoin) {
+        tags.push({ p: p ? [p[0] + (i % 2 ? -90 : 95), p[1]] : null, text: lm.name, color: lm.col });
+      }
+    }
+
+    // At Bit 160.1 (y ≈ 0.46): Interlocking Mayan 260 Tzolk'in (13x20) & 365 Haab + Base-7 Sabbath/Jubilee wheel
+    const yJoin = -0.80 + (160.1 / 203) * 1.60;
+    const rTz = 0.44, rHb = 0.62;
+    const tzRing = Array.from({ length: 40 }, (_, k) => [rTz * Math.cos((k / 40) * TAU), yJoin, rTz * Math.sin((k / 40) * TAU), 0]);
+    const hbRing = Array.from({ length: 52 }, (_, k) => [rHb * Math.cos((k / 52) * TAU), yJoin, rHb * Math.sin((k / 52) * TAU), 0]);
+    drawPolyline(tzRing, cam, true, '#0eb2d6', 0.95);
+    drawPolyline(hbRing, cam, true, '#24bc60', 0.95);
+    for (let k = 0; k < 13; k++) {
+      const th = (k / 13) * TAU + ang * (365 / 260);
+      drawBead([rTz * Math.cos(th), yJoin, rTz * Math.sin(th), 0], cam, 2.2, '#0eb2d6', k === 0);
+    }
+    for (let k = 0; k < 18; k++) {
+      const th = (k / 18) * TAU - ang;
+      drawBead([rHb * Math.cos(th), yJoin, rHb * Math.sin(th), 0], cam, 2.2, '#24bc60', k === 0);
+    }
+    // 7 Sabbath spokes at the day join
+    for (let s = 0; s < 7; s++) {
+      const th = (s / 7) * TAU + ang * 0.5;
+      drawPolyline([[0, yJoin, 0, 0], [rTz * Math.cos(th), yJoin, rTz * Math.sin(th), 0]], cam, false, s === 0 ? '#d89a43' : quiet, s === 0 ? 1.4 : 0.65);
+    }
+
+    // Axial Precession 23.44° Double Cone centered on the spine
+    const tilt = 23.44 * (Math.PI / 180);
+    const rCone = 0.76 * Math.sin(tilt), yCone = 0.76 * Math.cos(tilt);
+    const topCone = Array.from({ length: 36 }, (_, k) => [rCone * Math.cos((k / 36) * TAU), yCone, rCone * Math.sin((k / 36) * TAU), 0]);
+    const botCone = Array.from({ length: 36 }, (_, k) => [rCone * Math.cos((k / 36) * TAU), -yCone, rCone * Math.sin((k / 36) * TAU), 0]);
+    drawPolyline(topCone, cam, true, '#d89a43', 0.85);
+    drawPolyline(botCone, cam, true, '#346ef0', 0.75);
+    const pole = [rCone * Math.cos(ang), yCone, rCone * Math.sin(ang), 0];
+    drawPolyline([[-pole[0], -pole[1], -pole[2], 0], pole], cam, false, fg, 1.35);
+
+    setStageTags(tags);
+    const dateStr = state.modeFlag
+      ? '2026-12-16 = JDN 2,461,391 = Mayan 13.0.14.3.8 (3 Lamat 1 Kankin) = 2569 BE'
+      : '2012-12-21 = JDN 2,456,283 = Mayan 13.0.0.0.0 (4 Ahau 3 Kankin) = 2555 BE';
+    captionEl.textContent = `Single 203-Bit Calendar (l_P / t_P = c) · 144 sub-second bits + 59 super-second bits · ${dateStr} · 18,980-day Round & self-tuning 1/4, 8/33, 97/400, 7/19 carries (<1 day error)`;
+  }
+
+  // ── Study 3: Paper 40/41 One-Bit Observer & Causal Diamond ────────────────
+  function renderObserverDiamond(cam, fg, quiet) {
+    const boostK = state.modeFlag ? 1.65 : 1.0;
+    const tags = [];
+    const maxN = 6;
+    const scale = 0.16;
+
+    // Causal grid (u, v) for u, v in 0..6 mapped to Lorentz radar coordinates T = (U+V)/2, X = (U-V)/2
+    const ptAt = (u, v) => {
+      const U = u / boostK, V = v * boostK;
+      const T = (U + V) * 0.5, X = (U - V) * 0.5;
+      return [X * scale * 1.45, (T - 3.0) * scale * 1.35, 0, 0];
+    };
+
+    for (let u = 0; u <= maxN; u++) {
+      const lineU = [];
+      for (let v = 0; v <= maxN - u; v++) lineU.push(ptAt(u, v));
+      drawPolyline(lineU, cam, false, '#0eb2d6', 0.9);
+    }
+    for (let v = 0; v <= maxN; v++) {
+      const lineV = [];
+      for (let u = 0; u <= maxN - v; u++) lineV.push(ptAt(u, v));
+      drawPolyline(lineV, cam, false, '#f57018', 0.9);
+    }
+
+    // Central clock diagonal u == v
+    drawPolyline([ptAt(0, 0), ptAt(1, 1), ptAt(2, 2), ptAt(3, 3)], cam, false, '#eebe18', 1.7);
+
+    // Highlight Paper 41's worked event (u=4, v=2): T² - X² = 8, 15 paths
+    const ev = ptAt(4, 2);
+    const evP = drawBead(ev, cam, 4.4, '#de224c', true);
+    drawPolyline([ptAt(2, 2), ev, ptAt(4, 4)], cam, false, '#de224c', 1.35);
+    tags.push({ p: evP ? [evP[0] + 82, evP[1]] : null, text: 'Event (4,2): T²−X² = uv = 8 (15 paths)', color: '#de224c' });
+
+    // 6-bit multiplicity beads at n = u + v = 6: [1, 6, 15, 20, 15, 6, 1]
+    for (let u = 0; u <= 6; u++) {
+      const v = 6 - u;
+      const mult = PASCAL_ROW6[u];
+      const p = drawBead(ptAt(u, v), cam, 2.0 + mult * 0.14, '#24bc60', true);
+      if (u === 3) tags.push({ p: p ? [p[0], p[1] - 20] : null, text: 'n=6 Balance d=0 (20 paths)', color: '#24bc60' });
+    }
+
+    // Outer 256-law observer ring: 160 tick-6 synchronizable vs 72 (2-beat) & 24 (3-beat) memory laws
+    const ringR = 0.82;
+    for (let i = 0; i < 64; i++) {
+      const th = (i / 64) * TAU + (state.t / 72) * TAU * 0.25;
+      const lawIdx = i * 4;
+      const col = lawIdx < 160 ? '#346ef0' : (lawIdx < 232 ? '#eebe18' : '#de224c');
+      drawBead([ringR * Math.cos(th), 0, ringR * Math.sin(th), 0], cam, 2.1, col, lawIdx >= 160);
+    }
+
+    setStageTags(tags);
+    captionEl.textContent = `Paper 40 & 41 Observer Quotient · Boost k = ${boostK.toFixed(2)} preserves T′² − X′² = (u/k)(kv) = uv · 256 2-bit laws = 160 sync @ tick 6 + 96 memory-only (72 @ 2 readings, 24 @ 3 readings)`;
+  }
+
+  // ── Study 4: Paper 09 Corner Circuit & Paper 10 Day–Night Pearl ───────────
+  function renderPearlCircuit(cam, fg, quiet) {
+    const tags = [];
+    const theta = (state.t / 72) * TAU;
+
+    // Paper 10 unit pearl + second pearl at N=(0,0,1) intersecting at z_plane = cos(theta)
+    const rSphere = 0.48;
+    for (let m = 0; m < 2; m++) {
+      const mer = Array.from({ length: 32 }, (_, k) => {
+        const a = (k / 32) * TAU;
+        return m === 0
+          ? [rSphere * Math.sin(a), rSphere * Math.cos(a), 0, 0]
+          : [0, rSphere * Math.cos(a), rSphere * Math.sin(a), 0];
+      });
+      drawPolyline(mer, cam, true, quiet, 0.8);
+      // 16 rosary beads per meridian (30 distinct places)
+      for (let b = 0; b < 16; b++) {
+        const a = (b / 16) * TAU;
+        const pt = m === 0
+          ? [rSphere * Math.sin(a), rSphere * Math.cos(a), 0, 0]
+          : [0, rSphere * Math.cos(a), rSphere * Math.sin(a), 0];
+        drawBead(pt, cam, b % 4 === 0 ? 2.8 : 1.7, quiet, b % 4 === 0);
+      }
+    }
+
+    // Moving day-night light ring: y_height = rSphere * cos(theta), radius = rSphere * |sin(theta)|
+    const yh = rSphere * Math.cos(theta);
+    const rad = rSphere * Math.abs(Math.sin(theta));
+    const lightRing = Array.from({ length: 48 }, (_, k) => {
+      const a = (k / 48) * TAU;
+      return [rad * Math.cos(a), yh, rad * Math.sin(a), 0];
+    });
+    drawPolyline(lightRing, cam, true, '#eebe18', 1.85);
+    const polePt = [rSphere * Math.sin(theta), yh, 0, 0];
+    const poleP = drawBead(polePt, cam, 4.0, '#eebe18', true);
+    tags.push({ p: poleP ? [poleP[0] + 74, poleP[1] - 12] : null, text: 'Two-Pearl = Horizon Cut z = cos t', color: '#eebe18' });
+
+    // Paper 09 6-ray corner circuit + gold gap arcs + blue current rings + mint fa/d oncoming rings
+    const axes3 = [[1,0,0], [-1,0,0], [0,1,0], [0,-1,0], [0,0,1], [0,0,-1]];
+    const rVals = [0, 1, 2].map(j => 0.82 * Math.cos(theta - (j * TAU) / 3));
+    const iVals = [0, 1, 2].map(j => 1.64 * Math.sin(theta - (j * TAU) / 3));
+
+    for (let aIdx = 0; aIdx < 6; aIdx++) {
+      const j = aIdx >> 1;
+      const s = aIdx % 2 ? -1 : 1;
+      const dir = axes3[aIdx];
+      const tip = [dir[0] * 0.85, dir[1] * 0.85, dir[2] * 0.85, 0];
+      drawPolyline([[0, 0, 0, 0], tip], cam, false, quiet, 0.9);
+
+      // Blue circulation ring around wire j
+      const c1 = (j + 1) % 3, c2 = (j + 2) % 3;
+      const qAng = -0.36 * s * rVals[j] * TAU;
+      const ring = Array.from({ length: 28 }, (_, k) => {
+        const u = (k / 28) * TAU;
+        const p = [dir[0] * 0.68, dir[1] * 0.68, dir[2] * 0.68, 0];
+        p[c1] += 0.14 * Math.cos(u);
+        p[c2] += 0.14 * Math.sin(u);
+        return p;
+      });
+      drawPolyline(ring, cam, true, '#346ef0', 0.95);
+      const bPt = [dir[0] * 0.68, dir[1] * 0.68, dir[2] * 0.68, 0];
+      bPt[c1] += 0.14 * Math.cos(qAng);
+      bPt[c2] += 0.14 * Math.sin(qAng);
+      drawBead(bPt, cam, 2.7, '#0eb2d6', true);
+
+      // Paper 10 mint oncoming cross-section (fa / d)
+      if (aIdx === 4) {
+        const dDist = 0.25 + 0.22 * (1 + Math.cos(theta));
+        const appR = state.modeFlag ? (0.09 / dDist) : 0.14;
+        const mint = Array.from({ length: 32 }, (_, k) => {
+          const u = (k / 32) * TAU;
+          return [appR * Math.cos(u), appR * Math.sin(u), 0.72, 0];
+        });
+        drawPolyline(mint, cam, true, '#24bc60', 1.4);
+      }
+    }
+
+    // Gold gap arcs between positive axes
+    for (let j = 0; j < 3; j++) {
+      const k = (j + 1) % 3;
+      const arc = Array.from({ length: 20 }, (_, m) => {
+        const p = m / 19;
+        const a = p * (Math.PI * 0.5);
+        const pt = [0, 0, 0, 0];
+        pt[j] = 0.62 * Math.cos(a);
+        pt[k] = 0.62 * Math.sin(a);
+        return pt;
+      });
+      drawPolyline(arc, cam, false, '#d89a43', 1.1);
+      const pPos = 0.5 + 0.35 * Math.sin(theta + j);
+      const a = pPos * (Math.PI * 0.5);
+      const gPt = [0, 0, 0, 0];
+      gPt[j] = 0.62 * Math.cos(a);
+      gPt[k] = 0.62 * Math.sin(a);
+      drawBead(gPt, cam, 3.0, '#d89a43', true);
+    }
+
+    setStageTags(tags);
+    captionEl.textContent = `Paper 09 Circuit & Paper 10 Pearl · Gold gap dp/dθ = 0.62(r_j−r_k) · Blue wire dq/dθ = −0.36sI_j · Two-pearl cut = z = cos t horizon ring (30 rosary places) · Shared clock sends 0 causal bits`;
+  }
+
+  // ── Study 5: Paper 30 & Flux-Flower 4D (Z^4 Grid + 1/3 Recursive Flower) ──
+  function rodrigues123(v, twistOn) {
+    if (!twistOn) return [v[0], v[1], v[2]];
+    const inv = 1 / Math.sqrt(14);
+    const nx = inv, ny = 2 * inv, nz = 3 * inv;
+    const ang = 1 / 3;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const dot = nx * v[0] + ny * v[1] + nz * v[2];
+    const cx = ny * v[2] - nz * v[1];
+    const cy = nz * v[0] - nx * v[2];
+    const cz = nx * v[1] - ny * v[0];
+    return [
+      v[0] * ca + cx * sa + nx * dot * (1 - ca),
+      v[1] * ca + cy * sa + ny * dot * (1 - ca),
+      v[2] * ca + cz * sa + nz * dot * (1 - ca)
+    ];
+  }
+
+  function figureEightCurve(axisA, axisB, phaseShift, scaleR) {
+    return Array.from({ length: 40 }, (_, k) => {
+      const u = (k / 40) * TAU + phaseShift;
+      const p = [0, 0, 0, 0];
+      p[axisA] = scaleR * Math.sin(u);
+      p[axisB] = scaleR * 0.39 * Math.sin(2 * u);
+      return p;
+    });
+  }
+
+  function renderFluxFlower4D(cam, fg, quiet) {
+    const tags = [];
+    const theta = (state.t / 72) * TAU;
+    const innerTheta = ((5 * state.t) / 72) * TAU;
+    const twistOn = state.modeFlag;
+
+    // 1. Unit 4D Tesseract cell (16 vertices, 32 edges) in Z^4
+    const verts16 = [];
+    for (let m = 0; m < 16; m++) {
+      verts16.push([
+        ((m & 1) ? 0.56 : -0.56),
+        ((m & 2) ? 0.56 : -0.56),
+        ((m & 4) ? 0.56 : -0.56),
+        ((m & 8) ? 0.56 : -0.56)
+      ]);
+    }
+    for (let m = 0; m < 16; m++) {
+      for (let bit = 0; bit < 4; bit++) {
+        if ((m & (1 << bit)) === 0) {
+          const nb = m | (1 << bit);
+          const pA = projectHomotopy(verts16[m], cam);
+          const pB = projectHomotopy(verts16[nb], cam);
+          strokeLine(pA, pB, bit === 3 ? 'rgba(156,68,238,0.34)' : quiet, 0.78);
+        }
+      }
+      drawBead(verts16[m], cam, 1.9, (m & 8) ? '#9c44ee' : quiet, false);
+    }
+
+    // 2. C(4,2) = 6 four-tip coordinate rings passing strictly through the 8 tips (±e_j)
+    const tipR = 0.62;
+    const pairs6 = [[0,1],[1,2],[2,0],[0,3],[1,3],[2,3]];
+    for (let pIdx = 0; pIdx < pairs6.length; pIdx++) {
+      const [j, k] = pairs6[pIdx];
+      const ring = Array.from({ length: 40 }, (_, s) => {
+        const u = (s / 40) * TAU;
+        const pt = [0, 0, 0, 0];
+        pt[j] = tipR * Math.cos(u);
+        pt[k] = tipR * Math.sin(u);
+        return pt;
+      });
+      drawPolyline(ring, cam, true, pIdx >= 3 ? 'rgba(156,68,238,0.45)' : 'rgba(216,154,67,0.40)', 0.85);
+    }
+
+    // 8 axial tips (±X, ±Y, ±Z, ±W)
+    for (let j = 0; j < 4; j++) {
+      for (const s of [-1, 1]) {
+        const tip = [0, 0, 0, 0];
+        tip[j] = s * tipR;
+        const p = drawBead(tip, cam, 3.3, j === 3 ? '#9c44ee' : '#d89a43', true);
+        if (j === 3 && s === 1) tags.push({ p: p ? [p[0] + 58, p[1]] : null, text: '+W Isometry Tip (8 ways out)', color: '#9c44ee' });
+      }
+    }
+
+    // 3. Outer figure-eight petals (XYZ white pearls + XYW violet W-isometry pearls)
+    const eights = [[0,1],[1,0],[1,2],[2,1],[2,0],[0,2],[0,3],[3,0]];
+    const parentPearls = [];
+    for (let e = 0; e < eights.length; e++) {
+      const [a, b] = eights[e];
+      const isW = a === 3 || b === 3;
+      const curve = figureEightCurve(a, b, 0, tipR);
+      drawPolyline(curve, cam, true, isW ? '#9c44ee' : '#0eb2d6', 1.05);
+      for (let ph = 0; ph < 3; ph++) {
+        const u = theta + (ph * TAU) / 3;
+        const pt = [0, 0, 0, 0];
+        pt[a] = tipR * Math.sin(u);
+        pt[b] = tipR * 0.39 * Math.sin(2 * u);
+        drawBead(pt, cam, 2.7, isW ? '#9c44ee' : fg, true);
+        if (!isW && ph === 0 && parentPearls.length < 6) parentPearls.push(pt);
+      }
+    }
+
+    // 4. Nested Paper 30 child flowers at 1/3 spatial scale and 5x clock speed with (Q ⊕ 1) twist
+    for (let idx = 0; idx < parentPearls.length; idx++) {
+      const par = parentPearls[idx];
+      const childR = tipR / 3;
+      for (const [a, b] of [[0,1],[1,2],[2,0]]) {
+        const cPts = Array.from({ length: 24 }, (_, k) => {
+          const u = (k / 24) * TAU;
+          const loc = [0, 0, 0];
+          loc[a] = childR * Math.sin(u);
+          loc[b] = childR * 0.39 * Math.sin(2 * u);
+          const rot = rodrigues123(loc, twistOn);
+          return [par[0] + rot[0], par[1] + rot[1], par[2] + rot[2], par[3]];
+        });
+        drawPolyline(cPts, cam, true, '#24bc60', 0.85);
+        const uBead = innerTheta + idx;
+        const locB = [0, 0, 0];
+        locB[a] = childR * Math.sin(uBead);
+        locB[b] = childR * 0.39 * Math.sin(2 * uBead);
+        const rotB = rodrigues123(locB, twistOn);
+        drawBead([par[0] + rotB[0], par[1] + rotB[1], par[2] + rotB[2], par[3]], cam, 1.9, '#eebe18', true);
+      }
+    }
+
+    const centerP = drawBead([0, 0, 0, 0], cam, 3.8, '#eebe18', true);
+    tags.push({
+      p: centerP ? [centerP[0], centerP[1] + 24] : null,
+      text: twistOn ? '1/3 Scale · 5× Clock · Twist 1/3 rad (Gap 0.007993)' : 'Untwisted Q = I (Depth-2 Collision = 0.000000)',
+      color: twistOn ? '#24bc60' : '#de224c'
+    });
+    setStageTags(tags);
+    captionEl.textContent = `Flux-Flower 4D & Paper 30 · Z⁴ 16-vertex parity cell (81 window sites, 216 segments, 6 tip rings) + 1/3-scale 5×-clock flower (312,481 depth-2 masses, 72-tick exact return, ${twistOn ? 'Hermite–Lindemann exp(i/3) separation' : 'untwisted depth-2 contact'})`;
+  }
+
+  // ── Study 6: Universal Sign Topology (+ # < > >< <>) & Live Arbitrary Way Codec ──
+  function renderUniversalCodec(cam, fg, quiet) {
+    const tags = [];
+    const activeIdx = Math.floor(state.t / 7.2) % SIGN_PRIMITIVES.length;
+    const live = liveEncodeArbitraryInput(liveCustomQuery);
+
+    // Outer meridian ring of all 10 canonical geometric-operational sign primitives in 3D
+    const ringR = 0.86;
+    for (let i = 0; i < SIGN_PRIMITIVES.length; i++) {
+      const sp = SIGN_PRIMITIVES[i];
+      const ang = (i / SIGN_PRIMITIVES.length) * TAU;
+      const cx = ringR * Math.cos(ang);
+      const cz = ringR * Math.sin(ang);
+      const cy = 0.24 * Math.sin(ang * 2);
+      const isFocused = state.modeFlag && i === activeIdx;
+      const sc = isFocused ? 0.21 : 0.135;
+
+      for (const [x1, y1, x2, y2] of sp.segs) {
+        const pA = projectHomotopy([cx + x1 * sc, cy + y1 * sc, cz], cam);
+        const pB = projectHomotopy([cx + x2 * sc, cy + y2 * sc, cz], cam);
+        strokeLine(pA, pB, isFocused ? sp.col : quiet, isFocused ? 2.1 : 1.0);
+      }
+      const pNode = drawBead([cx, cy - sc * 1.25, cz], cam, isFocused ? 3.4 : 2.0, sp.col, isFocused);
+      if (i % 2 === 0 || isFocused) {
+        tags.push({
+          p: pNode ? [pNode[0], pNode[1] + 15] : null,
+          text: `${sp.sym} · 0x${sp.hex} (${sp.q6})`,
+          color: isFocused ? sp.col : null
+        });
+      }
+    }
+
+    // Central 32-bit binary Way carry crown + focused geometry or arbitrary PHOIBLE AST tree
+    const crownR = 0.42;
+    const activeBits = state.modeFlag ? liveEncodeArbitraryInput(SIGN_PRIMITIVES[activeIdx].sym).bits32 : live.bits32;
+    const crownPts = [];
+    for (let b = 0; b < 32; b++) {
+      const u = (b / 32) * TAU - Math.PI * 0.5;
+      const bitOn = activeBits[b] === 1;
+      const pt = [crownR * Math.cos(u), bitOn ? 0.09 : -0.09, crownR * Math.sin(u)];
+      crownPts.push(pt);
+      drawBead(pt, cam, bitOn ? 2.9 : 1.6, bitOn ? '#eebe18' : quiet, bitOn);
+    }
+    drawPolyline(crownPts, cam, true, 'rgba(216,154,67,0.38)', 0.9);
+
+    if (state.modeFlag) {
+      const sp = SIGN_PRIMITIVES[activeIdx];
+      for (const [x1, y1, x2, y2] of sp.segs) {
+        const pA = projectHomotopy([x1 * 0.28, y1 * 0.28, 0], cam);
+        const pB = projectHomotopy([x2 * 0.28, y2 * 0.28, 0], cam);
+        strokeLine(pA, pB, sp.col, 2.2);
+      }
+      const cTag = projectHomotopy([0, -0.36, 0], cam);
+      tags.push({ p: cTag, text: `${sp.sym} · ${sp.role} · 0x${sp.hex}`, color: sp.col });
+      captionEl.textContent = `Universal 32-Bit Visual-Topological Codec · Separates 10/10 operators (+ × # < > >< ⋈ <> ○ 0), 86/86 Paleolithic SVGs & 500 arbitrary glyph.sqlite SVGs across 63 scripts · Press M or / to compile ANY word or morpheme`;
+    } else {
+      // Render nested binary Way Morpheme -> Segment -> 10-bit PHOIBLE feature tree in 3D
+      const feats = live.feats || [];
+      const nF = Math.max(1, Math.min(12, feats.length));
+      const rootP = [0, 0.28, 0];
+      drawBead(rootP, cam, 3.6, '#d89a43', true);
+      for (let k = 0; k < nF; k++) {
+        const a = ((k + 0.5) / nF - 0.5) * Math.PI * 1.35;
+        const segP = [0.27 * Math.sin(a), 0.0, 0.27 * Math.cos(a) * 0.6];
+        strokeLine(projectHomotopy(rootP, cam), projectHomotopy(segP, cam), '#0eb2d6', 1.2);
+        drawBead(segP, cam, 2.5, feats[k][0] ? '#24bc60' : '#0eb2d6', true);
+        for (let f = 0; f < 10; f++) {
+          if (feats[k][f]) {
+            const leafP = [segP[0] + (f - 4.5) * 0.018, -0.20 - (f % 2) * 0.04, segP[2] + (f - 4.5) * 0.015];
+            strokeLine(projectHomotopy(segP, cam), projectHomotopy(leafP, cam), 'rgba(36,188,96,0.45)', 0.75);
+            drawBead(leafP, cam, 1.5, '#eebe18', true);
+          }
+        }
+      }
+      const cTag = projectHomotopy([0, 0.37, 0], cam);
+      tags.push({ p: cTag, text: `"${live.input}" → 0x${live.hex8} (${live.q6}) · ${live.summary}`, color: '#24bc60' });
+      captionEl.textContent = `Universal Phon-Morph Way AST · "${live.input}" → 0x${live.hex8} (${live.summary}) · Verified across 64,289 WOLD forms (41 langs, 1,814 concepts; 159,657 homophones fenced) + 972,778 words.sqlite entries · Type ANY word in /`;
+    }
+    setStageTags(tags);
+  }
+
+  function resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function selectStudy(idx) {
+    state.studyIdx = ((idx % STUDIES.length) + STUDIES.length) % STUDIES.length;
+    const st = STUDIES[state.studyIdx];
+    state.dim = st.dim;
+    state.modeFlag = true;
+    syncChrome();
+    buildShelf(libFilter.value);
+  }
+
+  function syncChrome() {
+    const st = STUDIES[state.studyIdx];
+    studyNameEl.textContent = st.title;
+    dimBtn.textContent = state.dim + 'D';
+    layerBtn.textContent = st.layer;
+    modeBtn.textContent = state.modeFlag ? st.modeOn : st.modeOff;
+    modeBtn.setAttribute('aria-pressed', String(state.modeFlag));
+    playBtn.textContent = state.playing ? '❚❚' : '▶';
+    playBtn.setAttribute('aria-pressed', String(state.playing));
+  }
+
+  function buildShelf(query) {
+    const rawQ = (query || '').trim();
+    const q = rawQ.toLowerCase();
+    libGrid.innerHTML = '';
+
+    // Always offer live arbitrary Way compiler card at top when user types any word, morpheme, IPA, or sign!
+    const liveSample = liveEncodeArbitraryInput(rawQ || liveCustomQuery);
+    const liveCard = document.createElement('button');
+    liveCard.type = 'button';
+    liveCard.className = 'lib-card active';
+    liveCard.innerHTML = `<div class="lib-meta">LIVE ARBITRARY WAY COMPILER · 0x${liveSample.hex8} · [${liveSample.q6}]</div><h3>Compile "${liveSample.input}" on 3D Stage →</h3><p>${liveSample.summary}. Type ANY word, IPA, morpheme chain (e.g. totol+te+tl, ku+mala, khepr+r, kumara), or operator (+ × # &lt; &gt; &gt;&lt; &lt;&gt; ⋈ ○ 0) above and click to inspect in 3D.</p>`;
+    liveCard.onclick = () => {
+      if (rawQ) liveCustomQuery = rawQ;
+      selectStudy(5);
+      state.modeFlag = liveSample.kind === 'SIGN';
+      if (liveSample.kind === 'SIGN') {
+        const sIdx = SIGN_PRIMITIVES.findIndex(s => s.sym === liveSample.input);
+        if (sIdx >= 0) state.t = sIdx * 7.2 + 0.1;
+      }
+      syncChrome();
+      libEl.classList.remove('open');
+    };
+    libGrid.appendChild(liveCard);
+
+    STUDIES.forEach((st, idx) => {
+      if (q && !(st.title + ' ' + st.desc + ' ' + st.layer).toLowerCase().includes(q) && idx !== 5) return;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'lib-card' + (idx === state.studyIdx ? ' active' : '');
+      card.innerHTML = `<div class="lib-meta">${st.layer} · ${st.dim}D</div><h3>${st.title}</h3><p>${st.desc}</p>`;
+      card.onclick = () => {
+        selectStudy(idx);
+        libEl.classList.remove('open');
+      };
+      libGrid.appendChild(card);
+    });
+  }
+
+  function frameLoop() {
+    if (state.playing) {
+      state.t = (state.t + 0.18) % 72;
+      if (state.dim === 4 && !state.dragging) {
+        state.xw = (state.xw + 0.0045) % TAU;
+      }
+    }
+    tickEl.textContent = `t = ${state.t.toFixed(1)} / 72`;
+
+    const w = window.innerWidth, h = window.innerHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    const fg = state.light ? '#141619' : '#f4f5f1';
+    const quiet = state.light ? 'rgba(20,22,25,0.22)' : 'rgba(244,245,241,0.20)';
+    const cam = {
+      cx: w * 0.5,
+      cy: h * 0.5,
+      size: Math.min(w, h) * 0.40,
+      dim: state.dim,
+      yaw: state.yaw,
+      pitch: state.pitch,
+      xw: state.xw,
+      yw: state.yw,
+      zoom: state.zoom,
+    };
+
+    if (state.studyIdx === 0) renderGaltonBoard(cam, fg, quiet);
+    else if (state.studyIdx === 1) renderSingleCalendar(cam, fg, quiet);
+    else if (state.studyIdx === 2) renderObserverDiamond(cam, fg, quiet);
+    else if (state.studyIdx === 3) renderPearlCircuit(cam, fg, quiet);
+    else if (state.studyIdx === 4) renderFluxFlower4D(cam, fg, quiet);
+    else renderUniversalCodec(cam, fg, quiet);
+
+    requestAnimationFrame(frameLoop);
+  }
+
+  // Controls & Events
+  document.getElementById('i-prev').onclick = () => selectStudy(state.studyIdx - 1);
+  document.getElementById('i-next').onclick = () => selectStudy(state.studyIdx + 1);
+  playBtn.onclick = () => { state.playing = !state.playing; syncChrome(); };
+  document.getElementById('i-step').onclick = () => { state.playing = false; state.t = (Math.floor(state.t) + 1) % 72; syncChrome(); };
+  dimBtn.onclick = () => { state.dim = state.dim === 2 ? 3 : (state.dim === 3 ? 4 : 2); syncChrome(); };
+  layerBtn.onclick = () => selectStudy(state.studyIdx + 1);
+  modeBtn.onclick = () => { state.modeFlag = !state.modeFlag; syncChrome(); };
+  document.getElementById('i-bits').onclick = () => {
+    state.light = !state.light;
+    document.body.classList.toggle('light', state.light);
+  };
+  document.getElementById('i-index').onclick = () => { buildShelf(libFilter.value); libEl.classList.toggle('open'); };
+  document.getElementById('i-search').onclick = () => {
+    buildShelf(libFilter.value);
+    libEl.classList.add('open');
+    libFilter.focus();
+  };
+  document.getElementById('lib-close').onclick = () => libEl.classList.remove('open');
+  libFilter.oninput = () => buildShelf(libFilter.value);
+
+  canvas.addEventListener('pointerdown', e => {
+    state.dragging = true;
+    state.lx = e.clientX;
+    state.ly = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!state.dragging) return;
+    const dx = (e.clientX - state.lx) * 0.007;
+    const dy = (e.clientY - state.ly) * 0.007;
+    state.lx = e.clientX;
+    state.ly = e.clientY;
+    if (e.shiftKey && state.dim === 4) {
+      state.xw += dx;
+      state.yw += dy;
+    } else {
+      state.yaw += dx;
+      state.pitch = Math.max(-1.4, Math.min(1.4, state.pitch + dy));
+    }
+  });
+  canvas.addEventListener('pointerup', () => { state.dragging = false; });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    state.zoom = Math.max(0.55, Math.min(2.2, state.zoom * (e.deltaY < 0 ? 1.06 : 0.94)));
+  }, { passive: false });
+
+  window.addEventListener('keydown', e => {
+    if (document.activeElement === libFilter) {
+      if (e.key === 'Escape') libEl.classList.remove('open');
+      return;
+    }
+    if (e.key === 'ArrowRight') selectStudy(state.studyIdx + 1);
+    else if (e.key === 'ArrowLeft') selectStudy(state.studyIdx - 1);
+    else if (e.key === ' ') { e.preventDefault(); state.playing = !state.playing; syncChrome(); }
+    else if (e.key === '.') { state.playing = false; state.t = (Math.floor(state.t) + 1) % 72; syncChrome(); }
+    else if (e.key === 'd' || e.key === 'D') { state.dim = state.dim === 2 ? 3 : (state.dim === 3 ? 4 : 2); syncChrome(); }
+    else if (e.key === 'm' || e.key === 'M') { state.modeFlag = !state.modeFlag; syncChrome(); }
+    else if (e.key === 'i' || e.key === 'I') { state.light = !state.light; document.body.classList.toggle('light', state.light); }
+    else if (e.key === '/' || e.key === 'g' || e.key === 'G') { e.preventDefault(); buildShelf(''); libEl.classList.toggle('open'); }
+    else if (e.key === 'Escape') libEl.classList.remove('open');
+  });
+
+  window.addEventListener('resize', resize);
+  resize();
+  selectStudy(Math.max(0, STUDIES.findIndex(st => st.id === location.hash.slice(1))));
+  requestAnimationFrame(frameLoop);
+})();
+</script>
+</body>
+</html>
