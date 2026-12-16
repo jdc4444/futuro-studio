@@ -1,6 +1,7 @@
 // Standalone players and workprints. One entry per playable version.
 // The catalogue is metadata only. Browsers load previews as they enter the grid.
 const entries = [
+  ["paper-flux-flower-4d-06","Flux flower · Free gravity","Flux","/dao/drafts/paper/flux-flower-4d-06/index.html?free#photo","flux capacitor lattice 07 infinite flower 20 22 gravity paths nudge relay springs ice blue 48 rose 187 comparison 559 pearls 3d 4d fields flux-flower-4d-06"],
   ["paper-flux-flower-4d-05","Flux flower · Through the strands","Flux","/dao/drafts/paper/flux-flower-4d-05/index.html#photo","flux capacitor lattice 07 infinite flower 20 paths 22 photo trails ice blue 48 rose 187 two ends nudge springs 3d 4d fields pearls motion flux-flower-4d-05"],
   ["paper-flux-flower-4d-04","Flux flower · A nudge through the lattice","Flux","/dao/drafts/paper/flux-flower-4d-04/index.html","full flux capacitor 07 lattice linked ys magnetic electric fields infinite flower 20 nudge paths trails strings pearls springs 3d 4d nest climb dive flux-flower-4d-04"],
   ["paper-flux-flower-4d-03","Flux flower · Strings","Flux","/dao/drafts/paper/flux-flower-4d-03/index.html","flux capacitor fields magnetic loops around electric 4d infinite flower nudge trails strings springs flux-flower-4d-03"],
