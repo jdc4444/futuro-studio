@@ -428,7 +428,7 @@
 
     function loop(ts) {
       if (playing) {
-        const dt = (ts - lastTs) / 1000;
+        const dt = Math.max(0, ts - lastTs) / 1000;
         lastTs = ts;
         simT += dt;
         draw();

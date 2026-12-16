@@ -532,7 +532,7 @@
     }
 
     function loop(ts) {
-      const dt = (ts - lastTs) / 1000;
+      const dt = Math.max(0, ts - lastTs) / 1000;
       lastTs = ts;
       t += dt;
       if (flashTimer > 0) flashTimer = Math.max(0, flashTimer - dt * 1.8);

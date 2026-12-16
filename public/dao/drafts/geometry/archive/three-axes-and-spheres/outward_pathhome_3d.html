@@ -158,7 +158,7 @@
 
     function frame(ts) {
       if (lastTs === null) lastTs = ts;
-      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      const dt = Math.min(Math.max(0, ts - lastTs) / 1000, 0.05);
       lastTs = ts;
 
       if (!drag) yaw += dt * 0.38;

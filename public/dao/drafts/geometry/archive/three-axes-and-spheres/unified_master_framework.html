@@ -631,7 +631,7 @@
     }
 
     function loop(ts) {
-      const dt = (ts - lastTs) / 1000;
+      const dt = Math.max(0, ts - lastTs) / 1000;
       lastTs = ts;
       t += dt;
       draw();

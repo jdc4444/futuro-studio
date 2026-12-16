@@ -315,7 +315,7 @@
     function syncPlay() { document.getElementById('btn-play').textContent = playing ? 'Pause' : 'Play'; }
     function tick(ts) {
       if (lastTs === null) lastTs = ts;
-      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      const dt = Math.min(Math.max(0, ts - lastTs) / 1000, 0.05);
       lastTs = ts;
       if (playing) {
         if (time < 4) time = Math.min(time + dt * SPEED, 4);
