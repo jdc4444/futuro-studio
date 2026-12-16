@@ -5,11 +5,11 @@
 :root {
   color-scheme: dark;
   --stage: #000000;
-  --ink: #f3f3f3;
-  --mute: #8e8e8e;
-  --dim: #5c5c5c;
+  --ink: #f4f5f1;
+  --mute: #8e8f8a;
+  --dim: #5c5d59;
   --lift: #0d0d0d;
-  --line: rgba(243,243,243,0.11);
+  --line: rgba(244, 245, 241, 0.11);
   --dock-h: 54px;
   --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
   font: 14px/1.4 Raleway, "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -138,7 +138,7 @@ body.browsing .topbar {
 }
 .search-bar:focus-within,
 body.browsing .search-bar {
-  border-bottom-color: rgba(243,243,243,0.14);
+  border-bottom-color: rgba(244, 245, 241, 0.14);
 }
 
 .search-icon {
@@ -208,7 +208,7 @@ body.browsing #dao-search::placeholder {
   min-height: 44px;
   min-width: 44px;
   padding: 0 4px;
-  color: #7c7c7c;
+  color: #7c7d78;
   font-size: 11.5px;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -242,16 +242,16 @@ body.browsing #dao-search::placeholder {
 .dock-btn {
   min-width: 56px;
   min-height: 48px;
-  color: #b8b8b8;
+  color: #b8b9b4;
 }
 .dock-btn:hover,
 .dock-btn[aria-expanded="true"],
 .dock-btn[aria-pressed="true"] {
   color: #ffffff;
 }
-:root{--accent:#c1c1c1;--quiet:#b2b2b2;--gold:#c4c4c4;--foot:calc(58px + env(safe-area-inset-bottom));--above:calc(165px + env(safe-area-inset-bottom));--top:calc(48px + env(safe-area-inset-top))}
+:root{--accent:#69d8f6;--quiet:#acb2bb;--gold:#ffbf62;--foot:calc(58px + env(safe-area-inset-bottom));--above:calc(165px + env(safe-area-inset-bottom));--top:calc(48px + env(safe-area-inset-top))}
 body{font-variant-numeric:lining-nums tabular-nums;touch-action:manipulation}
-body.inverse{filter:grayscale(1) invert(1)}
+body.inverse{filter:invert(1)}
 button,input,output{font:inherit;font-variant-numeric:inherit;background:none;border:0;color:inherit;padding:0}
 button{cursor:pointer;min-height:34px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;transition:color .16s}
 button:hover,button:focus-visible{color:white}
@@ -262,28 +262,28 @@ svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.35;strok
 #figure:active{cursor:grabbing}
 #stage-labels{pointer-events:none;position:absolute;inset:0;overflow:hidden}
 .tag{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:12px;letter-spacing:.015em}
-.topbar{height:var(--top);padding:env(safe-area-inset-top) clamp(14px,2.1vw,36px) 0;color:#a8a8a8;font-size:12px}
+.topbar{height:var(--top);padding:env(safe-area-inset-top) clamp(14px,2.1vw,36px) 0;color:#a6a8aa;font-size:12px}
 #find,.tools{display:flex;align-items:center;gap:8px}
 #dao-search{width:min(35vw,260px);font-size:13px;font-weight:500;outline:none}
-#dao-search::placeholder{color:#b6b6b6}
+#dao-search::placeholder{color:#b4b6b9}
 .tools{gap:clamp(7px,1.3vw,19px)}
 .tools button{min-width:28px}
 #restore{position:fixed;right:16px;top:10px;color:#999}
 #heading{pointer-events:none;position:fixed;top:calc(var(--top) + 1.2vh);left:6px;right:6px;text-align:center}
 #kicker{color:var(--accent);font-size:10px;font-weight:560;letter-spacing:.18em;text-transform:uppercase}
 h1{margin:5px 0 2px;font-size:clamp(22px,3.8vh,38px);font-weight:420;letter-spacing:-.03em;line-height:1.2}
-#value{font-size:clamp(12px,1.65vh,16px);color:#cdcdcd;font-weight:460}
+#value{font-size:clamp(12px,1.65vh,16px);color:#c8ced5;font-weight:460}
 #value b,article b{color:var(--gold);font-weight:550}
 footer{position:fixed;bottom:var(--foot);width:100%;display:flex;flex-direction:column;align-items:center;padding:0 10px;gap:4px}
-#options,#slide{display:flex;align-items:center;justify-content:center;gap:clamp(11px,2vw,27px);color:#b0b0b0;font-size:13px}
+#options,#slide{display:flex;align-items:center;justify-content:center;gap:clamp(11px,2vw,27px);color:#aab1b9;font-size:13px}
 #options button[aria-pressed=true]{color:var(--accent);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 #slide{font-size:12px;width:min(510px,96%);gap:10px;height:28px}
 #slide label,#slide output{width:102px;flex-shrink:0;text-align:right}
 #slide output{color:var(--ink);text-align:left}
-input[type=range]{appearance:none;flex:1;min-width:0;height:26px;cursor:pointer;touch-action:pan-y;background:linear-gradient(to right,#818181 var(--p),#444444 var(--p)) center / 100% 1px no-repeat}
+input[type=range]{appearance:none;flex:1;min-width:0;height:26px;cursor:pointer;touch-action:pan-y;background:linear-gradient(to right,#79838a var(--p),#3b454d var(--p)) center / 100% 1px no-repeat}
 input::-webkit-slider-thumb{appearance:none;width:12px;height:12px;background:#000;border:1.5px solid var(--accent);border-radius:50%}
 input::-moz-range-thumb{width:10px;height:10px;background:#000;border:1.5px solid var(--accent);border-radius:50%}
-#caption{font-size:13.5px;color:#e5e5e5;text-align:center;line-height:1.42;min-height:24px;padding-top:4px;text-wrap:balance}
+#caption{font-size:13.5px;color:#e3e5e6;text-align:center;line-height:1.42;min-height:24px;padding-top:4px;text-wrap:balance}
 .dock{bottom:calc(5px + env(safe-area-inset-bottom))}
 #sides{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:clamp(14px,2.3vw,40px);right:clamp(14px,2.3vw,40px);display:flex;justify-content:space-between;font-size:13px;pointer-events:none;color:var(--quiet)}
 #sides button{pointer-events:auto}
@@ -293,16 +293,16 @@ input::-moz-range-thumb{width:10px;height:10px;background:#000;border:1.5px soli
 .entry{min-width:0;display:block;width:100%;height:100%;opacity:.8}
 .entry canvas{width:100%;height:100%;display:block}
 .entry:is(:hover,:focus-visible){opacity:1}
-.library-readout{text-align:center;position:absolute;bottom:var(--foot);left:0;right:0;color:#d2d2d2}
-#study-sheet{margin:auto;max-height:88dvh;max-width:min(95vw,570px);background:#0b0b0b;color:#d7d7d7;border:0;padding:0;overscroll-behavior:contain}
+.library-readout{text-align:center;position:absolute;bottom:var(--foot);left:0;right:0;color:#cfd3d7}
+#study-sheet{margin:auto;max-height:88dvh;max-width:min(95vw,570px);background:#080b0f;color:#d4d7db;border:0;padding:0;overscroll-behavior:contain}
 #study-sheet::backdrop{background:#000c}
-.inverse #study-sheet{filter:grayscale(1) invert(1)}
+.inverse #study-sheet{filter:invert(1)}
 article{padding:24px clamp(19px,4vw,36px);line-height:1.58;font-size:14px}
 article h2{color:var(--ink);font-weight:480;margin:4px 0 18px;font-size:23px}
 article p{margin:12px 0}
-#close{float:right;position:sticky;top:10px;font-size:23px;width:34px;background:#0b0b0b}
+#close{float:right;position:sticky;top:10px;font-size:23px;width:34px;background:#080b0f}
 article strong{color:var(--accent);font-size:16px;font-weight:500}
-article small{color:#aeaeae;font-size:12px}
+article small{color:#a5afb8;font-size:12px}
 .silent :is(.topbar,#heading,footer,.dock,#sides,#stage-labels),.browsing :is(footer,#heading,#sides){display:none}
 @media(max-width:610px){
  #slide label,#slide output{width:83px}
@@ -421,8 +421,8 @@ const sum=(u,v)=>u.map((x,i)=>x+v[i]),scale=(u,a)=>u.map(x=>a*x),sub=(u,v)=>sum(
 const dot=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2],mix=(u,v,a)=>sum(scale(u,1-a),scale(v,a))
 const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a]
 const clamp=(x,a,b)=>min(b,max(a,x)),V=(x=0,y=0,z=0)=>[x,y,z],O=V()
-const ink='#f3f3f3',cyan='#ffffff',gold='#f8d22f',quiet='#9c9c9c',blue='#5b96ff',red='#ff6458',violet='#5b96ff'
-const spectrum=['#515151','#ff6458','#f8d22f','#909090','#5b96ff','#1b4bb1','#1b4bb1']
+const ink='#ecf4ff',cyan='#5fdfff',gold='#ffbb58',quiet='#8c9fae',blue='#6499ff',red='#ff5a75',violet='#bf92ff'
+const spectrum=['#de224c','#f57018','#eebe18','#24bc60','#0eb2d6','#346ef0','#9c44ee']
 const world=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(DATA.wasm),k=>k.charCodeAt(0)))).exports
 new Float32Array(world.memory.buffer,world.accelerations(),4202).fill(1/6371000)
 const backdrop=document.createElement('canvas'),terrain=backdrop.getContext('2d')
@@ -461,7 +461,7 @@ function ring([x,y],r=3,c=ink,lit=false,o=1){
    b.addColorStop(0,c);b.addColorStop(.21,c+'86');b.addColorStop(1,c+'00')
    ctx.fillStyle=b;ctx.fillRect(x-5*r,y-5*r,10*r,10*r)
  }
- ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=lit?ink:'#020202';ctx.fill()
+ ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=lit?ink:'#010204';ctx.fill()
  ctx.strokeStyle=c;ctx.lineWidth=1.1;ctx.stroke();ctx.globalAlpha=1
 }
 const bead=(u,...style)=>ring(P(u),...style)
@@ -517,7 +517,7 @@ function plateau(){
     terrainKey=key
  }
  const g=ctx.createLinearGradient(0,topEdge,0,bottomEdge)
- g.addColorStop(0,'#000000');g.addColorStop(.51,'#171717');g.addColorStop(1,'#b1251f')
+ g.addColorStop(0,'#000000');g.addColorStop(.51,'#0c182c');g.addColorStop(1,'#be7941')
  ctx.fillStyle=g;ctx.fillRect(0,topEdge,w,h)
  ctx.fillStyle=ink
  for(const [a,b,z,m] of DATA.field){

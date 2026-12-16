@@ -24,7 +24,7 @@ let o={...C.defaults,split:q.get('loop')==='36',k:number('k',3)===2?2:3},layer=7
 let playing=false,dir=1,auto=false,tour=0,queued=false,last=0,seek=null,side=0,hinge=null
 let planes=4,selected=0,gravity=false,kick=0,kicked=null,partial=false,wholePush=true
 let light=false,divided=false,fold=+o.split,box,valid,cam=PearlCamera.create()
-let A='#ffffff',B='#f8d22f',fg='#f3f3f3',bg='#000',grey='#939393',faint='#3a3a3a',mid='#717171'
+let A='#8edffa',B='#f3c582',fg='#f2f3f2',bg='#000',grey='#8e9498',faint='#353b3e',mid='#66737b'
 let dest={depth:0,perspective:1,level:5,strings:1,pearls:1,show:0},v={...dest}
 const order=[6,7,8,0,1,2,3,4,5],faces=['Seed','Axes','Plane','Paths','Motion','Bodies','Sound','All']
 const labelFor=i=>i<6?'../35/'+studies[i][1]+'/index.html':i===6?'../29/index.html':i===7?'../30/index.html':'../15/rosary.html'

@@ -24,7 +24,7 @@ const drawFlower=(()=>{
  const ref=construction(4)
  const coded=range(36).map(W.gold)
  const goldSet=new Set(coded)
- const tones=['#f8d22f','#cacaca','#5b96ff']
+ const tones=['#f9c17c','#7ddcff','#c6abff']
  const geometry=(ctx,box,params)=>{
    const {t,camera,depth,perspective,level,mode,strings,pearls,fold,k,show,amount,planes,
       kick,kicked,gravity,partial,epoch,selected:r,focus,auto}=params
@@ -52,7 +52,7 @@ const drawFlower=(()=>{
    }
    const polar=(a,d=1)=>[x+R*sin(a)*d,y-R*cos(a)*d]
    const spectral=ctx.createLinearGradient(x-R,y-R*.5,x+R,y+R*.5)
-   ;['#515151','#ff6458','#f8d22f','#909090','#5b96ff','#1b4bb1','#1b4bb1'].forEach((c,j)=>spectral.addColorStop(j/6,c))
+   ;['#de224c','#f57018','#eebe18','#24bc60','#0eb2d6','#346ef0','#9c44ee'].forEach((c,j)=>spectral.addColorStop(j/6,c))
    const sub=(p,size,time,major=false)=>{
      if(size<.0001)return
      const n=major?48:16,theta=wx*time
@@ -60,15 +60,15 @@ const drawFlower=(()=>{
      const axes=[0,1].map(j=>mul(circle(xyz[0],xyz[1],theta+j*PI/2),size))
      const draw=(a,b,c,w)=>outline(each(n,u=>add(p,circle(a,b,TAU*u))),c,w)
      // Two strings share their poles. Each crosses the moving section twice.
-     for(const a of axes)draw(pole,a,major?'#cecece':'#a5a5a5',major?.86:.61)
+     for(const a of axes)draw(pole,a,major?'#c5d0d6':'#9ba7ae',major?.86:.61)
      const sect=add(p,pole,cos(theta))
      if(major)outline(each(n,u=>add(sect,circle(axes[0],axes[1],TAU*u),sin(theta))),spectral,1)
      if(major)for(const a of axes)for(const sign of [1,-1]){
        const c=add(sect,a,sign*sin(theta))
-       sub(c,size*.098,time*5);mark(project(c),min(1.8,size*S*.23),'#ffffff')
+       sub(c,size*.098,time*5);mark(project(c),min(1.8,size*S*.23),'#f6fbff')
      }
    }
-   function hairline(p,radius,color='#f5f5f5',size=1.95){
+   function hairline(p,radius,color='#eef6ff',size=1.95){
      sub(p,radius*pearls,t)
      mark(project(p),size,color)
    }
@@ -87,15 +87,15 @@ const drawFlower=(()=>{
    }
    if(flat&&draw<1){
      const a=xyz.map(p=>mul(p,flat*(1-draw)*clearSquare))
-     outline([...a,a[0]],'#f5f5f5',1.1)
+     outline([...a,a[0]],'#eff6fc',1.1)
    }
    // A cross-section normal to Z is a square. Except at its endpoints
    // this construction is drawn during the passage from plane to flower.
    if(seed&&planes===4&&level>2&&level<3){
      const lift=sin(PI*(level-2)),arm=mul(xyz[2],lift)
      const tips=[xyz[0],xyz[1],mul(xyz[0],-1),mul(xyz[1],-1)]
-     outline([...tips,tips[0]].map(a=>mul(a,lift)),'#d2d2d2',1.05)
-     outline([arm,mul(arm,-1)],'#ababab',1.05)
+     outline([...tips,tips[0]].map(a=>mul(a,lift)),'#c6d5de',1.05)
+     outline([arm,mul(arm,-1)],'#9aaebd',1.05)
      for(let j=0;j<4;j++){
        const a=mul(circle(xyz[0],xyz[1],j*PI/4),lift*(j%2?Math.SQRT1_2:1))
        outline([a,mul(a,-1)],spectral,1.14)
@@ -114,7 +114,7 @@ const drawFlower=(()=>{
      for(let j=0;j<curves.length;j++){
        const growth=seed?clamp((level-2.5)*2*g.paths-j):1
        if(growth<=0)continue
-       outline(curves[j].map(p=>mul(p,s*growth)),j===Math.floor(active/3)?'#aaaaaa':'#121212',j===Math.floor(active/3)?.98:.73)
+       outline(curves[j].map(p=>mul(p,s*growth)),j===Math.floor(active/3)?'#a0acb6':'#586976',j===Math.floor(active/3)?.98:.73)
      }
    }
    const pts=seed||trio?null:F.frameAt(t,k,r,0,amount)
@@ -125,7 +125,7 @@ const drawFlower=(()=>{
        guide(L*draw*strings)
        const raw=walk*L,s=raw
        if(raw<.0001)return
-       for(let j=0;j<3;j++)mark(project(mul(path(j,t),s)),min(2,s*S*.08)*(1-prominence),'#f3f3f3')
+       for(let j=0;j<3;j++)mark(project(mul(path(j,t),s)),min(2,s*S*.08)*(1-prominence),'#e9f0f5')
        if(prominence<.0001){
          return
        }
@@ -133,10 +133,10 @@ const drawFlower=(()=>{
        if(!seed&&show*full>.001){
          for(const i of F.labels){
            const x0=pts[i]
-           if(!goldSet.has(i))mark(project(mul(x0,s)),size*show*full*(i<43?1.86:1.02),'#919191','#000',.64)
+           if(!goldSet.has(i))mark(project(mul(x0,s)),size*show*full*(i<43?1.86:1.02),'#82949f','#000',.64)
            if(hybrid&&i!==W.gold(r))for(let j=0;j<3;j++){
              const child=add(x0,F.local(i,t,j))
-             mark(project(mul(child,s)),size*show*full*.84,'#a1a1a1','#000',.55)
+             mark(project(mul(child,s)),size*show*full*.84,'#95a2b1','#000',.55)
            }
          }
        }
@@ -146,7 +146,7 @@ const drawFlower=(()=>{
        }
        for(let j=g.beads-1;j>=0;j--){
          const p=mul(path(j,t),s)
-         if(j!==active)hairline(p,full*.043*raw*prominence,'#ececec',min(2.35,R/93)*size)
+         if(j!==active)hairline(p,full*.043*raw*prominence,'#e8edf2',min(2.35,R/93)*size)
        }
        const anchor=mul(path(active,t),s)
        hairline(anchor,.094*raw*full*prominence,tones[0],4.7*size)
@@ -157,10 +157,10 @@ const drawFlower=(()=>{
          for(const j of F.three){
            if(strings*prominence>.001){
              const trace=each(360,v=>mul(worldAt(t+(v-1)*(partial?t:N)*strings*prominence,j),s))
-             outline(trace,['#866700','#8b8b8b','#828282'][j],.83)
+             outline(trace,['#be915a','#5c96ac','#9076b3'][j],.83)
            }
            const p=mul(worldAt(t,j),s)
-           outline([anchor,add(anchor,add(p,anchor,-1),prominence)],'#7e7e7e',.7)
+           outline([anchor,add(anchor,add(p,anchor,-1),prominence)],'#70818c',.7)
            hairline(p,.079*raw*prominence,tones[j],3.7*size)
          }
        }
@@ -173,7 +173,7 @@ const drawFlower=(()=>{
      const pieces=at!==null&&at>=past&&at<=future?[[past,at,false],[at,future,true]]:[[past,future,true]]
      if(strings>.001)for(const [a,b,after] of pieces){
        const values=each(360,v=>after?pos(a+v*(b-a)):GravityTrio.sample(a+v*(b-a),null))
-       for(const j of F.three)outline(values.map(row=>mul(row[j],draw*L)),['#866700','#a1a1a1','#959595'][j],.98)
+       for(const j of F.three)outline(values.map(row=>mul(row[j],draw*L)),['#bd8d57','#6aaec7','#9f89cc'][j],.98)
      }
      for(const j of F.three){
        const p=mul(pos(now)[j],draw*L)
@@ -195,13 +195,13 @@ const drawFlower=(()=>{
    if(dial>0){
      for(let j=0;j<clockCount;j++){
        const a=TAU*j/clockCount,long=j%(clockCount/6)===0
-       stroke([polar(a,1-(long?.049:.016)*dial),polar(a)],long?'#e8e8e8':'#7e7e7e',long?1:.7)
+       stroke([polar(a,1-(long?.049:.016)*dial),polar(a)],long?'#e5e9ea':'#71818b',long?1:.7)
      }
      if(!seed&&!trio&&fold>0){
-       for(let i=0;i<2;i++)stroke(each(96,v=>polar(PI*(v*(1+fold)+i*(1-fold)),.936-.041*i*fold)),i?'#464646':'#838383',.72)
+       for(let i=0;i<2;i++)stroke(each(96,v=>polar(PI*(v*(1+fold)+i*(1-fold)),.936-.041*i*fold)),i?'#4b4540':'#9b8060',.72)
      }
-     mark(polar(phase),4.1*dial,'#cbcbcb','#cbcbcb')
-     if(!seed&&!trio)mark(polar(phase*(1+fold),.936),3.4*dial,'#f8d22f','#000',1.2)
+     mark(polar(phase),4.1*dial,'#89dbfa','#89dbfa')
+     if(!seed&&!trio)mark(polar(phase*(1+fold),.936),3.4*dial,'#f8bd74','#000',1.2)
    }
    return {crossAt,active,clockCount}
  }

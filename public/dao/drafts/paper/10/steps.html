@@ -15,11 +15,11 @@
     :root {
       color-scheme: dark;
       --stage: #000000;
-      --ink: #f3f3f3;
-      --mute: #8e8e8e;
-      --dim: #5c5c5c;
+      --ink: #f4f5f1;
+      --mute: #8e8f8a;
+      --dim: #5c5d59;
       --lift: #0d0d0d;
-      --line: rgba(243,243,243,0.11);
+      --line: rgba(244, 245, 241, 0.11);
       --dock-h: 54px;
       --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
       font: 13px/1.42 Raleway, "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -29,12 +29,12 @@
     }
     html[data-stage="light"] {
       color-scheme: light;
-      --stage: #f3f3f3;
-      --ink: #181818;
-      --mute: #5f5f5f;
-      --dim: #8e8e8e;
+      --stage: #f4f5f1;
+      --ink: #171816;
+      --mute: #5f605b;
+      --dim: #8e8f8a;
       --lift: #ffffff;
-      --line: rgba(24,24,24,0.13);
+      --line: rgba(23, 24, 22, 0.13);
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -146,7 +146,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      color: #7c7c7c;
+      color: #7c7d78;
       font-size: 11.5px;
       letter-spacing: 0.02em;
       white-space: nowrap;
@@ -194,7 +194,7 @@
     .dock-btn {
       min-width: 48px;
       min-height: 44px;
-      color: #b8b8b8;
+      color: #b8b9b4;
     }
     html[data-stage="light"] .dock-btn {
       color: var(--mute);
@@ -277,15 +277,15 @@
       text-underline-offset: 4px;
     }
     /* The top bar can stand on the other tone from the caption: the sphere beyond the coin's rim. */
-    html[data-top="light"] .topbar { --mute: #5f5f5f; --dim: #8e8e8e; --ink: #181818; }
-    html[data-top="light"] .triad-cluster { color: #5f5f5f; }
-    html[data-top="dark"] .topbar { --mute: #8e8e8e; --dim: #5c5c5c; --ink: #f3f3f3; }
-    html[data-top="dark"] .triad-cluster { color: #7c7c7c; }
+    html[data-top="light"] .topbar { --mute: #5f605b; --dim: #8e8f8a; --ink: #171816; }
+    html[data-top="light"] .triad-cluster { color: #5f605b; }
+    html[data-top="dark"] .topbar { --mute: #8e8f8a; --dim: #5c5d59; --ink: #f4f5f1; }
+    html[data-top="dark"] .triad-cluster { color: #7c7d78; }
     /* Looking straight down the middle of the coin, half of every line of words stands on each tone: one grey for both. */
-    html[data-stage="split"] { --mute: #858585; --dim: #858585; --ink: #9a9a9a; }
-    html[data-stage="split"] .dock-btn { color: #858585; }
-    html[data-top="split"] .topbar { --mute: #858585; --dim: #858585; --ink: #9a9a9a; }
-    html[data-top="split"] .triad-cluster { color: #858585; }
+    html[data-stage="split"] { --mute: #85867f; --dim: #85867f; --ink: #9a9b95; }
+    html[data-stage="split"] .dock-btn { color: #85867f; }
+    html[data-top="split"] .topbar { --mute: #85867f; --dim: #85867f; --ink: #9a9b95; }
+    html[data-top="split"] .triad-cluster { color: #85867f; }
   </style>
 </head>
 <body>

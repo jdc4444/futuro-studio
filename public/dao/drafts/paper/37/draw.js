@@ -13,7 +13,7 @@ const SevenView=(()=>{
  const maxTorque=max(...torques.map(abs))*1.1
  const add=(p,q,s=1)=>[p[0]+s*q[0],p[1]+s*q[1],p[2]+s*q[2]]
  const mul=(p,s)=>[p[0]*s,p[1]*s,p[2]*s]
- const tone=['#f8d22f','#ffffff','#bbbbbb'],sub=['#866700','#1b4bb1','#7c7c7c']
+ const tone=['#ffca83','#8ee3ff','#d1aafd'],sub=['#bc8853','#598da4','#8b719f']
  const clamp=v=>min(1,max(0,v))
  const dist=t=>{const a=base.sample(t),b=changed.sample(t);return max(...a.map((p,j)=>hypot(...add(p,b[j],-1))))}
  const style=(mode)=>[
@@ -61,7 +61,7 @@ const SevenView=(()=>{
    }
    const guide=(ps,c,w)=>line(ps.map(point),c,w)
    const gradient=ctx.createLinearGradient(x-r,y-.55*r,x+r,y+.55*r)
-   ;['#515151','#ff6458','#f8d22f','#909090','#5b96ff','#1b4bb1','#1b4bb1'].forEach((v,k)=>gradient.addColorStop(k/6,v))
+   ;['#de224c','#f57018','#eebe18','#24bc60','#0eb2d6','#346ef0','#9c44ee'].forEach((v,k)=>gradient.addColorStop(k/6,v))
    const landmark=(p,size,col,phase)=>{
      const radius=children*pearls*size*.06
      if(radius>.0001&&!preview){
@@ -77,7 +77,7 @@ const SevenView=(()=>{
        guide(all(25).map(i=>{
          const u=i*PI/12
          return add(p,[cos(u)*sin(a),cos(a),sin(u)*sin(a)],radius)
-       }),'#d7d7d7',.66)
+       }),'#cbd9e3',.66)
      }
      dot(point(p),size*(preview?2:3.6),col,'#000',1.06)
    }
@@ -109,12 +109,12 @@ const SevenView=(()=>{
      // Actual gravity traces on the physical side.
      if(shift<1){
        for(const i of [1,4]){
-         path(p=>p[i],i===1?'#866700':'#ababab',1,live*(1-shift))
+         path(p=>p[i],i===1?'#ba935e':'#72b9d3',1,live*(1-shift))
        }
        if(shock>0){
          // Enlarged residual attached to the unperturbed trajectory.
          for(let i=1;i<=6;i++)path((p,j)=>add(p[i],add(upset[j][i],p[i],-1),55),
-           i===1?'#ff6458':'#7a7a7a',i===1?1.24:.75,live*shock)
+           i===1?'#ff9865':'#8e6caa',i===1?1.24:.75,live*shock)
        }
      }
      // At full separation one track per class suffices. During transport
@@ -130,7 +130,7 @@ const SevenView=(()=>{
        if(links*w>0){
          const linked=mode===4?G.event(Math.floor(t),i).b===j:main
          const weight=w*links*detail
-         guide([P,add(P,add(Q,P,-1),weight)],linked?tone[k]:'#474747',linked?1.23:.58)
+         guide([P,add(P,add(Q,P,-1),weight)],linked?tone[k]:'#3d494f',linked?1.23:.58)
        }
      }
      if(shift<1){
@@ -149,8 +149,8 @@ const SevenView=(()=>{
      if(shock>.001){
        for(let i=1;i<7;i++){
          const q=add(a[i],add(b[i],a[i],-1),55*shock)
-         guide([a[i],q],'#aeaeae',.78)
-         dot(point(q),2.2*shock,'#ff6458')
+         guide([a[i],q],'#bca4ce',.78)
+         dot(point(q),2.2*shock,'#f5acb0')
        }
      }
    }
@@ -176,13 +176,13 @@ const SevenView=(()=>{
      const s=G.clock(j.k,j.a,j.b),r=Math.min(w/9,h*.32),mid=h/2
      for(const [i,a] of [s.x,s.y].entries()){
        const x=(1.15+2.45*i)*r,at=angle=>[x+cos(angle)*r,mid-sin(angle)*r]
-       line(all(65).map(u=>at(u*TAU/64)),'#646464',.86)
+       line(all(65).map(u=>at(u*TAU/64)),'#5a6570',.86)
        line([[x,mid],at(a)],tone[i],1.3);dot(at(a),3,tone[i])
      }
      const left=5.35*r,span=w-left-pad
      const xy=(u,z)=>[left+span*u/2,mid-z/maxTorque*h*.36]
-     line([xy(0,0),xy(2,0)],'#646464')
-     line([xy(1,-maxTorque),xy(1,maxTorque)],'#424242')
+     line([xy(0,0),xy(2,0)],'#5a6570')
+     line([xy(1,-maxTorque),xy(1,maxTorque)],'#3c4349')
      line(torques.map((z,i)=>xy(i/48,z)),tone[1],1.1)
      dot(xy(t%2,G.torque(base.sample(t))),2.7,tone[0])
      return
@@ -193,8 +193,8 @@ const SevenView=(()=>{
      return (hypot(...G.vector(p,pair%3,Math.floor(pair/3)))-.6)/.8
    }
    const pt=(time,v)=>[pad+time/24*(w-2*pad),h-pad-H*v]
-   for(let j=0;j<=24;j+=6)line([pt(j,0),pt(j,1)],'#484848')
-   line([pt(0,0),pt(24,0)],'#585858')
+   for(let j=0;j<=24;j+=6)line([pt(j,0),pt(j,1)],'#424950')
+   line([pt(0,0),pt(24,0)],'#52595d')
    line(all(289).map(k=>pt(k/12,val(samples[k*4],k/12))),tone[1],1.17)
    const here=pt(t,val(base.sample(t),t))
    line([pt(t,0),here],tone[0]);dot(here,3.1,tone[0])

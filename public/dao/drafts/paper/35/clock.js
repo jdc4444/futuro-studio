@@ -18,7 +18,7 @@ const faces=['Origin','Axes','Plane','Paths','Motion','Bodies','Sound','All']
 let A,B,fg,bg,faint,grey,mid,tip,box,valid
 const colors=()=>{
   const css=getComputedStyle(document.documentElement),color=k=>css.getPropertyValue('--'+k).trim()
-  A=color('a');B=color('b');fg=color('ink');bg=color('bg');grey=color('mute');faint=color('line');mid=light?'#969696':'#656565'
+  A=color('a');B=color('b');fg=color('ink');bg=color('bg');grey=color('mute');faint=color('line');mid=light?'#909994':'#5e676c'
 }
 const fixed=(v,i=3)=>(abs(v)<.5*10**-i?0:v).toFixed(i)
 function put(id,txt){const el=$(id);if(el.textContent!==txt)el.textContent=txt}

@@ -5,11 +5,11 @@
 :root {
   color-scheme: dark;
   --stage: #000000;
-  --ink: #f3f3f3;
-  --mute: #8e8e8e;
-  --dim: #5c5c5c;
+  --ink: #f4f5f1;
+  --mute: #8e8f8a;
+  --dim: #5c5d59;
   --lift: #0d0d0d;
-  --line: rgba(243,243,243,0.11);
+  --line: rgba(244, 245, 241, 0.11);
   --dock-h: 54px;
   --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
   font: 14px/1.4 Raleway, "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -138,7 +138,7 @@ body.browsing .topbar {
 }
 .search-bar:focus-within,
 body.browsing .search-bar {
-  border-bottom-color: rgba(243,243,243,0.14);
+  border-bottom-color: rgba(244, 245, 241, 0.14);
 }
 
 .search-icon {
@@ -208,7 +208,7 @@ body.browsing #dao-search::placeholder {
   min-height: 44px;
   min-width: 44px;
   padding: 0 4px;
-  color: #7c7c7c;
+  color: #7c7d78;
   font-size: 11.5px;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -242,7 +242,7 @@ body.browsing #dao-search::placeholder {
 .dock-btn {
   min-width: 56px;
   min-height: 48px;
-  color: #b8b8b8;
+  color: #b8b9b4;
 }
 .dock-btn:hover,
 .dock-btn[aria-expanded="true"],
@@ -292,16 +292,16 @@ body.browsing .dock {
   line-height: 1.42;
 }
 
-:root{--gold:#d7d7d7}
+:root{--gold:#ffd399}
 #world{cursor:grab}
 body.low #world{filter:brightness(.58)}
-body.negative #world{filter:grayscale(1) invert(1)}
-body.low.negative #world{filter:grayscale(1) invert(1) brightness(.58)}
-.topbar{padding:10px max(14px,2vw) 24px;background:linear-gradient(#0909094d,transparent)}
+body.negative #world{filter:invert(1)}
+body.low.negative #world{filter:invert(1) brightness(.58)}
+.topbar{padding:10px max(14px,2vw) 24px;background:linear-gradient(#0a07164d,transparent)}
 .topbar>div,#about,#zoom,.choices,.links,.head,.time{display:flex;align-items:center}
 #about{gap:8px;color:var(--ink);font-size:16px;letter-spacing:.02em}
 #about svg{width:33px;height:22px;color:var(--gold)}
-#about span,#epoch,.topbar>div button,#zoom{color:#f4f4f4d4;font-size:13px;letter-spacing:.012em}
+#about span,#epoch,.topbar>div button,#zoom{color:#faf4e3d4;font-size:13px;letter-spacing:.012em}
 #about span{margin-left:-3px}
 #measure{margin-right:8px}
 .topbar>div button[aria-pressed=true],#play,#reading{color:var(--gold)}
@@ -314,16 +314,16 @@ body.low.negative #world{filter:grayscale(1) invert(1) brightness(.58)}
 #reading{font-size:13px;width:61px;flex:none;text-align:right}
 input[type=range]{height:34px;min-width:0;width:100%;margin:0;appearance:none;background:transparent;cursor:pointer;--progress:50%}
 input[type=range]::-webkit-slider-runnable-track{height:1px;background:linear-gradient(90deg,var(--gold) var(--progress),#ffffff59 var(--progress))}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border:1px solid var(--gold);background:#161616;border-radius:50%;margin-top:-5.5px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border:1px solid var(--gold);background:#1f1317;border-radius:50%;margin-top:-5.5px}
 #stage-labels{position:fixed;inset:0;pointer-events:none}
-#stage-labels span{position:absolute;white-space:pre;transform:translate(-50%,-100%);text-align:center;color:#f8f8f8;font-size:13px;font-variant-numeric:tabular-nums lining-nums;background:#161616c4;padding:5px 8px;line-height:1.45;border-radius:3px}
-#stage-labels span::after{content:'';position:absolute;top:100%;left:50%;height:17px;width:1px;background:#f6f6f69c}
-.sheet{width:min(94vw,435px);max-height:88dvh;padding:17px 24px 25px;color:#f8f8f8;background:#080808f5;border:0;font:inherit;line-height:1.57;font-variant-numeric:lining-nums tabular-nums}
-.sheet::backdrop{background:#03030372}
+#stage-labels span{position:absolute;white-space:pre;transform:translate(-50%,-100%);text-align:center;color:#fff7eb;font-size:13px;font-variant-numeric:tabular-nums lining-nums;background:#21111dc4;padding:5px 8px;line-height:1.45;border-radius:3px}
+#stage-labels span::after{content:'';position:absolute;top:100%;left:50%;height:17px;width:1px;background:#fff6de9c}
+.sheet{width:min(94vw,435px);max-height:88dvh;padding:17px 24px 25px;color:#faf8f3;background:#090807f5;border:0;font:inherit;line-height:1.57;font-variant-numeric:lining-nums tabular-nums}
+.sheet::backdrop{background:#03020972}
 .head,.choices,.links{justify-content:space-between;gap:8px;flex-wrap:wrap}
 .head h2{font-size:19px;font-weight:520;margin:0}
 #close{font-size:25px;min-width:24px}
-.sheet button,.sheet p{color:#c5c5c5}
+.sheet button,.sheet p{color:#ccc4bb}
 .sheet button:hover,.sheet [aria-pressed=true],.sheet a,.sheet output{color:var(--gold)}
 .sheet a{text-underline-offset:4px}
 #library button{display:block;width:100%;text-align:left}
@@ -636,14 +636,14 @@ function atmosphere(s,bright){
  }
  ink.fillStyle=g;ink.fillRect(0,0,W,H)
  const [x0,y0,depth]=point(s.bearing,s.h),r=F*tan(s.radius*D)/max(depth,.3)
- veil(x0,y0,92*r,[[0,'#f8d22fed'],[.21,'#f8d22f86'],[.52,'#ff645832'],[1,'#ff645800']])
+ veil(x0,y0,92*r,[[0,'#ffef86ed'],[.21,'#ffd55b86'],[.52,'#fa7a3c32'],[1,'#ff602500']])
  if(!mist)mist=cloudMap()
  ink.drawImage(mist,W*.5-(yaw-248)*D*F,y(36),112*D*F,y(0)-y(36))
- veil(x0,y0,24*r,[[0,'#f8f8f8fd'],[.12,'#f8d22fd7'],[.35,'#f8d22f57'],[1,'#f8d22f00']])
- veil(x0,y0,6*r,[[0,'#fffffff0'],[.17,'#ffffff88'],[.28,'#f9f9f94a'],[1,'#f8d22f00']])
+ veil(x0,y0,24*r,[[0,'#ffffbbfd'],[.12,'#fff27ed7'],[.35,'#ffbe5157'],[1,'#ff933200']])
+ veil(x0,y0,6*r,[[0,'#fffffff0'],[.17,'#fffed888'],[.28,'#ffffbe4a'],[1,'#ffeeae00']])
  const rim=[]
  for(let i=0;i<128;i++)rim.push(point(...G.limb(s,i*PI/64)))
- polygon(rim,'#ffffff')
+ polygon(rim,'#fffff7')
  return {x:x0,y:y0,r}
 }
 // The 3D faces project to perspective triangles. Their visible edges and
@@ -702,12 +702,12 @@ function ground(bright,light){
  strip(b=>low(b)-.6+rag(b,8)+.14*sin(b*.53),rgb([65,32,33],k))
  strip(b=>low(b)-1.24+crust(b,7)+.145*cos(b*.65),rgb([48,26,32],k))
  ink.save();ink.globalCompositeOperation='screen'
- veil(x,y,r*36,[[0,'#f8d22f80'],[.27,'#ff645829'],[1,'#b1251f00']])
+ veil(x,y,r*36,[[0,'#ffb64380'],[.27,'#ef682429'],[1,'#b9391900']])
  ink.restore()
  strip(b=>.24+.25*sin(b*.23)+noise(b*.56,72)*.39+rag(b,601)+crust(b,239),gradient(level,level+F*.22,[[0,rgb([60,31,34],k)],[1,rgb([16,13,22],k)]]))
  strip(b=>-.8+.35*cos(b*.36)+rag(b,19)+crust(b,7),rgb([28,18,26],k))
  if(state.sphinx)foreground(k,level)
- const dusk=gradient(level,H,[[0,'#09090900'],[.54,'#080808a8'],[1,'#030303fa']])
+ const dusk=gradient(level,H,[[0,'#0a071000'],[.54,'#09070da8'],[1,'#030307fa']])
  ink.fillStyle=dusk;ink.fillRect(0,level,W,H-level)
 }
 
@@ -725,10 +725,10 @@ function foreground(k,level){
   for(let i=0;i<9;i++)worn.push([mix(x,u,i/9)+.07*(hash(i,j)-.5),mix(y,v,i/9)+.09*(hash(i+17,j)-.5)])
  }
  surface(worn,shell)
- const umber='rgba(6,6,6,.19)',sand='rgba(255,100,88,.028)'
+ const umber='rgba(7,5,15,.19)',sand='rgba(226,125,69,.028)'
  surface([[-5.1,16.9],[-2.5,17.75],[-2.14,15.85],[-1.31,14.3],[-2,13.22],[-2.83,11.7],[-4.9,9.3],[-3.4,11.8],[-3.6,13.2],[-4.5,14.4]],umber)
  surface([[2.26,17.7],[4.94,17.24],[3.12,13.1],[3.42,11.1],[5.74,8.8],[2.13,10.3],[1.4,13.75]],sand)
- surface([[-1.93,17.46,74],[2.19,17.34,74],[1.91,15,74],[.72,13.88,74],[-.81,13.9,74],[-1.73,14.98,74]],'rgba(11,11,11,.29)')
+ surface([[-1.93,17.46,74],[2.19,17.34,74],[1.91,15,74],[.72,13.88,74],[-.81,13.9,74],[-1.73,14.98,74]],'rgba(18,9,11,.29)')
  surface([[-2.11,17.65,74],[1.7,17.72,74],[2.18,17.4,74],[-1.85,17.53,74]],sand)
  for(const s of [-1,1]){
   surface([[.25*s,16.31,73.9],[.77*s,16.52,73.91],[1.61*s,16.46,74],[.94*s,16.22,73.95],[.43*s,16.19,73.9]],umber)
@@ -743,7 +743,7 @@ function foreground(k,level){
   const z=6.6+i*.33
   const w=z<9?4.3:z<15?2.6:z<17?4:z<18?3.3:1.9
   const n=w*(hash(i,294)-1)
-  surface([[n,z],[w*.91,z+.16],[w*.78,z+.055],[n,z-.06]],'rgba(255,100,88,.015)')
+  surface([[n,z],[w*.91,z+.16],[w*.78,z+.055],[n,z-.06]],'rgba(234,168,110,.015)')
  }
  // Close stone courses below the vantage point.
  for(let j=0;j<3;j++){
