@@ -1,6 +1,7 @@
 // Standalone players and workprints. One entry per playable version.
 // The catalogue is metadata only. Browsers load previews as they enter the grid.
 const entries = [
+  ["paper-flux-flower-4d-04","Flux flower · A nudge through the lattice","Flux","/dao/drafts/paper/flux-flower-4d-04/index.html","full flux capacitor 07 lattice linked ys magnetic electric fields infinite flower 20 nudge paths trails strings pearls springs 3d 4d nest climb dive flux-flower-4d-04"],
   ["paper-flux-flower-4d-03","Flux flower · Strings","Flux","/dao/drafts/paper/flux-flower-4d-03/index.html","flux capacitor fields magnetic loops around electric 4d infinite flower nudge trails strings springs flux-flower-4d-03"],
   ["framework-way-galton-board","1 · The 6-Bit [C,S,I,N,F,U] Way Galton Board","Framework","/dao/drafts/editions/unified/index.html#way-galton-board","way galton unified way-galton-board peg carry"],
   ["framework-single-calendar-203","2 · Single 203-Bit Calendar (Planck → Mayan → Cosmic)","Framework","/dao/drafts/editions/unified/index.html#single-calendar-203","way galton unified single-calendar-203 clock"],
@@ -34,7 +35,7 @@ const entries = [
   ["paper-06-fields","06 · One Y · Fields · Eight hubs","Flux","/dao/drafts/paper/06/fields.html","flux capacitor fields magnetic loops around electric 4d 06 paper 06"],
   ["paper-06-infinite","06 · Forever · Linked Ys · Eight hubs","Flux","/dao/drafts/paper/06/infinite.html","flux capacitor fields magnetic loops around electric 4d 06 paper 06"],
   ["paper-07-cube","07 · Cube · Linked corners · Four Ys","Flux","/dao/drafts/paper/07/cube.html","flux capacitor fields magnetic loops around electric 4d 07 paper 07"],
-  ["paper-07-infinite","07 · Forever · Linked Ys · Four Ys","Flux","/dao/drafts/paper/07/infinite.html","flux capacitor fields magnetic loops around electric 4d 07 paper 07"],
+  ["paper-07-infinite","07 · Forever · Linked Ys · Four Ys","Flux","/dao/drafts/paper/07/infinite.html","flux capacitor fields magnetic loops around electric 4d 07 paper 07 lattice linked ys full flux capacitor"],
   ["paper-08-corner","08 · One corner · From here and outside","Flux","/dao/drafts/paper/08/corner.html","flux capacitor fields magnetic loops around electric 4d 08 paper 08"],
   ["paper-09-corner","09 · One corner · Bits on field lines","Flux","/dao/drafts/paper/09/corner.html","flux capacitor fields magnetic loops around electric 4d 09 paper 09"],
   ["paper-10-rosary","10 · The rosary · One pearl, three bodies","Pearls","/dao/drafts/paper/10/rosary.html","flower nudge strings three body rosary 10 paper 10"],
@@ -48,7 +49,7 @@ const entries = [
   ["paper-17","17 · Nested pearls · Three bodies","Pearls","/dao/drafts/paper/17/index.html","flower nudge strings three body rosary 17 paper 17"],
   ["paper-18","18 · The whole flower · Nested pearls","Pearls","/dao/drafts/paper/18/index.html","flower nudge strings three body rosary 18 paper 18"],
   ["paper-19","19 · The whole flower · Shared gravity","Pearls","/dao/drafts/paper/19/index.html","flower nudge strings three body rosary 19 paper 19"],
-  ["paper-20","20 · The whole flower · The return","Pearls","/dao/drafts/paper/20/index.html","flower nudge strings three body rosary 20 paper 20"],
+  ["paper-20","20 · The whole flower · The return","Pearls","/dao/drafts/paper/20/index.html","flower nudge strings three body rosary 20 paper 20 paths trails overlay"],
   ["paper-21-3d","Giza IV · Flight","Sky & sites","/dao/drafts/paper/21/3d.html","giza light pyramid optics dawn 21 paper 21"],
   ["paper-21","Giza IV · Can the air lift a pyramid?","Sky & sites","/dao/drafts/paper/21/index.html","giza light pyramid optics dawn 21 paper 21"],
   ["paper-21-01","Giza I · Can the air lift a pyramid?","Sky & sites","/dao/drafts/paper/21-01/index.html","giza light pyramid optics dawn 21-01 paper 21"],
