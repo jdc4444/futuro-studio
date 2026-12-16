@@ -1279,6 +1279,13 @@ function buildIndex() {
       const preview = document.createElement('img');
       preview.src = s.previewImage || '/dao/ladder-family/previews/' + s.id + '.png'; preview.alt = ''; preview.loading = 'lazy';
       link.append(preview);
+      // Preserve the grid on Back, even when the browser evicts this page.
+      link.addEventListener('click', e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.defaultPrevented) return;
+        const daoGrid = { id: s.id, query: searchInput.value, activeScope, activeCollection,
+          activeRuleMask, draftParentFilter, top: $('library').scrollTop };
+        history.replaceState({...history.state, daoGrid}, '');
+      });
       link.onpointerenter = link.onfocus = () => updateLibraryReadout(s);
       entryMap.set(s.id, link);
       frag.append(link);
@@ -1807,7 +1814,18 @@ new ResizeObserver(() => { stage.resize(); if (selected) draw(); }).observe(surf
 stage.resize(); select(activeId(), 'none');
 
 const initParams = new URLSearchParams(location.search);
-if (initParams.get('q') && searchInput) {
+const returningGrid = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+  && history.state?.daoGrid;
+if (returningGrid && byId.has(returningGrid.id)) {
+  ({activeScope, activeCollection, activeRuleMask, draftParentFilter} = returningGrid);
+  searchInput.value = returningGrid.query;
+  showPanel('library', false, true);
+  $('library-tabs').querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest', inline:'nearest'});
+  $('library').scrollTop = returningGrid.top;
+  const tile = entryMap.get(returningGrid.id);
+  tile?.focus({preventScroll:true});
+  tile?.scrollIntoView({block:'nearest'});
+} else if (initParams.get('q') && searchInput) {
   searchInput.value = initParams.get('q');
   showPanel('library', false, false);
 } else if (selected && initParams.get('index') === '1') {

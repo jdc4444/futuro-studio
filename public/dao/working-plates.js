@@ -660,6 +660,7 @@ const entries = [
   ["loop-archive-dictionary-zero-to-network-mp4","Dictionary · Zero To Network","Motion","/dao/drafts/motion/loop-archive-dictionary-zero-to-network-mp4.mp4","video recording dictionary"],
   ["loop-archive-pearl-figure-pearl-gif","Pearl-Figure · Pearl · Loop","Motion","/dao/drafts/motion/loop-archive-pearl-figure-pearl-gif.mp4","video recording pearl-figure"],
   ["loop-archive-pearl-figure-pearl-mp4","Pearl-Figure · Pearl","Motion","/dao/drafts/motion/loop-archive-pearl-figure-pearl-mp4.mp4","video recording pearl-figure"],
+  ["loop-four-writes","The shape of four writes · Loop","Motion","/dao/drafts/motion/loop-four-writes.mp4","carry address counting four writes recording"],
 ];
 
 export const workingPlates = entries.map(([id, title, group, href, keywords]) => ({
