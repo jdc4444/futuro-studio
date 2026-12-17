@@ -78,6 +78,8 @@ b{font-weight:600;color:#fff}p{margin:7px 0}#readings{width:100%;text-align:righ
 #choices #around[aria-pressed=true]{color:var(--cyan)}
 #modes{font-size:14px;gap:6px;margin-bottom:4px}
 #choices button[aria-pressed=true]::after{display:none}
+/* Reserve the text line even if fonts finish before the first frame. */
+#status:empty::before{content:"\00a0"}
 #status{color:#aaa;position:fixed;text-align:center;top:max(78px,calc(env(safe-area-inset-top) + 74px));width:100%;font-size:12px;pointer-events:none}
 #caption{color:#c7c7c7;padding:3px 5px;min-height:24px}
 #level{color:#fff;font-size:14px}#readout #dive{color:#aaa}#readout #dive[aria-pressed=true]{color:var(--cyan)}
@@ -3935,6 +3937,10 @@ window.addEventListener('keydown',e=>{
  if(which[k]){e.preventDefault();el(which[k]).click()}
 })
 addEventListener('resize',resize)
+// Wrapped text and changing control rows can also change the visible
+// viewport without a window resize. Never derive its centre from a label.
+const viewportObserver=new ResizeObserver(()=>{measure();request()})
+for(const id of ['status','controls'])viewportObserver.observe(el(id),{box:'border-box'})
 document.fonts.ready.then(resize)
 resize();update()
 if(!params.has('strings')&&!params.has('view')&&!params.has('rays'))runWave()
