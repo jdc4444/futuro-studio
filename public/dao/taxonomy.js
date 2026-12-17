@@ -118,6 +118,7 @@ const EXTRA_TAGS = {
   'spatial-tensor-ux': 'spatial tensor ternary logic gates neural',
   'shi-mikado-sticks': 'yarrow stalks dayan divination mikado sticks 50 49',
   'plexus-ruled-loom': 'string art hyperbolic paraboloid ruled surface saddle harp',
+  'thought-shell-loom-bolt': 'pathseeker nearest neighbor integer shell plexus ruled loom rank1 waist null point carry lightning thought epistemic',
   'bottle-swirling-vortex': 'rankine vortex water tornado two bottles air core',
   'dbm-forked-lightning': 'dbm dielectric breakdown laplacian forked lightning',
   'null-lightning-back-forth': 'kirchhoff return stroke stepped leader null point lightning',

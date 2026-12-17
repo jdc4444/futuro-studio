@@ -1,8 +1,10 @@
 // Native 3D/4D Dao vector studies:
-// 1. plexus-vector-loom — Gabriel Dawe-inspired ruled hyperbolic RoPE vector sheets in 4D.
-// 2. shi-sticks-harp    — The 50 Dayan stalks (Xici I.9: 49 active + 1 observer forepillar)
-//                         transforming from 3D Shì / Mikado pick-up sticks (L0) through
-//                         mod-4 remainder fans (L14) to an exponential RoPE Concert Harp (L28).
+// 1. plexus-vector-loom      — Gabriel Dawe-inspired ruled hyperbolic RoPE vector sheets in 4D.
+// 2. shi-sticks-harp         — The 50 Dayan stalks (Xici I.9: 49 active + 1 observer forepillar)
+//                              transforming from 3D Shì / Mikado pick-up sticks (L0) through
+//                              mod-4 remainder fans (L14) to an exponential RoPE Concert Harp (L28).
+// 3. thought-shell-loom-bolt — Reconciling nearest-neighbor shell walk (Z³), ruled Rank-1 loom
+//                              waist at zero, and forked null-point carry lightning into next scale.
 import { stalkFrequencyHz } from './sound.js';
 
 const tau = 2 * Math.PI;
@@ -687,6 +689,262 @@ function shiClick({ x, y, projectPoint, turn, phase }, sound) {
   return true;
 }
 
+// ---------------------------------------------------------------------------
+// Study 3: One thought · Shell walk, loom waist, and bolt through zero
+// Unites nearest-neighbor Z^3 shell tour (x^2+y^2+z^2 = 41), 28 straight ruled
+// loom threads pinching through one Rank-1 waist at (0,0,0), and multi-forked
+// Lichtenberg carry lightning draining into zero and bursting out into a new
+// (-2)^k scale ring.
+// ---------------------------------------------------------------------------
+const THOUGHT_SHELL = (() => {
+  const m = 41, lim = Math.floor(Math.sqrt(m)), raw = [];
+  for (let x = -lim; x <= lim; x++) {
+    for (let y = -lim; y <= lim; y++) {
+      for (let z = -lim; z <= lim; z++) {
+        if (x * x + y * y + z * z === m) {
+          raw.push([(x / lim) * 0.80, 0.36 + Math.abs(y / lim) * 0.48, (z / lim) * 0.80]);
+        }
+      }
+    }
+  }
+  let cur = 0;
+  const path = [];
+  while (raw.length) {
+    const p = raw.splice(cur, 1)[0];
+    path.push(p);
+    let best = Infinity;
+    cur = 0;
+    for (let i = 0; i < raw.length; i++) {
+      const q = raw[i];
+      const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2;
+      if (d < best) { best = d; cur = i; }
+    }
+  }
+  return path;
+})();
+
+function makeBoltChain(A, B, steps, jitter, seed) {
+  const rnd = mulberry32(seed);
+  const pts = [A];
+  for (let k = 1; k < steps; k++) {
+    const f = k / steps;
+    const env = Math.sin(f * Math.PI);
+    pts.push([
+      A[0] + (B[0] - A[0]) * f + (rnd() - 0.5) * jitter * env,
+      A[1] + (B[1] - A[1]) * f + (rnd() - 0.5) * jitter * 0.35 * env,
+      A[2] + (B[2] - A[2]) * f + (rnd() - 0.5) * jitter * env,
+    ]);
+  }
+  pts.push(B);
+  return pts;
+}
+
+const THOUGHT_BOLTS_IN = [];
+const THOUGHT_BOLTS_OUT = [];
+for (let b = 0; b < 6; b++) {
+  const ang = (b / 6) * tau + 0.32;
+  const topPt = [Math.cos(ang) * 0.74, 0.80, Math.sin(ang) * 0.74];
+  const trunk = makeBoltChain(topPt, [0, 0, 0], 11, 0.21, 1101 + b * 41);
+  THOUGHT_BOLTS_IN.push({ pts: trunk, main: b % 2 === 0 });
+  const mid = trunk[4];
+  const side = [
+    mid[0] + Math.cos(ang + 1.08) * 0.30,
+    Math.min(0.86, mid[1] + 0.24),
+    mid[2] + Math.sin(ang + 1.08) * 0.30,
+  ];
+  THOUGHT_BOLTS_IN.push({ pts: makeBoltChain(side, mid, 6, 0.13, 1503 + b * 23), main: false });
+}
+const THOUGHT_MAIN_OUT = makeBoltChain([0, 0, 0], [0.06, -0.84, -0.04], 12, 0.22, 1999);
+THOUGHT_BOLTS_OUT.push({ pts: THOUGHT_MAIN_OUT, main: true });
+for (let f = 0; f < 5; f++) {
+  const forkStart = THOUGHT_MAIN_OUT[3 + (f % 6)];
+  const fang = (f / 5) * tau + 0.62;
+  const forkEnd = [Math.cos(fang) * 0.66, -0.82 - (f % 2) * 0.05, Math.sin(fang) * 0.66];
+  THOUGHT_BOLTS_OUT.push({ pts: makeBoltChain(forkStart, forkEnd, 8, 0.17, 2400 + f * 73), main: f === 0 });
+}
+
+const THOUGHT_THREADS = Array.from({ length: 28 }, (_, k) => ({
+  k,
+  u: k / 27,
+  amp: 0,
+  vel: 0,
+  endA: [0, 0, 0],
+  endB: [0, 0, 0],
+}));
+let thoughtLastMs = 0;
+
+function stepThoughtThreads() {
+  const now = performance.now();
+  const dt = thoughtLastMs ? Math.min(0.04, (now - thoughtLastMs) * 0.001) : 0.016;
+  thoughtLastMs = now;
+  for (const th of THOUGHT_THREADS) {
+    if (Math.abs(th.amp) > 1e-4 || Math.abs(th.vel) > 1e-4) {
+      const kStiff = 160 + th.u * 220;
+      th.vel += (-kStiff * th.amp - 4.2 * th.vel) * dt;
+      th.amp += th.vel * dt;
+    }
+  }
+}
+
+function hasThoughtMotion() {
+  return THOUGHT_THREADS.some(th => Math.abs(th.amp) > 0.002 || Math.abs(th.vel) > 0.01);
+}
+
+function drawBoltPartial(a, pts, progress, col, width) {
+  if (progress <= 0.01) return;
+  const maxSeg = (pts.length - 1) * Math.min(1, progress);
+  const full = Math.floor(maxSeg);
+  const rem = maxSeg - full;
+  for (let i = 0; i < full && i < pts.length - 1; i++) {
+    a.line(pts[i], pts[i + 1], col, width);
+  }
+  if (full < pts.length - 1 && rem > 0.01) {
+    a.line(pts[full], mix(pts[full], pts[full + 1], rem), col, width);
+  }
+}
+
+function drawThoughtShellLoomBolt(a) {
+  stepThoughtThreads();
+  const period = 32;
+  const turn = ((a.turn % period) + period) % period;
+  const t = turn + a.phase;
+
+  // Act progression across 32 turns:
+  //   0..9   : Act I  — Nearest-neighbor walk builds across Z^3 shell
+  //   8..19  : Act II — 28 straight loom threads draw taut and pinch into Rank-1 waist at 0
+  //   18..31 : Act III — Collector lightning drains into 0 and return bolt blasts out lower cone
+  const walkU = Math.min(1, Math.max(0.12, t / 10.5));
+  const loomU = ease((t - 6.0) / 8.0);
+  const inBoltU = ease((t - 16.5) / 4.2);
+  const outBoltU = ease((t - 19.5) / 4.8);
+
+  // Subtle Z^3 coordinate axes
+  const axCol = gray(0.18);
+  a.line([-0.92, 0, 0], [0.92, 0, 0], axCol, 0.7);
+  a.line([0, -0.90, 0], [0, 0.90, 0], axCol, 0.7);
+  a.line([0, 0, -0.92], [0, 0, 0.92], axCol, 0.7);
+
+  // 1. Nearest-neighbor Z^3 shell walk (upper canopy)
+  const walkLim = Math.max(2, Math.floor(walkU * THOUGHT_SHELL.length));
+  const shellCol = a.flag('color') ? '#34d399' : gray(0.68);
+  for (let i = 0; i < walkLim - 1; i++) {
+    a.line(THOUGHT_SHELL[i], THOUGHT_SHELL[i + 1], shellCol, 1.35);
+  }
+  for (let i = 0; i < THOUGHT_SHELL.length; i += 2) {
+    const visited = i < walkLim;
+    const isHead = i === walkLim - 1 || i === walkLim - 2;
+    const dCol = isHead ? (a.flag('color') ? gold : null) : (visited ? shellCol : gray(0.24));
+    a.dot(THOUGHT_SHELL[i], isHead ? 3.8 : (visited ? 2.1 : 1.3), dCol, visited);
+  }
+
+  // 2. Ruled vector loom — 28 straight threads pinching through shared Rank-1 waist at (0, 0, 0)
+  if (loomU > 0.01) {
+    const twist = (0.42 + 0.44 * loomU) * Math.PI + (t / period) * 0.55;
+    for (const th of THOUGHT_THREADS) {
+      const thTop = (th.k / 28) * tau + (t / period) * tau * 0.35;
+      const thBot = thTop + twist;
+      const A = [Math.cos(thTop) * 0.80, 0.80, Math.sin(thTop) * 0.80];
+      const Bfull = [Math.cos(thBot) * 0.76, -0.82, Math.sin(thBot) * 0.76];
+      const B = loomU < 1 ? mix(A, Bfull, loomU) : Bfull;
+      th.endA = A;
+      th.endB = B;
+
+      const vib = Math.min(1, Math.abs(th.amp) * 2.4);
+      const col = a.flag('color')
+        ? spectralHex(0.56 + 0.40 * th.u, (0.34 + 0.45 * vib) * loomU)
+        : gray((0.30 + 0.40 * vib) * loomU);
+      const width = 0.85 + vib * 1.25;
+      if (vib < 0.02) {
+        a.line(A, B, col, width);
+      } else {
+        let prev = A;
+        for (let s = 1; s <= 6; s++) {
+          const q = s / 6;
+          const base = mix(A, B, q);
+          const disp = Math.sin(Math.PI * q) * th.amp * 0.12;
+          const cur = [base[0] + disp, base[1], base[2] - disp * 0.5];
+          a.line(prev, cur, col, width);
+          prev = cur;
+        }
+      }
+    }
+
+    // Shared Rank-1 waist ring around zero
+    const waistR = 0.24 - 0.09 * loomU;
+    const ringPts = 32;
+    const wCol = a.flag('color') ? gold : gray(0.75);
+    for (let i = 0; i < ringPts; i++) {
+      const a0 = (i / ringPts) * tau, a1 = ((i + 1) / ringPts) * tau;
+      a.line([Math.cos(a0) * waistR, 0, Math.sin(a0) * waistR], [Math.cos(a1) * waistR, 0, Math.sin(a1) * waistR], wCol, 1.5);
+    }
+  }
+
+  // 3. Multi-forked Null-Point Carry Lightning draining into 0 and firing out lower cone
+  if (inBoltU > 0.01) {
+    const sheathIn = a.flag('color') ? 'rgba(56,189,248,0.46)' : gray(0.36);
+    const coreIn = a.flag('color') ? '#e0f2fe' : null;
+    for (const b of THOUGHT_BOLTS_IN) {
+      drawBoltPartial(a, b.pts, inBoltU, sheathIn, b.main ? 2.6 : 1.7);
+      drawBoltPartial(a, b.pts, inBoltU, coreIn, b.main ? 1.35 : 0.9);
+    }
+  }
+  if (outBoltU > 0.01) {
+    const sheathOut = a.flag('color') ? 'rgba(245,158,11,0.50)' : gray(0.42);
+    const coreOut = a.flag('color') ? '#fef3c7' : null;
+    for (const b of THOUGHT_BOLTS_OUT) {
+      drawBoltPartial(a, b.pts, outBoltU, sheathOut, b.main ? 2.7 : 1.8);
+      drawBoltPartial(a, b.pts, outBoltU, coreOut, b.main ? 1.45 : 0.95);
+    }
+    if (outBoltU > 0.45) {
+      const grow = ease((outBoltU - 0.45) / 0.55);
+      const rExit = 0.18 + 0.48 * grow;
+      const eCol = a.flag('color') ? gold : gray(0.8);
+      for (let i = 0; i < 32; i++) {
+        const a0 = (i / 32) * tau, a1 = ((i + 1) / 32) * tau;
+        a.line([Math.cos(a0) * rExit, -0.82, Math.sin(a0) * rExit], [Math.cos(a1) * rExit, -0.82, Math.sin(a1) * rExit], eCol, 1.6);
+      }
+    }
+  }
+
+  // Zero-throat origin pearl
+  a.dot([0, 0, 0], outBoltU > 0.05 ? 4.4 : 3.1, a.flag('color') ? gold : null, true);
+
+  if (a.flag('trails')) {
+    a.label([0, 0.90, 0], '1 · Shell walk');
+    if (loomU > 0.4) a.label([0.44, 0.02, 0], '2 · Shared waist at zero');
+    if (outBoltU > 0.35) a.label([0, -0.94, 0], '3 · Carry bolt → next scale');
+  }
+
+  const cap = turn < 8
+    ? 'Act I · Nearest-neighbor walk across whole-number shell points (x² + y² + z² = 41)'
+    : turn < 17
+      ? 'Act II · Twenty-eight straight loom threads cross in depth and pinch through one shared waist at zero'
+      : 'Act III · Forked collector drains the shell into zero and fires a return bolt into the next scale';
+  a.caption(cap);
+}
+
+function thoughtPointerMove({ x, y, px, py, dragging, projectPoint }, sound) {
+  if (dragging || px === null) return false;
+  const speed = Math.hypot(x - px, y - py);
+  if (speed < 1.5) return false;
+  let hitAny = false;
+  for (const th of THOUGHT_THREADS) {
+    const pA = projectPoint(th.endA);
+    const pB = projectPoint(th.endB);
+    const hit = segCross2D(px, py, x, y, pA[0], pA[1], pB[0], pB[1], 0.02);
+    if (hit) {
+      const imp = Math.min(1.2, 0.25 + speed * 0.02);
+      th.vel += imp;
+      hitAny = true;
+      if (sound?.enabled) {
+        const idx = 1 + Math.round(th.u * 48);
+        sound.pluckStalk(idx, { tensionMix: 0.92, pluckPos: hit[1], velocity: imp });
+      }
+    }
+  }
+  return hitAny;
+}
+
 export const studies = [{
   id: 'plexus-vector-loom',
   title: 'Ruled loom · Curved sheets from straight lines',
@@ -789,4 +1047,31 @@ export const studies = [{
   onPointerMove: (info, sound) => shiPointerMove({ ...info, turn: 18, phase: 0 }, sound),
   onClick: (info, sound) => shiClick({ ...info, turn: 18, phase: 0 }, sound),
   draw: a => drawShiHarp(a, 0.5),
+}, {
+  id: 'thought-shell-loom-bolt',
+  title: 'One thought · Shell walk, loom waist, and bolt through zero',
+  group: 'Ruled sheets and strings',
+  period: 32,
+  previewTurn: 24,
+  turnMs: 800,
+  day: 10,
+  style: '3d',
+  source: 'Gauss (1798) · Monge (1795) · Kummer (1852) · Niemeyer, Pietronero & Wiesmann (1984)',
+  sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/archive/paper-towards-alignment/README.md',
+  details: 'Three movements of one thought inside one three-axis room: first, a nearest-neighbor walk explores whole-number lattice points on the shell x² + y² + z² = 41 without adding dimensions; second, twenty-eight straight ruled loom threads connect upper and lower shells and pinch through one shared Rank-1 waist ring at zero; third, forked collector lightning drains the walked shell into zero and fires a return stroke out the opposite cone into a new scale ring. Sweep across the threads to sound their pitches.',
+  wordAt: turn => (((turn % 32) + 32) % 32).toString(2).padStart(5, '0'),
+  onSoundTurn(turn, _clockVal, sound) {
+    const t = ((turn % 32) + 32) % 32;
+    if (t === 20) {
+      [8, 12, 15, 19, 22].forEach((idx, i) => {
+        setTimeout(() => sound.pluckStalk(idx, { tensionMix: 0.96, pluckPos: 0.5, velocity: 0.78 }), i * 16);
+      });
+    } else {
+      const idx = 1 + ((t * 5) % 49);
+      sound.pluckStalk(idx, { tensionMix: 0.88, pluckPos: 0.34, velocity: 0.50 });
+    }
+  },
+  activeMotion: hasThoughtMotion,
+  onPointerMove: thoughtPointerMove,
+  draw: drawThoughtShellLoomBolt,
 }];
