@@ -941,6 +941,14 @@ body:has(#carry-verse:not([hidden])) #world { height: 76%; }
   background: #141414;
 }
 
+/* Keep diagram strokes legible at grid size, with the same ground as the player. */
+.entry.study-line img { filter: contrast(1.12) brightness(3.6); }
+.entry.study-paper img { filter: invert(1) hue-rotate(180deg) contrast(1.1) brightness(1.8); }
+.entry.study-map img { filter: invert(1) hue-rotate(180deg) contrast(1.12) brightness(2.1); }
+.entry.study-photo img { filter: brightness(1.25); }
+.entry:is(.study-line,.study-paper,.study-map,.study-photo) { opacity:1; }
+.entry:is(.study-line,.study-paper,.study-map,.study-photo):is(:hover,:focus-visible) img { transform:scale(1.06); }
+
 .index-collections {
   max-width: 1280px;
   margin: 28px auto 0;

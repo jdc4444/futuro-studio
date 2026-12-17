@@ -1345,6 +1345,7 @@ function buildIndex() {
     if (s.standalone) {
       const link = document.createElement('a');
       link.className = 'entry original-entry';
+      if (s.previewStyle) link.classList.add('study-' + s.previewStyle);
       link.href = s.href || '/dao/' + s.id + '/';
       link.dataset.id = s.id;
       link.dataset.search = searchText;

@@ -125,7 +125,11 @@ for (const width of [390, 1200]) {
         assert(page.url().endsWith(card.href));
         const active = page.locator('figure:visible');
         assert.equal(await active.count(),1);
-        if (key !== 'valve') {
+        if (key === 'valve') {
+          await click('#modesChart g[data-mode="B1"] circle');
+          assert.equal(await page.locator('#valveDisplay .pole-card').count(),1);
+        }
+        if (await page.isVisible('#zoom')) {
           assert(await active.locator('svg').first().evaluate(node => node.childElementCount > 0));
           await sequence('zoom zoom');
         }

@@ -29,8 +29,9 @@ body.zoom .diagram svg{min-width:860px;max-height:none!important}
 <button id="zoom" aria-pressed="false">Enlarge</button><button id="previous" aria-label="Previous study">←</button><button id="forward" aria-label="Next study">→</button>
 </header>
 <figure class="plate" id="fig-valve">
-    <div class="thm-head">Interactive Explorer 1 &middot; Six Bridge Modes (<code>B1&ndash;B6</code>) &amp; The <code>L2 &rarr; L3</code> Forensic Return Valve (<code>RV01&ndash;RV10</code>)</div>
+    <div class="thm-head">Six kinds of connection and three groups of claims under review</div>
     <div class="controls" id="valveControls"></div>
+    <div class="diagram"><svg id="modesChart" viewBox="0 0 680 232" role="img" aria-label="Six types of connection and three records returned for review"></svg></div>
     <div id="valveDisplay"></div>
     <div class="caption-bar">
       <span>Every quantitative claim rejected by <em>Alignment</em>&rsquo;s <code>S1&ndash;S9</code> gate is preserved here in its true century of authorship.</span>
@@ -115,20 +116,36 @@ choose(Math.max(0, [...picker.options].findIndex(option => option.value === loca
   let activeFilter = 'ALL';
   function renderValve() {
     const filters = ['ALL', 'VALVE', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6'];
-    const labels = { ALL: 'All Modes & Return Valve (9)', VALVE: 'L2 -> L3 Return Valve', B1: 'B1 Stated', B2: 'B2 Transmission', B3: 'B3 Contact', B4: 'B4 Inheritance', B5: 'B5 Recurrence', B6: 'B6 Hypothesis' };
+    const labels = { ALL: 'All records', VALVE: 'Under review', B1: 'B1 Stated', B2: 'B2 Transmission', B3: 'B3 Contact', B4: 'B4 Inheritance', B5: 'B5 Recurrence', B6: 'B6 Hypothesis' };
     $('valveControls').innerHTML = filters.map((f) =>
       `<button type="button" class="${activeFilter === f ? 'active' : ''}" data-f="${f}">${escHtml(labels[f])}</button>`
     ).join('');
     $('valveControls').querySelectorAll('button').forEach((b) => {
       b.onclick = () => { activeFilter = b.dataset.f; renderValve(); };
     });
+    const nodes = BRIDGES.map((row,i) => {
+      const review = row.mode === 'VALVE';
+      const x = review ? 190 : 490;
+      const y = review ? 54 + i*62 : 26 + (i-3)*36;
+      const selected = activeFilter === 'ALL' || activeFilter === row.mode;
+      const color = review ? 'var(--wall)' : 'var(--accent)';
+      return `<g opacity="${selected ? 1 : 0.28}" data-mode="${row.mode}" style="cursor:pointer">
+        <path d="M340 116 C${x} 116 340 ${y} ${x} ${y}" fill="none" stroke="${color}" stroke-width="1.5"/>
+        <circle cx="${x}" cy="${y}" r="5" fill="${color}"/>
+        <text x="${x+(review?-14:14)}" y="${y+5}" font-size="15" fill="currentColor" text-anchor="${review?'end':'start'}">${review ? row.code : labels[row.mode]}</text>
+      </g>`;
+    });
+    $('modesChart').innerHTML = nodes.join('') + '<circle cx="340" cy="116" r="8" fill="currentColor"/>';
+    for(const node of $('modesChart').querySelectorAll('g')) {
+      node.onclick = () => { activeFilter = activeFilter === node.dataset.mode ? 'ALL' : node.dataset.mode; renderValve(); };
+    }
     const rows = BRIDGES.filter((r) => activeFilter === 'ALL' || r.mode === activeFilter);
     $('valveDisplay').innerHTML = rows.map((r) => `
       <div class="pole-card" style="margin-bottom:8px;border-left-color:${r.mode === 'VALVE' ? 'var(--wall)' : 'var(--accent)'}">
         <strong>${escHtml(r.code)} &middot; ${escHtml(r.title)}</strong>
         <span>${escHtml(r.detail)}</span>
       </div>`).join('');
-    $('valveCountReadout').textContent = `Showing ${rows.length} of ${BRIDGES.length} audited bridge/valve dossiers`;
+    $('valveCountReadout').textContent = `Showing ${rows.length} of ${BRIDGES.length} records`;
   }
 
   // Explorer 2: Backward Chronology (14 Movements)
