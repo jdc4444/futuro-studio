@@ -32,6 +32,7 @@ const cameras = {
   'laugh-and-goosebumps':[-.94,.22], 'mra-neural-laugh':[-.88,.20], 'mra-goosebumps-shell':[-.96,.24],
   'plexus-vector-loom':[.38,.18], 'plexus-atrium-prism':[.42,.22], 'plexus-rank1-pinch':[.36,.24], 'plexus-horizon-saddle':[.34,.20],
   'shi-sticks-harp':[.22,.14], 'shi-mikado-sticks':[.26,.34], 'shi-mod4-loom':[.38,.24], 'thought-shell-loom-bolt':[.44,.22],
+  'tokyoness-and-fork-space':[.42,.22], 'tokyoness-diagonal-ruler':[.42,.22], 'fork-nested-tool-room':[.50,.26], 'fork-universal-waist':[.44,.22],
   'fable-air-core-hyperboloid':[.48,.24], 'fable-robinson-hopf':[.54,.30], 'fable-leap-stella':[.56,.28],
   'null-lightning-back-forth':[.46,.22], 'null-lightning-carry-strike':[.54,.30], 'null-lightning-scale-surge':[.48,.24],
   'dbm-forked-lightning':[.44,.22], 'dbm-corona-bush':[.50,.26], 'dbm-magneto-pinch':[.52,.28],
@@ -69,6 +70,7 @@ const openings = {
   'rosetta-minimal-10':26,'rosetta-minimal-16':20,'rosetta-tip-to-tip':10,'evoked-eight-pathhome':34,'evoked-earned-carry-cubes':28,
   'fable-leap-stella':40,'dbm-forked-lightning':14,'dbm-corona-bush':14,'dbm-magneto-pinch':14,
   'fluid-lightning-waterspout':20,'plasma-smoked-quartz-turnover':10,'plasma-spiral-galaxy-turnover':9,'plasma-smoked-quartz-spout':22,'plasma-dual-tetra-spout':14,'plasma-double-cone-spout':14,'spatial-tensor-ux':6,'ladder-regge-bcc-gravity':14,'thought-shell-loom-bolt':24,
+  'tokyoness-and-fork-space':6,'tokyoness-diagonal-ruler':6,'fork-nested-tool-room':6,'fork-universal-waist':7,
 };
 const originalNotes = {
   'tilted-grayscale-pillar':'Stand the cube on its dark corner, with white directly above. Six remaining corners fall into two triangles of light and shade between the poles.',

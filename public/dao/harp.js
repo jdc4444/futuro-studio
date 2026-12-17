@@ -5,6 +5,8 @@
 //                              mod-4 remainder fans (L14) to an exponential RoPE Concert Harp (L28).
 // 3. thought-shell-loom-bolt — Reconciling nearest-neighbor shell walk (Z³), ruled Rank-1 loom
 //                              waist at zero, and forked null-point carry lightning into next scale.
+// 4. tokyoness-and-fork-space — Diagonal ray rulers ("Tokyoness"), nested local tool rooms
+//                              ("Dive: Scoop × Fork × Slice"), and zero-waist universal axes ("1 → N Fork").
 import { stalkFrequencyHz } from './sound.js';
 
 const tau = 2 * Math.PI;
@@ -945,6 +947,248 @@ function thoughtPointerMove({ x, y, px, py, dragging, projectPoint }, sound) {
   return hitAny;
 }
 
+// ---------------------------------------------------------------------------
+// Study 4: Ruler, room, and waist · Tokyoness and the two kinds of fork
+// Shows all three ways composite or local dimensions exist inside a 3-axis
+// nested space without 10,000-axis bloat:
+//   Act I   (mode 0): Diagonal ray ("Tokyoness") rotated smoothly by rigid 3D
+//                     SO(3) turn onto the horizontal screen ruler on demand.
+//   Act II  (mode 1): Diving inside one outer point ("Hand Tools") to open
+//                     local Scoop × Fork × Slice axes (Spork = 1,1,0) while
+//                     Galaxies and Primes outside carry no tine coordinate.
+//   Act III (mode 2): Six domains named "fork" pinching straight threads
+//                     through the zero waist into universal 1 → N branching.
+// ---------------------------------------------------------------------------
+const TOKYO_RAW = [0.86, 0.80, 0.88];
+const TOKYO_NORM = Math.hypot(...TOKYO_RAW);
+const TOKYO_DIR = TOKYO_RAW.map(v => v / TOKYO_NORM);
+
+const VIBE_CITIES = [
+  { name: 'Tokyo · 100%', p: [0.86, 0.80, 0.88], col: gold, r: 4.0 },
+  { name: 'Seoul · 83%', p: [0.76, 0.55, 0.80], col: '#60a5fa', r: 3.1 },
+  { name: 'Paris · 55%', p: [0.41, 0.26, 0.72], col: '#38bdf8', r: 3.0 },
+  { name: 'Zurich · 48%', p: [-0.26, 0.84, 0.66], col: '#34d399', r: 3.0 },
+  { name: 'LA 2019 · 18%', p: [0.80, -0.50, 0.14], col: '#fb7185', r: 3.1 },
+  { name: 'Phoenix · −51%', p: [-0.64, 0.08, -0.70], col: '#a78bfa', r: 2.9 },
+];
+
+const WORLD_OUTER = [
+  { name: 'Galaxies', p: [-0.70, 0.60, -0.42] },
+  { name: 'Primes', p: [0.66, 0.64, -0.36] },
+  { name: 'Tokyo', p: [-0.58, -0.52, 0.46] },
+  { name: 'Oak trees', p: [0.62, -0.48, -0.50] },
+];
+
+const TOOL_INNER = [
+  { name: 'Spoon (1,0,0)', p: [0.74, -0.54, -0.54], col: '#60a5fa', r: 3.2 },
+  { name: 'Dinner fork (0,1,0)', p: [-0.54, 0.74, -0.54], col: gold, r: 3.9 },
+  { name: 'Knife (0,0,1)', p: [-0.54, -0.54, 0.74], col: '#fb7185', r: 3.2 },
+  { name: 'Spork (1,1,0)', p: [0.70, 0.70, -0.54], col: '#34d399', r: 4.1 },
+  { name: 'Splayd (1,1,1)', p: [0.66, 0.66, 0.66], col: '#a78bfa', r: 3.6 },
+  { name: 'Handle (0,0,0)', p: [-0.54, -0.54, -0.54], col: null, r: 2.4 },
+];
+
+const SIX_FORK_DOMAINS = [
+  'Dinner fork',
+  'Road fork',
+  'River delta',
+  'Git fork',
+  'Tuning fork',
+  'Forked bolt',
+];
+
+// Rigid SO(3) rotation sending unit vector u partially (frac in [0,1]) onto unit vector v
+function rotateBetween(pt, u, v, frac) {
+  if (frac <= 1e-4) return pt;
+  const dotUV = Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]));
+  const kx = u[1] * v[2] - u[2] * v[1];
+  const ky = u[2] * v[0] - u[0] * v[2];
+  const kz = u[0] * v[1] - u[1] * v[0];
+  const kLen = Math.hypot(kx, ky, kz);
+  if (kLen < 1e-6) return pt;
+  const ax = kx / kLen, ay = ky / kLen, az = kz / kLen;
+  const theta = Math.acos(dotUV) * frac;
+  const ct = Math.cos(theta), st = Math.sin(theta);
+  const kDotP = ax * pt[0] + ay * pt[1] + az * pt[2];
+  return [
+    pt[0] * ct + (ay * pt[2] - az * pt[1]) * st + ax * kDotP * (1 - ct),
+    pt[1] * ct + (az * pt[0] - ax * pt[2]) * st + ay * kDotP * (1 - ct),
+    pt[2] * ct + (ax * pt[1] - ay * pt[0]) * st + az * kDotP * (1 - ct),
+  ];
+}
+
+function drawWireCube3D(a, r, xform, col, width) {
+  for (let v = 0; v < 8; v++) {
+    for (let b = 0; b < 3; b++) {
+      const u = v ^ (1 << b);
+      if (u <= v) continue;
+      const pA = xform([(v & 1 ? r : -r), (v & 2 ? r : -r), (v & 4 ? r : -r)]);
+      const pB = xform([(u & 1 ? r : -r), (u & 2 ? r : -r), (u & 4 ? r : -r)]);
+      a.line(pA, pB, col, width);
+    }
+  }
+}
+
+function drawForkSpaceAct(a, fixedAct = null) {
+  const period = fixedAct !== null ? 12 : 36;
+  const turn = ((a.turn % period) + period) % period;
+  const t = turn + a.phase;
+  const act = fixedAct !== null ? fixedAct : (Math.floor(turn / 12) % 3);
+  const localT = fixedAct !== null ? t : (t % 12);
+
+  if (act === 0) {
+    // Act I: Tokyoness diagonal ray smoothly aligned onto horizontal screen ruler
+    const alignU = localT < 3.0 ? 0
+      : localT < 5.5 ? ease((localT - 3.0) / 2.5)
+        : localT < 9.5 ? 1
+          : 1 - ease((localT - 9.5) / 2.5);
+    const eRight = [Math.cos(a.orbitYaw), 0, -Math.sin(a.orbitYaw)];
+    const xf = p => rotateBetween(p, TOKYO_DIR, eRight, alignU);
+
+    drawWireCube3D(a, 0.86, xf, gray(0.22 * (1 - 0.45 * alignU)), 0.85);
+
+    // 3 base urban axes
+    const baseAxes = [
+      [[0.94, 0, 0], '+Neon', '#60a5fa'],
+      [[0, 0.94, 0], '+Order', '#34d399'],
+      [[0, 0, 0.94], '+Rail', '#a78bfa'],
+    ];
+    for (const [tip, lbl, ac] of baseAxes) {
+      const pTip = xf(tip);
+      a.line([0, 0, 0], pTip, a.flag('color') ? ac : gray(0.4), 1.05);
+      if (alignU < 0.35 && a.flag('trails')) a.label(pTip, lbl);
+    }
+
+    // Diagonal Tokyoness Ray (becomes horizontal ruler when alignU = 1)
+    const rStart = xf(mul(TOKYO_DIR, -0.92));
+    const rEnd = xf(mul(TOKYO_DIR, 1.06));
+    const rCol = a.flag('color') ? gold : null;
+    a.line(rStart, rEnd, rCol, 2.0);
+    if (a.flag('trails')) a.label(rEnd, alignU > 0.6 ? 'Tokyoness ruler →' : 'Tokyoness ray');
+
+    for (const city of VIBE_CITIES) {
+      const dotT = city.p[0] * TOKYO_DIR[0] + city.p[1] * TOKYO_DIR[1] + city.p[2] * TOKYO_DIR[2];
+      const foot = xf(mul(TOKYO_DIR, dotT));
+      const pos = xf(city.p);
+      a.line(pos, foot, gray(0.28 + 0.38 * alignU), 0.95);
+      a.dot(foot, 2.0, rCol, true);
+      a.dot(pos, city.r, a.flag('color') ? city.col : null, true);
+      if (a.flag('trails')) a.label(pos, city.name);
+    }
+
+    a.caption(alignU > 0.55
+      ? 'Act I · Camera turned onto the Tokyoness ray — one horizontal 0–100% ruler, still only three axes'
+      : 'Act I · Three-axis urban room (Neon × Order × Rail) · Tokyo is a diagonal direction, not a fourth axis');
+    return;
+  }
+
+  if (act === 1) {
+    // Act II: Dive from Outer World (L0) inside Hand Tools (L+1: Scoop × Fork × Slice)
+    const diveU = localT < 2.2 ? 0
+      : localT < 5.2 ? ease((localT - 2.2) / 3.0)
+        : localT < 9.4 ? 1
+          : 1 - ease((localT - 9.4) / 2.6);
+
+    const outerMul = 1 + diveU * 2.4;
+    if (diveU < 0.72) {
+      const oFade = Math.max(0.08, (1 - diveU / 0.72) * 0.30);
+      drawWireCube3D(a, 0.86 * outerMul, p => p, gray(oFade), 0.85);
+      for (const n of WORLD_OUTER) {
+        const pOut = mul(n.p, outerMul);
+        if (Math.max(Math.abs(pOut[0]), Math.abs(pOut[1]), Math.abs(pOut[2])) < 1.35) {
+          a.dot(pOut, 2.8, a.flag('color') ? '#60a5fa' : gray(0.55), true);
+          if (diveU < 0.35 && a.flag('trails')) a.label(pOut, n.name);
+        }
+      }
+      if (diveU < 0.45) {
+        a.dot([0, 0, 0], 4.2, a.flag('color') ? gold : null, true);
+        if (a.flag('trails')) a.label([0, 0.14, 0], 'Hand tools (dive ↓)');
+      }
+    }
+
+    const innerR = 0.14 + diveU * 0.66;
+    drawWireCube3D(a, innerR, p => p, a.flag('color') ? gold : gray(0.62), diveU > 0.4 ? 1.25 : 0.95);
+
+    if (diveU > 0.28) {
+      const sc = innerR / 0.74;
+      const base = mul([-0.54, -0.54, -0.54], sc);
+      a.line(base, mul([0.84, -0.54, -0.54], sc), a.flag('color') ? '#60a5fa' : gray(0.5), 1.3);
+      a.line(base, mul([-0.54, 0.84, -0.54], sc), a.flag('color') ? gold : gray(0.5), 1.45);
+      a.line(base, mul([-0.54, -0.54, 0.84], sc), a.flag('color') ? '#fb7185' : gray(0.5), 1.3);
+
+      for (const item of TOOL_INNER) {
+        const pt = mul(item.p, sc);
+        a.dot(pt, item.r * (0.65 + 0.35 * diveU), a.flag('color') && item.col ? item.col : null, true);
+        if (diveU > 0.58 && a.flag('trails')) a.label(pt, item.name);
+      }
+    }
+
+    a.caption(diveU > 0.55
+      ? 'Act II · Inside Hand tools (L+1): Scoop × Fork × Slice — Spork sits at (1,1,0) without cluttering L0'
+      : 'Act II · Outer world (L0): Galaxies, Primes, and Tokyo carry no tine coordinate — dive inside Hand tools');
+    return;
+  }
+
+  // Act III: Six domains named "fork" pinch through Zero Waist into universal 1 -> N branching
+  const spin = (localT / 12) * tau * 0.5;
+  const prongs = localT < 3 ? 1 : localT < 6 ? 2 : localT < 9 ? 4 : 3;
+  const deepTree = localT >= 9;
+
+  for (let i = 0; i < SIX_FORK_DOMAINS.length; i++) {
+    const ang = (i / SIX_FORK_DOMAINS.length) * tau + spin;
+    const top = [Math.cos(ang) * 0.78, 0.76, Math.sin(ang) * 0.78];
+    const tCol = a.flag('color') ? spectralHex(0.55 + (i / 6) * 0.42, 0.62) : gray(0.45);
+    a.line(top, [0, 0.06, 0], tCol, 1.1);
+    a.dot(top, 3.0, tCol, true);
+    if (a.flag('trails')) a.label(top, SIX_FORK_DOMAINS[i]);
+  }
+
+  // Shared Zero Waist ring
+  const wCol = a.flag('color') ? gold : gray(0.78);
+  for (let k = 0; k < 32; k++) {
+    const a0 = (k / 32) * tau, a1 = ((k + 1) / 32) * tau;
+    a.line([Math.cos(a0) * 0.16, 0.06, Math.sin(a0) * 0.16], [Math.cos(a1) * 0.16, 0.06, Math.sin(a1) * 0.16], wCol, 1.6);
+  }
+  a.dot([0, 0.06, 0], 3.8, wCol, true);
+  if (a.flag('trails')) a.label([0.46, 0.06, 0], 'Zero waist (forgets material)');
+
+  // Universal 1 -> N branching emerging below the zero waist
+  const bCol = a.flag('color') ? '#34d399' : null;
+  const stemEnd = [0, -0.26, 0];
+  a.line([0, 0.06, 0], stemEnd, bCol, 2.1);
+
+  if (prongs === 1) {
+    a.line(stemEnd, [0, -0.82, 0], bCol, 1.9);
+    a.dot([0, -0.82, 0], 3.2, bCol, true);
+  } else {
+    for (let i = 0; i < prongs; i++) {
+      const f = (i / (prongs - 1)) * 2 - 1;
+      const mid = [f * 0.34, -0.56, ((i % 2 === 0 ? 1 : -1) * 0.10)];
+      a.line(stemEnd, mid, bCol, 1.75);
+      if (deepTree) {
+        for (const sgn of [-1, 1]) {
+          const leaf = [mid[0] + sgn * 0.13, -0.84, mid[2] - sgn * 0.09];
+          a.line(mid, leaf, bCol, 1.35);
+          a.dot(leaf, 2.5, bCol, true);
+        }
+      } else {
+        const tip = [mid[0] * 1.12, -0.82, mid[2]];
+        a.line(mid, tip, bCol, 1.55);
+        a.dot(tip, 2.9, bCol, true);
+      }
+    }
+  }
+  if (a.flag('trails')) {
+    const tag = prongs === 1 ? '1 → 1 unbranched stem'
+      : prongs === 2 ? '1 → 2 road / git / tuning fork'
+        : deepTree ? '1 → 2ᵏ river / lightning tree'
+          : '1 → 4 dinner fork tines';
+    a.label([0, -0.92, 0], tag);
+  }
+
+  a.caption('Act III · Six unrelated "forks" shed metal, water, and code at zero, leaving universal 1 → N branching');
+}
+
 export const studies = [{
   id: 'plexus-vector-loom',
   title: 'Ruled loom · Curved sheets from straight lines',
@@ -1074,4 +1318,41 @@ export const studies = [{
   activeMotion: hasThoughtMotion,
   onPointerMove: thoughtPointerMove,
   draw: drawThoughtShellLoomBolt,
-}];
+}, {
+  id: 'tokyoness-and-fork-space',
+  title: 'Ruler, room, and waist · Tokyoness and the two kinds of fork',
+  group: 'Ruled sheets and strings',
+  period: 36,
+  previewTurn: 5,
+  turnMs: 820,
+  day: 10,
+  style: '3d',
+  source: 'Harris (1954) · Myhill–Nerode (1958) · Paper 43 & 44',
+  sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/archive/paper-towards-alignment/README.md',
+  details: 'Three ways composite qualities and domain features live inside a three-axis nested space without bloating the universe to ten thousand axes: first, turning the sightline onto a diagonal ray turns "Tokyoness" into a horizontal 0–100% ruler on demand; second, diving inside one outer point ("Hand tools") opens a local Scoop × Fork × Slice cube where a spork sits at (1,1,0) without forcing galaxies to carry a tine coordinate; third, passing six unrelated "forks" through the zero waist strips away metal, asphalt, water, and code to promote 1 → N branching into a universal axis.',
+  wordAt: turn => (((turn % 36) + 36) % 36).toString(2).padStart(6, '0'),
+  onSoundTurn(turn, _cv, sound) {
+    const t = ((turn % 36) + 36) % 36;
+    const idx = 1 + ((t * 4) % 49);
+    sound.pluckStalk(idx, { tensionMix: 0.86, pluckPos: 0.36, velocity: 0.48 });
+  },
+  draw: a => drawForkSpaceAct(a, null),
+}, ...[
+  ['tokyoness-diagonal-ruler', 'Ruler on demand · Turning onto the Tokyoness ray', 0, 'Rotate a three-axis urban room (Neon × Order × Rail) until the diagonal ray through Tokyo lies flat across the sightline as a one-dimensional 0–100% ruler—no fourth axis required.'],
+  ['fork-nested-tool-room', 'Local axis · Diving inside the hand-tools room', 1, 'At the outer world scale, galaxies and primes carry no tine coordinate; diving inside the Hand-tools point opens its local Scoop × Fork × Slice cube, placing a spork at (1,1,0).'],
+  ['fork-universal-waist', 'Promoted axis · Six forks through the zero waist', 2, 'Dinner fork, road fork, river delta, git fork, tuning fork, and forked lightning shed their materials at the zero waist and emerge below as one universal 1 → N branching axis.'],
+].map(([id, title, actIdx, details]) => ({
+  id,
+  title,
+  group: 'Ruled sheets and strings',
+  period: 12,
+  previewTurn: 6,
+  turnMs: 840,
+  day: 10,
+  style: '3d',
+  source: 'Harris (1954) · Myhill–Nerode (1958) · Paper 43 & 44',
+  sourceUrl: 'https://github.com/jdc4444/geometry-of-nothing/blob/main/archive/paper-towards-alignment/README.md',
+  details,
+  wordAt: turn => (((turn % 12) + 12) % 12).toString(2).padStart(4, '0'),
+  draw: a => drawForkSpaceAct(a, actIdx),
+}))];
