@@ -1,6 +1,8 @@
 # Dawn at Giza · Seven machines
 
-The [main study](../public/dao/crt/index.html) at `/dao/crt/` opens on the Baird disc. It appears under **Films** in Dao. **Instrument notes → Open the G07 circuit lab** leads to the original 19-inch Electrohome study at `/dao/crt/lab.html`. The earlier film, view, comparison and timeline URLs still open the lab. Both players use local Three.js, Raleway and Giza recordings.
+The [main study](../public/dao/crt/index.html) at `/dao/crt/` opens on the 1982 Electrohome G07 in **Picture** with **Layer** on. It appears under **Films** in Dao. Use `?machine=0` for the Baird disc or `?machine=5&camera=Picture&layer=1` for the opening view. **Instrument notes → Open the G07 circuit lab** leads to the original 19-inch Electrohome study at `/dao/crt/lab.html`. The earlier film, view, comparison and timeline URLs still open the lab. Both players use local Three.js, Raleway and Giza recordings.
+
+The online G07 Picture view starts with a compressed 288 × 224 replay while the voltage recording downloads. `node scripts/crt/spice/display.mjs` derives all 360 frames from the recorded cathodes, field supply and gun curve. The live glass shader applies the scan and phosphor pattern. Playback switches to the full recording when buffered. Pausing, seeking, opening the instrument notes, changing views or using the assembly controls also requests the original samples. The circuit lab and offline editions use the voltage samples directly.
 
 ## Seven mechanisms and their assembly
 

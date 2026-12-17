@@ -125,7 +125,17 @@ function g07() {
   const build = (count) => {
     n = count;
   };
-  function update({ time, slow, on, cut, spread, complete, changed, fault }) {
+  function update({
+    time,
+    slow,
+    on,
+    cut,
+    spread,
+    complete,
+    changed,
+    fault,
+    preview,
+  }) {
     model.configure(1, spread, cut, '');
     if (fault) a.controls.open.add('red');
     else a.controls.open.delete('red');
@@ -139,7 +149,14 @@ function g07() {
     }
     const s = sweep(a.m, time, a.controls);
     a.instant = slow === 2;
-    if (changed || !on) a.process(null, time, 1 / 24, true);
+    if (preview && changed) {
+      // These RGBs already include the solved neck stage and gun curve.
+      if (sampler.width !== 288) sampler.width = 288;
+      if (sampler.height !== 224) sampler.height = 224;
+      ctx.drawImage(preview, 0, 0, 288, 224);
+      a.pixels.set(ctx.getImageData(0, 0, 288, 224).data);
+    } else if (!preview && (changed || !on))
+      a.process(null, time, 1 / 24, true);
     surface.update(
       a,
       s,
@@ -317,7 +334,7 @@ export function instrument(canvas) {
     active = -1;
     show(v);
   }
-  function frame(t, scan = t, force = false, exposed = false) {
+  function frame(t, scan = t, force = false, exposed = false, preview = null) {
     const { id, view, spread, slow, power, fault } = state;
     const { m, signal, display, machine } = current,
       n = clamp(state.part, 0, selection.rows.length);
@@ -329,9 +346,17 @@ export function instrument(canvas) {
     const c = cursor(m, phase),
       turn = phase * m.hz;
     const image = id < 2 ? Math.floor(t * m.hz) : movieIndex;
-    const key = [image, on, fault, view, slow, Math.floor(t * m.hz)].join('/');
+    const key = [
+      image,
+      on,
+      fault,
+      view,
+      slow,
+      !!preview,
+      Math.floor(t * m.hz),
+    ].join('/');
     const changed = force || key !== last;
-    if (id === 5 && !selectCapture(movieIndex)) return false;
+    if (id === 5 && !preview && !selectCapture(movieIndex)) return false;
     if (id !== 5 && film.readyState < 2) return false;
     if (changed) {
       if (signal && !exposed) {
@@ -352,7 +377,7 @@ export function instrument(canvas) {
         : clamp(c.k, 0, m.h - 1) * m.w +
           clamp(Math.floor(c.u * m.w), 0, m.w - 1);
     const level =
-      on && !frozen && !c.blank
+      on && !preview && !frozen && !c.blank
         ? signal
           ? Math.max(0, signal.voltage[idx])
           : clamp((182 - cathodes[3 * idx] * 0.01) / 94)
@@ -362,7 +387,7 @@ export function instrument(canvas) {
     state.time = t;
     state.level = level;
     state.probe =
-      id === 5 && !c.blank && on && !fault
+      id === 5 && !preview && !c.blank && on && !fault
         ? operatingPoint(cathodes[3 * idx] * 0.01)
         : null;
     state.current =
@@ -387,6 +412,7 @@ export function instrument(canvas) {
         display.U.field.value = id === 6 && fault ? 1 : 0;
       }
       machine.update({
+        preview,
         view,
         source: sampler,
         turn,
@@ -435,6 +461,14 @@ export function instrument(canvas) {
       depth = 100;
     }
     if (id === 2 && !tight && !drive && !sub) depth += 21;
+    if (id === 5 && tight && spread) {
+      span += 24;
+      focus[1] -= 13;
+    }
+    // At the three-quarter angle, the front corner of a deep cabinet
+    // projects past its nominal width on a portrait screen.
+    if (view === 'Machine' && (id === 3 || id === 4 || id === 6))
+      xspan += depth * 0.24;
     let dist =
       (Math.max(span, xspan / camera.aspect) * 1.85 + depth * 0.54) *
       (1 + spread * 0.25);

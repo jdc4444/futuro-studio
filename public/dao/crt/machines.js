@@ -1,6 +1,6 @@
 import { film, instrument } from './seven.js';
 import { sets, clamp, fract } from './receiver.js';
-import { reference, loadSequence } from './reference.js';
+import { reference, loadSequence, bufferRecording } from './reference.js';
 const dom = document.getElementById('crt-host')?.shadowRoot || document,
   $ = (id) => dom.getElementById(id),
   host = $('crt-app') || document.body;
@@ -116,6 +116,34 @@ const viewNames = [
   'Inside',
 ];
 const saved = new Map();
+// The opening film can play before the full centivolt recording arrives.
+// A measurement, seek or change of view always goes to the raw recording.
+let preview = null;
+function endPreview() {
+  if (!preview) return;
+  preview.pause();
+  preview = null;
+  $('loading').hidden = true;
+  describe();
+}
+function startPreview() {
+  const video = document.createElement('video');
+  if (embedded || !video.canPlayType('video/mp4')) return;
+  preview = video;
+  video.muted = video.loop = video.playsInline = true;
+  video.src = './media/g07-display.mp4';
+  $('loading').hidden = false;
+  video.onerror = endPreview;
+  video
+    .play()
+    .then(async () => {
+      if (!preview) return;
+      $('loading').hidden = true;
+      $('tip').textContent = 'SPICE replay · Buffering voltage data';
+      if (await bufferRecording(() => !!preview)) endPreview();
+    })
+    .catch(endPreview);
+}
 const key = () => s.id + '/' + app.sub;
 function storeBuild() {
   if (app.ready) saved.set(key(), s.part);
@@ -273,6 +301,7 @@ function resize() {
   app.resize(innerWidth, h, Math.min(2, devicePixelRatio || 1));
 }
 function change(v, id = s.id) {
+  endPreview();
   storeBuild();
   buildPlay = false;
   if (!app.ready || id !== s.id) {
@@ -374,6 +403,7 @@ $('play').onclick = () => {
   syncFilm();
 };
 $('time').oninput = (e) => {
+  endPreview();
   t = Number(e.target.value) / 24;
   scan = t;
   load++;
@@ -517,13 +547,27 @@ function tick(now) {
           ? sets[s.id].label
           : 'Assembling　·　' + Math.ceil(s.part) + ' / ' + total();
     }
+    if (
+      preview &&
+      (!playing ||
+        buildOpen ||
+        s.slow ||
+        s.fault ||
+        !s.power ||
+        !$('study-sheet').hidden)
+    )
+      endPreview();
     if (playing && $('loading').hidden) {
-      t = s.id === 5 ? (t + dt) % 15 : Math.min(film.currentTime, 14.99999);
+      t = preview
+        ? Math.min(preview.currentTime, 14.99999)
+        : s.id === 5
+          ? (t + dt) % 15
+          : Math.min(film.currentTime, 14.99999);
       if (!s.slow) scan = t;
       else scan += dt / (6 * sets[s.id].hz);
     }
     if ($('loading').hidden) {
-      ready = app.frame(t, scan);
+      ready = app.frame(t, scan, false, false, preview);
       if (!ready && s.id === 5) {
         const ticket = ++load;
         $('loading').hidden = false;
@@ -612,6 +656,7 @@ window.sevenStudy = {
   get state() {
     return {
       ...s,
+      preview: !!preview,
       ready,
       playing,
       buildPlay,
@@ -630,11 +675,25 @@ film.addEventListener('error', () =>
   error(new Error('The Giza source could not load.')),
 );
 try {
-  change(
-    viewNames.includes(params.get('camera')) ? params.get('camera') : 'Machine',
-    clamp(Math.trunc(Number(params.get('machine')) || 0), 0, 6),
+  // Explicit machine, camera and build links keep their original framing.
+  const opening = !['machine', 'camera', 'build'].some((key) =>
+    params.has(key),
   );
+  change(
+    opening
+      ? 'Picture'
+      : viewNames.includes(params.get('camera'))
+        ? params.get('camera')
+        : 'Machine',
+    opening ? 5 : clamp(Math.trunc(Number(params.get('machine')) || 0), 0, 6),
+  );
+  if (params.has('layer') ? params.get('layer') !== '0' : opening) {
+    s.spread = 1;
+    describe();
+  }
   if (params.has('build')) toggleBuild(true);
+  if (s.id === 5 && s.view === 'Picture' && playing && !buildOpen)
+    startPreview();
   requestAnimationFrame(tick);
 } catch (e) {
   error(e);

@@ -56,9 +56,15 @@ const dest = out + '/' + engine;
     await until(
       () => window.sevenStudy?.state.ready && sevenStudy.state.time > 0.12,
     );
+    if (!/[?&](machine|camera|build|layer)\b/.test(url)) {
+      const opening = await state();
+      assert.deepEqual([opening.id, opening.view, opening.spread], [5, 'Picture', 1]);
+      assert.equal(await p.locator('#layer').getAttribute('aria-pressed'), 'true');
+      await snap('opening');
+    }
     await click('#play');
     await range('#time', 161);
-    await until(() => sevenStudy.state.index === 161);
+    await until(() => sevenStudy.state.index === 161 && sevenStudy.state.ready && !sevenStudy.state.preview);
     for (let i = 0; i < 7; i++) {
       await p.locator('#receivers button').nth(i).click();
       await until(

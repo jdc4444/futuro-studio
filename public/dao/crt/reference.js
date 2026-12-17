@@ -87,7 +87,7 @@ function decode(buf, part) {
   }
   return output;
 }
-async function readBlock(id) {
+async function fetchBlock(id) {
   const part = oneSky.parts[id];
   if (!globalThis.DecompressionStream)
     throw Error('This browser cannot decompress the G07 recording');
@@ -104,7 +104,32 @@ async function readBlock(id) {
     )
       throw Error('G07 checksum mismatch ' + id);
   }
-  const stream = new Blob([bytes])
+  return bytes;
+}
+// Keep the 25 MiB compressed recording separate from the three decoded
+// seconds. A seek and a background download share the same request.
+const compressed = new Map();
+function download(id) {
+  if (!compressed.has(id))
+    compressed.set(
+      id,
+      fetchBlock(id).catch((err) => {
+        compressed.delete(id);
+        throw err;
+      }),
+    );
+  return compressed.get(id);
+}
+export async function bufferRecording(active) {
+  for (let i = 0; i < oneSky.parts.length; i++) {
+    if (!active()) return false;
+    await download(i);
+  }
+  return true;
+}
+async function readBlock(id) {
+  const part = oneSky.parts[id];
+  const stream = new Blob([await download(id)])
     .stream()
     .pipeThrough(new DecompressionStream('gzip'));
   const block = decode(await new Response(stream).arrayBuffer(), part);

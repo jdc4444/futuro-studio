@@ -25,6 +25,17 @@ for (const [name, body] of contents) {
 }
 
 const index = join(gallery, 'index.html');
+// The standalone CRT has a separate module graph shared by both players.
+// Keep imports in sync even if a previous visit cached part of that graph.
+const crt = join(gallery, 'crt');
+const files = (await readdir(crt)).filter(name => /\.(js|css|html)$/.test(name)).sort();
+const sources = await Promise.all(files.map(name => readFile(join(crt, name), 'utf8')));
+const crtVersion = createHash('sha256').update(sources.join('\0')).digest('hex').slice(0, 16);
+for (const [i, name] of files.entries()) {
+  const linked = sources[i].replace(/((?:from\s+|src=|href=)['"]\.\/[\w.-]+\.(?:js|css))(['"])/g,
+    '$1?v=' + crtVersion + '$2');
+  if (linked !== sources[i]) await writeFile(join(crt, name), linked);
+}
 const template = (await readFile(index, 'utf8'))
   .replace('<html ', '<html data-study-pages ')
   .replace('href="./dao.css"', 'href="/dao/dao.css?v=' + version + '"')
