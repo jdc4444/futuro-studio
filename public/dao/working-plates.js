@@ -1,6 +1,7 @@
 // Standalone players and workprints. One entry per playable version.
 // The catalogue is metadata only. Browsers load previews as they enter the grid.
 const entries = [
+  ["paper-flux-flower-4d-09","Flux flower · Follow","Flux","/dao/drafts/paper/flux-flower-4d-09/index.html?free&inside&split&follow&fly#photo","flux capacitor follow point chase inside split binocular stereo eyes smooth flight guide first person climb dive spin nested lattice 07 infinite flower 20 22 free gravity paths nudge relay points springs 3d 4d fields flux-flower-4d-09"],
   ["paper-flux-flower-4d-08","Flux flower · Two eyes","Flux","/dao/drafts/paper/flux-flower-4d-08/index.html?free&inside&split#photo","flux capacitor inside split binocular stereo eyes smooth flight guide first person climb dive spin nested lattice 07 infinite flower 20 22 free gravity paths nudge relay pearls springs 3d 4d fields flux-flower-4d-08"],
   ["paper-flux-flower-4d-07","Flux flower · Inside","Flux","/dao/drafts/paper/flux-flower-4d-07/index.html?free&inside#photo","flux capacitor inside first person climb dive spin nested lattice 07 infinite flower 20 22 free gravity paths nudge relay pearls springs 3d 4d fields flux-flower-4d-07"],
   ["paper-flux-flower-4d-06","Flux flower · Free gravity","Flux","/dao/drafts/paper/flux-flower-4d-06/index.html?free#photo","flux capacitor lattice 07 infinite flower 20 22 gravity paths nudge relay springs ice blue 48 rose 187 comparison 559 pearls 3d 4d fields flux-flower-4d-06"],
