@@ -8,6 +8,7 @@ import {Stage} from './stage.js';
 import {studies as spheres, voicedSpheres, harmonySpheres} from './spheres.js';
 import {studies as lattices} from './lattices.js';
 import {studies as counters} from './counters.js';
+import {studies as crtStudies} from './crt.js';
 import {studies as films} from './films.js';
 
 import {studies as ladderStudies} from './ladder-family.js';
@@ -24,6 +25,7 @@ const moduleGroups = [
   ['spheres', spheres],
   ['counters', counters],
   ['films', films],
+  ['crt', crtStudies],
   ['lattices', lattices],
   ['changes', changes],
   ['ladder-family', ladderStudies],
@@ -51,7 +53,7 @@ const collections = [
   ['vortex', 'Vortex & Bolt', new Set(vortexStudies.map(s => s.id))],
   ['wheels', 'Wheels & Gears', new Set([...wheelStudies, ...gearRayStudies].map(s => s.id))],
   ['neural', 'Pulse & Strings', new Set([...neuralStudies, ...harpStudies].map(s => s.id))],
-  ['films', 'Films', new Set(films.map(s => s.id))],
+  ['films', 'Films', new Set([...films,...crtStudies].map(s => s.id))],
 ];
 
 const catalog = moduleGroups.flatMap(([, list]) => list);
