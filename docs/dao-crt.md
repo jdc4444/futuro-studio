@@ -1,18 +1,44 @@
-# Dawn at Giza on a cathode ray tube
+# Dawn at Giza · Seven machines
 
-The study lives at `/dao/crt/` and appears under **Films** in Dao. It uses the gallery’s local Three.js, Raleway, original Giza recordings and camera code. No remote model, video host or inference service is needed. The main demonstration opens on the 19-inch Electrohome G07. Open `/dao/crt/?timeline&film=2` for a continuous history of the picture with *Three summits*.
+The [main study](../public/dao/crt/index.html) at `/dao/crt/` opens on the Baird disc. It appears under **Films** in Dao. **Instrument notes → Open the G07 circuit lab** leads to the original 19-inch Electrohome study at `/dao/crt/lab.html`. The earlier film, view, comparison and timeline URLs still open the lab. Both players use local Three.js, Raleway and Giza recordings.
 
-## Design thread · 17 December 2026
+## Seven mechanisms and their assembly
+
+The follow-up asked to see what was behind each display, starting in the 1920s, and to watch it being built piece by piece as in the CPU study, including the insides of the transistors. Each machine receives the entire 15-second *One sky* sequence. Switching receivers preserves the film position. The order starts with mechanical reception, then moves to a hybrid scanner and electronic reception. The years identify examples of each technology.
+
+Choose **Build** to start from a bare bench. **−** and **+** remove and install one named part. Drag the assembly slider, choose a chapter, or change the speed from one to 48 steps per second. **Finish** restores the complete instrument. A turn of the film clock is independent of the build. **Behind** exposes the chassis, **Section** reveals the beam path and **Layer** separates assemblies. Drag to orbit, shift-drag to pan and pinch or scroll to magnify. The notes panel has power and a different fault for each set.
+
+Each last camera button opens a lamp, tube, valve or transistor. Tap a part to highlight it, then tap its name to stop the build at the corresponding step. For example, open `/dao/crt/?machine=5&camera=Inside&paused`, choose **Layer**, then **Build**. The machine and device have separate assembly positions. A step can include a subassembly such as a wound coil or a resistor with its bands and leads. The last machine step applies power. The 2,947 machine and 122 device steps describe the geometry in this study. They do not constitute factory parts lists or manufacturing instructions.
+
+| Machine | Build + device steps | What produces the image |
+| --- | ---: | --- |
+| Baird Televisor | 101 + 7 | The [disc instructions and figure 1, scans 6–7](https://www.earlytelevision.org/pdf/baird_televisor_brochure.pdf#page=6) inform the 20-inch wheel and 750 rpm drive. Thirty apertures sweep a 3∶7 window from bottom to top, progressing from right to left. The first and last three are wider. Polar coordinates drive both the holes and the integrated neon exposure. **Instant → Picture** looks through the physical cutouts. |
+| Takayanagi | 168 + 10 | The [Takayanagi Foundation, pp. 16–17, figures 3–7](https://takayanagi.or.jp/sub/pdf/book/visual.pdf#page=22) describes a 40-line scanner at 14 pictures per second. **Scanner** withdraws the illuminator to show the moving Giza transparency and aperture position. This substitutes a film for the original stationary character. A photocell response, valve transfer and two pairs of electrostatic plates write a monochrome image. The green tint is illustrative. |
+| Marconiphone 702 | 463 + 21 | The [December 1936 specification, p. 695](https://earlytelevision.org/pdf/sw-tv_12-36.pdf#page=3) gives a 9½ × 8 inch image in a 45° lid. The shader reflects the viewing ray onto the horizontal screen. The study uses the positive-modulation 405-line option at 50 fields per second. |
+| RCA 630TS | 543 + 21 | A negative-modulation envelope drives a monochrome 10BP4 at 525 lines and 60 fields per second. See the [RCA 630TS chassis layout, scan 5](https://earlytelevision.org/pdf/rca_630ts_sams_54.pdf#page=5). |
+| RCA CT-100 | 652 + 21 | A composite waveform sampled four times per color cycle carries luminance and two quadrature channels. The decoder feeds the three guns and triangular phosphor pattern. See [RCA service data, figure 44](https://www.earlytelevision.org/pdf/rca_ctc2_service_data.pdf#page=26). |
+| Electrohome G07 | 679 + 21 | Each film frame reads three cathode voltage traces from the coupled 23-discrete-transistor model described below. See the [Electrohome service drawing](https://www.arcade-museum.com/manuals-monitors/Electrohome-G0719-January-1981.pdf#page=13). |
+| VGA monitor | 341 + 21 | A representative monitor receives terminated analog RGB, with bandwidth limits and separate sync, at 640 × 480 progressive. Compare the [IBM timing chart](https://www.ibm.com/docs/en/power11/9242-21T?topic=display-supported-resolution-timing-charts). |
+
+The [scan and signal code](../public/dao/crt/receiver.js) uses the source film for six sets. Their chassis, wiring, filters, optical profiles, phosphor characteristics and amplifier behavior are reconstructions with estimated parameters. They lack full component-level circuits, RF tuners, audio and measured optical calibration. The first two images each have one brightness channel. The G07 alone uses a recorded ngspice transient for the complete film. Its model has the limits detailed below. The camera export samples the most recent disc scan at the midpoint of each 24 fps frame and weaves the two most recent fields on interlaced sets. The early shaft close-ups run at 1/48 speed. The adjacent picture runs in real time.
+
+### Inside X102
+
+The [device cutaway](../public/dao/crt/benchParts.js) shows a representative vertical NPN in an opened package. Follow the collector paddle through the solder, substrate and epitaxial region, then the thin base, four emitter fingers, oxide windows, metal contacts, bond wires and passivation. The colors identify regions and the thicknesses are exaggerated. The structure follows the [Toshiba bipolar transistor overview, p. 3](https://toshiba.semicon-storage.com/content/dam/toshiba-ss-v3/master/en/semiconductor/knowledge/e-learning/discrete/discrete-basic-chap3_en.pdf#page=3). The exact X102 die layout and process are unknown. The moving points illustrate relative current.
+
+The [X102 probe](../scripts/crt/spice/junction.py) sweeps the coupled neck amplifier at 256 DC operating points, checks monotonicity and checks that the three terminal currents sum to zero within 1 nA. The player uses the red cathode voltage to interpolate a DC equivalent for the base–emitter voltage and signed terminal currents. It labels values outside the sweep as limited. Stored transients contain cathode voltages only. The inferred currents omit charge storage and the cutaway does not solve semiconductor transport. *Inside a transistor* spends one second per assembly step, then moves the probe across active row 113 over all 360 film frames.
+
+## Original G07 lab · Design thread · 17 December 2026
 
 The request was to build the CRT to the detail of the CPU and Giza studies, include the wiring and electronics, and have it actually play the dawn films. The follow-up was “this is very 'hd' would love to be able to see ie earliest onwards”. That led to two ways of comparing formats. In a live source, choose **Play all eras** to change the format every four seconds while the film keeps running. The exported *Through the eras* repeats the same four-second passage in each format, which keeps the composition fixed for comparison.
 
 The three sources are *One sky* and *The mirage* from the existing 15-second motion library, plus *Three summits* recorded from the [original morning camera path](../public/dao/drafts/paper/giza-dawn-03/index.html). The latter uses the original scene's WebAssembly renderer, 720 samples of its spline at 24 frames per second and no interface overlay. The Giza films are silent.
 
-The next request was to refine the surfaces and light, finish the windings and phosphor response, and push the simulation down to individual transistors. The first recording covered two seconds. The follow-up was to play all of *One sky* through that circuit in every style. The Studio build now opens on the complete 15-second **SPICE · One sky**. Choose **One sky** for live drive and cutoff, then **Controls → Circuit → Play SPICE film** to return to the recorded voltages.
+The next request was to refine the surfaces and light, finish the windings and phosphor response, and push the simulation down to individual transistors. The first recording covered two seconds. The follow-up was to play all of *One sky* through that circuit in every style. The G07 lab opens on the complete 15-second **SPICE · One sky**. Choose **One sky** for live drive and cutoff, then **Controls → Circuit → Play SPICE film** to return to the recorded voltages.
 
 Choose **All eight styles** or open `/dao/crt/?compare` to see one moment on all eight displays. Pause, seek or magnify the same patch of glass at 1×, 4× or 12×. Choose a screen to fill the view without seeking. **Play all eras** with the recording selected runs each format for the full film. The eight-screen export pairs the complete views with 12× strips of the west slope. The two-minute edition has one chapter per format.
 
-## How to inspect the instrument
+## How to inspect the G07 lab
 
 - Drag to orbit. Shift-drag to pan. Pinch or scroll to zoom. Double-click to refit. Use **Glass** for the picture and **Phosphors** to resolve its stripes.
 - Try **Behind → Layer** to separate the faceplate, mask, funnel, yoke, gun, boards and harness. The flying leads interpolate between their two moving anchor points. **Controls → Build** plays or scrubs twelve assembly stages. **Dim** steps through materials, lines and points.
@@ -23,19 +49,19 @@ Choose **All eight styles** or open `/dao/crt/?compare` to see one moment on all
 - **Picture → Lighting** selects Studio, Dark room or Workbench. The scene uses different metalness and roughness for sheet steel, tin, copper, enamel, rubber, phenolic and ceramic. The faceplate and chassis reflect the same studio sources. Lighting and reflectance are art-directed estimates.
 - **Picture** includes geometry, convergence, focus, drive, cutoff, interference and supply controls. The regulator trips above the simulated threshold. Lower the setting, then cycle power or choose **Reset all**. These are simulated controls. This study provides no live equipment servicing procedure.
 
-## Picture formats
+## Picture formats in the G07 lab
 
 | Selection | Scan used in the study | Interpretation |
 | --- | --- | --- |
 | 30 vertical | 30 vertical sweeps at 12½ pictures/s, 3∶7 | [Baird mechanical standards](https://www.earlytelevision.org/mechanical_standards.html). Bottom up, right to left, cropped to a portrait aperture. Amber represents the neon display, which preceded widespread electronic reception. |
-| 40 lines | 40 horizontal lines, 14 pictures/s | [Takayanagi's receiving CRT](https://www.kahaku.go.jp/exhibitions/vm/past_parmanent/rikou/electronics/takayanagitv.html). The tint, aperture and playback rate are illustrative. |
+| 40 lines | 40 horizontal lines, 14 pictures/s | [Takayanagi's receiving CRT](https://www.kahaku.go.jp/exhibitions/vm/past_parmanent/rikou/electronics/takayanagitv.html). The tint and aperture are illustrative. The 14 pictures per second follow the foundation history linked above. |
 | 405i | 405 total lines, up to 385 active, 50 fields/s, 5∶4 | The early British service parameters in the [BBC Year Book, 1936, scan 144](https://www.worldradiohistory.com/UK/BBC/BBC-Annual/BBC-Year-Book-1936.pdf#page=144). |
 | 525i | 60 fields/s in monochrome, 59.94 in color | [US transmission standards, §3.682, p. 9126](https://docs.fcc.gov/public/attachments/FCC-55-1097A1.pdf#page=86). The model chooses 480 active rows. Color uses reduced chroma bandwidth. RF transmission, a full NTSC decoder and historical camera optics are outside this calculation. |
 | G07 RGB | 6.144 MHz, 384 × 264 total, 288 × 224 active, 16 kHz horizontal, 60.606 Hz vertical | One [documented arcade timing](https://github.com/mamedev/mame/blob/master/src/mame/pacman/pacman.cpp#L3461) drives the monitor. The analog face has no fixed pixel matrix. |
 | 480p | 640 × 480 at 59.94 pictures/s | Progressive comparison. This needs different sweep hardware. |
 | Source | 24 pictures/s | Shows decoded detail with the historical scan pattern bypassed. The source recordings bound resolution. The modeled picture controls and curved glass still apply. |
 
-The historical settings compare the signals on one chassis. They do not reconstruct a collection of different period receivers. The 30-line mode is a visual comparison with a mechanical display. The monitor's working input model is direct RGB.
+The lab’s historical settings compare the signals on one chassis. The main player above reconstructs different mechanisms. The 30-line mode is a visual comparison with a mechanical display. The monitor's working input model is direct RGB.
 
 ## Evidence and limits
 
@@ -79,9 +105,20 @@ Run from the repository root with npm dependencies installed. For browser tests 
 
 ```sh
 node scripts/crt/check.mjs
+node scripts/crt/check-machines.mjs
 npm run build
+node scripts/crt/portable.mjs outputs/dao-crt/Seven-machines.html --machines
+node scripts/crt/portable.mjs outputs/dao-crt/G07-Lab.html
 node scripts/crt/portable.mjs outputs/dao-crt/Dawn-on-glass.html
-# Serve dist/client on a loopback HTTP port in another terminal.
+# Serve dist/client on loopback port 49187 in another terminal.
+node scripts/crt/machines-check.mjs
+ENGINE=webkit node scripts/crt/machines-check.mjs
+node scripts/crt/machines-check.mjs "file://$PWD/outputs/dao-crt/Seven-machines.html"
+node scripts/crt/preview.cjs outputs/dao-crt/Seven-machines.html
+node scripts/crt/machines-film.mjs outputs/dao-crt/seven
+node scripts/crt/assemble-film.mjs outputs/dao-crt/seven
+node scripts/crt/assemble-film.mjs outputs/dao-crt/seven --transistor
+python3 scripts/crt/verify-films.py outputs/dao-crt/seven
 node scripts/crt/browser.cjs http://127.0.0.1:49187/dao/crt/
 ENGINE=webkit node scripts/crt/browser.cjs http://127.0.0.1:49187/dao/crt/
 node scripts/crt/browser.cjs "file://$PWD/outputs/dao-crt/Dawn-on-glass.html"
@@ -101,6 +138,7 @@ To regenerate electrical results use ngspice 47 with XSPICE filesource support, 
 ```sh
 python3 scripts/crt/spice/run.py all
 python3 scripts/crt/spice/calibrate.py
+python3 scripts/crt/spice/junction.py
 python3 scripts/crt/spice/perturb.py
 python3 scripts/crt/spice/sequence.py --workers 6
 python3 scripts/crt/spice/pack.py

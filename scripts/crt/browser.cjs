@@ -91,7 +91,7 @@ fs.mkdirSync(out, { recursive: true });
       }
     });
     p.setDefaultTimeout(6500);
-    await p.goto(url);
+    await p.goto(url.startsWith('file:') ? url : new URL('lab.html', url).href);
     await until(() => window.crtStudy?.state.movieTime > 0.14);
     for (let film = 0; film < 3; film++) {
       await p.selectOption('#source', '' + film);
@@ -387,7 +387,7 @@ fs.mkdirSync(out, { recursive: true });
         await entry.locator('img').evaluate((el) => el.naturalWidth > 0),
       );
       await entry.click();
-      await until(() => window.crtStudy?.state.ready);
+      await until(() => window.sevenStudy?.state.ready);
       console.log('Gallery navigation passed');
     }
     fs.writeFileSync(

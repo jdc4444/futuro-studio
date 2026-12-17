@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { build } from 'esbuild';
 const dir = 'public/dao/crt';
+const seven = process.argv.includes('--machines');
+const cssFile = seven ? 'machines.css' : 'style.css';
 const target = process.argv[2] || 'outputs/dao-crt/Dawn-on-glass.html';
 const read = (x) => fs.readFileSync(path.resolve(dir, x), 'utf8');
 const data = (pathRef, type) =>
@@ -24,21 +26,29 @@ const media = Object.fromEntries(
       './media/dawn-' + i + '.jpg',
       './media/dawn-' + i + '.webm',
     ]),
-  ].map((f) => [
-    f,
-    data(
+  ]
+    .filter(
+      (f) =>
+        !seven ||
+        f.endsWith('.g07') ||
+        f.endsWith('dawn-1.webm') ||
+        f.endsWith('01-khufu-mp4.mp4'),
+    )
+    .map((f) => [
       f,
-      f.endsWith('g07')
-        ? 'application/octet-stream'
-        : f.endsWith('jpg')
-          ? 'image/jpeg'
-          : f.endsWith('webm')
-            ? 'video/webm'
-            : 'video/mp4',
-    ),
-  ]),
+      data(
+        f,
+        f.endsWith('g07')
+          ? 'application/octet-stream'
+          : f.endsWith('jpg')
+            ? 'image/jpeg'
+            : f.endsWith('webm')
+              ? 'video/webm'
+              : 'video/mp4',
+      ),
+    ]),
 );
-const js = read('player.js');
+const js = read(seven ? 'machines.js' : 'player.js');
 const { outputFiles } = await build({
   stdin: { contents: js, resolveDir: path.resolve(dir) },
   format: 'iife',
@@ -57,9 +67,10 @@ const pack =
 // and document observers when a file viewer inserts its own scripts.
 const scope = (css) =>
   css.replaceAll(':root', ':host').replace(/\bbody\b/g, '#crt-app');
-const text = read('index.html')
+const text = read(seven ? 'index.html' : 'lab.html')
+  .replaceAll('href="./"', 'href="./Seven-machines.html"')
   .replace(
-    '<link rel="stylesheet" href="./style.css">',
+    '<link rel="stylesheet" href="./' + cssFile + '">',
     () =>
       '<style>html,body{margin:0}#crt-host{display:block;position:fixed;inset:0}</style>',
   )
@@ -71,7 +82,7 @@ const text = read('index.html')
     '<body>',
     () =>
       '<body><div id="crt-host"></div><template id="crt-template"><style>' +
-      scope(read('style.css')) +
+      scope(read(cssFile)) +
       '#crt-app{font-family:Raleway,system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums}</style><div id="crt-app">',
   )
   .replace(
@@ -86,8 +97,9 @@ const text = read('index.html')
   .replace(/<script src="..\/..\/motion\/three.min.js"><\/script>/, () =>
     embed(read('../../motion/three.min.js')),
   )
-  .replace(/<script type="module" src=".\/player.js"><\/script>/, () =>
-    embed(pack + outputFiles[0].text),
+  .replace(
+    /<script type="module" src=".\/(?:player|machines).js"><\/script>/,
+    () => embed(pack + outputFiles[0].text),
   )
   .replace(
     '<a href="/dao/" title="Dao gallery" aria-label="Dao gallery">',

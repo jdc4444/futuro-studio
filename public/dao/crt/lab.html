@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Cathode ray tube · Dawn at Giza — Dao · Futuro</title>
+<link rel="stylesheet" href="./style.css">
+<style>#stage { position: fixed; inset: 0; } @font-face{font-family:Raleway;src:url(../drafts/geometry/archive/why-not-four/raleway.woff2) format("woff2");font-display:swap}body{font-family:Raleway,system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums}</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-index" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M5 5v14m14-14L8 12l11 7z"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+<symbol id="i-bits" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+<symbol id="i-tune" viewBox="0 0 24 24"><path d="M2 6h6m4 0h10M2 12h13m4 0h3M2 18h3m4 0h13"/><circle cx="10" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+</defs></svg>
+<canvas id="stage" aria-label="Interactive Electrohome G07 monitor. Drag to orbit, pinch or scroll to zoom, tap a component to identify it." tabindex="0"></canvas>
+<header class="topbar">
+ <div class="title"><a href="/dao/" title="Dao gallery" aria-label="Dao gallery"><svg><use href="#i-index"/></svg></a><div><h1>Cathode ray tube</h1><span><a href="./">Seven machines</a>　·　G07</span></div></div>
+ <div class="tools">
+  <div id="detailZoom" hidden aria-label="Compare magnification"><button data-zoom="1" class="on">1×</button><button data-zoom="4">4×</button><button data-zoom="12">12×</button></div>
+  <button id="dim" title="Dim · switch from the object to linework and nested spheres">Dim</button>
+  <button id="layer" title="Layer · separate the assembly">Layer</button>
+  <button id="inverse" aria-label="Inverse background" title="Inverse"><svg><use href="#i-bits"/></svg></button>
+  <button id="panel" aria-label="Open instrument panel" title="Instrument panel"><svg><use href="#i-tune"/></svg><span>Controls</span></button>
+ </div>
+</header>
+<div id="wall" hidden aria-label="Choose one of eight synchronized Giza displays"></div>
+<main>
+ <div id="caption"><button id="peel" hidden aria-label="Change the exposed flyback windings">Show inner windings</button><div><span id="motto"></span><button id="compare" hidden>All eight styles</button></div><div id="tip"></div></div>
+ <div id="transport">
+  <div id="strip">
+   <div class="dock">
+    <button id="libraryButton" aria-label="Scenes and signal sources" title="Scenes and signal sources"><svg><use href="#i-index"/></svg></button>
+    <button id="prev" aria-label="Previous film" title="Previous film"><svg><use href="#i-prev"/></svg></button>
+    <button id="play" aria-label="Pause" title="Play or pause"><svg><use href="#i-pause"/></svg></button>
+    <button id="next" aria-label="Next film" title="Next film"><svg><use href="#i-next"/></svg></button>
+   </div>
+   <label class="choice"><select aria-label="Film or signal" id="source"></select></label>
+   <input aria-label="Film position" id="seek" type="range" min="0" max="1000" value="0">
+   <output id="clock">0:00</output>
+   <label class="choice"><select id="era" aria-label="Television era"></select></label>
+  </div>
+  <nav aria-label="Camera" id="views"></nav>
+ </div>
+</main>
+<div id="library" hidden><header><h2>Sources</h2><button data-close="library">Close</button></header><div id="cards"></div></div>
+<aside class="sheet" id="study-sheet" hidden>
+ <header><h2>Inside the G07</h2><button aria-label="Close controls" data-close="study-sheet">Close</button></header>
+ <nav id="tabs"><button data-tab="tune">Picture</button><button data-tab="scope">Circuit</button><button data-tab="build">Build</button><button data-tab="notes">Evidence</button></nav>
+ <section id="tune">
+  <div class="stack"><button id="power">Power on</button><button id="reset">Reset all</button></div>
+  <label class="stack" style="margin-top:14px">Lighting<select id="lighting"><option value="1">Studio</option><option value=".115">Dark room</option><option value="1.65">Workbench</option></select></label>
+  <p id="history"></p>
+  <div id="knobs"></div>
+ </section>
+ <section id="scope">
+  <div id="lamp"></div>
+  <select id="scopeMode" aria-label="Oscilloscope trace"></select>
+  <canvas id="scopeTrace" width="600" height="172" aria-label="Emitted RGB signal across the selected scan line"></canvas>
+  <div id="traceUnits"></div>
+  <div class="stack"><button id="slow">Slow sweep</button><button id="lineStep">Step line</button><button id="instant" title="Remove the faint guide image and show only the decaying emission">Instant</button></div>
+  <label>Beam position<input id="phase" type="range" min="0" max="100000" value="49500"></label>
+  <div class="stack"><button id="solved">Play SPICE film</button><span id="solveNote"></span></div>
+  <div class="stack"><select id="route" aria-label="Signal path"></select><button id="break">Open path</button></div>
+  <div id="path"></div>
+  <p id="probe"></p>
+  <label id="partKnob" hidden><span id="partLabel"></span><output id="partValue"></output><input type="range" id="partAdjust" aria-labelledby="partLabel"></label>
+  <label class="search"><svg><use href="#i-search"/></svg><input id="find" aria-label="Find a component" placeholder="Find R105, X102, T502…" type="search"></label>
+  <div id="partResults"></div>
+ </section>
+ <section id="build">
+  <div class="stack"><button id="unfold">Play assembly</button><button id="complete">Complete</button></div>
+  <h3 id="stepName"></h3>
+  <input type="range" id="buildTime" aria-label="Assembly sequence" min="0" max="1200" value="1200">
+  <div id="steps"></div>
+  <label>Separate parts<input type="range" min="0" max="1" step=".01" value="0" id="split"></label>
+  <label>Points to materials<input type="range" min="0" max="1" step=".01" value="1" id="treatment"></label>
+  <p>Inspect the same assembly as nested points, fine lines or solid parts. The assembly sequence is a reconstruction. During assembly, the film waits at its current frame.</p>
+ </section>
+ <section id="notes">
+  <h3>Dawn at Giza</h3><p><a href="./">Seven machines · Build the historical receivers</a></p>
+  <p>One sky and The mirage use the original 15-second films. Three summits follows the original camera route in the morning atmosphere, sampled at 24 frames per second for this study.</p>
+  <p>Choose Play all eras in the gold menu to follow one film from mechanical scanning to its recorded resolution. With SPICE selected, each format runs for the full fifteen seconds. Other sources change formats every four seconds. Pause to examine a frame or choose an era to stay there.</p>
+  <h3>What the numbers mean</h3>
+  <p id="count"></p>
+  <p>The 200 Ω drive controls use the parts-list value. The earlier schematic shows 220 Ω. Drive and cutoff use a sweep of 19,866 ngspice operating points. SPICE · One sky plays the full 15-second circuit recording at nominal settings. All eight styles use those same cathode samples. The other eras are display comparisons. Select One sky to change the input circuit.</p>
+  <p>Positions and copper contours follow the January 1981 drawings. Printed legends obscure parts of the copper. Values are transcriptions and some markings remain uncertain. Physical lead bends, winding turns, envelope dimensions and mask pitch are reconstructions.</p>
+  <p id="benchmark"></p>
+  <p>All 23 discrete transistors use approximate device models. The HA11244 timing chip, parts of the vertical drive, magnetic coupling and beam loading use substitutes. Bench traces show fixed test pulses. Live regulation, warm-up and faults use a simpler model.</p>
+  <p>Slow sweep leaves a dim guide image. Instant shows only the calculated light at that point in the scan. The P22 curves use estimated exponential decay times. The regular picture integrates light over each visit.</p>
+  <p id="windings"></p>
+  <p>Only the 1982 mode represents the G07 input. Other formats are comparative scans on the same glass. The early mechanical mode represents a neon display. The 40-line experiment uses estimated timing. Source view is bounded by each recording.</p>
+  <h3>Drawings and sources</h3><div id="references"></div>
+  <p>Drag to orbit, Shift-drag to pan, pinch or scroll to zoom. Double-click to refit. Space plays the film. Arrow keys change the view. Esc closes panels.</p>
+ </section>
+</aside>
+<p role="status" id="error" hidden></p>
+<script src="../../motion/three.min.js"></script>
+<script>function projectHomotopy(t){return Math.min(1,Math.max(0,t))}</script>
+<script type="module" src="./player.js"></script>
+</body></html>

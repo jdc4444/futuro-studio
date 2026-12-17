@@ -26,7 +26,12 @@ fs.mkdirSync(out, { recursive: true });
       p.on('pageerror', (err) => errors.push(err.message));
       p.setDefaultTimeout(10000);
       await p.goto(pathToFileURL(file).href);
-      await p.waitForFunction(() => window.crtStudy?.state.movieTime > 0.13);
+      await p.waitForFunction(
+        () =>
+          (window.sevenStudy?.state.time ?? window.crtStudy?.state.movieTime) >
+          0.13,
+      );
+      const seven = await p.evaluate(() => !!window.sevenStudy);
       await p.addStyleTag({
         content:
           'html,body{background:white!important}body{color:#f0efe9!important}',
@@ -48,13 +53,36 @@ fs.mkdirSync(out, { recursive: true });
       await p.waitForTimeout(550);
       await p.evaluate(() => window.hostObserver.disconnect());
       const message = await p.locator('#error').textContent();
-      const before = await p.evaluate(() => crtStudy.state);
+      const before = await p.evaluate(
+        () => (window.sevenStudy ?? window.crtStudy).state,
+      );
       const visible = await p.locator('#error').isVisible();
-      const label = engine.name() + (legacy ? '-legacy' : '-preview');
+      const label =
+        engine.name() + (legacy ? '-legacy' : seven ? '-seven' : '-preview');
       await p.screenshot({ path: out + '/' + label + '.png' });
       if (legacy) {
         if (engine === chromium)
           assert.ok(visible && message.includes('matches'));
+      } else if (seven) {
+        assert.equal(visible, false);
+        assert.deepEqual(errors, []);
+        assert.equal(before.view, 'Behind');
+        assert.equal(before.spread, 1);
+        const backdrop = () =>
+          p
+            .locator('#crt-app')
+            .evaluate((el) => getComputedStyle(el).backgroundImage);
+        assert.ok((await backdrop()).includes('gradient'));
+        await p.locator('#inverse').click();
+        assert.ok((await backdrop()).includes('252'));
+        await p.locator('#time').fill('264');
+        await p.waitForFunction(() => sevenStudy.state.time >= 11);
+        await p.locator('#views button').last().click();
+        await p.locator('#construct').click();
+        await p.locator('#finish').click();
+        await p.locator('#back').click();
+        assert.equal(await p.evaluate(() => sevenStudy.state.fitted), 6);
+        assert.deepEqual(errors, []);
       } else {
         assert.ok(!visible);
         assert.deepEqual(errors, []);
