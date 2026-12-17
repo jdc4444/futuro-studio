@@ -1,3 +1,5 @@
+import { timeConstants } from './phosphor.js';
+import { cards, illumination } from './studio.js';
 // Spot reconstruction in the screen's coordinates. No video sampler is bound
 // to this program. The sole texture contains post-amplifier beam intensities.
 const T = window.THREE;
@@ -5,6 +7,9 @@ export function glass() {
   const uni = {};
   for (let k of 'screen dims view beam tube optic pitch t epoch'.split(' '))
     uni[k] = { value: 0 };
+  uni.roomLux = illumination;
+  uni.scan = { value: new T.Vector4() };
+  uni.rates = { value: new T.Vector3() };
   uni.dims.value = new T.Vector2();
   for (let k of ['view', 'beam', 'tube', 'optic'])
     uni[k].value = new T.Vector4();
@@ -12,14 +17,16 @@ export function glass() {
     uniforms: uni,
     side: T.DoubleSide,
     vertexShader: `
- varying vec2 pos;
- void main(){pos=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+ varying vec2 pos;varying vec3 nEye,toEye;
+ void main(){pos=uv;vec4 eye=modelViewMatrix*vec4(position,1.);toEye=-eye.xyz;nEye=normalMatrix*normal;gl_Position=projectionMatrix*eye;}
  `,
     fragmentShader: `
- varying vec2 pos;
+ varying vec2 pos;varying vec3 nEye,toEye;uniform float roomLux;
+ ${cards}
  uniform sampler2D screen;
  uniform vec2 dims;
- uniform vec4 view,beam,tube,optic;
+ uniform vec4 view,beam,tube,optic,scan;
+ uniform vec3 rates;
  uniform float pitch,t,epoch;
 
 const float fill=0.255;
@@ -56,12 +63,21 @@ vec3 stripes(float center,float w){
     float yy=center+float(j),v=row-yy;
     float k=exp(-mix(epoch<1.5?7.1:5.4,1.5,optic.x)*v*v);
     vec3 s=sampleLine(vec2(uv.x,(yy+.5)/dims.y));
+    if(beam.z>.5){
+      // Compute elapsed seconds for each neighboring spot before adding light.
+      // The odd field starts half a line out of phase with the even field.
+      float rowNo=clamp(yy,0.,dims.y-1.);
+      float visit=(epoch>1.5&&epoch<4.5)?floor(rowNo*.5)+mod(rowNo,2.)*ceil(scan.z*.5):rowNo;
+      float age=mod(scan.x-visit-uv.x*scan.w,scan.z)/scan.y;
+      vec3 pulse=exp(-age*rates);
+      s*=beam.z>1.5?pulse:(vec3(.075)+pulse*2.8);
+    }
     signal+=s*k; weights+=k;
   }
   signal/=max(weights,.001);
   float norm=sqrt(mix(epoch<1.5?7.1:5.4,1.5,optic.x)/3.1415926);
   signal*=mix(weights*norm,1.,smoothstep(.21,.53,fw));
-  if(epoch>6.5)signal=sampleLine(uv);
+  if(epoch>6.5&&beam.z<.5)signal=sampleLine(uv);
   float x=q.x*max(1.,pitch);
   float w=max(.00001,fwidth(x));
   vec3 mask=stripes(x,w);
@@ -81,20 +97,24 @@ vec3 stripes(float center,float w){
   if(pitch<1.)mask=vec3(fill);
   vec3 energy=signal*(mask*.89/fill+.11);
   if(epoch<.5)energy*=.85+.15*smoothstep(.03,.25,abs(fract(uv.x*70.)-.5));
-  if(beam.z>.5){
-   float lag=fract(beam.y-uv.y+(beam.x-uv.x)/dims.y);
-   float dotGain=exp(-dot((uv-beam.xy)*dims,(uv-beam.xy)*dims)*.19);
-   energy*=.10+.97*exp(-lag*4.9);
-   energy+=signal*dotGain*3.*beam.w;
+  // The guided view adds a locator and a faint registration image.
+  if(beam.z>.5&&beam.z<1.5){
+    float dotGain=exp(-dot((uv-beam.xy)*dims,(uv-beam.xy)*dims)*.19);
+    energy+=signal*dotGain*2.*beam.w;
   }
   if(tube.z>.5)energy+=.13*pow(max(0.,sin(115.*q.y+q.x*6.28+t*4.)),25.)*tube.y;
   energy*=inside*tube.x;
   float edge=pow(pow(abs(d.x),8.)+pow(abs(d.y),8.),.125);
   float vignette=1.-smoothstep(.945,1.033,edge);
-  vec2 a=pos-vec2(.22,1.15);
-  float softbox=.026*exp(-7.*dot(a*vec2(.87,2.5),a*vec2(.87,2.5)));
-  float glint=.027*exp(-pow((edge-.988)*115.,2.))*(.09+max(d.y,0.));
-  vec3 L=(energy*(1.18-.18*dot(d,d))+vec3(.0024,.0035,.0045)+vec3(.87,.94,1.)*softbox)*vignette+glint+.00065;
+  vec3 N=normalize(nEye),eye=normalize(toEye);
+  if(dot(N,eye)<0.)N=-N;
+  vec3 direction=reflect(-eye,N);
+  vec3 world=vec3(dot(direction,viewMatrix[0].xyz),dot(direction,viewMatrix[1].xyz),dot(direction,viewMatrix[2].xyz));
+  float fresnel=.041+.959*pow(1.-max(dot(N,eye),0.),5.);
+  // The outside of the thick faceplate catches the same room as the steel.
+  vec3 reflection=studioReflection(world,.16)*roomLux*fresnel;
+  float glint=.019*exp(-pow((edge-.988)*115.,2.))*(.09+max(d.y,0.))*roomLux;
+  vec3 L=(energy*(1.18-.18*dot(d,d))*(1.-fresnel)+vec3(.0014,.0021,.0023)*roomLux)*vignette+reflection+glint+.00035;
   gl_FragColor=vec4(pow(L/(1.+.24*L),vec3(1./2.2)),1.);
  }`,
   });
@@ -109,6 +129,7 @@ vec3 stripes(float center,float w){
     uni.dims.value.set(m.w, m.h);
     uni.pitch.value = m.pitch;
     uni.epoch.value = m.id;
+    uni.rates.value.set(...timeConstants(m.id).map((t) => 1 / t));
     image.needsUpdate = true;
   }
   function update(a, s, slow, t, dirty, exposure) {
@@ -123,10 +144,11 @@ vec3 stripes(float center,float w){
       c.hCenter,
       c.vCenter,
     );
+    uni.scan.value.set(s.tick, m.lineHz, m.total, s.visible);
     uni.beam.value.set(
       m.vertical ? 1 - s.y : s.x,
       m.vertical ? 1 - s.x : s.y,
-      +slow,
+      slow ? (a.instant ? 2 : 1) : 0,
       +!s.blank,
     );
     uni.optic.value.set(

@@ -1,0 +1,16 @@
+G07 bias characterization
+.include devices.lib
+V12 lv 0 12
+V180 bh 0 180
+Vdrive in 0 0
+Vblank sync 0 0
+Xlim lv bias sync s1 LIMIT
+Xred in lv bh s1 rk VIDEO
+Xgreen in lv bh s1 gk VIDEO
+Xblue in lv bh s1 bk VIDEO boost=1n
+.control
+dc Vdrive 0 4 .5
+print v(in) v(s1) v(xred.base) v(xred.c) v(xred.send) v(xred.ek) v(rk)
+quit
+.endc
+.end

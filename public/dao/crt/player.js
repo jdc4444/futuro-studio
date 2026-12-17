@@ -1,4 +1,14 @@
-import { voltageNodes, channelParts, transfer } from './amplifier.js';
+import {
+  cathodes,
+  picture,
+  reference,
+  selectCapture,
+  loadSequence,
+} from './reference.js';
+import { instruments, instrument } from './instrument.js';
+import { windingStats } from './windings.js';
+import { lightRoom } from './studio.js';
+import { channelParts, transfer } from './amplifier.js';
 import { assemble, steps, adjusters } from './model.js';
 import { glass } from './glass.js';
 import {
@@ -12,54 +22,41 @@ import {
 } from './circuit.js';
 const assetURL = (url) => window.crtAssets?.[url] || url;
 const T = window.THREE,
-  $ = (k) => document.getElementById(k),
-  q = (s) => [...document.querySelectorAll(s)];
+  app = document.getElementById('crt-host')?.shadowRoot || document,
+  $ = (k) => app.getElementById(k),
+  q = (s) => [...app.querySelectorAll(s)],
+  shell = $('crt-app') || document.body;
 const problem = (e) => {
   $('error').hidden = false;
   $('error').textContent = e?.message || String(e);
 };
-window.addEventListener('error', (e) => problem(e.error || e.message));
-const renderer = new T.WebGLRenderer({
-  canvas: $('stage'),
-  alpha: true,
-  antialias: true,
-  powerPreference: 'high-performance',
-});
+// A file preview can have its own window scripts. Keep diagnostics local
+// to this player. Errors elsewhere still go to the browser console.
+const fail = (e) => {
+  problem(e);
+  throw e;
+};
+function buildRenderer() {
+  try {
+    return new T.WebGLRenderer({
+      canvas: $('stage'),
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+  } catch (e) {
+    fail(e);
+  }
+}
+const renderer = buildRenderer();
 const scene = new T.Scene(),
   camera = new T.PerspectiveCamera(33, 1, 0.35, 6000),
   root = new T.Group(),
   crt = new Chassis(),
   surface = glass();
-scene.add(root, new T.HemisphereLight(0xfff6df, 0xa6b2bb, 0.39));
-for (const [x, y, z, color, p] of [
-  [410, 600, 450, 0xffecd1, 0.62],
-  [-520, 220, -400, 0xb4d9ff, 0.565],
-  [40, -130, -600, 0xffe1c7, 0.26],
-]) {
-  const l = new T.DirectionalLight(color, p);
-  l.position.set(x, y, z);
-  scene.add(l);
-  if (x === 410) {
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = T.PCFSoftShadowMap;
-    renderer.shadowMap.autoUpdate = false;
-    l.target.position.set(0, -40, -188);
-    scene.add(l.target);
-    l.castShadow = true;
-    l.shadow.mapSize.set(1536, 1536);
-    Object.assign(l.shadow.camera, {
-      left: -351,
-      right: 351,
-      top: 349,
-      bottom: -349,
-      near: 220,
-      far: 1680,
-    });
-    l.shadow.camera.updateProjectionMatrix();
-    l.shadow.bias = -0.00026;
-    l.shadow.normalBias = 0.28;
-  }
-}
+scene.add(root);
+const room = lightRoom(scene, renderer);
+$('lighting').onchange = (e) => room.set(+e.target.value);
 const model = assemble(root, surface);
 root.traverse((o) => {
   if (
@@ -90,6 +87,7 @@ const films = [
   'White field',
   'Red pulse',
   'Black field',
+  'SPICE · One sky',
 ];
 const srcs = [
   '../drafts/motion/loop-giza-dawn-01-khufu-mp4.mp4',
@@ -121,7 +119,7 @@ const views = [
     'Glass',
     0,
     0,
-    548,
+    580,
     [0, 0, 19],
     '',
     'Scroll or pinch to resolve the phosphors',
@@ -190,6 +188,42 @@ const views = [
     'Slotted steel with horizontal ties · illustrative pitch',
   ],
   ['Phosphors', 0, 0.062, 28, [0, 57, 27], '', 'The same film at stripe scale'],
+  [
+    'Yoke',
+    2.12,
+    0.612,
+    309,
+    [0, 0, -221],
+    'yoke',
+    'Two series field windings on a flared ferrite core',
+  ],
+  [
+    'Saddles',
+    2.145,
+    0.355,
+    301,
+    [0, 0, -223],
+    'saddle',
+    'Two parallel line windings under the ferrite',
+  ],
+  [
+    'Flyback',
+    0.62,
+    0.36,
+    149,
+    [-116.144, -132, -249.6],
+    'flyback',
+    'T502 · Estimated winding schedule',
+  ],
+  [
+    'Degauss',
+    0.415,
+    0.28,
+    669,
+    [0, 0, -68],
+    'rim',
+    'L01 · 91 turns beneath the wrap · estimated',
+  ],
 ];
 let tour = false,
   eraTimer = 0;
@@ -258,23 +292,34 @@ function caption() {
   $('motto').textContent =
     build < 1
       ? steps[Math.min(11, Math.floor(build * 12))]
-      : view === 0 && sceneId < 3
-        ? 'Dawn at Giza　·　' + films[sceneId]
-        : view === 0
-          ? films[sceneId]
-          : views[view][0];
+      : crt.capture && view <= 1
+        ? 'One sky　·　SPICE'
+        : view === 0 && sceneId < 3
+          ? 'Dawn at Giza　·　' + films[sceneId]
+          : view === 0
+            ? films[sceneId]
+            : views[view][0];
   $('tip').textContent =
     build < 1
       ? 'Assembly　·　' + Math.round(build * 100) + '%'
       : crt.status && crt.status !== 'Locked'
         ? crt.status
-        : tour
-          ? crt.m.label + '　·　' + (crt.m.id + 1) + ' / ' + modes.length
-          : selected
-            ? selected
-                .replace('main.', 'SU-1133A · ')
-                .replace('neck.', 'SU-3032A · ')
-            : views[view][6] || views[view][5];
+        : crt.capture && view <= 1
+          ? '23 discrete transistors　·　' +
+            (reference.length === 1 ? 'Fixed raster' : '48 solved rasters')
+          : tour
+            ? crt.m.label + '　·　' + (crt.m.id + 1) + ' / ' + modes.length
+            : view === 12
+              ? [
+                  'Primary · 88 turns',
+                  'Auxiliary, boost and heater · 5 / 8 / 2 turns',
+                  'High voltage · 11 sections, 3,146 turns',
+                ][depth] + ' · estimated'
+              : selected
+                ? selected
+                    .replace('main.', 'SU-1133A · ')
+                    .replace('neck.', 'SU-3032A · ')
+                : views[view][6] || views[view][5];
 }
 function setTour(enabled) {
   tour = enabled;
@@ -292,6 +337,7 @@ function setTour(enabled) {
   }
 }
 function mode(id) {
+  if (sceneId === 9 && id !== 5) filmSource(0);
   crt.setMode(id);
   surface.bind(crt);
   $('era').value = tour ? 'tour' : id;
@@ -305,6 +351,14 @@ function mode(id) {
   caption();
 }
 function testPattern(c, w, h, index) {
+  if (index === 9) {
+    const pad = document.createElement('canvas');
+    pad.width = 288;
+    pad.height = 224;
+    pad.getContext('2d').putImageData(new ImageData(picture, 288, 224), 0, 0);
+    c.drawImage(pad, 0, 0, w, h);
+    return;
+  }
   c.fillStyle = '#020203';
   c.fillRect(0, 0, w, h);
   if (index === 3 || index === 4) {
@@ -349,6 +403,18 @@ function testPattern(c, w, h, index) {
 function sample() {
   const { w, h, aspect, vertical } = crt.m;
   if (sceneId < 3 && (film.readyState < 2 || pending)) return false;
+  if (sceneId === 9) {
+    selectCapture(
+      clamp(
+        Math.floor((movieTime - reference.start) * 24 + 1e-6),
+        0,
+        reference.length - 1,
+      ),
+    );
+    scanInput = picture;
+    crt.capture = cathodes;
+    return true;
+  }
   if (sceneId >= 3) testPattern(ctx, w, h, sceneId);
   else {
     ctx.save();
@@ -393,7 +459,50 @@ function setPlaying(v) {
 function filmSource(i) {
   sceneId = (i + films.length) % films.length;
   $('source').value = sceneId;
-  movieTime = 0;
+  const fixed = sceneId === 9;
+  crt.capture = fixed ? cathodes : null;
+  if (fixed) {
+    tour = false;
+    mode(5);
+    selectCapture(0);
+    loadSequence()
+      .then((ok) => {
+        if (ok) {
+          describeSolve();
+          if (sceneId === 9) {
+            $('seek').disabled = false;
+            $('solveNote').textContent = '48 rasters · nominal';
+            caption();
+            mark();
+          }
+        } else $('solveNote').textContent = 'Single raster only';
+      })
+      .catch((error) => {
+        console.warn('Using the first solved raster.', error);
+        $('solveNote').textContent = 'Single raster only';
+      });
+  }
+  movieTime = fixed ? reference.start : 0;
+  $('seek').disabled = fixed && reference.length === 1;
+  $('solved').textContent = fixed ? 'Return to film' : 'Play SPICE clip';
+  $('solveNote').textContent = fixed
+    ? 'Nominal inputs · 23 BJTs'
+    : 'One sky · 2 s';
+  for (const k of [
+    'drive',
+    'red',
+    'green',
+    'blue',
+    'redCut',
+    'greenCut',
+    'blueCut',
+  ])
+    $('p-' + k).disabled = fixed;
+  $('partAdjust').disabled = fixed && !!$('p-' + adjusters[selected])?.disabled;
+  $('history').textContent = fixed
+    ? 'Recorded SPICE voltages with fixed drive and trim. Choose One sky for live input controls.'
+    : histories[crt.m.id];
+  cycle = -1;
   film.pause();
   scanInput = null;
   prevFrame = -1;
@@ -433,11 +542,24 @@ film.onerror = () => {
       'The film could not be decoded. Choose a test signal or open this study through the Studio server.',
     );
 };
+let depth = 2;
+$('peel').onclick = () => {
+  depth = (depth + 2) % 3;
+  model.peel(depth);
+  $('peel').textContent = [
+    'Show high voltage',
+    'Show primary',
+    'Show inner windings',
+  ][depth];
+  renderer.shadowMap.needsUpdate = true;
+  caption();
+};
 function setView(i, instant = false) {
   view = (i + views.length) % views.length;
   if (treatment < 0.46 && ![0, 2, 3].includes(view)) setTreatment(1);
   if (build < 1 && ![0, 2].includes(view)) setBuild(1);
   const [, yaw, pitch, d, c, kind] = views[view];
+  $('peel').hidden = kind !== 'flyback';
   if (views[view][0] === 'Section' && !slow) {
     slow = true;
     phase = 0.495;
@@ -449,12 +571,14 @@ function setView(i, instant = false) {
     kind === 'mask' ||
     kind === 'copper' ||
     view === 6 ||
-    view === 9 ||
+    view >= 9 ||
     view === 1
   )
     setSpread(0);
   if (view !== 3 && panel !== 'scope') {
     slow = false;
+    crt.instant = false;
+    on('instant', false);
     on('slow', false);
   }
   target = {
@@ -477,7 +601,7 @@ function setView(i, instant = false) {
     block: 'nearest',
     inline: 'nearest',
   });
-  document.body.classList.toggle('detail', view === 8 || view === 9);
+  shell.classList.toggle('detail', view === 8 || view === 9);
   refresh();
   caption();
 }
@@ -579,7 +703,11 @@ cv.onpointerup = (e) => {
   );
   picker.setFromCamera(pointer, camera);
   if ((view === 0 || view === 1 || view === 9) && !spread) return;
-  const active = model.picks.filter((o) => o.visible && o.parent.visible);
+  const active = model.picks.filter((o) => {
+    for (let node = o; node; node = node.parent)
+      if (!node.visible) return false;
+    return true;
+  });
   const hit = picker
     .intersectObjects(active, false)
     .find(
@@ -588,7 +716,9 @@ cv.onpointerup = (e) => {
         i.object.userData.instances?.[i.instanceId]?.key,
     );
   if (!hit) return;
-  const key = hit.object.userData.instances?.[hit.instanceId]?.key;
+  const key =
+    hit.object.userData.part ||
+    hit.object.userData.instances?.[hit.instanceId]?.key;
   if (key && view < 2) return;
   showPanel('scope');
   if (key) choose(key, false);
@@ -707,7 +837,7 @@ function setBuild(t) {
 }
 function showPanel(tab) {
   panel = tab;
-  document.body.classList.toggle('panel', !!tab);
+  shell.classList.toggle('panel', !!tab);
   $('study-sheet').hidden = !tab;
   on('panel', !!tab);
   q('#study-sheet section').forEach((s) => (s.hidden = s.id !== tab));
@@ -716,12 +846,14 @@ function showPanel(tab) {
   );
   if (tab === 'scope') {
     setRoute(route);
-    matches();
+    updateMatches();
   } else {
     selected = '';
     model.select('', '');
     if (view !== 3) {
       slow = false;
+      crt.instant = false;
+      on('instant', false);
       on('slow', false);
     }
   }
@@ -740,6 +872,7 @@ function setRoute(name) {
   if (field) {
     const input = $('p-' + field),
       adjust = $('partAdjust');
+    adjust.disabled = input.disabled;
     $('partLabel').textContent = knobs.find((k) => k[0] === field)[1];
     for (const k of ['min', 'max', 'step']) adjust[k] = input[k];
     adjust.oninput = () => {
@@ -765,16 +898,34 @@ function choose(k, fly) {
   const tag = Object.keys(routes).find((j) => routes[j].includes(k)) || route;
   const found = model.registry[k];
   if (fly && found) {
-    const v = { 'Neck board': 6, Components: 4, Gun: 7 }[found.g.name] ?? 2;
+    const v =
+      k === 'L01'
+        ? 13
+        : k === 'main.T502'
+          ? 12
+          : ({ 'Neck board': 6, Components: 4, Gun: 7, Deflection: 10 }[
+              found.g.name
+            ] ?? 2);
     if (view !== v) setView(v);
-    target.center.copy(found.pos).add(found.g.position);
-    target.d = v === 4 ? 137 : v === 6 ? 91 : v === 7 ? 94 : 456;
+    if (v < 12) target.center.copy(found.pos).add(found.g.position);
+    target.d =
+      v === 13
+        ? 669
+        : v === 12
+          ? 149
+          : v === 4
+            ? 137
+            : v === 6
+              ? 91
+              : v === 7
+                ? 94
+                : 456;
     zoom = 1;
-    if ([4, 6, 7].includes(v)) document.body.classList.add('detail');
+    if ([4, 6, 7].includes(v)) shell.classList.add('detail');
   }
   selected = k;
   setRoute(tag);
-  matches();
+  updateMatches();
   if (!Object.values(routes).some((a) => a.includes(k))) {
     model.select(k, '');
     $('probe').textContent =
@@ -786,14 +937,14 @@ function choose(k, fly) {
   }
   caption();
 }
-function matches() {
+function updateMatches() {
   const v = $('find').value.toLowerCase().trim();
   const list = Object.values(model.parts).filter((o) =>
     v
       ? (o.key + ' ' + o.section).toLowerCase().includes(v)
       : routes[route].includes(o.key),
   );
-  $('matches').replaceChildren(
+  $('partResults').replaceChildren(
     ...list
       .slice(0, 24)
       .map((p) =>
@@ -802,7 +953,7 @@ function matches() {
         ),
       ),
   );
-  if (!list.length) $('matches').textContent = 'No matching component';
+  if (!list.length) $('partResults').textContent = 'No matching component';
 }
 function scope(s) {
   const plot = $('scopeTrace'),
@@ -825,24 +976,33 @@ function scope(s) {
     x = clamp(Math.floor((m.vertical ? 1 - s.y : s.x) * m.w), 0, m.w - 1);
   const off = (y * m.w + x) * 4,
     j = Math.max(0, ['red', 'green', 'blue'].indexOf(route));
-  for (let k = 0; k < 3; k++) {
-    z.strokeStyle = ['#f68068', '#72dca9', '#71afff'][k];
-    z.lineWidth = 1.8;
+  const channel = $('scopeMode').value;
+  $('traceUnits').textContent = instrument(z, channel);
+  if (channel === 'live') {
+    for (let k = 0; k < 3; k++) {
+      z.strokeStyle = ['#f68068', '#72dca9', '#71afff'][k];
+      z.lineWidth = 1.8;
+      z.beginPath();
+      for (let a = 0; a < m.w; a++)
+        z.lineTo(
+          (600 * a) / (m.w - 1),
+          159 - (145 * crt.pixels[(y * m.w + a) * 4 + k]) / 255,
+        );
+      z.stroke();
+    }
+    z.strokeStyle = '#ffda8e';
     z.beginPath();
-    for (let a = 0; a < m.w; a++)
-      z.lineTo(
-        (600 * a) / (m.w - 1),
-        159 - (145 * crt.pixels[(y * m.w + a) * 4 + k]) / 255,
-      );
+    z.moveTo((x / m.w) * 600, 0);
+    z.lineTo((x / m.w) * 600, 172);
     z.stroke();
   }
-  z.strokeStyle = '#ffda8e';
-  z.beginPath();
-  z.moveTo((x / m.w) * 600, 0);
-  z.lineTo((x / m.w) * 600, 172);
-  z.stroke();
   const drive = scanInput?.[off + j] || 0;
-  const n = voltageNodes[drive],
+  const n = transfer(
+      j,
+      drive,
+      crt.controls,
+      connect(['red', 'green', 'blue'][j]),
+    ),
     pin = channelParts[j];
   if (!crt.controls.power || crt.controls.open.has('mains')) {
     $('lamp').textContent =
@@ -851,6 +1011,29 @@ function scope(s) {
       ' V　' +
       (crt.hv / 1000).toFixed(1) +
       ' kV';
+    return;
+  }
+  if (crt.capture) {
+    $('lamp').textContent =
+      'SPICE　·　' +
+      reference.seconds.toFixed(3) +
+      ' s　·　' +
+      crt.status +
+      '\n' +
+      'B+ ' +
+      reference.rail.toFixed(2) +
+      ' V　·　' +
+      (reference.hv / 1000).toFixed(2) +
+      ' kV　·　T1 ' +
+      reference.neck.toFixed(1) +
+      ' V\n' +
+      'Row ' +
+      (y + 1) +
+      '　·　' +
+      ['RK', 'GK', 'BK'][j] +
+      ' ' +
+      (cathodes[(y * m.w + x) * 3 + j] / 100).toFixed(2) +
+      ' V　·　Recorded';
     return;
   }
   $('lamp').textContent =
@@ -868,7 +1051,7 @@ function scope(s) {
     '\n' +
     ['R', 'G', 'B'][j] +
     ' in ' +
-    ((4 * drive) / 255).toFixed(2) +
+    n.input.toFixed(2) +
     ' V　·　K ' +
     crt.volts[j][drive].toFixed(1) +
     ' V　·　' +
@@ -953,7 +1136,72 @@ for (const [k, name, min, max, step = 0.01] of knobs) {
     mark();
   };
 }
+for (const [key, label] of instruments) option('scopeMode', key, label);
+$('scopeMode').onchange = () => {
+  $('scopeTrace').setAttribute(
+    'aria-label',
+    $('scopeMode').selectedOptions[0].textContent,
+  );
+  mark();
+};
+$('solved').onclick = () => {
+  const entering = sceneId !== 9;
+  filmSource(entering ? 9 : 0);
+  showPanel('');
+  setView(1);
+  setPlaying(true);
+};
+$('instant').onclick = () => {
+  crt.instant = !crt.instant;
+  on('instant', crt.instant);
+  if (crt.instant) {
+    slow = true;
+    on('slow', true);
+    if (view !== 1) setView(1);
+  }
+  mark();
+};
+function describeSolve() {
+  $('benchmark').textContent =
+    reference.length.toLocaleString() +
+    (reference.length === 1 ? ' Giza raster' : ' Giza rasters') +
+    ' solved in ' +
+    reference.steps.toLocaleString() +
+    ' adaptive time steps. Each 16.5 ms solve scans 40 blank lines and 224 picture lines. The player reads all three cathode voltages at 288 positions along each line.';
+}
+describeSolve();
+$('windings').textContent =
+  ['H', 'V']
+    .map((axis) => {
+      const w = windingStats[axis];
+      return (
+        axis +
+        ' · 2 × ' +
+        w.turns +
+        ' turns, ' +
+        w.wire +
+        ' mm copper, ' +
+        w.metres.toFixed(1) +
+        ' m, ' +
+        w.ohms.toFixed(2) +
+        ' Ω.'
+      );
+    })
+    .join(' ') +
+  ' Values use bare copper at 20 °C and exclude exits. The beam path follows a normalized air-core field calculation.';
 const references = [
+  [
+    'Hitachi · HA11244 block diagram and timing',
+    'https://www.pilianidis.gr/images/sync_products/03-HA11244/03-ha11244.pdf#page=2',
+  ],
+  [
+    'Chakhovskoi et al. · P22 decay, table I',
+    'https://www.ece.ucdavis.edu/huntgroup/wp-content/uploads/sites/6/2015/10/15_JVST-B_Andrei_Phos_Select.pdf#page=2',
+  ],
+  [
+    'Hitachi · saddle and toroidal windings',
+    'https://patents.google.com/patent/CA1128600A/en',
+  ],
   [
     'Electrohome · schematic, p. 13',
     'https://www.arcade-museum.com/manuals-monitors/Electrohome-G0719-January-1981.pdf#page=13',
@@ -1070,26 +1318,36 @@ $('play').onclick = () => {
   }
   setPlaying(!playing);
 };
+let scrubbing = false;
+$('seek').addEventListener('pointerdown', () => {
+  scrubbing = true;
+});
+for (const event of ['pointerup', 'pointercancel', 'blur'])
+  window.addEventListener(event, () => {
+    scrubbing = false;
+  });
 $('seek').oninput = (e) => {
   const p = e.target.value / 1000;
   range(e.target);
   if (sceneId < 3 && film.duration) {
     film.currentTime = p * film.duration;
     movieTime = film.currentTime;
-  } else movieTime = p * 15;
+  } else if (sceneId === 9)
+    movieTime = reference.start + (p * (reference.length - 1)) / 24;
+  else movieTime = p * 15;
   sim = movieTime;
   mark();
 };
 $('libraryButton').onclick = () => ($('library').hidden = false);
 $('panel').onclick = () => showPanel(panel ? '' : 'tune');
 $('layer').onclick = () => {
-  if ([1, 4, 5, 6, 7, 8, 9].includes(view)) setView(2);
+  if ([1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(view)) setView(2);
   setSpread(spread > 0 ? 0 : 0.88);
 };
 $('dim').onclick = () =>
   setTreatment(treatment > 0.72 ? 0.49 : treatment > 0.28 ? 0 : 1);
 $('inverse').onclick = () => {
-  const b = document.body.classList.toggle('light');
+  const b = shell.classList.toggle('light');
   on('inverse', b);
   dots.material.color.set(b ? 0x835821 : 0xe5cc98);
 };
@@ -1117,11 +1375,11 @@ $('reset').onclick = () => {
   setRoute('red');
   mark();
 };
-$('find').oninput = matches;
+$('find').oninput = updateMatches;
 $('route').onchange = (e) => {
   selected = '';
   setRoute(e.target.value);
-  matches();
+  updateMatches();
   caption();
 };
 $('break').onclick = () => {
@@ -1140,6 +1398,10 @@ $('phase').oninput = (e) => {
 };
 $('slow').onclick = () => {
   slow = !slow;
+  if (!slow) {
+    crt.instant = false;
+    on('instant', false);
+  }
   on('slow', slow);
   mark();
 };
@@ -1218,6 +1480,13 @@ let previous = performance.now(),
   oldStatus = '',
   frames = 0;
 function tick(now) {
+  try {
+    renderFrame(now);
+  } catch (err) {
+    fail(err);
+  }
+}
+function renderFrame(now) {
   const dt = clamp((now - previous) / 1000, 0.001, 0.1);
   previous = now;
   if (document.hidden) {
@@ -1243,7 +1512,15 @@ function tick(now) {
   if (running) {
     sim += dt;
     phase = norm(phase + dt / 6);
-    movieTime = sceneId < 3 ? film.currentTime : (movieTime + dt) % 15;
+    movieTime =
+      sceneId < 3
+        ? film.currentTime
+        : sceneId === 9
+          ? reference.start +
+            (reference.length > 1
+              ? (movieTime - reference.start + dt) % (reference.length / 24)
+              : 0)
+          : (movieTime + dt) % 15;
   }
   if (pending && film.readyState >= 2) {
     pending = false;
@@ -1256,7 +1533,7 @@ function tick(now) {
   a.state(dt);
   const time = slow ? (phase * m.fields) / m.hz : sim;
   const raster = sweep(m, time, a.controls);
-  const frame = Math.floor(movieTime * Math.min(24, m.hz / m.fields));
+  const frame = Math.floor(movieTime * Math.min(24, m.hz / m.fields) + 1e-6);
   if (dirty || !scanInput || cycle !== frame) {
     if (sample()) cycle = frame;
   }
@@ -1273,19 +1550,32 @@ function tick(now) {
     changed = true;
   }
   surface.update(a, raster, slow, sim, changed, build === 1 ? 1 : 0);
-  model.update(a, raster, sim, slow || view === 3);
+  model.update(
+    a,
+    raster,
+    sim,
+    view === 3 || (slow && view !== 1 && !a.instant),
+    view === 1 || a.instant,
+  );
   if (oldStatus !== a.status) {
     caption();
     oldStatus = a.status;
   }
   if (now - lastScope > 64 || dirty) {
     const total = sceneId < 3 ? film.duration || 15 : 15;
-    if (document.activeElement !== $('seek') || !$('seek').matches(':active'))
-      range($('seek'), (movieTime * 1000) / total);
-    $('clock').textContent =
+    if (!scrubbing)
+      range(
+        $('seek'),
+        sceneId === 9
+          ? (1000 * reference.index) / Math.max(1, reference.length - 1)
+          : (movieTime * 1000) / total,
+      );
+    const displayTime =
       Math.floor(movieTime / 60) +
       ':' +
       String(Math.floor(movieTime % 60)).padStart(2, '0');
+    if ($('clock').firstChild.data !== displayTime)
+      $('clock').firstChild.data = displayTime;
     if (panel === 'scope') {
       scope(raster);
       range($('phase'), phase * 100000);
@@ -1294,6 +1584,7 @@ function tick(now) {
   }
   layout();
   orbit(dt);
+  room.update(a, view, spread, treatment, build);
   renderer.render(scene, camera);
   dirty = false;
   frames++;
@@ -1304,6 +1595,11 @@ window.crtStudy = {
   get state() {
     return {
       frames,
+      reference: !!crt.capture,
+      steps: reference.steps,
+      rasters: reference.length,
+      captureIndex: reference.index,
+      instant: !!crt.instant && slow,
       tour,
       view,
       sceneId,

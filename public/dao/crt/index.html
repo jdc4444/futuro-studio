@@ -30,7 +30,7 @@
  </div>
 </header>
 <main>
- <div id="caption"><div id="motto"></div><div id="tip"></div></div>
+ <div id="caption"><button id="peel" hidden aria-label="Change the exposed flyback windings">Show inner windings</button><div id="motto"></div><div id="tip"></div></div>
  <div id="transport">
   <div id="strip">
    <div class="dock">
@@ -53,20 +53,24 @@
  <nav id="tabs"><button data-tab="tune">Picture</button><button data-tab="scope">Circuit</button><button data-tab="build">Build</button><button data-tab="notes">Evidence</button></nav>
  <section id="tune">
   <div class="stack"><button id="power">Power on</button><button id="reset">Reset all</button></div>
+  <label class="stack" style="margin-top:14px">Lighting<select id="lighting"><option value="1">Studio</option><option value=".115">Dark room</option><option value="1.65">Workbench</option></select></label>
   <p id="history"></p>
   <div id="knobs"></div>
  </section>
  <section id="scope">
   <div id="lamp"></div>
+  <select id="scopeMode" aria-label="Oscilloscope trace"></select>
   <canvas id="scopeTrace" width="600" height="172" aria-label="Emitted RGB signal across the selected scan line"></canvas>
-  <div class="stack"><button id="slow">Slow sweep</button><button id="lineStep">Step line</button></div>
+  <div id="traceUnits"></div>
+  <div class="stack"><button id="slow">Slow sweep</button><button id="lineStep">Step line</button><button id="instant" title="Remove the faint guide image and show only the decaying emission">Instant</button></div>
   <label>Beam position<input id="phase" type="range" min="0" max="100000" value="49500"></label>
+  <div class="stack"><button id="solved">View SPICE frame</button><span id="solveNote"></span></div>
   <div class="stack"><select id="route" aria-label="Signal path"></select><button id="break">Open path</button></div>
   <div id="path"></div>
   <p id="probe"></p>
   <label id="partKnob" hidden><span id="partLabel"></span><output id="partValue"></output><input type="range" id="partAdjust" aria-labelledby="partLabel"></label>
   <label class="search"><svg><use href="#i-search"/></svg><input id="find" aria-label="Find a component" placeholder="Find R105, X102, T502…" type="search"></label>
-  <div id="matches"></div>
+  <div id="partResults"></div>
  </section>
  <section id="build">
   <div class="stack"><button id="unfold">Play assembly</button><button id="complete">Complete</button></div>
@@ -83,9 +87,12 @@
   <p>Choose Play all eras in the gold menu to follow one film from mechanical scanning to its recorded resolution. Each format runs for four seconds. Pause to examine a frame or choose an era to stay there.</p>
   <h3>What the numbers mean</h3>
   <p id="count"></p>
-  <p>The 200 Ω drive controls use the parts-list value. The earlier schematic shows 220 Ω. The effect of each cutoff pot is estimated around a neutral midpoint.</p>
+  <p>The 200 Ω drive controls use the parts-list value. The earlier schematic shows 220 Ω. Drive and cutoff use a sweep of 19,866 ngspice operating points. The SPICE source plays a fixed solve at nominal settings. Select One sky to change the input circuit.</p>
   <p>Positions and copper contours follow the January 1981 drawings. Printed legends obscure parts of the copper. Values are transcriptions and some markings remain uncertain. Physical lead bends, winding turns, envelope dimensions and mask pitch are reconstructions.</p>
-  <p>The signal model computes bandwidth, interlaced fields, cathode drive, heater warm-up, simulated voltage regulation, beam loading, sweep and emitted light. The service readouts are model estimates. The board drawing is not a verified electrical netlist. Protection parks the simulated beam when deflection is lost.</p>
+  <p id="benchmark"></p>
+  <p>All 23 discrete transistors use approximate device models. The HA11244 timing chip, parts of the vertical drive, magnetic coupling and beam loading use substitutes. Bench traces show fixed test pulses. Live regulation, warm-up and faults use a simpler model.</p>
+  <p>Slow sweep leaves a dim guide image. Instant shows only the calculated light at that point in the scan. The P22 curves use estimated exponential decay times. The regular picture integrates light over each visit.</p>
+  <p id="windings"></p>
   <p>Only the 1982 mode represents the G07 input. Other formats are comparative scans on the same glass. The early mechanical mode represents a neon display. The 40-line experiment uses estimated timing. Source view is bounded by each recording.</p>
   <h3>Drawings and sources</h3><div id="references"></div>
   <p>Drag to orbit, Shift-drag to pan, pinch or scroll to zoom. Double-click to refit. Space plays the film. Arrow keys change the view. Esc closes panels.</p>

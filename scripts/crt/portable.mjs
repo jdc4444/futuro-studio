@@ -15,6 +15,7 @@ const media = Object.fromEntries(
     '../drafts/motion/loop-giza-dawn-01-khufu-mp4.mp4',
     '../drafts/motion/loop-giza-dawn-02-khufu-mp4.mp4',
     './three-summits.mp4',
+    './media/one-sky.g07',
     ...[1, 2, 3].flatMap((i) => [
       './media/dawn-' + i + '.jpg',
       './media/dawn-' + i + '.webm',
@@ -23,11 +24,13 @@ const media = Object.fromEntries(
     f,
     data(
       f,
-      f.endsWith('jpg')
-        ? 'image/jpeg'
-        : f.endsWith('webm')
-          ? 'video/webm'
-          : 'video/mp4',
+      f.endsWith('g07')
+        ? 'application/octet-stream'
+        : f.endsWith('jpg')
+          ? 'image/jpeg'
+          : f.endsWith('webm')
+            ? 'video/webm'
+            : 'video/mp4',
     ),
   ]),
 );
@@ -45,15 +48,36 @@ const embed = (code) =>
 const pack =
   'const assets=window.crtAssets=' +
   JSON.stringify(media) +
-  ';for(const [name,value] of Object.entries(assets)){if(!value.startsWith("data:video"))continue;const [head,content]=value.split(",");const bytes=Uint8Array.from(atob(content),c=>c.charCodeAt(0));assets[name]=URL.createObjectURL(new Blob([bytes],{type:head.slice(5,-7)}))}';
+  ';for(const [name,value] of Object.entries(assets)){if(value.startsWith("data:image"))continue;const [head,content]=value.split(",");const bytes=Uint8Array.from(atob(content),c=>c.charCodeAt(0));assets[name]=URL.createObjectURL(new Blob([bytes],{type:head.slice(5,-7)}))}';
+// Isolate the self-contained app from host styles, named DOM properties
+// and document observers when a file viewer inserts its own scripts.
+const scope = (css) =>
+  css.replaceAll(':root', ':host').replace(/\bbody\b/g, '#crt-app');
 const text = read('index.html')
   .replace(
     '<link rel="stylesheet" href="./style.css">',
-    () => '<style>' + read('style.css') + '</style>',
+    () =>
+      '<style>html,body{margin:0}#crt-host{display:block;position:fixed;inset:0}</style>',
   )
   .replace(
     '../drafts/geometry/archive/why-not-four/raleway.woff2',
     data('../drafts/geometry/archive/why-not-four/raleway.woff2', 'font/woff2'),
+  )
+  .replace(
+    '<body>',
+    () =>
+      '<body><div id="crt-host"></div><template id="crt-template"><style>' +
+      scope(read('style.css')) +
+      '#crt-app{font-family:Raleway,system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums}</style><div id="crt-app">',
+  )
+  .replace(
+    '<script src=',
+    () =>
+      '</div></template>' +
+      embed(
+        "const crtHost=document.getElementById('crt-host').attachShadow({mode:'open'});crtHost.append(document.getElementById('crt-template').content);",
+      ) +
+      '<script src=',
   )
   .replace(/<script src="..\/..\/motion\/three.min.js"><\/script>/, () =>
     embed(read('../../motion/three.min.js')),
@@ -63,7 +87,7 @@ const text = read('index.html')
   )
   .replace(
     '<a href="/dao/" title="Dao gallery" aria-label="Dao gallery">',
-    '<a href="#sources" onclick="document.getElementById(\'library\').hidden=false;return false" title="Sources" aria-label="Sources">',
+    '<a href="#sources" onclick="this.getRootNode().getElementById(\'library\').hidden=false;return false" title="Sources" aria-label="Sources">',
   );
 fs.mkdirSync(path.dirname(target), { recursive: true });
 fs.writeFileSync(target, text);

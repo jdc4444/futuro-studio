@@ -1,6 +1,7 @@
 // Reduced-order signal chain. Timing and connector assignments are independent
 // of screen resolution. Engineering estimates live here, not in the mesh.
-import { transfer } from './amplifier.js';
+import { transfer, gun } from './amplifier.js';
+import { residual, integrate } from './phosphor.js';
 export const modes = [
   // name, source samples, active lines, total lines, fields per second, fields per picture, W/H, color, video pole, stripe periods
   ['1920s · 30 vertical', 70, 30, 30, 12.5, 1, 3 / 7, 0, 0.64, 0],
@@ -172,19 +173,24 @@ export function sweep(m, t, s) {
   const field = t * m.hz,
     f = field - Math.floor(field),
     lines = m.total / m.fields;
-  const y = f * lines,
+  const odd = m.fields === 2 && Math.floor(field) % 2 !== 0;
+  const y = f * lines - (odd && lines % 1 ? 0.5 : 0),
     x = (field * lines) % 1,
     visible = m.id === 5 ? 0.75 : m.id === 2 ? 0.85 : m.id <= 1 ? 0.96 : 0.825;
   const nx = x / visible,
-    ny = y / (m.h / m.fields);
+    ny =
+      Math.max(0, y) /
+      (odd ? Math.floor(m.h / m.fields) : Math.ceil(m.h / m.fields));
   const horizontal = nx < 1 ? nx : (1 - x) / (1 - visible);
   const vertical = ny < 1 ? ny : (1 - f) / Math.max(1e-6, 1 - m.h / m.total);
   const u = s.open.has('horizontal') ? 0.5 : horizontal;
   const v = s.open.has('vertical') ? 0.5 : vertical;
   return {
+    tick: (field * lines) % m.total,
+    visible,
     x: m.vertical ? 1 - v : u,
     y: m.vertical ? 1 - u : v,
-    blank: nx >= 1 || ny >= 1,
+    blank: y < 0 || nx >= 1 || ny >= 1,
     line: Math.floor(y) * m.fields + (Math.floor(field) % m.fields),
     field: Math.floor(field),
     ih: 2 * u - 1,
@@ -209,6 +215,8 @@ export class Chassis {
   }
   setMode(i) {
     this.m = modes[i];
+    this.hold = residual(this.m);
+    if (i !== 5) this.capture = null;
     this.lastField = -1;
     this.lastTime = 0;
     this.pixels = new Uint8Array(this.m.w * this.m.h * 4);
@@ -273,16 +281,14 @@ export class Chassis {
                   ? 'Retrace visible'
                   : 'Locked';
     const paths = ['red', 'green', 'blue'];
-    // A common-base neck stage sinks collector current through its load.
-    // Only the control topology is documentary. Load-line and gun fit are estimates.
+    // The moving image uses a precomputed sweep of the coupled video circuit.
     for (let j = 0; j < 3; j++) {
       const v = this.volts[j],
         lut = this.tables[j],
         connected = on(paths[j]);
       for (let n = 0; n < 256; n++) {
         v[n] = transfer(j, n, c, connected).cathode;
-        const flux = clamp((158 - v[n]) / 83, 0, 1.3) ** c.gamma * this.energy;
-        lut[n] = connected ? Math.round(255 * clamp(flux) ** (1 / 2.2)) : 0;
+        lut[n] = connected ? gun(v[n], c, this.energy) : 0;
       }
     }
   }
@@ -297,15 +303,14 @@ export class Chassis {
       this.changed ||
       this.lastField < 0 ||
       Math.abs(f - this.lastField) > 1;
-    const elapsed = clamp(time - this.lastTime, 0, 0.5);
     this.lastField = f;
     this.lastTime = time;
     this.changed = false;
-    // Residual from the last visit. Seeking and changing the source clear history.
-    const age = all ? 1 : elapsed * m.fields;
-    const rHold = Math.exp(-age / (m.id === 0 ? 0.002 : 0.005)),
-      gHold = Math.exp(-age / (m.id === 1 ? 0.033 : 0.008)),
-      bHold = Math.exp(-age / 0.003);
+    const [rHold, gHold, bHold] = all ? [0, 0, 0] : this.hold;
+    const solved = this.capture;
+    const red = !c.open.has('red'),
+      green = !c.open.has('green'),
+      blue = !c.open.has('blue');
     const w = m.w,
       h = m.h,
       k = m.pole;
@@ -339,6 +344,13 @@ export class Chassis {
         let R = L[0][clamp(r + 0.5, 0, 255) | 0],
           G = L[1][clamp(g + 0.5, 0, 255) | 0],
           B = L[2][clamp(b + 0.5, 0, 255) | 0];
+        // A captured raster already contains bandwidth, bias and blanking.
+        if (solved) {
+          const q = (y * w + x) * 3;
+          R = red ? gun(solved[q] * 0.01, c, this.energy) : 0;
+          G = green ? gun(solved[q + 1] * 0.01, c, this.energy) : 0;
+          B = blue ? gun(solved[q + 2] * 0.01, c, this.energy) : 0;
+        }
         if (m.id === 0) {
           G *= 0.51;
           B *= 0.16;
@@ -347,9 +359,9 @@ export class Chassis {
           R *= 0.48;
           B *= 0.72;
         }
-        p[i] = Math.max(R, p[i] * rHold);
-        p[i + 1] = Math.max(G, p[i + 1] * gHold);
-        p[i + 2] = Math.max(B, p[i + 2] * bHold);
+        p[i] = integrate(R, p[i], rHold);
+        p[i + 1] = integrate(G, p[i + 1], gHold);
+        p[i + 2] = integrate(B, p[i + 2], bHold);
         if (!(x % 8)) {
           sum += R * R + G * G + B * B;
           count++;

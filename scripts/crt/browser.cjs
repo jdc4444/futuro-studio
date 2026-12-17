@@ -157,7 +157,10 @@ fs.mkdirSync(out, { recursive: true });
     await p.waitForTimeout(140);
     assert.ok((await rgb())[0] > 1e6);
     await p.fill('#find', 'R105');
-    await p.locator('#matches button').filter({ hasText: 'neck.R105' }).click();
+    await p
+      .locator('#partResults button')
+      .filter({ hasText: 'neck.R105' })
+      .click();
     await p.waitForTimeout(120);
     assert.equal((await state()).selected, 'neck.R105');
     await shot('probe');
@@ -175,7 +178,9 @@ fs.mkdirSync(out, { recursive: true });
     await p.waitForTimeout(140);
     const after = await rgb();
     assert.ok(
-      after[0] < prior[0] * 0.9 && stable(after, 1) && stable(after, 2),
+      Math.abs(after[0] / prior[0] - 233 / 255) < 0.012 &&
+        stable(after, 1) &&
+        stable(after, 2),
     );
     await set('partAdjust', 2500);
     await p.click('#lineStep');
@@ -191,6 +196,66 @@ fs.mkdirSync(out, { recursive: true });
     await p.click('#power');
     await until(() => crtStudy.state.status === 'Locked');
     await p.click('#reset');
+    await p.selectOption('#lighting', '.115');
+    await shot('night');
+    await p.selectOption('#lighting', '1.65');
+    await shot('workbench');
+    await p.selectOption('#lighting', '1');
+    await p.click('[data-tab=scope]');
+    await p.selectOption('#scopeMode', 'decay');
+    await until(() =>
+      (document.getElementById('crt-host')?.shadowRoot || document)
+        .querySelector('#traceUnits')
+        .textContent.includes('200'),
+    );
+    await shot('p22');
+    await p.selectOption('#scopeMode', 'v(hot)');
+    await until(() =>
+      (document.getElementById('crt-host')?.shadowRoot || document)
+        .querySelector('#traceUnits')
+        .textContent.includes('62.5'),
+    );
+    await shot('flyback-trace');
+    await p.selectOption('#scopeMode', 'i(lv1)');
+    await until(() =>
+      (document.getElementById('crt-host')?.shadowRoot || document)
+        .querySelector('#traceUnits')
+        .textContent.includes('16.5'),
+    );
+    await p.selectOption('#scopeMode', 'live');
+    await p.click('#solved');
+    await until(
+      () => crtStudy.state.rasters === 48 && crtStudy.state.captureIndex > 0,
+    );
+    let ref = await state();
+    assert.ok(ref.reference && ref.m === 5 && ref.steps > 3.9e7);
+    const still = await rgb();
+    await p.waitForTimeout(270);
+    assert.notDeepEqual(await rgb(), still);
+    await p.click('#play');
+    await set('seek', 0);
+    await until(() => crtStudy.state.captureIndex === 0);
+    await shot('reference');
+    await p.click('#panel');
+    assert.equal(await p.locator('#p-red').isDisabled(), true);
+    await p.click('[data-tab=scope]');
+    await p.click('#instant');
+    await set('phase', 37244);
+    await until(() => crtStudy.state.instant);
+    await shot('instant');
+    await p.click('#instant');
+    await p.click('#slow');
+    await p.click('[data-close="study-sheet"]');
+    await p.selectOption('#era', '3');
+    await until(
+      () =>
+        crtStudy.state.m === 3 &&
+        !crtStudy.state.reference &&
+        crtStudy.state.ready,
+    );
+    await p.selectOption('#era', '5');
+    await p.click('#panel');
+    assert.equal(await p.locator('#p-red').isDisabled(), false);
     await p.click('[data-tab=build]');
     await set('buildTime', 525);
     await shot('assembly');
@@ -210,6 +275,10 @@ fs.mkdirSync(out, { recursive: true });
       'gun',
       'mask',
       'phosphors',
+      'yoke',
+      'saddles',
+      'flyback',
+      'degauss',
     ].entries()) {
       await p.locator('#views button').nth(i).click();
       await p.waitForTimeout(100);
@@ -221,6 +290,13 @@ fs.mkdirSync(out, { recursive: true });
       }
       if (i === 9) await p.selectOption('#source', '5');
       await shot(k);
+      if (i === 12) {
+        await p.click('#peel');
+        await shot('auxiliary');
+        await p.click('#peel');
+        await shot('primary');
+        await p.click('#peel');
+      }
     }
     await p.locator('#views button').nth(2).click();
     await p.click('#layer');
@@ -242,7 +318,9 @@ fs.mkdirSync(out, { recursive: true });
     await shot('phone');
     const noOverlap = await p.evaluate(() => {
       const boxes = Array.from(
-        document.querySelectorAll('#views button'),
+        (
+          document.getElementById('crt-host')?.shadowRoot || document
+        ).querySelectorAll('#views button'),
         (o) => o.getBoundingClientRect(),
       );
       return boxes.every(
@@ -280,7 +358,11 @@ fs.mkdirSync(out, { recursive: true });
     }
     fs.writeFileSync(
       out + '/' + kind + '-checks.json',
-      JSON.stringify({ screens, rows, errors }, null, 2),
+      JSON.stringify(
+        { screens, rows, errors, steps: ref.steps, rasters: ref.rasters },
+        null,
+        2,
+      ),
     );
     assert.deepEqual(errors, []);
   } finally {

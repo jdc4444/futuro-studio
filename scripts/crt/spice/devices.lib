@@ -1,0 +1,54 @@
+* G07-CB0 device families. Gummel-Poon estimates, not manufacturer's measured cards.
+.model n454 npn(is=12f bf=180 br=5 vaf=86 ikf=.075 rb=30 rc=1.7 re=.6 cje=9p cjc=3p tf=.62n tr=26n)
+.model p673 pnp(is=22f bf=155 br=4 vaf=70 ikf=.09 rb=29 rc=1.3 re=.51 cje=12p cjc=4p tf=.85n tr=29n)
+.model n1514 npn(is=13f bf=85 br=4 vaf=182 ikf=.095 rb=21 rc=2 re=.38 cje=11p cjc=2.8p tf=2.4n tr=33n)
+.model n478 npn(is=90f bf=98 vaf=75 ikf=1.8 rb=2.3 rc=.12 re=.056 cje=74p cjc=39p tf=15n tr=110n)
+.model n501 npn(is=50f bf=94 vaf=95 ikf=.68 rb=6 rc=.57 re=.12 cje=34p cjc=18p tf=6n tr=250n)
+.model nhot npn(is=2p bf=17 br=3 ikf=4 vaf=230 rb=1.25 re=.032 rc=.086 cje=1.1n cjc=200p tf=108n tr=490n)
+.model npass npn(is=150f bf=56 ikf=2.7 vaf=160 rb=1.8 re=.06 rc=.12 cje=150p cjc=60p tf=68n tr=300n)
+.model ndrive npn(is=60f bf=110 ikf=.25 vaf=120 rb=6 re=.21 rc=.8 cje=30p cjc=9p tf=6n)
+.model fast d(is=2n n=1.78 rs=.6 cjo=2p tt=5n)
+.model rect d(is=14n rs=.11 n=1.6 cjo=18p tt=380n)
+.model damper d(is=25n n=1.51 rs=.093 cjo=20p tt=95n)
+.model hvrect d(is=9n n=28 rs=1800 cjo=1p tt=65n)
+.model z6 d(is=1n n=1.57 bv=6.8 ibv=2m rs=6)
+.model z20 d(is=2n n=1.6 bv=20 ibv=1m rs=7)
+.model z11 d(is=2n n=1.6 bv=11.85 ibv=2m rs=4)
+* One color path, with red reference designators. See unit map in run.py.
+* S1 is the shared base clamp. No ideal dependent source across the gain path.
+.subckt VIDEO vin lv bh s1 k params: drv=82 trim=2500 boost=1.5n
+R101 lv base 120k
+R102 vin base 4.7k
+C101 vin base 47p
+R103 vin 0 5.6k
+Q101 c base e n454
+R110 e split 68
+R104 split 0 1k
+C102 split 0 68p
+R105 lv c 1.5k
+R109 c b2 680
+R106 b2 0 2.2k
+Q102 c2 b2 send p673
+R107 c2 0 15
+R108 lv send 390
+D101 send lv fast
+R_n105 send wiper {drv}
+C_n105 send wiper {boost}
+R_n108 wiper ek 150
+R_n111 ek cut 1k
+R_n114 cut 0 {trim}
+Q_n102 ck s1 ek n1514
+R_n117 bh ck 10k
+R_n120 ck k 3.3k
+Cgun k 0 6p
+Rgun k 0 220meg
+.ends
+.subckt LIMIT lv limitbase fly s1
+R307 lv s1 560
+R308 lv limitbase 10k
+R309 limitbase 0 10k
+C301 limitbase 0 3.3u ic=6
+Q303 0 limitbase s1 p673
+R310 fly blankbase 330
+Q304 s1 blankbase 0 n454
+.ends

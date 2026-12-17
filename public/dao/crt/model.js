@@ -1,3 +1,7 @@
+import { choke, heater, flyback, rim } from './magnetics.js';
+import { installYoke, traceDeflection } from './coils.js';
+import { pins as coilPins } from './windings.js';
+import { surfaceMaterial, finishOf, linear } from './studio.js';
 import { boards, parts, headers, headerKey, resistance } from './boards.js';
 import { traces } from './traces.js';
 import { routes, clamp } from './circuit.js';
@@ -81,15 +85,7 @@ export function assemble(root, picture) {
     beam = group('Beam', 11);
   function mat(col, alpha = 1, shine = 34) {
     const key = col + ':' + alpha + ':' + shine;
-    return (mats[key] ??= new T.MeshPhongMaterial({
-      color: col,
-      shininess: shine,
-      specular: 0x21242a,
-      side: T.DoubleSide,
-      transparent: alpha < 1,
-      opacity: alpha,
-      depthWrite: alpha === 1,
-    }));
+    return (mats[key] ??= surfaceMaterial(col, finishOf(col), alpha));
   }
   function mesh(g, geometry, m) {
     return add(g, new T.Mesh(geometry, m));
@@ -97,8 +93,9 @@ export function assemble(root, picture) {
   const scratch = new T.Object3D(),
     slots = new Map();
   function item(g, type, color, pos, scale, axis = plus, key = '') {
-    const id = g.name + type;
-    if (!batches.has(id)) batches.set(id, { g, type, a: [] });
+    const finish = finishOf(color);
+    const id = g.name + type + finish;
+    if (!batches.has(id)) batches.set(id, { g, type, finish, a: [] });
     scratch.position.set(...pos);
     scratch.scale.set(...scale);
     scratch.quaternion.setFromUnitVectors(unit, V(...axis).normalize());
@@ -143,7 +140,10 @@ export function assemble(root, picture) {
       mat(c, 1, 22),
     );
     if (tag) {
-      o.material = o.material.clone();
+      o.material = surfaceMaterial(
+        c,
+        tag === 'ground' && c === steel ? 'steel' : 'jacket',
+      );
       o.userData = { route: tag };
       wires.push({ o, curve, tag, c });
       picks.push(o);
@@ -402,22 +402,31 @@ export function assemble(root, picture) {
   // In-line cathodes, ceramic supports, grids, common lens and getter.
   for (let i = 0; i < 3; i++) {
     let x = (i - 1) * 6.7;
-    tube(gun, [x, 0, -344], 2.5, 22, porcelain, front);
-    for (let j = 0; j < 22; j++)
-      tube(gun, [x, 0, -351 + j * 0.585], 1.65, 0.34, copper, front);
+    const insulator = mesh(
+      gun,
+      new T.CylinderGeometry(
+        2.5,
+        2.5,
+        22,
+        40,
+        1,
+        true,
+        Math.PI * 0.98,
+        Math.PI * 1.35,
+      ),
+      mat(porcelain),
+    );
+    insulator.rotation.x = Math.PI / 2;
+    insulator.position.set(x, 0, -344);
+    diodes.push(heater(gun, x));
+    ring(gun, [x, 0, -354], 2.21, 0.33, porcelain);
+    ring(gun, [x, 0, -335], 2.21, 0.33, porcelain);
     for (let j = 0; j < 6; j++) {
       tube(gun, [x, 0, -333 + j * 8], 3.1, 4.1, j % 2 ? steel : brass, front);
       tube(gun, [x, 0, -330.8 + j * 8], 1.6, 0.35, rubber, front);
     }
     rod(gun, [x, -1, -356], [x, -6, -369], 0.44, brass);
     anchor(gun, ['V01.RK', 'V01.GK', 'V01.BK'][i], [x, 0, -343]);
-    const filament = mesh(
-      gun,
-      new T.SphereGeometry(1.9, 12, 8),
-      new T.MeshBasicMaterial({ color: 0xff973c }),
-    );
-    filament.position.set(x, 0, -332);
-    diodes.push(filament);
   }
   for (let y of [-7, 7]) box(gun, [0, y, -319], [18, 1.7, 68], porcelain);
   for (let i = 0; i < 4; i++) {
@@ -430,53 +439,8 @@ export function assemble(root, picture) {
     const a = (i * tau) / 12;
     tube(gun, [10 * Math.cos(a), 10 * Math.sin(a), -374], 0.85, 20, tin, front);
   }
-  // The yoke has two opposed pairs of saddle windings, ferrite and clamp rings.
-  skin(
-    yoke,
-    [
-      [67, 64, -193, 2],
-      [69, 65, -201, 2],
-      [57, 55, -205, 2],
-      [35, 35, -236, 2],
-      [24, 24, -259, 2],
-    ],
-    0x55321d,
-  );
-  for (let i = 0; i < 64; i++) {
-    let a = (i * tau) / 64;
-    const pts = Array.from({ length: 8 }, (_, j) => {
-      let f = j / 7,
-        r = 64 - 38 * f + 2 * Math.sin(pi * f);
-      return [r * Math.cos(a), r * Math.sin(a), -201 - 53 * f];
-    });
-    for (let j = 0; j < 7; j++)
-      rod(yoke, pts[j], pts[j + 1], 1.18, i % 5 ? 0xb96931 : 0xd8984c);
-  }
-  for (let side of [-1, 1])
-    for (let k = 0; k < 2; k++)
-      for (let j = 0; j < 13; j++) {
-        const a = (k * pi) / 2 + (side === 1 ? pi : 0),
-          span = 0.55 + j * 0.014;
-        let path = [];
-        for (let n = 0; n < 32; n++) {
-          const t = (n * tau) / 32,
-            th = a + span * Math.sin(t),
-            f = 0.5 + 0.5 * Math.cos(t),
-            r = 30 + f * 43 + j * 0.28;
-          path.push([
-            r * Math.cos(th),
-            r * Math.sin(th),
-            -253 + f * 53 - j * 0.15,
-          ]);
-        }
-        for (let n = 0; n < 32; n++)
-          rod(yoke, path[n], path[(n + 1) % 32], 0.84, k ? 0xd47d3a : 0xb45825);
-      }
+  const winding = installYoke(yoke, { skin, ring, box, tube, anchor, picks });
   for (let [z, r, rim, c] of [
-    [-195, 68, 4, porcelain],
-    [-222, 57, 4, iron],
-    [-230, 51, 5, iron],
-    [-251, 31, 4, porcelain],
     [-262, 23, 3, tin],
     [-270, 22, 2, rubber],
     [-277, 22, 2, steel],
@@ -486,16 +450,11 @@ export function assemble(root, picture) {
     ring(yoke, [0, 0, z], r, rim, c);
   for (let j = 0; j < 4; j++) {
     const a = (j * pi) / 2;
-    box(
-      yoke,
-      [Math.cos(a) * 56, Math.sin(a) * 56, -219],
-      [9, 9, 17],
-      porcelain,
-    );
+    const at = (r, z) => [Math.cos(a) * r, Math.sin(a) * r, z];
+    rod(yoke, at(36, -248), at(78, -202), 1.64, 0x9a8460);
+    tube(yoke, at(79, -201), 2.6, 4.7, tin, front);
+    tube(yoke, at(37, -246), 2.75, 4.2, brass, front);
   }
-  anchor(yoke, 'DY01.H', [50, 9, -224]);
-  anchor(yoke, 'DY01.V', [-50, 9, -224]);
-
   // Populate both circuit boards from the annotated placement table. Every
   // instanced component retains its board-scoped identity for picking.
   const coord = (b, x, y, h = 0) =>
@@ -633,9 +592,10 @@ export function assemble(root, picture) {
           pin(24 * Math.cos((i * tau) / 10), 24 * Math.sin((i * tau) / 10));
       } else if (id.startsWith('T') || id.startsWith('L')) {
         let r = id === 'L901' || id === 'T503' ? 12 : id === 'T501' ? 8 : 4;
-        bx(0, 0, r + 2, 2 * r, 2 * r, 1.9 * r, iron);
-        for (let j = 0; j < 11; j++)
-          dot(0, 0, 3 + j * r * 0.15, r * 1.08, r * 0.12, copper);
+        dot(0, 0, r + 2, r * 0.98, 1.9 * r, iron);
+        dot(0, 0, 2.45, r * 1.13, 0.78, 0x5a3523);
+        dot(0, 0, 3 + 1.64 * r, r * 1.12, 0.64, 0x5a3523);
+        choke(hardware, id, r, at, picks, key);
         bx(0, 0, 2 * r + 2, 2 * r, 4, 2, iron);
         for (let j of [-1, 1])
           for (let k of [-1, 1]) pin(j * r * 0.75, k * r * 0.75);
@@ -804,11 +764,12 @@ export function assemble(root, picture) {
       ])
         a.push(...point(u, v, side ? -2.38 : 0.01));
       const t = new T.CanvasTexture(side ? reverse : tex);
-      t.anisotropy = 4;
+      t.anisotropy = 8;
+      t.encoding = T.sRGBEncoding;
       mesh(
         g,
         buffer(a, [0, 1, 1, 1, 1, 0, 0, 0], [0, 1, 2, 0, 2, 3]),
-        new T.MeshPhongMaterial({ map: t, side: T.DoubleSide, shininess: 9 }),
+        surfaceMaterial(0xffffff, 'phenolic', 1, t),
       );
     }
   }
@@ -950,7 +911,7 @@ export function assemble(root, picture) {
     link(
       v ? 'vertical' : 'horizontal',
       terminal(['Q5', 'Q3', 'Q4', 'Q1'][j]),
-      [yoke, [v ? -46 : 46, 7 + j * 2, -224]],
+      [yoke, coilPins[['Q5', 'Q3', 'Q4', 'Q1'][j]]],
       [
         [-126 + j * 3, -119, -325],
         [-103 + j * 4, -61, -268],
@@ -1110,7 +1071,7 @@ export function assemble(root, picture) {
       g,
       new T.InstancedMesh(
         geo[type],
-        new T.MeshPhongMaterial({ shininess: 41, specular: 0x1f2224 }),
+        surfaceMaterial(0xffffff, batch.finish),
         a.length,
       ),
     );
@@ -1118,7 +1079,7 @@ export function assemble(root, picture) {
     q.userData.instances = a;
     a.forEach((v, i) => {
       q.setMatrixAt(i, v.matrix);
-      q.setColorAt(i, new T.Color(v.color));
+      q.setColorAt(i, linear(v.color));
     });
     picks.push(q);
     batch.q = q;
@@ -1172,6 +1133,14 @@ export function assemble(root, picture) {
       o.userData.pin = pin;
     }
   }
+  const transformer = add(root, new T.Group()),
+    degausser = add(root, new T.Group());
+  let windTransformer;
+  function peel(depth) {
+    if (!windTransformer)
+      windTransformer = flyback(transformer, coord(0, 1276, 770), picks);
+    windTransformer(depth);
+  }
   function configure(t, separate, section, kind) {
     if (
       progress === t &&
@@ -1180,6 +1149,11 @@ export function assemble(root, picture) {
       kind === layer
     )
       return;
+    degausser.visible = kind === 'rim';
+    if (degausser.visible && !degausser.children.length)
+      rim(degausser, path, picks);
+    transformer.visible = kind === 'flyback';
+    if (transformer.visible && !windTransformer) peel(2);
     const shifted = spread !== separate;
     progress = t;
     spread = separate;
@@ -1204,7 +1178,9 @@ export function assemble(root, picture) {
       if (kind === 'board' && g !== base && g !== devices) g.visible = false;
       if (kind === 'socket' && g !== neck) g.visible = false;
       if (kind === 'gun' && ![4, 11].includes(n)) g.visible = false;
+      if (['yoke', 'saddle'].includes(kind) && g !== yoke) g.visible = false;
       if (kind === 'mask' && ![2].includes(n)) g.visible = false;
+      if (kind === 'flyback' || kind === 'rim') g.visible = false;
     }
     for (const { q, a, g } of batches.values())
       q.count = Math.floor(a.length * clamp(t * 12 - g.userData.no));
@@ -1245,25 +1221,27 @@ export function assemble(root, picture) {
     if (!target) return;
     target.slot.rotation[target.b ? 'z' : 'y'] = (fraction - 0.5) * pi * 1.55;
   }
-  function update(a, s, time, showBeam) {
+  function update(a, s, time, showBeam, glassOnly = false) {
+    highlight.visible = !glassOnly;
+    winding.update(layer, progress, route, a.controls.open);
     const c = a.controls;
-    diodes.forEach((o) =>
-      o.material.color.setRGB(1, 0.32, 0.057).multiplyScalar(a.heat ** 3),
-    );
+    diodes.forEach((o) => (o.material.emissiveIntensity = 2.7 * a.heat ** 4));
     wires.forEach(({ tag, o, c: color, curve }, i) => {
       let match = tag === route;
       const cut = c.open.has(tag);
-      o.material.color.set(cut ? 0x232527 : color);
-      o.material.emissive.set(match && !cut ? 0x944619 : 0);
+      o.material.color.set(cut ? 0x232527 : color).convertSRGBToLinear();
+      o.material.emissive
+        .set(match && !cut ? 0x944619 : 0)
+        .convertSRGBToLinear();
       const v = pulses[i];
-      v.visible = match && !cut && c.power && progress === 1;
+      v.visible = !glassOnly && match && !cut && c.power && progress === 1;
       if (v.visible) {
         curve.getPoint((time * 0.42 + i * 0.143) % 1, v.position);
         v.renderOrder = 18;
       }
     });
     const pin = registry[selected];
-    pickHalo.visible = !!pin && pin.g.visible;
+    pickHalo.visible = !glassOnly && !!pin && pin.g.visible;
     if (pickHalo.visible) {
       pickHalo.position.copy(pin.pos).add(pin.g.position);
       pickHalo.rotation.x = pin.g === devices ? pi / 2 : 0;
@@ -1297,9 +1275,9 @@ export function assemble(root, picture) {
       const attr = rays[j].geometry.attributes.position;
       for (let i = 0; i < 55; i++) {
         const z = -340 - 156 * spread + ((tz + 340 + 156 * spread) * i) / 54;
-        const dist = clamp((z + 235 + 56 * spread) / (tz + 235 + 56 * spread));
-        const f = dist < 0.1 ? dist ** 2 / 0.19 : (dist - 0.05) / 0.95;
-        attr.setXYZ(i, (j - 1) * 6.7 * (1 - f) + tx * f, ty * f, z);
+        const end = tz - 156 * spread;
+        const [fx, fy] = traceDeflection(-340 + ((end + 340) * i) / 54, end);
+        attr.setXYZ(i, (j - 1) * 6.7 * (1 - fx) + tx * fx, ty * fy, z);
       }
       attr.needsUpdate = true;
       targets[j].position.set(tx, ty, tz);
@@ -1314,12 +1292,14 @@ export function assemble(root, picture) {
     update,
     configure,
     picks,
+    peel,
     registry,
     wires,
     pictureMesh,
     parts,
     batches,
     counts: {
+      windings: winding.stats,
       footprints: boards.flat().length,
       instances: Array.from(batches.values()).reduce(
         (s, v) => s + v.a.length,

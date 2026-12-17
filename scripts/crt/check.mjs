@@ -7,7 +7,29 @@ import {
   headers,
 } from '../../public/dao/crt/boards.js';
 import { traces } from '../../public/dao/crt/traces.js';
-import { ladder as k, voltageNodes } from '../../public/dao/crt/amplifier.js';
+import { transfer } from '../../public/dao/crt/amplifier.js';
+import { defaults } from '../../public/dao/crt/circuit.js';
+import { benchTrace } from '../../public/dao/crt/benchTrace.js';
+import { spiceGrid } from '../../public/dao/crt/spiceGrid.js';
+import {
+  p22,
+  impulse,
+  residual,
+  integrate,
+} from '../../public/dao/crt/phosphor.js';
+import {
+  windings,
+  windingStats,
+  bending,
+} from '../../public/dao/crt/windings.js';
+import {
+  reference,
+  loadSequence,
+  cathodes,
+  picture,
+  selectCapture,
+} from '../../public/dao/crt/reference.js';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 assert.equal(boards.flat().length, Object.keys(parts).length);
 for (const key of Object.values(routes)
@@ -36,15 +58,120 @@ for (const [j, b] of boards.entries())
     );
 assert.ok(traces[0].length > 390 && traces[1].length >= 45);
 assert.ok(parts['neck.X102'] !== parts['main.X102']);
-// Independent KCL residuals, including transistor base current.
-for (const [i, n] of voltageNodes.entries()) {
-  const ib = n.base - 0.635 > 0 ? (n.base - 0.635) / ((k.beta + 1) * 1068) : 0;
-  const err1 = (12 - n.base) / 120000 + ((4 * i) / 255 - n.base) / 4700 - ib;
-  const err2 =
-    (12 - n.collector) / 1500 - (n.collector - n.follower) / 680 - k.beta * ib;
-  assert.ok(Math.abs(err1) < 1e-13 && Math.abs(err2) < 1e-13);
-  if (i) assert.ok(n.send <= voltageNodes[i - 1].send + 1e-7);
+// Independent DC points and the inventory on drawing 00-4147-04.
+assert.deepEqual(
+  benchTrace.devices,
+  [...Object.keys(parts).filter((k) => /\.X\d+$/.test(k)), 'X01', 'X04'].sort(),
+);
+assert.equal(benchTrace.devices.length, 23);
+assert.equal(spiceGrid.samples.length, 19866 * 3);
+const neutral = defaults();
+for (const [input, base, send, k] of [
+  [0, 0.452, 6.817, 179.035],
+  [2, 2.339, 5.723, 137.136],
+  [4, 4.216, 4.524, 87.486],
+]) {
+  const node = transfer(0, (255 * input) / 4, neutral);
+  assert.ok(
+    Math.abs(node.dc - k) < 0.001 &&
+      Math.abs(node.base - base) < 0.001 &&
+      Math.abs(node.send - send) < 0.001,
+  );
 }
+for (let j = 0; j < 3; j++) {
+  let last = Infinity;
+  for (let i = 0; i < 256; i++) {
+    let v = transfer(j, i, neutral).cathode;
+    assert.ok(v <= last + 1e-6);
+    last = v;
+  }
+}
+const stats = benchTrace.stats;
+assert.ok(
+  Math.abs(stats['v(rail)'][1] - 120) < 2 &&
+    Math.abs(stats['v(neck)'][1] - 180) < 3,
+);
+assert.ok(
+  Math.abs(stats['v(eht)'][1] - 24000) < 1500 && stats['v(hot)'][2] > 600,
+);
+for (const code of ['i(lhtop)', 'i(lv1)'])
+  assert.ok(stats[code][0] < 0 && stats[code][2] > 0);
+const deck = readFileSync(
+  new URL('./spice/chassis.cir', import.meta.url),
+  'utf8',
+);
+const [_, rh, rv] = deck.match(/\.param RH=([\d.]+) RV=([\d.]+)/);
+assert.ok(
+  Math.abs(windingStats.H.ohms * 2 - rh) < 1e-5 &&
+    Math.abs(windingStats.V.ohms / 2 - rv) < 1e-5,
+);
+for (const { path, axis, turns } of windings) {
+  assert.equal(path.length, turns * (axis === 'H' ? 48 : 20) + 1);
+  assert.ok(path.flat().every(Number.isFinite));
+}
+for (const axis of ['H', 'V']) {
+  const fn = bending(axis);
+  assert.equal(Math.abs(fn(-342, 28)), 0);
+  assert.equal(fn(28, 28), 1);
+  assert.ok(fn(-150, 28) > 0 && fn(-150, 28) < 1);
+  const [x, y] = windingStats[axis].field.map(Math.abs);
+  assert.ok(axis === 'H' ? y > 10 * x : x > 10 * y);
+}
+for (const tau of p22)
+  assert.ok(Math.abs(impulse(tau, tau) - 1 / Math.E) < 1e-12);
+assert.ok(
+  impulse(0.001, p22[0]) < 0.01 &&
+    impulse(0.0001, p22[0]) > impulse(0.0001, p22[1]),
+);
+assert.ok(residual(modes[5]).every((v) => v < 1e-30));
+assert.equal(integrate(0, 255, 0.5), 186);
+// Decode all samples exactly as the browser does, then compare the live
+// transfer to moving waveforms withheld from the gray staircase.
+const binary = readFileSync(
+  new URL('../../public/dao/crt/media/one-sky.g07', import.meta.url),
+);
+globalThis.crtAssets = {
+  './media/one-sky.g07':
+    'data:application/octet-stream;base64,' + binary.toString('base64'),
+};
+assert.ok(await loadSequence());
+assert.equal(reference.length, 48);
+const signal = new Chassis(),
+  capture = new Chassis();
+signal.state(1);
+capture.state(1);
+capture.capture = cathodes;
+let errors = [0, 0, 0],
+  square = 0,
+  samples = 0;
+const digests = new Set();
+for (let frame = 0; frame < reference.length; frame++) {
+  selectCapture(frame);
+  digests.add(createHash('sha256').update(cathodes).digest('hex'));
+  assert.ok(Math.abs(reference.seconds - (90 + frame) / 24) < 1e-6);
+  for (const a of [signal, capture])
+    a.process(picture, frame / 24, 1 / 24, true);
+  for (let i = 0; i < signal.pixels.length; i += 4) {
+    samples++;
+    for (let j = 0; j < 3; j++) {
+      const err = signal.pixels[i + j] - capture.pixels[i + j];
+      errors[j] += Math.abs(err);
+      square += err * err;
+    }
+  }
+}
+assert.equal(digests.size, 48);
+const mae = errors.map((e) => e / samples);
+assert.ok(mae.every((e) => e < 6));
+console.log(
+  JSON.stringify({
+    steps: reference.steps,
+    rasters: digests.size,
+    samples,
+    mae,
+    rmse: Math.sqrt(square / (3 * samples)),
+  }),
+);
 function run(c, raw, t = 0, force = true) {
   c.state(1 / 60);
   c.process(raw, t, 1 / 60, force);
@@ -85,7 +212,9 @@ for (const [j, key] of ['redCut', 'greenCut', 'blueCut'].entries()) {
   const a = new Chassis();
   a.controls[key] = 4900;
   const pix = run(a, input);
-  assert.ok(pix[idx + j] < 205 && pix[idx + ((j + 1) % 3)] > 235);
+  assert.ok(
+    Math.abs(pix[idx + j] - 233) <= 1 && pix[idx + ((j + 1) % 3)] > 250,
+  );
 }
 for (const name of [
   'output',
@@ -134,5 +263,5 @@ const html = readFileSync(
 );
 assert.ok(!html.includes('<video') && !html.includes('src="https://'));
 console.log(
-  'Passed · 314 placements · 450 contours · 256 KCL samples · RGB isolation · blanking · load and trip · 8 scan modes',
+  'Passed · 314 placements · 450 contours · 23 BJTs · 19,866 DC points · 48 SPICE rasters · winding field · P22 decay · RGB isolation · blanking · load and trip · 8 scan modes',
 );

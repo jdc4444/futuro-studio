@@ -46,6 +46,9 @@ body {
   font-weight: 500;
   -webkit-font-smoothing: antialiased;
 }
+body.light #stage {
+  background: radial-gradient(ellipse at 48% 42%, #fcfbf8, #dedbd4);
+}
 body.panel {
   --aside: var(--side);
 }
@@ -93,6 +96,12 @@ button:disabled {
 option {
   background: var(--back);
   color: var(--fg);
+}
+button svg,
+a svg,
+button svg *,
+a svg * {
+  pointer-events: none;
 }
 svg {
   display: block;
@@ -159,6 +168,12 @@ h2 {
   inset: 0;
   width: 100%;
   height: 100%;
+  background: radial-gradient(
+    ellipse at 48% 42%,
+    #292c2b,
+    #111315 63%,
+    #0d0e10
+  );
   touch-action: none;
   outline: 0;
   cursor: grab;
@@ -185,7 +200,7 @@ main {
   min-height: 20px;
 }
 #transport {
-  width: min(calc(100% - 44px), 840px);
+  width: min(calc(100% - 44px), 1015px);
   margin: 9px auto 0;
   pointer-events: auto;
 }
@@ -389,7 +404,7 @@ input[type='search'] {
   width: 100%;
   padding: 8px 0;
 }
-#matches button,
+#partResults button,
 #steps button,
 #references a {
   display: block;
@@ -553,7 +568,7 @@ input[type='search'] {
   #views {
     gap: 1px 5px;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
   #views button {
     font-size: 12px;
@@ -621,4 +636,50 @@ body.detail .topbar {
 }
 #tip {
   font-weight: 540;
+}
+#scopeMode {
+  width: 100%;
+  margin: 7px 0 0;
+  font-size: 13px;
+}
+#traceUnits,
+#solveNote {
+  color: var(--low);
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+#traceUnits:not(:empty) {
+  margin: 0 0 10px;
+}
+#scope .stack {
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+#scope .stack button {
+  padding: 7px 9px;
+}
+#solved {
+  color: var(--gold);
+}
+input:disabled {
+  opacity: 0.48;
+}
+
+#peel {
+  pointer-events: auto;
+  color: var(--gold);
+  font-size: 12px;
+  margin-bottom: 3px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+}
+@media (max-width: 760px) {
+  #views button:nth-last-child(2) {
+    grid-column: 2;
+  }
+  #views button:last-child {
+    grid-column: 3;
+  }
 }

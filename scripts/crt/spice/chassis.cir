@@ -1,0 +1,192 @@
+Electrohome G07-CB0 -- reconstructed circuit bench, drawing 00-4147-04
+.include devices.lib
+* Clocks and three staircase test sources. 6.144 MHz / 384 / 264.
+Vred ir 0 pulse(0 4 16u 80n 80n 23.4u 62.5u)
+Vgreen ig 0 pulse(0 4 22u 80n 80n 23.4u 62.5u)
+Vblue ib 0 pulse(0 4 28u 80n 80n 23.4u 62.5u)
+Vhs hsp 0 pulse(0 4 4.65u 80n 80n 4.6u 62.5u)
+Vvs vsp 0 pulse(0 4 14m 1u 1u 190u 16.5m)
+* Alternate negative sync inputs are terminated and inactive.
+R318 hsp 0 10k
+R319 vsp 0 10k
+R301 hsp hb 2.2k
+R302 lv hs 2.2k
+Q301 hs hb he n454
+R303 he 0 390
+R304 vsp vb 2.2k
+R305 lv vs 2.2k
+Q302 vs vb ve n454
+R306 ve 0 390
+R312 0 hnb 2.2k
+R313 lv hnc 4.7k
+R314 hne 0 390
+Q305 hnc hnb hne n454
+R315 0 vnb 2.2k
+R316 lv vnc 4.7k
+R317 vne 0 390
+Q306 vnc vnb vne n454
+C303 hnc hsp .1u
+C304 vnc vsp .1u
+* Mains, bridge, reservoir and regulator. 120 V RMS isolated source.
+Vline mains 0 sin(0 169.7 60 0 0 60)
+* Galvanic isolation via an ideal source across the two bridge legs.
+Eiso ac zero mains 0 1
+Rleak zero 0 20meg
+R902 ac lin 2.7
+L901 lin fuse 600u
+RF902 fuse leg .14
+D901 leg raw rect
+D902 zero raw rect
+D903 0 leg rect
+D904 0 zero rect
+C902 leg raw 10n
+C903 raw 0 10n
+C904 raw 0 600u ic=145
+R904 raw pre 10k
+R903 raw b3 4.7
+RFR901 pre drv 220
+C905 pre 0 10u ic=121
+Q901 b3 drv b2 ndrive
+QX04 b3 b2 rail npass
+R01 b3 rail 220
+R905 drv err 18k
+R906 err zref 150k
+R907 zref sample 33k
+Q902 err sample zref ndrive
+D905 0 zref z6
+R908 rail pot 47k
+R912 rail pot 820k
+R909a pot sample 1645
+R909b sample foot 355
+R910 foot 0 2.74k
+C906 pot err 1.5n
+C907 ac zero 47n
+C908 sample zref 10u ic=.65
+Rrail rail 0 470
+Crail rail 0 2.2u ic=120
+* Heater of the degauss thermistor approximated by the cold/hot resistance.
+Bptc leg dem I=V(leg,dem)/(15+2400*(1-exp(-time/.32)))
+L01 dem coil 18m
+Rdgc coil zero 18
+* Horizontal and vertical lock macro. No transistor diagram for HA11244 is
+* published in the 2-page data. External oscillator pins are behavioral.
+Vtiming pulse 0 pulse(0 1 40u 100n 100n 22.5u 62.5u)
+Bpin10 hd 0 V=V(pulse)*V(lv)*(V(stop)>.715?1:0)
+R505 hd hbase 1.5k
+R506 hbase 0 560
+Q501 hpri hbase 0 n501
+R511 rail vdrv 8.2k
+C511 vdrv 0 47u ic=93
+R510 hpri snub 5.6k
+C509 snub 0 470p
+C510 vdrv 0 4.7n
+RT501 vdrv hcoil 38
+LT501p hcoil hpri 15m
+LT501s sec 0 60u
+KT501 LT501p LT501s .992
+Rsec sec hotbase 1.6
+Dbase 0 hotbase damper
+* estimated driver avalanche knee
+Dclamp 0 hpri dampLimit
+.model dampLimit d(is=5n n=2 bv=198 ibv=5m rs=12)
+QX01 hot hotbase 0 nhot
+Dfly 0 hot damper
+C01 hot 0 100p
+C512 hot 0 2n
+C513 hot 0 8n
+C514 hot 0 2n
+C531 hot 0 1.5n
+C532 hot 0 2n
+* Transformer magnetizing branch, HV, heater, neck and auxiliary windings.
+Rpri rail drive 1.6
+LT502p drive hot 3.25m
+LT502e 0 hvac 4.15
+LT502a 0 aux 10.8u
+LT502b rail boost 29u
+LT502h 0 filament 1.66u
+KT502a LT502p LT502e .989
+KT502b LT502p LT502a .989
+KT502c LT502p LT502b .989
+KT502d LT502p LT502h .989
+Kea LT502e LT502a .985
+Keb LT502e LT502b .985
+Keh LT502e LT502h .985
+Kab LT502a LT502b .985
+Kah LT502a LT502h .985
+Kbh LT502b LT502h .985
+Dhv hvac eht hvrect
+Cglass eht 0 1.3n ic=23500
+Rfocus eht 0 130meg
+Bbeam eht 0 I=1.6e-5+0.00028*(max(0,(174-V(kr))/91)^2.25+max(0,(174-V(kg))/91)^2.25+max(0,(174-V(kb))/91)^2.25)
+Rh filament 0 10.5
+D503 boost feed damper
+Rboost feed bh 4.5
+R514 boost rail 820
+C523 bh 0 1u ic=180
+L101 bh neck 68u
+C107 neck 0 10u ic=180
+D504 aux feed24 damper
+R522 feed24 vert 4.7
+C521 vert 0 1000u ic=25
+Rvolt vert 0 600
+* Horizontal reference locked to external sync. Control IC is a macro.
+* Regulated sync-chip supply, 12 V bias from the auxiliary rail.
+R509 rail lv 10k
+R520 vert lv 220
+D505 0 lv z11
+C520 lv 0 3.3u ic=12
+* Shutdown and clamp.
+R703 rail xp 39k
+R704 xp 0 7.68k
+D701 trip xp z20
+C701 trip 0 100u ic=0
+R701 trip 0 4.7k
+Q701 stop trip 0 n454
+R533 stop 0 4.7k
+* X701 sinks the oscillator run pin on overvoltage.
+Rrun lv stop 47k
+* Horizontal deflection pair and S correction.
+L503 hot hw 125u
+L502 hw hw2 76u
+R528 hw hw2 390
+C515 hw2 hreturn .53u ic=120
+RHtop hreturn ht {RH}
+LHtop ht 0 2.21m
+RHbot hreturn hbott {RH}
+LHbot hbott 0 2.21m
+KH LHtop LHbot .4
+* Complementary operation with two NPNs and a capacitively coupled load.
+Vvert ramp 0 pulse(-1 1 0 14m 2.48m 1u 16.5m)
+Bpin1 drivev 0 V=V(vert)*.5+6.5*V(ramp)
+R413 drivev ub 680
+Q401 vert ub ue n478
+R420 ue vy 5.6
+D401 vy ub fast
+Bbottom low 0 V=.64+.22*tanh((V(vy)-V(drivev))/.3)
+R416 low lb 82
+Q402 vy lb 0 n478
+C411 vy vp 100u ic=12
+RV1 vp v1 {RV}
+LV1 v1 tap 16m
+RV2 tap v2 {RV}
+LV2 v2 sense 16m
+KV LV1 LV2 .35
+R410 sense 0 6.8
+R409 sense vc 68
+R408 vc 0 100
+* Blank on horizontal return, shared clamp, independent cathodes.
+Vreturn fly 0 pulse(0 4 .04u 75n 75n 15u 62.5u)
+Xlim lv bias fly s1 LIMIT
+Xred ir lv neck s1 kr VIDEO
+Xgreen ig lv neck s1 kg VIDEO boost=1n
+Xblue ib lv neck s1 kb VIDEO boost=1.5n
+.param RH=5.169457 RV=27.13547
+.options method=gear maxord=2 reltol=.001 abstol=1n vntol=1u itl4=150
+.control
+set wr_singlescale
+set wr_vecnames
+tran 200n 18m 0 180n uic
+wrdata chassis.dat v(raw) v(rail) v(lv) v(vert) v(hot) v(eht) v(neck) v(kr) v(kg) v(kb) v(s1) v(hs) v(vs) v(trip) v(stop) i(LHtop) i(LV1) v(filament) v(hpri) v(vy) v(xred.send) v(xred.base)
+quit
+.endc
+.end

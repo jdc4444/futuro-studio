@@ -8,12 +8,17 @@ The request was to build the CRT to the detail of the CPU and Giza studies, incl
 
 The three sources are *One sky* and *The mirage* from the existing 15-second motion library, plus *Three summits* recorded from the [original morning camera path](../public/dao/drafts/paper/giza-dawn-03/index.html). The latter uses the original scene's WebAssembly renderer, 720 samples of its spline at 24 frames per second and no interface overlay. The Giza films are silent.
 
+The next request was to refine the surfaces and light, finish the windings and phosphor response, and push the simulation down to individual transistors. The Studio build has a live instrument and an independently computed two-second clip. Choose **Controls → Circuit → Play SPICE clip** or open `/dao/crt/?view=1&film=9`. Use **One sky** to return to the full film with live drive and cutoff.
+
 ## How to inspect the instrument
 
 - Drag to orbit. Shift-drag to pan. Pinch or scroll to zoom. Double-click to refit. Use **Glass** for the picture and **Phosphors** to resolve its stripes.
 - Try **Behind → Layer** to separate the faceplate, mask, funnel, yoke, gun, boards and harness. The flying leads interpolate between their two moving anchor points. **Controls → Build** plays or scrubs twelve assembly stages. **Dim** steps through materials, lines and points.
 - In **Section**, use **Controls → Circuit → Step line** or drag **Beam position**. A slowed highlight follows the scan. The beam paths and moving wire markers are illustrations. The three electron paths have no intrinsic color.
 - Try **White field → Circuit → Red · S2 → Open path**. The screen goes cyan. Restore the path. Find **neck.R105**, adjust the drive directly at its board location, then compare **neck.R114** for black level. **main.R105** is a separate resistor. The selected path can be opened as a group. A component with no assigned electrical behavior remains a drawing reference.
+- **Yoke** exposes the vertical windings. **Saddles** removes the ferrite and outer windings. **Flyback** opens the transformer. Use the button just above its name to work inward to the primary. **Degauss** shows the wire under the insulating wrap.
+- **Circuit** has a trace menu. RGB follows the displayed row. The P22 trace compares the three decay curves over one millisecond. Voltage and current traces replay a separate bench experiment with test pulses. **Instant** removes the dim guide image and locator and shows a single instant in the scan. The large dark area is expected.
+- **Picture → Lighting** selects Studio, Dark room or Workbench. The scene uses different metalness and roughness for sheet steel, tin, copper, enamel, rubber, phenolic and ceramic. The faceplate and chassis reflect the same studio sources. Lighting and reflectance are art-directed estimates.
 - **Picture** includes geometry, convergence, focus, drive, cutoff, interference and supply controls. The regulator trips above the simulated threshold. Lower the setting, then cycle power or choose **Reset all**. These are simulated controls. This study provides no live equipment servicing procedure.
 
 ## Picture formats
@@ -32,11 +37,37 @@ The historical settings compare the signals on one chassis. They do not reconstr
 
 ## Evidence and limits
 
-The [January 1981 Electrohome 54-7294-01 manual, pp. 11–13](https://www.arcade-museum.com/manuals-monitors/Electrohome-G0719-January-1981.pdf#page=11) supplies the SU-3032A and SU-1133A layouts and the 00-4147-04 schematic. The main board has 273 annotated positions and the neck board 41, including headers and jumper wires. A separate extraction produces 450 outlines of screened copper. Printed markings interrupt some traces, so **450 is a count of contours, not electrical nets**. Some values, package orientations and coordinates remain uncertain. The harness includes 34 deforming leads plus the degaussing loop and grounding spring. The connection checks verify continuity of the drawn endpoints while moving. They cannot verify the exact routing of a physical specimen.
+The [January 1981 Electrohome 54-7294-01 manual, pp. 11–13](https://www.arcade-museum.com/manuals-monitors/Electrohome-G0719-January-1981.pdf#page=11) supplies the SU-3032A and SU-1133A layouts and the 00-4147-04 schematic. The main board has 273 annotated positions and the neck board 41, including headers and jumper wires. A separate extraction produces 450 outlines of screened copper. Printed markings interrupt some traces, so **450 counts visible copper contours**. Some values, package orientations and coordinates remain uncertain. The harness includes 34 deforming leads plus the degaussing loop and grounding spring. The connection checks verify continuity of the drawn endpoints while moving. They cannot verify the exact routing of a physical specimen.
 
 The [later manual, parts list and layouts](https://www.thegeekpub.com/wp-content/uploads/2023/02/Electrohome-G07-13in-and-19in-Service-Manual.pdf#page=11) provides a second check. The drive pots use the parts-list 200 Ω range, while the January schematic shows 220 Ω. [Midway's service bulletin, p. 45](https://arcarc.xmission.com/PDF_Monitors/Bally%20Midways%20Trouble%20Shooting%20Monitors%20Part%202.pdf#page=48) distinguishes shielding by tube type. The modeled 19VJTP22 uses the external shield. The [in-line gun and mask diagrams](https://earlytelevision.org/pdf/sect_1a_article.pdf#page=6) and [RCA manufacturing account, section III](https://one-electron.com/Archives/Tube/RCA/RCA%20197-%20Color%20Television%20Picture%20Tube%20Manufacturing.pdf#page=34) guide the internal construction. Tube and envelope dimensions, lead bends, coil turns, mask pitch and materials are estimates.
 
-The video stage solves an approximate transistor front end at 256 input levels. The solver uses fixed transistor parameters. The neck transfer, cutoff, power, heater, protection, beam current, loading, focus, convergence and decay stages are reduced models. The fragment shader receives the resulting drive buffer, reconstructs the scan spot and integrates stripe coverage with distance. It never reads a video texture directly. The study has no complete transistor-level transient solve, calibrated phosphor measurements or verified pin-by-pin netlist. The [luminance artifact measurements by García-Pérez and Peli](https://pelilab.partners.org/papers/monitor/artifacts_cathode.pdf) illustrate why an actual display would need instrument measurements.
+### Magnetic geometry
+
+The yoke follows the saddle and toroid arrangement illustrated in [Hitachi's deflection-yoke patent](https://patents.google.com/patent/CA1128600A/en). The service manual gives no winding schedule for A29779-D. The model uses two parallel 72-turn saddles of 0.296 mm wire and two series 130-turn toroids of 0.115 mm wire. Their centerlines give 41.27 m and 32.70 m of copper, respectively. With a resistivity of 0.01724 Ω mm²/m, the pairs give 2.585 Ω and 54.271 Ω at 20 °C, excluding terminal exits. The SPICE deck uses those resistances. A midpoint Biot–Savart integral through the active turns gives the axial distribution of transverse field in air. The ray path integrates that distribution twice and normalizes deflection at the glass. This leaves the absolute landing position subject to the raster model. Ferrite saturation, hysteresis and off-axis aberrations would require further measurement.
+
+The T502 cutaway uses 88 primary turns, 5 auxiliary, 8 boost, 2 heater and 3,146 high-voltage turns in 11 sections. The turn ratios approximate the square roots of the modeled inductance ratios. The bobbin, insulation, terminal exits, heater helices, other board windings and 91-turn degaussing pack are reconstructions. The cutaway removes the potting to show these choices.
+
+### Phosphor response
+
+For the color comparisons the model takes the decay ranges in [Chakhovskoi et al., table I, p. 786](https://www.ece.ucdavis.edu/huntgroup/wp-content/uploads/sites/6/2015/10/15_JVST-B_Andrei_Phos_Select.pdf#page=2) as guidance. It interprets 200 µs red, 45 µs green and 35 µs blue as effective exponential time constants. The timing convention and single-exponential fit are assumptions. The exact mixture on this tube, its spectral power, aging and longer tails have not been measured. Early monochrome and neon modes have separate illustrative values.
+
+In the instantaneous view, each neighboring row contributes a Gaussian spot weighted by exp(−age/τ) in linear light. Age accounts for line frequency, horizontal position, interlace, vertical blanking and the previous scan. The ordinary view integrates emitted energy over a revisit period, applies spot and mask coverage, and converts back to display values. The fragment shader reads a buffer of post-amplifier intensities. The [luminance measurements by García-Pérez and Peli](https://pelilab.partners.org/papers/monitor/artifacts_cathode.pdf) illustrate the need for instrument measurements on an actual display.
+
+### Circuit and verification
+
+The [ngspice deck](../scripts/crt/spice/chassis.cir) and [device models](../scripts/crt/spice/devices.lib) represent all 23 discrete transistors on 00-4147-04. They include the two chassis devices X01 and X04, 18 on the main board and three on the socket board. The bench couples the bridge, reservoir, regulator, line output stage, transformer secondaries, heater load, yoke branches, vertical stage, blanking, RGB amplifiers, beam loading and protection. It uses estimated Gummel–Poon model cards and lumped equivalents for some passive networks. The [HA11244 data sheet, pp. 218–219](https://www.pilianidis.gr/images/sync_products/03-HA11244/03-ha11244.pdf#page=2) provides a block diagram and timing. The sync chip's internal transistors remain unknown. Fixed locked clocks and behavioral sources stand in for its oscillator, retrace and parts of the vertical drive. This model cannot predict sync acquisition or every fault in a physical chassis.
+
+| Experiment | Computed result |
+| --- | --- |
+| Test pulses, 18 ms | Mean B+ 119.43 V, video supply 180.80 V and EHT 24.00 kV over the final 16.5 ms. X01 peaks at 831.58 V. Heater RMS is 5.54 V in this model. |
+| Ground the run pin | Over the last 0.5 ms of a 2 ms test, peak saddle current falls from 0.880 A to 0.0067 A. Heater drive falls from 5.51 to 0.025 V RMS. |
+| Ground the red input | Red cathode swing falls from 91.53 V to 0.59 V. Green retains 84.35 V of its original 85.43 V swing. |
+| Independent gray staircase | Each of 256 input levels repeats 28 times in a coupled transient. Median black and white endpoints are 181.18 and 95.31 V. |
+| One sky, source frames 90–137 | 48 distinct voltage rasters, 40,002,543 adaptive steps, 3,096,576 picture positions, 9,289,728 sampled cathode voltages. |
+
+For each source frame ngspice integrates 40 blank lines and 224 active lines continuously, starting from the same warm initial conditions. Every 62.5 µs line has 384 sample periods at 6.144 MHz. The player uses 288 visible samples per line and reads the cathodes 76% into each sample. Consecutive solves do not carry component state across film frames. The two-second loop replays those states at the source's 24 fps. The three longer films use the live approximation. On first selection the browser decompresses the lossless difference stream. The first complete raster remains available if the stream cannot load.
+
+For live playback the browser interpolates 19,866 ngspice DC points across input voltage, drive resistance and cutoff resistance. The neutral transfer uses the separate gray staircase. Power, thermal behavior, fault controls, scan and loading in the interactive path are reduced models. With the same input bytes and nominal optical settings, the live and recorded rasters differ by a mean absolute 2.80 red, 2.13 green and 1.98 blue code values out of 255 before the glass shader. This compares two calculations. Independent validation would require a physical chassis, measured transistor curves, a winding survey and photodiode traces.
 
 ## Reproduction and checks
 
@@ -50,11 +81,26 @@ node scripts/crt/portable.mjs outputs/dao-crt/Dawn-on-glass.html
 node scripts/crt/browser.cjs http://127.0.0.1:49187/dao/crt/
 ENGINE=webkit node scripts/crt/browser.cjs http://127.0.0.1:49187/dao/crt/
 node scripts/crt/browser.cjs "file://$PWD/outputs/dao-crt/Dawn-on-glass.html"
+node scripts/crt/preview.cjs outputs/dao-crt/Dawn-on-glass.html
+node scripts/crt/film.cjs outputs/dao-crt/One-sky-SPICE.mp4 --solve
 node scripts/crt/film.cjs outputs/dao-crt/Dawn-at-Giza.mp4
 node scripts/crt/film.cjs outputs/dao-crt/Through-the-eras.mp4 --timeline
 ```
 
-Set `CRT_URL` for a different capture URL and `CRT_OUTPUT` for a separate test directory. The automated checks exercise the three films in all eight modes, scan parity, RGB isolation, supply protection and recovery, a directly adjusted trimmer, the ten camera views, probe search, assembly, exploded leads, a 390 × 844 viewport and gallery navigation. Geometry and contrast checks catch a blank camera even if its button works. A browser viewport is the extent of mobile testing.
+Set `CRT_URL` for a different capture URL and `CRT_OUTPUT` for a separate test directory. The automated checks exercise the three films in all eight modes, scan parity, RGB isolation, supply protection and recovery, a directly adjusted trimmer, all fourteen camera views, probe search, assembly, exploded leads, a 390 × 844 viewport and gallery navigation. Geometry and contrast checks catch a blank camera even if its button works. A browser viewport is the extent of mobile testing.
+
+The standalone file mounts its interface inside a shadow root so that a file viewer can apply its own styles and observe document changes without altering the player. The preview regression adds forced white host styles and a document observer that calls an element method on text nodes. It exercises Behind, Layer, seeking and background switching in a 501 × 863 viewport. The legacy page produces the reported error under this test. The revised artifact passes in Chromium and WebKit. This is a simulated preview host.
+
+To regenerate electrical results use ngspice 47 with XSPICE filesource support, Python with NumPy, and FFmpeg. Set `NGSPICE` to a custom binary path if necessary. The sequence command uses private temporary directories and resumes completed samples for matching source and generator hashes. The 48-field solve is the expensive part. Generated browser assets are already checked in.
+
+```sh
+python3 scripts/crt/spice/run.py all
+python3 scripts/crt/spice/calibrate.py
+python3 scripts/crt/spice/perturb.py
+python3 scripts/crt/spice/sequence.py --workers 6
+python3 scripts/crt/spice/pack.py
+node scripts/crt/check.mjs
+```
 
 The following optional regeneration commands replace checked-in assets. The January manual has SHA-256 `e1530e14e7a882ce373642c39dad0c6e9b3c5fd6e78277cdc9e8e333a08ef218`. The copper extractor needs Poppler, NumPy and OpenCV. The manual itself stays outside the site.
 
