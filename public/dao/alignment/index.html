@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Mathematics and culture · Dao</title>
+<style>
+@font-face{font-family:Raleway;src:url('/fonts/book-raleway.woff2');font-weight:100 900}
+:root{--bg:#fcfbf6;--fg:#252520;--muted:#575951;--rule:#d9d7cb;--panel:#f1efe7;--accent:#995213;--wall:#a52d21;--wire:#84857a;--strong:var(--fg);--proven:#157561;--dim-node:#b3b4a9;--byrne-blue:#265fa4;--byrne-red:#d64d3a;--byrne-gold:#d59921;--byrne-teal:#219179;--byrne-ink:var(--fg)}
+*{box-sizing:border-box}
+body{margin:auto;padding:0 3vw 30px;background:var(--bg);color:var(--fg);font:15px/1.55 Raleway,sans-serif;font-variant-numeric:lining-nums tabular-nums;max-width:1140px;overflow-wrap:anywhere}
+header,.controls,.caption-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header{padding:16px 0 12px;border-bottom:1px solid var(--rule);justify-content:space-between}
+header b{margin-right:auto;margin-left:12px}
+a,button,select,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button,select{background:none;border:1px solid var(--rule);border-radius:6px;padding:6px 9px;font-size:13px;cursor:pointer;max-width:100%}
+button:hover,button.active,button[aria-pressed=true]{background:var(--panel);border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.5}a{text-decoration:none}a:hover{color:var(--accent)}
+figure{margin:18px 0}figure[hidden]{display:none!important}
+.controls{margin:10px 0;font-size:13px}.thm-head{font-weight:600;margin:10px 0}
+.diagram{overflow:auto;margin:16px 0}.diagram svg{width:100%;display:block;max-height:65vh}
+.draggable{cursor:grab;touch-action:none}
+.readout{font-size:14px;padding:8px 0}.caption-bar{color:var(--muted);font-size:13px;padding:12px 0;border-top:1px solid var(--rule);justify-content:space-between}
+#context{margin:20px 0;color:var(--muted);font-size:13px;max-width:72ch}
+#valveDisplay>*{padding:10px 0;border-bottom:1px solid var(--rule)}
+body.zoom .diagram svg{min-width:860px;max-height:none!important}
+@media(max-width:660px){header b{font-size:13px}header select{order:3;width:100%}.controls{gap:5px}.diagram{margin:12px 0}body{font-size:14px}.controls button{font-size:12px}.pole-grid{display:block}}
+</style></head>
+<body>
+<header><a href="/dao/?index=1&amp;plates=studies">← Dao</a><b>Mathematics and culture</b>
+<select aria-label="Study" id="picker"><option value="mdl">Choice and compression</option><option value="kinship">Kinship operators</option><option value="sikidy">Sikidy and parity</option><option value="sona">Sona mirror curves</option><option value="sky-rhythm">The rhythm wheel</option><option value="osiris-ra">Sun and shadow</option><option value="winter-babel">Winter and transmission</option></select>
+<button id="zoom" aria-pressed="false">Enlarge</button><button id="previous" aria-label="Previous study">←</button><button id="forward" aria-label="Next study">→</button>
+</header>
+<figure class="plate" id="plate-mdl">
+    <div class="thm-head">Interactive Plate 1 &middot; 13-Claim MDL Bit-Budget &amp; Researcher Choice-Shopping Stress Test</div>
+    <div class="controls" id="mdlControls"></div>
+    <div class="controls">
+      <label for="mdlExtra">Extra post-hoc choice tax: <strong id="mdlExtraVal">+0</strong> bits</label>
+      <input id="mdlExtra" type="range" min="0" max="10" step="1" value="0">
+    </div>
+    <div class="diagram"><svg id="mdlSvg" viewBox="0 0 760 310" aria-label="MDL bit budget chart"></svg></div>
+    <div class="readout" id="mdlReadout"></div>
+    <div class="caption-bar"><span>Click any bar to inspect raw bits, choice menu penalty, S6 SNR physics, and mandatory S2 seam.</span><span>Gate: &Delta;L &ge; 10 bits &amp; p &le; 0.01</span></div>
+  </figure>
+<figure class="plate" id="plate-kinship">
+    <div class="thm-head">Interactive Plate 2 &middot; Stepped Indigenous Kinship Group Action &amp; Ambrym &harr; Three-Ticks S<sub>3</sub> Isomorphism</div>
+    <div class="controls" id="kinRoomBtns"></div>
+    <div class="controls">
+      <button type="button" id="kinStepC">Step C (Father &rarr; Child)</button>
+      <button type="button" id="kinStepM">Step M (Mother &rarr; Child)</button>
+      <button type="button" id="kinStepW">Step W (Spouse)</button>
+      <button type="button" id="kinComm">Test C&middot;M vs M&middot;C</button>
+      <button type="button" id="kinLoci">Marriage Loci (MBD / FZD / MMBDD)</button>
+      <button type="button" id="kinS3Toggle" style="display:none">Toggle S<sub>3</sub> Permutations</button>
+    </div>
+    <div class="diagram"><svg id="kinSvg" viewBox="0 0 700 320" aria-label="Stepped kinship group diagram"></svg></div>
+    <div class="readout" id="kinReadout"></div>
+    <div class="caption-bar"><span>Click any class circle to move Ego; compare abelian commutation (Kariera, Murngin) against dihedral inversion (Warlpiri D<sub>4</sub>, Ambrym S<sub>3</sub>).</span><span>White Closure Rarity (n=8): 1 in 2,728.4</span></div>
+  </figure>
+<figure class="plate" id="plate-sikidy">
+    <div class="thm-head">Interactive Plate 3 &middot; Live Sikidy / Raml (&Fopf;<sub>2</sub>)<sup>4</sup> XOR Processor &amp; Rule 90 Sierpi&nacute;ski Emergence</div>
+    <div class="controls">
+      <button type="button" id="sikCastBtn">Cast Random 16-Bit Mothers</button>
+      <button type="button" id="sikFlipBitBtn">Flip Mother 1 Row 1 (Verify Judge Parity Lock)</button>
+    </div>
+    <div class="diagram"><svg id="sikSvg" viewBox="0 0 760 280" aria-label="Sikidy 15+1 house XOR tableau and Rule 90 Sierpinski triangle"></svg></div>
+    <div class="readout" id="sikReadout"></div>
+    <div class="caption-bar"><span>Left: 15-house (+ House 16 Reconciler) Sikidy tableau (Flacourt 1661; Judge weight is ALWAYS even). Right: 32-step Rule 90 neighbor-XOR gasket.</span><span>65,536 / 65,536 Even Judges</span></div>
+  </figure>
+<figure class="plate" id="plate-sona">
+    <div class="thm-head">Interactive Plate 4 &middot; Chokwe Lusona Mirror-Billiard Eulerian Cord Tracer</div>
+    <div class="controls">
+      <label>Rows <em>R</em>: <strong id="sonaRVal">3</strong> <input id="sonaR" type="range" min="1" max="9" value="3"></label>
+      <label>Cols <em>C</em>: <strong id="sonaCVal">4</strong> <input id="sonaC" type="range" min="1" max="10" value="4"></label>
+      <button type="button" id="sonaPreset46">Load 4 &times; 6 Split Wall (gcd = 2)</button>
+      <button type="button" id="sonaWallBtn" aria-pressed="false">Insert Internal Chokwe Septum</button>
+    </div>
+    <div class="diagram"><svg id="sonaSvg" viewBox="0 0 700 280" aria-label="Chokwe sona mirror curve"></svg></div>
+    <div class="readout" id="sonaReadout"></div>
+    <div class="caption-bar"><span>Each distinct closed Eulerian loop is drawn in its own color; monolinear tour occurs iff loops == 1.</span><span>576 / 576 Grids Match gcd(R, C)</span></div>
+  </figure>
+<figure class="plate" id="plate-sky-rhythm">
+    <div class="thm-head">Interactive Plate 5 &middot; Toussaint Euclidean Bell Wheel E(M, N) &amp; Chankillo 13-Tower Solar Horizon ADC</div>
+    <div class="controls">
+      <button type="button" class="eucBtn" data-m="3" data-n="4">E(3,4) Claps (k*=2)</button>
+      <button type="button" class="eucBtn" data-m="3" data-n="8">E(3,8) Tresillo (k*=2)</button>
+      <button type="button" class="eucBtn" data-m="5" data-n="12">E(5,12) Nzakara (k*=4)</button>
+      <button type="button" class="eucBtn" data-m="7" data-n="12" aria-pressed="true">E(7,12) Akan Bell (k*=6)</button>
+      <label style="margin-left:10px">Solar Day: <strong id="dayVal">172</strong> <input id="daySlider" type="range" min="0" max="365" value="172"></label>
+    </div>
+    <div class="diagram"><svg id="skyRhythmSvg" viewBox="0 0 760 270" aria-label="Euclidean rhythm wheel and Chankillo 13 towers"></svg></div>
+    <div class="readout" id="skyRhythmReadout"></div>
+    <div class="caption-bar"><span>Left: Coprime Christoffel polygon E(M,N) with minimal phase memory k* = M &minus; 1. Right: Sunrise azimuth across Chankillo&rsquo;s 13 ridge towers.</span><span>48.211&deg; Solstice Swing</span></div>
+  </figure>
+<figure class="plate" id="plate-osiris-ra">
+    <div class="thm-head">Interactive Plate 5b &middot; &ldquo;As Osiris Passes Ra&rdquo;: Visual Translation Between Ancient Sky Crossings &amp; Modern Physics</div>
+    <div class="controls" id="osirisModeBtns">
+      <button type="button" class="osModeBtn" data-mode="0" aria-pressed="true">1. Osiris Passes Ra (68d / 71d Duat Beat)</button>
+      <button type="button" class="osModeBtn" data-mode="1">2. Seked 51.84&deg; (225 Swallowed-Shadow Noons)</button>
+      <button type="button" class="osModeBtn" data-mode="2">3. Amun-Ra Refraction (34.48&prime; Horizon &amp; +1.72&prime; Pole)</button>
+      <button type="button" class="osModeBtn" data-mode="3">4. c = 1 &amp; Paris&ndash;Giza Quadrant Mirror (41.0&Prime; / 653 m)</button>
+    </div>
+    <div class="controls">
+      <label>Day of Solar Year (<em>Ra</em> Cycle): <strong id="osDayVal">172</strong> <input id="osDaySlider" type="range" min="0" max="364" value="172"></label>
+    </div>
+    <div class="diagram"><svg id="osirisRaSvg" viewBox="0 0 760 250" aria-label="As Osiris Passes Ra physics translation diagram"></svg></div>
+    <div class="readout" id="osirisRaReadout"></div>
+    <div class="caption-bar"><span>Left: Naked-eye horizon/meridian crossing view at Giza (29.9792&deg; N). Right: Exact dimensionless physical operator &amp; [SEAM 5.4].</span><span>Sudan &harr; Giza &harr; Paris Loop</span></div>
+  </figure>
+<figure class="plate" id="plate-winter-babel">
+    <div class="thm-head">Interactive Plate 6 &middot; 2,500-Year Winter Channel Survival &amp; Babel Schismogenic Boundary Explorer</div>
+    <div class="controls">
+      <label>Memory Slip &epsilon;: <strong id="epsVal">1.0%</strong> <input id="epsRange" type="range" min="0.002" max="0.030" step="0.002" value="0.010"></label>
+      <label style="margin-left:14px">Boundary Copy Chance <em>g</em>: <strong id="gVal">0.15</strong> <input id="gRange" type="range" min="0" max="1" step="0.05" value="0.15"></label>
+    </div>
+    <div class="diagram"><svg id="winterBabelSvg" viewBox="0 0 760 270" aria-label="100-generation winter survival and Babel likeness"></svg></div>
+    <div class="readout" id="winterBabelReadout"></div>
+    <div class="caption-bar"><span>Left: 0&ndash;100 generation (~2,500 yr) intact survival across 4 oral architectures. Right: Steady-state likeness across Markov cut k = 0..7.</span><span>Soft-Answer Cutoffs: 1 in 8, 70, 694</span></div>
+  </figure>
+<p id="context">The diagrams explore proposed mathematical models from the Alignment paper. A structural match alone cannot establish historical contact or a shared origin.</p>
+<script>
+const picker = document.querySelector('#picker');
+const figures = [...document.querySelectorAll('figure')];
+const zoomButton = document.querySelector('#zoom');
+function choose(i) {
+  picker.selectedIndex = (i + figures.length) % figures.length;
+  figures.forEach((fig, j) => fig.hidden = j !== picker.selectedIndex);
+  zoomButton.hidden = !figures[picker.selectedIndex].querySelector('svg');
+  history.replaceState(null, '', '#' + picker.value);
+}
+picker.onchange = () => choose(picker.selectedIndex);
+document.querySelector('#previous').onclick = () => choose(picker.selectedIndex-1);
+document.querySelector('#forward').onclick = () => choose(picker.selectedIndex+1);
+zoomButton.onclick = () => zoomButton.setAttribute('aria-pressed',String(document.body.classList.toggle('zoom')));
+choose(Math.max(0, [...picker.options].findIndex(option => option.value === location.hash.slice(1))));
+</script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const PDATA = {"mdl": [{"claim_id": "P1_nut_sothic_packet", "title": "Book of Nut + Sothic Decanal Packet (70d Duat, 36x10d Decans, +5d Epagomenal, 4yr Slip)", "module": "M4/M6 Sky & Myth MDL", "category": "positive_benchmark", "expected_verdict": "CONFIRMED", "verdict": "CONFIRMED", "physical_feasible": true, "physical_note": "Naked-eye Sirius (V = -1.46) heliacal/acronychal cycle at Memphis/Heliopolis (30° N, arcus visionis 10° gives 71d hidden; Alnitak 13° gives 68d).", "k_total_choices": 108, "choices": {"bright_stars_V_lt_1_5": 12, "latitude_zone_egypt": 3, "arcus_visionis_band": 3}, "L_raw_bits": 26.252, "L_choice_bits": 6.755, "L_residual_bits": 1.585, "Delta_L_bits": 17.912, "Delta_L_bits_2dp": 17.91, "p_single": 3.7530493525989865e-08, "p_null_exact": 4.053285162285456e-06, "p_null_mc": 0.0, "seam_note": "Book of Nut idealizes working sky phases to round decanal tens (70 + 80 + 120 + 90 = 360 vs. Sirius 71 + 65 + 162 + 67 = 365); liturgical schematic rounds real horizon scatter.", "measurements": [{"name": "Duat invisibility duration (days)", "observed": 70.0, "predicted": 71.0, "abs_error": 1.0, "resolution": 1.0, "domain_span": 365.0, "raw_bits": 8.512, "residual_bits": 1.585, "single_hit_prob": 0.00821917808219178}, {"name": "Active decan count x 10d = 360d trunk", "observed": 360.0, "predicted": 360.0, "abs_error": 0.0, "resolution": 1.0, "domain_span": 365.0, "raw_bits": 8.512, "residual_bits": 0.0, "single_hit_prob": 0.0027397260273972603}, {"name": "Epagomenal remainder days (Heriu-renpet)", "observed": 5.0, "predicted": 5.0, "abs_error": 0.0, "resolution": 1.0, "domain_span": 30.0, "raw_bits": 4.907, "residual_bits": 0.0, "single_hit_prob": 0.03333333333333333}, {"name": "Quarter-day Sothic drift (years per 1-day slip)", "observed": 4.0, "predicted": 4.0, "abs_error": 0.0, "resolution": 1.0, "domain_span": 20.0, "raw_bits": 4.322, "residual_bits": 0.0, "single_hit_prob": 0.05}]}, {"claim_id": "P2_pleiades_flood_triple_lock", "title": "Pleiades Flood Calendar Packet (40d Hidden + 150d Evening Interval + 17th Autumn Day)", "module": "M4/M6 Sky & Myth MDL", "category": "positive_benchmark", "expected_verdict": "CONFIRMED", "verdict": "CONFIRMED", "physical_feasible": true, "physical_note": "Naked-eye Pleiades cluster (M45) at 30°–32° N under 14° twilight threshold gives 40d conjunction gap and 150d evening-to-acronychal span (the-same-night-sky/figures.js).", "k_total_choices": 144, "choices": {"naked_eye_clusters_and_stars": 16, "twilight_thresholds_12_14_16": 3, "epoch_millennia_window": 3}, "L_raw_bits": 21.93, "L_choice_bits": 7.17, "L_residual_bits": 0.0, "Delta_L_bits": 14.76, "Delta_L_bits_2dp": 14.76, "p_single": 2.502032901732658e-07, "p_null_exact": 3.602862924562024e-05, "p_null_mc": 0.0, "seam_note": "Genesis 7–8 and Plutarch Isis & Osiris 13–42 re-narrate calendar durations inside distinct theological flood/mourning plots; only the invariant day-counts compress.", "measurements": [{"name": "Conjunction invisibility gap (days)", "observed": 40.0, "predicted": 40.0, "abs_error": 0.0, "resolution": 1.0, "domain_span": 365.0, "raw_bits": 8.512, "residual_bits": 0.0, "single_hit_prob": 0.0027397260273972603}, {"name": "Heliacal-to-acronychal interval (days)", "observed": 150.0, "predicted": 150.0, "abs_error": 0.0, "resolution": 1.0, "domain_span": 365.0, "raw_bits": 8.512, "residual_bits": 0.0, "single_hit_prob": 0.0027397260273972603}, {"name": "Acronychal autumn month-day (17 Athyr / 17 Marheshvan)", "observed": 17.0, "predicted": 17.0, "abs_error": 0.0, "resolution": 1.0, "domain_span": 30.0, "raw_bits": 4.907, "residual_bits": 0.0, "single_hit_prob": 0.03333333333333333}]}, {"claim_id": "P3_khufu_meridian_refraction", "title": "Khufu Cardinal Meridian & Polar-Shaft Atmospheric Refraction Shortfall", "module": "M5 Megalithic Horizon Comparators", "category": "positive_benchmark", "expected_verdict": "CONFIRMED", "verdict": "CONFIRMED", "physical_feasible": true, "physical_note": "Plumb-line + merkhet east/west elongation bisection cancels atmospheric refraction horizontally (~3.4' error), while uncompensated northern polar sighting bends upward by +1.75' at 30° altitude (explaining -1.25' shortfall).", "k_total_choices": 12, "choices": {"sighting_methods": 4, "fourth_dynasty_epoch_centuries": 3}, "L_raw_bits": 26.797, "L_choice_bits": 3.585, "L_residual_bits": 5.465, "Delta_L_bits": 17.748, "Delta_L_bits_2dp": 17.75, "p_single": 3.786008230452675e-07, "p_null_exact": 4.543200416208657e-06, "p_null_mc": 0.0, "seam_note": "Explains sub-4-arcminute survey engineering by passive horizon/plumb symmetry without invoking lenses, telescopes, or modern geodetic constants.", "measurements": [{"name": "Mean 4-side cardinal azimuth offset (arcmin in 90° quadrant)", "observed": 3.43, "predicted": 0.0, "abs_error": 3.43, "resolution": 0.5, "domain_span": 5400.0, "raw_bits": 13.399, "residual_bits": 3.88, "single_hit_prob": 0.001362962962962963}, {"name": "North polar corridor elevation vs refracted pole (arcmin in 90°)", "observed": 1798.75, "predicted": 1798.25, "abs_error": 0.5, "resolution": 0.5, "domain_span": 5400.0, "raw_bits": 13.399, "residual_bits": 1.585, "single_hit_prob": 0.0002777777777777778}]}, {"claim_id": "P4_sikidy_f2_4_xor_tableau", "title": "Malagasy Sikidy / Arabic 'ilm al-raml 16-House (F2)^4 Carryless XOR Tableau + Judge Parity", "module": "M2 Simple Games & Memory Hardware", "category": "positive_benchmark", "expected_verdict": "CONFIRMED", "verdict": "CONFIRMED", "physical_feasible": true, "physical_note": "16 four-bit figures formed in sand or seeds: 4 cast Mothers (16 seed bits) deterministically generate 12 derived houses (48 bits) via row-wise mod-2 parity plus even-weight Judge check.", "k_total_choices": 96, "choices": {"binary_boolean_gates": 16, "pairing_schedules": 6}, "L_raw_bits": 44.0, "L_choice_bits": 6.585, "L_residual_bits": 0.0, "Delta_L_bits": 37.415, "Delta_L_bits_2dp": 37.42, "p_single": 5.684341886080802e-14, "p_null_exact": 5.456968210622835e-12, "p_null_mc": 0.0, "seam_note": "Strict carryless addition on (F2)^4: row j never carries into row j+1, cleanly separating geomantic XOR logic from place-value Z/16Z ripple carry.", "measurements": [{"name": " Daughters 5..8 transpose bit-exactness (16 bits)", "observed": 0.0, "predicted": 0.0, "abs_error": 0.0, "resolution": 1.0, "domain_span": 65536.0, "raw_bits": 16.0, "residual_bits": 0.0, "single_hit_prob": 1.52587890625e-05}, {"name": "Nieces 9..12 XOR bit-exactness (16 bits)", "observed": 0.0, "predicted": 0.0, "abs_error": 0.0, "resolution": 1.0, "domain_span": 65536.0, "raw_bits": 16.0, "residual_bits": 0.0, "single_hit_prob": 1.52587890625e-05}, {"name": "Witnesses + Judge 13..15 XOR + even-parity lock (12 bits)", "observed": 0.0, "predicted": 0.0, "abs_error": 0.0, "resolution": 1.0, "domain_span": 4096.0, "raw_bits": 12.0, "residual_bits": 0.0, "single_hit_prob": 0.000244140625}]}, {"claim_id": "P5_warlpiri_d4_kinship_group", "title": "Warlpiri 8-Subsection Marriage & Descent System Generated by Dihedral Group D4", "module": "M1 Small Rooms & Kinship Groups", "category": "positive_benchmark", "expected_verdict": "CONFIRMED", "verdict": "CONFIRMED", "physical_feasible": true, "physical_note": "8 named skins (Japanangka..Jungarrayi): 8 marriage targets W(x) + 8 father-child targets C(x) completely compressed by 2 group generators (C^2 = I, M^4 = I, CMC = M^-1).", "k_total_choices": 120, "choices": {"groups_of_order_8": 5, "generator_pair_choices": 24}, "L_raw_bits": 24.0, "L_choice_bits": 6.907, "L_residual_bits": 0.0, "Delta_L_bits": 17.093, "Delta_L_bits_2dp": 17.09, "p_single": 5.960464477539063e-08, "p_null_exact": 7.152532006730678e-06, "p_null_mc": 0.0, "seam_note": "Realizes non-abelian D4 (order 8, MMBDD second-cousin closure) rather than abelian (Z2)^3; ethnographic ' crooked' alternative marriages exist as tracked social exceptions.", "measurements": [{"name": "8 spouse mappings W(x) across 8 subsections (8^8 tables)", "observed": 0.0, "predicted": 0.0, "abs_error": 0.0, "resolution": 1.0, "domain_span": 16777216.0, "raw_bits": 24.0, "residual_bits": 0.0, "single_hit_prob": 5.960464477539063e-08}]}, {"claim_id": "P6_ambrym_s3_sand_diagram", "title": "Ambrym 6-Class Sand Diagram (3 Bwelem x 2 Generations) Generated by Non-Abelian D3 ≅ S3", "module": "M1 Small Rooms & Kinship Groups", "category": "positive_benchmark", "expected_verdict": "CONFIRMED", "verdict": "CONFIRMED", "physical_feasible": true, "physical_note": "Deacon (1927) Balap/Ranon sand diagrams: 3 double-lines in sand encode C^2 = I (father-child), M^3 = I (mother-child), CMC = M^-1, uniquely determining all 6 spouse and 6 mother-child links.", "k_total_choices": 24, "choices": {"groups_of_order_6": 2, "generator_pair_choices": 12}, "L_raw_bits": 15.51, "L_choice_bits": 4.585, "L_residual_bits": 0.0, "Delta_L_bits": 10.925, "Delta_L_bits_2dp": 10.92, "p_single": 2.143347050754458e-05, "p_null_exact": 0.0005142765194583347, "p_null_mc": 0.0004, "seam_note": "Group order is 6 = 3 x 2 (isomorphic to S3 Three-Ticks permutation room), not a 2^k hypercube -- proving Protocol v2 needs GROUP_ROOM alongside HYPERCUBE_K.", "measurements": [{"name": "6 spouse + 6 mother-child transitions given 3 patricouples (6^6 tables)", "observed": 0.0, "predicted": 0.0, "abs_error": 0.0, "resolution": 1.0, "domain_span": 46656.0, "raw_bits": 15.51, "residual_bits": 0.0, "single_hit_prob": 2.143347050754458e-05}]}, {"claim_id": "N1_jomard_4_5_degree", "title": "Negative Control: Jomard (1809) Khufu Apothem = 600 Stadia (1/600 Degree = 184.72 m)", "module": "M5 Megalithic Horizon Comparators", "category": "negative_control", "expected_verdict": "REJECTED", "verdict": "REJECTED", "physical_feasible": true, "physical_note": "Khufu measured apothem is 186.42 m (miss of 1.70 m = 0.91%), selected post-hoc out of multiple pyramid lengths and classical stadium definitions.", "k_total_choices": 360, "choices": {"pyramid_linear_dimensions_shopped": 6, "classical_stadium_definitions": 6, "integer_degree_fractions": 10}, "L_raw_bits": 10.966, "L_choice_bits": 8.492, "L_residual_bits": 5.129, "Delta_L_bits": -2.655, "Delta_L_bits_2dp": -2.66, "p_single": 0.017499999999999887, "p_null_exact": 0.9982633141848357, "p_null_mc": 0.9985, "seam_note": "Classic post-hoc unit+dimension shopping: L_choice (8.49 bits) + L_residual (5.13 bits) exceeds raw precision (10.97 bits), yielding negative compression.", "measurements": [{"name": "Khufu apothem length (m in 100..300 m monument range)", "observed": 186.42, "predicted": 184.72, "abs_error": 1.7, "resolution": 0.1, "domain_span": 200.0, "raw_bits": 10.966, "residual_bits": 5.129, "single_hit_prob": 0.017499999999999887}]}, {"claim_id": "N2_khufu_decimal_speed_of_light", "title": "Negative Control: Khufu Latitude 29.9792458° N Intentional Encoding of c = 299,792,458 m/s", "module": "M5 Megalithic Horizon Comparators", "category": "negative_control", "expected_verdict": "REJECTED", "verdict": "REJECTED", "physical_feasible": false, "physical_note": "Fails S6 Chronology & Metrology Gate: depends on the 1791 French decimal meter, SI second, base-10 million scaling, and arbitrary 7-digit latitude line inside a 230 m base spanning 29.9782°..29.9802° N.", "k_total_choices": 1000, "choices": {"modern_physical_constants": 25, "powers_of_ten_scaling": 10, "angle_formats_deg_rad_grad": 4}, "L_raw_bits": 6.573, "L_choice_bits": 9.966, "L_residual_bits": 0.0, "Delta_L_bits": -3.392, "Delta_L_bits_2dp": -3.39, "p_single": 0.010499999999999999, "p_null_exact": 0.9999739505509452, "p_null_mc": 1.0, "seam_note": "Textbook apophenia control: once the true 230 m base footprint resolution (0.0021°) and constant/unit menu are charged, Delta_L is negative AND S6 rejects anachronistic SI units.", "measurements": [{"name": "Monument centroid latitude band (deg within 29.9..30.1° N plateau)", "observed": 29.9792, "predicted": 29.9792, "abs_error": 0.0, "resolution": 0.0021, "domain_span": 0.2, "raw_bits": 6.573, "residual_bits": 0.0, "single_hit_prob": 0.010499999999999999}]}, {"claim_id": "N3_oil_lamp_copper_mirror_c", "title": "Negative Control: Direct Ancient Measurement of c by Oil Lamp & 6-Bounce Copper Mirrors", "module": "M5 Megalithic Horizon Comparators", "category": "negative_control", "expected_verdict": "REJECTED", "verdict": "REJECTED", "physical_feasible": false, "physical_note": "Fails S6 SNR Gate: 0.65^6 = 7.5% mirror throughput yields ~2.34 photons/pass, and 20 m round-trip flight (67 ns) is 7.5 x 10^5 times faster than the ~50 ms human flicker-fusion threshold.", "k_total_choices": 8, "choices": {"optical_configurations": 8}, "L_raw_bits": 6.644, "L_choice_bits": 3.0, "L_residual_bits": 6.658, "Delta_L_bits": -3.014, "Delta_L_bits_2dp": -3.01, "p_single": 1.0, "p_null_exact": 1.0, "p_null_mc": 1.0, "seam_note": "Eliminates speculative ancient speed-of-light apparatus; optical physics at monuments belongs strictly to pinhole gnomons and atmospheric 'al' mirages.", "measurements": [{"name": "Human temporal resolution vs 67 ns light pulse (ms)", "observed": 50.0, "predicted": 6.7e-05, "abs_error": 49.999933, "resolution": 1.0, "domain_span": 100.0, "raw_bits": 6.644, "residual_bits": 6.658, "single_hit_prob": 1.0}]}, {"claim_id": "N4_single_pair_thermal_plumb_yaw", "title": "Negative Control: Single-Star-Pair Simultaneous Transit Chronology on 4 m Wooden Frame", "module": "M5 Megalithic Horizon Comparators", "category": "negative_control", "expected_verdict": "REJECTED", "verdict": "REJECTED", "physical_feasible": false, "physical_note": "Fails S6 Instrument SNR Gate: 20 K seasonal temperature swing induces ~3.18 mm differential expansion/warp across a 4 m rig (~2.73' azimuth yaw), swamping a single-night transit offset.", "k_total_choices": 56, "choices": {"circumpolar_star_pairs": 28, "upper_vs_lower_culmination": 2}, "L_raw_bits": 3.458, "L_choice_bits": 5.807, "L_residual_bits": 1.813, "Delta_L_bits": -4.162, "Delta_L_bits_2dp": -4.16, "p_single": 0.31966666666666665, "p_null_exact": 0.9999999995710388, "p_null_mc": 1.0, "seam_note": "Distinguishes robust multi-season east/west elongation bisection (P3, passes) from fragile single-pair stellar-dating claims (fails S6/S4).", "measurements": [{"name": "Single-night azimuth residual under 2.73' thermal jitter (arcmin)", "observed": 3.43, "predicted": 0.0, "abs_error": 3.43, "resolution": 2.73, "domain_span": 30.0, "raw_bits": 3.458, "residual_bits": 1.813, "single_hit_prob": 0.31966666666666665}]}, {"claim_id": "N5_posthoc_cubit_endpoint_shopping", "title": "Negative Control: Post-Hoc Megalithic Yard / Cubit Endpoint Shopping (±1% Miksic Test)", "module": "M5 Megalithic Horizon Comparators", "category": "negative_control", "expected_verdict": "REJECTED", "verdict": "REJECTED", "physical_feasible": true, "physical_note": "Choosing inner/outer/center wall endpoints across 4 historical cubit variants within ±1% tolerance matches uniform random lengths ~38% of the time (Miksic Borobudur critique).", "k_total_choices": 360, "choices": {"historical_unit_candidates": 6, "wall_endpoint_conventions": 4, "integer_multiples_10_to_100": 15}, "L_raw_bits": 6.644, "L_choice_bits": 8.492, "L_residual_bits": 0.111, "Delta_L_bits": -1.959, "Delta_L_bits_2dp": -1.96, "p_single": 0.010799999999999983, "p_null_exact": 0.979942409143709, "p_null_mc": 0.9768, "seam_note": "Demonstrates why S4 charges log2(K) for endpoint and unit choices: 1 matching span costs 8.49 choice bits for only 6.64 raw bits (Delta_L < 0).", "measurements": [{"name": "Single plaza span matched to integer cubit multiple (m in 10..60 m)", "observed": 26.2, "predicted": 26.18, "abs_error": 0.02, "resolution": 0.5, "domain_span": 50.0, "raw_bits": 6.644, "residual_bits": 0.111, "single_hit_prob": 0.010799999999999983}]}, {"claim_id": "N6_isolated_70_day_singleton", "title": "Negative Control: Isolated Single-Number Match ('70 Days' Alone Without Co-Constraints)", "module": "M6 Myth MDL Boundary", "category": "negative_control", "expected_verdict": "REJECTED", "verdict": "REJECTED", "physical_feasible": true, "physical_note": "Sirius 71d invisibility matches '70 days' within ±1d, giving raw compression +1.76 bits, but after 12 stars x 3 latitudes p_null = 0.257 > 0.10 -- strictly REJECTED.", "k_total_choices": 36, "choices": {"bright_stars_V_lt_1_5": 12, "latitude_zone": 3}, "L_raw_bits": 8.512, "L_choice_bits": 5.17, "L_residual_bits": 1.585, "Delta_L_bits": 1.757, "Delta_L_bits_2dp": 1.76, "p_single": 0.00821917808219178, "p_null_exact": 0.2570400235723016, "p_null_mc": 0.2619, "seam_note": "Anti-Santillana singleton rule: one isolated mythic number (p = 0.257) fails even the EXPLORATORY threshold (p <= 0.10).", "measurements": [{"name": "Single mythic duration '70 days' (days in 365d year)", "observed": 70.0, "predicted": 71.0, "abs_error": 1.0, "resolution": 1.0, "domain_span": 365.0, "raw_bits": 8.512, "residual_bits": 1.585, "single_hit_prob": 0.00821917808219178}]}, {"claim_id": "E1_sirius_two_constraint_partial", "title": "Exploratory Tier Control: Two-Constraint Partial Match (70d Gap + 15d Summer Flood Window)", "module": "M6 Myth MDL Boundary", "category": "exploratory_control", "expected_verdict": "EXPLORATORY", "verdict": "EXPLORATORY", "physical_feasible": true, "physical_note": "Adding heliacal rising inside a ±7d Nile inundation onset window raises Delta_L to +5.22 bits (p = 0.026 <= 0.10), entering EXPLORATORY while remaining below CONFIRMED (10 bits).", "k_total_choices": 36, "choices": {"bright_stars_V_lt_1_5": 12, "latitude_zone": 3}, "L_raw_bits": 17.024, "L_choice_bits": 5.17, "L_residual_bits": 5.044, "Delta_L_bits": 6.809, "Delta_L_bits_2dp": 6.81, "p_single": 0.0002477012572715331, "p_null_exact": 0.008878699328546052, "p_null_mc": 0.0094, "seam_note": "Illustrates the middle tier (0 < Delta_L < 10 bits, 0.01 < p <= 0.10): worth investigating, not yet strong enough for CONFIRMED.", "measurements": [{"name": "Mythic invisibility duration '70 days' (days in 365d year)", "observed": 70.0, "predicted": 71.0, "abs_error": 1.0, "resolution": 1.0, "domain_span": 365.0, "raw_bits": 8.512, "residual_bits": 1.585, "single_hit_prob": 0.00821917808219178}, {"name": "Heliacal rising offset from summer flood onset (days in 365d)", "observed": 195.0, "predicted": 200.0, "abs_error": 5.0, "resolution": 1.0, "domain_span": 365.0, "raw_bits": 8.512, "residual_bits": 3.459, "single_hit_prob": 0.030136986301369864}]}], "rooms": [{"system_id": "K1_kariera_4", "name": "Kariera Four-Section System", "region": "Pilbara, Western Australia", "source": "A. R. Radcliffe-Brown (1913), JRAI 43: 143-194; H. C. White (1963)", "n_classes": 4, "classes": ["Banaka", "Burung", "Karimera", "Palyeri"], "coords": [[0, 0], [1, 1], [0, 1], [1, 0]], "operators": {"C_father_to_child": [3, 2, 1, 0], "M_mother_to_child": [2, 3, 0, 1], "W_man_to_wife": [1, 0, 3, 2], "order_C": 2, "order_M": 2, "order_W": 2, "symmetric_marriage_W2_eq_I": true, "CM_equals_MC": true, "dihedral_flip_CMCinv_eq_Minv": true}, "white_axioms_hold": true, "group": {"order": 4, "abelian": true, "order_histogram": {"1": 1, "2": 3}, "isomorphism_class": "Z2 x Z2 (Klein 4-group)", "regular_on_classes": true}, "marriage_loci": {"MBD_allowed": true, "FZD_allowed": true, "MMBDD_allowed": true, "FMBSD_allowed": true, "MBDD_allowed": false, "FZDD_allowed": false}, "table": [{"index": 0, "class_name": "Banaka", "coord": [0, 0], "spouse_W": "Burung", "father_to_child_C": "Palyeri", "mother_to_child_M": "Karimera", "MBD": "Burung", "FZD": "Burung", "MMBDD": "Burung", "MBDD": "Palyeri"}, {"index": 1, "class_name": "Burung", "coord": [1, 1], "spouse_W": "Banaka", "father_to_child_C": "Karimera", "mother_to_child_M": "Palyeri", "MBD": "Banaka", "FZD": "Banaka", "MMBDD": "Banaka", "MBDD": "Karimera"}, {"index": 2, "class_name": "Karimera", "coord": [0, 1], "spouse_W": "Palyeri", "father_to_child_C": "Burung", "mother_to_child_M": "Banaka", "MBD": "Palyeri", "FZD": "Palyeri", "MMBDD": "Palyeri", "MBDD": "Burung"}, {"index": 3, "class_name": "Palyeri", "coord": [1, 0], "spouse_W": "Karimera", "father_to_child_C": "Banaka", "mother_to_child_M": "Burung", "MBD": "Karimera", "FZD": "Karimera", "MMBDD": "Karimera", "MBDD": "Banaka"}], "seam_note": "Exact {0,1}^2 square room (Z2 x Z2, k=2): bilateral cross-cousin symmetry (MBD = FZD = W), no ripple carry across axes."}, {"system_id": "K2_warlpiri_8", "name": "Warlpiri / Aranda Eight-Subsection System", "region": "Tanami Desert, Central Australia", "source": "M. J. Meggitt (1962), Desert People; H. C. White (1963); M. Ascher (1991), Ch. 3", "n_classes": 8, "classes": ["Japanangka", "Japangardi", "Jangala", "Jampijinpa", "Jupurrula", "Jakamarra", "Jungarrayi", "Japaljarri"], "coords": [[0, 0, 0], [0, 0, 1], [0, 1, 0], [0, 1, 1], [1, 0, 0], [1, 0, 1], [1, 1, 0], [1, 1, 1]], "operators": {"C_father_to_child": [1, 0, 3, 2, 5, 4, 7, 6], "M_mother_to_child": [5, 2, 7, 0, 1, 6, 3, 4], "W_man_to_wife": [4, 3, 6, 1, 0, 7, 2, 5], "order_C": 2, "order_M": 4, "order_W": 2, "symmetric_marriage_W2_eq_I": true, "CM_equals_MC": false, "dihedral_flip_CMCinv_eq_Minv": true}, "white_axioms_hold": true, "group": {"order": 8, "abelian": false, "order_histogram": {"1": 1, "2": 5, "4": 2}, "isomorphism_class": "D4 (Dihedral order 8)", "regular_on_classes": true}, "marriage_loci": {"MBD_allowed": false, "FZD_allowed": false, "MMBDD_allowed": true, "FMBSD_allowed": true, "MBDD_allowed": false, "FZDD_allowed": false}, "table": [{"index": 0, "class_name": "Japanangka", "coord": [0, 0, 0], "spouse_W": "Jupurrula", "father_to_child_C": "Japangardi", "mother_to_child_M": "Jakamarra", "MBD": "Jangala", "FZD": "Jangala", "MMBDD": "Jupurrula", "MBDD": "Japaljarri"}, {"index": 1, "class_name": "Japangardi", "coord": [0, 0, 1], "spouse_W": "Jampijinpa", "father_to_child_C": "Japanangka", "mother_to_child_M": "Jangala", "MBD": "Jakamarra", "FZD": "Jakamarra", "MMBDD": "Jampijinpa", "MBDD": "Jungarrayi"}, {"index": 2, "class_name": "Jangala", "coord": [0, 1, 0], "spouse_W": "Jungarrayi", "father_to_child_C": "Jampijinpa", "mother_to_child_M": "Japaljarri", "MBD": "Japanangka", "FZD": "Japanangka", "MMBDD": "Jungarrayi", "MBDD": "Jakamarra"}, {"index": 3, "class_name": "Jampijinpa", "coord": [0, 1, 1], "spouse_W": "Japangardi", "father_to_child_C": "Jangala", "mother_to_child_M": "Japanangka", "MBD": "Japaljarri", "FZD": "Japaljarri", "MMBDD": "Japangardi", "MBDD": "Jupurrula"}, {"index": 4, "class_name": "Jupurrula", "coord": [1, 0, 0], "spouse_W": "Japanangka", "father_to_child_C": "Jakamarra", "mother_to_child_M": "Japangardi", "MBD": "Jungarrayi", "FZD": "Jungarrayi", "MMBDD": "Japanangka", "MBDD": "Jampijinpa"}, {"index": 5, "class_name": "Jakamarra", "coord": [1, 0, 1], "spouse_W": "Japaljarri", "father_to_child_C": "Jupurrula", "mother_to_child_M": "Jungarrayi", "MBD": "Japangardi", "FZD": "Japangardi", "MMBDD": "Japaljarri", "MBDD": "Jangala"}, {"index": 6, "class_name": "Jungarrayi", "coord": [1, 1, 0], "spouse_W": "Jangala", "father_to_child_C": "Japaljarri", "mother_to_child_M": "Jampijinpa", "MBD": "Jupurrula", "FZD": "Jupurrula", "MMBDD": "Jangala", "MBDD": "Japangardi"}, {"index": 7, "class_name": "Japaljarri", "coord": [1, 1, 1], "spouse_W": "Jakamarra", "father_to_child_C": "Jungarrayi", "mother_to_child_M": "Jupurrula", "MBD": "Jampijinpa", "FZD": "Jampijinpa", "MMBDD": "Jakamarra", "MBDD": "Japanangka"}], "seam_note": "8 classes occupy the 8 vertices of {0,1}^3, but operators (C, M) act as non-abelian dihedral D4 (C^2=I, M^4=I, CMC=M^-1, MMBDD=W) rather than abelian (Z2)^3."}, {"system_id": "K3_murngin_8", "name": "Murngin (Yolngu) Asymmetric Matrilateral System", "region": "East Arnhem Land, Northern Australia", "source": "T. T. Webb (1933); W. L. Warner (1937); André Weil (1949), Appendix to Lévi-Strauss", "n_classes": 8, "classes": ["Buralang", "Wamut", "Kamarang", "Balang", "Bangardi", "Kaijark", "Bulain", "Ngarit"], "coords": [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [1, 1], [1, 2], [1, 3]], "operators": {"C_father_to_child": [1, 2, 3, 0, 5, 6, 7, 4], "M_mother_to_child": [6, 7, 4, 5, 2, 3, 0, 1], "W_man_to_wife": [7, 4, 5, 6, 3, 0, 1, 2], "order_C": 4, "order_M": 2, "order_W": 4, "symmetric_marriage_W2_eq_I": false, "CM_equals_MC": true, "dihedral_flip_CMCinv_eq_Minv": true}, "white_axioms_hold": true, "group": {"order": 8, "abelian": true, "order_histogram": {"1": 1, "2": 3, "4": 4}, "isomorphism_class": "Z2 x Z4", "regular_on_classes": true}, "marriage_loci": {"MBD_allowed": true, "FZD_allowed": false, "MMBDD_allowed": true, "FMBSD_allowed": true, "MBDD_allowed": false, "FZDD_allowed": false}, "table": [{"index": 0, "class_name": "Buralang", "coord": [0, 0], "spouse_W": "Ngarit", "father_to_child_C": "Wamut", "mother_to_child_M": "Bulain", "MBD": "Ngarit", "FZD": "Kaijark", "MMBDD": "Ngarit", "MBDD": "Wamut"}, {"index": 1, "class_name": "Wamut", "coord": [0, 1], "spouse_W": "Bangardi", "father_to_child_C": "Kamarang", "mother_to_child_M": "Ngarit", "MBD": "Bangardi", "FZD": "Bulain", "MMBDD": "Bangardi", "MBDD": "Kamarang"}, {"index": 2, "class_name": "Kamarang", "coord": [0, 2], "spouse_W": "Kaijark", "father_to_child_C": "Balang", "mother_to_child_M": "Bangardi", "MBD": "Kaijark", "FZD": "Ngarit", "MMBDD": "Kaijark", "MBDD": "Balang"}, {"index": 3, "class_name": "Balang", "coord": [0, 3], "spouse_W": "Bulain", "father_to_child_C": "Buralang", "mother_to_child_M": "Kaijark", "MBD": "Bulain", "FZD": "Bangardi", "MMBDD": "Bulain", "MBDD": "Buralang"}, {"index": 4, "class_name": "Bangardi", "coord": [1, 0], "spouse_W": "Balang", "father_to_child_C": "Kaijark", "mother_to_child_M": "Kamarang", "MBD": "Balang", "FZD": "Wamut", "MMBDD": "Balang", "MBDD": "Kaijark"}, {"index": 5, "class_name": "Kaijark", "coord": [1, 1], "spouse_W": "Buralang", "father_to_child_C": "Bulain", "mother_to_child_M": "Balang", "MBD": "Buralang", "FZD": "Kamarang", "MMBDD": "Buralang", "MBDD": "Bulain"}, {"index": 6, "class_name": "Bulain", "coord": [1, 2], "spouse_W": "Wamut", "father_to_child_C": "Ngarit", "mother_to_child_M": "Buralang", "MBD": "Wamut", "FZD": "Balang", "MMBDD": "Wamut", "MBDD": "Ngarit"}, {"index": 7, "class_name": "Ngarit", "coord": [1, 3], "spouse_W": "Kamarang", "father_to_child_C": "Bangardi", "mother_to_child_M": "Wamut", "MBD": "Kamarang", "FZD": "Buralang", "MMBDD": "Kamarang", "MBDD": "Bangardi"}], "seam_note": "Weil's (1949) Murngin Seam: MBD=W forces CM=MC and FZD=W^-1; thus MBD!=FZD requires W^2!=I (or splitting 8 subsection names into 16 a/b sub-lines when reciprocal naming W^2=I is kept)."}, {"system_id": "K4_ambrym_6", "name": "Ambrym Six-Class Sand-Diagram System", "region": "Balap & Ranon, Ambrym Island, Vanuatu", "source": "A. Bernard Deacon (1927), JRAI 57: 325-342; M. Ascher (1991), Ch. 3", "n_classes": 6, "classes": ["Bwelem1_A", "Bwelem1_B", "Bwelem2_A", "Bwelem2_B", "Bwelem3_A", "Bwelem3_B"], "coords": [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1]], "operators": {"C_father_to_child": [1, 0, 3, 2, 5, 4], "M_mother_to_child": [2, 5, 4, 1, 0, 3], "W_man_to_wife": [3, 4, 5, 0, 1, 2], "order_C": 2, "order_M": 3, "order_W": 2, "symmetric_marriage_W2_eq_I": true, "CM_equals_MC": false, "dihedral_flip_CMCinv_eq_Minv": true}, "white_axioms_hold": true, "group": {"order": 6, "abelian": false, "order_histogram": {"1": 1, "2": 3, "3": 2}, "isomorphism_class": "D3 ≅ S3", "regular_on_classes": true}, "marriage_loci": {"MBD_allowed": false, "FZD_allowed": false, "MMBDD_allowed": false, "FMBSD_allowed": true, "MBDD_allowed": true, "FZDD_allowed": true}, "table": [{"index": 0, "class_name": "Bwelem1_A", "coord": [0, 0], "spouse_W": "Bwelem2_B", "father_to_child_C": "Bwelem1_B", "mother_to_child_M": "Bwelem2_A", "MBD": "Bwelem3_B", "FZD": "Bwelem3_B", "MMBDD": "Bwelem1_B", "MBDD": "Bwelem2_B"}, {"index": 1, "class_name": "Bwelem1_B", "coord": [0, 1], "spouse_W": "Bwelem3_A", "father_to_child_C": "Bwelem1_A", "mother_to_child_M": "Bwelem3_B", "MBD": "Bwelem2_A", "FZD": "Bwelem2_A", "MMBDD": "Bwelem1_A", "MBDD": "Bwelem3_A"}, {"index": 2, "class_name": "Bwelem2_A", "coord": [1, 0], "spouse_W": "Bwelem3_B", "father_to_child_C": "Bwelem2_B", "mother_to_child_M": "Bwelem3_A", "MBD": "Bwelem1_B", "FZD": "Bwelem1_B", "MMBDD": "Bwelem2_B", "MBDD": "Bwelem3_B"}, {"index": 3, "class_name": "Bwelem2_B", "coord": [1, 1], "spouse_W": "Bwelem1_A", "father_to_child_C": "Bwelem2_A", "mother_to_child_M": "Bwelem1_B", "MBD": "Bwelem3_A", "FZD": "Bwelem3_A", "MMBDD": "Bwelem2_A", "MBDD": "Bwelem1_A"}, {"index": 4, "class_name": "Bwelem3_A", "coord": [2, 0], "spouse_W": "Bwelem1_B", "father_to_child_C": "Bwelem3_B", "mother_to_child_M": "Bwelem1_A", "MBD": "Bwelem2_B", "FZD": "Bwelem2_B", "MMBDD": "Bwelem3_B", "MBDD": "Bwelem1_B"}, {"index": 5, "class_name": "Bwelem3_B", "coord": [2, 1], "spouse_W": "Bwelem2_A", "father_to_child_C": "Bwelem3_A", "mother_to_child_M": "Bwelem2_B", "MBD": "Bwelem1_A", "FZD": "Bwelem1_A", "MMBDD": "Bwelem3_A", "MBDD": "Bwelem2_A"}], "seam_note": "Size 6 = 3 x 2 (non-hypercube!) forming non-abelian D3 ≅ S3: exact equivariant twin of Level-1 Three Ticks (6 permutations of 3 bells / Rock-Paper-Scissors turns + flip)."}], "galton": [{"dataset_id": "G1_geomancy_2_4_xor_network", "title": "Old World 2^4 Carryless-XOR Geomancy Family (Sikidy / raml / Bamana / Ars Punctatoria)", "expected_winner": "H3_Contact_Network", "winner": "H3_Contact_Network", "n_societies": 8, "n_traits": 12, "models": {"H1_Attractor": {"k_params": 1, "log_likelihood": -66.5421, "AIC": 135.0843, "akaike_weight": 0.0, "best_params": {"beta1": 0.0}}, "H2_Deep_Tree": {"k_params": 2, "log_likelihood": -60.8128, "AIC": 125.6256, "akaike_weight": 0.0, "best_params": {"J2": 1.8, "alpha": 5.0}}, "H3_Contact_Network": {"k_params": 2, "log_likelihood": -48.1899, "AIC": 100.3798, "akaike_weight": 1.0, "best_params": {"J3": 2.9, "gamma": 1.0}}, "H4_Schismogenic_Inversion": {"k_params": 1, "log_likelihood": -66.5421, "AIC": 135.0843, "akaike_weight": 0.0, "best_params": {"J4": 0.0}}}}, {"dataset_id": "G2_small_room_global_convergence", "title": "Whole-Earth Small-Room Binary & Center-Quarter Structures Across Isolated Continents", "expected_winner": "H1_Attractor", "winner": "H1_Attractor", "n_societies": 8, "n_traits": 10, "models": {"H1_Attractor": {"k_params": 1, "log_likelihood": -15.885, "AIC": 33.77, "akaike_weight": 0.99991, "best_params": {"beta1": 1.45}}, "H2_Deep_Tree": {"k_params": 2, "log_likelihood": -24.1879, "AIC": 52.3758, "akaike_weight": 9e-05, "best_params": {"J2": 0.5, "alpha": 1.0}}, "H3_Contact_Network": {"k_params": 2, "log_likelihood": -39.9319, "AIC": 83.8638, "akaike_weight": 0.0, "best_params": {"J3": 1.2, "gamma": 0.5}}, "H4_Schismogenic_Inversion": {"k_params": 1, "log_likelihood": -55.4518, "AIC": 112.9035, "akaike_weight": 0.0, "best_params": {"J4": 0.0}}}}, {"dataset_id": "G3_beringian_deep_migration_tree", "title": "Siberian-Beringian / Dene-Yeniseian Mythic & Cosmological Package Without Trade Contact", "expected_winner": "H2_Deep_Tree", "winner": "H2_Deep_Tree", "n_societies": 8, "n_traits": 12, "models": {"H1_Attractor": {"k_params": 1, "log_likelihood": -66.5421, "AIC": 135.0843, "akaike_weight": 7e-05, "best_params": {"beta1": 0.0}}, "H2_Deep_Tree": {"k_params": 2, "log_likelihood": -55.9884, "AIC": 115.9768, "akaike_weight": 0.97324, "best_params": {"J2": 1.3, "alpha": 5.0}}, "H3_Contact_Network": {"k_params": 2, "log_likelihood": -59.5875, "AIC": 123.175, "akaike_weight": 0.02662, "best_params": {"J3": 2.4, "gamma": 0.5}}, "H4_Schismogenic_Inversion": {"k_params": 1, "log_likelihood": -66.5421, "AIC": 135.0843, "akaike_weight": 7e-05, "best_params": {"J4": 0.0}}}}, {"dataset_id": "G4_schismogenic_boundary_inversion", "title": "Bateson-Girard 0 <-> 1 Schismogenic Boundary Dyads (Deva/Asura, Babel/Yetzirah, Genesis/Babylon)", "expected_winner": "H4_Schismogenic_Inversion", "winner": "H4_Schismogenic_Inversion", "n_societies": 8, "n_traits": 10, "models": {"H1_Attractor": {"k_params": 1, "log_likelihood": -55.4518, "AIC": 112.9035, "akaike_weight": 0.0, "best_params": {"beta1": 0.0}}, "H2_Deep_Tree": {"k_params": 2, "log_likelihood": -55.4518, "AIC": 114.9035, "akaike_weight": 0.0, "best_params": {"J2": 0.0, "alpha": 1.0}}, "H3_Contact_Network": {"k_params": 2, "log_likelihood": -55.4518, "AIC": 114.9035, "akaike_weight": 0.0, "best_params": {"J3": 0.0, "gamma": 0.5}}, "H4_Schismogenic_Inversion": {"k_params": 1, "log_likelihood": -27.7623, "AIC": 57.5247, "akaike_weight": 1.0, "best_params": {"J4": 3.5}}}}], "floatingGap": {"totalMonuments": 169895, "properNamedMonuments": 91046, "folkloreMatchedMonuments": 1494, "giantC14SpanP05P95Yr": 5572.5, "rawStoneRowsN": 53, "rawKruskalWallisH": 4.3184, "rawEpsilonSquared": 0.083, "rawPPermutation": 0.2356, "dedupedStoneComplexesN": 38, "dedupedKruskalWallisH": 1.368, "dedupedEpsilonSquared": 0.037, "dedupedEtaSquaredH": 0.0, "dedupedPPermutation": 0.7354, "dedupedPPermutationLiveCheck": 0.7251, "dedupedMedianSpreadYears": 627.5, "giantsStoneSharePct": 77.0, "kingsMoundSharePct": 70.7, "architectureChi2": 171.85, "preRegisteredHunchSha256": "11577d4ab57cfaca36292c091ba57a4f1b25b23de0168a5f11292126913ac437"}};
+
+  /* CLAIMS_DATA_START */
+  function escHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // Coin (Inverse) toggle
+    let mdlIdx = 0;
+  function drawMdl() {
+    const extra = Number($('mdlExtra').value);
+    $('mdlExtraVal').textContent = '+' + extra;
+    const list = PDATA.mdl;
+    let svg = `<line x1="250" y1="16" x2="250" y2="294" stroke="currentColor" stroke-opacity="0.35"/>`;
+    // 10-bit CONFIRMED threshold line
+    const scale = Math.min(7.2, 290 / Math.max(1,...list.map(row=>row.Delta_L_bits)), 134 / Math.max(1,...list.map(row=>extra-row.Delta_L_bits)));
+    const xZero = 399;
+    const xTen = xZero + 10 * scale;
+    svg += `<line x1="${xZero}" y1="14" x2="${xZero}" y2="294" stroke="currentColor" stroke-width="1.2"/>`;
+    svg += `<line x1="${xTen}" y1="14" x2="${xTen}" y2="294" stroke="#121212" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+    svg += `<text x="${xTen + 4}" y="24" font-size="10.5" fill="#121212">+10b CONFIRMED gate</text>`;
+
+    list.forEach((c, i) => {
+      const y = 43 + i * 20;
+      const dL = c.Delta_L_bits - extra;
+      const kMult = c.k_total_choices * Math.pow(2, extra);
+      const pEx = c.p_single >= 1 ? 1 : -Math.expm1(kMult * Math.log1p(-c.p_single));
+      const verd = !c.physical_feasible ? 'REJECTED' : (dL >= 10 && pEx <= 0.01 ? 'CONFIRMED' : (dL > 0 && pEx <= 0.10 ? 'EXPLORATORY' : 'REJECTED'));
+      const col = verd === 'CONFIRMED' ? '#121212' : (verd === 'EXPLORATORY' ? '#6c6c6c' : '#494949');
+      const w = Math.abs(dL) * scale;
+      const bx = dL >= 0 ? xZero : xZero - w;
+      const shortName = c.claim_id.replace(/^[PNE]\d_/, '').slice(0, 27).replaceAll('_',' ');
+      svg += `<g class="mdlBar" data-i="${i}" style="cursor:pointer">
+        <rect x="4" y="${y - 11}" width="750" height="18" fill="${i === mdlIdx ? 'currentColor' : 'transparent'}" fill-opacity="${i === mdlIdx ? '0.07' : '0'}"/>
+        <text x="244" y="${y + 2}" text-anchor="end" font-size="11" fill="currentColor">${shortName}</text>
+        <rect x="${bx.toFixed(1)}" y="${y - 8}" width="${Math.max(2, w).toFixed(1)}" height="12" fill="${col}"/>
+        <text x="${(dL >= 0 ? bx + w + 6 : xZero + 6).toFixed(1)}" y="${y + 2}" text-anchor="start" font-size="10.5" fill="${col}">${dL >= 0 ? '+' : ''}${dL.toFixed(1)}b (${verd[0]})</text>
+      </g>`;
+    });
+    $('mdlSvg').innerHTML = svg;
+    document.querySelectorAll('.mdlBar').forEach(el => {
+      el.onclick = () => { mdlIdx = Number(el.dataset.i); drawMdl(); };
+    });
+    const cur = list[mdlIdx];
+    const dL = cur.Delta_L_bits - extra;
+    const kMult = cur.k_total_choices * Math.pow(2, extra);
+    const pEx = cur.p_single >= 1 ? 1 : -Math.expm1(kMult * Math.log1p(-cur.p_single));
+    const verd = !cur.physical_feasible ? 'REJECTED' : (dL >= 10 && pEx <= 0.01 ? 'CONFIRMED' : (dL > 0 && pEx <= 0.10 ? 'EXPLORATORY' : 'REJECTED'));
+    $('mdlReadout').textContent =
+      `[${verd}] ${cur.title}
+` +
+      `  Raw=${cur.L_raw_bits.toFixed(2)}b | Choice=${(cur.L_choice_bits + extra).toFixed(2)}b | Resid=${cur.L_residual_bits.toFixed(2)}b => ΔL=${dL >= 0 ? '+' : ''}${dL.toFixed(2)}b | p_null=${pEx.toExponential(2)} | S6=${cur.physical_feasible}
+` +
+      `  Seam (S2): ${cur.seam_note}`;
+  }
+  $('mdlExtra').oninput = drawMdl;
+
+  // ---------------- PLATE 2: KINSHIP SMALL ROOMS ----------------
+  let kSys = 0, kEgo = 0, kMode = 'idle', kPrev = null, kShowS3 = false;
+  const s3Labels = ['(0,1,2)', '(0,2,1)', '(1,2,0)', '(2,1,0)', '(2,0,1)', '(1,0,2)'];
+  const kBtnBox = $('kinRoomBtns');
+  ['Kariera (4 · Z₂×Z₂)', 'Warlpiri (8 · D₄)', 'Murngin (8 · Z₂×Z₄)', 'Ambrym Sand (6 · D₃ ≅ S₃)'].forEach((lbl, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = lbl;
+    b.onclick = () => { kSys = idx; kEgo = 0; kPrev = null; kMode = 'idle'; drawKinship(); };
+    kBtnBox.appendChild(b);
+  });
+  function kCoords(id) {
+    if (id === 'K1_kariera_4') return [[210, 75], [490, 245], [210, 245], [490, 75]];
+    if (id === 'K2_warlpiri_8') return [[180,58],[250,115],[520,58],[450,115],[180,262],[250,205],[520,262],[450,205]];
+    if (id === 'K3_murngin_8') return [[210,50],[210,120],[210,190],[210,260],[490,50],[490,120],[490,190],[490,260]];
+    return [[310,55],[390,55],[520,250],[575,195],[125,195],[180,250]];
+  }
+  function invP(p) { const o = []; p.forEach((v, i) => o[v] = i); return o; }
+  function drawArrow(x1, y1, x2, y2, col, dash = '', bend = 0) {
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+    const ux = dx / L, uy = dy / L;
+    const sx = x1 + ux * 24, sy = y1 + uy * 24, ex = x2 - ux * 24, ey = y2 - uy * 24;
+    const mx = (sx + ex) / 2 - uy * bend, my = (sy + ey) / 2 + ux * bend;
+    return `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.4" ${dash ? `stroke-dasharray="${dash}"` : ''}/>` +
+           `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.5" fill="${col}"/>`;
+  }
+  function drawKinship() {
+    const r = PDATA.rooms[kSys];
+    Array.from(kBtnBox.children).forEach((b, i) => b.setAttribute('aria-pressed', String(i === kSys)));
+    $('kinS3Toggle').style.display = r.system_id === 'K4_ambrym_6' ? 'inline-block' : 'none';
+    $('kinS3Toggle').setAttribute('aria-pressed', String(kShowS3));
+    const pts = kCoords(r.system_id);
+    const C = r.operators.C_father_to_child, M = r.operators.M_mother_to_child, W = r.operators.W_man_to_wife;
+    const Ci = invP(C), Mi = invP(M);
+    let svg = '';
+    for (let i = 0; i < r.n_classes; i++) {
+      svg += `<line x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${pts[C[i]][0]}" y2="${pts[C[i]][1]}" stroke="currentColor" stroke-opacity="0.16"/>`;
+      svg += `<line x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${pts[M[i]][0]}" y2="${pts[M[i]][1]}" stroke="#6c6c6c" stroke-opacity="0.22" stroke-dasharray="4 3"/>`;
+    }
+    let txt = `${r.name} (${r.group.isomorphism_class}, abelian=${r.group.abelian}) · Ego = ${r.classes[kEgo]}`;
+    if (kMode === 'C' && kPrev !== null) {
+      svg += drawArrow(...pts[kPrev], ...pts[kEgo], '#121212', '', 12);
+      txt = `Step C (Father -> Child): ${r.classes[kPrev]} -> ${r.classes[kEgo]} (order ${r.operators.order_C})`;
+    } else if (kMode === 'M' && kPrev !== null) {
+      svg += drawArrow(...pts[kPrev], ...pts[kEgo], '#6c6c6c', '5 3', -12);
+      txt = `Step M (Mother -> Child): ${r.classes[kPrev]} -> ${r.classes[kEgo]} (order ${r.operators.order_M})`;
+    } else if (kMode === 'W' && kPrev !== null) {
+      svg += drawArrow(...pts[kPrev], ...pts[kEgo], '#4f4f4f', '3 3', 0);
+      txt = `Step W (Spouse): ${r.classes[kPrev]} -> ${r.classes[kEgo]} (symmetric W²=I: ${r.operators.symmetric_marriage_W2_eq_I})`;
+    } else if (kMode === 'comm') {
+      const m1 = M[kEgo], cm = C[m1], c1 = C[kEgo], mc = M[c1];
+      svg += drawArrow(...pts[kEgo], ...pts[m1], '#121212', '', 14) + drawArrow(...pts[m1], ...pts[cm], '#121212', '', 14);
+      svg += drawArrow(...pts[kEgo], ...pts[c1], '#494949', '5 3', -14) + drawArrow(...pts[c1], ...pts[mc], '#494949', '5 3', -14);
+      txt = `Commutator from ${r.classes[kEgo]}: C(M(x)) = ${r.classes[cm]} vs M(C(x)) = ${r.classes[mc]} -> ${cm === mc ? 'ABELIAN (CM == MC)' : 'NON-ABELIAN DIHEDRAL (CMC⁻¹ == M⁻¹)'}`;
+    } else if (kMode === 'loci') {
+      const w = W[kEgo], mbd = C[Mi[kEgo]], fzd = M[Ci[kEgo]], mmbdd = M[C[Mi[Mi[kEgo]]]], mbdd = M[C[Mi[kEgo]]];
+      svg += drawArrow(...pts[kEgo], ...pts[w], '#121212', '', 0);
+      txt = `Ego=${r.classes[kEgo]} (Spouse W=${r.classes[w]}): MBD=${r.classes[mbd]}(${mbd===w?'OK':'NO'}) | FZD=${r.classes[fzd]}(${fzd===w?'OK':'NO'}) | MMBDD=${r.classes[mmbdd]}(${mmbdd===w?'OK':'NO'}) | MBDD=${r.classes[mbdd]}(${mbdd===w?'OK':'NO'})`;
+    }
+    pts.forEach(([x, y], i) => {
+      const sel = i === kEgo;
+      svg += `<g class="kNode" data-i="${i}" style="cursor:pointer">
+        <circle cx="${x}" cy="${y}" r="22" fill="${sel ? '#121212' : 'var(--bg)'}" stroke="currentColor" stroke-width="${sel ? 2.6 : 1.4}"/>
+        <text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${sel ? '#fff' : 'currentColor'}">${r.classes[i].replace('Bwelem', 'B')}</text>
+        <text x="${x}" y="${y + 35}" text-anchor="middle" font-size="10" fill="var(--muted)">${r.system_id === 'K4_ambrym_6' && kShowS3 ? 'S₃:' + s3Labels[i] : '(' + r.coords[i].join(',') + ')'}</text>
+      </g>`;
+    });
+    $('kinSvg').innerHTML = svg;
+    document.querySelectorAll('.kNode').forEach(el => {
+      el.onclick = () => { kEgo = Number(el.dataset.i); kMode = 'idle'; drawKinship(); };
+    });
+    $('kinReadout').textContent = txt + `
+Seam: ${r.seam_note}`;
+  }
+  $('kinStepC').onclick = () => { kPrev = kEgo; kEgo = PDATA.rooms[kSys].operators.C_father_to_child[kEgo]; kMode = 'C'; drawKinship(); };
+  $('kinStepM').onclick = () => { kPrev = kEgo; kEgo = PDATA.rooms[kSys].operators.M_mother_to_child[kEgo]; kMode = 'M'; drawKinship(); };
+  $('kinStepW').onclick = () => { kPrev = kEgo; kEgo = PDATA.rooms[kSys].operators.W_man_to_wife[kEgo]; kMode = 'W'; drawKinship(); };
+  $('kinComm').onclick = () => { kMode = 'comm'; drawKinship(); };
+  $('kinLoci').onclick = () => { kMode = 'loci'; drawKinship(); };
+  $('kinS3Toggle').onclick = () => { kShowS3 = !kShowS3; drawKinship(); };
+
+  // ---------------- PLATE 3: SIKIDY XOR + RULE 90 ----------------
+  let sikSeed = 0b1011011011000101;
+  function drawSikidy() {
+    const m = [sikSeed & 15, (sikSeed >> 4) & 15, (sikSeed >> 8) & 15, (sikSeed >> 12) & 15];
+    const d = [0,1,2,3].map(r => ((m[0]>>r)&1) | (((m[1]>>r)&1)<<1) | (((m[2]>>r)&1)<<2) | (((m[3]>>r)&1)<<3));
+    const n = [m[0]^m[1], m[2]^m[3], d[0]^d[1], d[2]^d[3]];
+    const w = [n[0]^n[1], n[2]^n[3]];
+    const j = w[0]^w[1];
+    const h16 = j^m[0];
+    const houses = [...m, ...d, ...n, ...w, j];
+    let svg = `<text x="195" y="20" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">15-House (+ H16) Sikidy / Raml (F₂)⁴ XOR Tableau</text>`;
+    function fig(val, x, y, lbl, hi = false) {
+      let g = `<text x="${x}" y="${y - 10}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${lbl}</text>`;
+      for (let r = 0; r < 4; r++) {
+        const bit = (val >> r) & 1;
+        const cy = y + r * 11;
+        const col = hi ? '#121212' : 'currentColor';
+        if (bit === 1) {
+          g += `<circle cx="${x}" cy="${cy}" r="3.2" fill="${col}"/>`;
+        } else {
+          g += `<circle cx="${x - 5}" cy="${cy}" r="3.0" fill="${col}"/><circle cx="${x + 5}" cy="${cy}" r="3.0" fill="${col}"/>`;
+        }
+      }
+      return g;
+    }
+    for (let i = 0; i < 8; i++) svg += fig(houses[i], 32 + i * 44, 46, i < 4 ? `M${i+1}` : `D${i-3}`);
+    for (let i = 0; i < 4; i++) svg += fig(n[i], 85 + i * 70, 128, `N${i+1}`);
+    svg += fig(w[0], 116, 206, 'RW') + fig(w[1], 196, 206, 'LW') + fig(j, 276, 206, 'H15:JUDGE', true) + fig(h16, 354, 206, 'H16:J⊕M1');
+
+    // Right side: 32-step Rule 90 Sierpinski triangle
+    svg += `<text x="575" y="20" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Rule 90 Neighbor-XOR (32 Steps = 243 Active)</text>`;
+    let row = new Array(65).fill(0);
+    row[32] = 1;
+    for (let t = 0; t < 32; t++) {
+      for (let x = 0; x < 65; x++) {
+        if (row[x]) svg += `<rect x="${418 + x * 4.8}" y="${34 + t * 7.2}" width="4.3" height="6.6" fill="#121212"/>`;
+      }
+      row = row.map((_, x) => (x > 0 ? row[x - 1] : 0) ^ (x < 64 ? row[x + 1] : 0));
+    }
+    $('sikSvg').innerHTML = svg;
+    const wt = ((j&1)+((j>>1)&1)+((j>>2)&1)+((j>>3)&1));
+    $('sikReadout').textContent =
+      `Seed 0x${sikSeed.toString(16).padStart(4,'0').toUpperCase()} -> Judge bits = [${[0,1,2,3].map(r=>(j>>r)&1).join(', ')}] (1-dot count = ${wt}, EVEN parity invariant holds!)`;
+  }
+  $('sikCastBtn').onclick = () => { sikSeed = Math.floor(Math.random() * 65536); drawSikidy(); };
+  $('sikFlipBitBtn').onclick = () => { sikSeed ^= 1; drawSikidy(); };
+
+  // ---------------- PLATE 4: CHOKWE SONA BILLIARD TRACER ----------------
+  let sonaWall = false;
+  function gcd(a, b) { while (b) { const t = a % b; a = b; b = t; } return a; }
+  function drawSona() {
+    const R = Number($('sonaR').value), C = Number($('sonaC').value);
+    $('sonaRVal').textContent = R; $('sonaCVal').textContent = C;
+    $('sonaWallBtn').setAttribute('aria-pressed', String(sonaWall));
+    const cell = Math.min(220 / R, 520 / C);
+    const ox = (700 - C * cell) / 2, oy = (280 - R * cell) / 2;
+    let svg = `<rect x="${ox}" y="${oy}" width="${C*cell}" height="${R*cell}" fill="none" stroke="currentColor" stroke-opacity="0.25"/>`;
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+      svg += `<circle cx="${ox + (c+0.5)*cell}" cy="${oy + (r+0.5)*cell}" r="3.4" fill="currentColor"/>`;
+    }
+    if (sonaWall) {
+      const wc = Math.floor(C / 2);
+      svg += `<line x1="${ox + wc*cell}" y1="${oy}" x2="${ox + wc*cell}" y2="${oy + cell}" stroke="#494949" stroke-width="3.2"/>`;
+    }
+    const pt = (t, r, c) => t === 'H' ? [ox + (c + 0.5) * cell, oy + r * cell] : [ox + c * cell, oy + (r + 0.5) * cell];
+    const step = (t, r, c, dr, dc) => {
+      if (t === 'H') {
+        const cr = dr === 1 ? r : r - 1, vc = c + (dc === 1 ? 1 : 0);
+        const refl = vc === 0 || vc === C || (sonaWall && vc === Math.floor(C / 2) && cr === 0);
+        return ['V', cr, vc, dr, refl ? -dc : dc];
+      }
+      const cc = dc === 1 ? c : c - 1, hr = r + (dr === 1 ? 1 : 0);
+      const refl = hr === 0 || hr === R;
+      return ['H', hr, cc, refl ? -dr : dr, dc];
+    };
+    const rev = (t, r, c, dr, dc) => {
+      if (t === 'H') return (r === 0 || r === R) ? ['H', r, c, dr, -dc] : ['H', r, c, -dr, -dc];
+      const refl = c === 0 || c === C || (sonaWall && c === Math.floor(C / 2) && r === 0);
+      return refl ? ['V', r, c, -dr, dc] : ['V', r, c, -dr, -dc];
+    };
+    const all = [];
+    for (let r = 0; r <= R; r++) for (let c = 0; c < C; c++) {
+      if (r < R) all.push(['H',r,c,1,1],['H',r,c,1,-1]);
+      if (r > 0) all.push(['H',r,c,-1,1],['H',r,c,-1,-1]);
+    }
+    for (let r = 0; r < R; r++) for (let c = 0; c <= C; c++) {
+      if (c < C) all.push(['V',r,c,1,1],['V',r,c,-1,1]);
+      if (c > 0) all.push(['V',r,c,1,-1],['V',r,c,-1,-1]);
+    }
+    const vis = new Set(), palette = ['#121212', '#494949', '#4f4f4f', '#6c6c6c', '#494949', '#121212'];
+    let loops = 0;
+    for (const st of all) {
+      const k0 = st.join(',');
+      if (vis.has(k0)) continue;
+      const col = palette[loops % palette.length];
+      loops++;
+      let cur = st;
+      const poly = [pt(cur[0], cur[1], cur[2]).map(v=>v.toFixed(1)).join(',')];
+      while (!vis.has(cur.join(','))) {
+        vis.add(cur.join(','));
+        vis.add(rev(...cur).join(','));
+        cur = step(...cur);
+        poly.push(pt(cur[0], cur[1], cur[2]).map(v=>v.toFixed(1)).join(','));
+      }
+      svg += `<polyline fill="none" stroke="${col}" stroke-width="2.2" points="${poly.join(' ')}"/>`;
+    }
+    $('sonaSvg').innerHTML = svg;
+    $('sonaReadout').textContent =
+      `Grid ${R} × ${C} (${R*C} dots) · Unobstructed gcd(${R}, ${C}) = ${gcd(R, C)} · Active closed cords = ${loops} (${loops === 1 ? 'MONOLINEAR single-stroke lusona!' : 'Multi-loop split'})${sonaWall ? ' [Internal wall active]' : ''}`;
+  }
+  $('sonaR').oninput = drawSona;
+  $('sonaC').oninput = drawSona;
+  $('sonaPreset46').onclick = () => { $('sonaR').value = 4; $('sonaC').value = 6; sonaWall = false; drawSona(); };
+  $('sonaWallBtn').onclick = () => { sonaWall = !sonaWall; drawSona(); };
+
+  // ---------------- PLATE 5: EUCLIDEAN RHYTHMS & CHANKILLO ----------------
+  let eucM = 7, eucN = 12;
+  function drawSkyRhythm() {
+    const day = Number($('daySlider').value);
+    $('dayVal').textContent = day;
+    const cx = 150, cy = 140, rad = 96;
+    const beats = Array.from({ length: eucM }, (_, j) => Math.floor((j * eucN) / eucM));
+    const beatSet = new Set(beats);
+    const gaps = beats.map((b, j) => ((beats[(j + 1) % eucM] - b + eucN) % eucN) || eucN);
+    let svg = `<text x="${cx}" y="22" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Euclidean Wheel E(${eucM}, ${eucN}) · Gaps [${gaps.join(',')}]</text>`;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="none" stroke="currentColor" stroke-opacity="0.25"/>`;
+    const polyPts = [];
+    for (let s = 0; s < eucN; s++) {
+      const ang = (s / eucN) * Math.PI * 2 - Math.PI / 2;
+      const x = cx + rad * Math.cos(ang), y = cy + rad * Math.sin(ang);
+      const on = beatSet.has(s);
+      if (on) polyPts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on ? 5.5 : 3}" fill="${on ? '#121212' : 'var(--bg)'}" stroke="currentColor"/>`;
+    }
+    svg += `<polygon points="${polyPts.join(' ')}" fill="#121212" fill-opacity="0.14" stroke="#121212" stroke-width="2"/>`;
+
+    // Right: Chankillo 13 towers
+    svg += `<text x="535" y="22" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Chankillo 13-Tower Horizon Comparator (9.56° S)</text>`;
+    const decl = 23.75 * Math.sin(((day - 80) / 365) * Math.PI * 2);
+    const lat = -9.56 * Math.PI / 180;
+    const az = Math.acos(Math.sin(decl * Math.PI / 180) / Math.cos(lat)) * 180 / Math.PI;
+    // Map az in [65.9, 114.1] across x in [365, 705]
+    const xSun = 365 + ((az - 65.895) / 48.211) * 340;
+    svg += `<circle cx="${xSun.toFixed(1)}" cy="148" r="14" fill="#b6b6b6" stroke="#6c6c6c" stroke-width="1.8"/>`;
+    svg += `<path d="M 335 190 L 735 190" stroke="currentColor" stroke-width="1.6"/>`;
+    for (let t = 0; t < 13; t++) {
+      const tx = 365 + (t / 12) * 340;
+      svg += `<rect x="${(tx - 7).toFixed(1)}" y="156" width="14" height="34" fill="var(--fg)"/>`;
+      svg += `<text x="${tx.toFixed(1)}" y="208" text-anchor="middle" font-size="9.5" fill="var(--muted)">T${t+1}</text>`;
+    }
+    $('skyRhythmSvg').innerHTML = svg;
+    const notch = Math.min(12, Math.max(1, Math.round(((az - 65.895) / 48.211) * 12)));
+    $('skyRhythmReadout').textContent =
+      `E(${eucM}, ${eucN}): Coprime=${gcd(eucM,eucN)===1} => Exact phase-lock suffix memory k* = M - 1 = ${eucM - 1} consecutive gaps.
+` +
+      `Chankillo Day ${day}: Solar declination δ = ${decl >= 0 ? '+' : ''}${decl.toFixed(2)}° -> Sunrise azimuth = ${az.toFixed(2)}° (Notch ${notch} of 12).`;
+  }
+  document.querySelectorAll('.eucBtn').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('.eucBtn').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      eucM = Number(b.dataset.m); eucN = Number(b.dataset.n);
+      drawSkyRhythm();
+    };
+  });
+  $('daySlider').oninput = drawSkyRhythm;
+
+  // ---------------- PLATE 6: WINTER SURVIVAL & BABEL ----------------
+  function combN(n, r) { let v = 1; for (let i = 1; i <= r; i++) v = (v * (n - i + 1)) / i; return v; }
+  function drawWinterBabel() {
+    const eps = Number($('epsRange').value), g = Number($('gRange').value);
+    $('epsVal').textContent = (eps * 100).toFixed(1) + '%';
+    $('gVal').textContent = g.toFixed(2);
+    const pU = Math.pow(1 - eps, 12);
+    const pP = Math.pow(Math.pow(1 - eps, 5) + 5 * eps * Math.pow(1 - eps, 4), 3);
+    let pG = 0; for (let r = 0; r <= 2; r++) pG += combN(12, r) * Math.pow(eps, r) * Math.pow(1 - eps, 12 - r);
+    let qGh = 0; for (let r = 4; r <= 7; r++) qGh += combN(7, r) * Math.pow(eps, r) * Math.pow(1 - eps, 7 - r);
+    const pGh = Math.pow(1 - qGh, 12);
+
+    let svg = `<text x="195" y="20" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">100-Generation (~2,500 Yr) Survival</text>`;
+    svg += `<line x1="42" y1="230" x2="352" y2="230" stroke="currentColor"/><line x1="42" y1="36" x2="42" y2="230" stroke="currentColor"/>`;
+    [[pGh,'#121212',''],[pG,'#4f4f4f',''],[pP,'#6c6c6c','5 3'],[pU,'#494949','2 2']].forEach(([st, col, dsh]) => {
+      const pts = [];
+      for (let gen = 0; gen <= 100; gen += 4) {
+        pts.push(`${(42 + gen * 3.1).toFixed(1)},${(230 - Math.pow(st, gen) * 190).toFixed(1)}`);
+      }
+      svg += `<polyline fill="none" stroke="${col}" stroke-width="2.3" ${dsh ? `stroke-dasharray="${dsh}"` : ''} points="${pts.join(' ')}"/>`;
+    });
+
+    // Right: Babel likeness across cuts k=0..7
+    svg += `<text x="575" y="20" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Babel Post-Meeting Likeness (k = 0..7)</text>`;
+    svg += `<line x1="415" y1="133" x2="735" y2="133" stroke="currentColor" stroke-dasharray="4 3"/>`;
+    const bPts = [];
+    const bCol = g > 0.5 ? '#121212' : (g < 0.5 ? '#494949' : '#606060');
+    let s0 = 0;
+    for (let k = 0; k <= 7; k++) {
+      const D = Math.pow(0.75, Math.pow(2, k));
+      const s = ((2 * g - 1) / 8) / (1 - D * (7 / 8));
+      if (k === 0) s0 = s;
+      const bx = 425 + k * 43, by = 133 - s * 190;
+      bPts.push(`${bx},${by.toFixed(1)}`);
+      svg += `<circle cx="${bx}" cy="${by.toFixed(1)}" r="3.8" fill="${bCol}"/><text x="${bx}" y="246" text-anchor="middle" font-size="10" fill="var(--muted)">k=${k}</text>`;
+    }
+    svg += `<polyline fill="none" stroke="${bCol}" stroke-width="2.3" points="${bPts.join(' ')}"/>`;
+    $('winterBabelSvg').innerHTML = svg;
+    $('winterBabelReadout').textContent =
+      `100-Gen Survival at ε=${(eps*100).toFixed(1)}%: Uncoded=${(Math.pow(pU,100)*100).toFixed(4)}% | Parity=${(Math.pow(pP,100)*100).toFixed(2)}% | Sand Group=${(Math.pow(pG,100)*100).toFixed(2)}% | Rigvedic Ghana=${(Math.pow(pGh,100)*100).toFixed(2)}%
+` +
+      `Babel Boundary (g=${g.toFixed(2)}): k=0 likeness = ${s0 >= 0 ? '+' : ''}${s0.toFixed(4)} (${g < 0.5 ? 'H₄ 0↔1 Schismogenic Inversion' : g > 0.5 ? 'H₃ Imitative Convergence' : 'Neutral Stranger'})`;
+  }
+  $('epsRange').oninput = drawWinterBabel;
+  $('gRange').oninput = drawWinterBabel;
+
+  // ---------------- PLATE 5b: AS OSIRIS PASSES RA TRANSLATION ----------------
+  let osMode = 0;
+  function drawOsirisRa() {
+    const day = Number($('osDaySlider').value);
+    $('osDayVal').textContent = String(day);
+    document.querySelectorAll('.osModeBtn').forEach((b) => {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.mode) === osMode));
+    });
+    const lam = (2 * Math.PI * day) / 365.0;
+    const dec = (Math.asin(Math.sin(23.44 * Math.PI / 180) * Math.sin(lam)) * 180) / Math.PI;
+    const noonAlt = 90.0 - Math.abs(29.9792 - dec);
+    const seked = Math.atan(7.0 / 5.5) * 180 / Math.PI;
+    let svg = `<line x1="380" y1="14" x2="380" y2="236" stroke="currentColor" stroke-opacity="0.25"/>`;
+    svg += `<text x="190" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">ANCIENT NAKED-EYE CROSSING GRAMMAR</text>`;
+    svg += `<text x="570" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">MODERN DIMENSIONLESS PHYSICS OPERATOR</text>`;
+    let msg = '';
+
+    if (osMode === 0) {
+      const sepSirius = Math.abs(((day - 135 + 182.5) % 365 + 365) % 365 - 182.5);
+      const sepOrion = Math.abs(((day - 115 + 182.5) % 365 + 365) % 365 - 182.5);
+      const inDuatS = sepSirius < 35.5;
+      const inDuatO = sepOrion < 34.0;
+      const raX = 190, raY = 132;
+      const sAng = ((day - 135) / 365) * 2 * Math.PI - Math.PI / 2;
+      const oAng = ((day - 115) / 365) * 2 * Math.PI - Math.PI / 2;
+      const sx = raX + 78 * Math.cos(sAng), sy = raY + 54 * Math.sin(sAng);
+      const ox = raX + 60 * Math.cos(oAng), oy = raY + 40 * Math.sin(oAng);
+      svg += `<line x1="30" y1="152" x2="350" y2="152" stroke="currentColor" stroke-width="1.5"/>`;
+      svg += `<text x="42" y="166" font-size="10" fill="var(--muted)">Akhet Horizon (Duat Solar Glare Cone below)</text>`;
+      svg += `<circle cx="${raX}" cy="${raY}" r="34" fill="#9d9d9d" fill-opacity="0.22" stroke="#6c6c6c" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+      svg += `<circle cx="${raX}" cy="${raY}" r="13" fill="#9d9d9d"/><text x="${raX}" y="${raY + 4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111">RA</text>`;
+      svg += `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="6" fill="${inDuatO ? '#494949' : '#121212'}"/><text x="${(ox + 9).toFixed(1)}" y="${(oy + 3).toFixed(1)}" font-size="9.5" fill="currentColor">Sah/Osiris (${inDuatO ? 'DUAT' : 'SEEN'})</text>`;
+      svg += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="6" fill="${inDuatS ? '#494949' : '#4f4f4f'}"/><text x="${(sx + 9).toFixed(1)}" y="${(sy + 4).toFixed(1)}" font-size="9.5" fill="currentColor">Sopdet/Sirius (${inDuatS ? 'DUAT' : 'SEEN'})</text>`;
+      // Right panel: beat wave & 70-day window bar
+      svg += `<rect x="415" y="64" width="310" height="22" fill="currentColor" fill-opacity="0.08"/>`;
+      svg += `<rect x="${(415 + (99.5 / 365) * 310).toFixed(1)}" y="64" width="${((71 / 365) * 310).toFixed(1)}" height="22" fill="#494949" fill-opacity="0.78"/>`;
+      const curX = 415 + (day / 365) * 310;
+      svg += `<line x1="${curX.toFixed(1)}" y1="54" x2="${curX.toFixed(1)}" y2="100" stroke="#121212" stroke-width="2.2"/>`;
+      svg += `<text x="570" y="118" text-anchor="middle" font-size="10.5" fill="currentColor">&omega;_syn = &omega;_&odot; &minus; &omega;_&starf; &middot; Glare gate: h_&odot; &gt; &minus;AV (10&deg; / 13&deg;)</text>`;
+      svg += `<text x="570" y="146" text-anchor="middle" font-size="10.5" fill="currentColor">Alnitak (Orion/Osiris): 68 unseen d &rarr; Sirius (Sopdet): 71 unseen d</text>`;
+      svg += `<text x="570" y="172" text-anchor="middle" font-size="10" fill="var(--muted)">Imperishable North (&delta; &gt; 60.02&deg;, Thuban/Kochab): 0 unseen d</text>`;
+      svg += `<text x="570" y="202" text-anchor="middle" font-size="10" fill="#121212">&ldquo;Yesterday is Osiris, Tomorrow is Ra&rdquo; (Book of the Dead 17)</text>`;
+      msg = `[Mode 1 · Synodic Glare Beat] Day ${day}: Sah/Orion=${inDuatO ? 'Swallowed in Ra glare (68d Duat)' : 'Night-visible'} | Sopdet/Sirius=${inDuatS ? 'Swallowed in Ra glare (71d Duat)' : 'Night-visible'}
+` +
+            `  Seam 5.4b: Book of Nut's 70d Duat matches sky (68d/71d); its 80/120/90d split quantizes (7+8+12+9)=36 decans × 10d.`;
+    } else if (osMode === 1) {
+      const swallowed = noonAlt > seked;
+      svg += `<line x1="35" y1="196" x2="345" y2="196" stroke="currentColor" stroke-width="1.5"/>`;
+      svg += `<polygon points="115,196 190,101 265,196" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.8"/>`;
+      const rad = (noonAlt * Math.PI) / 180;
+      const rayLen = 135;
+      const sx = 190 + (196 - 101) / Math.tan(rad);
+      if (!swallowed && sx > 265) {
+        svg += `<polygon points="265,196 ${Math.min(345, sx).toFixed(1)},196 190,101" fill="#494949" fill-opacity="0.35"/>`;
+      }
+      svg += `<line x1="${(190 - rayLen * Math.cos(rad)).toFixed(1)}" y1="${(101 - rayLen * Math.sin(rad)).toFixed(1)}" x2="${Math.min(345, sx).toFixed(1)}" y2="196" stroke="#9d9d9d" stroke-width="2"/>`;
+      svg += `<text x="190" y="216" text-anchor="middle" font-size="10" fill="currentColor">Khufu 5&frac12;-palm seked = 51.84&deg; &middot; Noon Ra = ${noonAlt.toFixed(1)}&deg; (${swallowed ? 'SHADOW SWALLOWED' : 'EXTERNAL SHADOW'})</text>`;
+      svg += `<text x="570" y="80" text-anchor="middle" font-size="11" fill="currentColor">&theta;_seked = arctan(7 / 5.5) = 51.84&deg; (Rhind Papyrus 56)</text>`;
+      svg += `<text x="570" y="112" text-anchor="middle" font-size="11" fill="${swallowed ? '#121212' : '#494949'}">h_noon(${day}) = 90&deg; &minus; |29.98&deg; &minus; &delta;_&odot;| = ${noonAlt.toFixed(2)}&deg;</text>`;
+      svg += `<text x="570" y="146" text-anchor="middle" font-size="10.5" fill="currentColor">225 / 365 shadowless noons (Ammianus XXII.15.29)</text>`;
+      svg += `<text x="570" y="178" text-anchor="middle" font-size="10" fill="var(--muted)">25,920 Babylonian helek/day = 50&Prime; sky step (&approx;1 yr precession)</text>`;
+      msg = `[Mode 2 · Ra the Protractor & Seked Cotangent] Day ${day}: Solar dec=${dec.toFixed(2)}°, Noon alt=${noonAlt.toFixed(2)}° vs 51.84° face => ${swallowed ? 'Noon shadow swallowed inside base (225 days/yr)' : 'Noon shadow extends north of base (140 days/yr)'}.`;
+    } else if (osMode === 2) {
+      svg += `<line x1="35" y1="145" x2="345" y2="145" stroke="currentColor" stroke-width="1.5"/>`;
+      svg += `<circle cx="150" cy="166" r="18" fill="none" stroke="currentColor" stroke-dasharray="3 3"/><text x="150" y="200" text-anchor="middle" font-size="9.5" fill="var(--muted)">True Geometric Sun (below ground)</text>`;
+      svg += `<circle cx="150" cy="127" r="18" fill="#9d9d9d" fill-opacity="0.8"/><text x="150" y="101" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">Amun-Ra Lifted +34.48&prime;</text>`;
+      svg += `<path d="M 168 162 Q 230 132 305 143" fill="none" stroke="#121212" stroke-width="2.2"/>`;
+      svg += `<text x="570" y="78" text-anchor="middle" font-size="11" fill="currentColor">dn/dz &lt; 0 Bennett Refraction: R(0&deg;) = 34.48&prime; &gt; 32&prime; disc</text>`;
+      svg += `<text x="570" y="112" text-anchor="middle" font-size="10.5" fill="currentColor">Polar 30&deg; sight: R(30&deg;) = +1.717&prime; &rarr; Giza at 29.97917&deg; N (&minus;1.25&prime;)</text>`;
+      svg += `<text x="570" y="144" text-anchor="middle" font-size="10.5" fill="#121212">East/West horizon bisection: &Delta;A_E + &Delta;A_W = 0.0&prime; exact</text>`;
+      svg += `<text x="570" y="178" text-anchor="middle" font-size="10" fill="var(--muted)">Shu / Amun (&ldquo;the Hidden One&rdquo;, CT 76) &amp; morning desert &#257;l</text>`;
+      msg = `[Mode 3 · Atmospheric Refractive Lift] Unseen air (Shu / Amun) lifts Ra by 34.48' (>32' solar diameter) at the horizon so the entire disc sits visibly on the Akhet while geometrically still underground, and lifts the 30° pole by +1.717'.`;
+    } else {
+      const abAng = lam;
+      const ex = 190 + 58 * Math.cos(abAng), ey = 128 + 29 * Math.sin(abAng);
+      svg += `<ellipse cx="190" cy="128" rx="58" ry="29" fill="none" stroke="#4f4f4f" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+      svg += `<circle cx="190" cy="128" r="3" fill="currentColor"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="6" fill="#494949"/>`;
+      svg += `<text x="190" y="182" text-anchor="middle" font-size="10" fill="currentColor">Eltanin (&gamma; Dra, &ldquo;Head of the Dragon&rdquo;): 41.0&Prime; yearly v/c ellipse</text>`;
+      svg += `<text x="190" y="204" text-anchor="middle" font-size="9.5" fill="var(--muted)">Bradley (1728): v_&oplus;/c &approx; 1 / 10,065 (&plusmn;20.49&Prime;)</text>`;
+      svg += `<text x="570" y="72" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Natural Units: c = 1, ds&sup2; = 0 (&ldquo;the mystery is our own ruler&rdquo;)</text>`;
+      svg += `<text x="570" y="104" text-anchor="middle" font-size="10.5" fill="#121212">1799 Paris Ideal Quadrant (10&sup7; m): c = 29.9792458 quadrants/s</text>`;
+      svg += `<text x="570" y="132" text-anchor="middle" font-size="10.5" fill="currentColor">Khufu 230.33 m base at 29.97917&deg; N straddles 29.9792458&deg; N</text>`;
+      svg += `<text x="570" y="162" text-anchor="middle" font-size="10.5" fill="#494949">Real Quadrant (10,001,966 m): 29.973353 q/s &rarr; shifts 653 m south</text>`;
+      svg += `<text x="570" y="194" text-anchor="middle" font-size="9.5" fill="var(--muted)">Paucton 1780 &rarr; Monge/Delambre/Jomard 1791&ndash;1817 &rarr; Paris 1983 (Field Atlas H04)</text>`;
+      msg = `[Mode 4 · Finite Light Speed & Giza–Paris Quadrant Mirror] Day ${day}: Dragon-head aberration phase = ${(abAng*180/Math.PI).toFixed(0)}° (41.0'' ellipse).
+` +
+            `  Seam 5.4c: 299,792,458 m/s = 29.9792458 ideal 1799 Paris quadrants/s straddling Khufu (653 m south on real 10,001,966 m quadrant) — a historical Earth-measure alignment loop.`;
+    }
+    $('osirisRaSvg').innerHTML = svg;
+    $('osirisRaReadout').textContent = msg;
+  }
+  document.querySelectorAll('.osModeBtn').forEach((b) => {
+    b.onclick = () => { osMode = Number(b.dataset.mode); drawOsirisRa(); };
+  });
+  $('osDaySlider').oninput = drawOsirisRa;
+
+
+  drawMdl();
+  drawKinship();
+  drawSikidy();
+  drawSona();
+  drawSkyRhythm();
+  drawOsirisRa();
+  drawWinterBabel();
+})();
+</script>
+</body></html>

@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Drawing time · 3D study</title><style>
+@font-face{font-family:Raleway;src:url('/fonts/book-raleway.woff2')}*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#dededb;font:13px Raleway,system-ui,sans-serif}body{display:flex;flex-direction:column}header{height:58px;display:flex;align-items:center;gap:14px;padding:0 24px;color:#aaa}header a{color:#999;text-decoration:none}header .spacer{flex:1}.name{font-size:16px}button{font:inherit;border:0;color:#aaa;background:transparent;cursor:pointer;padding:10px 9px}button:hover,button:focus-visible{color:#fff}button[aria-pressed=true]{color:#fff;border-bottom:1px solid #7bbcc3}.stage{min-height:200px;flex:1;position:relative;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.hint{position:absolute;bottom:8px;width:100%;text-align:center;pointer-events:none;color:#858581;font-size:11px}footer{padding:10px 20px 20px;display:flex;justify-content:space-between;gap:20px;color:#858581;font-size:10px;line-height:1.5}footer a{color:#aaa;text-underline-offset:3px}.status{position:absolute;left:20px;bottom:10px;color:#b6b6b0;font-size:11px}@media(max-width:650px){header{padding:0 12px;gap:5px}.name{font-size:13px}header .spacer{min-width:2px}button{font-size:11px;padding:10px 6px}footer{display:block;text-align:center;padding:7px 18px 14px}.source{display:block;margin-top:3px}.hint{bottom:4px}}
+</style><script src="/motion/three.min.js"></script><style>
+@font-face{font-family:Raleway;src:url('/fonts/book-raleway.woff2') format('woff2');font-weight:100 900}
+html,body{font-variant-numeric:lining-nums tabular-nums}
+.dao-link{color:inherit;text-decoration:none;display:inline-block;padding:.6em 0;white-space:nowrap}
+.dao-link:hover,.dao-link:focus-visible{color:#d99e53}
+
+body{font-family:Raleway,sans-serif}button{cursor:pointer}button,input,select{border-radius:4px}
+.back,.credit,#failure{position:fixed;z-index:1;left:12px;top:12px}
+.credit{top:auto;bottom:10px;right:12px;font-size:11px;text-align:center;color:#aaa}.credit a{color:inherit}
+#failure{top:50%}#paper34-parts{max-height:70vh;overflow:auto}
+@media(max-width:650px){header{gap:6px;padding:6px;flex-wrap:wrap;height:auto}.name{display:none}header button{padding:5px}footer{height:auto;flex-wrap:wrap}.source{display:block;font-size:10px}#paper34-controls{gap:3px;font-size:12px}#record{font-size:11px}}
+
+</style><link rel="icon" href="data:,"></head><body>
+<header><a class="dao-link" href="/dao/?index=1&amp;plates=studies">← Dao</a><span class="name">34 · Drawing time</span><span class="spacer"></span><button id="split" aria-pressed="false">Separate</button><button id="wire" aria-pressed="false">Mesh</button><button id="reset">Reset view</button></header>
+<div class="stage"><canvas id="canvas" aria-label="3D Sun Stone drawing; drag to rotate. Use arrow keys to rotate."></canvas><div class="hint">Drag to turn · scroll or pinch to zoom</div><div class="status" role="status" id="status">Loading drawing…</div></div>
+<footer><span>3D study · the artwork remains a surface drawing</span><span class="source">Adapted from a drawing by Keepscases, <a href="https://commons.wikimedia.org/wiki/File:Aztec_calendar.svg">Aztec calendar</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></span></footer>
+<script type="module" src="./calendar-3d.mjs"></script></body></html>

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#000000" />
+  <title>3D Rig &amp; Mesh Stage — Dao · Futuro</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --stage: #000000;
+      --ink: #f4f5f1;
+      --mute: #8e8f8a;
+      --dim: #5c5d59;
+      --lift: #0d0d0d;
+      --line: #222320;
+      font: 13px/1.42 Raleway, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    html[data-stage="light"] {
+      color-scheme: light;
+      --stage: #f4f5f1;
+      --ink: #141513;
+      --mute: #62625d;
+      --dim: #8e8f8a;
+      --lift: #ffffff;
+      --line: #dcdcd4;
+    }
+    * { box-sizing: border-box; transition: none !important; animation: none !important; }
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--stage); color: var(--ink);
+      user-select: none; -webkit-user-select: none;
+    }
+    main, #world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    #world { touch-action: none; cursor: grab; }
+    #world:active { cursor: grabbing; }
+    button {
+      all: unset; box-sizing: border-box; display: inline-grid; place-items: center;
+      cursor: pointer; color: var(--mute); font: inherit;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    button:hover, button:focus-visible, button[aria-pressed="true"] { color: var(--ink); }
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 48px; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 18px; pointer-events: none;
+    }
+    .topbar > * { pointer-events: auto; }
+    .topbar .title-wrap { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 13px; letter-spacing: 0.02em; }
+    .topbar .ctrls { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--mute); }
+    .pill { padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--lift); }
+    #stage-labels {
+      position: fixed; inset: 0; pointer-events: none; z-index: 10;
+    }
+    .slabel {
+      position: absolute; font-size: 11px; letter-spacing: 0.03em; color: var(--mute);
+      background: rgba(13, 13, 13, 0.72); border: 1px solid var(--line); padding: 2px 6px; border-radius: 3px;
+      transform: translate(-50%, -50%);
+    }
+    html[data-stage="light"] .slabel { background: rgba(255, 255, 255, 0.84); }
+    #caption {
+      position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%);
+      z-index: 18; max-width: min(760px, 90vw); text-align: center;
+      color: var(--mute); font-size: 12px; letter-spacing: 0.02em; pointer-events: none;
+    }
+    .dock {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+      height: 40px; padding: 0 14px; z-index: 20;
+      display: flex; align-items: center; gap: 22px;
+      background: var(--lift); border: 1px solid var(--line); border-radius: 20px;
+    }
+    .dock button { width: 26px; height: 26px; }
+    #library {
+      position: fixed; inset: 0; z-index: 30; background: var(--stage);
+      padding: 66px 24px 80px; overflow-y: auto;
+    }
+    .shelf-grid {
+      max-width: 1080px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px;
+    }
+    .shelf-card {
+      display: flex; flex-direction: column; text-align: left; place-items: stretch;
+      padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--lift);
+      color: var(--ink); gap: 8px;
+    }
+    .shelf-card:hover { border-color: var(--mute); }
+    .shelf-kicker { font-size: 11px; color: var(--mute); letter-spacing: 0.06em; text-transform: uppercase; }
+    .shelf-title { font-size: 15px; font-weight: 500; }
+    .shelf-desc { font-size: 12px; color: var(--mute); line-height: 1.45; }
+    .sheet {
+      position: fixed; right: 18px; top: 56px; z-index: 25; width: min(330px, 90vw);
+      background: var(--lift); border: 1px solid var(--line); border-radius: 8px; padding: 14px;
+      font-size: 12px; color: var(--ink);
+    }
+    .sheet-row { display: flex; justify-content: space-between; margin: 6px 0; color: var(--mute); }
+    label.obj-btn {
+      display: inline-block; margin-top: 8px; padding: 6px 10px;
+      border: 1px solid var(--line); border-radius: 4px; cursor: pointer; color: var(--ink);
+    }
+    input[type="file"] { display: none; }
+  </style>
+<style>
+@font-face{font-family:Raleway;src:url('/fonts/book-raleway.woff2') format('woff2');font-weight:100 900}
+html,body{font-variant-numeric:lining-nums tabular-nums}
+.dao-link{color:inherit;text-decoration:none;display:inline-block;padding:.6em 0;white-space:nowrap}
+.dao-link:hover,.dao-link:focus-visible{color:#d99e53}
+body,button{font-family:Raleway,sans-serif}#study-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#i-search{min-width:0}#library .dao-link{display:block;max-width:960px;margin:auto}
+
+.topbar .title-wrap{min-width:0}.topbar .ctrls{flex-shrink:0;white-space:nowrap}
+.topbar #i-search{min-width:24px}
+@media(max-width:620px){
+  .topbar{padding:6px 10px;gap:8px;flex-wrap:wrap;height:auto}
+  .topbar .title-wrap{width:100%;gap:4px}.topbar .ctrls{gap:5px}
+  .pill{padding:5px 8px;min-height:32px}.sheet{top:84px;max-width:94vw}
+  #caption{width:90vw}
+}
+</style><link rel="icon" href="data:,"></head>
+<body>
+  <header class="topbar">
+    <div class="title-wrap">
+      <button id="i-search" aria-label="Search or inspect mesh parameters" title="Inspect">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+      </button>
+      <span id="study-name">Rig to Mesh · Articulated Walker</span>
+    </div>
+    <div class="ctrls">
+      <button id="btn-dim" class="pill">3D</button>
+      <button id="btn-layer" class="pill">L3 Mesh</button>
+      <button id="i-bits" class="pill" aria-pressed="false" title="Invert stage polarity">○●</button>
+    </div>
+  </header>
+
+  <main>
+    <canvas id="world"></canvas>
+    <div id="stage-labels"></div>
+  </main>
+
+  <div id="caption">Step 1/12 · 17 joints dressed into a faceted contour mesh without cutting the loop</div>
+
+  <nav class="dock" aria-label="Stage controls">
+    <button id="i-index" aria-label="Open full-screen shelf" aria-expanded="false">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><circle cx="4" cy="4" r="1.4"/><circle cx="12" cy="4" r="1.4"/><circle cx="4" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/></svg>
+    </button>
+    <button id="i-prev" aria-label="Previous study">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3L5 8l5 5"/></svg>
+    </button>
+    <button id="i-play" aria-label="Pause or play" aria-pressed="true">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5l8 4.5-8 4.5z"/></svg>
+    </button>
+    <button id="i-next" aria-label="Next study">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3l5 5-5 5"/></svg>
+    </button>
+  </nav>
+
+  <aside id="mesh-sheet" class="sheet" hidden>
+    <div><strong>Rig &amp; Mesh Bridge (Offline .OBJ Ready)</strong></div>
+    <div class="sheet-row"><span>Vertices</span><span id="stat-verts">0</span></div>
+    <div class="sheet-row"><span>Triangles</span><span id="stat-tris">0</span></div>
+    <div class="sheet-row"><span>Abstraction Layer</span><span id="stat-layer">L3 Faceted Mesh</span></div>
+    <label class="obj-btn">Load Local .OBJ Mesh<input id="obj-file" type="file" accept=".obj,.txt" /></label>
+  </aside>
+
+  <section id="library" hidden>
+    <a class="dao-link" href="/dao/?index=1&amp;plates=studies">← Dao</a><div class="shelf-grid" id="shelf-grid"></div>
+  </section>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('world');
+      const ctx = canvas.getContext('2d');
+      const labelsEl = document.getElementById('stage-labels');
+      const captionEl = document.getElementById('caption');
+      const studyNameEl = document.getElementById('study-name');
+      const libEl = document.getElementById('library');
+      const shelfGridEl = document.getElementById('shelf-grid');
+      const sheetEl = document.getElementById('mesh-sheet');
+
+      const state = {
+        studyIdx: /^[1-4]$/.test(location.hash.slice(1)) ? Number(location.hash.slice(1))-1 : 0,
+        layer: 3, // 0=Dots, 1=Skeleton, 2=Wireframe Mesh, 3=Hidden-Line Faceted Mesh
+        dim3d: 1, // 1=3D, 0=2D planar homotopy
+        playing: true,
+        inverted: false,
+        yaw: 0.55,
+        pitch: 0.28,
+        t: 0,
+        customObj: null
+      };
+
+      const LAYER_NAMES = ['L0 Dots', 'L1 Skeleton', 'L2 Wireframe', 'L3 Mesh'];
+
+      function projectHomotopy(pt, cam, fov, d) {
+        const zScaled = pt[2] * d;
+        const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+        const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+        const x1 = pt[0] * cy - zScaled * sy;
+        const z1 = pt[0] * sy + zScaled * cy;
+        const y2 = pt[1] * cp - z1 * sp;
+        const z2 = pt[1] * sp + z1 * cp;
+        const dist = cam.dist + z2;
+        if (dist <= 0.25) return null;
+        const scale = (fov * Math.min(cam.w * 0.80, cam.h)) / dist;
+        return [cam.w * 0.5 + x1 * scale, cam.h * 0.5 - y2 * scale, dist];
+      }
+
+      // Procedural capsule prism between two 3D joints -> 6-sided mesh (12 tris, 8 verts)
+      function addLimbBox(verts, tris, joints, a, b, rad) {
+        const ax = joints[a][0], ay = joints[a][1], az = joints[a][2];
+        const bx = joints[b][0], by = joints[b][1], bz = joints[b][2];
+        let dx = bx - ax, dy = by - ay, dz = bz - az;
+        const len = Math.hypot(dx, dy, dz) || 1;
+        dx /= len; dy /= len; dz /= len;
+        let ux = Math.abs(dy) < 0.9 ? -dz : 1, uy = 0, uz = Math.abs(dy) < 0.9 ? dx : 0;
+        const ul = Math.hypot(ux, uy, uz) || 1;
+        ux /= ul; uy /= ul; uz /= ul;
+        const vx = dy * uz - dz * uy, vy = dz * ux - dx * uz, vz = dx * uy - dy * ux;
+        const base = verts.length;
+        const offs = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+        for (const endPt of [[ax, ay, az], [bx, by, bz]]) {
+          for (const [ox, ov] of offs) {
+            verts.push([
+              endPt[0] + (ox * ux + ov * vx) * rad,
+              endPt[1] + (ox * uy + ov * vy) * rad,
+              endPt[2] + (ox * uz + ov * vz) * rad
+            ]);
+          }
+        }
+        const faces = [
+          [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [0, 3, 2, 1], [4, 5, 6, 7]
+        ];
+        for (const f of faces) {
+          tris.push([base + f[0], base + f[1], base + f[2]]);
+          tris.push([base + f[0], base + f[2], base + f[3]]);
+        }
+      }
+
+      function buildWalkerMesh(phase) {
+        const s = Math.sin(phase), c = Math.cos(phase);
+        const bob = Math.abs(s) * 0.06;
+        // 17 articulated joints
+        const J = [
+          [0, 0.95 + bob, 0],           // 0 head
+          [0, 0.72 + bob, 0],           // 1 neck
+          [0, 0.12 + bob, 0],           // 2 pelvis
+          [-0.24, 0.68 + bob, 0.03],    // 3 L shoulder
+          [0.24, 0.68 + bob, -0.03],    // 4 R shoulder
+          [-0.30, 0.36 + bob, -0.25 * s], // 5 L elbow
+          [0.30, 0.36 + bob, 0.25 * s],   // 6 R elbow
+          [-0.26, 0.08 + bob, -0.45 * s], // 7 L hand
+          [0.26, 0.08 + bob, 0.45 * s],   // 8 R hand
+          [-0.14, 0.10 + bob, 0],       // 9 L hip
+          [0.14, 0.10 + bob, 0],        // 10 R hip
+          [-0.15, -0.42 + bob, 0.40 * s], // 11 L knee
+          [0.15, -0.42 + bob, -0.40 * s], // 12 R knee
+          [-0.15, -0.92 + Math.max(0, c) * 0.12, 0.55 * s],  // 13 L ankle
+          [0.15, -0.92 + Math.max(0, -c) * 0.12, -0.55 * s], // 14 R ankle
+          [-0.15, -0.95 + Math.max(0, c) * 0.12, 0.55 * s + 0.14], // 15 L toe
+          [0.15, -0.95 + Math.max(0, -c) * 0.12, -0.55 * s + 0.14] // 16 R toe
+        ];
+        const bones = [
+          [0, 1], [1, 2], [1, 3], [1, 4], [3, 5], [5, 7], [4, 6], [6, 8],
+          [2, 9], [2, 10], [9, 11], [11, 13], [13, 15], [10, 12], [12, 14], [14, 16]
+        ];
+        const verts = [], tris = [];
+        addLimbBox(verts, tris, J, 0, 1, 0.12);
+        addLimbBox(verts, tris, J, 1, 2, 0.17);
+        for (const [a, b] of [[3, 5], [5, 7], [4, 6], [6, 8]]) addLimbBox(verts, tris, J, a, b, 0.065);
+        for (const [a, b] of [[9, 11], [11, 13], [10, 12], [12, 14]]) addLimbBox(verts, tris, J, a, b, 0.085);
+        return {
+          joints: J, bones, verts, tris,
+          labels: [
+            { text: 'Head node', pt: J[0] },
+            { text: 'Pelvis carry', pt: J[2] },
+            { text: 'Opposite limb phase', pt: J[13] }
+          ]
+        };
+      }
+
+      function buildGizaMesh(phase) {
+        const h = 1.0, w = 1.25;
+        const J = [
+          [0, h, 0], [-w, -0.6, -w], [w, -0.6, -w], [w, -0.6, w], [-w, -0.6, w],
+          [0, 0.05, 0], [0, 0.42, 0.65], [0, 0.42, -0.65]
+        ];
+        const bones = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 3], [3, 4], [4, 1], [5, 6], [5, 7]];
+        const verts = J.slice(0, 5);
+        const tris = [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [1, 3, 2], [1, 4, 3]];
+        return {
+          joints: J, bones, verts, tris,
+          labels: [
+            { text: '51.84° seked apex', pt: J[0] },
+            { text: 'King chamber core', pt: J[5] }
+          ]
+        };
+      }
+
+      function buildAngkorMesh() {
+        const J = [], bones = [], verts = [], tris = [];
+        const towers = [[0, 0, 1.0, 0.34], [-0.75, -0.75, 0.62, 0.22], [0.75, -0.75, 0.62, 0.22], [0.75, 0.75, 0.62, 0.22], [-0.75, 0.75, 0.62, 0.22]];
+        for (const [tx, tz, th, r] of towers) {
+          const b = J.length;
+          J.push([tx, th, tz], [tx - r, -0.5, tz - r], [tx + r, -0.5, tz - r], [tx + r, -0.5, tz + r], [tx - r, -0.5, tz + r]);
+          bones.push([b, b + 1], [b, b + 2], [b, b + 3], [b, b + 4], [b + 1, b + 2], [b + 2, b + 3], [b + 3, b + 4], [b + 4, b + 1]);
+          const vb = verts.length;
+          for (let k = 0; k < 5; k += 1) verts.push(J[b + k]);
+          tris.push([vb, vb + 1, vb + 2], [vb, vb + 2, vb + 3], [vb, vb + 3, vb + 4], [vb, vb + 4, vb + 1]);
+        }
+        return {
+          joints: J, bones, verts, tris,
+          labels: [
+            { text: 'Mount Meru center', pt: J[0] },
+            { text: '4 quincunx corners', pt: J[5] }
+          ]
+        };
+      }
+
+      function buildRuledQ3Mesh(phase) {
+        const J = [], bones = [], verts = [], tris = [];
+        for (let i = 0; i < 8; i += 1) {
+          const x = (i & 1 ? 1 : -1) * 0.75;
+          const y = (i & 2 ? 1 : -1) * 0.75;
+          const z = (i & 4 ? 1 : -1) * 0.75;
+          J.push([x, y, z]);
+          verts.push([x, y, z]);
+        }
+        for (let i = 0; i < 8; i += 1) {
+          for (const bit of [1, 2, 4]) {
+            if ((i & bit) === 0) bones.push([i, i | bit]);
+          }
+        }
+        // Dual parity tetrahedra meshes (even parity vs odd parity)
+        tris.push([0, 3, 5], [0, 3, 6], [0, 5, 6], [3, 5, 6]);
+        tris.push([1, 2, 4], [1, 2, 7], [1, 4, 7], [2, 4, 7]);
+        return {
+          joints: J, bones, verts, tris,
+          labels: [
+            { text: '000 -> 111 aligned axis', pt: J[0] },
+            { text: 'Even/Odd dual tetrahedra', pt: J[3] }
+          ]
+        };
+      }
+
+      const STUDIES = [
+        {
+          id: 'walker',
+          kicker: 'Study 01 · Pensieve Rig-to-Mesh',
+          title: 'Articulated Walker -> 3D Mesh',
+          desc: '17-joint walking rig clothed into a hidden-line contour mesh across L0..L3.',
+          build: (t) => state.customObj || buildWalkerMesh(t)
+        },
+        {
+          id: 'giza',
+          kicker: 'Study 02 · Architecture Mesh',
+          title: 'Giza 51.84° Casing Mesh',
+          desc: 'Solid triangular faces with internal chamber/shaft lines.',
+          build: (t) => buildGizaMesh(t)
+        },
+        {
+          id: 'angkor',
+          kicker: 'Study 03 · Five-Tower Mandala',
+          title: 'Angkor Quincunx Mesh',
+          desc: 'Central lotus tower flanked by 4 corner towers across 2D/3D homotopy.',
+          build: () => buildAngkorMesh()
+        },
+        {
+          id: 'q3',
+          kicker: 'Study 04 · Dual Tetrahedra',
+          title: 'Diagonal Q3 & Parity Mesh',
+          desc: 'Even and odd corners forming twin tetrahedra around the 000=111 axis.',
+          build: (t) => buildRuledQ3Mesh(t)
+        }
+      ];
+
+      function buildShelf() {
+        shelfGridEl.innerHTML = '';
+        STUDIES.forEach((s, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'shelf-card';
+          btn.innerHTML = `<div class="shelf-kicker">${s.kicker}</div><div class="shelf-title">${s.title}</div><div class="shelf-desc">${s.desc}</div>`;
+          btn.onclick = () => {
+            state.studyIdx = idx;
+            state.customObj = null;
+            libEl.hidden = true;
+            document.getElementById('i-index').setAttribute('aria-expanded', 'false');
+            draw();
+          };
+          shelfGridEl.appendChild(btn);
+        });
+      }
+
+      function parseObjText(txt) {
+        const verts = [], tris = [];
+        for (const line of txt.split(/\r?\n/)) {
+          const parts = line.trim().split(/\s+/);
+          if (parts[0] === 'v' && parts.length >= 4) {
+            verts.push([parseFloat(parts[1]), parseFloat(parts[2]), parseFloat(parts[3])]);
+          } else if (parts[0] === 'f' && parts.length >= 4) {
+            const idx = parts.slice(1).map((tok) => parseInt(tok.split('/')[0], 10) - 1);
+            for (let k = 1; k + 1 < idx.length; k += 1) tris.push([idx[0], idx[k], idx[k + 1]]);
+          }
+        }
+        if (!verts.length) return null;
+        let maxR = 1e-6;
+        for (const v of verts) maxR = Math.max(maxR, Math.hypot(v[0], v[1], v[2]));
+        const normV = verts.map((v) => [v[0] / maxR, v[1] / maxR, v[2] / maxR]);
+        return { joints: normV.slice(0, 32), bones: [], verts: normV, tris, labels: [{ text: 'Loaded .OBJ mesh', pt: normV[0] }] };
+      }
+
+      function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function draw() {
+        const w = window.innerWidth, h = window.innerHeight;
+        ctx.clearRect(0, 0, w, h);
+        const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
+        const mute = getComputedStyle(document.documentElement).getPropertyValue('--mute').trim();
+        const stageCol = getComputedStyle(document.documentElement).getPropertyValue('--stage').trim();
+
+        const study = STUDIES[state.studyIdx];
+        const hash = '#' + (state.studyIdx + 1);
+        if(location.hash !== hash) history.replaceState(null, '', hash);
+        studyNameEl.textContent = study.title;
+        const mesh = study.build(state.t);
+        document.getElementById('stat-verts').textContent = mesh.verts.length;
+        document.getElementById('stat-tris').textContent = mesh.tris.length;
+        document.getElementById('stat-layer').textContent = LAYER_NAMES[state.layer];
+        captionEl.textContent = `${study.title} · ${LAYER_NAMES[state.layer]} · ${mesh.verts.length} vertices, ${mesh.tris.length} faces`;
+
+        const cam = { w, h, yaw: state.yaw, pitch: state.pitch, dist: 3.4 };
+        const fov = 1.05;
+
+        // Layer 3: painter's-algorithm hidden-line triangular mesh
+        if (state.layer >= 2 && mesh.tris.length > 0) {
+          const projV = mesh.verts.map((v) => projectHomotopy(v, cam, fov, state.dim3d));
+          const sortedTris = mesh.tris
+            .map((t) => {
+              const p0 = projV[t[0]], p1 = projV[t[1]], p2 = projV[t[2]];
+              if (!p0 || !p1 || !p2) return null;
+              return { p0, p1, p2, z: (p0[2] + p1[2] + p2[2]) / 3 };
+            })
+            .filter(Boolean)
+            .sort((a, b) => b.z - a.z);
+
+          for (const tri of sortedTris) {
+            ctx.beginPath();
+            ctx.moveTo(tri.p0[0], tri.p0[1]);
+            ctx.lineTo(tri.p1[0], tri.p1[1]);
+            ctx.lineTo(tri.p2[0], tri.p2[1]);
+            ctx.closePath();
+            if (state.layer === 3) {
+              ctx.fillStyle = stageCol;
+              ctx.fill();
+            }
+            ctx.strokeStyle = state.layer === 3 ? ink : mute;
+            ctx.lineWidth = state.layer === 3 ? 0.9 : 0.6;
+            ctx.stroke();
+          }
+        }
+
+        // Layer 1: skeleton lines
+        if (state.layer <= 1 || state.layer === 2) {
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 1.3;
+          for (const [a, b] of mesh.bones) {
+            const pa = projectHomotopy(mesh.joints[a], cam, fov, state.dim3d);
+            const pb = projectHomotopy(mesh.joints[b], cam, fov, state.dim3d);
+            if (!pa || !pb) continue;
+            ctx.beginPath();
+            ctx.moveTo(pa[0], pa[1]);
+            ctx.lineTo(pb[0], pb[1]);
+            ctx.stroke();
+          }
+        }
+
+        // Layer 0+: joint dots
+        if (state.layer <= 1) {
+          ctx.fillStyle = ink;
+          for (const j of mesh.joints) {
+            const pj = projectHomotopy(j, cam, fov, state.dim3d);
+            if (!pj) continue;
+            ctx.beginPath();
+            ctx.arc(pj[0], pj[1], 3.0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // On-diagram HTML callouts inside #stage-labels (never ctx.fillText)
+        labelsEl.innerHTML = '';
+        for (const lbl of mesh.labels) {
+          const p = projectHomotopy(lbl.pt, cam, fov, state.dim3d);
+          if (!p) continue;
+          const div = document.createElement('div');
+          div.className = 'slabel';
+          div.style.left = `${p[0].toFixed(1)}px`;
+          div.style.top = `${(p[1] - 18).toFixed(1)}px`;
+          div.textContent = lbl.text;
+          labelsEl.appendChild(div);
+        }
+      }
+
+      // Pointer drag orbit
+      let drag = null;
+      canvas.addEventListener('pointerdown', (e) => {
+        drag = { x: e.clientX, y: e.clientY, yaw: state.yaw, pitch: state.pitch };
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        state.yaw = drag.yaw + (e.clientX - drag.x) * 0.008;
+        state.pitch = Math.max(-1.4, Math.min(1.4, drag.pitch + (e.clientY - drag.y) * 0.008));
+        draw();
+      });
+      window.addEventListener('pointerup', () => { drag = null; });
+
+      document.getElementById('btn-dim').onclick = (e) => {
+        state.dim3d = state.dim3d ? 0 : 1;
+        e.target.textContent = state.dim3d ? '3D' : '2D';
+        draw();
+      };
+      document.getElementById('btn-layer').onclick = (e) => {
+        state.layer = (state.layer + 1) % 4;
+        e.target.textContent = LAYER_NAMES[state.layer];
+        draw();
+      };
+      document.getElementById('i-bits').onclick = (e) => {
+        state.inverted = !state.inverted;
+        document.documentElement.setAttribute('data-stage', state.inverted ? 'light' : 'dark');
+        e.target.setAttribute('aria-pressed', String(state.inverted));
+        draw();
+      };
+      document.getElementById('i-index').onclick = (e) => {
+        libEl.hidden = !libEl.hidden;
+        e.currentTarget.setAttribute('aria-expanded', String(!libEl.hidden));
+      };
+      document.getElementById('i-search').onclick = () => {
+        sheetEl.hidden = !sheetEl.hidden;
+      };
+      document.getElementById('i-prev').onclick = () => {
+        state.studyIdx = (state.studyIdx + STUDIES.length - 1) % STUDIES.length;
+        state.customObj = null;
+        draw();
+      };
+      document.getElementById('i-next').onclick = () => {
+        state.studyIdx = (state.studyIdx + 1) % STUDIES.length;
+        state.customObj = null;
+        draw();
+      };
+      document.getElementById('i-play').onclick = (e) => {
+        state.playing = !state.playing;
+        e.currentTarget.setAttribute('aria-pressed', String(state.playing));
+      };
+      document.getElementById('obj-file').addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const parsed = parseObjText(String(r.result || ''));
+          if (parsed) {
+            state.customObj = parsed;
+            state.studyIdx = 0;
+            draw();
+          }
+        };
+        r.readAsText(f);
+      });
+
+      function tick() {
+        if (state.playing) {
+          state.t += 0.04;
+          if (!drag) state.yaw += 0.004;
+          draw();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('resize', () => { resize(); draw(); });
+      buildShelf();
+      resize();
+      draw();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

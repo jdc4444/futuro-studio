@@ -1,0 +1,57 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=icon href="data:,"><title>The hub and the ember · Geometry of Nothing</title><style>
+*{box-sizing:border-box}body{margin:auto;padding:0 5%;max-width:1100px;font:500 16px/1.55 Raleway,sans-serif;color:#151511;background:#fffefa;font-variant-numeric:lining-nums tabular-nums}header,nav,footer{display:flex;flex-wrap:wrap;gap:12px 22px;justify-content:space-between;padding:20px 0;font-size:13px}header{border-bottom:1px solid}h1,h2,h3{font-weight:450;letter-spacing:-.04em;line-height:1.07}h1{font-size:clamp(44px,8vw,102px);margin:9% 0 4%}h2{font-size:clamp(31px,5vw,58px);margin:15px 0 32px}h3,blockquote{font-size:clamp(21px,3vw,32px);margin:28px 0 12px}a{color:inherit;text-decoration-color:#b69755;text-underline-offset:4px}a:hover{color:#855600}section{border-top:1px solid;margin-top:58px;padding-top:16px}small,summary,nav{font-size:13px;letter-spacing:.04em}p,.note{opacity:.5;font-size:15px;font-weight:600;max-width:68ch}summary{cursor:pointer;padding:15px 0}details{border-bottom:1px solid #ccc}code{overflow-wrap:anywhere;font:500 11px Raleway}figure{margin:32px 0}svg{width:100%;display:block;max-height:390px}text{font:500 14px Raleway;fill:currentColor;stroke:none}article{display:grid;grid-template-columns:26% 1fr;gap:16px;border-top:1px solid #dad7ce;padding:15px 0}article p{margin:0 0 10px}b{font-weight:650}aside{padding:24px;background:#efede5;margin:25px 0}input{width:100%;accent-color:#957123}ol{display:grid;grid-template-columns:repeat(10,1fr);list-style:none;padding:0}li{text-align:center;border-bottom:1px solid #bbb;padding:7px 0}li a{display:block}.bar{height:17px;background:#b29150;margin:8px 0}.y .bar{background:linear-gradient(to right,#e0cea8 8.333%,#ac893e 8.333% 91.667%,#e0cea8 91.667%)}.chart{padding:12px 0}.chart div{display:flex;justify-content:space-between;gap:8px}output{display:block;margin:10px 0;font-size:14px}footer{margin-top:50px;border-top:1px solid} @media(max-width:620px){article{grid-template-columns:1fr;gap:6px}ol{grid-template-columns:repeat(6,1fr)}aside{padding:15px}body{font-size:15px}}
+button{font:inherit;background:none;border:1px solid #bdb8aa;padding:6px 11px;cursor:pointer}button[aria-pressed=true]{background:#191915;color:white}#steps{display:flex;gap:4px;flex-wrap:wrap}#steps button{flex:1;min-width:39px;padding:4px}#steps .skip{border-style:dashed;color:#876212}#steps .skip[aria-pressed=true]{color:#f6d991}#grid{height:clamp(210px,44vw,375px)}#eq{font-size:clamp(24px,5vw,50px);letter-spacing:-.04em} #pos{font-size:24px} #ring{max-height:340px} #ring g{cursor:pointer} #ring g:focus circle{stroke-width:3} #ring text{pointer-events:none;font-weight:650} #total{font-size:clamp(26px,4vw,42px);letter-spacing:-.04em} .controls{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0} .controls button{font-size:14px} .key{color:#805d17} </style><style>
+@font-face{font-family:Raleway;src:url('/fonts/book-raleway.woff2') format('woff2');font-weight:100 900}
+html,body{font-variant-numeric:lining-nums tabular-nums}
+.dao-link{color:inherit;text-decoration:none;display:inline-block;padding:.6em 0;white-space:nowrap}
+.dao-link:hover,.dao-link:focus-visible{color:#d99e53}
+
+.studybar{display:flex;align-items:center;justify-content:space-between;font-size:14px;padding-top:10px}
+body{overflow-wrap:anywhere}section{margin:0 auto 40px;padding:16px 0;max-width:880px}
+section h2{font-size:clamp(24px,4vw,38px);margin:0 0 .5em}svg{max-width:100%;max-height:53vh}
+button{margin:3px 0;min-height:36px}p{max-width:70ch}
+@media(max-width:600px){.twins,article{display:block}.panel{margin-bottom:18px}section{font-size:15px}}
+
+</style></head><body><div class="studybar"><a class="dao-link" href="/dao/?index=1&amp;plates=studies">← Dao</a><span>Sky and count</span></div><section id=test><h2>Leave one bit alive.</h2>
+<p>Sixteen positions, each black or white. Both rules admit the starting ring. Erase fifteen positions, then change only the rule. How many originals could have left exactly those traces?</p>
+<div class=controls><button id=alt>Alternate black and white</button><button id=even>Even number of black dots</button></div>
+<svg id=ring viewBox="0 0 340 340" aria-label="Select a position to cover or uncover it"></svg>
+
+<output id=total aria-live=polite></output>
+<div class=controls><button id=one>Keep one</button><button id=all>Erase all</button><button id=lost>Erase one</button><button id=reset>Restore all</button></div>
+<p>Tap any position to cover or uncover it. The controls uncover a fixed example. The calculation only checks the selected rule and visible values. Positions are labeled. A rotation by one step counts as a different answer.</p>
+<article><b>Alternation</b><div>2 → 1<p>Before seeing a dot there are two phases. Knowing any one labeled dot determines all the others. If rotations count as identical, even those two possibilities become one.</p></div></article>
+<article><b>Even parity</b><div>2¹⁵ → 2¹⁴ = 16,384<p>After seeing one bit, fourteen of the remaining fifteen can be chosen freely. The last must make the total even. Here exact recovery requires fifteen known positions.</p><a href="https://ocw.mit.edu/courses/res-6-004-principles-of-computer-system-design-an-introduction-spring-2009/e962408d900226fef264fd1cd1b81468_part_ii_open_5_0.pdf#page=177">MIT · single-erasure recovery</a></div></article>
+<article><b>No rule</b><div>2¹⁶ = 65,536<p>Without other information every missing bit doubles the possibilities. All sixteen are needed for guaranteed exact recovery. In every case the decoder already knows how to read the positions.</p></article>
+</section><section id=hub><h2>Count the center twice.</h2>
+<svg viewBox="0 0 360 185" id=hubs role=img aria-label="Left, fifteen outer parts and one center. Right, sixteen parts meeting at the center."></svg>
+<article><div><a href="https://upanishads.org.in/u/brihadaranyaka/p/1.5.14">Bṛhadāraṇyaka 1.5.14</a>　<a href="https://upanishads.org.in/u/brihadaranyaka/p/1.5.15">15</a></div><div>ātmaivāsya ṣoḍaśī kalā<p>In the year, fifteen parts wax and wane. One remains fixed. At new moon Prajāpati enters living creatures. The passage draws an ethical consequence for that night, extending protection even to a lizard. In the human comparison the self is the sixteenth part, the hub. A person may lose the rim, their wealth, and live. Nothing promises the same wealth back.</p></div></article>
+<article><div><a href="https://upanishads.org.in/u/prashna/p/6.2">Praśna 6.2</a>　<a href="https://upanishads.org.in/u/prashna/p/6.4">4</a>　<a href="https://upanishads.org.in/u/prashna/p/6.5">5</a>　<a href="https://upanishads.org.in/u/prashna/p/6.6">6</a></div><div>arā iva rathanābhau<p>The sixteen arise from the person, puruṣa. The list runs from breath to name. They return as rivers enter the sea, losing separate names and forms. Then the text compares the parts to spokes set in a hub. Here the center grounds all sixteen. Counting it as a seventeenth part would miss the image.</p></div></article>
+<article><a href="https://upanishads.org.in/u/prashna/p/2.6">Praśna 2.6</a><p>Earlier in the same work, breath occupies the hub. The three Vedas and sacrifice depend on it. The wheel can show what a practice depends on without showing where its words are stored.</p></article>
+</section><script>
+
+const $=id=>document.getElementById(id),pt=(i,n,r,x,y)=>[x+r*Math.sin(i*2*Math.PI/n),y-r*Math.cos(i*2*Math.PI/n)]
+for(let n of [15,16]){
+let cx=n===15?88:272,h=''
+for(let i=0;i<n;i++){let [x,y]=pt(i,n,68,cx,78);h+='<path stroke="#b6afa3" d="M'+cx+' 78L'+x+' '+y+'"/><circle cx="'+x+'" cy="'+y+'" r="4"/>'}
+$('hubs').innerHTML+=h+'<circle cx="'+cx+'" cy="78" r="8" fill="#ad802a"/><text x="'+cx+'" y="176" text-anchor="middle">'+(n===15?'15 + 1':'16 spokes')+'</text>'}
+let mode='alt',mask=1
+const bits=Array.from({length:16},(_,i)=>i)
+function draw(){
+let seen=bits.filter(i=>mask>>i&1),n=seen.length,first=seen[0],count=mode==='alt'?(n?1:2):2**Math.max(0,15-n)
+for(let k of ['alt','even'])$(k).setAttribute('aria-pressed',k===mode)
+$('total').textContent=count.toLocaleString('en-US')+(count===1?' possible original':' possible originals')
+$('ring').innerHTML='<text x="170" y="175" text-anchor="middle">'+n+' / 16 visible</text>'
+for(let i of bits){
+let [x,y]=pt(i,16,144,170,170),v=seen.includes(i),known=v||count===1,black=v?i%2:mode==='alt'?((first%2)^(Math.abs(i-first)%2)):seen.reduce((a,j)=>a^(j%2),0)
+let g=document.createElementNS('http://www.w3.org/2000/svg','g')
+g.setAttribute('transform','translate('+x+' '+y+')');g.setAttribute('role','button');g.setAttribute('tabindex',0);g.setAttribute('aria-label','Position '+(i+1)+(v?' visible':known?' inferred':' unknown')+(known?(black?' black':' white'):''))
+g.innerHTML='<circle r="18" fill="'+(known&&black?'#181813':'#fffefa')+'" stroke="'+(v?'#181813':known?'#ad802a':'#c9c4b9')+'" stroke-width="'+(!v&&known?3:1)+'"/>'+(known?'':'<text text-anchor="middle" y="5">?</text>')
+g.onclick=()=>{mask^=1<<i;draw();$('ring').querySelectorAll('g')[i].focus()}
+g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();g.onclick()}}
+$('ring').append(g)}}
+for(let k of ['alt','even'])$(k).onclick=()=>{mode=k;draw()}
+for(let [k,v] of Object.entries({one:1,all:0,lost:32767,reset:65535}))$(k).onclick=()=>{mask=v;draw()}
+draw()
+
+</script></body></html>

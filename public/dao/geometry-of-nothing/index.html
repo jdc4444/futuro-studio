@@ -1,0 +1,1790 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Geometry of Nothing · Dao</title>
+<style>
+@font-face{font-family:Raleway;src:url('/fonts/book-raleway.woff2');font-weight:100 900}
+:root{--bg:#fcfbf6;--fg:#252520;--muted:#575951;--rule:#d9d7cb;--panel:#f1efe7;--accent:#995213;--wall:#a52d21;--wire:#84857a;--strong:var(--fg);--proven:#157561;--dim-node:#b3b4a9;--byrne-blue:#265fa4;--byrne-red:#d64d3a;--byrne-gold:#d59921;--byrne-teal:#219179;--byrne-ink:var(--fg)}
+*{box-sizing:border-box}
+body{margin:auto;padding:0 3vw 30px;background:var(--bg);color:var(--fg);font:15px/1.55 Raleway,sans-serif;font-variant-numeric:lining-nums tabular-nums;max-width:1140px;overflow-wrap:anywhere}
+header,.controls,.caption-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header{padding:16px 0 12px;border-bottom:1px solid var(--rule);justify-content:space-between}
+header b{margin-right:auto;margin-left:12px}
+a,button,select,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button,select{background:none;border:1px solid var(--rule);border-radius:6px;padding:6px 9px;font-size:13px;cursor:pointer;max-width:100%}
+button:hover,button.active,button[aria-pressed=true]{background:var(--panel);border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.5}a{text-decoration:none}a:hover{color:var(--accent)}
+figure{margin:18px 0}figure[hidden]{display:none!important}
+.controls{margin:10px 0;font-size:13px}.thm-head{font-weight:600;margin:10px 0}
+.diagram{overflow:auto;margin:16px 0}.diagram svg{width:100%;display:block;max-height:65vh}
+.draggable{cursor:grab;touch-action:none}
+.readout{font-size:14px;padding:8px 0}.caption-bar{color:var(--muted);font-size:13px;padding:12px 0;border-top:1px solid var(--rule);justify-content:space-between}
+#context{margin:20px 0;color:var(--muted);font-size:13px;max-width:72ch}
+#valveDisplay>*{padding:10px 0;border-bottom:1px solid var(--rule)}
+body.zoom .diagram svg{min-width:860px;max-height:none!important}
+@media(max-width:660px){header b{font-size:13px}header select{order:3;width:100%}.controls{gap:5px}.diagram{margin:12px 0}body{font-size:14px}.controls button{font-size:12px}.pole-grid{display:block}}
+</style></head>
+<body>
+<header><a href="/dao/?index=1&amp;plates=studies">← Dao</a><b>Geometry of Nothing</b>
+<select aria-label="Study" id="picker"><option value="carry">Carry and parity</option><option value="pulse">The pulse</option><option value="projection">Projection and labels</option><option value="pinch">Ruled surfaces</option><option value="walker">The walker</option><option value="g2-ladder">Dimension ladder</option><option value="rooms-of-mind">Rooms of mind</option><option value="ic">Information and complexity</option></select>
+<button id="zoom" aria-pressed="false">Enlarge</button><button id="previous" aria-label="Previous study">←</button><button id="forward" aria-label="Next study">→</button>
+</header>
+<figure class="plate" id="fig-carry">
+    <div class="controls">
+      <button type="button" id="cPrev">&larr; Prev</button>
+      <button type="button" id="cNext">Next Tick &rarr;</button>
+      <button type="button" id="cReset">Reset to 0</button>
+      <button type="button" id="cHorizon" aria-pressed="false">At 7&rarr;8: Show 3-Bit Wrap Wall</button>
+    </div>
+    <div class="diagram"><svg id="svgCarry" class="draggable" viewBox="0 0 640 330" aria-label="3D rotatable Q3 carry and parity-tetrahedron chirality unfolding step by step"></svg></div>
+    <div class="readout" id="carryReadout"></div>
+    <div class="caption-bar">
+      <span id="carryStepLabel">Step 01 of 08</span>
+      <span>Hollow rings: <em>V</em><sub>even</sub> tetrahedron &middot; Solid dots: <em>V</em><sub>odd</sub> tetrahedron &middot; Drag figure in 3D</span>
+    </div>
+  </figure>
+<figure class="plate" id="fig-pulse">
+    <div class="controls">
+      <span>Inputs:</span>
+      <button type="button" class="abBtn active" data-a="1" data-b="1">A=1, B=1</button>
+      <button type="button" class="abBtn" data-a="1" data-b="0">A=1, B=0</button>
+      <button type="button" class="abBtn" data-a="0" data-b="1">A=0, B=1</button>
+      <button type="button" class="abBtn" data-a="0" data-b="0">A=0, B=0</button>
+      <button type="button" id="pStep">Step Pulse &rarr;</button>
+      <button type="button" id="pReset">Reset Pulse</button>
+    </div>
+    <div class="diagram"><svg id="svgPulse" viewBox="0 0 680 230" aria-label="Single pulse routing through 1-bit TICK/LOOK places to compute non-destructive AND"></svg></div>
+    <div class="readout" id="pulseReadout"></div>
+    <div class="caption-bar">
+      <span id="pulseStepLabel">Pulse Event 00</span>
+      <span><code>LOOK</code> branches without flipping A or B; <code>TICK</code> writes OUT &middot; Full compiler = 394 such places</span>
+    </div>
+  </figure>
+<figure class="plate" id="fig-projection">
+    <div class="controls">
+      <button type="button" class="projTab active" data-tab="wits">A · Witsenhausen Triangle (K₃ / P₃)</button>
+      <button type="button" class="projTab" data-tab="odd">B · Odd-15 Ring Parity Flip</button>
+      <button type="button" class="projTab" data-tab="borr">C · 1D Plain-Hunt vs 3D Borromean Fiber</button>
+    </div>
+    <div class="controls" id="projSubControls"></div>
+    <div class="diagram"><svg id="svgProj" viewBox="0 0 660 270" aria-label="Interactive explorer for Witsenhausen triangle, odd-15 ring return flip, and Borromean crossing signs"></svg></div>
+    <div class="readout" id="projReadout"></div>
+    <div class="caption-bar">
+      <span id="projCaptionLeft">Mode A · Zero-error side-information chromatic cost</span>
+      <span id="projCaptionRight">Click vertices or controls to test lost bits</span>
+    </div>
+  </figure>
+<figure class="plate" id="fig-pinch">
+    <div class="controls">
+      <button type="button" id="rPrev">&larr; Untwist</button>
+      <button type="button" id="rNext">Twist Step &rarr;</button>
+      <label style="font-size:13px;margin-left:8px">Twist: <input type="range" id="rSlider" min="0" max="28" value="18" style="width:140px"></label>
+    </div>
+    <div class="diagram"><svg id="svgPinch" class="draggable" viewBox="0 0 660 280" aria-label="112 straight ruling threads twisting from cylinder to pinched double cone in 3D"></svg></div>
+    <div class="caption-bar">
+      <span id="pinchStepLabel">Step 18 of 28 &middot; 112 straight threads (curvature = 0)</span>
+      <span>Drag in 3D &middot; Step 00 = cylinder <code>&lt;&gt;</code> &middot; Step 28 = conical pinch <code>&gt;&lt;</code></span>
+    </div>
+  </figure>
+<figure class="plate" id="fig-walker">
+    <div class="controls">
+      <button type="button" id="wkParallel" class="active">Parallel End-On (&pi;<sub>&parallel;</sub> &middot; Hides Carry)</button>
+      <button type="button" id="wkPinhole">Central Pinhole (&pi;<sub>e</sub> &middot; Reveals Nested Carry)</button>
+      <button type="button" id="wkStepU">Step U (+1 Climb)</button>
+      <button type="button" id="wkOpD">Depth D (Necker)</button>
+      <button type="button" id="wkOpH">Half-Turn H</button>
+      <button type="button" id="wkOpK">Antipode K (&minus;I)</button>
+      <button type="button" id="wkOpS">1/6 Turn S</button>
+      <button type="button" id="wkOpB">Walk-Back B (G₃₆&rarr;G₇₂)</button>
+    </div>
+    <div class="diagram"><svg id="svgWalker" viewBox="0 0 660 260" aria-label="Isometric (1,1,1) cube stack under parallel vs central pinhole projection"></svg></div>
+    <div class="readout" id="walkerReadout"></div>
+    <div class="caption-bar">
+      <span id="walkerCaptionLeft">Parallel &pi;<sub>&parallel;</sub>: 3 stacked carry cubes collapse onto 1 hexagon &amp; {D, H, K} share 1 wireframe</span>
+      <span>G₃₆ &cong; C₆ &times; C₆ (36 states) &middot; With B: G₇₂ &cong; S₃ &times; C₂ &times; C₆ (72 states)</span>
+    </div>
+  </figure>
+<figure class="plate" id="fig-g2-ladder">
+    <div class="controls" id="g2RungControls">
+      <span class="ctrl-group-label">Frame:</span>
+      <button type="button" data-rung="-1" class="active">Whole System (d = 0 &rarr; 4)</button>
+      <button type="button" data-rung="0">Rung 0 &middot; Point (1)</button>
+      <button type="button" data-rung="1">Rung 1 &middot; Line (3)</button>
+      <button type="button" data-rung="2">Rung 2 &middot; Square (7)</button>
+      <button type="button" data-rung="3">Rung 3 &middot; Cube (15)</button>
+      <button type="button" data-rung="4">Rung 4 &middot; 4-Cube (31)</button>
+      <button type="button" id="g2NextStepBtn">Step Rung &rarr;</button>
+    </div>
+    <div class="controls" id="g2KindControls">
+      <span class="ctrl-group-label">Byrne Weight Shells:</span>
+      <button type="button" class="legend-pill" data-w="0"><span class="swatch" style="background:var(--byrne-ink)"></span>Middle (w=0)</button>
+      <button type="button" class="legend-pill" data-w="1"><span class="swatch" style="background:var(--byrne-blue)"></span>Sides / Faces (w=1)</button>
+      <button type="button" class="legend-pill" data-w="2"><span class="swatch" style="background:var(--byrne-gold)"></span>Edges (w=2)</button>
+      <button type="button" class="legend-pill" data-w="3"><span class="swatch" style="background:var(--byrne-red)"></span>3-Corners (w=3)</button>
+      <button type="button" class="legend-pill" data-w="4"><span class="swatch" style="background:var(--byrne-teal)"></span>4-Corners (w=4)</button>
+      <span style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12.5px;">
+        <button type="button" id="g2CycleFormBtn">Next Form (+1 binary)</button>
+        <button type="button" id="g2AllShellsBtn">All Shells (11&hellip;1)</button>
+      </span>
+    </div>
+    <div class="diagram"><svg id="g2Svg" viewBox="0 0 1080 430" style="max-height:460px" role="img" aria-label="The Small Room growing from Rung 0 Point to Rung 4 Hypercube"></svg></div>
+    <div class="readout" id="g2Readout"></div>
+    <div class="caption-bar">
+      <span>Whole-system-first visual proof (Byrne 1847 / Brand 1968): 3<sup>d</sup> signs split into d + 1 weight shells &rarr; 2<sup>d+1</sup> &minus; 1 even-handed forms.</span>
+      <span>Zero CSS fades &middot; Stepped orthographic SVG</span>
+    </div>
+  </figure>
+<figure class="plate" id="fig-rooms-of-mind">
+    <div class="controls" id="mindModeControls">
+      <span class="ctrl-group-label">Room Seat:</span>
+      <button type="button" data-mode="whole" class="active">Whole Frame &middot; All 3 Seats</button>
+      <button type="button" data-mode="g3">Mary&rsquo;s Shadow (3:1)</button>
+      <button type="button" data-mode="g4">Chinese Room (Lookup vs Rule)</button>
+      <button type="button" data-mode="g7">First-Person Seat (1 &rarr; 4 &rarr; 9 &rarr; 12 &rarr; 10)</button>
+    </div>
+    <div class="controls" id="mindSubControls"></div>
+    <div class="diagram"><svg id="mindSvg" viewBox="0 0 1080 470" style="max-height:480px" role="img" aria-label="Interactive three rooms of mind on the 27-sign cube"></svg></div>
+    <div class="readout" id="mindReadout"></div>
+    <div class="caption-bar">
+      <span>Click any of the 27 cube signs or 9 floor shadows directly in the diagram to inspect its fiber, unseen generalization, or first-person classes.</span>
+      <span></span>
+    </div>
+  </figure>
+<figure class="plate" id="fig-ic">
+    <div class="controls">
+      <label style="font-size:13px">CHSH Score <em>S</em>: <input type="range" id="icSlider" min="2000" max="4000" value="2828" style="width:180px"></label>
+      <button type="button" class="icPreset" data-s="2000">Classical (2.000)</button>
+      <button type="button" class="icPreset active" data-s="2828">Tsirelson (2&radic;2 &approx; 2.828)</button>
+      <button type="button" class="icPreset" data-s="2900">Super-quantum (2.900)</button>
+      <button type="button" class="icPreset" data-s="4000">PR (4.000)</button>
+    </div>
+    <div class="diagram"><svg id="svgIC" viewBox="0 0 660 220" aria-label="Information Causality accessed bits across concatenation depth n=1..40"></svg></div>
+    <div class="readout" id="icReadout"></div>
+    <div class="caption-bar">
+      <span>Concatenation depth <em>n</em> = 1 &hellip; 40</span>
+      <span>Dashed horizontal line: 1-bit Information Causality ceiling</span>
+    </div>
+  </figure>
+<p id="context">These constructions follow the Geometry of Nothing experiments. Drag the three-dimensional diagrams to turn them. Use Enlarge to inspect a detail.</p>
+<script>
+const picker = document.querySelector('#picker');
+const figures = [...document.querySelectorAll('figure')];
+const zoomButton = document.querySelector('#zoom');
+function choose(i) {
+  picker.selectedIndex = (i + figures.length) % figures.length;
+  figures.forEach((fig, j) => fig.hidden = j !== picker.selectedIndex);
+  zoomButton.hidden = !figures[picker.selectedIndex].querySelector('svg');
+  history.replaceState(null, '', '#' + picker.value);
+}
+picker.onchange = () => choose(picker.selectedIndex);
+document.querySelector('#previous').onclick = () => choose(picker.selectedIndex-1);
+document.querySelector('#forward').onclick = () => choose(picker.selectedIndex+1);
+zoomButton.onclick = () => zoomButton.setAttribute('aria-pressed',String(document.body.classList.toggle('zoom')));
+choose(Math.max(0, [...picker.options].findIndex(option => option.value === location.hash.slice(1))));
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+
+  // Global Coin Flip (Inverse Mode)
+    function attachDrag3D(svg, state, onMove) {
+    let down = false, lx = 0, ly = 0;
+    svg.addEventListener('pointerdown', (e) => {
+      down = true; lx = e.clientX; ly = e.clientY;
+      svg.setPointerCapture(e.pointerId);
+    });
+    svg.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      state.yaw += (e.clientX - lx) * 0.011;
+      state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch + (e.clientY - ly) * 0.011));
+      lx = e.clientX; ly = e.clientY;
+      onMove();
+    });
+    const stop = () => { down = false; };
+    svg.addEventListener('pointerup', stop);
+    svg.addEventListener('pointercancel', stop);
+  }
+
+  function proj3D(p, rot, cx, cy, scale, fov = 4.2) {
+    const cyw = Math.cos(rot.yaw), syw = Math.sin(rot.yaw);
+    const cpt = Math.cos(rot.pitch), spt = Math.sin(rot.pitch);
+    const x1 = p[0] * cyw + p[2] * syw;
+    const z1 = -p[0] * syw + p[2] * cyw;
+    const y2 = p[1] * cpt - z1 * spt;
+    const z2 = p[1] * spt + z1 * cpt;
+    const k = fov / (fov + z2 * 0.45);
+    return [cx + x1 * scale * k, cy - y2 * scale * k, z2];
+  }
+
+  // =========================================================================
+  // PLATE 1: Unfolding Q3 Carry & Parity-Tetrahedron Chirality
+  // =========================================================================
+  const carryRot = { yaw: -0.56, pitch: 0.38 };
+  let carryStep = 7; // 0..7 unfolded
+  let showWrapWall = false;
+
+  function parityOf(n) {
+    let p = 0;
+    while (n > 0) { p ^= (n & 1); n >>= 1; }
+    return p;
+  }
+  function v2Of(n) {
+    let c = 0;
+    while (n > 0 && (n & 1) === 0) { c++; n >>= 1; }
+    return c;
+  }
+
+  function drawCarry() {
+    const svg = $('svgCarry');
+    const pts = [];
+    for (let n = 0; n < 8; n++) {
+      const x = (n & 1) ? 1 : -1;
+      const y = (n & 2) ? 1 : -1;
+      const z = (n & 4) ? 1 : -1;
+      pts.push(proj3D([x, y, z], carryRot, 320, 165, 86));
+    }
+    const out = [];
+    // Cube hairline edges (only between vertices unfolded so far)
+    for (let i = 0; i <= carryStep; i++) {
+      for (let b = 0; b < 3; b++) {
+        const j = i ^ (1 << b);
+        if (j > i && j <= carryStep) {
+          out.push(`<line x1="${pts[i][0].toFixed(1)}" y1="${pts[i][1].toFixed(1)}" x2="${pts[j][0].toFixed(1)}" y2="${pts[j][1].toFixed(1)}" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/>`);
+        }
+      }
+    }
+    // Unfolded counting trail 0 -> 1 -> ... -> carryStep
+    for (let n = 0; n < carryStep; n++) {
+      const a = pts[n], b = pts[n + 1];
+      const active = (n === carryStep - 1) && !showWrapWall;
+      out.push(`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${active ? 'var(--accent)' : 'currentColor'}" stroke-width="${active ? 2.2 : 1.15}" ${parityOf(n) === parityOf(n + 1) ? 'stroke-dasharray="4 3"' : ''}/>`);
+    }
+    if (showWrapWall && carryStep === 7) {
+      const a = pts[7], b = pts[0];
+      out.push(`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="var(--wall)" stroke-width="2.2" stroke-dasharray="6 4"/>`);
+    }
+    // Vertices unfolded so far
+    for (let n = 0; n <= carryStep; n++) {
+      const [px, py] = pts[n];
+      const odd = parityOf(n) === 1;
+      const bits = n.toString(2).padStart(3, '0');
+      const isHead = (n === carryStep);
+      if (odd) {
+        out.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${isHead ? 6.5 : 4.6}" fill="${isHead ? 'var(--accent)' : 'currentColor'}"/>`);
+      } else {
+        out.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${isHead ? 6.8 : 5.2}" fill="var(--bg)" stroke="${isHead ? 'var(--accent)' : 'currentColor'}" stroke-width="${isHead ? 2.2 : 1.4}"/>`);
+      }
+      out.push(`<text x="${(px + 10).toFixed(1)}" y="${(py + 4).toFixed(1)}" font-size="12" fill="currentColor" opacity="${isHead ? 1 : 0.72}">${n} (${bits})</text>`);
+    }
+    svg.innerHTML = out.join('');
+    $('carryStepLabel').textContent = `Step ${String(carryStep + 1).padStart(2, '0')} of 08`;
+    if (showWrapWall && carryStep === 7) {
+      $('carryReadout').textContent = '7 → 8 Horizon: Open 4-bit 0111 → 1000 has carryDepth = 3 (odd → stays Odd), whereas 3-bit wrap 111 → 000 drops carry and flips Odd → Even [WALL 1.1].';
+    } else if (carryStep === 0) {
+      $('carryReadout').textContent = 'Tick 0 (000): Single origin dot on V_even tetrahedron (parity 0). Click "Next Tick" to unfold.';
+    } else {
+      const prev = carryStep - 1, cur = carryStep;
+      const cd = v2Of(cur);
+      const flipped = parityOf(prev) !== parityOf(cur);
+      $('carryReadout').textContent = `Tick ${prev} → ${cur} (${prev.toString(2).padStart(3,'0')} → ${cur.toString(2).padStart(3,'0')}): carryDepth v₂(${cur}) = ${cd} (${cd % 2 === 0 ? 'even' : 'odd'}) ⇒ Tetrahedron ${flipped ? 'FLIPS' : 'STAYS (face diagonal)'}.`;
+    }
+  }
+  $('cPrev').onclick = () => { showWrapWall = false; $('cHorizon').setAttribute('aria-pressed', 'false'); carryStep = Math.max(0, carryStep - 1); drawCarry(); };
+  $('cNext').onclick = () => { showWrapWall = false; $('cHorizon').setAttribute('aria-pressed', 'false'); carryStep = (carryStep + 1) % 8; drawCarry(); };
+  $('cReset').onclick = () => { showWrapWall = false; $('cHorizon').setAttribute('aria-pressed', 'false'); carryStep = 0; drawCarry(); };
+  $('cHorizon').onclick = () => { carryStep = 7; showWrapWall = !showWrapWall; $('cHorizon').setAttribute('aria-pressed', String(showWrapWall)); drawCarry(); };
+  attachDrag3D($('svgCarry'), carryRot, drawCarry);
+
+  // =========================================================================
+  // PLATE 2: Single-Pulse TICK/LOOK Non-Destructive AND Network
+  // =========================================================================
+  let inA = 1, inB = 1, pStage = 0;
+  function getPulseTrace(a, b) {
+    // Trace: Enter LOOK(A); if A==0 -> HALT (OUT=0); if A==1 -> LOOK(B); if B==0 -> HALT (OUT=0); if B==1 -> TICK(OUT) -> HALT (OUT=1)
+    const steps = [{ node: 'A', action: 'LOOK(A)', out: 0, note: `Pulse enters LOOK(A): bit A=${a} is inspected without flipping.` }];
+    if (a === 0) {
+      steps.push({ node: 'HALT', action: 'isEmpty → HALT', out: 0, note: 'A is empty (0): pulse exits isEmpty directly to HALT. A, B untouched; OUT = 0.' });
+    } else {
+      steps.push({ node: 'B', action: 'isFull → LOOK(B)', out: 0, note: `A is full (1): pulse routes to LOOK(B); bit B=${b} is inspected without flipping.` });
+      if (b === 0) {
+        steps.push({ node: 'HALT', action: 'isEmpty → HALT', out: 0, note: 'B is empty (0): pulse exits isEmpty to HALT. A=1, B=0 untouched; OUT = 0.' });
+      } else {
+        steps.push({ node: 'OUT', action: 'isFull → TICK(OUT)', out: 1, note: 'B is full (1): pulse routes to TICK(OUT), flipping OUT from 0 → 1!' });
+        steps.push({ node: 'HALT', action: 'wasEmpty → HALT', out: 1, note: 'OUT wasEmpty wire terminates at HALT. Result OUT = 1, with inputs A=1, B=1 preserved.' });
+      }
+    }
+    return steps;
+  }
+
+  function drawPulse() {
+    const trace = getPulseTrace(inA, inB);
+    const cur = trace[Math.min(pStage, trace.length - 1)];
+    const nodes = [
+      { id: 'A', x: 120, y: 115, label: `Place A (${inA})`, sub: 'LOOK' },
+      { id: 'B', x: 300, y: 75,  label: `Place B (${inB})`, sub: 'LOOK' },
+      { id: 'OUT', x: 470, y: 75, label: `Place OUT (${cur.out})`, sub: 'TICK' },
+      { id: 'HALT', x: 605, y: 155, label: 'HALT', sub: 'terminal' },
+    ];
+    const wires = [
+      { x1: 30, y1: 115, x2: 86, y2: 115, label: 'pulse in', active: pStage === 0 },
+      { x1: 154, y1: 102, x2: 266, y2: 78, label: 'isFull', active: cur.node === 'B' },
+      { x1: 154, y1: 128, x2: 575, y2: 162, label: 'isEmpty', active: inA === 0 && cur.node === 'HALT' },
+      { x1: 334, y1: 75, x2: 436, y2: 75, label: 'isFull', active: cur.node === 'OUT' },
+      { x1: 334, y1: 90, x2: 575, y2: 152, label: 'isEmpty', active: inA === 1 && inB === 0 && cur.node === 'HALT' },
+      { x1: 504, y1: 85, x2: 575, y2: 144, label: 'wasEmpty', active: inA === 1 && inB === 1 && cur.node === 'HALT' },
+    ];
+    const out = [];
+    for (const w of wires) {
+      out.push(`<line x1="${w.x1}" y1="${w.y1}" x2="${w.x2}" y2="${w.y2}" stroke="${w.active ? 'var(--accent)' : 'currentColor'}" stroke-opacity="${w.active ? 1 : 0.32}" stroke-width="${w.active ? 2.4 : 1.1}"/>`);
+      out.push(`<text x="${((w.x1 + w.x2) / 2).toFixed(0)}" y="${((w.y1 + w.y2) / 2 - 6).toFixed(0)}" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.7">${w.label}</text>`);
+    }
+    for (const nd of nodes) {
+      const hi = cur.node === nd.id;
+      out.push(`<circle cx="${nd.x}" cy="${nd.y}" r="32" fill="var(--bg)" stroke="${hi ? 'var(--accent)' : 'currentColor'}" stroke-width="${hi ? 2.5 : 1.2}"/>`);
+      out.push(`<text x="${nd.x}" y="${nd.y - 2}" font-size="12" font-weight="650" text-anchor="middle" fill="currentColor">${nd.label}</text>`);
+      out.push(`<text x="${nd.x}" y="${nd.y + 14}" font-size="10.5" text-anchor="middle" fill="currentColor" opacity="0.65">${nd.sub}</text>`);
+    }
+    $('svgPulse').innerHTML = out.join('');
+    $('pulseStepLabel').textContent = `Pulse Event 0${Math.min(pStage, trace.length - 1)} of 0${trace.length - 1}`;
+    $('pulseReadout').textContent = cur.note;
+  }
+  document.querySelectorAll('.abBtn').forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll('.abBtn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      inA = Number(btn.dataset.a); inB = Number(btn.dataset.b); pStage = 0;
+      drawPulse();
+    };
+  });
+  $('pStep').onclick = () => { const tr = getPulseTrace(inA, inB); pStage = (pStage + 1) % tr.length; drawPulse(); };
+  $('pReset').onclick = () => { pStage = 0; drawPulse(); };
+
+  // =========================================================================
+  // PLATE 3: Three Omitted-Bit Projection Tests (Witsenhausen, Odd-15, Borromean)
+  // =========================================================================
+  let projMode = 'wits';
+  let wLabels = 2, wClosed = true, wAssign = [0, 1, 0];
+  let oddStep = 0;
+  let borrAlt = true, borrStep = 6;
+
+  function renderProjSubControls() {
+    const box = $('projSubControls');
+    if (projMode === 'wits') {
+      box.innerHTML = `
+        <button type="button" id="wTwo" class="${wLabels === 2 ? 'active' : ''}">2 Labels (1 bit)</button>
+        <button type="button" id="wThree" class="${wLabels === 3 ? 'active' : ''}">3 Labels (2 bits)</button>
+        <button type="button" id="wEdge">${wClosed ? 'Delete R–S Edge (Open to P₃)' : 'Restore R–S Edge (Close K₃)'}</button>`;
+      $('wTwo').onclick = () => { wLabels = 2; wAssign = [0, 1, 0]; renderProjSubControls(); drawProj(); };
+      $('wThree').onclick = () => { wLabels = 3; wAssign = [0, 1, 2]; renderProjSubControls(); drawProj(); };
+      $('wEdge').onclick = () => { wClosed = !wClosed; renderProjSubControls(); drawProj(); };
+    } else if (projMode === 'odd') {
+      box.innerHTML = `
+        <button type="button" id="oPlus1">Step +1</button>
+        <button type="button" id="oPlus15">Full Turn (+15 Stones)</button>
+        <button type="button" id="oReset">Reset (n = 0)</button>`;
+      $('oPlus1').onclick = () => { oddStep += 1; drawProj(); };
+      $('oPlus15').onclick = () => { oddStep += 15; drawProj(); };
+      $('oReset').onclick = () => { oddStep = 0; drawProj(); };
+    } else {
+      box.innerHTML = `
+        <button type="button" id="bAlt" class="${borrAlt ? 'active' : ''}">Signs [+,-,+,−,+,-] (Borromean L6a4)</button>
+        <button type="button" id="bTriv" class="${!borrAlt ? 'active' : ''}">Signs [+,+,+,-,-,-] (Unlinked)</button>
+        <button type="button" id="bStep">Advance Swap (${borrStep}/6)</button>`;
+      $('bAlt').onclick = () => { borrAlt = true; renderProjSubControls(); drawProj(); };
+      $('bTriv').onclick = () => { borrAlt = false; renderProjSubControls(); drawProj(); };
+      $('bStep').onclick = () => { borrStep = (borrStep % 6) + 1; renderProjSubControls(); drawProj(); };
+    }
+  }
+
+  function drawProj() {
+    const svg = $('svgProj');
+    svg.onclick = null;
+    if (projMode === 'wits') {
+      const names = ['Rock (0)', 'Paper (1)', 'Scissors (2)'];
+      const pts = [[330, 48], [170, 215], [490, 215]];
+      const edges = wClosed ? [[0,1],[1,2],[2,0]] : [[0,1],[1,2]];
+      let validTotal = 0;
+      for (let m = 0; m < wLabels ** 3; m++) {
+        const c = [m % wLabels, Math.floor(m / wLabels) % wLabels, Math.floor(m / (wLabels * wLabels)) % wLabels];
+        if (edges.every(([i, j]) => c[i] !== c[j])) validTotal++;
+      }
+      const good = edges.filter(([i, j]) => wAssign[i] !== wAssign[j]).length;
+      const out = [];
+      for (const [i, j] of edges) {
+        const clash = wAssign[i] === wAssign[j];
+        out.push(`<line x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${pts[j][0]}" y2="${pts[j][1]}" stroke="${clash ? 'var(--wall)' : 'currentColor'}" stroke-width="${clash ? 2.6 : 1.3}" ${clash ? 'stroke-dasharray="6 4"' : ''}/>`);
+      }
+      pts.forEach(([x, y], idx) => {
+        out.push(`<g class="wNode" data-idx="${idx}" style="cursor:pointer">
+          <circle cx="${x}" cy="${y}" r="26" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/>
+          <text x="${x}" y="${y + 6}" font-size="18" font-weight="700" text-anchor="middle" fill="var(--accent)">${wAssign[idx]}</text>
+          <text x="${x}" y="${y + 44}" font-size="12" text-anchor="middle" fill="currentColor">${names[idx]}</text>
+        </g>`);
+      });
+      svg.innerHTML = out.join('');
+      svg.querySelectorAll('.wNode').forEach((g) => {
+        g.onclick = () => { const i = Number(g.dataset.idx); wAssign[i] = (wAssign[i] + 1) % wLabels; drawProj(); };
+      });
+      $('projReadout').textContent = `${good} of ${edges.length} pairs separated · Exhaustive count: ${validTotal} of ${wLabels ** 3} assignments succeed (${validTotal === 0 ? '[WALL 4.1]: 1 bit cannot color K₃' : 'Zero-error recovery achieved'}).`;
+      $('projCaptionLeft').textContent = 'Mode A · Witsenhausen zero-error side-information graph';
+      $('projCaptionRight').textContent = 'Click any circle to cycle its transmitted label';
+    } else if (projMode === 'odd') {
+      const stone = oddStep % 15;
+      const orient = oddStep % 2 === 1;
+      const turns = Math.floor(oddStep / 15);
+      const out = [];
+      for (let k = 0; k < 15; k++) {
+        const ang = -Math.PI / 2 + (2 * Math.PI * k) / 15;
+        const x = 330 + 102 * Math.cos(ang), y = 135 + 102 * Math.sin(ang);
+        const active = k === stone;
+        out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${active ? 13 : 9}" fill="${active ? (orient ? 'var(--wall)' : 'var(--proven)') : 'var(--bg)'}" stroke="currentColor" stroke-width="${active ? 2 : 1.1}"/>`);
+        out.push(`<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="10.5" text-anchor="middle" fill="${active ? '#fff' : 'currentColor'}">${k}</text>`);
+      }
+      out.push(`<text x="330" y="130" font-size="14" font-weight="650" text-anchor="middle" fill="currentColor">n = ${oddStep} (turn ${turns})</text>`);
+      out.push(`<text x="330" y="150" font-size="13" text-anchor="middle" fill="${orient ? 'var(--wall)' : 'var(--proven)'}">orient = ${orient ? 'ODD (−)' : 'EVEN (+)'}</text>`);
+      svg.innerHTML = out.join('');
+      $('projReadout').textContent = `Stone index = ${stone} (mod 15) · Orientation bit = ${orient ? '1 (−)' : '0 (+)'}. Pressing "+15 Stones" returns to stone ${stone} while ALWAYS flipping orientation [WALL 5.1].`;
+      $('projCaptionLeft').textContent = 'Mode B · Universal odd-modulus return parity wall (2k + 1 = 15)';
+      $('projCaptionRight').textContent = 'No function of Fin 15 can recover orient(n)';
+    } else {
+      const signs = borrAlt ? [+1, -1, +1, -1, +1, -1] : [+1, +1, +1, -1, -1, -1];
+      const perm = [0, 1, 2];
+      const ySlot = [65, 135, 205];
+      const xStep = (s) => 90 + s * 80;
+      const paths = [[ [xStep(0), ySlot[0]] ], [ [xStep(0), ySlot[1]] ], [ [xStep(0), ySlot[2]] ]];
+      const marks = [];
+      for (let s = 0; s < borrStep; s++) {
+        const left = (s % 2 === 0);
+        const i1 = left ? 0 : 1, i2 = left ? 1 : 2;
+        const a = perm[i1], b = perm[i2];
+        perm[i1] = b; perm[i2] = a;
+        for (let slot = 0; slot < 3; slot++) {
+          paths[perm[slot]].push([xStep(s + 1), ySlot[slot]]);
+        }
+        marks.push({ x: (xStep(s) + xStep(s + 1)) / 2, y: (ySlot[i1] + ySlot[i2]) / 2, sgn: signs[s], swap: left ? 'L' : 'R' });
+      }
+      const colors = ['currentColor', 'var(--accent)', 'var(--proven)'];
+      const out = [];
+      paths.forEach((pts, strand) => {
+        const d = pts.map((p, idx) => (idx === 0 ? `M${p[0]},${p[1]}` : `L${p[0]},${p[1]}`)).join(' ');
+        out.push(`<path d="${d}" fill="none" stroke="${colors[strand]}" stroke-width="2"/>`);
+        out.push(`<text x="48" y="${ySlot[strand] + 4}" font-size="12" fill="currentColor">Strand ${strand}</text>`);
+      });
+      marks.forEach((m) => {
+        out.push(`<circle cx="${m.x}" cy="${m.y}" r="11" fill="var(--bg)" stroke="currentColor"/>`);
+        out.push(`<text x="${m.x}" y="${m.y + 4}" font-size="11" font-weight="700" text-anchor="middle" fill="${m.sgn > 0 ? 'var(--proven)' : 'var(--wall)'}">${m.sgn > 0 ? '+' : '−'}</text>`);
+        out.push(`<text x="${m.x}" y="32" font-size="11" text-anchor="middle" fill="currentColor">${m.swap}</text>`);
+      });
+      svg.innerHTML = out.join('');
+      $('projReadout').textContent = borrAlt
+        ? '1D swap order [L,R,L,R,L,R] returns (0,1,2) → (0,1,2). With alternating 3D signs [+,-,+,−,+,-]: pairwise lk = 0, Burau(-1) = [[13,8],[8,5]], |det(M−I)| = 16 (Borromean L6a4).'
+        : 'IDENTICAL 1D swap order [L,R,L,R,L,R] and pairwise lk = 0, but signs [+,+,+,-,-,-] collapse Burau(-1) to [[1,0],[0,1]], |det(M−I)| = 0 (Unlinked!) [WALL 5.2].';
+      $('projCaptionLeft').textContent = 'Mode C · 64 three-dimensional crossing histories in 1 one-dimensional permutation fiber';
+      $('projCaptionRight').textContent = '1D serial order erases the 6 over/under crossing bits';
+    }
+  }
+  document.querySelectorAll('.projTab').forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll('.projTab').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      projMode = btn.dataset.tab;
+      renderProjSubControls();
+      drawProj();
+    };
+  });
+
+  // =========================================================================
+  // PLATE 4A: 112-Thread Zero-Curvature Ruled Pinch (>< <-> <>)
+  // =========================================================================
+  const pinchRot = { yaw: 0.42, pitch: 0.32 };
+  let pinchStep = 18; // 0..28 (0 = cylinder <>, 28 = conical pinch >< at twist pi)
+
+  function drawPinch() {
+    const svg = $('svgPinch');
+    const twist = (Math.PI * pinchStep) / 28.0;
+    const lines = [];
+    for (const fam of [-1, 1]) {
+      for (let k = 0; k < 56; k++) {
+        const phi = (2 * Math.PI * k) / 56;
+        const p0 = proj3D([Math.cos(phi), -0.95, Math.sin(phi)], pinchRot, 330, 140, 105);
+        const p1 = proj3D([Math.cos(phi + fam * twist), 0.95, Math.sin(phi + fam * twist)], pinchRot, 330, 140, 105);
+        lines.push({ p0, p1, fam, z: 0.5 * (p0[2] + p1[2]) });
+      }
+    }
+    lines.sort((a, b) => b.z - a.z);
+    const out = lines.map(({ p0, p1, fam }) =>
+      `<line x1="${p0[0].toFixed(1)}" y1="${p0[1].toFixed(1)}" x2="${p1[0].toFixed(1)}" y2="${p1[1].toFixed(1)}" stroke="${fam > 0 ? 'currentColor' : 'var(--accent)'}" stroke-opacity="0.46" stroke-width="0.85"/>` +
+      `<circle cx="${p0[0].toFixed(1)}" cy="${p0[1].toFixed(1)}" r="1.5" fill="none" stroke="currentColor" stroke-width="0.7"/>` +
+      `<circle cx="${p1[0].toFixed(1)}" cy="${p1[1].toFixed(1)}" r="1.5" fill="none" stroke="currentColor" stroke-width="0.7"/>`
+    );
+    svg.innerHTML = out.join('');
+    const waist = Math.cos(twist / 2).toFixed(3);
+    $('pinchStepLabel').textContent = `Step ${String(pinchStep).padStart(2, '0')} of 28 · 112 straight threads · waist radius = ${waist}`;
+    $('rSlider').value = String(pinchStep);
+  }
+  $('rPrev').onclick = () => { pinchStep = Math.max(0, pinchStep - 1); drawPinch(); };
+  $('rNext').onclick = () => { pinchStep = Math.min(28, pinchStep + 1); drawPinch(); };
+  $('rSlider').oninput = (e) => { pinchStep = Number(e.target.value); drawPinch(); };
+  attachDrag3D($('svgPinch'), pinchRot, drawPinch);
+
+  // =========================================================================
+  // PLATE 4A-2: Isometric (1,1,1) Cube Walker & Central Pinhole Carry Lift
+  // =========================================================================
+  let wkPinhole = false;
+  let wkSteps = 6; // 1..9 steps climbed along (e1, e2, e3)
+  let wkWalk = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  let wkPhase = 0;
+  let wkDepth = 1;
+  let wkUsedB = false;
+
+  function wkProjPoint(p) {
+    // Basis perpendicular to u = (1,1,1)/sqrt(3): eX = (1,-1,0)/sqrt(2), eY = (1,1,-2)/sqrt(6)
+    const ux = (p[0] - p[1]) / Math.SQRT2;
+    const uy = (p[0] + p[1] - 2 * p[2]) / Math.sqrt(6);
+    const uz = (p[0] + p[1] + p[2]) / Math.sqrt(3);
+    if (!wkPinhole) {
+      return [330 + ux * 68, 132 - uy * 68];
+    }
+    // Eye on diagonal at -5.2 * u: nearer storeys draw larger, revealing nested carry hexagons!
+    const dist = Math.max(1.2, 6.2 - uz * 0.52 * wkDepth);
+    const k = 4.3 / dist;
+    return [330 + ux * 68 * k, 132 - uy * 68 * k];
+  }
+
+  function drawWalker() {
+    const svg = $('svgWalker');
+    if (!svg) return;
+    const out = [];
+    // Draw 3 stacked carry cubes shifted by m*(1,1,1) for m = 0, 1, 2
+    const cubeEdges = [];
+    for (let a = 0; a < 8; a++) {
+      for (let bit = 0; bit < 3; bit++) {
+        const b = a ^ (1 << bit);
+        if (b > a) cubeEdges.push([a, b]);
+      }
+    }
+    for (let m = 0; m < 3; m++) {
+      const verts = [];
+      for (let a = 0; a < 8; a++) {
+        verts.push([((a & 1) ? 1 : 0) + m, ((a & 2) ? 1 : 0) + m, ((a & 4) ? 1 : 0) + m]);
+      }
+      for (const [i, j] of cubeEdges) {
+        const p1 = wkProjPoint(verts[i]), p2 = wkProjPoint(verts[j]);
+        out.push(`<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="currentColor" stroke-opacity="${0.22 + m * 0.08}" stroke-width="1"/>`);
+      }
+    }
+    // Trace climbing walk from (0,0,0) across wkSteps using current generator-transformed wkWalk
+    let cur = [0, 0, 0];
+    const pts = [wkProjPoint(cur)];
+    for (let s = 0; s < wkSteps; s++) {
+      const stepVec = wkWalk[(wkPhase + s) % 3];
+      cur = [cur[0] + stepVec[0], cur[1] + stepVec[1], cur[2] + stepVec[2]];
+      pts.push(wkProjPoint(cur));
+    }
+    for (let i = 0; i < pts.length - 1; i++) {
+      out.push(`<line x1="${pts[i][0].toFixed(1)}" y1="${pts[i][1].toFixed(1)}" x2="${pts[i + 1][0].toFixed(1)}" y2="${pts[i + 1][1].toFixed(1)}" stroke="var(--accent)" stroke-width="2.3"/>`);
+    }
+    pts.forEach((pt, idx) => {
+      const isHead = idx === pts.length - 1;
+      out.push(`<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="${isHead ? 5.8 : 3.6}" fill="${isHead ? 'var(--accent)' : 'var(--bg)'}" stroke="var(--accent)" stroke-width="1.6"/>`);
+    });
+    svg.innerHTML = out.join('');
+    const netCarry = Math.round((cur[0] + cur[1] + cur[2]) / 3);
+    $('walkerCaptionLeft').textContent = wkPinhole
+      ? 'Central Pinhole π_e: Stacked (1,1,1) carry cubes separate into nested hexagons & depth D alters perspective!'
+      : 'Parallel π_∥: All 3 stacked carry cubes collapse onto 1 hexagon [WALL 7.2] & {D, H, K} share 1 wireframe';
+    $('walkerReadout').textContent =
+      `Steps climbed = ${wkSteps} · Lattice endpoint = (${cur.join(',')}) [diagonal carry = ${netCarry}] · ` +
+      `Depth sign = ${wkDepth > 0 ? '+' : '−'} · Active orbit = ${wkUsedB ? 'G₇₂ ≅ S₃ × C₂ × C₆ (non-abelian walk-back)' : 'G₃₆ ≅ C₆ × C₆ (commuting)'}.`;
+  }
+
+  $('wkParallel').onclick = () => {
+    wkPinhole = false;
+    $('wkParallel').classList.add('active'); $('wkPinhole').classList.remove('active');
+    drawWalker();
+  };
+  $('wkPinhole').onclick = () => {
+    wkPinhole = true;
+    $('wkPinhole').classList.add('active'); $('wkParallel').classList.remove('active');
+    drawWalker();
+  };
+  $('wkStepU').onclick = () => { wkPhase = (wkPhase + 1) % 3; wkSteps = (wkSteps % 9) + 1; drawWalker(); };
+  $('wkOpD').onclick = () => { wkDepth = -wkDepth; drawWalker(); };
+  $('wkOpH').onclick = () => { wkWalk = wkWalk.map((v) => [-v[0], -v[1], -v[2]]); wkDepth = -wkDepth; drawWalker(); };
+  $('wkOpK').onclick = () => { wkWalk = wkWalk.map((v) => [-v[0], -v[1], -v[2]]); drawWalker(); };
+  $('wkOpS').onclick = () => { wkWalk = wkWalk.map((v) => [-v[2], -v[0], -v[1]]); wkDepth = -wkDepth; drawWalker(); };
+  $('wkOpB').onclick = () => {
+    wkWalk = [wkWalk[2], wkWalk[1], wkWalk[0]].map((v) => [-v[0], -v[1], -v[2]]);
+    wkPhase = (3 - wkPhase) % 3;
+    wkUsedB = true;
+    drawWalker();
+  };
+
+  // =========================================================================
+  // PLATE 4B: Information Causality 2*sqrt(2) Cutoff
+  // =========================================================================
+  let sScore = 2.828427;
+  function icTotalBits(S, n) {
+    const E = S / 4.0;
+    if (E === 1) return 2 ** n;
+    const u2 = Math.pow(E * E, n);
+    if (u2 > 0.25) {
+      const p = (1 + Math.sqrt(u2)) / 2;
+      return 2 ** n * (1 + p*Math.log2(p) + (1-p)*Math.log2(1-p));
+    }
+    let sum = 0, p = u2;
+    for (let k = 1; k <= 18; k++) {
+      sum += p / (2 * k * (2 * k - 1));
+      p *= u2;
+    }
+    return Math.pow(2, n) * (sum / Math.LN2);
+  }
+
+  function drawIC() {
+    const svg = $('svgIC');
+    const ox = 58, oy = 185, w = 570, h = 150, maxN = 40, maxY = 1.6;
+    const xOf = (n) => ox + ((n - 1) / (maxN - 1)) * w;
+    const yOf = (val) => oy - (Math.min(maxY, val) / maxY) * h;
+    const out = [
+      `<line x1="${ox}" y1="${oy}" x2="${ox + w}" y2="${oy}" stroke="currentColor" stroke-width="1"/>`,
+      `<line x1="${ox}" y1="${oy - h}" x2="${ox}" y2="${oy}" stroke="currentColor" stroke-width="1"/>`,
+      `<line x1="${ox}" y1="${yOf(1.0).toFixed(1)}" x2="${ox + w}" y2="${yOf(1.0).toFixed(1)}" stroke="var(--wall)" stroke-width="1.4" stroke-dasharray="6 4"/>`,
+      `<text x="${ox + w - 4}" y="${(yOf(1.0) - 6).toFixed(1)}" font-size="11.5" text-anchor="end" fill="var(--wall)">1.00 bit Information Causality limit</text>`,
+    ];
+    const pts = [];
+    let brokenAt = null;
+    for (let n = 1; n <= maxN; n++) {
+      const val = icTotalBits(sScore, n);
+      if (brokenAt === null && val > 1.0) brokenAt = n;
+      pts.push(`${xOf(n).toFixed(1)},${yOf(val).toFixed(1)}`);
+    }
+    out.push(`<polyline fill="none" stroke="${brokenAt ? 'var(--wall)' : 'var(--proven)'}" stroke-width="2.2" points="${pts.join(' ')}"/>`);
+    svg.innerHTML = out.join('');
+    const asym = icTotalBits(sScore, 40);
+    $('icReadout').textContent = 'S = ' + sScore.toFixed(4) + (brokenAt
+      ? ' · First exceeds one bit at depth ' + brokenAt + '. The chart stops at 1.6 bits.'
+      : ' · No crossing through depth 40. Information at depth 40 is ' + asym.toFixed(5) + ' bits.');
+  }
+  $('icSlider').oninput = (e) => {
+    document.querySelectorAll('.icPreset').forEach((b) => b.classList.remove('active'));
+    sScore = Number(e.target.value) / 1000;
+    drawIC();
+  };
+  document.querySelectorAll('.icPreset').forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll('.icPreset').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const raw = Number(btn.dataset.s);
+      sScore = raw === 2828 ? 2 * Math.SQRT2 : raw / 1000;
+      $('icSlider').value = String(raw);
+      drawIC();
+    };
+  });
+
+  // =========================================================================
+  // 4-RUNG SOLIDNESS AUDIT LENS (Synced & Enforced by verify/verify.py)
+  // =========================================================================
+  /* CLAIMS_DATA_START */
+  function escHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+
+  drawCarry();
+  drawPulse();
+  renderProjSubControls();
+  drawProj();
+  drawPinch();
+  drawWalker();
+  drawIC();
+})();
+</script>
+<script>
+
+(function () {
+  "use strict";
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  function el(tag, attrs, text) {
+    const node = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        node.setAttribute(k, String(v));
+      }
+    }
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function weightColor(w) {
+    switch (w) {
+      case 0: return "var(--byrne-ink)";
+      case 1: return "var(--byrne-blue)";
+      case 2: return "var(--byrne-gold)";
+      case 3: return "var(--byrne-red)";
+      default: return "var(--byrne-teal)";
+    }
+  }
+
+  function signWeight(coords) {
+    let w = 0;
+    for (let i = 0; i < coords.length; i++) if (coords[i] !== 0) w++;
+    return w;
+  }
+
+  function genSigns(d) {
+    const total = Math.pow(3, d);
+    const out = [];
+    for (let c = 0; c < total; c++) {
+      const arr = new Array(d);
+      let cur = c;
+      for (let i = d - 1; i >= 0; i--) {
+        arr[i] = (cur % 3) - 1;
+        cur = Math.floor(cur / 3);
+      }
+      out.push(arr);
+    }
+    return out;
+  }
+
+  function fmtCoord(arr) {
+    if (arr.length === 0) return "()";
+    return "(" + arr.map((v) => (v > 0 ? "+1" : v < 0 ? "-1" : "0")).join(",") + ")";
+  }
+
+  // Isometric orthographic 3D projection for (-1,0,1)^3
+  function projectCube3D(x, y, z, cx, cy, scale) {
+    const px = cx + (x * 0.88 - y * 0.72) * scale;
+    const py = cy + (x * 0.34 + y * 0.42 - z * 0.96) * scale;
+    const depth = x * 0.4 + y * 0.5 + z * 0.2;
+    return { x: px, y: py, depth };
+  }
+
+  window.__renderOverseerPlates = () => { renderG2(); renderMind(); };
+
+  // =========================================================================
+  // PLATE G2: RUNG-BY-RUNG LADDER (d = 0 -> 4)
+  // =========================================================================
+  const RUNG_META = [
+    { d: 0, name: "Point (0* = 1)", signs: 1, forms: 1, shells: [1], cx: 82, box: [10, 12, 148, 406] },
+    { d: 1, name: "Line", signs: 3, forms: 3, shells: [1, 2], cx: 230, box: [162, 12, 138, 406] },
+    { d: 2, name: "Square", signs: 9, forms: 7, shells: [1, 4, 4], cx: 398, box: [306, 12, 184, 406] },
+    { d: 3, name: "Cube", signs: 27, forms: 15, shells: [1, 6, 12, 8], cx: 626, box: [496, 12, 260, 406] },
+    { d: 4, name: "4-Cube (Hypercube)", signs: 81, forms: 31, shells: [1, 8, 24, 32, 16], cx: 915, box: [762, 12, 308, 406] },
+  ];
+
+  const g2State = {
+    focusRung: -1,         // -1 = whole system in frame; 0..4 = zoomed/stepped rung
+    shellMask: 0b11111,    // active weight shells bitmask (non-empty)
+  };
+
+  const g2Svg = document.getElementById("g2Svg");
+  const g2Readout = document.getElementById("g2Readout");
+
+  function activeMaxD() {
+    return g2State.focusRung === -1 ? 4 : g2State.focusRung;
+  }
+
+  function effectiveFormMask(d) {
+    const full = (1 << (d + 1)) - 1;
+    const m = g2State.shellMask & full;
+    return m === 0 ? 1 : m; // enforce non-empty form (0* = 1 seed if user turned all higher shells off)
+  }
+
+  function drawNode(parent, x, y, r, w, active, titleText) {
+    const g = el("g");
+    const fill = active ? weightColor(w) : "var(--dim-node)";
+    const stroke = active ? "var(--strong)" : "var(--muted)";
+    if (w === 0) {
+      g.appendChild(el("circle", { cx: x, cy: y, r: r + 2.2, fill: "var(--bg)", stroke, "stroke-width": active ? 2 : 1 }));
+      g.appendChild(el("circle", { cx: x, cy: y, r: Math.max(2.2, r - 1.2), fill, stroke: "none" }));
+    } else {
+      g.appendChild(el("circle", { cx: x, cy: y, r, fill, stroke, "stroke-width": active ? 1.35 : 0.8 }));
+    }
+    if (titleText) g.appendChild(el("title", null, titleText));
+    parent.appendChild(g);
+  }
+
+  function renderG2() {
+    while (g2Svg.firstChild) g2Svg.removeChild(g2Svg.firstChild);
+
+    // Whole-system frame first, or direct geometric zoom onto chosen chamber without cutting neighbors
+    if (g2State.focusRung === -1) {
+      g2Svg.setAttribute("viewBox", "0 0 1080 430");
+    } else {
+      const [bx, by, bw, bh] = RUNG_META[g2State.focusRung].box;
+      const padX = 28;
+      g2Svg.setAttribute("viewBox", `${Math.max(0, bx - padX)} ${by - 6} ${bw + 2 * padX} ${bh + 12}`);
+    }
+
+    // Draw chamber frames and inter-rung 3:1 / equator-cut arrows
+    for (let d = 0; d <= 4; d++) {
+      const m = RUNG_META[d];
+      const [bx, by, bw, bh] = m.box;
+      const isFocused = g2State.focusRung === d;
+      const fMask = effectiveFormMask(d);
+      const binWord = fMask.toString(2).padStart(d + 1, "0");
+
+      g2Svg.appendChild(el("rect", {
+        x: bx, y: by, width: bw, height: bh,
+        fill: "none",
+        stroke: isFocused ? "var(--strong)" : "var(--rule)",
+        "stroke-width": isFocused ? 2.2 : 1,
+      }));
+
+      // Top plain-English header inside each rung box
+      g2Svg.appendChild(el("text", {
+        x: bx + 10, y: by + 22,
+        fill: "var(--muted)", "font-size": 11, "font-weight": 650, "letter-spacing": "0.05em"
+      }, `RUNG d = ${d}`));
+      g2Svg.appendChild(el("text", {
+        x: bx + 10, y: by + 41,
+        fill: "var(--fg)", "font-size": 15, "font-weight": 600
+      }, m.name));
+      g2Svg.appendChild(el("text", {
+        x: bx + 10, y: by + 59,
+        fill: "var(--muted)", "font-size": 12
+      }, `${m.signs} sign${m.signs > 1 ? "s" : ""} · ${d + 1} kind${d > 0 ? "s" : ""} · ${m.forms} form${m.forms > 1 ? "s" : ""}`));
+
+      // Bottom shell breakdown & active binary form counter word
+      let activeSignsOnRung = 0;
+      for (let w = 0; w <= d; w++) {
+        if ((fMask >> w) & 1) activeSignsOnRung += m.shells[w];
+      }
+      g2Svg.appendChild(el("text", {
+        x: bx + 10, y: by + bh - 30,
+        fill: "var(--fg)", "font-size": 12, "font-family": "ui-monospace, SFMono-Regular, Menlo, monospace"
+      }, `shells [${m.shells.join("+")}] = ${m.signs}`));
+      g2Svg.appendChild(el("text", {
+        x: bx + 10, y: by + bh - 12,
+        fill: "var(--byrne-red)", "font-size": 12, "font-weight": 600, "font-family": "ui-monospace, SFMono-Regular, Menlo, monospace"
+      }, `form ${binWord}₂ (${activeSignsOnRung}/${m.signs} signs)`));
+
+      // Connector label between rungs in whole-system view
+      if (d < 4) {
+        const ax = bx + bw + 3;
+        g2Svg.appendChild(el("text", {
+          x: ax, y: 214, fill: "var(--muted)", "font-size": 11, "font-weight": 600
+        }, "×3"));
+      }
+    }
+
+    // --- Draw Rung 0: Point (0* = 1) ---
+    {
+      const f0 = effectiveFormMask(0);
+      const cx = RUNG_META[0].cx, cy = 216;
+      drawNode(g2Svg, cx, cy, 7.5, 0, Boolean(f0 & 1), "Rung 0 Point () · w=0");
+      g2Svg.appendChild(el("text", { x: cx, y: cy + 28, "text-anchor": "middle", fill: "var(--muted)", "font-size": 12 }, "() · silence starred"));
+    }
+
+    // --- Draw Rung 1: Line (3 signs) ---
+    {
+      const f1 = effectiveFormMask(1);
+      const cx = RUNG_META[1].cx, cy = 216, step = 44;
+      g2Svg.appendChild(el("line", { x1: cx - step, y1: cy, x2: cx + step, y2: cy, stroke: "var(--wire)", "stroke-width": 1.6 }));
+      for (const x of [-1, 0, 1]) {
+        const w = x === 0 ? 0 : 1;
+        const px = cx + x * step;
+        drawNode(g2Svg, px, cy, 6.5, w, Boolean((f1 >> w) & 1), `Line (${x > 0 ? "+1" : x}) · w=${w}`);
+        g2Svg.appendChild(el("text", { x: px, y: cy + 24, "text-anchor": "middle", fill: "var(--muted)", "font-size": 11.5 }, x > 0 ? "+1" : String(x)));
+      }
+      g2Svg.appendChild(el("text", { x: cx, y: cy - 22, "text-anchor": "middle", fill: "var(--muted)", "font-size": 11.5 }, "1 middle + 2 ends"));
+    }
+
+    // --- Draw Rung 2: Square (9 signs) ---
+    {
+      const f2 = effectiveFormMask(2);
+      const cx = RUNG_META[2].cx, cy = 216, step = 44;
+      for (const v of [-1, 0, 1]) {
+        g2Svg.appendChild(el("line", { x1: cx - step, y1: cy + v * step, x2: cx + step, y2: cy + v * step, stroke: "var(--wire)", "stroke-width": v === 0 ? 1 : 1.4, "stroke-dasharray": v === 0 ? "3,3" : "none" }));
+        g2Svg.appendChild(el("line", { x1: cx + v * step, y1: cy - step, x2: cx + v * step, y2: cy + step, stroke: "var(--wire)", "stroke-width": v === 0 ? 1 : 1.4, "stroke-dasharray": v === 0 ? "3,3" : "none" }));
+      }
+      for (const s of genSigns(2)) {
+        const w = signWeight(s);
+        drawNode(g2Svg, cx + s[0] * step, cy - s[1] * step, 6, w, Boolean((f2 >> w) & 1), `Square ${fmtCoord(s)} · w=${w}`);
+      }
+      g2Svg.appendChild(el("text", { x: cx, y: cy + step + 26, "text-anchor": "middle", fill: "var(--muted)", "font-size": 11.5 }, "1 center · 4 sides · 4 corners"));
+    }
+
+    // --- Draw Rung 3: Cube (27 signs, Leonardo skeletal wireframe + isometric 3^3 lattice) ---
+    {
+      const f3 = effectiveFormMask(3);
+      const cx = RUNG_META[3].cx, cy = 220, sc = 42;
+      const signs3 = genSigns(3);
+      const pts = signs3.map((s) => ({ s, w: signWeight(s), ...projectCube3D(s[0], s[1], s[2], cx, cy, sc) }));
+      // Outer skeletal cube wireframe (12 edges connecting corners) + 3 central axes
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const a = pts[i].s, b = pts[j].s;
+          let diff = 0, stepDist = 0;
+          for (let k = 0; k < 3; k++) {
+            if (a[k] !== b[k]) { diff++; stepDist = Math.abs(a[k] - b[k]); }
+          }
+          const isOuterEdge = (pts[i].w === 3 && pts[j].w === 3 && diff === 1 && stepDist === 2);
+          const isAxisSpoke = ((pts[i].w === 0 && pts[j].w === 1) || (pts[i].w === 1 && pts[j].w === 0));
+          if (isOuterEdge || isAxisSpoke) {
+            g2Svg.appendChild(el("line", {
+              x1: pts[i].x, y1: pts[i].y, x2: pts[j].x, y2: pts[j].y,
+              stroke: "var(--wire)",
+              "stroke-width": isOuterEdge ? 1.3 : 1,
+              "stroke-dasharray": isAxisSpoke ? "2,2" : "none"
+            }));
+          }
+        }
+      }
+      pts.sort((a, b) => a.depth - b.depth);
+      for (const p of pts) {
+        drawNode(g2Svg, p.x, p.y, p.w === 0 ? 6 : 5.2, p.w, Boolean((f3 >> p.w) & 1), `Cube ${fmtCoord(p.s)} · w=${p.w}`);
+      }
+      g2Svg.appendChild(el("text", { x: cx, y: cy + 88, "text-anchor": "middle", fill: "var(--muted)", "font-size": 11.5 }, "1 + 6 + 12 + 8 = 27"));
+    }
+
+    // --- Draw Rung 4: 4-Cube (81 signs = three stacked 3x3x3 slices w4 = +1, 0, -1) ---
+    {
+      const f4 = effectiveFormMask(4);
+      const cx = RUNG_META[4].cx + 6;
+      const sliceCenters = [
+        { w4: 1, cy: 126, label: "w₄ = +1 (27)" },
+        { w4: 0, cy: 222, label: "w₄ = 0 equator (Cube 27)" },
+        { w4: -1, cy: 318, label: "w₄ = −1 (27)" },
+      ];
+      const sc = 22;
+      for (const sl of sliceCenters) {
+        const signs3 = genSigns(3);
+        const pts = signs3.map((s) => {
+          const s4 = [s[0], s[1], s[2], sl.w4];
+          return { s4, w3: signWeight(s), w4total: signWeight(s4), ...projectCube3D(s[0], s[1], s[2], cx - 18, sl.cy, sc) };
+        });
+        // Outer box of each 27-sign slice
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (pts[i].w3 === 3 && pts[j].w3 === 3) {
+              let diff = 0;
+              for (let k = 0; k < 3; k++) if (pts[i].s4[k] !== pts[j].s4[k]) diff++;
+              if (diff === 1) {
+                g2Svg.appendChild(el("line", {
+                  x1: pts[i].x, y1: pts[i].y, x2: pts[j].x, y2: pts[j].y,
+                  stroke: "var(--wire)", "stroke-width": sl.w4 === 0 ? 1.2 : 0.85
+                }));
+              }
+            }
+          }
+        }
+        pts.sort((a, b) => a.depth - b.depth);
+        for (const p of pts) {
+          drawNode(g2Svg, p.x, p.y, p.w4total === 0 ? 4.6 : 3.7, p.w4total, Boolean((f4 >> p.w4total) & 1), `4-Cube ${fmtCoord(p.s4)} · w=${p.w4total}`);
+        }
+        g2Svg.appendChild(el("text", {
+          x: cx + 38, y: sl.cy + 4, fill: sl.w4 === 0 ? "var(--fg)" : "var(--muted)",
+          "font-size": 10.5, "font-weight": sl.w4 === 0 ? 600 : 450
+        }, sl.label));
+      }
+    }
+
+    // Update G2 controls & live proof readout
+    document.querySelectorAll("#g2RungControls button[data-rung]").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.rung) === g2State.focusRung);
+    });
+    const dMax = activeMaxD();
+    const curMask = effectiveFormMask(dMax);
+    document.querySelectorAll("#g2KindControls .legend-pill").forEach((pill) => {
+      const w = Number(pill.dataset.w);
+      const inRange = w <= dMax;
+      const on = inRange && Boolean((curMask >> w) & 1);
+      pill.classList.toggle("off", !on);
+      pill.disabled = !inRange;
+    });
+
+    if (g2State.focusRung === -1) {
+      const mask5 = effectiveFormMask(4).toString(2).padStart(5, "0");
+      g2Readout.textContent =
+        `WHOLE-SYSTEM VIEW (Rungs d = 0 → 4 in one frame):  signs = 1, 3, 9, 27, 81 (3^d)  |  even-handed forms = 1, 3, 7, 15, 31 (2^(d+1) − 1)\n` +
+        `Active shell mask across ladder: ${mask5}₂  |  Symmetry premise: at d = 3, unrestricted sets = 2^27 − 1 = 134,217,727 vs 15 even-handed forms.`;
+    } else {
+      const m = RUNG_META[dMax];
+      const fMask = effectiveFormMask(dMax);
+      const chosenKinds = [];
+      let chosenSigns = 0;
+      for (let w = 0; w <= dMax; w++) {
+        if ((fMask >> w) & 1) {
+          chosenKinds.push(`w=${w} (${m.shells[w]})`);
+          chosenSigns += m.shells[w];
+        }
+      }
+      const unrestr = dMax <= 3 ? ((1n << BigInt(m.signs)) - 1n).toLocaleString("en-US") : `2^${m.signs} − 1`;
+      g2Readout.textContent =
+        `STEP d = ${dMax} · ${m.name.toUpperCase()}:  3^${dMax} = ${m.signs} signs  |  ${dMax + 1} weight orbits [${m.shells.join(", ")}]  |  2^${dMax + 1} − 1 = ${m.forms} even-handed forms (vs ${unrestr} raw tables)\n` +
+        `Selected form #${fMask} of ${m.forms} (binary ${fMask.toString(2).padStart(dMax + 1, "0")}₂): unions ${chosenKinds.join(" + ")} = ${chosenSigns} signs.`;
+    }
+  }
+
+  document.querySelectorAll("#g2RungControls button[data-rung]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      g2State.focusRung = Number(btn.dataset.rung);
+      renderG2();
+    });
+  });
+  document.getElementById("g2NextStepBtn").addEventListener("click", () => {
+    g2State.focusRung = g2State.focusRung >= 4 ? -1 : g2State.focusRung + 1;
+    renderG2();
+  });
+  document.querySelectorAll("#g2KindControls .legend-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const w = Number(pill.dataset.w);
+      const dMax = activeMaxD();
+      if (w > dMax) return;
+      const full = (1 << (dMax + 1)) - 1;
+      let next = (effectiveFormMask(dMax) ^ (1 << w)) & full;
+      if (next === 0) next = 1 << w; // keep form non-empty
+      g2State.shellMask = (g2State.shellMask & ~full) | next;
+      renderG2();
+    });
+  });
+  document.getElementById("g2CycleFormBtn").addEventListener("click", () => {
+    const dMax = activeMaxD();
+    const full = (1 << (dMax + 1)) - 1;
+    const cur = effectiveFormMask(dMax);
+    const next = cur >= full ? 1 : cur + 1;
+    g2State.shellMask = (g2State.shellMask & ~full) | next;
+    renderG2();
+  });
+  document.getElementById("g2AllShellsBtn").addEventListener("click", () => {
+    g2State.shellMask = 0b11111;
+    renderG2();
+  });
+
+  // =========================================================================
+  // PLATE G3 / G4 / G7: INTERACTIVE SEAT SWITCHER ON R_3 (27 SIGNS)
+  // =========================================================================
+  const SIGNS_3 = genSigns(3); // 27 signs
+  const SIGNS_2 = genSigns(2); // 9 floor shadows
+
+  // Dual-verified exact rational sample-complexity curve (m = 1..27) from overseer_rooms_and_gaia_results.json
+  const G4_CURVE = [
+    { m: 1, accR: "230/351", acc: 0.655271, hitR: "0/1", zeroR: "1/8", zero: 0.125 },
+    { m: 2, accR: "13337/17550", acc: 0.759943, hitR: "0/1", zeroR: "593/2808", zero: 0.211182 },
+    { m: 3, accR: "7288/8775", acc: 0.830541, hitR: "0/1", zeroR: "3569/11700", zero: 0.305043 },
+    { m: 4, accR: "177263/201825", acc: 0.878301, hitR: "32/975", zeroR: "1367/3510", zero: 0.389459 },
+    { m: 5, accR: "1617593/1776060", acc: 0.910776, hitR: "16/195", zeroR: "148481/322920", zero: 0.459807 },
+    { m: 6, accR: "165707/177606", acc: 0.933003, hitR: "104/759", zeroR: "1224871/2368080", zero: 0.517242 },
+    { m: 7, accR: "8421349/8880300", acc: 0.948318, hitR: "3164/16445", zeroR: "2004443/3552120", zero: 0.564295 },
+    { m: 8, accR: "80897759/84362850", acc: 0.958926, hitR: "545824/2220075", zeroR: "1071703/1776060", zero: 0.603416 },
+    { m: 9, accR: "2090237/2163150", acc: 0.966293, hitR: "14632/49335", zeroR: "1989127/3124550", zero: 0.636612 },
+    { m: 10, accR: "21433123/22064130", acc: 0.971401, hitR: "126356/366795", zeroR: "5613811/8436285", zero: 0.665436 },
+    { m: 11, accR: "7822099/8023320", acc: 0.974920, hitR: "298958/766935", zeroR: "18020077/26075790", zero: 0.691065 },
+    { m: 12, accR: "9801653/10029150", acc: 0.977316, hitR: "1881506/4345965", zeroR: "99350263/139070880", zero: 0.714386 },
+    { m: 13, accR: "4908862/5014575", acc: 0.978919, hitR: "103403/218025", zeroR: "59056649/80233200", zero: 0.736062 },
+    { m: 14, accR: "63883402/65189475", acc: 0.979965, hitR: "1719083/3343050", zeroR: "2428151/3209328", zero: 0.756592 },
+    { m: 15, accR: "102282469/104303160", acc: 0.980627, hitR: "82187/148580", zeroR: "8997193/11589240", zero: 0.776340 },
+    { m: 16, accR: "871183/888030", acc: 0.981029, hitR: "90704/153387", zeroR: "610154/766935", zero: 0.795575 },
+    { m: 17, accR: "2178472/2220075", acc: 0.981261, hitR: "5306737/8436285", zeroR: "96101/117990", zero: 0.814484 },
+    { m: 18, accR: "1452499/1480050", acc: 0.981385, hitR: "3123392/4686825", zeroR: "679141/815100", zero: 0.833200 },
+    { m: 19, accR: "8715533/8880300", acc: 0.981446, hitR: "1562084/2220075", zeroR: "3782149/4440150", zero: 0.851807 },
+    { m: 20, accR: "435788/444015", acc: 0.981471, hitR: "21926/29601", zeroR: "3091619/3552120", zero: 0.870359 },
+    { m: 21, accR: "1743167/1776060", acc: 0.981480, hitR: "25581/32890", zeroR: "58471/65780", zero: 0.888887 },
+    { m: 22, accR: "53/54", acc: 0.981481, hitR: "22/27", zeroR: "49/54", zero: 0.907407 },
+    { m: 23, accR: "53/54", acc: 0.981481, hitR: "23/27", zeroR: "25/27", zero: 0.925926 },
+    { m: 24, accR: "53/54", acc: 0.981481, hitR: "8/9", zeroR: "17/18", zero: 0.944444 },
+    { m: 25, accR: "53/54", acc: 0.981481, hitR: "25/27", zeroR: "26/27", zero: 0.962963 },
+    { m: 26, accR: "53/54", acc: 0.981481, hitR: "26/27", zeroR: "53/54", zero: 0.981481 },
+    { m: 27, accR: "1/1", acc: 1.000000, hitR: "1/1", zeroR: "1/1", zero: 1.000000 },
+  ];
+
+  const FORM_NAMES_3 = {
+    1: "Center only {(0,0,0)} (1 sign)",
+    2: "6 Face centers — Octahedron (6 signs)",
+    3: "Octahedron + Center (7 signs)",
+    4: "12 Edge midpoints — Cuboctahedron (12 signs)",
+    5: "Edges + Center (13 signs)",
+    6: "Faces + Edges (18 signs)",
+    7: "Faces + Edges + Center (19 signs)",
+    8: "8 Corners — THE CUBE (8 signs)",
+    9: "Corners + Center (9 signs)",
+    10: "Corners + Faces (14 signs)",
+    11: "Corners + Faces + Center (15 signs)",
+    12: "Corners + Edges (20 signs)",
+    13: "Corners + Edges + Center (21 signs)",
+    14: "All outer shells w ≥ 1 (26 signs)",
+    15: "Whole Room R₃ (all 27 signs)",
+  };
+
+  const mindState = {
+    mode: "whole",          // "whole" | "g3" | "g4" | "g7"
+    shadowIdx: 8,           // selected floor shadow in R_2 (0..8; 8 is (+1,+1))
+    g3ShowEquator: false,   // highlight equator slice z = 0
+    g3Flipped: false,       // flip z -> -z
+    g4FormMask: 9,          // default 1001_2 = Corners + Center (9 signs)
+    g4SampleM: 4,           // m in 1..27 for curve cursor
+    g7Pointland: false,     // true = Pointland d=0 () view; false = d=3 seatIdx
+    g7SeatIdx: 26,          // index in SIGNS_3 (26 = (+1,+1,+1) corner; 13 = (0,0,0); 22 = (+1,0,0); 25 = (+1,+1,0))
+  };
+
+  const mindSvg = document.getElementById("mindSvg");
+  const mindSub = document.getElementById("mindSubControls");
+  const mindReadout = document.getElementById("mindReadout");
+
+  // Palette for up to 12 first-person relational classes (crisp Byrne-derived strokes/fills)
+  const CLASS_PALETTE = [
+    "var(--byrne-red)", "var(--byrne-blue)", "var(--byrne-gold)", "var(--byrne-teal)",
+    "var(--byrne-ink)", "#585858", "#646464", "#6e6e6e", "#121212", "#4b4b4b", "#121212", "#616161"
+  ];
+
+  function relSignature(seat, target) {
+    let ns = 0, nm = 0, no = 0, nu = 0;
+    for (let i = 0; i < seat.length; i++) {
+      if (seat[i] !== 0) {
+        const p = seat[i] * target[i];
+        if (p === 1) ns++;
+        else if (p === 0) nm++;
+        else no++;
+      } else if (target[i] !== 0) {
+        nu++;
+      }
+    }
+    return { key: `${ns},${nm},${no}|${nu}`, ns, nm, no, nu };
+  }
+
+  function buildSubControls() {
+    while (mindSub.firstChild) mindSub.removeChild(mindSub.firstChild);
+
+    if (mindState.mode === "whole") {
+      const span = document.createElement("span");
+      span.style.fontSize = "12.5px";
+      span.style.color = "var(--muted)";
+      span.textContent = "Whole-frame overview: select G3, G4, or G7 above (or click any node in the cube/floor) to step into a seat.";
+      mindSub.appendChild(span);
+      return;
+    }
+
+    if (mindState.mode === "g3") {
+      const lbl = document.createElement("span");
+      lbl.className = "ctrl-group-label";
+      lbl.textContent = "Mary’s Rung-2 Shadow (x,y):";
+      mindSub.appendChild(lbl);
+
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.textContent = "← Prev Shadow";
+      prevBtn.addEventListener("click", () => {
+        mindState.shadowIdx = (mindState.shadowIdx + 8) % 9;
+        renderMind();
+      });
+      mindSub.appendChild(prevBtn);
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.textContent = "Next Shadow →";
+      nextBtn.addEventListener("click", () => {
+        mindState.shadowIdx = (mindState.shadowIdx + 1) % 9;
+        renderMind();
+      });
+      mindSub.appendChild(nextBtn);
+
+      const eqBtn = document.createElement("button");
+      eqBtn.type = "button";
+      eqBtn.textContent = "Equator Cut (z = 0)";
+      eqBtn.classList.toggle("active", mindState.g3ShowEquator);
+      eqBtn.addEventListener("click", () => {
+        mindState.g3ShowEquator = !mindState.g3ShowEquator;
+        renderMind();
+      });
+      mindSub.appendChild(eqBtn);
+
+      const flipBtn = document.createElement("button");
+      flipBtn.type = "button";
+      flipBtn.textContent = mindState.g3Flipped ? "Flipped (+1 ↔ −1 active)" : "Flip 3rd Mark (+1 ↔ −1)";
+      flipBtn.classList.toggle("active", mindState.g3Flipped);
+      flipBtn.addEventListener("click", () => {
+        mindState.g3Flipped = !mindState.g3Flipped;
+        renderMind();
+      });
+      mindSub.appendChild(flipBtn);
+      return;
+    }
+
+    if (mindState.mode === "g4") {
+      const lbl = document.createElement("span");
+      lbl.className = "ctrl-group-label";
+      lbl.textContent = "Target Form:";
+      mindSub.appendChild(lbl);
+
+      for (const [fVal, fShort] of [[8, "Cube Corners (8)"], [9, "Corners+Middle (9)"], [2, "Octahedron (6)"], [15, "All 27"]]) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = fShort;
+        b.classList.toggle("active", mindState.g4FormMask === fVal);
+        b.addEventListener("click", () => {
+          mindState.g4FormMask = fVal;
+          renderMind();
+        });
+        mindSub.appendChild(b);
+      }
+
+      const cyc = document.createElement("button");
+      cyc.type = "button";
+      cyc.textContent = `Cycle Form (${mindState.g4FormMask}/15)`;
+      cyc.addEventListener("click", () => {
+        mindState.g4FormMask = mindState.g4FormMask >= 15 ? 1 : mindState.g4FormMask + 1;
+        renderMind();
+      });
+      mindSub.appendChild(cyc);
+
+      const sliderWrap = document.createElement("span");
+      sliderWrap.style.marginLeft = "auto";
+      sliderWrap.style.fontSize = "12.5px";
+      sliderWrap.innerHTML = `<label>Random sample <strong>m = ${mindState.g4SampleM}</strong>/27: </label>`;
+      const rng = document.createElement("input");
+      rng.type = "range";
+      rng.min = "1";
+      rng.max = "27";
+      rng.value = String(mindState.g4SampleM);
+      rng.addEventListener("input", () => {
+        mindState.g4SampleM = Number(rng.value);
+        renderMind();
+      });
+      sliderWrap.appendChild(rng);
+      mindSub.appendChild(sliderWrap);
+      return;
+    }
+
+    if (mindState.mode === "g7") {
+      const lbl = document.createElement("span");
+      lbl.className = "ctrl-group-label";
+      lbl.textContent = "Observer Seat:";
+      mindSub.appendChild(lbl);
+
+      const presets = [
+        { label: "Pointland d=0 () → 1", pointland: true, idx: 13 },
+        { label: "Center (0,0,0) w=0 → 4", pointland: false, idx: 13 },
+        { label: "Face (+1,0,0) w=1 → 9", pointland: false, idx: 22 },
+        { label: "Edge (+1,+1,0) w=2 → 12", pointland: false, idx: 25 },
+        { label: "Corner (+1,+1,+1) w=3 → 10", pointland: false, idx: 26 },
+      ];
+      for (const pr of presets) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = pr.label;
+        const isAct = pr.pointland ? mindState.g7Pointland : (!mindState.g7Pointland && mindState.g7SeatIdx === pr.idx);
+        b.classList.toggle("active", isAct);
+        b.addEventListener("click", () => {
+          mindState.g7Pointland = pr.pointland;
+          mindState.g7SeatIdx = pr.idx;
+          renderMind();
+        });
+        mindSub.appendChild(b);
+      }
+    }
+  }
+
+  function renderMind() {
+    document.querySelectorAll("#mindModeControls button[data-mode]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mode === mindState.mode);
+    });
+    buildSubControls();
+
+    while (mindSvg.firstChild) mindSvg.removeChild(mindSvg.firstChild);
+
+    // Left stage: 3x3x3 Cube (cx=260, cy=188) + 3x3 Rung-2 Shadow Floor below (cx=260, cy=388)
+    const cubeCx = 260, cubeCy = 182, cubeSc = 56;
+    const floorCx = 260, floorCy = 392, floorSc = 36;
+
+    // Project floor shadows (z = -2 plane isometric carpet)
+    const floorPts = SIGNS_2.map((s2, idx) => {
+      const px = floorCx + (s2[0] * 0.88 - s2[1] * 0.72) * floorSc;
+      const py = floorCy + (s2[0] * 0.30 + s2[1] * 0.36) * floorSc;
+      return { idx, s2, x: px, y: py };
+    });
+
+    // Draw floor grid lines
+    for (let i = 0; i < 9; i++) {
+      for (let j = i + 1; j < 9; j++) {
+        const a = floorPts[i].s2, b = floorPts[j].s2;
+        if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1) {
+          mindSvg.appendChild(el("line", {
+            x1: floorPts[i].x, y1: floorPts[i].y, x2: floorPts[j].x, y2: floorPts[j].y,
+            stroke: "var(--rule)", "stroke-width": 1.1
+          }));
+        }
+      }
+    }
+    mindSvg.appendChild(el("text", {
+      x: 32, y: 374, fill: "var(--muted)", "font-size": 11.5, "font-weight": 600
+    }, "Rung 2 Shadow Floor (9 signs, z forgotten):"));
+
+    // Cube points
+    const cubePts = SIGNS_3.map((s, idx) => {
+      const zDisp = (mindState.mode === "g3" && mindState.g3Flipped) ? -s[2] : s[2];
+      const p = projectCube3D(s[0], s[1], zDisp, cubeCx, cubeCy, cubeSc);
+      return { idx, s, zDisp, w: signWeight(s), ...p };
+    });
+
+    // Precompute G7 classes if in G7 mode
+    const g7ClassMap = new Map();
+    const g7NodeClassIdx = new Array(27).fill(0);
+    if (mindState.mode === "g7" && !mindState.g7Pointland) {
+      const seat = SIGNS_3[mindState.g7SeatIdx];
+      for (let i = 0; i < 27; i++) {
+        const sig = relSignature(seat, SIGNS_3[i]);
+        if (!g7ClassMap.has(sig.key)) {
+          g7ClassMap.set(sig.key, { idx: g7ClassMap.size, count: 0, ...sig, sample: SIGNS_3[i] });
+        }
+        const entry = g7ClassMap.get(sig.key);
+        entry.count++;
+        g7NodeClassIdx[i] = entry.idx;
+      }
+    }
+
+    // Draw G3 vertical 3:1 shadow projection beams BEFORE cube nodes
+    const selShadow = SIGNS_2[mindState.shadowIdx];
+    if (mindState.mode === "g3" || mindState.mode === "whole") {
+      const fp = floorPts[mindState.shadowIdx];
+      const fiberNodes = cubePts.filter((p) => p.s[0] === selShadow[0] && p.s[1] === selShadow[1]);
+      for (const fn of fiberNodes) {
+        mindSvg.appendChild(el("line", {
+          x1: fn.x, y1: fn.y, x2: fp.x, y2: fp.y,
+          stroke: "var(--byrne-red)", "stroke-width": mindState.mode === "g3" ? 2 : 1.2,
+          "stroke-dasharray": "4,3"
+        }));
+      }
+    }
+
+    // Draw skeletal cube wireframe
+    for (let i = 0; i < 27; i++) {
+      for (let j = i + 1; j < 27; j++) {
+        const a = cubePts[i].s, b = cubePts[j].s;
+        let diff = 0, stepDist = 0;
+        for (let k = 0; k < 3; k++) {
+          if (a[k] !== b[k]) { diff++; stepDist = Math.abs(a[k] - b[k]); }
+        }
+        if (cubePts[i].w === 3 && cubePts[j].w === 3 && diff === 1 && stepDist === 2) {
+          mindSvg.appendChild(el("line", {
+            x1: cubePts[i].x, y1: cubePts[i].y, x2: cubePts[j].x, y2: cubePts[j].y,
+            stroke: "var(--wire)", "stroke-width": 1.3
+          }));
+        }
+      }
+    }
+
+    // Equator plane highlight if G3 equator cut active
+    if (mindState.mode === "g3" && mindState.g3ShowEquator) {
+      const c1 = projectCube3D(-1, -1, 0, cubeCx, cubeCy, cubeSc);
+      const c2 = projectCube3D(1, -1, 0, cubeCx, cubeCy, cubeSc);
+      const c3 = projectCube3D(1, 1, 0, cubeCx, cubeCy, cubeSc);
+      const c4 = projectCube3D(-1, 1, 0, cubeCx, cubeCy, cubeSc);
+      mindSvg.appendChild(el("polygon", {
+        points: `${c1.x},${c1.y} ${c2.x},${c2.y} ${c3.x},${c3.y} ${c4.x},${c4.y}`,
+        fill: "none", stroke: "var(--byrne-teal)", "stroke-width": 2.2
+      }));
+    }
+
+    // G7 sightlines from observer seat
+    if (mindState.mode === "g7" && !mindState.g7Pointland) {
+      const seatPt = cubePts[mindState.g7SeatIdx];
+      for (const p of cubePts) {
+        if (p.idx !== seatPt.idx) {
+          let hd = 0;
+          for (let k = 0; k < 3; k++) if (Math.abs(p.s[k] - seatPt.s[k]) > 0) hd++;
+          if (hd === 1) {
+            mindSvg.appendChild(el("line", {
+              x1: seatPt.x, y1: seatPt.y, x2: p.x, y2: p.y,
+              stroke: "var(--byrne-gold)", "stroke-width": 1.5
+            }));
+          }
+        }
+      }
+    }
+
+    // Draw floor shadow nodes (clickable!)
+    for (const fp of floorPts) {
+      const isSel = fp.idx === mindState.shadowIdx && (mindState.mode === "g3" || mindState.mode === "whole");
+      const g = el("g", { class: "svg-clickable" });
+      g.appendChild(el("circle", {
+        cx: fp.x, cy: fp.y, r: isSel ? 7.5 : 5.2,
+        fill: isSel ? "var(--byrne-ink)" : "var(--panel)",
+        stroke: isSel ? "var(--byrne-red)" : "var(--strong)",
+        "stroke-width": isSel ? 2.4 : 1.2
+      }));
+      g.appendChild(el("title", null, `Floor shadow ${fmtCoord(fp.s2)} (shared by 3 signs above)`));
+      g.addEventListener("click", () => {
+        mindState.mode = "g3";
+        mindState.shadowIdx = fp.idx;
+        renderMind();
+      });
+      mindSvg.appendChild(g);
+    }
+
+    // Canonical 4 orbit witnesses for G4: (0,0,0)=13, (1,0,0)=22, (1,1,0)=25, (1,1,1)=26
+    const G4_WITNESSES = new Set([13, 22, 25, 26]);
+
+    // Sort cube points back-to-front and render clickable nodes
+    const sortedCube = cubePts.slice().sort((a, b) => a.depth - b.depth);
+    for (const p of sortedCube) {
+      const g = el("g", { class: "svg-clickable" });
+      let fill = weightColor(p.w);
+      let r = p.w === 0 ? 6.6 : 5.8;
+      let stroke = "var(--strong)";
+      let sw = 1.3;
+
+      if (mindState.mode === "g3") {
+        const inFiber = (p.s[0] === selShadow[0] && p.s[1] === selShadow[1]);
+        const onEq = mindState.g3ShowEquator && p.s[2] === 0;
+        if (inFiber) {
+          r = 8.2;
+          fill = p.s[2] === 1 ? "var(--byrne-red)" : (p.s[2] === 0 ? "var(--byrne-ink)" : "var(--byrne-blue)");
+          sw = 2.2;
+        } else if (onEq) {
+          r = 6.8;
+          fill = "var(--byrne-teal)";
+        } else {
+          fill = "var(--dim-node)";
+          stroke = "var(--muted)";
+          r = 4.6;
+        }
+      } else if (mindState.mode === "g4") {
+        const inTarget = Boolean((mindState.g4FormMask >> p.w) & 1);
+        const isWitness = G4_WITNESSES.has(p.idx);
+        fill = inTarget ? weightColor(p.w) : "var(--bg)";
+        r = isWitness ? 7.8 : 5.8;
+        sw = isWitness ? 2.4 : 1.3;
+        if (isWitness) {
+          g.appendChild(el("circle", {
+            cx: p.x, cy: p.y, r: 11, fill: "none", stroke: "var(--byrne-red)", "stroke-width": 1.6
+          }));
+        }
+        // Mark where deterministic address-bit Lookup fallback ((idx>>1)&1) errs on unseen signs!
+        if (!isWitness && (((p.idx >> 1) & 1) !== (inTarget ? 1 : 0))) {
+          g.appendChild(el("line", { x1: p.x - 3.6, y1: p.y - 3.6, x2: p.x + 3.6, y2: p.y + 3.6, stroke: "var(--byrne-red)", "stroke-width": 1.4 }));
+        }
+      } else if (mindState.mode === "g7") {
+        if (mindState.g7Pointland) {
+          const isOrigin = p.idx === 13;
+          fill = isOrigin ? "var(--byrne-red)" : "var(--dim-node)";
+          r = isOrigin ? 10 : 4.2;
+          stroke = isOrigin ? "var(--strong)" : "var(--muted)";
+        } else {
+          const cIdx = g7NodeClassIdx[p.idx];
+          fill = CLASS_PALETTE[cIdx % CLASS_PALETTE.length];
+          const isSeat = p.idx === mindState.g7SeatIdx;
+          r = isSeat ? 9.2 : 6.0;
+          if (isSeat) {
+            g.appendChild(el("circle", {
+              cx: p.x, cy: p.y, r: 12.8, fill: "none", stroke: "var(--strong)", "stroke-width": 2.2
+            }));
+          }
+        }
+      }
+
+      g.appendChild(el("circle", { cx: p.x, cy: p.y, r, fill, stroke, "stroke-width": sw }));
+      g.appendChild(el("title", null, `Sign #${p.idx} ${fmtCoord(p.s)} · weight w=${p.w} (click to sit here in G7 or select shadow in G3)`));
+      g.addEventListener("click", () => {
+        if (mindState.mode === "g3") {
+          mindState.shadowIdx = (p.s[0] + 1) * 3 + (p.s[1] + 1);
+        } else {
+          mindState.mode = "g7";
+          mindState.g7Pointland = false;
+          mindState.g7SeatIdx = p.idx;
+        }
+        renderMind();
+      });
+      mindSvg.appendChild(g);
+    }
+
+    // Top-left label on 3D Cube stage
+    mindSvg.appendChild(el("text", {
+      x: 24, y: 28, fill: "var(--fg)", "font-size": 14, "font-weight": 600
+    }, "Shared Room R₃ = {−1, 0, +1}³ (27 signs)"));
+    mindSvg.appendChild(el("text", {
+      x: 24, y: 46, fill: "var(--muted)", "font-size": 12
+    }, "4 weight shells: 1 center · 6 faces · 12 edges · 8 corners"));
+
+    // =======================================================================
+    // RIGHT PANEL (x = 520..1060): LIVE PROOF DIAGRAM & EXACT TABLE
+    // =======================================================================
+    mindSvg.appendChild(el("line", { x1: 505, y1: 16, x2: 505, y2: 454, stroke: "var(--rule)", "stroke-width": 1 }));
+
+    if (mindState.mode === "whole") {
+      renderWholeRightPanel();
+    } else if (mindState.mode === "g3") {
+      renderG3RightPanel(selShadow);
+    } else if (mindState.mode === "g4") {
+      renderG4RightPanel();
+    } else if (mindState.mode === "g7") {
+      renderG7RightPanel(g7ClassMap);
+    }
+  }
+
+  function renderWholeRightPanel() {
+    const x0 = 528;
+    mindSvg.appendChild(el("text", { x: x0, y: 34, fill: "var(--fg)", "font-size": 16, "font-weight": 600 },
+      "Whole Frame · Three Seats Inside One Small Room"));
+
+    const cards = [
+      {
+        y: 56, color: "var(--byrne-red)",
+        title: "G3 · Mary’s Room (Jackson 1982) — Shadow-Loss Law 3:1",
+        line1: "Mary at rung k=2 sees all 9 floor shadows. Seeing red raises her to k+1=3.",
+        line2: "Every shadow u ∈ R_k is shared by EXACTLY 3 signs above: (u,−1), (u,0), (u,+1).",
+        line3: "Forms double-plus-one: |F_{k+1}| = 2|F_k| + 1  (1 → 3 → 7 → 15 → 31)."
+      },
+      {
+        y: 184, color: "var(--byrne-blue)",
+        title: "G4 · The Chinese Room (Searle 1980) — Lookup vs Quotient Rule",
+        line1: "4 orbit witnesses observed; 23 signs unseen. Rung A has 134,217,727 lookup tables.",
+        line2: "Lookup table leaves 2^23 = 8,388,608 options (50.0% unseen accuracy; 1/8.39M exact).",
+        line3: "Even-handed wt(x) rule (15 forms) generalizes 23/23 (100.0%) across all 576 draws."
+      },
+      {
+        y: 312, color: "var(--byrne-gold)",
+        title: "G7 · What It Is Like to Be a Sign (Nagel 1974; Flatland §20)",
+        line1: "Observer at seat s of weight w sees others solely through s’s own marks.",
+        line2: "Exact stabilizer orbit law: N(d, w) = C(w + 2, 2) · (d − w + 1) classes.",
+        line3: "Pointland () → 1 | d=3 Center → 4 | Face → 9 | Edge → 12 | Corner → 10 (27 named)."
+      }
+    ];
+
+    for (const c of cards) {
+      mindSvg.appendChild(el("rect", { x: x0, y: c.y, width: 530, height: 112, fill: "var(--panel)", stroke: "var(--rule)" }));
+      mindSvg.appendChild(el("rect", { x: x0, y: c.y, width: 5, height: 112, fill: c.color }));
+      mindSvg.appendChild(el("text", { x: x0 + 16, y: c.y + 24, fill: "var(--fg)", "font-size": 13.5, "font-weight": 650 }, c.title));
+      mindSvg.appendChild(el("text", { x: x0 + 16, y: c.y + 50, fill: "var(--fg)", "font-size": 12.3 }, c.line1));
+      mindSvg.appendChild(el("text", { x: x0 + 16, y: c.y + 72, fill: "var(--fg)", "font-size": 12.3 }, c.line2));
+      mindSvg.appendChild(el("text", { x: x0 + 16, y: c.y + 94, fill: "var(--muted)", "font-size": 12, "font-family": "ui-monospace, Menlo, monospace" }, c.line3));
+    }
+
+    mindReadout.textContent =
+      `WHOLE-FRAME SUMMARY:  R₃ holds 3³ = 27 signs across 4 B₃-orbits [1, 6, 12, 8] and 2⁴ − 1 = 15 even-handed forms.\n` +
+      `G3 fiber ratio = 3^(d−k) (3:1 per mark)  |  G4 unseen gap = 100.0% rule vs 50.0% table  |  G7 classes = 1 (d=0), [4, 9, 12, 10] (d=3).`;
+  }
+
+  function renderG3RightPanel(selShadow) {
+    const x0 = 528;
+    mindSvg.appendChild(el("text", { x: x0, y: 34, fill: "var(--fg)", "font-size": 16, "font-weight": 600 },
+      `G3 · Mary’s Shadow-Loss Proof on Shadow ${fmtCoord(selShadow)}`));
+    mindSvg.appendChild(el("text", { x: x0, y: 55, fill: "var(--muted)", "font-size": 12.5 },
+      "Forgetting the (k+1)-th mark collapses 3 distinct signs onto 1 black-and-white shadow:"));
+
+    const zOrder = mindState.g3Flipped ? [-1, 0, 1] : [1, 0, -1];
+    zOrder.forEach((zVal, idx) => {
+      const yBox = 76 + idx * 62;
+      const col = zVal === 1 ? "var(--byrne-red)" : (zVal === 0 ? "var(--byrne-ink)" : "var(--byrne-blue)");
+      const tag = zVal === 1 ? "Upper side (z = +1)" : (zVal === 0 ? "Equator cut (z = 0) — bijective copy of R₂" : "Lower side (z = −1)");
+      mindSvg.appendChild(el("rect", { x: x0, y: yBox, width: 526, height: 50, fill: "var(--panel)", stroke: "var(--rule)" }));
+      mindSvg.appendChild(el("circle", { cx: x0 + 24, cy: yBox + 25, r: 8, fill: col, stroke: "var(--strong)", "stroke-width": 1.5 }));
+      mindSvg.appendChild(el("text", {
+        x: x0 + 44, y: yBox + 22, fill: "var(--fg)", "font-size": 13, "font-weight": 600,
+        "font-family": "ui-monospace, Menlo, monospace"
+      }, `${fmtCoord([selShadow[0], selShadow[1], zVal])}  ──π──▶  shadow ${fmtCoord(selShadow)}`));
+      mindSvg.appendChild(el("text", { x: x0 + 44, y: yBox + 40, fill: "var(--muted)", "font-size": 11.8 }, tag));
+    });
+
+    // Doubling-plus-one table across k = 0..4
+    mindSvg.appendChild(el("text", { x: x0, y: 286, fill: "var(--fg)", "font-size": 13.5, "font-weight": 650 },
+      "Symmetric-Form Doubling-Plus-One Law: |F_{k+1}| = 2|F_k| + 1"));
+    const rows = [
+      ["Step k → k+1", "Signs 3^{k+1}/3^k", "Forms |F_k| → |F_{k+1}|", "Equator Cut Decomposition"],
+      ["0 → 1 (Point→Line)", "3 / 1 = 3:1", "1 → 3", "2×(1 old form) + 1 pure corner"],
+      ["1 → 2 (Line→Square)", "9 / 3 = 3:1", "3 → 7", "2×(3 old forms) + 1 pure 4-corner"],
+      ["2 → 3 (Square→Cube)", "27 / 9 = 3:1", "7 → 15", "2×(7 old forms) + 1 pure 8-corner"],
+      ["3 → 4 (Cube→4-Cube)", "81 / 27 = 3:1", "15 → 31", "2×(15 old forms) + 1 pure 16-corner"],
+    ];
+    rows.forEach((r, idx) => {
+      const ry = 310 + idx * 28;
+      if (idx === 3) {
+        mindSvg.appendChild(el("rect", { x: x0, y: ry - 16, width: 526, height: 24, fill: "var(--panel)" }));
+      }
+      const cols = [0, 145, 265, 375];
+      r.forEach((cell, ci) => {
+        mindSvg.appendChild(el("text", {
+          x: x0 + cols[ci], y: ry,
+          fill: idx === 0 ? "var(--muted)" : "var(--fg)",
+          "font-size": idx === 0 ? 11 : 12,
+          "font-weight": (idx === 0 || idx === 3) ? 650 : 450
+        }, cell));
+      });
+    });
+
+    mindReadout.textContent =
+      `G3 · MARY’S ROOM (H-044 PROVEN & RUN):  Selected shadow ${fmtCoord(selShadow)} in R₂ has exact preimage fiber of 3 signs in R₃.\n` +
+      `Across d − k missing marks, every shadow holds 3^(d−k) signs (${Math.log2(3).toFixed(4)} bits/mark); equator {z=0} recovers R₂ 1:1; 15 forms = 2(7) + 1.`;
+  }
+
+  function renderG4RightPanel() {
+    const x0 = 528;
+    const fMask = mindState.g4FormMask;
+    const m = mindState.g4SampleM;
+    const row = G4_CURVE[m - 1];
+
+    // Count unseen errors of deterministic address-bit lookup ((idx>>1)&1) vs wt(x) rule on current form
+    const witnesses = [13, 22, 25, 26];
+    const wSet = new Set(witnesses);
+    let detLookupOk = 0, ruleOk = 0;
+    for (let i = 0; i < 27; i++) {
+      if (!wSet.has(i)) {
+        const y = (fMask >> signWeight(SIGNS_3[i])) & 1;
+        if (((i >> 1) & 1) === y) detLookupOk++;
+        ruleOk++; // wt(x) rule matches 100% since every weight 0..3 has a witness!
+      }
+    }
+
+    mindSvg.appendChild(el("text", { x: x0, y: 32, fill: "var(--fg)", "font-size": 15.5, "font-weight": 600 },
+      `G4 · Chinese Room Gap — Form #${fMask} (${fMask.toString(2).padStart(4, "0")}₂)`));
+    mindSvg.appendChild(el("text", { x: x0, y: 51, fill: "var(--muted)", "font-size": 12.2 },
+      `${FORM_NAMES_3[fMask]} · 4 ringed orbit witnesses → 23 unseen signs`));
+
+    // Comparison stat boxes
+    mindSvg.appendChild(el("rect", { x: x0, y: 64, width: 254, height: 82, fill: "var(--panel)", stroke: "var(--rule)" }));
+    mindSvg.appendChild(el("text", { x: x0 + 12, y: 84, fill: "var(--byrne-red)", "font-size": 12, "font-weight": 700 }, "LOOKUP TABLE (RUNG A: 134,217,727)"));
+    mindSvg.appendChild(el("text", { x: x0 + 12, y: 105, fill: "var(--fg)", "font-size": 13, "font-weight": 600 },
+      `Unseen: 50.0% chance (det: ${detLookupOk}/23)`));
+    mindSvg.appendChild(el("text", { x: x0 + 12, y: 124, fill: "var(--muted)", "font-size": 11.5 },
+      "2^23 = 8,388,608 consistent tables"));
+    mindSvg.appendChild(el("text", { x: x0 + 12, y: 140, fill: "var(--muted)", "font-size": 11.5 },
+      "Zero-error prob: 1 / 8,388,608 (1.19e−7)"));
+
+    mindSvg.appendChild(el("rect", { x: x0 + 268, y: 64, width: 258, height: 82, fill: "var(--panel)", stroke: "var(--byrne-teal)", "stroke-width": 1.6 }));
+    mindSvg.appendChild(el("text", { x: x0 + 280, y: 84, fill: "var(--byrne-teal)", "font-size": 12, "font-weight": 700 }, "QUOTIENT RULE wt(x) (RUNG C: 15)"));
+    mindSvg.appendChild(el("text", { x: x0 + 280, y: 105, fill: "var(--fg)", "font-size": 13, "font-weight": 600 },
+      `Unseen: ${ruleOk}/23 = 100.0% EXACT`));
+    mindSvg.appendChild(el("text", { x: x0 + 280, y: 124, fill: "var(--muted)", "font-size": 11.5 },
+      "15/15 forms exact across all 576 draws"));
+    mindSvg.appendChild(el("text", { x: x0 + 280, y: 140, fill: "var(--muted)", "font-size": 11.5 },
+      "Zero-error prob (4 orbits): 1 / 1 (100%)"));
+
+    // Plot exact rational sample-complexity curve for m = 1..27
+    const gx = x0 + 42, gy = 182, gw = 468, gh = 220;
+    mindSvg.appendChild(el("text", { x: x0, y: 170, fill: "var(--fg)", "font-size": 12.5, "font-weight": 650 },
+      "Exact Sample-Complexity Curve (uniform draw of m = 1..27 seen signs, no replacement):"));
+    mindSvg.appendChild(el("rect", { x: gx, y: gy, width: gw, height: gh, fill: "none", stroke: "var(--strong)", "stroke-width": 1 }));
+
+    for (const yTick of [0.0, 0.25, 0.5, 0.75, 1.0]) {
+      const py = gy + gh - yTick * gh;
+      mindSvg.appendChild(el("line", { x1: gx, y1: py, x2: gx + gw, y2: py, stroke: "var(--rule)", "stroke-dasharray": yTick === 0.5 ? "4,3" : "2,3" }));
+      mindSvg.appendChild(el("text", { x: gx - 6, y: py + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": 10.5 }, `${Math.round(yTick * 100)}%`));
+    }
+    for (const mTick of [1, 4, 9, 14, 19, 24, 27]) {
+      const px = gx + ((mTick - 1) / 26) * gw;
+      mindSvg.appendChild(el("text", { x: px, y: gy + gh + 16, "text-anchor": "middle", fill: "var(--muted)", "font-size": 10.5 }, `m=${mTick}`));
+    }
+
+    const xOf = (mv) => gx + ((mv - 1) / 26) * gw;
+    const yOf = (val) => gy + gh - val * gh;
+
+    // Polyline 1: Rule expected unseen accuracy (Byrne Teal)
+    const ruleAccPts = G4_CURVE.map((r) => `${xOf(r.m).toFixed(1)},${yOf(r.acc).toFixed(1)}`).join(" ");
+    mindSvg.appendChild(el("polyline", { points: ruleAccPts, fill: "none", stroke: "var(--byrne-teal)", "stroke-width": 2.4 }));
+
+    // Polyline 2: Rule zero-error probability (Byrne Blue)
+    const ruleZeroPts = G4_CURVE.map((r) => `${xOf(r.m).toFixed(1)},${yOf(r.zero).toFixed(1)}`).join(" ");
+    mindSvg.appendChild(el("polyline", { points: ruleZeroPts, fill: "none", stroke: "var(--byrne-blue)", "stroke-width": 1.8, "stroke-dasharray": "5,3" }));
+
+    // Polyline 3: Lookup expected unseen accuracy (50% flat until m=27, Byrne Red)
+    const lookAccPts = G4_CURVE.map((r) => `${xOf(r.m).toFixed(1)},${yOf(r.m === 27 ? 1.0 : 0.5).toFixed(1)}`).join(" ");
+    mindSvg.appendChild(el("polyline", { points: lookAccPts, fill: "none", stroke: "var(--byrne-red)", "stroke-width": 2.0 }));
+
+    // Interactive cursor at m
+    const cxCur = xOf(m);
+    mindSvg.appendChild(el("line", { x1: cxCur, y1: gy, x2: cxCur, y2: gy + gh, stroke: "var(--byrne-gold)", "stroke-width": 1.6 }));
+    mindSvg.appendChild(el("circle", { cx: cxCur, cy: yOf(row.acc), r: 4.8, fill: "var(--byrne-teal)", stroke: "var(--strong)" }));
+    mindSvg.appendChild(el("circle", { cx: cxCur, cy: yOf(m === 27 ? 1.0 : 0.5), r: 4.8, fill: "var(--byrne-red)", stroke: "var(--strong)" }));
+
+    // Legend below chart
+    mindSvg.appendChild(el("text", { x: gx, y: gy + gh + 34, fill: "var(--byrne-teal)", "font-size": 11.5, "font-weight": 600 }, "— Rule Unseen Accuracy"));
+    mindSvg.appendChild(el("text", { x: gx + 165, y: gy + gh + 34, fill: "var(--byrne-blue)", "font-size": 11.5, "font-weight": 600 }, "- - Rule Zero-Error Prob"));
+    mindSvg.appendChild(el("text", { x: gx + 335, y: gy + gh + 34, fill: "var(--byrne-red)", "font-size": 11.5, "font-weight": 600 }, "— Lookup Unseen Acc (50%)"));
+
+    mindReadout.textContent =
+      `G4 · CHINESE ROOM AT m = ${m} SEEN (${27 - m} UNSEEN):  Rule E[Acc] = ${row.accR} (${(row.acc * 100).toFixed(2)}%)  |  Lookup E[Acc] = ${m === 27 ? "1/1 (100%)" : "1/2 (50.00%)"}\n` +
+      `Rule P(0 error) = ${row.zeroR} (${(row.zero * 100).toFixed(2)}%) vs Lookup P(0 error) = 1/${(1n << BigInt(27 - m)).toString()}  |  With 4 orbit witnesses: Rule = 100.0% (23/23).`;
+  }
+
+  function renderG7RightPanel(g7ClassMap) {
+    const x0 = 528;
+    if (mindState.g7Pointland) {
+      mindSvg.appendChild(el("text", { x: x0, y: 34, fill: "var(--fg)", "font-size": 16, "font-weight": 600 },
+        "G7 · Pointland (d = 0, Seat (), Weight w = 0) — 1 Class"));
+      mindSvg.appendChild(el("text", { x: x0, y: 56, fill: "var(--muted)", "font-size": 12.5 },
+        "Flatland §20: “He is himself his own World, his own Universe; of any other than himself he can form no conception.”"));
+      mindSvg.appendChild(el("rect", { x: x0, y: 76, width: 526, height: 84, fill: "var(--panel)", stroke: "var(--strong)" }));
+      mindSvg.appendChild(el("circle", { cx: x0 + 36, cy: 118, r: 11, fill: "var(--byrne-red)", stroke: "var(--strong)", "stroke-width": 2 }));
+      mindSvg.appendChild(el("text", { x: x0 + 64, y: 112, fill: "var(--fg)", "font-size": 14, "font-weight": 600 },
+        "Formula: C(0 + 2, 2) × (0 − 0 + 1) = 1 × 1 = 1 visible class"));
+      mindSvg.appendChild(el("text", { x: x0 + 64, y: 136, fill: "var(--muted)", "font-size": 12.5 },
+        "0 marks → 3⁰ = 1 state () → 0* = 1: knows only itself."));
+
+      renderG7SummaryTable(x0, 192);
+      mindReadout.textContent =
+        `G7 · FIRST-PERSON SEAT AT POINTLAND (d = 0, w = 0):  1 sign (), stabilizer |B₀| = 1, 1 visible class [1].\n` +
+        `General theorem verified across all 121 seats of d = 0..4:  N_classes(d, w) = C(w + 2, 2) · (d − w + 1).`;
+      return;
+    }
+
+    const seat = SIGNS_3[mindState.g7SeatIdx];
+    const w = signWeight(seat);
+    const formulaCount = (((w + 1) * (w + 2)) / 2) * (3 - w + 1);
+    const namedCount = Math.pow(3, w) * Math.pow(2, 3 - w);
+    const classes = Array.from(g7ClassMap.values());
+
+    mindSvg.appendChild(el("text", { x: x0, y: 32, fill: "var(--fg)", "font-size": 15.5, "font-weight": 600 },
+      `G7 · Seat s = ${fmtCoord(seat)} (Weight w = ${w}) → ${classes.length} Visible Classes`));
+    mindSvg.appendChild(el("text", { x: x0, y: 52, fill: "var(--muted)", "font-size": 12.2 },
+      `C(${w}+2, 2)·(3−${w}+1) = ${((w + 1) * (w + 2)) / 2} × ${4 - w} = ${formulaCount} symmetric classes  (${namedCount} if axes are named)`));
+
+    // Render every visible relational class from this seat
+    classes.forEach((c, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const bx = x0 + col * 266;
+      const by = 66 + row * 40;
+      const swColor = CLASS_PALETTE[c.idx % CLASS_PALETTE.length];
+      mindSvg.appendChild(el("rect", { x: bx, y: by, width: 258, height: 34, fill: "var(--panel)", stroke: "var(--rule)" }));
+      mindSvg.appendChild(el("circle", { cx: bx + 16, cy: by + 17, r: 6.2, fill: swColor, stroke: "var(--strong)" }));
+      const desc = w === 3
+        ? `same:${c.ns} mid:${c.nm} opp:${c.no}`
+        : (w === 0 ? `off-middle:${c.nu}` : `pol(${c.ns},${c.nm},${c.no}) unpol:${c.nu}`);
+      mindSvg.appendChild(el("text", {
+        x: bx + 30, y: by + 15, fill: "var(--fg)", "font-size": 11.5, "font-weight": 600,
+        "font-family": "ui-monospace, Menlo, monospace"
+      }, `${desc}  [${c.count} sign${c.count > 1 ? "s" : ""}]`));
+      mindSvg.appendChild(el("text", {
+        x: bx + 30, y: by + 28, fill: "var(--muted)", "font-size": 10.5
+      }, `e.g. ${fmtCoord(c.sample)}`));
+    });
+
+    renderG7SummaryTable(x0, 318);
+
+    mindReadout.textContent =
+      `G7 · FIRST-PERSON SEAT s = ${fmtCoord(seat)} (d = 3, weight w = ${w}):  |Stab_{B₃}(s)| = ${w === 0 ? 48 : (w === 1 ? 8 : (w === 2 ? 4 : 6))}  |  ${classes.length} symmetric classes (sum = 27 signs).\n` +
+      `Notice the edge peak: Center (0,0,0) → 4  |  Face (+1,0,0) → 9  |  Edge (+1,+1,0) → 12  |  Corner (+1,+1,+1) → 10 symmetric (27 axis-named).`;
+  }
+
+  function renderG7SummaryTable(x0, y0) {
+    mindSvg.appendChild(el("text", { x: x0, y: y0, fill: "var(--fg)", "font-size": 12.5, "font-weight": 650 },
+      "Verified First-Person Class Counts N(d, w) = C(w+2, 2)(d − w + 1):"));
+    const lines = [
+      "d=0 Pointland: w=0 → 1                     |  d=1 Line:   w=0..1 → [2, 3]",
+      "d=2 Square:    w=0..2 → [3, 6, 6]          |  d=3 Cube:   w=0..3 → [4, 9, 12, 10]",
+      "d=4 4-Cube:    w=0..4 → [5, 12, 18, 20, 15] (named axes 3^w·2^(d−w): [16, 24, 36, 54, 81])"
+    ];
+    lines.forEach((ln, idx) => {
+      mindSvg.appendChild(el("text", {
+        x: x0, y: y0 + 20 + idx * 19, fill: "var(--muted)", "font-size": 11.5,
+        "font-family": "ui-monospace, SFMono-Regular, Menlo, monospace"
+      }, ln));
+    });
+  }
+
+  document.querySelectorAll("#mindModeControls button[data-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      mindState.mode = btn.dataset.mode;
+      renderMind();
+    });
+  });
+
+  // Initial render: opens with Whole System in frame on both plates, zero fades!
+  renderG2();
+  renderMind();
+})();
+
+</script>
+</body></html>

@@ -1,0 +1,50 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=icon href="data:,"><title>The smallest surviving difference · Geometry of Nothing</title><style>
+*{box-sizing:border-box}body{margin:auto;padding:0 5%;max-width:1100px;font:500 16px/1.55 Raleway,sans-serif;color:#151511;background:#fffefa;font-variant-numeric:lining-nums tabular-nums}header,nav,footer{display:flex;flex-wrap:wrap;gap:12px 22px;justify-content:space-between;padding:20px 0;font-size:13px}header{border-bottom:1px solid}h1,h2,h3{font-weight:450;letter-spacing:-.04em;line-height:1.07}h1{font-size:clamp(44px,8vw,102px);margin:9% 0 4%}h2{font-size:clamp(31px,5vw,58px);margin:15px 0 32px}h3,blockquote{font-size:clamp(21px,3vw,32px);margin:28px 0 12px}a{color:inherit;text-decoration-color:#b69755;text-underline-offset:4px}a:hover{color:#855600}section{border-top:1px solid;margin-top:58px;padding-top:16px}small,summary,nav{font-size:13px;letter-spacing:.04em}p,.note{opacity:.5;font-size:15px;font-weight:600;max-width:68ch}summary{cursor:pointer;padding:15px 0}details{border-bottom:1px solid #ccc}code{overflow-wrap:anywhere;font:500 11px Raleway}figure{margin:32px 0}svg{width:100%;display:block;max-height:390px}text{font:500 14px Raleway;fill:currentColor;stroke:none}article{display:grid;grid-template-columns:26% 1fr;gap:16px;border-top:1px solid #dad7ce;padding:15px 0}article p{margin:0 0 10px}b{font-weight:650}aside{padding:24px;background:#efede5;margin:25px 0}input{width:100%;accent-color:#957123}ol{display:grid;grid-template-columns:repeat(10,1fr);list-style:none;padding:0}li{text-align:center;border-bottom:1px solid #bbb;padding:7px 0}li a{display:block}.bar{height:17px;background:#b29150;margin:8px 0}.y .bar{background:linear-gradient(to right,#e0cea8 8.333%,#ac893e 8.333% 91.667%,#e0cea8 91.667%)}.chart{padding:12px 0}.chart div{display:flex;justify-content:space-between;gap:8px}output{display:block;margin:10px 0;font-size:14px}footer{margin-top:50px;border-top:1px solid} @media(max-width:620px){article{grid-template-columns:1fr;gap:6px}ol{grid-template-columns:repeat(6,1fr)}aside{padding:15px}body{font-size:15px}}
+button{font:inherit;background:none;border:1px solid #bdb8aa;padding:6px 11px;cursor:pointer}button[aria-pressed=true]{background:#191915;color:white}#steps{display:flex;gap:4px;flex-wrap:wrap}#steps button{flex:1;min-width:39px;padding:4px}#steps .skip{border-style:dashed;color:#876212}#steps .skip[aria-pressed=true]{color:#f6d991}#grid{height:clamp(210px,44vw,375px)}#eq{font-size:clamp(24px,5vw,50px);letter-spacing:-.04em} #pos{font-size:24px} #ring{max-height:340px} #ring g{cursor:pointer} #ring g:focus circle{stroke-width:3} #ring text{pointer-events:none;font-weight:650} #total{font-size:clamp(26px,4vw,42px);letter-spacing:-.04em} .controls{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0} .controls button{font-size:14px} .key{color:#805d17} #triangle{max-height:315px} #triangle g{cursor:pointer} #triangle g:focus circle{stroke-width:4} #triangle text{font-weight:650} #triangle .bit{font-size:22px} #status{font-size:clamp(22px,3.6vw,36px);letter-spacing:-.035em;line-height:1.2} .controls button:disabled{opacity:.45;cursor:default} </style><style>
+@font-face{font-family:Raleway;src:url('/fonts/book-raleway.woff2') format('woff2');font-weight:100 900}
+html,body{font-variant-numeric:lining-nums tabular-nums}
+.dao-link{color:inherit;text-decoration:none;display:inline-block;padding:.6em 0;white-space:nowrap}
+.dao-link:hover,.dao-link:focus-visible{color:#d99e53}
+
+.studybar{display:flex;align-items:center;justify-content:space-between;font-size:14px;padding-top:10px}
+body{overflow-wrap:anywhere}section{margin:0 auto 40px;padding:16px 0;max-width:880px}
+section h2{font-size:clamp(24px,4vw,38px);margin:0 0 .5em}svg{max-width:100%;max-height:53vh}
+button{margin:3px 0;min-height:36px}p{max-width:70ch}
+@media(max-width:600px){.twins,article{display:block}.panel{margin-bottom:18px}section{font-size:15px}}
+
+</style></head><body><div class="studybar"><a class="dao-link" href="/dao/?index=1&amp;plates=studies">← Dao</a><span>Sky and count</span></div><section id=play><h2>One mark for three possible pairs.</h2>
+<p>A writer selects one original. Later a reader will have two possibilities, including the one selected. Each line joins a pair the reader might have. Give the ends different labels so the reader can tell them apart. Select a circle to change its label.</p>
+<div class=controls><button id=two>Two labels</button><button id=three>Three labels</button><button id=path>Remove one pair</button><button id=reset>Reset</button></div>
+<svg id=triangle viewBox="0 0 360 275" aria-label="Change labels on three vertices to distinguish every connected pair"></svg>
+<output id=status aria-live=polite></output>
+<div id=pairs></div>
+<p>Try moving the dotted gold line. With two labels and a closed triangle you can move the ambiguity anywhere, but you cannot remove it. Open the triangle and two labels suffice. Or keep it closed and allow three labels.</p>
+<details><summary>Check every possible labeling</summary><div id=proof></div><p>The count tests all assignments, including ones that reuse a label. The active diagram shows one assignment at a time.</p></details>
+</section><script>
+
+const $=id=>document.getElementById(id),names=['Rock','Paper','Scissors'],points=[[180,43],[60,213],[300,213]]
+let n=2,closed=true,a=[0,1,0]
+function draw(){
+let edges=closed?[[0,1],[1,2],[2,0]]:[[0,1],[1,2]]
+let good=edges.filter(([i,j])=>a[i]!==a[j]).length
+let wins=0
+for(let m=0;m<n**3;m++){let b=names.map((_,i)=>Math.floor(m/n**i)%n);if(edges.every(([i,j])=>b[i]!==b[j]))wins++}
+$('proof').textContent=wins+' of '+n**3+' assignments separate every possible pair.'
+$('two').setAttribute('aria-pressed',n===2);$('three').setAttribute('aria-pressed',n===3);$('path').textContent=closed?'Remove one pair':'Restore the pair'
+$('triangle').innerHTML=edges.map(([i,j])=>'<line x1="'+points[i][0]+'" y1="'+points[i][1]+'" x2="'+points[j][0]+'" y2="'+points[j][1]+'" '+(a[i]===a[j]?'stroke="#af7a17" stroke-width="3" stroke-dasharray="5 5"':'stroke="#34332f"')+'/>').join('')
+points.forEach(([x,y],i)=>{
+let g=document.createElementNS('http://www.w3.org/2000/svg','g')
+g.setAttribute('role','button');g.setAttribute('tabindex',0);g.setAttribute('aria-label',names[i]+' label '+a[i]+', change label');g.setAttribute('transform','translate('+x+' '+y+')')
+g.innerHTML='<circle r="30" fill="'+['#fffefa','#171613','#e0c580'][a[i]]+'" stroke="#181814"/><text class="bit" y="7" text-anchor="middle" style="fill:'+(a[i]===1?'white':'black')+'">'+a[i]+'</text><text y="53" text-anchor="middle">'+names[i]+'</text>'
+g.onclick=()=>{a[i]=(a[i]+1)%n;draw();$('triangle').querySelectorAll('g')[i].focus({preventScroll:true})}
+g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();g.onclick()}}
+$('triangle').append(g)})
+$('status').textContent=good+' of '+edges.length+' pairs distinguishable'
+$('pairs').innerHTML=edges.map(([i,j])=>'<small>'+names[i]+' / '+names[j]+'　'+a[i]+' '+a[j]+'　'+(a[i]===a[j]?'ambiguous':'clear')+'</small>').join('<br>')
+}
+$('two').onclick=()=>{n=2;a=[0,1,0];draw()}
+$('three').onclick=()=>{n=3;a=[0,1,2];draw()}
+$('reset').onclick=()=>{closed=true;$('two').click()}
+$('path').onclick=()=>{closed=!closed;draw()};draw()
+
+</script></body></html>

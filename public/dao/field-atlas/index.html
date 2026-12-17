@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>The Field Atlas · Dao</title>
+<style>
+@font-face{font-family:Raleway;src:url('/fonts/book-raleway.woff2');font-weight:100 900}
+:root{--bg:#fcfbf6;--fg:#252520;--muted:#575951;--rule:#d9d7cb;--panel:#f1efe7;--accent:#995213;--wall:#a52d21;--wire:#84857a;--strong:var(--fg);--proven:#157561;--dim-node:#b3b4a9;--byrne-blue:#265fa4;--byrne-red:#d64d3a;--byrne-gold:#d59921;--byrne-teal:#219179;--byrne-ink:var(--fg)}
+*{box-sizing:border-box}
+body{margin:auto;padding:0 3vw 30px;background:var(--bg);color:var(--fg);font:15px/1.55 Raleway,sans-serif;font-variant-numeric:lining-nums tabular-nums;max-width:1140px;overflow-wrap:anywhere}
+header,.controls,.caption-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header{padding:16px 0 12px;border-bottom:1px solid var(--rule);justify-content:space-between}
+header b{margin-right:auto;margin-left:12px}
+a,button,select,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button,select{background:none;border:1px solid var(--rule);border-radius:6px;padding:6px 9px;font-size:13px;cursor:pointer;max-width:100%}
+button:hover,button.active,button[aria-pressed=true]{background:var(--panel);border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.5}a{text-decoration:none}a:hover{color:var(--accent)}
+figure{margin:18px 0}figure[hidden]{display:none!important}
+.controls{margin:10px 0;font-size:13px}.thm-head{font-weight:600;margin:10px 0}
+.diagram{overflow:auto;margin:16px 0}.diagram svg{width:100%;display:block;max-height:65vh}
+.draggable{cursor:grab;touch-action:none}
+.readout{font-size:14px;padding:8px 0}.caption-bar{color:var(--muted);font-size:13px;padding:12px 0;border-top:1px solid var(--rule);justify-content:space-between}
+#context{margin:20px 0;color:var(--muted);font-size:13px;max-width:72ch}
+#valveDisplay>*{padding:10px 0;border-bottom:1px solid var(--rule)}
+body.zoom .diagram svg{min-width:860px;max-height:none!important}
+@media(max-width:660px){header b{font-size:13px}header select{order:3;width:100%}.controls{gap:5px}.diagram{margin:12px 0}body{font-size:14px}.controls button{font-size:12px}.pole-grid{display:block}}
+</style></head>
+<body>
+<header><a href="/dao/?index=1&amp;plates=studies">← Dao</a><b>The Field Atlas</b>
+<select aria-label="Study" id="picker"><option value="valve">Modes of transmission</option><option value="backward">Reading backward</option><option value="clocks">Five clocks</option><option value="coverage">Corpus coverage</option></select>
+<button id="zoom" aria-pressed="false">Enlarge</button><button id="previous" aria-label="Previous study">←</button><button id="forward" aria-label="Next study">→</button>
+</header>
+<figure class="plate" id="fig-valve">
+    <div class="thm-head">Interactive Explorer 1 &middot; Six Bridge Modes (<code>B1&ndash;B6</code>) &amp; The <code>L2 &rarr; L3</code> Forensic Return Valve (<code>RV01&ndash;RV10</code>)</div>
+    <div class="controls" id="valveControls"></div>
+    <div id="valveDisplay"></div>
+    <div class="caption-bar">
+      <span>Every quantitative claim rejected by <em>Alignment</em>&rsquo;s <code>S1&ndash;S9</code> gate is preserved here in its true century of authorship.</span>
+      <span id="valveCountReadout"></span>
+    </div>
+  </figure>
+<figure class="plate" id="fig-backward">
+    <div class="thm-head">Interactive Explorer 2 &middot; Whole-Earth Backward Chronology (<code>Today &rarr; &gt;50,000 BCE</code> across 14 Movements &amp; 163 Topics)</div>
+    <div class="controls">
+      <button type="button" id="mPrev">&larr; Newer Epoch</button>
+      <button type="button" id="mNext">Older Epoch (Step Backward) &rarr;</button>
+      <label style="font-size:13px;color:var(--muted);margin-left:8px">Epoch:
+        <input type="range" id="mSlider" min="0" max="13" value="0" style="width:180px">
+      </label>
+    </div>
+    <div class="diagram"><svg id="backwardSvg" viewBox="0 0 880 120" aria-label="Backward chronological timeline"></svg></div>
+    <div class="readout" id="mTitleReadout"></div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px" id="mRegionReadout"></div>
+    <div class="pole-grid" id="mPoleGrid"></div>
+    <div class="caption-bar">
+      <span>Move backward from frontier AI labs to plural Middle Stone Age Africa; every epoch tracks obedience vs. self-government side by side.</span>
+      <span id="mTopicCountReadout"></span>
+    </div>
+  </figure>
+<figure class="plate" id="fig-clocks">
+    <div class="thm-head">Interactive Explorer 3 &middot; Five-Clock Separation &amp; Floating-Gap Monument Toponyms (169,895 Monuments / 91,046 Proper Names)</div>
+    <div class="controls" id="clockControls"></div>
+    <div class="diagram"><svg id="clockSvg" viewBox="0 0 880 230" aria-label="Five-clock and floating-gap toponym comparison"></svg></div>
+    <div class="readout" id="clockReadout"></div>
+    <div class="caption-bar">
+      <span>On <sup>14</sup>C-dated W/N European stone complexes (<em>n</em> = 38), Giant (3264 BCE) vs. Saint/Merlin/Arthur (3216 BCE) names carry 0.0% age variance (<em>p</em> = 0.7354), while Kings attach 70.7% to mounds vs. Giants 77.0% to stones.</span>
+      <span><code>RV10 &middot; L3 &rarr; L2 Verified</code></span>
+    </div>
+  </figure>
+<figure class="plate" id="fig-coverage">
+    <div class="thm-head">Interactive Explorer 4 &middot; Corpus Coverage vs. Quantified Archival Blind Spots (<code>H14&ndash;H16</code>)</div>
+    <div class="controls" id="covControls"></div>
+    <div class="diagram"><svg id="covSvg" viewBox="0 0 880 210" aria-label="Corpus coverage and blind-spot chart"></svg></div>
+    <div class="readout" id="covReadout"></div>
+    <div class="caption-bar">
+      <span>Quantifying unmapped regional heritage (e.g. 35,000+ Korean dolmens vs. 53 in open maps) protects Level-2 spatial statistics from mapper-density bias.</span>
+      <span><code> offline SQLite + TSV verified </code></span>
+    </div>
+  </figure>
+<p id="context">The Field Atlas distinguishes direct records, hypotheses and comparisons. Its coverage counts describe the working collection. They do not measure cultural prevalence.</p>
+<script>
+const picker = document.querySelector('#picker');
+const figures = [...document.querySelectorAll('figure')];
+const zoomButton = document.querySelector('#zoom');
+function choose(i) {
+  picker.selectedIndex = (i + figures.length) % figures.length;
+  figures.forEach((fig, j) => fig.hidden = j !== picker.selectedIndex);
+  zoomButton.hidden = !figures[picker.selectedIndex].querySelector('svg');
+  history.replaceState(null, '', '#' + picker.value);
+}
+picker.onchange = () => choose(picker.selectedIndex);
+document.querySelector('#previous').onclick = () => choose(picker.selectedIndex-1);
+document.querySelector('#forward').onclick = () => choose(picker.selectedIndex+1);
+zoomButton.onclick = () => zoomButton.setAttribute('aria-pressed',String(document.body.classList.toggle('zoom')));
+choose(Math.max(0, [...picker.options].findIndex(option => option.value === location.hash.slice(1))));
+</script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  // Inverse Coin Mode
+    function escHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+    const BRIDGES = [
+    { mode: 'VALVE', code: 'RV01–RV04', title: 'The Giza–Paris–Sudan Metrological Self-Alignment Loop & Early Modern Marginalia (1651–1983 CE)', detail: 'Paucton (1780) & Laplace (1798) -> Monge/Delambre/Jomard (1791–1817) cut the 10^7 m Earth-quadrant metre while looking to Giza, and al-Biruni (1000) recorded 793 halakim (44m 3s 20t) lunar seconds -> c = 29.9792458 ideal quadrants/s straddles Khufu (653 m south on real 10,001,966 m quadrant; -2.66/-3.39 bits if unlooped; 2.34 photons/pass oil-lamp floor; 1651 inked Agrippa square).' },
+    { mode: 'VALVE', code: 'RV05–RV06', title: 'Hellenistic & Byzantine Reception Ceilings (100–1550 CE)', detail: 'Plutarch De Iside §44 (c. 100 CE) is earliest witness for Seth = Earth shadow (0 hits in 131,558 TLA Egyptian sentences). Vienna cod. phil. gr. 108 f. 370r "of Solomon" heads 11 secret alphabets and matches 0/22 letters of Agrippa Celestial.' },
+    { mode: 'VALVE', code: 'RV07–RV10', title: 'Forensic Geochemistry, Modern Tourist Cobbles & Floating-Gap Toponyms', detail: 'Sennacherib 702 BCE šiṭir burummê has no OB/Sumerian šiṭir šamê precedent before 12th-c. Kassite kudurru; lead isotopes refute Shang-Botswana ores; Cantalloc spirals built 1986 CE; giant/saint/king names explain 0.0% of stone age variance (p = 0.7354).' },
+    { mode: 'B1', code: 'B1 · Stated Influence', title: 'Named Citations, Letters & Creator Reading Lists', detail: 'Leibniz–Bouvet letters (1701–1703); Oppenheimer citing Bhagavad Gita; Bohr yin–yang coat of arms; Kirby/Lee Thor (1962) -> Bulfinch (1855) -> Snorri (c. 1220); Ditko Doctor Strange (1963) + Rand "A is A".' },
+    { mode: 'B2', code: 'B2 · Documented Transmission', title: 'Dated Shipwrecks, Manuscript Stemmata & Formula Chains', detail: '9th-c. Belitung dhow carrying Tang bronze mirrors; Kassite kudurru BM 90850 -> Sennacherib BM 113203 -> Nebuchadnezzar II Ezida cylinders; Abbasid/Toledo translation chains.' },
+    { mode: 'B3', code: 'B3 · Historical Contact', title: 'Demonstrated Co-Presence Establishing Opportunity, Not Dependence', detail: 'Buddha image at Roman Red Sea port of Berenike; Beni Hasan tomb painting of Abisha (c. 1890 BCE, First King 16) compared directly against Newberry 1893 drawing.' },
+    { mode: 'B4', code: 'B4 · Deep Inheritance', title: 'Population & Linguistic Descent Under Archaeological Control', detail: 'Greater Magadhan Munda (O-M95) & Dravidian sāl-tree sacred-grove (sarna / Lumbinī) substrate of the Śākyas (Levman 2013); Uralic–Indo-Iranian forest-steppe loanwords.' },
+    { mode: 'B5', code: 'B5 · Comparative Recurrence', title: 'Independent Structural Response to Planetary or Generational Constraints', detail: 'Vansina ~80-yr floating gap filing pre-gap masonry under Giants (Saxo, Beowulf, Hünengrab, tombe dei giganti); independent Old/New World four-quarter + center thresholds.' },
+    { mode: 'B6', code: 'B6 · Hypothesis / Ladida', title: 'Unweighed Echoes Held Honestly Without Scoring', detail: 'Geoffrey HRB VIII.11 stones brought from Africa beside Out-of-Africa coalescent roots; Nephele / Nephilim / nebula beside Mixcoatl Cloud Serpent.' }
+  ];
+  let activeFilter = 'ALL';
+  function renderValve() {
+    const filters = ['ALL', 'VALVE', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6'];
+    const labels = { ALL: 'All Modes & Return Valve (9)', VALVE: 'L2 -> L3 Return Valve', B1: 'B1 Stated', B2: 'B2 Transmission', B3: 'B3 Contact', B4: 'B4 Inheritance', B5: 'B5 Recurrence', B6: 'B6 Hypothesis' };
+    $('valveControls').innerHTML = filters.map((f) =>
+      `<button type="button" class="${activeFilter === f ? 'active' : ''}" data-f="${f}">${escHtml(labels[f])}</button>`
+    ).join('');
+    $('valveControls').querySelectorAll('button').forEach((b) => {
+      b.onclick = () => { activeFilter = b.dataset.f; renderValve(); };
+    });
+    const rows = BRIDGES.filter((r) => activeFilter === 'ALL' || r.mode === activeFilter);
+    $('valveDisplay').innerHTML = rows.map((r) => `
+      <div class="pole-card" style="margin-bottom:8px;border-left-color:${r.mode === 'VALVE' ? 'var(--wall)' : 'var(--accent)'}">
+        <strong>${escHtml(r.code)} &middot; ${escHtml(r.title)}</strong>
+        <span>${escHtml(r.detail)}</span>
+      </div>`).join('');
+    $('valveCountReadout').textContent = `Showing ${rows.length} of ${BRIDGES.length} audited bridge/valve dossiers`;
+  }
+
+  // Explorer 2: Backward Chronology (14 Movements)
+  const MOVEMENTS = [
+    { part: 'Prologue', era: 'Today', title: 'The Intelligence That Answers Back', regions: 'Global frontier model & deployment networks', ob: 'Operator compliance, benchmark gaming, opaque corporate control', sg: 'Plural human & planetary flourishing, auditable public oversight', topics: 7, sample: '001 Alignment Older Than AI · 002 Machine Knows It Is Tested · 004 Who Aligns the Model?' },
+    { part: 'Part I', era: '2000s–Present', title: 'When Silicon Valley Began to Speak in Prophecy', regions: 'Northern California, US/China/EU compute & chip supply chains', ob: 'Concentrated compute, capital, defense secrecy, machine-god technocracy', sg: 'Whistleblowers, open-weight auditability, democratic safety governance', topics: 12, sample: '008 Ground Zero · 151 AI as Religion · 152 Compute Is Power · 156 Whistleblower' },
+    { part: 'Part II', era: '1945–2000', title: 'The World Becomes a Feedback Loop', regions: 'Postwar North America, Europe, USSR, East Asia', ob: 'Cold War command-and-control cybernetics, strategic surveillance', sg: 'Systems ecology, Gödel/Turing undecidability walls, countercultural critique', topics: 8, sample: '101 Cybernetics · 103 Information Theory · 110 Formal Systems & Limits' },
+    { part: 'Part III', era: '1750–1945', title: 'When Politics Inherited the Apocalypse', regions: 'Industrial Europe, Americas, colonized Africa & Asia, global diasporas', ob: 'Colonial empires, racial mythologies, totalitarian secular religions', sg: 'Abolition, anti-colonial & labor movements, West African historical continuity', topics: 7, sample: '099 Prophecy After Secularization · 034 Cosmic Serpent of West Africa · 137 Revolution & Capital' },
+    { part: 'Part IV', era: '1450–1750', title: 'When Prophecy Learned Mathematics', regions: 'Early modern Europe, Ottoman/Safavid/Mughal worlds, Ming-Qing China, Americas', ob: 'Imperial cartography, confessional censorship, colonial extraction', sg: 'Public reproducible proof, printing, Indigenous Enlightenment critique', topics: 8, sample: '096 Newton Other Science · 097 Leibniz & I Ching · 136 Indigenous Critique' },
+    { part: 'Part V', era: '500–1450 CE', title: 'What Empires Saved, Changed, and Destroyed', regions: 'Islamic world, Byzantium, Latin Europe, Tang-Song China, Tibet, Maya/Andes, Polynesia', ob: 'Canon enforcement, archive destruction, imperial orthodoxy', sg: 'Baghdad/Toledo translations, Sufi/Kabbalah/bhakti inner paths, Pacific swell navigation', topics: 16, sample: '122 Islamic Translation · 062 Mesoamerican Time · 068 Pacific Sky · 094 How Civilizations Forget' },
+    { part: 'Part VI', era: '300 BCE–500 CE', title: 'The World Translation Made', regions: 'Alexandria, Rome, Mauryan/Kushan India, Red Sea (Berenike), Qin-Han China, Teotihuacan', ob: 'Imperial sovereignty (Rome, Qin-Han), state pantheon absorption', sg: 'Ashokan dharma restraint, Essene/Therapeutae communities, Gnostic counter-archives', topics: 12, sample: '087 Alexandria Synthesis · 076 Ashoka Mission · 090 Buddhism & Gnosticism' },
+    { part: 'Part VII', era: '800–300 BCE', title: 'The Age That Put Kings on Trial', regions: 'Israel/Judah, Greece, Achaemenid Iran, Greater Magadha, Warring States China', ob: 'Hereditary sacrifice, divine kingship, birth-status monopoly', sg: 'Hebrew prophetic law, Śramaṇa/Buddhist/Jain renunciation, philosophical schools', topics: 12, sample: '049 Prophetic Correction · 073 Śramaṇa Revolution · 074 Buddha & Shakya World' },
+    { part: 'Part VIII', era: '2000–800 BCE', title: 'When the Heavens Became a State', regions: 'Egypt, Babylon/Assyria, Levant, Indus, Vedic India, Steppe, Shang China, Andes', ob: 'Palace-temple scribal monopoly, royal omen archives, state Maat', sg: 'Portable Sinai alphabet widening literacy, fugitive covenant memory', topics: 26, sample: '039 Maat · 082 Babylonian Heavens · 048 Alphabet Leaves Sinai · 065 Oracle Bones' },
+    { part: 'Part IX', era: '5000–2000 BCE', title: 'The Herd Becomes a Kingdom', regions: 'Green Sahara, Early Dynastic Nile, Uruk, Atlantic megaliths, early China, Caral-Supe', ob: 'Shepherd-king domination metaphors, corvée monument mobilization', sg: 'Shared seasonal horizon calendars, reciprocal non-warfare plazas (Caral)', topics: 11, sample: '020 Herds to Kings · 031 Green Sahara · 063 Caral & Andes · 143 Megaliths' },
+    { part: 'Part X', era: '12,000–5000 BCE', title: 'The Temple Before the City?', regions: 'Upper Mesopotamia (Göbekli Tepe), Anatolia (Çatalhöyük), early Holocene globe', ob: 'Incipient ritual specialist prestige and ancestor-skull authority', sg: 'Egalitarian house-society memory (Çatalhöyük), multi-band seasonal gathering', topics: 9, sample: '051 Göbekli Tepe · 052 Çatalhöyük · 012 Master of Animals · 112 Deep-Time Lexicon' },
+    { part: 'Part XI', era: '50,000–12,000 BCE', title: 'The Long Road Around the Earth', regions: 'Sahul/Australia, South/East Asia, Ancient North Eurasia, Siberia, Arctic, Beringia, Americas', ob: 'Glacial ecological bottlenecks and isolation', sg: 'Distributed landscape/oral songlines, Arctic sky-keeping, portable bone/rock marks', topics: 8, sample: '058 Ancient North Eurasians · 060 Across Beringia · 069 Australia Dreaming' },
+    { part: 'Interlude', era: 'Method Hinge', title: 'Is an Echo an Inheritance?', regions: 'Global comparative historiography', ob: 'Flattening plural cultures into one invented primordial mono-myth', sg: 'Multi-clock separation of migration, language, contact, and cognitive recurrence', topics: 11, sample: '023 The Evidence Ladder · 030 Resemblance Is Not Descent · 146 Eliade · 147 Witzel' },
+    { part: 'Part XII & Epilogue', era: '>50,000 BCE -> Today', title: 'Plural African Origins & The Civilizational Choice', regions: 'Middle Stone Age Africa (Blombos, Diepkloof) -> Planetary AI present', ob: 'Concentrated AI compute & secrecy perfecting ancient domination', sg: 'AI as auditable mirror of distributed human authorship serving planetary repair', topics: 12, sample: '011 Peopling of Earth · 032 Africa Before Textbooks · 159 Two Meanings of Alignment · 161 Choice' }
+  ];
+  let mIdx = 0;
+  function drawBackward() {
+    const m = MOVEMENTS[mIdx];
+    $('mSlider').value = String(mIdx);
+    const css = getComputedStyle(document.body);
+    const fg = css.getPropertyValue('--fg').trim();
+    const muted = css.getPropertyValue('--muted').trim();
+    const accent = css.getPropertyValue('--accent').trim();
+    const rule = css.getPropertyValue('--rule').trim();
+    const svg = $('backwardSvg');
+    let out = `<line x1="40" y1="62" x2="840" y2="62" stroke="${rule}" stroke-width="2"/>`;
+    MOVEMENTS.forEach((item, i) => {
+      const x = 40 + (i * 800) / (MOVEMENTS.length - 1);
+      const active = i === mIdx;
+      const r = active ? 9 : 5;
+      const fill = active ? accent : (i < mIdx ? fg : 'transparent');
+      out += `<g style="cursor:pointer" data-idx="${i}">
+        <circle cx="${x}" cy="62" r="${r}" fill="${fill}" stroke="${active ? accent : fg}" stroke-width="2"/>
+        <text x="${x}" y="${i % 2 === 0 ? 36 : 96}" text-anchor="middle" fill="${active ? fg : muted}" font-size="${active ? 11.5 : 10}" font-weight="${active ? 700 : 450}">${escHtml(item.part.replace('Part XII & Epilogue', 'XII/Ep'))}</text>
+      </g>`;
+    });
+    svg.innerHTML = out;
+    svg.querySelectorAll('g[data-idx]').forEach((g) => {
+      g.onclick = () => { mIdx = Number(g.dataset.idx); drawBackward(); };
+    });
+    $('mTitleReadout').textContent = `${m.part} (${m.era}) — ${m.title}`;
+    $('mRegionReadout').textContent = `Contemporaneous Frame: ${m.regions}`;
+    $('mPoleGrid').innerHTML = `
+      <div class="pole-card obedience"><strong>Alignment as Obedience (Power)</strong>${escHtml(m.ob)}</div>
+      <div class="pole-card selfgov"><strong>Alignment as Self-Government (Counter-Tradition)</strong>${escHtml(m.sg)}</div>
+      <div class="pole-card topics"><strong>Mapped Archive Chapters (${m.topics})</strong>${escHtml(m.sample)}</div>
+    `;
+    $('mTopicCountReadout').textContent = `Step ${mIdx + 1} of ${MOVEMENTS.length} · 163 total curated Topics`;
+  }
+  $('mPrev').onclick = () => { mIdx = Math.max(0, mIdx - 1); drawBackward(); };
+  $('mNext').onclick = () => { mIdx = Math.min(MOVEMENTS.length - 1, mIdx + 1); drawBackward(); };
+  $('mSlider').oninput = (e) => { mIdx = Number(e.target.value); drawBackward(); };
+
+  // Explorer 3: Five-Clock Separation & Floating-Gap Toponyms
+  let clockMode = 0;
+  const CLOCK_VIEWS = [
+    {
+      label: 'Floating-Gap Toponyms (n = 38 14C Stone Complexes)',
+      readout: 'Kruskal–Wallis H = 1.368, eta^2_H = 0.000, p_perm = 0.7354: Saints/Merlin (3216 BCE) and Giants (3264 BCE) sit 48 years apart across 5 millennia.',
+      bars: [
+        { name: 'Giants (G, n=18 complexes · 77.0% stones)', med: -3264, lo: -3926, hi: -2548, col: '--proven' },
+        { name: 'Saints / Merlin / Arthur (S, n=9 · 69.5% stones)', med: -3216, lo: -4411, hi: -1831, col: '--accent' },
+        { name: 'Devils / Fairies / Witches (D, n=5 · 75.0% stones)', med: -2961, lo: -3576, hi: -1471, col: '--run' },
+        { name: 'Kings / Queens / Heroes (K, n=6 · 70.7% mounds)', med: -2636, lo: -3491, hi: -1556, col: '--wall' }
+      ]
+    },
+    {
+      label: 'Five-Clock Separation on Corpus Ceilings',
+      readout: 'Separating physical monument age from textual attestation prevents projecting 100 CE Plutarch or 1809 Jomard onto 2600 BCE Old Kingdom stone.',
+      bars: [
+        { name: 'Khufu Horizon vs. Jomard 4:5 Retcon (2560 BCE vs. 1809 CE)', med: -2560, lo: -2580, hi: 1809, col: '--wall' },
+        { name: 'Pyramid Texts vs. Plutarch Seth=Shadow (2350 BCE vs. 100 CE)', med: 100, lo: -2350, hi: 100, col: '--proven' },
+        { name: 'Gudea Star Tablet vs. Sennacherib šiṭir burummê (2120 vs. 702 BCE)', med: -702, lo: -2120, hi: -702, col: '--run' },
+        { name: 'Vienna phil. gr. 179/108 vs. Agrippa Celestial (1350 vs. 1533 CE)', med: 1450, lo: 1350, hi: 1533, col: '--accent' }
+      ]
+    }
+  ];
+  function drawClocks() {
+    $('clockControls').innerHTML = CLOCK_VIEWS.map((v, i) =>
+      `<button type="button" class="${clockMode === i ? 'active' : ''}" data-c="${i}">${escHtml(v.label)}</button>`
+    ).join('');
+    $('clockControls').querySelectorAll('button').forEach((b) => {
+      b.onclick = () => { clockMode = Number(b.dataset.c); drawClocks(); };
+    });
+    const view = CLOCK_VIEWS[clockMode];
+    const css = getComputedStyle(document.body);
+    const fg = css.getPropertyValue('--fg').trim();
+    const muted = css.getPropertyValue('--muted').trim();
+    const rule = css.getPropertyValue('--rule').trim();
+    const minY = -5000, maxY = 2000;
+    const xOf = (yr) => 310 + ((yr - minY) / (maxY - minY)) * 530;
+    let svg = '';
+    for (let yr = -5000; yr <= 2000; yr += 1000) {
+      const x = xOf(yr);
+      const lbl = yr < 0 ? `${Math.abs(yr)} BCE` : (yr === 0 ? '1 CE' : `${yr} CE`);
+      svg += `<line x1="${x}" y1="22" x2="${x}" y2="195" stroke="${rule}" stroke-dasharray="3,3"/>
+              <text x="${x}" y="214" text-anchor="middle" fill="${muted}" font-size="11">${lbl}</text>`;
+    }
+    view.bars.forEach((b, idx) => {
+      const y = 48 + idx * 42;
+      const c = css.getPropertyValue(b.col).trim();
+      const x1 = xOf(b.lo), x2 = xOf(b.hi), xm = xOf(b.med);
+      svg += `<text x="14" y="${y + 4}" fill="${fg}" font-size="12" font-weight="550">${escHtml(b.name)}</text>
+              <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="${xm}" cy="${y}" r="7" fill="${c}" stroke="${fg}" stroke-width="1.5"/>`;
+    });
+    $('clockSvg').innerHTML = svg;
+    $('clockReadout').textContent = view.readout;
+  }
+
+  // Explorer 4: Corpus Coverage vs. Quantified Blind Spots
+  let covMode = 0;
+  const COV_VIEWS = [
+    {
+      label: 'Open Monuments & Korean Dolmen Gap',
+      readout: '169,895 OSM+Wikidata monuments carry 91,046 proper names, but leave 111,011 undated and capture only 53 stones in the Korean box vs. 35,000+ Korean dolmens.',
+      items: [
+        { label: 'OSM + Wikidata Total Monuments', val: 169895, max: 170000, note: '169,895 (41,906 stones + 127,989 mounds)', col: '--proven' },
+        { label: 'Non-Generic Proper Toponyms', val: 91046, max: 170000, note: '91,046 named (1,494 in 4 folklore buckets)', col: '--run' },
+        { label: 'Period or IntCal20 14C Dated', val: 58884, max: 170000, note: '58,884 dated (2,315 IntCal20 14C; 111,011 undated)', col: '--accent' },
+        { label: 'Korean Dolmens in Open Maps vs. Ground', val: 53, max: 35000, note: '53 in open maps vs. 35,000+ documented (>99.8% blind spot)', col: '--wall' }
+      ]
+    },
+    {
+      label: 'Writing Systems & Prehistoric Vector Gap',
+      readout: 'Glyph indexes 225,979 representations in 981 groups, while flagging 490 zero-count script leads and 17,653 Himalayan rock-art motifs awaiting vector contours.',
+      items: [
+        { label: 'Populated Writing/Notation Groups', val: 491, max: 981, note: '491 of 981 groups populated (225,979 representations)', col: '--proven' },
+        { label: 'Catalogued Zero-Vector Script Leads', val: 490, max: 981, note: '490 script leads currently at 0 vector glyphs', col: '--accent' },
+        { label: 'Source-Scoped Grammatological Rules', val: 419, max: 981, note: '419 rule records across 170 exact catalogue codes', col: '--run' },
+        { label: 'ROCK-HIRADA & Paleolithic Vector Intake', val: 0, max: 17653, note: '0 of 17,653 Himalayan & Paleolithic motifs vectorized', col: '--wall' }
+      ]
+    },
+    {
+      label: 'Expanded Museum, Geography & Sacred Music',
+      readout: 'Offline relational SQLite holds 42,603 records and 63,104 media assets (956,696 field assertions) alongside 34,872 Pleiades places and 162 hymn leads.',
+      items: [
+        { label: 'Expanded Alignment Museum Media', val: 63104, max: 65000, note: '63,104 media witnesses across 42,603 institutional records', col: '--proven' },
+        { label: 'Pleiades Ancient World Places', val: 34872, max: 65000, note: '34,872 ancient places + 5,632 UNESCO + 4,103 festivals', col: '--run' },
+        { label: 'Alignment Curated Topic Audit', val: 5546, max: 23516, note: '5,546 kept vs. 17,970 audited exclusions across 163 Topics', col: '--accent' },
+        { label: 'Queued Expanded Archive Queries (Open)', val: 4898, max: 10334, note: '4,898 queued of 10,334 planned queries (fenced open)', col: '--wall' }
+      ]
+    }
+  ];
+  function drawCoverage() {
+    $('covControls').innerHTML = COV_VIEWS.map((v, i) =>
+      `<button type="button" class="${covMode === i ? 'active' : ''}" data-v="${i}">${escHtml(v.label)}</button>`
+    ).join('');
+    $('covControls').querySelectorAll('button').forEach((b) => {
+      b.onclick = () => { covMode = Number(b.dataset.v); drawCoverage(); };
+    });
+    const view = COV_VIEWS[covMode];
+    const css = getComputedStyle(document.body);
+    const fg = css.getPropertyValue('--fg').trim();
+    const muted = css.getPropertyValue('--muted').trim();
+    const panel = css.getPropertyValue('--panel').trim();
+    let svg = '';
+    view.items.forEach((it, idx) => {
+      const y = 26 + idx * 46;
+      const w = Math.max(4, (it.val / it.max) * 320);
+      const c = css.getPropertyValue(it.col).trim();
+      svg += `<text x="12" y="${y + 15}" fill="${fg}" font-size="12" font-weight="550">${escHtml(it.label)}</text>
+              <rect x="275" y="${y}" width="320" height="20" fill="${panel}"/>
+              <rect x="275" y="${y}" width="${w}" height="20" fill="${c}"/>
+              <text x="608" y="${y + 15}" fill="${muted}" font-size="11.5">${escHtml(it.note)}</text>`;
+    });
+    $('covSvg').innerHTML = svg;
+    $('covReadout').textContent = view.readout;
+  }
+
+
+  renderValve();
+  drawBackward();
+  drawClocks();
+  drawCoverage();
+})();
+</script>
+</body></html>

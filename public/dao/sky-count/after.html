@@ -1,0 +1,32 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=icon href="data:,"><title>What survives division? · Geometry of Nothing</title><style>
+*{box-sizing:border-box}body{margin:auto;padding:0 5%;max-width:1100px;font:500 16px/1.55 Raleway,sans-serif;color:#151511;background:#fffefa;font-variant-numeric:lining-nums tabular-nums}header,nav,footer{display:flex;flex-wrap:wrap;gap:12px 22px;justify-content:space-between;padding:20px 0;font-size:13px}header{border-bottom:1px solid}h1,h2,h3{font-weight:450;letter-spacing:-.04em;line-height:1.07}h1{font-size:clamp(44px,8vw,102px);margin:9% 0 4%}h2{font-size:clamp(31px,5vw,58px);margin:15px 0 32px}h3,blockquote{font-size:clamp(21px,3vw,32px);margin:28px 0 12px}a{color:inherit;text-decoration-color:#b69755;text-underline-offset:4px}a:hover{color:#855600}section{border-top:1px solid;margin-top:58px;padding-top:16px}small,summary,nav{font-size:13px;letter-spacing:.04em}p,.note{opacity:.5;font-size:15px;font-weight:600;max-width:68ch}summary{cursor:pointer;padding:15px 0}details{border-bottom:1px solid #ccc}code{overflow-wrap:anywhere;font:500 11px Raleway}figure{margin:32px 0}svg{width:100%;display:block;max-height:390px}text{font:500 14px Raleway;fill:currentColor;stroke:none}article{display:grid;grid-template-columns:26% 1fr;gap:16px;border-top:1px solid #dad7ce;padding:15px 0}article p{margin:0 0 10px}b{font-weight:650}aside{padding:24px;background:#efede5;margin:25px 0}input{width:100%;accent-color:#957123}ol{display:grid;grid-template-columns:repeat(10,1fr);list-style:none;padding:0}li{text-align:center;border-bottom:1px solid #bbb;padding:7px 0}li a{display:block}.bar{height:17px;background:#b29150;margin:8px 0}.y .bar{background:linear-gradient(to right,#e0cea8 8.333%,#ac893e 8.333% 91.667%,#e0cea8 91.667%)}.chart{padding:12px 0}.chart div{display:flex;justify-content:space-between;gap:8px}output{display:block;margin:10px 0;font-size:14px}footer{margin-top:50px;border-top:1px solid} @media(max-width:620px){article{grid-template-columns:1fr;gap:6px}ol{grid-template-columns:repeat(6,1fr)}aside{padding:15px}body{font-size:15px}}
+button{font:inherit;background:none;border:1px solid #bdb8aa;padding:6px 11px;cursor:pointer}button[aria-pressed=true]{background:#191915;color:white}#steps{display:flex;gap:4px;flex-wrap:wrap}#steps button{flex:1;min-width:39px;padding:4px}#steps .skip{border-style:dashed;color:#876212}#steps .skip[aria-pressed=true]{color:#f6d991}#grid{height:clamp(210px,44vw,375px)}#eq{font-size:clamp(24px,5vw,50px);letter-spacing:-.04em} #pos{font-size:24px} </style><style>
+@font-face{font-family:Raleway;src:url('/fonts/book-raleway.woff2') format('woff2');font-weight:100 900}
+html,body{font-variant-numeric:lining-nums tabular-nums}
+.dao-link{color:inherit;text-decoration:none;display:inline-block;padding:.6em 0;white-space:nowrap}
+.dao-link:hover,.dao-link:focus-visible{color:#d99e53}
+
+.studybar{display:flex;align-items:center;justify-content:space-between;font-size:14px;padding-top:10px}
+body{overflow-wrap:anywhere}section{margin:0 auto 40px;padding:16px 0;max-width:880px}
+section h2{font-size:clamp(24px,4vw,38px);margin:0 0 .5em}svg{max-width:100%;max-height:53vh}
+button{margin:3px 0;min-height:36px}p{max-width:70ch}
+@media(max-width:600px){.twins,article{display:block}.panel{margin-bottom:18px}section{font-size:15px}}
+
+</style></head><body><div class="studybar"><a class="dao-link" href="/dao/?index=1&amp;plates=studies">← Dao</a><span>Sky and count</span></div><section><h2>Turn the rectangle.</h2>
+<svg viewBox="0 0 320 260" id="dots" role="img" aria-label="720 points in a rectangle"></svg>
+<div style="text-align:center"><button id="flip">24 × 30　 ↻　 Rotate</button></div>
+<p>The next divisor after 24 is 30. It gives the same rectangle with the sides exchanged. The text stops precisely where the list would start repeating in reverse.</p>
+<details open><summary>Every pair of whole numbers whose product is 720</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;padding-bottom:20px"><div>　1 × 720</div><div>　2 × 360</div><div>　3 × 240</div><div>　4 × 180</div><div>　5 × 144</div><div>　6 × 120</div><div>　8 × 90</div><div>　9 × 80</div><div>　10 × 72</div><div>　12 × 60</div><div>　15 × 48</div><div>　16 × 45</div><div>　18 × 40</div><div>　20 × 36</div><div>　24 × 30</div></div></details>
+<aside>720 = 2⁴ × 3² × 5<br>5 × 3 × 2 = 30 divisors<br>30 ÷ 2 = 15 unordered pairs</aside>
+<p>Each divisor chooses one exponent for each prime. Since 720 is not a square, every divisor has a different partner. The proof is modern. The ancient author gives the sequence, including skipped cases, without writing this proof.</p>
+<a href="https://www.researchgate.net/publication/24169698_Early_Record_of_Divisibility_and_Primality">Early Record of Divisibility and Primality</a>　<a href="https://www.researchgate.net/publication/232272805_Random_Sequences_Based_on_the_Divisor_Pairs_Function">Random Sequences Based on the Divisor Pairs Function</a></section><script>
+
+let rotated=false
+function render(){
+let rows=rotated?30:24,cols=720/rows,s=''
+for(let n=0;n<720;n++)s+='<circle cx="'+(160+8*(n%cols-(cols-1)/2))+'" cy="'+(130+8*(Math.floor(n/cols)-(rows-1)/2))+'" r="2.4" fill="'+((rotated?n%cols:Math.floor(n/cols))===0?'#af802b':'#292821')+'"/>'
+document.querySelector('#dots').innerHTML=s
+document.querySelector('#flip').textContent=rows+' × '+cols+'　 ↻　 Rotate'}
+document.querySelector('#flip').onclick=()=>{rotated=!rotated;render()};render()
+
+</script></body></html>

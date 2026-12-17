@@ -1131,7 +1131,7 @@ function syncOrgControls() {
     for (const t of tabsEl.children) {
       const key = t.dataset.collection;
       const plates = activeCollection.startsWith('plates') || activeScope === 'drafts';
-      if (key !== 'plates' && key !== 'all') t.hidden = key.startsWith('plates-') !== plates;
+      if (key !== 'plates' && key !== 'plates-studies' && key !== 'all') t.hidden = key.startsWith('plates-') !== plates;
       t.setAttribute('aria-selected', String(key === activeCollection));
     }
   }

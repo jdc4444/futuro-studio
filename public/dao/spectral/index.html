@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#000000" />
+  <title>Spectral studies — Dao · Futuro</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --stage: #000000;
+      --ink: #f4f5f1;
+      --mute: #8e8f8a;
+      --dim: #5c5d59;
+      --lift: #0d0d0d;
+      --line: #222320;
+      --dock-h: 54px;
+      font: 13px/1.42 Raleway, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-variant-numeric: lining-nums tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    html[data-stage="light"] {
+      color-scheme: light;
+      --stage: #f4f5f1;
+      --ink: #141513;
+      --mute: #62625d;
+      --dim: #8e8f8a;
+      --lift: #ffffff;
+      --line: #dcdcd4;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0; width: 100%; height: 100%; overflow: hidden;
+      overscroll-behavior: none; background: var(--stage); color: var(--ink);
+      user-select: none; -webkit-user-select: none;
+    }
+    .symbols, .sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap; pointer-events: none;
+    }
+    main, #world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    #world { touch-action: none; cursor: grab; }
+    button {
+      all: unset; box-sizing: border-box; display: inline-grid; place-items: center;
+      cursor: pointer; color: var(--mute); font: inherit;
+      font-variant-numeric: lining-nums tabular-nums;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    button:hover, button:focus-visible, button[aria-expanded="true"], button[aria-pressed="true"] { color: var(--ink); }
+    button svg {
+      width: 18px; height: 18px; fill: none; stroke: currentColor;
+      stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
+    }
+    .topbar {
+      position: fixed; z-index: 62; top: 0; left: 0; right: 0;
+      padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left));
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none;
+    }
+    .title-cluster {
+      pointer-events: auto; min-width: 0; display: inline-flex; align-items: center; gap: 9px;
+      color: var(--mute); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .search-icon { width: 15px; height: 15px; flex: none; fill: none; stroke: var(--dim); stroke-width: 1.4; stroke-linecap: round; }
+    .triad-cluster {
+      pointer-events: auto; flex: none; display: inline-flex; align-items: center; gap: 6px;
+      color: var(--mute); font-size: 11.5px; letter-spacing: 0.02em; white-space: nowrap;
+    }
+    .triad-btn { min-height: 32px; padding: 0 3px; display: inline-flex; align-items: center; gap: 5px; color: var(--mute); }
+    .triad-sep { color: var(--dim); pointer-events: none; }
+    #caption {
+      position: fixed; z-index: 20;
+      inset: auto 8% max(13%, calc(var(--dock-h) + 18px + env(safe-area-inset-bottom)));
+      text-align: center; white-space: pre-line; pointer-events: none;
+      color: var(--mute); font-size: clamp(12px, 1.25vw, 14.5px); line-height: 1.45;
+    }
+    .dock {
+      position: fixed; z-index: 60; bottom: max(8px, env(safe-area-inset-bottom));
+      left: 50%; transform: translateX(-50%);
+      display: grid; grid-auto-flow: column; grid-auto-columns: minmax(56px, 1fr);
+      align-items: center; gap: 12px; width: min(440px, 86vw);
+    }
+    .dock-btn { min-width: 48px; min-height: 44px; color: var(--mute); }
+    .library-shelf {
+      position: fixed; inset: 0; z-index: 58; overflow-y: auto; background: var(--stage);
+      padding: calc(max(8px, env(safe-area-inset-top)) + 48px) clamp(16px, 4vw, 56px) calc(74px + env(safe-area-inset-bottom));
+    }
+    .grid {
+      max-width: 960px; margin: 16px auto 0; display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px;
+    }
+    .card-btn {
+      padding: 12px; background: var(--lift); border: 1px solid var(--line); border-radius: 8px;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left;
+    }
+    .card-btn[aria-current="true"] { border-color: var(--ink); }
+    .card-btn strong { font-size: 12.5px; color: var(--ink); }
+    .card-btn span { font-size: 11px; color: var(--mute); line-height: 1.35; }
+    body.browsing main { visibility: hidden; pointer-events: none; }
+  </style>
+<style>
+@font-face{font-family:Raleway;src:url('/fonts/book-raleway.woff2') format('woff2');font-weight:100 900}
+html,body{font-variant-numeric:lining-nums tabular-nums}
+.dao-link{color:inherit;text-decoration:none;display:inline-block;padding:.6em 0;white-space:nowrap}
+.dao-link:hover,.dao-link:focus-visible{color:#d99e53}
+.title-cluster{min-width:0}#topTitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style><style>
+@font-face{font-family:Raleway;src:url('/fonts/book-raleway.woff2') format('woff2');font-weight:100 900}
+html,body{font-variant-numeric:lining-nums tabular-nums}
+.dao-link{color:inherit;text-decoration:none;display:inline-block;padding:.6em 0;white-space:nowrap}
+.dao-link:hover,.dao-link:focus-visible{color:#d99e53}
+
+#caption,.dock,.topbar{color:var(--ink);background:color-mix(in srgb,var(--stage) 76%,transparent)}
+#caption{padding:8px;bottom:62px;border-radius:8px;width:fit-content;margin:auto;max-width:88vw}
+.dock{border-radius:24px;width:min(300px,90vw)}.dock-btn,.triad-btn,.title-cluster{color:var(--ink)}
+
+</style><link rel="icon" href="data:,"></head>
+<body>
+  <svg width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5.2"/><path d="m12.8 12.8 4 4"/></symbol>
+    <symbol id="i-index" viewBox="0 0 20 20"><g fill="currentColor" stroke="none"><circle cx="6" cy="6" r="1.7"/><circle cx="14" cy="6" r="1.7"/><circle cx="6" cy="14" r="1.7"/><circle cx="14" cy="14" r="1.7"/></g></symbol>
+    <symbol id="i-prev" viewBox="0 0 20 20"><path d="m12 5-5 5 5 5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 20 20"><path d="m7 4.5 8.5 5.5-8.5 5.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 20 20"><path d="M7 4.5v11m6-11v11" stroke-width="2.1"/></symbol>
+    <symbol id="i-bits" viewBox="0 0 20 20"><circle cx="6.2" cy="10" r="2.9"/><circle cx="14.5" cy="10" r="2.9" fill="currentColor"/></symbol>
+  </svg>
+
+  <main aria-label="WebGL2 Shader Skills Dao Study">
+    <canvas id="world" tabindex="0" aria-label="GLSL Fragment Shader Stage"></canvas>
+    <div id="caption"></div>
+  </main>
+
+  <header class="topbar" aria-label="Study and universal triad">
+    <button id="titleSheetTrigger" class="title-cluster" type="button" aria-expanded="false" aria-controls="library">
+      <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-search"/></svg>
+      <span id="topTitle">GLSL Shader Study · Raymarched Fold</span>
+    </button>
+    <div class="triad-cluster" role="group" aria-label="Universal Player Triad">
+      <button id="dimBtn" class="triad-btn" type="button" aria-pressed="true" title="Toggle 2D / 3D">3D</button>
+      <span class="triad-sep" aria-hidden="true">·</span>
+      <button id="layerBtn" class="triad-btn" type="button" aria-pressed="false" title="Cycle Harmonic Density">L4</button>
+      <button id="inverseBtn" class="triad-btn" type="button" aria-pressed="false" aria-label="Toggle Inverse" title="Invert stage (I)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-bits"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="dock" aria-label="Transport">
+    <button id="index-toggle" class="dock-btn" type="button" aria-label="Shaders" aria-expanded="false" aria-controls="library">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-index"/></svg>
+    </button>
+    <button id="prev-step" class="dock-btn" type="button" aria-label="Previous shader">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-prev"/></svg>
+    </button>
+    <button id="holdBtn" class="dock-btn" type="button" aria-label="Play or pause" aria-pressed="false">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use id="playGlyph" href="#i-pause"/></svg>
+    </button>
+    <button id="next-step" class="dock-btn" type="button" aria-label="Next shader">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-next"/></svg>
+    </button>
+  </nav>
+
+  <section id="library" class="library-shelf" role="dialog" aria-modal="true" aria-label="GLSL Shader Modes" hidden>
+    <div style="max-width:960px;margin:0 auto;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--dim);"><a class="dao-link" href="/dao/?index=1&amp;plates=studies">← Dao</a></div>
+    <div class="grid" id="cardGrid"></div>
+  </section>
+
+  <script>
+  (() => {
+    const canvas = document.getElementById("world");
+    const captionEl = document.getElementById("caption");
+    const topTitle = document.getElementById("topTitle");
+    const dimBtn = document.getElementById("dimBtn");
+    const layerBtn = document.getElementById("layerBtn");
+    const inverseBtn = document.getElementById("inverseBtn");
+    const holdBtn = document.getElementById("holdBtn");
+    const playGlyph = document.getElementById("playGlyph");
+    const library = document.getElementById("library");
+    const cardGrid = document.getElementById("cardGrid");
+    const indexToggle = document.getElementById("index-toggle");
+    const titleTrigger = document.getElementById("titleSheetTrigger");
+
+    const STUDIES = [
+      {
+        title: "1 · Raymarched Dual-Tetra / Crease Inversion (SDF)",
+        sub: "Dual octahedron/tetrahedron SDF turning smoothly inside-out with spectral isolines.",
+        mode: 0.0,
+        caption: "Raymarched SDF Dual-Tetra Fold: Pure fragment-shader signed distance.\nSpectral contour lines trace the inside-out crease in real time."
+      },
+      {
+        title: "2 · Volumetric Spectral Loom & Light-Shaft Pinch",
+        sub: "Continuous ray-marching through twisting light filaments pinching at one waist.",
+        mode: 1.0,
+        caption: "Volumetric Spectral Loom: Analytic ray steps integrate ruled wave density\naround one shared pinch without cuts, polygon meshes, or alpha fades."
+      },
+      {
+        title: "3 · Standing-Wave Crystal Interference",
+        sub: "Angular waves interfering smoothly across nested harmonics.",
+        mode: 2.0,
+        caption: "Standing-Wave Crystal: Multi-frequency symmetry interference (L0..L6).\nShows how pure angular standing harmonics crystallize discrete facets from wave zero."
+      }
+    ];
+
+    const modes = ['fold', 'loom', 'crystal'];
+    let stepIdx = Math.max(0, modes.indexOf(location.hash.slice(1)));
+    let is3D = true;
+    let layerLevel = 4;
+    let isInverse = false;
+    let playing = true;
+    let time = 0;
+    let curMode = stepIdx;
+    let curDim = 1.0;
+    let curInv = 0.0;
+    let rotY = 0.35, rotX = 0.25;
+    let dragging = false, lastX = 0, lastY = 0;
+
+    // Normalized projection helper required by shared /dao player standard
+    function projectHomotopy(x, y, z) {
+      return { x, y, z, d: is3D ? 1 : 0 };
+    }
+
+    const gl = canvas.getContext("webgl2", { antialias: true, powerPreference: "high-performance" });
+    if (!gl) {
+      captionEl.textContent = "WebGL2 unavailable in this browser view.";
+    }
+
+    const VS = `#version 300 es
+    in vec2 aPos;
+    void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
+
+    const FS = `#version 300 es
+    precision highp float;
+    out vec4 fragColor;
+    uniform vec2 uRes;
+    uniform float uTime;
+    uniform float uMode;
+    uniform float uDim;
+    uniform float uLayer;
+    uniform float uInv;
+    uniform vec2 uRot;
+
+    mat2 rot(float a) {
+      float c = cos(a), s = sin(a);
+      return mat2(c, -s, s, c);
+    }
+
+    vec3 spectral(float t) {
+      vec3 a = vec3(0.5);
+      vec3 b = vec3(0.5);
+      vec3 c = vec3(1.0);
+      vec3 d = vec3(0.00, 0.33, 0.67);
+      return a + b * cos(6.28318 * (c * t + d));
+    }
+
+    float sdOctahedron(vec3 p, float s) {
+      p = abs(p);
+      return (p.x + p.y + p.z - s) * 0.57735027;
+    }
+
+    float sdTetraPair(vec3 p, float s) {
+      float d1 = max(max(-p.x - p.y - p.z, p.x + p.y - p.z),
+                     max(-p.x + p.y + p.z, p.x - p.y + p.z)) - s;
+      vec3 q = p;
+      q.xy = rot(1.5708) * q.xy;
+      float d2 = max(max(-q.x - q.y - q.z, q.x + q.y - q.z),
+                     max(-q.x + q.y + q.z, q.x - q.y + q.z)) - s;
+      return min(d1, d2) * 0.58;
+    }
+
+    void main() {
+      vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
+      float w1 = max(0.0, 1.0 - abs(uMode - 0.0));
+      float w2 = max(0.0, 1.0 - abs(uMode - 1.0));
+      float w3 = max(0.0, 1.0 - abs(uMode - 2.0));
+
+      vec3 ro = mix(vec3(0.0, 0.0, 3.6), vec3(0.0, 0.0, 2.8), uDim);
+      vec3 rd = normalize(vec3(uv * mix(0.65, 1.0, uDim), -1.45));
+      mat2 rx = rot(uRot.y * uDim);
+      mat2 ry = rot((uRot.x + uTime * 0.22) * uDim);
+
+      vec3 accum = vec3(0.0);
+
+      // Mode 0: Raymarched Dual-Tetra + Crease Isolines
+      if (w1 > 0.01) {
+        float t = 0.0;
+        float minD = 9.0;
+        vec3 hitP = vec3(0.0);
+        for (int i = 0; i < 44; i++) {
+          vec3 p = ro + rd * t;
+          p.yz *= rx; p.xz *= ry;
+          float fold = sin(uTime * 0.7) * 0.35;
+          p.xy *= rot(p.z * fold);
+          float d = mix(sdOctahedron(p, 1.05), sdTetraPair(p, 0.95), 0.5 + 0.5 * sin(uTime * 0.5));
+          minD = min(minD, abs(d));
+          if (abs(d) < 0.004 || t > 5.5) { hitP = p; break; }
+          t += abs(d) * 0.72;
+        }
+        float wire = exp(-minD * (18.0 + uLayer * 3.0));
+        float iso = smoothstep(0.92, 0.98, abs(sin((length(hitP) + uv.x * 0.4) * (10.0 + uLayer * 4.0) - uTime)));
+        vec3 col1 = spectral(length(uv) * 0.8 + uTime * 0.08) * wire + vec3(0.95) * iso * wire * 0.7;
+        accum += col1 * w1;
+      }
+
+      // Mode 1: Volumetric Spectral Loom Pinch
+      if (w2 > 0.01) {
+        vec3 col2 = vec3(0.0);
+        float steps = 26.0;
+        for (int i = 0; i < 26; i++) {
+          float fi = float(i) / steps;
+          float t = 1.1 + fi * 3.2;
+          vec3 p = ro + rd * t;
+          p.yz *= rx; p.xz *= ry;
+          float pinch = 0.28 + 0.45 * (p.y * p.y);
+          float r = length(p.xz);
+          float ang = atan(p.z, p.x);
+          float strands = pow(0.5 + 0.5 * cos(ang * (8.0 + uLayer * 3.0) + p.y * 4.2 + uTime * 1.4), 10.0);
+          float strandsB = pow(0.5 + 0.5 * cos(ang * (8.0 + uLayer * 3.0) - p.y * 4.2 - uTime * 1.4), 10.0);
+          float shell = exp(-abs(r - pinch) * 14.0);
+          col2 += spectral(ang / 6.283 + fi * 0.25) * (strands + strandsB * 0.8) * shell * 0.14;
+        }
+        accum += col2 * w2;
+      }
+
+      // Mode 2: Standing-Wave Crystal Interference
+      if (w3 > 0.01) {
+        vec2 p = uv * (2.2 + 0.3 * sin(uTime * 0.4));
+        p *= rot(uTime * 0.12 * uDim);
+        float wave = 0.0;
+        float N = 5.0 + floor(uLayer * 1.0);
+        for (int k = 0; k < 12; k++) {
+          if (float(k) >= N) break;
+          float a = float(k) * 3.14159265 / N + uTime * 0.06;
+          vec2 dir = vec2(cos(a), sin(a));
+          wave += cos(dot(p, dir) * 11.0 - uTime * 1.2 + uDim * length(p) * 2.5);
+        }
+        wave /= N;
+        float contour = exp(-abs(wave) * 12.0) + 0.35 * smoothstep(0.55, 0.95, abs(wave));
+        vec3 col3 = spectral(wave * 0.5 + length(uv) * 0.6 + 0.2) * contour;
+        accum += col3 * w3;
+      }
+
+      vec3 finalCol = clamp(accum, 0.0, 1.0);
+      if (uInv > 0.5) {
+        finalCol = mix(vec3(0.957, 0.961, 0.945), vec3(0.08, 0.08, 0.075), dot(finalCol, vec3(0.3, 0.6, 0.1)));
+      }
+      fragColor = vec4(finalCol, 1.0);
+    }`;
+
+    let prog = null, loc = {};
+    if (gl) {
+      const compile = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.error(gl.getShaderInfoLog(s));
+        }
+        return s;
+      };
+      prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(prog);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const aPos = gl.getAttribLocation(prog, "aPos");
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+      ["uRes", "uTime", "uMode", "uDim", "uLayer", "uInv", "uRot"].forEach(k => {
+        loc[k] = gl.getUniformLocation(prog, k);
+      });
+    }
+
+    function renderCards() {
+      cardGrid.innerHTML = "";
+      STUDIES.forEach((st, i) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "card-btn";
+        b.setAttribute("aria-current", i === stepIdx ? "true" : "false");
+        b.innerHTML = `<strong>${st.title}</strong><span>${st.sub}</span>`;
+        b.onclick = () => { stepIdx = i; toggleShelf(false); updateUI(); };
+        cardGrid.appendChild(b);
+      });
+    }
+
+    function toggleShelf(open) {
+      const show = open === undefined ? library.hidden : open;
+      library.hidden = !show;
+      document.body.classList.toggle("browsing", show);
+      indexToggle.setAttribute("aria-expanded", String(show));
+      titleTrigger.setAttribute("aria-expanded", String(show));
+      if (show) renderCards();
+    }
+
+    function updateUI() {
+      const st = STUDIES[stepIdx];
+      if (location.hash !== '#' + modes[stepIdx]) history.replaceState(null, '', '#' + modes[stepIdx]);
+      topTitle.textContent = st.title;
+      captionEl.textContent = gl ? st.caption : "WebGL2 is required for this study.";
+      dimBtn.textContent = is3D ? "3D" : "2D";
+      dimBtn.setAttribute("aria-pressed", String(is3D));
+      layerBtn.textContent = "L" + layerLevel;
+      inverseBtn.setAttribute("aria-pressed", String(isInverse));
+      document.documentElement.setAttribute("data-stage", isInverse ? "light" : "dark");
+    }
+
+    dimBtn.onclick = () => { is3D = !is3D; updateUI(); };
+    layerBtn.onclick = () => { layerLevel = (layerLevel + 1) % 7; updateUI(); };
+    inverseBtn.onclick = () => { isInverse = !isInverse; updateUI(); };
+    holdBtn.onclick = () => {
+      playing = !playing;
+      playGlyph.setAttribute("href", playing ? "#i-pause" : "#i-play");
+      holdBtn.setAttribute("aria-pressed", String(!playing));
+    };
+    document.getElementById("prev-step").onclick = () => { stepIdx = (stepIdx - 1 + STUDIES.length) % STUDIES.length; updateUI(); };
+    document.getElementById("next-step").onclick = () => { stepIdx = (stepIdx + 1) % STUDIES.length; updateUI(); };
+    indexToggle.onclick = () => toggleShelf();
+    titleTrigger.onclick = () => toggleShelf();
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { toggleShelf(false); indexToggle.focus(); }
+      if (!library.hidden) return;
+      const action = {i:inverseBtn,ArrowLeft:document.getElementById('prev-step'),ArrowRight:document.getElementById('next-step')}[e.key];
+      if (action) action.click();
+    });
+    canvas.addEventListener("pointerdown" , e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      rotY += (e.clientX - lastX) * 0.008;
+      rotX += (e.clientY - lastY) * 0.008;
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener("pointerup", () => { dragging = false; });
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function drawFrame() {
+      curMode += (STUDIES[stepIdx].mode - curMode) * 0.06;
+      curDim += ((is3D ? 1 : 0) - curDim) * 0.08;
+      curInv += ((isInverse ? 1 : 0) - curInv) * 0.14;
+      if (playing) time += 0.016;
+      if (gl && prog) {
+        gl.useProgram(prog);
+        gl.uniform2f(loc.uRes, canvas.width, canvas.height);
+        gl.uniform1f(loc.uTime, time);
+        gl.uniform1f(loc.uMode, curMode);
+        gl.uniform1f(loc.uDim, curDim);
+        gl.uniform1f(loc.uLayer, layerLevel);
+        gl.uniform1f(loc.uInv, curInv);
+        gl.uniform2f(loc.uRot, rotY, rotX);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      requestAnimationFrame(drawFrame);
+    }
+
+    updateUI();
+    requestAnimationFrame(drawFrame);
+  })();
+  </script>
+</body>
+</html>
