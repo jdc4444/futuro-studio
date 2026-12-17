@@ -26,11 +26,12 @@ import {
   reference,
   loadSequence,
   cathodes,
-  picture,
   selectCapture,
 } from '../../public/dao/crt/reference.js';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { oneSky } from '../../public/dao/crt/filmIndex.js';
 assert.equal(boards.flat().length, Object.keys(parts).length);
 for (const key of Object.values(routes)
   .flat()
@@ -127,15 +128,50 @@ assert.ok(residual(modes[5]).every((v) => v < 1e-30));
 assert.equal(integrate(0, 255, 0.5), 186);
 // Decode all samples exactly as the browser does, then compare the live
 // transfer to moving waveforms withheld from the gray staircase.
-const binary = readFileSync(
-  new URL('../../public/dao/crt/media/one-sky.g07', import.meta.url),
+const here = (path) => new URL('../../' + path, import.meta.url);
+assert.equal(reference.length, 360);
+assert.equal(reference.duration, 15);
+assert.equal(oneSky.parts.length, 15);
+globalThis.crtAssets = Object.fromEntries(
+  oneSky.parts.map((part, i) => {
+    assert.equal(part.first, i * 24);
+    return [
+      part.file,
+      URL.createObjectURL(
+        new Blob([readFileSync(here('public/dao/crt/' + part.file))]),
+      ),
+    ];
+  }),
 );
-globalThis.crtAssets = {
-  './media/one-sky.g07':
-    'data:application/octet-stream;base64,' + binary.toString('base64'),
-};
-assert.ok(await loadSequence());
-assert.equal(reference.length, 48);
+const raw = execFileSync(
+  'ffmpeg',
+  [
+    '-loglevel',
+    'error',
+    '-i',
+    here('public/dao/drafts/motion/loop-giza-dawn-01-khufu-mp4.mp4').pathname,
+    '-vf',
+    'crop=trunc(ih*4/3/2)*2:ih,scale=288:224:flags=lanczos',
+    '-fps_mode',
+    'passthrough',
+    '-f',
+    'rawvideo',
+    '-pix_fmt',
+    'rgb24',
+    '-',
+  ],
+  { maxBuffer: 110e6 },
+);
+const n = 288 * 224;
+assert.equal(raw.length, n * 3 * reference.length);
+const picture = new Uint8ClampedArray(n * 4);
+const sources = new Set(),
+  ordered = [];
+const digest = (buf) => createHash('sha256').update(buf).digest('hex');
+const folder = here('outputs/dao-crt/spice/one-sky/');
+const checkRaw = existsSync(new URL('sequence-receipt.json', folder));
+let block;
+
 const signal = new Chassis(),
   capture = new Chassis();
 signal.state(1);
@@ -146,9 +182,46 @@ let errors = [0, 0, 0],
   samples = 0;
 const digests = new Set();
 for (let frame = 0; frame < reference.length; frame++) {
-  selectCapture(frame);
-  digests.add(createHash('sha256').update(cathodes).digest('hex'));
-  assert.ok(Math.abs(reference.seconds - (90 + frame) / 24) < 1e-6);
+  await loadSequence(frame);
+  assert.ok(selectCapture(frame));
+  assert.ok(reference.resident <= 3);
+  assert.equal(reference.seconds, frame / 24);
+  const src = raw.subarray(frame * n * 3, (frame + 1) * n * 3);
+  sources.add(digest(src));
+  ordered.push(digest(cathodes));
+  digests.add(ordered[frame]);
+  if (frame % 24 === 0) block = createHash('sha256');
+  block.update(cathodes);
+  if (frame % 24 === 23)
+    assert.equal(
+      block.digest('hex'),
+      oneSky.parts[Math.floor(frame / 24)].cathodes,
+    );
+  if (checkRaw) {
+    const data = JSON.parse(
+      readFileSync(
+        new URL('frame-' + String(frame).padStart(4, '0') + '.json', folder),
+      ),
+    );
+    assert.ok(
+      Buffer.from(cathodes.buffer).equals(Buffer.from(data.volts, 'base64')),
+      'Cathodes at frame ' + frame,
+    );
+    assert.ok(
+      src.equals(Buffer.from(data.source, 'base64')),
+      'Source at frame ' + frame,
+    );
+    assert.deepEqual(
+      [reference.hv, reference.neck, reference.rail],
+      [data.hv, data.supply, data.rail],
+    );
+  }
+  for (let i = 0; i < n; i++) {
+    picture[i * 4] = src[i * 3];
+    picture[i * 4 + 1] = src[i * 3 + 1];
+    picture[i * 4 + 2] = src[i * 3 + 2];
+    picture[i * 4 + 3] = 255;
+  }
   for (const a of [signal, capture])
     a.process(picture, frame / 24, 1 / 24, true);
   for (let i = 0; i < signal.pixels.length; i += 4) {
@@ -160,13 +233,32 @@ for (let frame = 0; frame < reference.length; frame++) {
     }
   }
 }
-assert.equal(digests.size, 48);
+assert.equal(sources.size, 355);
+assert.equal(digests.size, sources.size);
+for (const i of [359, 0, 23, 24, 91, 350, 45, 238, 121, 0]) {
+  await loadSequence(i);
+  assert.ok(selectCapture(i));
+  assert.equal(digest(cathodes), ordered[i]);
+  assert.ok(reference.resident <= 3);
+}
+capture.state(1 / 24, reference);
+assert.equal(capture.hv, reference.hv);
+assert.equal(capture.rail, reference.rail);
+capture.controls.power = false;
+capture.state(1, reference);
+assert.equal(capture.energy, 0);
+assert.ok(capture.hv < 1);
+assert.equal(selectCapture(360), false);
+await assert.rejects(loadSequence(-1), /out of range/);
+for (const url of Object.values(globalThis.crtAssets)) URL.revokeObjectURL(url);
 const mae = errors.map((e) => e / samples);
 assert.ok(mae.every((e) => e < 6));
 console.log(
   JSON.stringify({
     steps: reference.steps,
-    rasters: digests.size,
+    rasters: reference.length,
+    distinct: digests.size,
+    checkRaw,
     samples,
     mae,
     rmse: Math.sqrt(square / (3 * samples)),
@@ -263,5 +355,5 @@ const html = readFileSync(
 );
 assert.ok(!html.includes('<video') && !html.includes('src="https://'));
 console.log(
-  'Passed · 314 placements · 450 contours · 23 BJTs · 19,866 DC points · 48 SPICE rasters · winding field · P22 decay · RGB isolation · blanking · load and trip · 8 scan modes',
+  'Passed · 314 placements · 450 contours · 23 BJTs · 19,866 DC points · 360 SPICE rasters · winding field · P22 decay · RGB isolation · blanking · load and trip · 8 scan modes',
 );

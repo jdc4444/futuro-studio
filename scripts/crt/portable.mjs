@@ -15,7 +15,11 @@ const media = Object.fromEntries(
     '../drafts/motion/loop-giza-dawn-01-khufu-mp4.mp4',
     '../drafts/motion/loop-giza-dawn-02-khufu-mp4.mp4',
     './three-summits.mp4',
-    './media/one-sky.g07',
+    ...fs
+      .readdirSync(path.join(dir, 'media/one-sky'))
+      .filter((name) => /^[0-9]{2}\.g07$/.test(name))
+      .sort()
+      .map((name) => './media/one-sky/' + name),
     ...[1, 2, 3].flatMap((i) => [
       './media/dawn-' + i + '.jpg',
       './media/dawn-' + i + '.webm',

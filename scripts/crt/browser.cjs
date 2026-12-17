@@ -225,10 +225,10 @@ fs.mkdirSync(out, { recursive: true });
     await p.selectOption('#scopeMode', 'live');
     await p.click('#solved');
     await until(
-      () => crtStudy.state.rasters === 48 && crtStudy.state.captureIndex > 0,
+      () => crtStudy.state.rasters === 360 && crtStudy.state.captureIndex > 0,
     );
     let ref = await state();
-    assert.ok(ref.reference && ref.m === 5 && ref.steps > 3.9e7);
+    assert.ok(ref.reference && ref.m === 5 && ref.steps > 2.5e8);
     const still = await rgb();
     await p.waitForTimeout(270);
     assert.notDeepEqual(await rgb(), still);
@@ -250,9 +250,43 @@ fs.mkdirSync(out, { recursive: true });
     await until(
       () =>
         crtStudy.state.m === 3 &&
-        !crtStudy.state.reference &&
+        crtStudy.state.reference &&
         crtStudy.state.ready,
     );
+    await set('seek', 251);
+    await until(() => crtStudy.state.captureIndex === 90);
+    for (let id = 0; id < 8; id++) {
+      await p.selectOption('#era', String(id));
+      const s = await state();
+      assert.ok(
+        s.reference && s.m === id && s.captureIndex === 90 && !s.playing,
+      );
+      assert.ok(
+        (await rgb()).some((x) => x > 1000),
+        'Empty capture in style ' + id,
+      );
+    }
+    await p.click('#compare');
+    await until(() => crtStudy.state.comparing);
+    assert.equal(await p.locator('#wall button').count(), 8);
+    await shot('all-styles');
+    await p.click('[data-zoom="12"]');
+    await shot('detail');
+    await p.click('[data-zoom="1"]');
+    await p.setViewportSize({ width: 390, height: 844 });
+    await shot('all-styles-phone');
+    await p.locator('#wall button').nth(5).click();
+    await until(() => !crtStudy.state.comparing && crtStudy.state.m === 5);
+    assert.equal((await state()).captureIndex, 90);
+    await p.setViewportSize({ width: 1280, height: 855 });
+    await set('seek', 1000);
+    await until(() => crtStudy.state.captureIndex === 359);
+    await p.click('#play');
+    await until(() => crtStudy.state.captureIndex < 24 && crtStudy.state.ready);
+    await p.click('#play');
+    assert.ok((await state()).resident <= 3);
+    await p.selectOption('#source', '0');
+    await until(() => crtStudy.state.ready && !crtStudy.state.reference);
     await p.selectOption('#era', '5');
     await p.click('#panel');
     assert.equal(await p.locator('#p-red').isDisabled(), false);

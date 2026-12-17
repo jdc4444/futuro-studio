@@ -1,3 +1,5 @@
+import { comparison } from './comparison.js';
+import { scanSignal, probeOffset } from './rescan.js';
 import {
   cathodes,
   picture,
@@ -225,6 +227,12 @@ const views = [
     'L01 · 91 turns beneath the wrap · estimated',
   ],
 ];
+let wall = null,
+  comparing = false,
+  selection = 5,
+  waiting = false,
+  request = 0,
+  loadFailed = false;
 let tour = false,
   eraTimer = 0;
 let sceneId = 0,
@@ -289,6 +297,8 @@ function mark() {
   crt.changed = true;
 }
 function caption() {
+  $('compare').hidden = sceneId !== 9 || build !== 1 || view > 1;
+  $('compare').textContent = comparing ? 'Single view' : 'All eight styles';
   $('motto').textContent =
     build < 1
       ? steps[Math.min(11, Math.floor(build * 12))]
@@ -305,8 +315,19 @@ function caption() {
       : crt.status && crt.status !== 'Locked'
         ? crt.status
         : crt.capture && view <= 1
-          ? '23 discrete transistors　·　' +
-            (reference.length === 1 ? 'Fixed raster' : '48 solved rasters')
+          ? waiting
+            ? 'Loading circuit recording…'
+            : loadFailed
+              ? 'Playback paused · retry the recording'
+              : comparing
+                ? 'Choose a screen to see it full size'
+                : tour
+                  ? crt.m.label + '　·　' + (crt.m.id + 1) + ' / 8'
+                  : crt.m.id === 5
+                    ? '23 discrete transistors　·　' +
+                      reference.length +
+                      ' solved frames'
+                    : 'G07 recording　·　' + crt.m.label
           : tour
             ? crt.m.label + '　·　' + (crt.m.id + 1) + ' / ' + modes.length
             : view === 12
@@ -330,6 +351,7 @@ function setTour(enabled) {
     setSpread(0);
     setView(1);
     mode(0);
+    if (sceneId === 9) movieTime = 0;
     setPlaying(true);
   } else {
     $('era').value = crt.m.id;
@@ -337,11 +359,17 @@ function setTour(enabled) {
   }
 }
 function mode(id) {
-  if (sceneId === 9 && id !== 5) filmSource(0);
   crt.setMode(id);
   surface.bind(crt);
   $('era').value = tour ? 'tour' : id;
-  $('history').textContent = histories[id];
+  $('history').textContent =
+    sceneId === 9
+      ? id === 5
+        ? 'Recorded G07 cathodes. Select One sky for live input controls.'
+        : id === 7
+          ? 'Unscanned G07 signal at 24 fps, limited to the recorded 288 × 224 samples.'
+          : histories[id] + ' Shown from the G07 recording.'
+      : histories[id];
   source.width = crt.m.w;
   source.height = crt.m.h;
   ctx.imageSmoothingQuality = 'high';
@@ -404,15 +432,38 @@ function sample() {
   const { w, h, aspect, vertical } = crt.m;
   if (sceneId < 3 && (film.readyState < 2 || pending)) return false;
   if (sceneId === 9) {
-    selectCapture(
-      clamp(
-        Math.floor((movieTime - reference.start) * 24 + 1e-6),
-        0,
-        reference.length - 1,
-      ),
+    const index = clamp(
+      Math.floor(movieTime * reference.fps + 1e-6),
+      0,
+      reference.length - 1,
     );
-    scanInput = picture;
-    crt.capture = cathodes;
+    if (!selectCapture(index)) {
+      if (!waiting && !loadFailed) {
+        waiting = true;
+        const ticket = ++request;
+        caption();
+        loadSequence(index)
+          .then(() => {
+            if (ticket !== request) return;
+            waiting = false;
+            caption();
+            mark();
+          })
+          .catch((error) => {
+            if (ticket !== request) return;
+            waiting = false;
+            loadFailed = true;
+            console.warn('G07 recording could not be loaded', error);
+            setPlaying(false);
+            caption();
+            problem(
+              'Recording unavailable. Press Play to retry or select One sky for live playback.',
+            );
+          });
+      }
+      return false;
+    }
+    scanInput = scanSignal(crt.m, cathodes, index);
     return true;
   }
   if (sceneId >= 3) testPattern(ctx, w, h, sceneId);
@@ -443,6 +494,11 @@ function sample() {
   return true;
 }
 function setPlaying(v) {
+  if (v && loadFailed) {
+    loadFailed = false;
+    $('error').hidden = true;
+    mark();
+  }
   playing = v;
   if (sceneId < 3 && v && build >= 1 && !pending) {
     film.play().catch((e) => {
@@ -456,38 +512,30 @@ function setPlaying(v) {
     .setAttribute('href', playing ? '#i-pause' : '#i-play');
   $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
 }
-function filmSource(i) {
+function filmSource(i, era) {
+  if (comparing) setComparison(false);
+  request++;
+  waiting = false;
+  loadFailed = false;
+  const wasFixed = sceneId === 9;
   sceneId = (i + films.length) % films.length;
   $('source').value = sceneId;
   const fixed = sceneId === 9;
   crt.capture = fixed ? cathodes : null;
+  $('era').querySelector('option[value="7"]').textContent = fixed
+    ? 'Unscanned · 24 fps'
+    : modes[7].label;
   if (fixed) {
     tour = false;
-    mode(5);
-    selectCapture(0);
-    loadSequence()
-      .then((ok) => {
-        if (ok) {
-          describeSolve();
-          if (sceneId === 9) {
-            $('seek').disabled = false;
-            $('solveNote').textContent = '48 rasters · nominal';
-            caption();
-            mark();
-          }
-        } else $('solveNote').textContent = 'Single raster only';
-      })
-      .catch((error) => {
-        console.warn('Using the first solved raster.', error);
-        $('solveNote').textContent = 'Single raster only';
-      });
+    mode(era ?? 5);
+  } else if (wasFixed) {
+    tour = false;
+    mode(crt.m.id);
   }
-  movieTime = fixed ? reference.start : 0;
-  $('seek').disabled = fixed && reference.length === 1;
-  $('solved').textContent = fixed ? 'Return to film' : 'Play SPICE clip';
-  $('solveNote').textContent = fixed
-    ? 'Nominal inputs · 23 BJTs'
-    : 'One sky · 2 s';
+  movieTime = 0;
+  $('seek').disabled = false;
+  $('solved').textContent = fixed ? 'Live controls' : 'Play SPICE film';
+  $('solveNote').textContent = fixed ? 'Nominal · 23 BJTs' : 'One sky · 15 s';
   for (const k of [
     'drive',
     'red',
@@ -499,9 +547,7 @@ function filmSource(i) {
   ])
     $('p-' + k).disabled = fixed;
   $('partAdjust').disabled = fixed && !!$('p-' + adjusters[selected])?.disabled;
-  $('history').textContent = fixed
-    ? 'Recorded SPICE voltages with fixed drive and trim. Choose One sky for live input controls.'
-    : histories[crt.m.id];
+  if (!fixed) $('history').textContent = histories[crt.m.id];
   cycle = -1;
   film.pause();
   scanInput = null;
@@ -1027,12 +1073,12 @@ function scope(s) {
       ' kV　·　T1 ' +
       reference.neck.toFixed(1) +
       ' V\n' +
-      'Row ' +
-      (y + 1) +
+      'G07 row ' +
+      (Math.floor(probeOffset(m, x, y) / (3 * 288)) + 1) +
       '　·　' +
       ['RK', 'GK', 'BK'][j] +
       ' ' +
-      (cathodes[(y * m.w + x) * 3 + j] / 100).toFixed(2) +
+      (cathodes[probeOffset(m, x, y) + j] / 100).toFixed(2) +
       ' V　·　Recorded';
     return;
   }
@@ -1289,6 +1335,7 @@ for (const [i, name] of films.entries()) {
   b.append(document.createTextNode(name));
   $('cards').append(b);
 }
+option('era', 'compare', 'Compare · One sky');
 option('era', 'tour', 'Play all eras');
 for (const m of modes) option('era', m.id, m.label);
 for (const [k, v] of Object.entries(routeNames)) option('route', k, v);
@@ -1301,8 +1348,53 @@ steps.forEach((name, i) =>
     }),
   ),
 );
+function setComparison(show, id = selection) {
+  if (show) {
+    if (sceneId !== 9) filmSource(9);
+    selection = crt.m.id;
+    if (!wall)
+      wall = comparison(
+        renderer,
+        root.getObjectByName('Screen').geometry,
+        $('wall'),
+        (i) => setComparison(false, i),
+      );
+    tour = false;
+    showPanel('');
+    setBuild(1);
+    setTreatment(1);
+    setView(1, true);
+    mode(5);
+    $('era').value = 'compare';
+  } else if (comparing) {
+    mode(id);
+    setView(1, true);
+  }
+  comparing = show;
+  $('detailZoom').hidden = !show;
+  shell.classList.toggle('comparing', show);
+  $('wall').hidden = !show;
+  layoutKey = '';
+  caption();
+  mark();
+}
+$('compare').onclick = () => setComparison(!comparing);
+q('[data-zoom]').forEach(
+  (button) =>
+    (button.onclick = () => {
+      wall.zoom(+button.dataset.zoom);
+      for (const child of q('[data-zoom]'))
+        child.classList.toggle('on', child === button);
+      mark();
+    }),
+);
 $('era').onchange = (e) => {
   const v = e.target.value;
+  if (v === 'compare') {
+    setComparison(true);
+    return;
+  }
+  if (comparing) setComparison(false);
   setTour(v === 'tour');
   if (!tour) mode(+v);
 };
@@ -1332,9 +1424,13 @@ $('seek').oninput = (e) => {
   if (sceneId < 3 && film.duration) {
     film.currentTime = p * film.duration;
     movieTime = film.currentTime;
-  } else if (sceneId === 9)
-    movieTime = reference.start + (p * (reference.length - 1)) / 24;
-  else movieTime = p * 15;
+  } else if (sceneId === 9) {
+    request++;
+    waiting = false;
+    loadFailed = false;
+    $('error').hidden = true;
+    movieTime = Math.round(p * (reference.length - 1)) / reference.fps;
+  } else movieTime = p * 15;
   sim = movieTime;
   mark();
 };
@@ -1436,6 +1532,10 @@ $('unfold').onclick = () => {
 };
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    if (comparing) {
+      setComparison(false);
+      return;
+    }
     $('library').hidden = true;
     showPanel('');
     return;
@@ -1445,6 +1545,7 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     $('play').click();
   }
+  if (comparing) return;
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft')
     setView(view + (e.key === 'ArrowRight' ? 1 : -1));
   if (e.key === 'Home') setView(0);
@@ -1464,7 +1565,7 @@ function integer(k, n, def) {
   return params.has(k) && Number.isInteger(v) && v >= 0 && v < n ? v : def;
 }
 mode(integer('era', modes.length, 5));
-filmSource(integer('film', films.length, 0));
+filmSource(integer('film', films.length, 9), crt.m.id);
 setView(integer('view', views.length, 0), true);
 knobValues();
 powerLabel();
@@ -1475,6 +1576,7 @@ if (params.has('timeline') || location.hash === '#timeline') {
   setTour(true);
   if (params.has('paused')) setPlaying(false);
 }
+if (params.has('compare')) setComparison(true);
 let previous = performance.now(),
   lastScope = -1,
   oldStatus = '',
@@ -1493,7 +1595,7 @@ function renderFrame(now) {
     requestAnimationFrame(tick);
     return;
   }
-  const running = playing && build >= 1;
+  const running = playing && build >= 1 && !waiting && !loadFailed;
   if (unfold) {
     setBuild(Math.min(1, build + dt / 30));
     if (build === 1) {
@@ -1503,8 +1605,9 @@ function renderFrame(now) {
   }
   if (tour && running && !pending) {
     eraTimer += dt;
-    if (eraTimer >= 4) {
-      eraTimer -= 4;
+    const duration = sceneId === 9 ? reference.duration : 4;
+    if (eraTimer >= duration) {
+      eraTimer -= duration;
       if (crt.m.id + 1 < modes.length) mode(crt.m.id + 1);
       else setTour(false);
     }
@@ -1516,10 +1619,7 @@ function renderFrame(now) {
       sceneId < 3
         ? film.currentTime
         : sceneId === 9
-          ? reference.start +
-            (reference.length > 1
-              ? (movieTime - reference.start + dt) % (reference.length / 24)
-              : 0)
+          ? (movieTime + dt) % reference.duration
           : (movieTime + dt) % 15;
   }
   if (pending && film.readyState >= 2) {
@@ -1530,13 +1630,13 @@ function renderFrame(now) {
   const a = crt,
     m = a.m,
     lastEnergy = a.energy;
-  a.state(dt);
   const time = slow ? (phase * m.fields) / m.hz : sim;
   const raster = sweep(m, time, a.controls);
   const frame = Math.floor(movieTime * Math.min(24, m.hz / m.fields) + 1e-6);
   if (dirty || !scanInput || cycle !== frame) {
     if (sample()) cycle = frame;
   }
+  a.state(dt, reference);
   let changed = false;
   if (scanInput)
     changed = a.process(
@@ -1585,7 +1685,9 @@ function renderFrame(now) {
   layout();
   orbit(dt);
   room.update(a, view, spread, treatment, build);
-  renderer.render(scene, camera);
+  if (comparing)
+    wall.draw(movieTime, a.controls, a.heat, a.hv, dirty || a.load === 0);
+  else renderer.render(scene, camera);
   dirty = false;
   frames++;
   requestAnimationFrame(tick);
@@ -1613,7 +1715,11 @@ window.crtStudy = {
       panel,
       route,
       selected,
-      ready: !pending,
+      comparing,
+      waiting,
+      loadFailed,
+      resident: reference.resident,
+      ready: !pending && !waiting && !loadFailed,
       source: window.crtAssets ? 'embedded' : film.currentSrc,
       m: crt.m.id,
       status: crt.status,

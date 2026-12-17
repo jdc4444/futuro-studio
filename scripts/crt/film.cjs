@@ -22,9 +22,9 @@ window.exposeStudyFrame=async function(i){
  const rate=Math.min(24,modes[era].hz/modes[era].fields);
  const tm=historyFilm?1.85+Math.floor(sec%4*rate)/rate:scene===0?sec+1.45:scene===1?(sec-6+2.5)%15:(sec-23)*.92+.85;
  if(solvedFilm){
-   await loadSequence();
-   if(reference.length!==48)throw Error('No coupled solve');
-   movieTime=reference.start+(i<48?i:Math.floor((i-48)/4))/24;
+   await loadSequence(i);
+   if(reference.length!==360||!selectCapture(i))throw Error('Incomplete Giza capture');
+   movieTime=i/24;
  }
  else if(Math.abs(tm-film.currentTime)>.0001){await new Promise(resolve=>{film.addEventListener('seeked',resolve,{once:true});film.currentTime=tm})}
  if(crt.m.id!==era)mode(era);
@@ -51,16 +51,16 @@ window.exposeStudyFrame=async function(i){
  camera.position.set(d*Math.sin(yaw)*Math.cos(pitch),d*Math.sin(pitch),d*Math.cos(yaw)*Math.cos(pitch)).add(c);camera.lookAt(c);
  if(!sample())throw Error('No frame');
  sim=sec;
- const a=crt; a.state(1/24);a.process(scanInput,sec,1/24,true);
- const sc=sweep(a.m,((i%72)+.36)/a.m.lineHz+(shot===6?31/a.m.lineHz:0),a.controls);
- surface.update(a,sc,shot===6,sec,true,1);model.update(a,sc,sec,shot===6);
+ const a=crt; a.state(1/24,reference);a.process(scanInput,sec,1/24,true);
+ const sc=sweep(a.m,((i%72)+.36)/a.m.lineHz+(shot===6&&!solvedFilm?31/a.m.lineHz:0),a.controls);
+ surface.update(a,sc,shot===6&&!solvedFilm,sec,true,1);model.update(a,sc,sec,shot===6&&!solvedFilm);
  room.update(a,v,0,1,1);renderer.render(root.parent,camera);
  let sky=ink.createRadialGradient(640,345,95,640,405,750);sky.addColorStop(0,'#26292a');sky.addColorStop(1,'#0a0b0c');
  ink.fillStyle=sky;ink.fillRect(0,0,1280,832);ink.drawImage(cv,0,0);
  ink.fillStyle='#ece7dc';ink.font='600 19px Raleway';ink.textAlign='left';
  ink.fillText(solvedFilm?'One sky    /    23 discrete transistors':historyFilm?'Dawn at Giza    /    One sky':'Dao    /    Cathode ray tube',36,41);
  ink.fillStyle='#d9bea1';ink.font='600 15px Raleway';ink.textAlign='right';
- ink.fillText(solvedFilm?'ngspice    ·    '+reference.seconds.toFixed(3)+' s    /    '+(i<48?'1×':'¼×'):coil?'DY01    ·    260 field turns':magnet?'T502    ·    Winding reconstruction':historyFilm?['Baird    ·    30 vertical scans    /    12½ fps','Takayanagi    ·    40 lines    /    experimental CRT','1936    ·    405 lines    /    50 fields','1941    ·    525 lines    /    monochrome','1953    ·    525 lines    /    color','1982    ·    Electrohome G07    /    224 active lines','480p    ·    Progressive RGB','Source    ·    24 fps'][era]:['Dawn at Giza    ·    One sky','40 lines    ·    The mirage','405 lines    ·    The mirage','G07 RGB    ·    The mirage','Deflection yoke and flyback','SU-1133A    ·    Main board','Three beams    ·    Slow sweep','Dawn at Giza    ·    Three summits'][shot],1243,41);
+ ink.fillText(solvedFilm?'Electrohome G07    /    16 kHz RGB':coil?'DY01    ·    260 field turns':magnet?'T502    ·    Winding reconstruction':historyFilm?['Baird    ·    30 vertical scans    /    12½ fps','Takayanagi    ·    40 lines    /    experimental CRT','1936    ·    405 lines    /    50 fields','1941    ·    525 lines    /    monochrome','1953    ·    525 lines    /    color','1982    ·    Electrohome G07    /    224 active lines','480p    ·    Progressive RGB','Source    ·    24 fps'][era]:['Dawn at Giza    ·    One sky','40 lines    ·    The mirage','405 lines    ·    The mirage','G07 RGB    ·    The mirage','Deflection yoke and flyback','SU-1133A    ·    Main board','Three beams    ·    Slow sweep','Dawn at Giza    ·    Three summits'][shot],1243,41);
  return plate.toDataURL('image/jpeg',.953).split(',')[1]
 }
 `;
@@ -89,7 +89,8 @@ window.exposeStudyFrame=async function(i){
       });
     });
     await p.goto(
-      (process.env.CRT_URL || 'http://127.0.0.1:49187/dao/crt/') + '?paused',
+      (process.env.CRT_URL || 'http://127.0.0.1:49187/dao/crt/') +
+        '?paused&film=0',
     );
     await p.waitForFunction(() => window.crtStudy?.state.ready);
     await p.evaluate(() => document.fonts.ready);
@@ -130,7 +131,7 @@ window.exposeStudyFrame=async function(i){
     );
     const done = once(proc, 'exit');
     try {
-      for (let i = 0; i < (solved ? 240 : timeline ? 768 : 720); i++) {
+      for (let i = 0; i < (solved ? 360 : timeline ? 768 : 720); i++) {
         const result = Buffer.from(
           await p.evaluate((n) => exposeStudyFrame(n), i),
           'base64',

@@ -23,14 +23,16 @@
 <header class="topbar">
  <div class="title"><a href="/dao/" title="Dao gallery" aria-label="Dao gallery"><svg><use href="#i-index"/></svg></a><div><h1>Cathode ray tube</h1><span>Electrohome G07　·　19″</span></div></div>
  <div class="tools">
+  <div id="detailZoom" hidden aria-label="Compare magnification"><button data-zoom="1" class="on">1×</button><button data-zoom="4">4×</button><button data-zoom="12">12×</button></div>
   <button id="dim" title="Dim · switch from the object to linework and nested spheres">Dim</button>
   <button id="layer" title="Layer · separate the assembly">Layer</button>
   <button id="inverse" aria-label="Inverse background" title="Inverse"><svg><use href="#i-bits"/></svg></button>
   <button id="panel" aria-label="Open instrument panel" title="Instrument panel"><svg><use href="#i-tune"/></svg><span>Controls</span></button>
  </div>
 </header>
+<div id="wall" hidden aria-label="Choose one of eight synchronized Giza displays"></div>
 <main>
- <div id="caption"><button id="peel" hidden aria-label="Change the exposed flyback windings">Show inner windings</button><div id="motto"></div><div id="tip"></div></div>
+ <div id="caption"><button id="peel" hidden aria-label="Change the exposed flyback windings">Show inner windings</button><div><span id="motto"></span><button id="compare" hidden>All eight styles</button></div><div id="tip"></div></div>
  <div id="transport">
   <div id="strip">
    <div class="dock">
@@ -64,7 +66,7 @@
   <div id="traceUnits"></div>
   <div class="stack"><button id="slow">Slow sweep</button><button id="lineStep">Step line</button><button id="instant" title="Remove the faint guide image and show only the decaying emission">Instant</button></div>
   <label>Beam position<input id="phase" type="range" min="0" max="100000" value="49500"></label>
-  <div class="stack"><button id="solved">View SPICE frame</button><span id="solveNote"></span></div>
+  <div class="stack"><button id="solved">Play SPICE film</button><span id="solveNote"></span></div>
   <div class="stack"><select id="route" aria-label="Signal path"></select><button id="break">Open path</button></div>
   <div id="path"></div>
   <p id="probe"></p>
@@ -84,10 +86,10 @@
  <section id="notes">
   <h3>Dawn at Giza</h3>
   <p>One sky and The mirage use the original 15-second films. Three summits follows the original camera route in the morning atmosphere, sampled at 24 frames per second for this study.</p>
-  <p>Choose Play all eras in the gold menu to follow one film from mechanical scanning to its recorded resolution. Each format runs for four seconds. Pause to examine a frame or choose an era to stay there.</p>
+  <p>Choose Play all eras in the gold menu to follow one film from mechanical scanning to its recorded resolution. With SPICE selected, each format runs for the full fifteen seconds. Other sources change formats every four seconds. Pause to examine a frame or choose an era to stay there.</p>
   <h3>What the numbers mean</h3>
   <p id="count"></p>
-  <p>The 200 Ω drive controls use the parts-list value. The earlier schematic shows 220 Ω. Drive and cutoff use a sweep of 19,866 ngspice operating points. The SPICE source plays a fixed solve at nominal settings. Select One sky to change the input circuit.</p>
+  <p>The 200 Ω drive controls use the parts-list value. The earlier schematic shows 220 Ω. Drive and cutoff use a sweep of 19,866 ngspice operating points. SPICE · One sky plays the full 15-second circuit recording at nominal settings. All eight styles use those same cathode samples. The other eras are display comparisons. Select One sky to change the input circuit.</p>
   <p>Positions and copper contours follow the January 1981 drawings. Printed legends obscure parts of the copper. Values are transcriptions and some markings remain uncertain. Physical lead bends, winding turns, envelope dimensions and mask pitch are reconstructions.</p>
   <p id="benchmark"></p>
   <p>All 23 discrete transistors use approximate device models. The HA11244 timing chip, parts of the vertical drive, magnetic coupling and beam loading use substitutes. Bench traces show fixed test pulses. Live regulation, warm-up and faults use a simpler model.</p>

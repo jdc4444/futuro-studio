@@ -4,11 +4,13 @@ The study lives at `/dao/crt/` and appears under **Films** in Dao. It uses the g
 
 ## Design thread · 17 December 2026
 
-The request was to build the CRT to the detail of the CPU and Giza studies, include the wiring and electronics, and have it actually play the dawn films. The follow-up was “this is very 'hd' would love to be able to see ie earliest onwards”. That led to two ways of comparing formats. In the player, choose **Play all eras** to change the format every four seconds while the film keeps running. The exported *Through the eras* repeats the same four-second passage in each format, which keeps the composition fixed for comparison.
+The request was to build the CRT to the detail of the CPU and Giza studies, include the wiring and electronics, and have it actually play the dawn films. The follow-up was “this is very 'hd' would love to be able to see ie earliest onwards”. That led to two ways of comparing formats. In a live source, choose **Play all eras** to change the format every four seconds while the film keeps running. The exported *Through the eras* repeats the same four-second passage in each format, which keeps the composition fixed for comparison.
 
 The three sources are *One sky* and *The mirage* from the existing 15-second motion library, plus *Three summits* recorded from the [original morning camera path](../public/dao/drafts/paper/giza-dawn-03/index.html). The latter uses the original scene's WebAssembly renderer, 720 samples of its spline at 24 frames per second and no interface overlay. The Giza films are silent.
 
-The next request was to refine the surfaces and light, finish the windings and phosphor response, and push the simulation down to individual transistors. The Studio build has a live instrument and an independently computed two-second clip. Choose **Controls → Circuit → Play SPICE clip** or open `/dao/crt/?view=1&film=9`. Use **One sky** to return to the full film with live drive and cutoff.
+The next request was to refine the surfaces and light, finish the windings and phosphor response, and push the simulation down to individual transistors. The first recording covered two seconds. The follow-up was to play all of *One sky* through that circuit in every style. The Studio build now opens on the complete 15-second **SPICE · One sky**. Choose **One sky** for live drive and cutoff, then **Controls → Circuit → Play SPICE film** to return to the recorded voltages.
+
+Choose **All eight styles** or open `/dao/crt/?compare` to see one moment on all eight displays. Pause, seek or magnify the same patch of glass at 1×, 4× or 12×. Choose a screen to fill the view without seeking. **Play all eras** with the recording selected runs each format for the full film. The eight-screen export pairs the complete views with 12× strips of the west slope. The two-minute edition has one chapter per format.
 
 ## How to inspect the instrument
 
@@ -63,15 +65,17 @@ The [ngspice deck](../scripts/crt/spice/chassis.cir) and [device models](../scri
 | Ground the run pin | Over the last 0.5 ms of a 2 ms test, peak saddle current falls from 0.880 A to 0.0067 A. Heater drive falls from 5.51 to 0.025 V RMS. |
 | Ground the red input | Red cathode swing falls from 91.53 V to 0.59 V. Green retains 84.35 V of its original 85.43 V swing. |
 | Independent gray staircase | Each of 256 input levels repeats 28 times in a coupled transient. Median black and white endpoints are 181.18 and 95.31 V. |
-| One sky, source frames 90–137 | 48 distinct voltage rasters, 40,002,543 adaptive steps, 3,096,576 picture positions, 9,289,728 sampled cathode voltages. |
+| One sky, source frames 0–359 | 360 rasters from 355 distinct source images, 308,038,436 adaptive steps, 23,224,320 picture positions and 69,672,960 sampled cathode voltages. |
 
-For each source frame ngspice integrates 40 blank lines and 224 active lines continuously, starting from the same warm initial conditions. Every 62.5 µs line has 384 sample periods at 6.144 MHz. The player uses 288 visible samples per line and reads the cathodes 76% into each sample. Consecutive solves do not carry component state across film frames. The two-second loop replays those states at the source's 24 fps. The three longer films use the live approximation. On first selection the browser decompresses the lossless difference stream. The first complete raster remains available if the stream cannot load.
+For each source frame ngspice integrates 40 blank lines and 224 active lines continuously, starting from the same warm initial conditions. Every 62.5 µs line has 384 sample periods at 6.144 MHz. The player uses 288 visible samples per line and reads the cathodes 76% into each sample. Consecutive solves do not carry component state across film frames. The 15-second recording plays at 24 fps. The browser streams 15 one-second blocks, checks the compressed bytes with SHA-256 where available, and retains up to three decoded blocks. A separate witness raster checks frame 90. A missing block pauses replay and offers a retry. All three films also have live input modes.
 
-For live playback the browser interpolates 19,866 ngspice DC points across input voltage, drive resistance and cutoff resistance. The neutral transfer uses the separate gray staircase. Power, thermal behavior, fault controls, scan and loading in the interactive path are reduced models. With the same input bytes and nominal optical settings, the live and recorded rasters differ by a mean absolute 2.80 red, 2.13 green and 1.98 blue code values out of 255 before the glass shader. This compares two calculations. Independent validation would require a physical chassis, measured transistor curves, a winding survey and photodiode traces.
+The native G07 and unscanned view read the centivolt RGB samples directly. In warm nominal operation the recorded mean B+ and EHT replace the interactive supply estimate. For other formats the player applies the nominal gun transfer to the same three cathode signals, crops in physical coordinates, then resamples and filters for the chosen scan. The early formats hold images at their slower rates. More scan lines cannot recover details outside the captured 288 × 224 aperture. The controls for the recorded input drive and cutoff stay locked across all eight formats.
+
+For live playback the browser interpolates 19,866 ngspice DC points across input voltage, drive resistance and cutoff resistance. The neutral transfer uses the separate gray staircase. Power, thermal behavior, fault controls, scan and loading in the interactive path are reduced models. With the same input bytes and nominal optical settings, the live and recorded rasters differ by a mean absolute 2.64 red, 1.93 green and 1.88 blue code values out of 255 before the glass shader. This compares two calculations. Independent validation would require a physical chassis, measured transistor curves, a winding survey and photodiode traces.
 
 ## Reproduction and checks
 
-Run from the repository root with npm dependencies installed. For browser tests and film capture, use Playwright with Chromium and WebKit installed. Set `PLAYWRIGHT_PATH` to its module directory if installed elsewhere. The film scripts use FFmpeg. The player works from the production output or any ordinary static server that supports byte ranges and the right media types.
+Run from the repository root with npm dependencies installed. For browser tests and film capture, use Playwright with Chromium and WebKit installed. Set `PLAYWRIGHT_PATH` to its module directory if installed elsewhere. The film scripts and full recording check use FFmpeg. The player works from the production output or any ordinary static server that supports byte ranges and the right media types.
 
 ```sh
 node scripts/crt/check.mjs
@@ -83,6 +87,7 @@ ENGINE=webkit node scripts/crt/browser.cjs http://127.0.0.1:49187/dao/crt/
 node scripts/crt/browser.cjs "file://$PWD/outputs/dao-crt/Dawn-on-glass.html"
 node scripts/crt/preview.cjs outputs/dao-crt/Dawn-on-glass.html
 node scripts/crt/film.cjs outputs/dao-crt/One-sky-SPICE.mp4 --solve
+node scripts/crt/giza.cjs outputs/dao-crt/all-styles
 node scripts/crt/film.cjs outputs/dao-crt/Dawn-at-Giza.mp4
 node scripts/crt/film.cjs outputs/dao-crt/Through-the-eras.mp4 --timeline
 ```
@@ -91,7 +96,7 @@ Set `CRT_URL` for a different capture URL and `CRT_OUTPUT` for a separate test d
 
 The standalone file mounts its interface inside a shadow root so that a file viewer can apply its own styles and observe document changes without altering the player. The preview regression adds forced white host styles and a document observer that calls an element method on text nodes. It exercises Behind, Layer, seeking and background switching in a 501 × 863 viewport. The legacy page produces the reported error under this test. The revised artifact passes in Chromium and WebKit. This is a simulated preview host.
 
-To regenerate electrical results use ngspice 47 with XSPICE filesource support, Python with NumPy, and FFmpeg. Set `NGSPICE` to a custom binary path if necessary. The sequence command uses private temporary directories and resumes completed samples for matching source and generator hashes. The 48-field solve is the expensive part. Generated browser assets are already checked in.
+To regenerate electrical results use ngspice 47 with XSPICE filesource support, Python with NumPy, and FFmpeg. Set `NGSPICE` to a custom binary path if necessary. The sequence command uses private temporary directories and resumes completed samples for matching source and generator hashes. The 360-field solve is the expensive part. The recording check compares the decoded cathodes to the packer’s raw SHA-256 digest for every second. If the local solve receipt exists it also compares every decoded sample, source frame and supply value to the solver output. It checks scrubbing, cache eviction and wraparound. Generated browser assets are already checked in.
 
 ```sh
 python3 scripts/crt/spice/run.py all

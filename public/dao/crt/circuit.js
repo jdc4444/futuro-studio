@@ -214,9 +214,19 @@ export class Chassis {
     this.setMode(5);
   }
   setMode(i) {
-    this.m = modes[i];
+    this.m =
+      this.capture && i === 7
+        ? {
+            ...modes[7],
+            w: 288,
+            h: 224,
+            total: 224,
+            aspect: 4 / 3,
+            lineHz: 224 * 24,
+            label: 'Unscanned · 24 fps',
+          }
+        : modes[i];
     this.hold = residual(this.m);
-    if (i !== 5) this.capture = null;
     this.lastField = -1;
     this.lastTime = 0;
     this.pixels = new Uint8Array(this.m.w * this.m.h * 4);
@@ -225,7 +235,7 @@ export class Chassis {
       this.pixels[i] = this.pixels[i + 1] = this.pixels[i + 2] = 0;
     this.changed = true;
   }
-  state(dt) {
+  state(dt, recording = null) {
     const c = this.controls,
       on = (k) => !c.open.has(k);
     const power = c.power && on('mains');
@@ -252,6 +262,19 @@ export class Chassis {
       line && on('anode') ? this.rail * 200 * (1 - 0.027 * this.load) : 0,
       0.052,
     );
+    // The solved field includes beam loading. Use its measured means once
+    // warm, and keep the interactive supply for power-up and fault studies.
+    if (
+      this.capture &&
+      recording?.index >= 0 &&
+      line &&
+      this.age > 0.6 &&
+      c.b1 === 120 &&
+      c.open.size === 0
+    ) {
+      this.rail = recording.rail;
+      this.hv = recording.hv;
+    }
     const enable =
       line &&
       on('ground') &&
@@ -287,6 +310,22 @@ export class Chassis {
         lut = this.tables[j],
         connected = on(paths[j]);
       for (let n = 0; n < 256; n++) {
+        if (this.capture) {
+          // The comparison signal already includes the solved neck stage.
+          // Invert only its nominal optical curve before applying common
+          // screen cutoff, gamma and the current power state.
+          lut[n] = connected
+            ? Math.round(
+                255 *
+                  clamp(
+                    Math.max(0, (n / 255) ** (2.2 / 2.25) - c.cut) ** c.gamma *
+                      this.energy,
+                  ) **
+                    (1 / 2.2),
+              )
+            : 0;
+          continue;
+        }
         v[n] = transfer(j, n, c, connected).cathode;
         lut[n] = connected ? gun(v[n], c, this.energy) : 0;
       }
@@ -307,7 +346,7 @@ export class Chassis {
     this.lastTime = time;
     this.changed = false;
     const [rHold, gHold, bHold] = all ? [0, 0, 0] : this.hold;
-    const solved = this.capture;
+    const solved = (m.id === 5 || m.id === 7) && this.capture;
     const red = !c.open.has('red'),
       green = !c.open.has('green'),
       blue = !c.open.has('blue');
@@ -316,6 +355,34 @@ export class Chassis {
       k = m.pole;
     let sum = 0,
       count = 0;
+    if (solved) {
+      // Direct RGB and unscanned comparisons share identical cathode drive.
+      // Cache the optical curve for one exposure instead of exponentiating
+      // all 193,536 samples, including on repeated refreshes of a held frame.
+      const signature = [this.energy, c.gamma, c.cut].join('/');
+      if (signature !== this.curveKey) {
+        this.luminance ??= new Uint8Array(20001);
+        const curve = this.luminance;
+        for (let i = 0; i < curve.length; i++)
+          curve[i] = gun(0.01 * i, c, this.energy);
+        this.curveKey = signature;
+      }
+      const curve = this.luminance;
+      for (let q = 0, i = 0; q < solved.length; q += 3, i += 4) {
+        const r = red ? curve[solved[q]] : 0,
+          g = green ? curve[solved[q + 1]] : 0,
+          b = blue ? curve[solved[q + 2]] : 0;
+        p[i] = r;
+        p[i + 1] = g;
+        p[i + 2] = b;
+        if (!(i % 32)) {
+          sum += r * r + g * g + b * b;
+          count++;
+        }
+      }
+      this.load = sum / Math.max(1, count * 3 * 255 * 255);
+      return true;
+    }
     for (let y = 0; y < h; y++) {
       if (!all && interlace && (y & 1) !== (f & 1)) continue;
       let r = 0,
@@ -344,13 +411,6 @@ export class Chassis {
         let R = L[0][clamp(r + 0.5, 0, 255) | 0],
           G = L[1][clamp(g + 0.5, 0, 255) | 0],
           B = L[2][clamp(b + 0.5, 0, 255) | 0];
-        // A captured raster already contains bandwidth, bias and blanking.
-        if (solved) {
-          const q = (y * w + x) * 3;
-          R = red ? gun(solved[q] * 0.01, c, this.energy) : 0;
-          G = green ? gun(solved[q + 1] * 0.01, c, this.energy) : 0;
-          B = blue ? gun(solved[q + 2] * 0.01, c, this.energy) : 0;
-        }
         if (m.id === 0) {
           G *= 0.51;
           B *= 0.16;
