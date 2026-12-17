@@ -1,3 +1,5 @@
+import {studies as atlasStudies} from './atlas.js';
+import {studies as orbitStudies} from './three-body.js';
 import {workingPlates, plateGroups} from './working-plates.js';
 import {createCarryVerse} from './carry-verse.js';
 import {createMandarin} from './mandarin.js';
@@ -34,6 +36,8 @@ const moduleGroups = [
   ['harp', harpStudies],
   ['vortex-lightning', vortexStudies],
   ['gears-and-rays', gearRayStudies],
+  ['three-body', orbitStudies],
+  ['atlas', atlasStudies],
   ['working-plates', workingPlates],
 ];
 const moduleOf = new Map();
@@ -43,6 +47,8 @@ for (const [modName, list] of moduleGroups) {
 
 const collections = [
   ['all', 'All figures', null],
+  ['orbits', 'Orbits', new Set(orbitStudies.map(s => s.id))],
+  ['atlas', 'Atlas', new Set(atlasStudies.map(s => s.id))],
   ['plates', 'Working plates', new Set(workingPlates.map(s => s.id))],
   ...plateGroups,
   ['spheres', 'Spheres', new Set(spheres.map(s => s.id))],
@@ -269,7 +275,7 @@ function is3DStudy(s) {
           turnPhase: .3, firstTurn: t === 0, phase: .3, t: t + .3, flag: k => Boolean(v.flags[k]),
           bit: (n, i) => Number((BigInt(n) >> BigInt(i)) & 1n),
           hamming: n => { let x = BigInt(n), k = 0; while (x) { x &= x - 1n; k++; } return k; },
-          dot: p => chk(p), line: (p, q) => { chk(p); chk(q); }, ring: p => chk(p),
+          point: p => chk(p), dot: p => chk(p), line: (p, q) => { chk(p); chk(q); }, ring: p => chk(p),
           face: ps => ps.forEach(chk), label: p => chk(p), caption() {}
         });
         if (hasZ) break;
@@ -470,6 +476,26 @@ function draw() {
     showRegister(bits); $('book-copy').hidden = !flags.labels;
   }
   stage.draw(selected, clock, phase, flags);
+  if(selected.atlasScenes){
+    const turn=clock.sample(selected.period);
+    const note=$('atlas-note');
+    if(note.dataset.turn!==String(turn)){
+      note.dataset.turn=String(turn);
+      const scene=selected.atlasScenes[turn];
+      note.textContent=scene.note;
+      $('atlas-facts').replaceChildren(...scene.facts.map(({label,value,passed})=>{
+        const item=document.createElement('div');
+        const term=document.createElement('dt'), description=document.createElement('dd');
+        term.textContent=label;description.textContent=value;
+        if(typeof passed==='boolean') item.dataset.passed=String(passed);
+        item.append(term,description);
+        return item;
+      }));
+      for(const [i,button] of Array.from($('atlas-scenes').children).entries()){
+        button.setAttribute('aria-pressed',String(i===turn));
+      }
+    }
+  }
   if (selected.openingAt) {
     const open = foldTarget ?? (flags.camera && selected.openingAt(stage.yaw, stage.pitch) > .5);
     $('reading-angle').textContent = open ? 'Fold to tree' : 'Open six lines';
@@ -618,6 +644,11 @@ function motion(now) {
     carryVerse.pause(); carryVerse.forget();
   }
   const elapsed = lastTime ? Math.min(250, now - lastTime) : 0; lastTime = now;
+  if(selected.orbitSpeed){
+    if(flags.camera)stage.yaw+=elapsed*selected.orbitSpeed;
+    if(now>=nextPaint){draw();nextPaint=now+1000/30}
+    frame=requestAnimationFrame(motion);return;
+  }
   let duration = selected.turnDuration?.(clock.sample(selected.period)) || selected.turnMs || 640;
   let remaining = phase * duration + elapsed, changed = false;
   while (remaining >= duration) {
@@ -746,6 +777,45 @@ $('browse-same-rules').onclick = () => {
   showPanel('library');
 };
 
+function selectAtlas(){
+  const study=selected.atlasScenes?selected:null;
+  const panel=$('atlas-handoff');
+  panel.hidden=!study;
+  document.body.classList.toggle('reading-atlas',Boolean(study));
+  if(!study)return;
+  $('atlas-note').dataset.turn='';
+  const scenes=study.atlasScenes.map(({title},i)=>{
+    const button=document.createElement('button');
+    button.type='button';button.textContent=title;
+    button.onclick=()=>{
+      setPlaying(false,false);clock.set(i);phase=0;transport();draw();
+      const address=new URL(location.href);
+      if(i!==study.previewTurn)address.searchParams.set('turn',i);
+      else address.searchParams.delete('turn');
+      history.replaceState(history.state,'',address);
+    };
+    return button;
+  });
+  $('atlas-scenes').replaceChildren(...scenes);
+  const evidence=study.atlasEvidence;
+  $('atlas-export').textContent=`Export ${evidence.version} · ${evidence.catalog_sha256.slice(0,12)}`;
+  const list=$('atlas-evidence'), items=[];
+  function add(text,url){
+    const item=document.createElement('li');
+    if(url){
+      const link=document.createElement('a');link.href=url;link.textContent=text;
+      item.append(link);
+    }else item.textContent=text;
+    items.push(item);
+  }
+  if(study.basemap)add(study.basemap.label,study.basemap.url);
+  for(const site of evidence.founding_sites)add(site.name,site.source_url);
+  for(const source of evidence.sources)add(`${source.name} · ${source.rows.toLocaleString()} records`,source.url);
+  for(const gap of evidence.verification.open)add(gap);
+  list.replaceChildren(...items);
+  draw();
+}
+
 function updateHistory() {
   const base = byId.get(selected.id) || selected;
   const i = order.indexOf(base);
@@ -845,12 +915,13 @@ function select(id, mode = 'push', keepSheet = false) {
   phase = 0; lastTime = 0;
   syncVoiceChoices();
   const shouldPlay = autoplay && !selected.reader && !selected.startPaused;
-  const turnParam = mode === 'none' && (selected.narration || selected === harmonySpheres) ? new URLSearchParams(location.search).get('turn') : null;
-  const requested = turnParam !== null && /^\d{1,3}$/.test(turnParam) ? Math.max(selected.firstTurn ?? 0, Math.min(256, Number(turnParam))) : undefined;
+  const turnParam = mode === 'none' && (selected.narration || selected === harmonySpheres || selected.atlasScenes) ? new URLSearchParams(location.search).get('turn') : null;
+  const requested = turnParam !== null && /^\d{1,3}$/.test(turnParam) ? Math.max(selected.firstTurn ?? 0, Math.min(selected.atlasScenes ? selected.period - 1 : 256, Number(turnParam))) : undefined;
   const figureParam = mode === 'none' && (selected.id === 'hexagram-projection' || selected.id === 'iching-unified-perspective') ? params.get('figure') : null;
   const figureIndex = /^(?:[1-9]|[1-5][0-9]|6[0-4])$/.test(figureParam) ? Number(figureParam) - 1 : undefined;
   restoreView((reading === 'yijing' ? book.address(params) : undefined) ?? figureIndex ?? requested ?? fromAtlas ?? (shouldPlay ? undefined : selected.previewTurn));
   setPlaying(shouldPlay, false);
+  selectAtlas();
   updateHistory();
   if (fromCycle) readHexagram(fromCycle.number - 1);
   if (fromPair) readHexagram(pairTurn >= 2 && pairTurn < 6 ? 41 : 40);
@@ -1559,6 +1630,7 @@ function pairDistance() {
 }
 
 surface.addEventListener('pointerdown', e => {
+  if (selected?.orbitSpeed && playing) setPlaying(false, false);
   daoSound.unlock();
   if (panel === 'sheet') {
     showPanel(null, false);
@@ -1693,7 +1765,7 @@ function finishPointer(e) {
   if (e.type === 'pointerup') {
     const swipe2D = !gesture.canOrbit && absX >= 38 && absX > absY * 1.25;
     const flick2D = !gesture.canOrbit && absX >= 24 && elapsed <= 240 && absX > absY * 1.3;
-    const flick3D = gesture.canOrbit && gesture.type === 'touch' && !gesture.reversedX
+    const flick3D = !selected.atlasScenes && gesture.canOrbit && gesture.type === 'touch' && !gesture.reversedX
       && elapsed <= 340 && (now - gesture.lastMoveTime) < 95
       && absX >= 46 && absX > Math.max(absY, gesture.maxAbsDy * 0.85) * 1.75;
     if (swipe2D || flick2D || flick3D) {
