@@ -28,7 +28,7 @@ try {
   await page.keyboard.press('Escape');
   await gallery.waitFor({state:'hidden'});
   await page.close();
-  const core=['nested-spheres-carry','observer-marks','crt','work-chip-light-and-mask','instrument-carry','instrument-pulse','lineage-joined-lineage-globe','spectral-fold','wordcel-square','dao-dict-solari','claims-review','paper-10-steps','framework-harmonic','paper-giza-dawn-03','paper-44','work-film-root-2d-fluid-inversion-first-redrawing',data.at(-1).id];
+  const core=['one-tree-both-lines','nested-spheres-carry','observer-marks','crt','work-chip-light-and-mask','instrument-carry','instrument-pulse','lineage-joined-lineage-globe','spectral-fold','wordcel-square','dao-dict-solari','claims-review','paper-10-steps','framework-harmonic','paper-giza-dawn-03','paper-44','work-film-root-2d-fluid-inversion-first-redrawing',data.at(-1).id];
   const folio=process.argv.includes('--folio');
   const queue=folio?data.filter(x=>x.href.includes('/archive/cards/')):process.argv.includes('--all')?[...data]:data.filter(x=>core.includes(x.id)||x.id.includes('draft-55')||x.id.startsWith('sun-'));
   const total=queue.length;
@@ -55,7 +55,20 @@ try {
         }
         if(item.href.includes('/glyphs/reader/'))await p.waitForFunction(()=>window.daoFrames?.()?.count>0);
         if(item.film)await p.waitForFunction(()=>document.querySelector('video')?.readyState>0);
+        // Check the usable navigation, including modal transitions. The old
+        // player bar stayed in the DOM but became inert under a second top bar.
+        const positions=()=>root.evaluate(host=>{
+          const tree=host.shadowRoot;
+          const container=tree.querySelector('dialog[open]')||tree;
+          return [...container.querySelectorAll('[data-level]')].map(b=>{
+            const r=b.getBoundingClientRect();
+            return [b.dataset.level,Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)];
+          });
+        });
+        const bar=await positions();
+        assert.equal(bar.length,3);
         await root.locator('#rail [data-level=Variations]').click();
+        assert.deepEqual(await positions(),bar);
         const links=await dialog.locator('.tile').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
         if(item.id==='crt')assert.equal(links.length,7);
         else {
@@ -64,6 +77,7 @@ try {
         }
         assert.equal(await dialog.locator('[aria-current=true]').count(),1);
         await dialog.locator('[data-level=Frames]').click();
+        assert.deepEqual(await positions(),bar);
         assert.equal(await dialog.locator('h1').textContent(),item.title);
         const frames=dialog.locator('button.tile');
         const count=await frames.count();
@@ -80,11 +94,15 @@ try {
           if(index!=null)assert.equal(index,1);
           stepped++;
         }else await dialog.locator('#close').click();
+        assert.deepEqual(await positions(),bar);
         await p.setViewportSize({width:1200,height:790});
+        const wideBar=await positions();
         await root.locator('#rail [data-level=Studies]').click();
+        assert.deepEqual(await positions(),wideBar);
         assert.equal(await dialog.locator('main a').count(),covers.length);
         await p.keyboard.press('Escape');
         await dialog.waitFor({state:'hidden'});
+        assert.deepEqual(await positions(),wideBar);
         checked++;
         if(checked%100===0)console.log('Checked',checked,'of',total);
       }catch(e){errors.push([item.id,e.message.slice(0,360)]);console.warn(item.id,e.message.split('\n')[0])}

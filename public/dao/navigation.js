@@ -217,13 +217,12 @@ async function install(){
   const root=host.attachShadow({mode:'open'});
   root.innerHTML='<link rel="stylesheet" href="/dao/navigation.css'+revision+'">'+
     '<nav id="rail" aria-label="Browse Dao">'+buttons+'</nav>'+
-    '<dialog aria-label="Dao gallery"><header><b>Dao</b><nav aria-label="Browse">'+buttons+'</nav>'+
-    '<button id="close" aria-label="Close gallery">×</button></header>'+
-    '<section><div><h1></h1><div id="hint" role="status"></div></div>'+
+    '<dialog aria-label="Dao gallery"><header><div><h1></h1><div id="hint" role="status"></div></div>'+
+    '<button id="close" aria-label="Close gallery">×</button>'+
     '<div id="tools"><input type="search" placeholder="Find a study…" aria-label="Find a study or variation">'+
-    '<a href="/dao/?index=1&plates=studies">Filters</a></div></section><main></main></dialog>';
+    '<a href="/dao/?index=1&plates=studies">Filters</a></div></header><main></main></dialog>';
   const $=s=>root.querySelector(s);
-  const dialog=$('dialog'),main=$('main'),input=$('input');
+  const rail=$('#rail'),dialog=$('dialog'),main=$('main'),input=$('input');
   host.style.visibility='hidden';
   $('link').onload=()=>host.style.visibility='';
   // Sky and water-clock players use the native top layer. A bar outside
@@ -257,10 +256,14 @@ async function install(){
     }
   }
   requestAnimationFrame(liftDock);
-  let level, art, active, api, cover;
+  let level, art, active, api, cover, returnToRail;
   dialog.addEventListener('close',()=>{if(!dialog.open){art?.close();main.replaceChildren()}});
   function hide(){
-    art?.close();dialog.close();
+    art?.close();
+    dialog.close();
+    dialog.before(rail);
+    for(const b of rail.children)b.removeAttribute('aria-pressed');
+    if(returnToRail)rail.querySelector('[data-level="'+level+'"]').focus({preventScroll:true});
     const u=new URL(location.href);
     if(u.searchParams.get('index')==='1'&&!u.searchParams.has('plates')){
       u.searchParams.delete('index');history.replaceState(history.state,'',u);
@@ -315,8 +318,15 @@ async function install(){
   function show(which){
     art?.close();level=which;
     api=frames(window);active=current(api)||covers[0];cover=byId.get(active.parent)||active;
-    if(!dialog.open)dialog.showModal();
-    for(const b of root.querySelectorAll('header nav button'))b.setAttribute('aria-pressed',String(b.dataset.level===level));
+    if(!dialog.open){
+      // A modal makes everything outside it inert. Bring the same bottom bar
+      // inside the dialog so its controls stay usable in the same positions.
+      returnToRail=rail.contains(root.activeElement);
+      dialog.append(rail);
+      dialog.showModal();
+      if(returnToRail)rail.querySelector('[data-level="'+level+'"]').focus({preventScroll:true});
+    }
+    for(const b of rail.children)b.setAttribute('aria-pressed',String(b.dataset.level===level));
     $('#tools').hidden=level!=='Studies';
     $('h1').textContent=level==='Studies'?'Studies':level==='Variations'?cover.title:active.title;
     main.replaceChildren();
