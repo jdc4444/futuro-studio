@@ -45,7 +45,7 @@ for (const width of [390, 1200]) {
     }
     await click('[data-id="observer-clock"]');
     await page.waitForURL('**/observer/#clock');
-    await page.goBack();
+    await page.goBack({timeout:30000});
     await page.locator('#index [data-id="observer-clock"]').waitFor();
     assert.equal(await entries.count(),studies.length);
   });

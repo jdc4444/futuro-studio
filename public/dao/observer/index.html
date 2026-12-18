@@ -78,7 +78,7 @@ a{color:#ddd;text-underline-offset:4px}
 <div class="row" id="view"><button id="dim" aria-label="Dimension"></button><button id="layer" aria-label="Layer"></button><button id="flip" aria-label="Flip">Flip</button><button id="face" aria-label="Black, white or split"><svg><use href="#i-bits"/></svg></button></div></header>
 <section id="controls"><div id="caption" aria-live="polite"><span id="line"></span><span id="note"></span></div>
 <div class="row" id="actions"></div>
-<nav class="dock"><button id="index" aria-label="All studies"><svg><use href="#i-index"/></svg></button><button id="prev" aria-label="Previous"><svg><use href="#i-prev"/></svg></button><button id="play" aria-label="Play"><svg><use id="playUse" href="#i-play"/></svg></button><button id="next" aria-label="Next"><svg><use href="#i-next"/></svg></button></nav></section>
+<nav class="dock"><button id="index" style="width:auto;font-size:12px" aria-label="Observer experiments">Experiments</button><button id="prev" aria-label="Previous"><svg><use href="#i-prev"/></svg></button><button id="play" aria-label="Play"><svg><use id="playUse" href="#i-play"/></svg></button><button id="next" aria-label="Next"><svg><use href="#i-next"/></svg></button></nav></section>
 <aside id="study-sheet" class="sheet" hidden aria-label="All studies" role="dialog" aria-modal="true">
 <div id="bar"><input id="find" type="search" placeholder="Find a study, word, record or vector" aria-label="Find a study or source"><button id="close">Close</button></div>
 <p id="guide"></p><details id="detail"><summary>Source and limits</summary><p id="address"></p></details>
@@ -1071,7 +1071,27 @@ function hide(){
  for(const el of document.querySelectorAll('main,header,#controls'))el.inert=false
  if(priorFocus?.isConnected&&priorFocus.tagName==='BUTTON')priorFocus.focus();else $('index').focus()
 }
-$('index').onclick=$('title').onclick=()=>show()
+$('title').onclick=()=>show()
+$('index').onclick=()=>show()
+window.daoFrames=()=>{
+ const courses=S.id===3&&!S.zoom, marks=S.id===8
+ function seek(i){
+  S.go=false; S.stroke=0; S.view=0
+  if(courses){S.course=i;S.t=Math.min(S.t,N()-1)}else S.t=i
+  refresh()
+ }
+ return {count:courses?D.courses.length:N(),index:courses?S.course:S.t,seek,
+  label:i=>marks?'Drawing '+(i+1)+' · '+D.signs[i].lines.length+' strokes':courses?'Course '+(i+1):'Step '+(i+1),
+  paint(i,canvas){
+   const before={...S}
+   try{
+    seek(i)
+    const src=$('left'),side=Math.min(src.width,src.height)
+    canvas.getContext('2d').drawImage(src,(src.width-side)/2,(src.height-side)/2,side,side,0,0,canvas.width,canvas.height)
+   }finally{Object.assign(S,before);refresh()}
+  }
+ }
+}
 $('find').oninput=results
 $('close').onclick=hide
 $('play').onclick=()=>{S.go=!S.go;last=performance.now();refresh()}

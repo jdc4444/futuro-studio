@@ -444,6 +444,10 @@ html,body{font-variant-numeric:lining-nums tabular-nums}
     window.addEventListener("resize", resize);
     resize();
 
+    window.daoFrames = () => ({
+      count: Math.max(24,Math.ceil(time)+1), index:Math.floor(time),
+      label:i=>i+' s', seek(i){playing=false;time=i;updateUI()}
+    });
     function drawFrame() {
       curMode += (STUDIES[stepIdx].mode - curMode) * 0.06;
       curDim += ((is3D ? 1 : 0) - curDim) * 0.08;

@@ -1,0 +1,972 @@
+{
+  "honest-cube-3d": [
+    "honest-cube-pillars",
+    "honest-cube-star",
+    "geo-three-axes-and-spheres-honest-cube-pillars"
+  ],
+  "sphere-formation-3d-clean": [
+    "sphere-formation-3d",
+    "sphere-formation-past-the-count",
+    "geo-three-axes-and-spheres-sphere-formation-3d",
+    "geo-three-axes-and-spheres-sphere-formation-3d-clean"
+  ],
+  "two-cubes-tree": [
+    "two-cubes-3d",
+    "two-cubes-flat-face",
+    "geo-three-axes-and-spheres-two-cubes-tree"
+  ],
+  "tiny-kernel": [
+    "tiny-kernel-dots"
+  ],
+  "film-polygons-to-all-things": [
+    "film-polygons-radial-polygons",
+    "film-polygons-one-edge-at-a-time",
+    "film-polygons-the-fourth-corner",
+    "film-polygons-open-circle"
+  ],
+  "film-root-3d-fluid-inversion": [
+    "film-root-2d-fluid-inversion",
+    "work-film-root-2d-fluid-inversion-first-redrawing",
+    "work-film-root-3d-fluid-inversion-first-redrawing"
+  ],
+  "film-root-final": [
+    "film-root-2d-local-rules",
+    "film-root-2d-slower-fill",
+    "film-root-2d",
+    "film-root-3d-faceted-study",
+    "film-root-3d-slower-fill",
+    "film-root-3d",
+    "film-root-cellular-grain",
+    "film-root-final-2d",
+    "film-root-final-sliding-verse",
+    "film-root-verse-handoff",
+    "film-root-test-composite",
+    "film-root-test-insert",
+    "film-sol-2d-dao-2d-local-rules",
+    "film-sol-3d-dao-3d-faceted-study-v2",
+    "film-sol-3d-dao-3d-faceted-study",
+    "work-film-root-2d-local-rules-first-redrawing",
+    "work-film-root-2d-slower-fill-first-redrawing",
+    "work-film-root-2d-first-redrawing",
+    "work-film-root-3d-faceted-study-first-redrawing",
+    "work-film-root-3d-slower-fill-first-redrawing",
+    "work-film-root-3d-first-redrawing",
+    "work-film-root-cellular-grain-first-redrawing",
+    "work-film-root-test-composite-first-redrawing",
+    "work-film-root-test-insert-first-redrawing",
+    "work-film-sol-2d-dao-2d-local-rules-first-redrawing",
+    "work-film-sol-3d-dao-3d-faceted-study-v2-first-redrawing",
+    "work-film-sol-3d-dao-3d-faceted-study-first-redrawing"
+  ],
+  "film-early-geometry-of-nothing": [
+    "film-root-short-cut",
+    "film-root-zero-to-one",
+    "film-early-futuro-3d",
+    "film-early-futuro",
+    "film-early-inversion",
+    "film-early-slow-cut",
+    "film-early-the-dao-first",
+    "film-early-the-dao",
+    "work-film-early-futuro-3d-first-redrawing",
+    "work-film-early-futuro-first-redrawing",
+    "work-film-early-inversion-first-redrawing",
+    "work-film-early-slow-cut-first-redrawing",
+    "work-film-early-the-dao-first-first-redrawing",
+    "work-film-early-the-dao-first-redrawing",
+    "work-film-early-geometry-of-nothing-first-redrawing"
+  ],
+  "film-text-studies-the-returning-line": [
+    "film-text-studies-liu-hui-across-the-seam",
+    "film-text-studies-wang-bi-cellular-grain-comparison",
+    "film-text-studies-zhuangzi-cellular-grain-comparison"
+  ],
+  "film-early-flat-opening": [
+    "film-early-continuous-verse",
+    "film-early-ten-thousand-things",
+    "work-film-early-continuous-verse-first-redrawing",
+    "work-film-early-flat-opening-first-redrawing",
+    "work-film-early-ten-thousand-things-first-redrawing"
+  ],
+  "film-geometry-of-nothing-sourcebook-indras-net-and-the-living-mirror": [
+    "film-geometry-of-nothing-sourcebook-infinite-angles-and-no-angle",
+    "film-geometry-of-nothing-sourcebook-infinite-angles",
+    "film-geometry-of-nothing-sourcebook-dao-42-and-the-returning-passages",
+    "film-geometry-of-nothing-sourcebook-passages-in-turn-chaptered",
+    "film-geometry-of-nothing-sourcebook-passages-in-turn"
+  ],
+  "binary-vs-tree": [
+    "binary-vs-tree-flat",
+    "binary-vs-tree-3d",
+    "geo-cs-lattices-and-bypasses-binary-vs-tree"
+  ],
+  "mother-line-tree": [
+    "mother-line-tree-2d"
+  ],
+  "father-line-tree": [
+    "father-line-tree-2d"
+  ],
+  "both-lines-tree": [
+    "both-lines-tree-2d"
+  ],
+  "one-tree-both-lines": [
+    "one-tree-100k",
+    "one-tree-ranges",
+    "one-tree-ranges-100k",
+    "one-tree-pinned",
+    "one-tree-pinned-100k",
+    "one-tree-braided-stem",
+    "one-tree-continuous-stem"
+  ],
+  "migration-globe-layers": [
+    "migration-globe",
+    "migration-globe-ice-age",
+    "migration-globe-count"
+  ],
+  "king-wen-pairs-3d": [
+    "king-wen-pairs"
+  ],
+  "unbuilt-pyramid-every-stone": [
+    "unbuilt-pyramid",
+    "unbuilt-pyramid-earthworks",
+    "unbuilt-pyramid-pagoda",
+    "unbuilt-pyramid-plateau-loop",
+    "unbuilt-pyramid-stub",
+    "geo-three-axes-and-spheres-unbuilt-giza-all-blocks-v5",
+    "geo-three-axes-and-spheres-unbuilt-giza-v6-strict-1to1",
+    "geo-three-axes-and-spheres-unbuilt-pyramid",
+    "geo-three-axes-and-spheres-unbuilt-pyramid-pagoda-mechanics"
+  ],
+  "tokyoness-and-fork-space": [
+    "tokyoness-diagonal-ruler"
+  ],
+  "paper-34": [
+    "sun-index",
+    "sun-calendar-3d",
+    "sun-calendar-mesh",
+    "sun-parts-lab"
+  ],
+  "paper-flux-flower-4d-12": [
+    "paper-flux-flower-4d-11",
+    "paper-flux-flower-4d-10",
+    "paper-flux-flower-4d-09",
+    "paper-flux-flower-4d-08",
+    "paper-flux-flower-4d-07",
+    "paper-flux-flower-4d-06",
+    "paper-flux-flower-4d-05",
+    "paper-flux-flower-4d-04",
+    "paper-flux-flower-4d-03",
+    "framework-flux-flower-4d",
+    "paper-flux-flower-4d-02",
+    "paper-flux-flower-4d-01",
+    "loop-flux-flower-4d-01-turn-mp4",
+    "loop-flux-flower-4d-02-turn-mp4"
+  ],
+  "paper-44": [
+    "paper-43",
+    "loop-43-output-flux-mp4",
+    "loop-44-output-through-mp4"
+  ],
+  "paper-21": [
+    "paper-21-01",
+    "paper-21-02",
+    "paper-21-03",
+    "edition-colour-21",
+    "edition-colour-21-01",
+    "edition-colour-21-02",
+    "edition-colour-21-03",
+    "loop-21-mirage-mp4"
+  ],
+  "paper-21-3d": [
+    "paper-21-02-3d",
+    "paper-21-03-3d",
+    "edition-colour-21-3d",
+    "edition-colour-21-02-3d",
+    "edition-colour-21-03-3d",
+    "loop-21-pov-flight-mp4",
+    "loop-21-shafts-inside-mp4"
+  ],
+  "paper-24": [
+    "paper-24-local",
+    "edition-colour-24",
+    "edition-colour-24-tilted",
+    "paper-24-shadow-review",
+    "paper-24-tilted",
+    "paper-24-release-reviewed-1",
+    "loop-24-turn-mp4"
+  ],
+  "paper-35": [
+    "paper-35-levin",
+    "paper-35-minkowski",
+    "paper-35-page-wootters",
+    "paper-35-tegmark",
+    "paper-35-weinstein",
+    "paper-35-wolfram"
+  ],
+  "paper-bright-hall": [
+    "paper-bright-hall-01",
+    "paper-bright-hall-02",
+    "edition-colour-bright-hall",
+    "edition-colour-bright-hall-01",
+    "edition-colour-bright-hall-02"
+  ],
+  "paper-giza-dawn-03": [
+    "paper-giza-dawn-01",
+    "paper-giza-dawn-02",
+    "edition-colour-giza-dawn-01",
+    "edition-colour-giza-dawn-02",
+    "edition-colour-giza-dawn-03",
+    "loop-giza-dawn-01-khufu-mp4",
+    "loop-giza-dawn-02-khufu-mp4"
+  ],
+  "paper-giza-light-03": [
+    "paper-giza-light-01",
+    "paper-giza-light-02",
+    "loop-giza-light-01-light-mp4"
+  ],
+  "paper-giza-thirty-03-pov": [
+    "paper-giza-thirty-01",
+    "paper-giza-thirty-01-pov",
+    "paper-giza-thirty-02-pov",
+    "loop-giza-thirty-01-turn-mp4",
+    "loop-giza-thirty-02-air-mp4",
+    "loop-giza-thirty-03-mirage-mp4"
+  ],
+  "paper-one-sky-03": [
+    "paper-one-sky-02",
+    "edition-colour-one-sky-02",
+    "edition-colour-one-sky-03"
+  ],
+  "film-early-chapter-42": [
+    "work-film-early-chapter-42-first-redrawing"
+  ],
+  "work-coin-so4-pascal-horizon": [
+    "work-coin-so4-draft-00",
+    "work-coin-so4-draft-01",
+    "work-coin-so4-draft-02",
+    "work-coin-so4-draft-03",
+    "work-coin-so4-draft-04",
+    "work-coin-so4-draft-05",
+    "work-coin-so4-draft-06",
+    "work-coin-so4-draft-07"
+  ],
+  "work-chip-light-and-mask": [
+    "work-chip-light-and-mask-first-build",
+    "work-chip-light-and-mask-rule-pass-1",
+    "work-chip-light-and-mask-rule-pass-2",
+    "work-chip-light-and-mask-rule-pass-3"
+  ],
+  "work-chip-layers-on-rock": [
+    "work-chip-layers-on-rock-first-build",
+    "work-chip-layers-on-rock-rule-pass-1",
+    "work-chip-layers-on-rock-rule-pass-2",
+    "work-chip-layers-on-rock-rule-pass-3"
+  ],
+  "work-chip-one-transistor": [
+    "work-chip-one-transistor-first-build",
+    "work-chip-one-transistor-rule-pass-1",
+    "work-chip-one-transistor-rule-pass-2",
+    "work-chip-one-transistor-rule-pass-3"
+  ],
+  "work-chip-one-gate": [
+    "work-chip-one-gate-first-build",
+    "work-chip-one-gate-rule-pass-1",
+    "work-chip-one-gate-rule-pass-2",
+    "work-chip-one-gate-rule-pass-3"
+  ],
+  "work-chip-counter-carry": [
+    "work-chip-counter-carry-first-build",
+    "work-chip-counter-carry-rule-pass-1",
+    "work-chip-counter-carry-rule-pass-2",
+    "work-chip-counter-carry-rule-pass-3"
+  ],
+  "work-chip-cpu-tinyqv": [
+    "work-chip-cpu-tinyqv-first-build",
+    "work-chip-cpu-tinyqv-rule-pass-1",
+    "work-chip-cpu-tinyqv-rule-pass-2",
+    "work-chip-cpu-tinyqv-rule-pass-3"
+  ],
+  "work-chip-gpu-tinygpu": [
+    "work-chip-gpu-tinygpu-first-build",
+    "work-chip-gpu-tinygpu-rule-pass-1",
+    "work-chip-gpu-tinygpu-rule-pass-2",
+    "work-chip-gpu-tinygpu-rule-pass-3"
+  ],
+  "work-fold-strip-is-the-counter": [
+    "work-fold-strip-is-the-counter-first-build",
+    "work-fold-strip-is-the-counter-rule-pass-1",
+    "work-fold-strip-is-the-counter-rule-pass-2",
+    "work-fold-strip-is-the-counter-rule-pass-3"
+  ],
+  "work-places-are-waves": [
+    "work-places-are-waves-first-build",
+    "work-places-are-waves-rule-pass-1",
+    "work-places-are-waves-rule-pass-2",
+    "work-places-are-waves-rule-pass-3"
+  ],
+  "work-fidelity-dial": [
+    "work-fidelity-dial-first-build",
+    "work-fidelity-dial-rule-pass-1",
+    "work-fidelity-dial-rule-pass-2",
+    "work-fidelity-dial-rule-pass-3"
+  ],
+  "work-depends-on-your-angle": [
+    "work-depends-on-your-angle-first-build",
+    "work-depends-on-your-angle-rule-pass-1",
+    "work-depends-on-your-angle-rule-pass-2",
+    "work-depends-on-your-angle-rule-pass-3"
+  ],
+  "work-string-shape-travels": [
+    "work-string-shape-travels-first-build",
+    "work-string-shape-travels-rule-pass-1",
+    "work-string-shape-travels-rule-pass-2",
+    "work-string-shape-travels-rule-pass-3"
+  ],
+  "work-string-octaves": [
+    "work-string-octaves-first-build",
+    "work-string-octaves-rule-pass-1",
+    "work-string-octaves-rule-pass-2",
+    "work-string-octaves-rule-pass-3"
+  ],
+  "work-cats-cradle-loop": [
+    "work-cats-cradle-loop-first-build",
+    "work-cats-cradle-loop-rule-pass-1",
+    "work-cats-cradle-loop-rule-pass-2",
+    "work-cats-cradle-loop-rule-pass-3"
+  ],
+  "work-light-on-a-line": [
+    "work-light-on-a-line-first-build",
+    "work-light-on-a-line-rule-pass-1",
+    "work-light-on-a-line-rule-pass-2"
+  ],
+  "work-light-in-a-cube-cell": [
+    "work-light-in-a-cube-cell-first-build",
+    "work-light-in-a-cube-cell-rule-pass-1",
+    "work-light-in-a-cube-cell-rule-pass-2"
+  ],
+  "work-faraday-ring-1831": [
+    "work-faraday-ring-1831-first-build",
+    "work-faraday-ring-1831-rule-pass-1",
+    "work-faraday-ring-1831-rule-pass-2"
+  ],
+  "work-faraday-filings-lines": [
+    "work-faraday-filings-lines-first-build",
+    "work-faraday-filings-lines-rule-pass-1",
+    "work-faraday-filings-lines-rule-pass-2"
+  ],
+  "work-maxwell-vortices-1861": [
+    "work-maxwell-vortices-1861-first-build",
+    "work-maxwell-vortices-1861-rule-pass-1",
+    "work-maxwell-vortices-1861-rule-pass-2"
+  ],
+  "work-tide-gauge-palmer": [
+    "work-tide-gauge-palmer-rule-pass-1",
+    "work-tide-gauge-palmer-rule-pass-2",
+    "work-tide-gauge-palmer-rule-pass-3"
+  ],
+  "work-tide-predicter-thomson": [
+    "work-tide-predicter-thomson-rule-pass-1",
+    "work-tide-predicter-thomson-rule-pass-2",
+    "work-tide-predicter-thomson-rule-pass-3"
+  ],
+  "work-always-blue-carry-ball": [
+    "geo-always-blue-index"
+  ],
+  "geo-axis-mundi-wind-migration-wind-sea-temp-migration-globe": [
+    "geo-axis-mundi-wind-migration-wind-migration-globe-2020",
+    "geo-axis-mundi-wind-migration-wind-sea-temp-migration-globe-alt01-kept",
+    "geo-axis-mundi-wind-migration-wind-sea-temp-migration-globe-alt02-open",
+    "geo-axis-mundi-wind-migration-wind-sea-temp-migration-globe-alt03-dated",
+    "geo-axis-mundi-wind-migration-wind-sea-temp-migration-globe-alt04-histories"
+  ],
+  "geo-caral-and-teotihuacan-caral-v2-strict-1to1": [
+    "geo-caral-and-teotihuacan-caral-pyramid-complex-v1"
+  ],
+  "geo-caral-and-teotihuacan-delphi-v2-strict-1to1": [
+    "geo-caral-and-teotihuacan-delphi-sanctuary-v1"
+  ],
+  "geo-caral-and-teotihuacan-teotihuacan-v2-strict-1to1": [
+    "geo-caral-and-teotihuacan-teotihuacan-avenue-shells-v1"
+  ],
+  "carry-one-corner": [
+    "geo-carry-and-shape-carry-one-corner-per-tick"
+  ],
+  "carry-driven-tips": [
+    "geo-carry-and-shape-eight-tips-fourth-bit"
+  ],
+  "four-writes": [
+    "geo-carry-and-shape-four-writes",
+    "loop-four-writes"
+  ],
+  "one-clock-carry-spheres": [
+    "geo-carry-and-shape-one-clock-carry-spheres"
+  ],
+  "bcc-1-sampling": [
+    "geo-cs-lattices-and-bypasses-bcc-1-sampling"
+  ],
+  "bcc-2-clear": [
+    "geo-cs-lattices-and-bypasses-bcc-2-clear"
+  ],
+  "bcc-2-meshing": [
+    "geo-cs-lattices-and-bypasses-bcc-2-meshing"
+  ],
+  "bcc-3-multigrid": [
+    "geo-cs-lattices-and-bypasses-bcc-3-multigrid"
+  ],
+  "bypass-1-silicon": [
+    "geo-cs-lattices-and-bypasses-bypass-1-silicon"
+  ],
+  "bypass-2-adaptive": [
+    "geo-cs-lattices-and-bypasses-bypass-2-adaptive"
+  ],
+  "dual-contouring": [
+    "geo-cs-lattices-and-bypasses-dual-contouring"
+  ],
+  "mc33-decider": [
+    "geo-cs-lattices-and-bypasses-mc33-decider"
+  ],
+  "morton-vs-pyramids": [
+    "geo-cs-lattices-and-bypasses-morton-vs-pyramids"
+  ],
+  "cortical-carry-laugh": [
+    "geo-cs-lattices-and-bypasses-neuro-joke-carry"
+  ],
+  "rgb-hsl-pillar": [
+    "geo-cs-lattices-and-bypasses-rgb-hsl-pillar"
+  ],
+  "eight-turns": [
+    "geo-dot-kernel-eight-ticks-eight-ticks"
+  ],
+  "nested-eight": [
+    "geo-dot-kernel-nested-eight-one-turn-becomes-one"
+  ],
+  "one-dot-on-carry": [
+    "geo-dot-kernel-one-dot-on-carry"
+  ],
+  "seven-space-eight-turns": [
+    "geo-dot-kernel-seven-in-space-eight-in-time"
+  ],
+  "sphere-return": [
+    "geo-dot-kernel-sphere-return-the-returning-sphere"
+  ],
+  "carry-center": [
+    "geo-dot-kernel-tetrahedra-carry-center"
+  ],
+  "third-turn": [
+    "geo-dot-kernel-third-turn-one-clock-three-scales"
+  ],
+  "two-registers": [
+    "geo-dot-kernel-two-counts-one-clock-two-counts"
+  ],
+  "verse-program": [
+    "geo-dot-kernel-verse-machine-the-way-gives-rise"
+  ],
+  "paper-09-corner": [
+    "geo-master-count-paper-09-corner",
+    "loop-09-bits-gif",
+    "loop-09-corner-mp4"
+  ],
+  "rosetta-double-blind": [
+    "geo-rosetta-double-blind-index"
+  ],
+  "rosetta-minimal-10": [
+    "geo-rosetta-minimal-10-index"
+  ],
+  "rosetta-minimal-16": [
+    "geo-rosetta-minimal-16-index"
+  ],
+  "angelic-script-guide": [
+    "geo-sefer-raziel-and-charakteres-angelic-script-guide"
+  ],
+  "glyph-to-octave-fold": [
+    "geo-sefer-raziel-and-charakteres-do-re-mi-octave-fold"
+  ],
+  "rosetta-tip-to-tip": [
+    "geo-sefer-raziel-and-charakteres-rosetta-tip-to-tip"
+  ],
+  "tree-lightning-flash": [
+    "geo-sefer-raziel-and-charakteres-tree-lightning-flash"
+  ],
+  "tree-vs-numogram": [
+    "geo-sefer-raziel-and-charakteres-tree-vs-numogram"
+  ],
+  "ankh-and-carry-loop": [
+    "geo-three-axes-and-spheres-ankh-and-carry-loop"
+  ],
+  "bottlenecks": [
+    "geo-three-axes-and-spheres-bottlenecks"
+  ],
+  "calculus-slider": [
+    "geo-three-axes-and-spheres-calculus-slider"
+  ],
+  "calm-shapes": [
+    "geo-three-axes-and-spheres-calm-shapes"
+  ],
+  "coherent-all-four": [
+    "geo-three-axes-and-spheres-coherent-all-four"
+  ],
+  "connected-dots-circle": [
+    "geo-three-axes-and-spheres-connected-dots-circle"
+  ],
+  "connes-five-letters": [
+    "geo-three-axes-and-spheres-connes-five-letters"
+  ],
+  "free-will-spin-101": [
+    "geo-three-axes-and-spheres-conway-free-will"
+  ],
+  "cross-meets-pyramids": [
+    "geo-three-axes-and-spheres-cross-meets-pyramids"
+  ],
+  "cross-spheres": [
+    "geo-three-axes-and-spheres-cross-spheres"
+  ],
+  "delta-sigma-partial": [
+    "geo-three-axes-and-spheres-delta-sigma-partial"
+  ],
+  "diotima-invariance-ladder": [
+    "geo-three-axes-and-spheres-diotima-invariance-ladder"
+  ],
+  "dual-tetrahedra": [
+    "geo-three-axes-and-spheres-dual-tetrahedra"
+  ],
+  "fastest-circle": [
+    "geo-three-axes-and-spheres-fastest-circle"
+  ],
+  "five-counting-machines": [
+    "geo-three-axes-and-spheres-five-counting-machines"
+  ],
+  "four-dials-machine": [
+    "geo-three-axes-and-spheres-four-dials-machine"
+  ],
+  "handoff-only": [
+    "geo-three-axes-and-spheres-handoff-only"
+  ],
+  "hilbert-space-vs-3d": [
+    "geo-three-axes-and-spheres-hilbert-space-vs-3d"
+  ],
+  "hoop-vs-ball": [
+    "geo-three-axes-and-spheres-hoop-vs-ball"
+  ],
+  "jacobs-stairway-axes": [
+    "geo-three-axes-and-spheres-jacobs-stairway-axes"
+  ],
+  "lightning-vs-carry": [
+    "geo-three-axes-and-spheres-lightning-vs-carry"
+  ],
+  "nested-spheres-carry": [
+    "geo-three-axes-and-spheres-nested-spheres-carry"
+  ],
+  "newton-vs-einstein-gravity": [
+    "geo-three-axes-and-spheres-newton-vs-einstein-gravity"
+  ],
+  "one-two-three-link": [
+    "geo-three-axes-and-spheres-one-two-three-link"
+  ],
+  "origin-of-spectral-math": [
+    "geo-three-axes-and-spheres-origin-of-spectral-math"
+  ],
+  "outward-pathhome-3d": [
+    "geo-three-axes-and-spheres-outward-pathhome-3d"
+  ],
+  "unified-all-eras-ziggurat-3d": [
+    "geo-three-axes-and-spheres-postulate-ziggurat",
+    "geo-three-axes-and-spheres-unified-all-eras-ziggurat-3d"
+  ],
+  "pure-math-3d-time": [
+    "geo-three-axes-and-spheres-pure-math-3d-time"
+  ],
+  "regge-paper-dome": [
+    "geo-three-axes-and-spheres-regge-paper-dome"
+  ],
+  "rosary-spectral-carry": [
+    "geo-three-axes-and-spheres-rosary-spectral-carry"
+  ],
+  "seed-handoff": [
+    "geo-three-axes-and-spheres-seed-handoff"
+  ],
+  "shapes-1-tetra": [
+    "geo-three-axes-and-spheres-shapes-1-tetra"
+  ],
+  "shapes-2-bottleneck": [
+    "geo-three-axes-and-spheres-shapes-2-bottleneck"
+  ],
+  "shapes-3-relay": [
+    "geo-three-axes-and-spheres-shapes-3-relay"
+  ],
+  "sigma-sum-shape": [
+    "geo-three-axes-and-spheres-sigma-sum-shape"
+  ],
+  "simple-delta-sigma-partial": [
+    "geo-three-axes-and-spheres-simple-delta-sigma-partial"
+  ],
+  "simplex-in-cube": [
+    "geo-three-axes-and-spheres-simplex-in-cube"
+  ],
+  "single-clock-branch": [
+    "geo-three-axes-and-spheres-single-clock-branch"
+  ],
+  "six-eras-of-curve": [
+    "geo-three-axes-and-spheres-six-eras-of-curve"
+  ],
+  "six-vs-eight": [
+    "geo-three-axes-and-spheres-six-vs-eight"
+  ],
+  "smush-stella": [
+    "geo-three-axes-and-spheres-smush-stella"
+  ],
+  "step6-to-7-decision": [
+    "geo-three-axes-and-spheres-step6-to-7-decision"
+  ],
+  "tree-3d": [
+    "geo-three-axes-and-spheres-tree-3d"
+  ],
+  "tuple-precedents-rosetta": [
+    "geo-three-axes-and-spheres-tuple-precedents-rosetta"
+  ],
+  "unified-all-eras-3d": [
+    "geo-three-axes-and-spheres-unified-all-eras-3d"
+  ],
+  "unified-dome-three-symbols": [
+    "geo-three-axes-and-spheres-unified-dome-three-symbols"
+  ],
+  "unified-master-framework": [
+    "geo-three-axes-and-spheres-unified-master-framework"
+  ],
+  "inca-khipu-tree": [
+    "geo-three-axes-and-spheres-wampum-and-khipu"
+  ],
+  "what-is-d-chain": [
+    "geo-three-axes-and-spheres-what-is-d-chain"
+  ],
+  "geo-research-claims-review-planck-clock": [
+    "geo-research-claims-review-planck-clock-circles",
+    "geo-research-claims-review-planck-clock-speed"
+  ],
+  "wordcel": [
+    "wordcel-square",
+    "figure-glyph-die-draft-cells"
+  ],
+  "dao-dictionary": [
+    "dao-dict-solari",
+    "dao-dict-glyphs",
+    "dao-dict-hypercube"
+  ],
+  "compact-assembler": [
+    "turn-dot-compact"
+  ],
+  "dots-compile": [
+    "turn-dot-self"
+  ],
+  "geo-one-sentence-04-studies-braid-index": [
+    "edition-braid"
+  ],
+  "geo-one-sentence-04-studies-dna-index": [
+    "edition-dna"
+  ],
+  "geo-endless-illusion-sketch": [
+    "edition-cube"
+  ],
+  "geo-dictionary-formal-dictionary-shape": [
+    "edition-dictionary"
+  ],
+  "work-antikythera-mechanism-3d": [
+    "edition-mechanics-antikythera-3d-reconstruction",
+    "plate-antikythera-3d-reconstruction"
+  ],
+  "work-jacquard-programmable-loom": [
+    "edition-mechanics-jacquard-loom-3d",
+    "plate-jacquard-loom-3d"
+  ],
+  "paper-03-turn": [
+    "edition-colour-03-turn",
+    "paper-03-review-01-turn",
+    "paper-03-review-02-turn"
+  ],
+  "paper-04-web": [
+    "edition-colour-04-web",
+    "paper-04-review-01-web"
+  ],
+  "paper-05-fields": [
+    "edition-colour-05-fields",
+    "paper-05-review-01-fields",
+    "paper-05-review-02-fields",
+    "loop-05-review-01-walk-mp4"
+  ],
+  "paper-06-cube": [
+    "edition-colour-06-cube",
+    "paper-06-review-01-cube",
+    "loop-06-orbit-mp4",
+    "loop-06-review-01-orbit-mp4"
+  ],
+  "paper-06-fields": [
+    "edition-colour-06-fields",
+    "paper-06-review-01-fields"
+  ],
+  "paper-06-infinite": [
+    "edition-colour-06-infinite",
+    "loop-06-forever-mp4"
+  ],
+  "paper-07-cube": [
+    "edition-colour-07-cube"
+  ],
+  "paper-07-fields": [
+    "edition-colour-07-fields",
+    "loop-07-four-ys-mp4"
+  ],
+  "paper-07-infinite": [
+    "edition-colour-07-infinite"
+  ],
+  "paper-08-corner": [
+    "edition-colour-08-corner",
+    "paper-08-review-01-corner",
+    "loop-08-corner-mp4"
+  ],
+  "paper-10-rosary": [
+    "edition-colour-10-rosary",
+    "paper-10-review-01-rosary",
+    "loop-10-review-01-rosary-mp4",
+    "loop-10-rosary-mp4"
+  ],
+  "paper-11-rosary": [
+    "edition-colour-11-rosary",
+    "loop-11-ankhs-gif",
+    "loop-11-rosary-mp4"
+  ],
+  "paper-12-rosary": [
+    "edition-colour-12-rosary",
+    "loop-12-rosary-mp4",
+    "loop-12-split-gif"
+  ],
+  "paper-13-rosary": [
+    "edition-colour-13-rosary",
+    "paper-13-review-01-rosary",
+    "loop-13-centres-gif",
+    "loop-13-review-01-centres-gif",
+    "loop-13-review-01-rosary-mp4",
+    "loop-13-rosary-mp4"
+  ],
+  "paper-14-rosary": [
+    "edition-colour-14-rosary",
+    "loop-14-flower-gif",
+    "loop-14-rosary-mp4"
+  ],
+  "paper-15-rosary": [
+    "edition-colour-15-rosary",
+    "loop-15-rings-gif",
+    "loop-15-rosary-mp4"
+  ],
+  "paper-16": [
+    "edition-colour-16",
+    "loop-16-through-mp4"
+  ],
+  "paper-17": [
+    "edition-colour-17",
+    "loop-17-pearls-mp4"
+  ],
+  "paper-18": [
+    "edition-colour-18",
+    "loop-18-flower-mp4"
+  ],
+  "paper-19": [
+    "edition-colour-19",
+    "loop-19-gravity-mp4"
+  ],
+  "paper-20": [
+    "edition-colour-20",
+    "loop-20-return-mp4"
+  ],
+  "paper-22": [
+    "edition-colour-22",
+    "loop-22-through-mp4"
+  ],
+  "paper-23": [
+    "edition-colour-23-average",
+    "edition-colour-23-first-light",
+    "edition-colour-23",
+    "paper-23-average",
+    "paper-23-first-light",
+    "loop-23-first-light-turn-mp4",
+    "loop-23-turn-mp4"
+  ],
+  "paper-25": [
+    "edition-colour-25",
+    "loop-25-turn-mp4"
+  ],
+  "paper-26": [
+    "edition-colour-26",
+    "loop-26-turn-mp4"
+  ],
+  "paper-27": [
+    "edition-colour-27",
+    "loop-27-turn-mp4"
+  ],
+  "paper-28": [
+    "edition-colour-28",
+    "loop-28-turn-mp4"
+  ],
+  "paper-29": [
+    "edition-colour-29",
+    "paper-29-review-before",
+    "loop-29-turn-mp4"
+  ],
+  "paper-30": [
+    "edition-colour-30",
+    "paper-30-review-before",
+    "loop-30-turn-mp4"
+  ],
+  "paper-caral-01": [
+    "edition-colour-caral-01"
+  ],
+  "paper-giza-akhet-01": [
+    "edition-colour-giza-akhet-01",
+    "loop-giza-akhet-01-akhet-mp4",
+    "loop-giza-akhet-01-first-to-last-mp4"
+  ],
+  "paper-10-corner": [
+    "paper-10-review-01-corner",
+    "loop-10-crossing-gif",
+    "loop-10-review-01-crossing-gif"
+  ],
+  "paper-10-steps": [
+    "paper-10-review-01-steps",
+    "geo-pearl-figure-drafts-draft-01-the-pearl",
+    "geo-pearl-figure-drafts-draft-02-the-ground-is-a-plane",
+    "geo-pearl-figure-drafts-draft-03-no-yin-yang",
+    "geo-pearl-figure-drafts-draft-04-the-pearl-is-the-dot",
+    "geo-pearl-figure-drafts-draft-05-a-ring-and-the-plane",
+    "geo-pearl-figure-drafts-draft-06-the-plane-as-a-grid",
+    "geo-pearl-figure-drafts-draft-07-the-coin-out-to-the-sphere",
+    "geo-pearl-figure-drafts-draft-08-one-eye-on-each-side",
+    "geo-pearl-figure-drafts-draft-10-day-and-night-and-one-level-down",
+    "loop-archive-pearl-figure-pearl-gif",
+    "loop-archive-pearl-figure-pearl-mp4"
+  ],
+  "paper-31": [
+    "paper-31-review-before",
+    "paper-31-review-shore"
+  ],
+  "paper-41": [
+    "paper-41-review-before",
+    "loop-41-output-one-bit-mp4"
+  ],
+  "coin-index": [
+    "coin-draft-04-three-coins",
+    "coin-draft-07-players-nearer",
+    "coin-draft-08-count-written-at-the-press",
+    "coin-draft-02-dot-and-ground-one-choice",
+    "coin-draft-00-base",
+    "coin-draft-01-one-study",
+    "coin-draft-03-click-as-a-turn",
+    "coin-draft-06-two-players",
+    "coin-draft-05-next-layer-and-all-layers"
+  ],
+  "geo-cards-folio-page-drafts-draft-55-solitaire-in-dev-mode": [
+    "geo-cards-folio-page-drafts-draft-01-one-page-only",
+    "geo-cards-folio-page-drafts-draft-02-pages-and-self-check",
+    "geo-cards-folio-page-drafts-draft-03-heads-and-captions",
+    "geo-cards-folio-page-drafts-draft-04-no-added-lines",
+    "geo-cards-folio-page-drafts-draft-05-quartered-dot",
+    "geo-cards-folio-page-drafts-draft-06-plain-dot-that-flips",
+    "geo-cards-folio-page-drafts-draft-07-measured-labels",
+    "geo-cards-folio-page-drafts-draft-08-two-sided-3d",
+    "geo-cards-folio-page-drafts-draft-09-click-and-turn",
+    "geo-cards-folio-page-drafts-draft-10-plain-backs",
+    "geo-cards-folio-page-drafts-draft-11-no-gaps",
+    "geo-cards-folio-page-drafts-draft-12-thumbnail-back",
+    "geo-cards-folio-page-drafts-draft-13-full-size-back",
+    "geo-cards-folio-page-drafts-draft-14-double-click-and-pinch",
+    "geo-cards-folio-page-drafts-draft-15-full-detail-and-blanks",
+    "geo-cards-folio-page-drafts-draft-16-film-and-links",
+    "geo-cards-folio-page-drafts-draft-17-one-store",
+    "geo-cards-folio-page-drafts-draft-18-pop-into-a-block",
+    "geo-cards-folio-page-drafts-draft-19-block-signs",
+    "geo-cards-folio-page-drafts-draft-20-double-click-fixed",
+    "geo-cards-folio-page-drafts-draft-21-turn-dot",
+    "geo-cards-folio-page-drafts-draft-22-signs-his-way",
+    "geo-cards-folio-page-drafts-draft-23-flip-page",
+    "geo-cards-folio-page-drafts-draft-24-mixed-all",
+    "geo-cards-folio-page-drafts-draft-25-sign-and-detail",
+    "geo-cards-folio-page-drafts-draft-26-hash-on-detail-card",
+    "geo-cards-folio-page-drafts-draft-27-up-door-search-covers",
+    "geo-cards-folio-page-drafts-draft-28-supermodal-nav-and-dots",
+    "geo-cards-folio-page-drafts-draft-29-up-and-top-card",
+    "geo-cards-folio-page-drafts-draft-30-click-in-and-backs",
+    "geo-cards-folio-page-drafts-draft-31-rows-and-sort-from-level",
+    "geo-cards-folio-page-drafts-draft-32-dock-pages-table",
+    "geo-cards-folio-page-drafts-draft-33-top-screen-users-covers",
+    "geo-cards-folio-page-drafts-draft-34-opens-on-top",
+    "geo-cards-folio-page-drafts-draft-35-levels-swipe-flip-full",
+    "geo-cards-folio-page-drafts-draft-36-window-and-hash-dots",
+    "geo-cards-folio-page-drafts-draft-37-shapes-swipe-idle-up",
+    "geo-cards-folio-page-drafts-draft-38-the-funnel",
+    "geo-cards-folio-page-drafts-draft-39-plain-faces-one-dock-two-projects",
+    "geo-cards-folio-page-drafts-draft-40-not-dones-finished-solitaire",
+    "geo-cards-folio-page-drafts-draft-41-solitaire-expand-words",
+    "geo-cards-folio-page-drafts-draft-42-four-way-swipes",
+    "geo-cards-folio-page-drafts-draft-43-finger-up-down",
+    "geo-cards-folio-page-drafts-draft-44-first-tap-expands",
+    "geo-cards-folio-page-drafts-draft-45-walk-flip-at-the-bottom",
+    "geo-cards-folio-page-drafts-draft-46-one-flips-the-board",
+    "geo-cards-folio-page-drafts-draft-47-bottom-turns-pinch-out-top-hash",
+    "geo-cards-folio-page-drafts-draft-48-pinch-everywhere-turn-at-block",
+    "geo-cards-folio-page-drafts-draft-49-the-tap-loop",
+    "geo-cards-folio-page-drafts-draft-50-detail-level-and-deal",
+    "geo-cards-folio-page-drafts-draft-51-nest-and-click-back",
+    "geo-cards-folio-page-drafts-draft-52-keep-the-flip",
+    "geo-cards-folio-page-drafts-draft-53-walk-default-whole-words",
+    "geo-cards-folio-page-drafts-draft-54-solitaire-on-the-button"
+  ],
+  "geo-cards-deck-drafts-draft-04-codex-solitaire-and-wiki": [
+    "geo-cards-deck-drafts-draft-01-one-shot-rgb-deck",
+    "geo-cards-deck-drafts-draft-02-shapes-and-harness",
+    "geo-cards-deck-drafts-draft-03-doors-back-and-rows"
+  ],
+  "geo-pensieve-fork-cloud-drafts-draft-4": [
+    "geo-pensieve-fork-cloud-drafts-draft-1",
+    "geo-pensieve-fork-cloud-drafts-draft-2",
+    "geo-pensieve-fork-cloud-drafts-draft-3"
+  ],
+  "geo-research-claims-review-sheet-draft-2": [
+    "geo-research-claims-review-sheet-draft-1"
+  ],
+  "geo-research-claims-review-vajra-n-dimensions": [
+    "geo-research-claims-review-vajra-draft-1",
+    "geo-research-claims-review-vajra-draft-2"
+  ],
+  "plate-angkor-wat-complete": [
+    "plate-angkor-wat-v1-mandala-kernel",
+    "plate-angkor-wat-v2-composable-layers"
+  ],
+  "edition-mechanics": [
+    "plate-astronomical-and-mechanical-observatory"
+  ],
+  "plate-chip-ladder-sky130": [
+    "plate-chip-ladder-sky130-first-build",
+    "plate-chip-ladder-sky130-rule-pass-2",
+    "plate-chip-ladder-sky130-rule-pass-3"
+  ],
+  "evoked-eight-pathhome": [
+    "plate-evoked-figure-eight-pathhome"
+  ],
+  "work-mayan-yuga-nested-spheres": [
+    "plate-mayan-spheres-calendar-translator"
+  ],
+  "plate-null-point-lightning-hd": [
+    "plate-null-point-lightning"
+  ],
+  "zen-eight-pure-bolt": [
+    "plate-zen-figure-eight-lightning"
+  ],
+  "paper-42": [
+    "loop-42-output-return-mp4"
+  ],
+  "paper-giza-equinox-01": [
+    "loop-giza-equinox-01-equinox-mp4",
+    "loop-giza-equinox-01-south-foot-mp4"
+  ],
+  "glyph-die": [
+    "loop-archive-dictionary-compression-study-output-playwright-glyph-die-gif"
+  ],
+  "glyph-to-network": [
+    "loop-archive-dictionary-zero-to-network-mp4"
+  ]
+}

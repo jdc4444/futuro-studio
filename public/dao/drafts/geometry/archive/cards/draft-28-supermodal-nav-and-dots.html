@@ -640,7 +640,7 @@ addEventListener("pointermove", e => { if (!fingers.has(e.pointerId)) return; fi
   else lastTap = { t:now, x:e.clientX, y:e.clientY }; }));
 addEventListener("keydown", e => { if (e.target && e.target.id === "q") return; if (e.key === "Escape" || e.key === "Backspace") pop(); });   // typing in the search box is not a way back
 { let waitQ = null; $("#q").addEventListener("input", e => { clearTimeout(waitQ); waitQ = setTimeout(() => { state.search = e.target.value; render(); }, 160); }); }
-addEventListener("resize", render);
+addEventListener("resize", () => { if (DECK) render(); });
 // Is the store kept the way it is meant to be? Blocks in their cards, once; docs only pointing; nothing copied, moved or changed by this page.
 window.__storeCheck = async function () {
   const fails = [], want = (ok, what) => { if (!ok) fails.push(what); }, wait = () => new Promise(r => setTimeout(r, 0)), seen = {};

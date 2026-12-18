@@ -27,6 +27,8 @@ let rows=rotated?30:24,cols=720/rows,s=''
 for(let n=0;n<720;n++)s+='<circle cx="'+(160+8*(n%cols-(cols-1)/2))+'" cy="'+(130+8*(Math.floor(n/cols)-(rows-1)/2))+'" r="2.4" fill="'+((rotated?n%cols:Math.floor(n/cols))===0?'#af802b':'#292821')+'"/>'
 document.querySelector('#dots').innerHTML=s
 document.querySelector('#flip').textContent=rows+' × '+cols+'　 ↻　 Rotate'}
+window.daoFrames=()=>({count:2,index:Number(rotated),label:i=>i?'Rotated':'Original',
+ seek(i){rotated=Boolean(i);render()}});
 document.querySelector('#flip').onclick=()=>{rotated=!rotated;render()};render()
 
 </script></body></html>

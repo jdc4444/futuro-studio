@@ -605,6 +605,7 @@ function stop(){
  $('play').querySelector('use').setAttribute('href','#i-play')
  $('play').title='Play';$('play').setAttribute('aria-label','Play')
 }
+window.daoFrames=()=>({count:3,index:Math.round(level),label:i=>'Step '+(i+1),seek:i=>change(i)})
 function change(step){
  stop();pausedAt=null;level=clamp(step,0,2);draw()
 }

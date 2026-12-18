@@ -570,6 +570,10 @@ body,button{font-family:Raleway,sans-serif}#study-name{overflow:hidden;text-over
         r.readAsText(f);
       });
 
+      window.daoFrames = () => ({
+        count:72,index:Math.round(state.t*36/Math.PI)%72,label:i=>i*5+'°',
+        seek(i){state.playing=false;state.t=i*Math.PI/36;document.getElementById('i-play').setAttribute('aria-pressed','false');draw()}
+      });
       function tick() {
         if (state.playing) {
           state.t += 0.04;

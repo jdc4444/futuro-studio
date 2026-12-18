@@ -1183,6 +1183,10 @@ html,body{font-variant-numeric:lining-nums tabular-nums}
   document.getElementById('i-prev').onclick = () => selectStudy(state.studyIdx - 1);
   document.getElementById('i-next').onclick = () => selectStudy(state.studyIdx + 1);
   playBtn.onclick = () => { state.playing = !state.playing; syncChrome(); };
+  window.daoFrames = () => ({
+    count:72,index:Math.floor(state.t),label:i=>'Tick '+i,
+    seek(i){state.playing=false;state.t=i;syncChrome()}
+  });
   document.getElementById('i-step').onclick = () => { state.playing = false; state.t = (Math.floor(state.t) + 1) % 72; syncChrome(); };
   dimBtn.onclick = () => { state.dim = state.dim === 2 ? 3 : (state.dim === 3 ? 4 : 2); syncChrome(); };
   layerBtn.onclick = () => selectStudy(state.studyIdx + 1);

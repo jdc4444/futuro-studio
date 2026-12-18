@@ -424,6 +424,10 @@ body,button{font-family:Raleway,sans-serif}#study-name{overflow:hidden;text-over
       document.getElementById('i-next').onclick = () => { state.idx = (state.idx + 1) % STUDIES.length; draw(); };
       document.getElementById('i-play').onclick = (e) => { state.playing = !state.playing; e.currentTarget.setAttribute('aria-pressed', String(state.playing)); };
 
+      window.daoFrames = () => ({
+        count:72,index:Math.round(state.t*36/Math.PI)%72,label:i=>i*5+'°',
+        seek(i){state.playing=false;state.t=i*Math.PI/36;document.getElementById('i-play').setAttribute('aria-pressed','false');draw()}
+      });
       function tick() {
         if (state.playing) { state.t += 0.03; if (!drag) state.yaw += 0.003; draw(); }
         requestAnimationFrame(tick);

@@ -552,6 +552,11 @@ html,body{font-variant-numeric:lining-nums tabular-nums}
     libCardsEl.appendChild(card);
   });
 
+  window.daoFrames = () => ({
+    count:DATA.turns.length, index:state.turnIdx,
+    label:i=>DATA.turns[i].label || DATA.turns[i].bp+' BP',
+    seek(i){state.playing=false; updatePlayIcon(); setTurn(i)}
+  });
   function setTurn(idx) {
     const n = DATA.turns.length;
     state.turnIdx = ((idx % n) + n) % n;

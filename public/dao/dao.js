@@ -1562,7 +1562,37 @@ if ($('doremi-instruments')) {
 syncSoundUi(daoSound.enabled);
 $('reset').onclick = () => { setPlaying(false); carryVerse.forget(); clock.set(selected.firstTurn ?? 0); phase = 0; transport(); draw(); };
 $('previous-study').onclick = () => neighbor(-1, true); $('next-study').onclick = () => neighbor(1, true);
-$('index-toggle').onclick = () => showPanel(panel === 'library' ? null : 'library', true);
+$('index-toggle').onclick = () => {
+  if (panel === 'library') showPanel(null, true);
+  else if (window.daoBrowse) window.daoBrowse('Studies');
+  else showPanel('library', true);
+};
+window.daoFrames = () => {
+  if (!selected) return;
+  const study = selected, first = study.firstTurn ?? 0;
+  let preview;
+  return {
+    native: study.id, count: study.period - first, index: clock.sample(study.period) - first,
+    label: i => 'Turn ' + (i + first),
+    seek(i) {
+      if (panel) showPanel(null);
+      carryVerse.forget();
+      readPassage(i + first);
+    },
+    paint(i, canvas) {
+      if (!preview) {
+        const tile = document.createElement('canvas');
+        preview = new Stage(tile, document.createElement('span'));
+        preview.dpr = 1;
+        preview.width = preview.height = tile.width = tile.height = 256;
+        preview.yaw = stage.yaw;
+        preview.pitch = stage.pitch;
+      }
+      preview.draw(study, new Counter(i + first), 0, {...flags, labels:false});
+      canvas.getContext('2d').drawImage(preview.canvas,0,0,canvas.width,canvas.height);
+    }
+  };
+};
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && panel) { e.preventDefault(); showPanel(null, true); return; }
@@ -1903,7 +1933,7 @@ if (returningGrid && byId.has(returningGrid.id)) {
 } else if (initParams.get('q') && searchInput) {
   searchInput.value = initParams.get('q');
   showPanel('library', false, false);
-} else if (selected && initParams.get('index') === '1') {
+} else if (selected && initParams.get('index') === '1' && initParams.has('plates')) {
   showPanel('library');
   if (initialCollection) $('library-tabs').querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }

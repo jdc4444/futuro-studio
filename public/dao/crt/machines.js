@@ -378,6 +378,19 @@ function error(e) {
   $('error').hidden = false;
   $('error').textContent = e.message || String(e);
 }
+window.daoFrames = () => ({
+  count:360, index:Math.round(t*24)%360,
+  label:i=>Math.floor(i/24)+' s · '+String(i%24).padStart(2,'0'),
+  machines:sets.map(m=>m.year+' · '+m.name), machine:s.id,
+  video:s.id===5 ? './media/g07-display.mp4' : film.currentSrc,
+  seek(i) {
+    playing=false;
+    endPreview();
+    syncFilm();
+    $('time').value=i;
+    $('time').dispatchEvent(new Event('input'));
+  },
+});
 function machine(id) {
   $('library').hidden = true;
   change('Machine', (id + 7) % 7);

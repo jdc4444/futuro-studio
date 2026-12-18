@@ -1070,9 +1070,14 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
+  window.daoFrames=()=>({
+    count:72,index:Math.floor(state.t),label:i=>'Tick '+i,
+    seek(i){state.playing=false;state.t=i;syncChrome()}
+  });
   function selectStudy(idx) {
     state.studyIdx = ((idx % STUDIES.length) + STUDIES.length) % STUDIES.length;
     const st = STUDIES[state.studyIdx];
+    history.replaceState(history.state,'','#'+st.id);
     state.dim = st.dim;
     state.modeFlag = true;
     syncChrome();

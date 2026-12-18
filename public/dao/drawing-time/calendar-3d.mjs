@@ -39,6 +39,10 @@ new THREE.TextureLoader().load('./sun-white.svg',function(texture){
  status.textContent='';render();
 },undefined,function(){status.textContent='The source drawing could not be loaded.';});
 function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const aspect=w/h, half=1.20/targetZoom;const x=half*Math.max(1,aspect),y=half*Math.max(1,1/aspect);camera.left=-x;camera.right=x;camera.top=y;camera.bottom=-y;camera.updateProjectionMatrix();render();}
+window.daoFrames=()=>({
+ count:24,index:((Math.round(azimuth*12/Math.PI)%24)+24)%24,label:i=>i*15+'°',
+ seek(i){azimuth=i*Math.PI/12;render()}
+});
 function render(){root.rotation.set(altitude,azimuth,0);renderer.render(scene,camera);}
 function updateSplit(){for(const g of pieces){let i=g.userData.index;g.position.z=separated?(2-i)*.19:0;g.userData.edge.visible=separated||wire;g.userData.mesh.visible=wire;}render();}
 splitButton.addEventListener('click',()=>{separated=!separated;if(separated&&Math.abs(azimuth)<.08&&Math.abs(altitude)<.08){azimuth=.65;altitude=-.12;}splitButton.setAttribute('aria-pressed',String(separated));updateSplit();});

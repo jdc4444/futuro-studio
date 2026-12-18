@@ -217,6 +217,18 @@ choose(Math.max(0, [...picker.options].findIndex(option => option.value === loca
     return `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.4" ${dash ? `stroke-dasharray="${dash}"` : ''}/>` +
            `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.5" fill="${col}"/>`;
   }
+  window.daoFrames=()=>{
+    if(picker.value==='kinship'){
+      const seats=PDATA.rooms[kSys].operators.C_father_to_child;
+      return {count:seats.length,index:kEgo,label:i=>'Seat '+(i+1),seek(i){
+        kPrev=null;kEgo=i;kMode='idle';drawKinship();
+      }};
+    }
+    if(picker.value==='sikidy'){
+      return {count:16,index:sikSeed&15,label:i=>'First mother · '+i.toString(2).padStart(4,'0'),
+        seek(i){sikSeed=(sikSeed&~15)|i;drawSikidy()}};
+    }
+  };
   function drawKinship() {
     const r = PDATA.rooms[kSys];
     Array.from(kBtnBox.children).forEach((b, i) => b.setAttribute('aria-pressed', String(i === kSys)));

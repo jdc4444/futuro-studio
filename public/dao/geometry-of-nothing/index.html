@@ -551,6 +551,18 @@ choose(Math.max(0, [...picker.options].findIndex(option => option.value === loca
     return [330 + ux * 68 * k, 132 - uy * 68 * k];
   }
 
+  window.daoFrames = () => {
+    const stepper=(count,index,seek)=>({count,index,seek,label:i=>'Step '+(i+1)});
+    switch(document.getElementById('picker').value){
+      case 'carry': return stepper(8,carryStep,i=>{
+        showWrapWall=false;$('cHorizon').setAttribute('aria-pressed','false');carryStep=i;drawCarry();
+      });
+      case 'pulse': return stepper(getPulseTrace(inA,inB).length,pStage,i=>{pStage=i;drawPulse()});
+      case 'walker': return stepper(9,wkSteps-1,i=>{
+        wkPhase=(wkPhase+i+1-wkSteps+9)%3;wkSteps=i+1;drawWalker();
+      });
+    }
+  };
   function drawWalker() {
     const svg = $('svgWalker');
     if (!svg) return;
