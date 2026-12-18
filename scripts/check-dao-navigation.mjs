@@ -29,12 +29,17 @@ try {
   await gallery.waitFor({state:'hidden'});
   await page.close();
   const core=['nested-spheres-carry','observer-marks','crt','work-chip-light-and-mask','instrument-carry','instrument-pulse','lineage-joined-lineage-globe','spectral-fold','wordcel-square','dao-dict-solari','claims-review','paper-10-steps','framework-harmonic','paper-giza-dawn-03','paper-44','work-film-root-2d-fluid-inversion-first-redrawing',data.at(-1).id];
-  const queue=process.argv.includes('--all')?[...data]:data.filter(x=>core.includes(x.id)||x.id.includes('draft-55')||x.id.startsWith('sun-'));
+  const folio=process.argv.includes('--folio');
+  const queue=folio?data.filter(x=>x.href.includes('/archive/cards/')):process.argv.includes('--all')?[...data]:data.filter(x=>core.includes(x.id)||x.id.includes('draft-55')||x.id.startsWith('sun-'));
   const total=queue.length;
   let checked=0,stepped=0;
   async function worker(){
     const p=await ctx.newPage();
     p.setDefaultTimeout(10000);
+    if(folio)await p.route('**/cards/*.json',async route=>{
+      await new Promise(resolve=>setTimeout(resolve,250));
+      await route.continue();
+    });
     p.on('pageerror',e=>errors.push([p.url(),e.message]));
     while(queue.length){
       const item=queue.shift();
@@ -44,6 +49,10 @@ try {
         const root=p.locator('dao-browser');
         const dialog=root.locator('dialog[open]');
         await root.locator('#rail button').first().waitFor();
+        if(item.href.includes('/archive/cards/')){
+          if(folio)await p.setViewportSize({width:385,height:800});
+          await p.locator('#page .card,#scale .card').first().waitFor({state:'attached'});
+        }
         if(item.film)await p.waitForFunction(()=>document.querySelector('video')?.readyState>0);
         await root.locator('#rail [data-level=Variations]').click();
         const links=await dialog.locator('.tile').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));

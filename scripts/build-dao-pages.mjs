@@ -125,6 +125,11 @@ for (const route of pages) {
     });
     function seek(t)`);
   }
+  if (route.includes('/archive/cards/')) {
+    // A resize can arrive while the deck JSON is in flight, both from
+    // viewport changes and when the navigation rail takes its space.
+    html = html.replace('function render() {','function render() { if (!state.deck?.length) return;');
+  }
   if (route.includes('/archive/cards/') && html.includes('enter({ one:n, block:null });')) {
     html = html.replace('function openCard(n, fromEl)', `window.daoFrames = () => {
       const cards = state.deck || [];
