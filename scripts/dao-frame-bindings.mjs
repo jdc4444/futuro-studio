@@ -2,6 +2,54 @@
 // distinctive declaration shared by copies of the same historical player.
 // Do not try to reproduce their geometry or advance by simulated keypresses.
 const bindings = [
+  ['let prog = 0; // 0 .. 1 normalized progress through the bolt', `
+    count:9,index:Math.round(prog*8),label:i=>'Step '+i,seek(i){
+      playing=false;prog=i/8;hold=0;document.getElementById('playBtn').textContent='Play';
+    }`],
+  ['const PREPARED = BUNDLE.epochs.map((ep, idx) => {', `
+    count:PREPARED.length,index:epochIdx,
+    label:i=>PREPARED[i].label||'Epoch '+(i+1),seek(i){epochIdx=i;syncUI()}`],
+  ['const SPAN = 64, PERIOD = 68; // 64 zigzag stations', `
+    count:PERIOD,index:clock.sample(PERIOD),label:i=>'Beat '+(i+1),
+    seek(i){setPlay(false);phase=0;clock.set(i);draw()}`],
+  ['function selectStage(i) {\n    st.idx = i;', `
+    count:STAGES.length,index:st.idx,label:i=>'Stage '+(i+1),seek:i=>selectStage(i)`],
+  ['function choose(i){index=(i+entries.length)%entries.length;zoom=1;', `
+    count:entries.length,index,label:i=>routes[i],seek(i){play(false);choose(i)}`],
+  ['function go(t, play) { turn = ((t % N) + N) % N;', `
+    count:N,index:turn,label:i=>'Turn '+i,seek(i){playing=false;go(i,false);draw()}`],
+  ['let u = 0, dir = 1, playing = true, target = null, chosen = shown.slice()', `
+    count:LAST+1,index:Math.round(u),label:i=>'Step '+i,
+    seek(i){playing=false;target=null;u=i;playBtn.textContent='▶';playBtn.setAttribute('aria-label','Play');draw(u)}`],
+  ['let beat = 0; // 0..5', `
+    count:beats.length,index:beat,label:i=>beats[i].title,seek(i){beat=i}`],
+  ['let tickA = 0;  // 0..8', `
+    count:9,index:tickA,label:i=>'Tick '+i,seek(i){
+      if(playing)document.getElementById('togglePlay').click();
+      tickA=0;regA=3;regB=1;pourDir=-1;
+      for(let j=0;j<i;j++)advanceStep();
+    }`],
+  ['let count = 0; // 0..64 on ONE single clock!', `
+    count:65,index:count,label:i=>'Tick '+i,seek(i){
+      playing=false;document.getElementById('playBtn').textContent='Play';count=i;
+    }`],
+  ['function step() {\n      count = count >= 16 ? 1 : count + 1;', `
+    count:16,index:count-1,label:i=>'Count '+(i+1),seek(i){
+      if(timer)document.getElementById('playBtn').click();
+      count=i+1;render();
+    }`],
+  ['function go(k){i=(k+steps.length)%steps.length;', `
+    count:steps.length,index:i,label:n=>'Step '+(n+1),seek:n=>go(n)`],
+  ['function swipeRow(delta) {\n        const d = delta > 0 ? 1 : -1;', `
+    count:currentFrame().keys.length,index:currentFrame().keys.indexOf(frontKey()),
+    label:i=>currentFrame().keys[i],seek(i){
+      playing=false;
+      const delta=i-currentFrame().keys.indexOf(frontKey());
+      for(let j=0;j<Math.abs(delta);j++)swipeRow(delta);
+    }`],
+  ['let days = 355, frac = 0, playing = true, morph = 0.0', `
+    count:365,index:days%365,label:i=>'Day '+(i+1),
+    seek(i){playing=false;days=i;frac=0;document.getElementById('playBtn').textContent='Play'}`],
   ['const stepTo = i => { show(i); held = 1;', `
     count:steps.length,index:k,label:i=>'Step '+(i+1),seek:i=>stepTo(i)`],
   ['const mod=n=>(n%6+6)%6', `
@@ -25,13 +73,32 @@ const bindings = [
       if(playing)document.getElementById('playBtn').click();
       tYears=i*19/235;
     }`],
-  ['function begin(nx){if(carryAt===null&&nV[nx]>5000)', `
+  ['const MAXS=10,CAPN=300000;', `
     count:MAXS,index:S-1,label:i=>'Step '+(i+1),seek(i){
-      if(playing)playBtn.click();
+      playing=false;
       build(i+1);S=i+1;dir=0;u=1;
     }`]
 ];
 export function bindArchivedFrames(html) {
+  // These machines can run forever. Offer the first 128 instructions,
+  // stopping early for a halted program, using the player's own transition.
+  if (html.includes('function advance(s,program) {')) {
+    const verse=html.includes('let app=parseVerse(english)');
+    const signature=verse?'function step(){last=s.pc;':'function tick(){s=advance(s,program);';
+    if(html.includes(signature))return html.replace(signature,`window.daoFrames=()=>{
+      const tape=${verse?'app.program':'program'};
+      const states=[${verse?'{...initial(0n,0n),pc:app.entry}':'saved'}];
+      while(states.length<=128){
+        const head=states[states.length-1];
+        if(!tape[head.pc]||tape[head.pc].op==='HALT')break;
+        states.push(advance(head,tape));
+      }
+      return {count:states.length,index:Number(s.t),label:i=>'Tick '+i,
+        seek(i){${verse?'pause();last=i?states[i-1].pc:null;':'stop();'}s=states[i];${verse?'draw':'render'}();}
+      };
+    };
+    `+signature);
+  }
   for (const [signature,body] of bindings) {
     if (html.includes(signature)) {
       return html.replace(signature,()=> 'window.daoFrames=()=>({'+body+'});\n'+signature);

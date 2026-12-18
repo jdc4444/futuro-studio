@@ -279,6 +279,9 @@ function pageInfo(){
   if(source?.citation && /^https:/.test(source.citation))reading.append(safeLink(source.citation,'Transcription source ↗'));
   for(const value of [source?.description,source?.note,d.reading.inspection?.note])if(typeof value==='string')reading.append(node('small',value));
 }
+window.daoFrames=()=>manifest?.count ? {
+  count:manifest.count,index:number-1,label:i=>'Page '+(i+1),seek:i=>go(i+1)
+}:null;
 async function go(n){
   if(!manifest||!Number.isInteger(n)||n<1||n>manifest.count){if(manifest)el('number').value=number;return;}
   const serial=++loadSerial, key=pageKey(n),current=book;
@@ -309,7 +312,7 @@ async function openBook(file){
   el('number').max=m.count;el('query').value='';el('results').replaceChildren();
   el('landmarks').replaceChildren(...m.landmarks.map(o=>button(o.page+' · '+o.title,()=>go(o.page).catch(fail))));
   const options=new URLSearchParams(location.hash.slice(1));
-  const linked=Number(options.get('page')),lens=options.get('lens');
+  const linked=Number(new URLSearchParams(location.search).get('frame') || options.get('page')),lens=options.get('lens');
   if(!m.demo && modes.some(([key])=>key===lens))mode=lens;
   await go(linked>=1&&linked<=m.count?linked:m.start||1);
 }

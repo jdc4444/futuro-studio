@@ -53,6 +53,7 @@ try {
           if(folio)await p.setViewportSize({width:385,height:800});
           await p.locator('#page .card,#scale .card').first().waitFor({state:'attached'});
         }
+        if(item.href.includes('/glyphs/reader/'))await p.waitForFunction(()=>window.daoFrames?.()?.count>0);
         if(item.film)await p.waitForFunction(()=>document.querySelector('video')?.readyState>0);
         await root.locator('#rail [data-level=Variations]').click();
         const links=await dialog.locator('.tile').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
@@ -74,6 +75,7 @@ try {
           }
           await frames.nth(1).click();
           await dialog.waitFor({state:'hidden'});
+          if(item.href.includes('/glyphs/reader/'))await p.waitForFunction(()=>window.daoFrames().index===1);
           const index=await p.evaluate(()=>window.daoFrames?.()?.index);
           if(index!=null)assert.equal(index,1);
           stepped++;
