@@ -2,6 +2,19 @@
 // distinctive declaration shared by copies of the same historical player.
 // Do not try to reproduce their geometry or advance by simulated keypresses.
 const bindings = [
+  ['let count = 0; // 0..8\n    let playing = false;', `
+    count:9,index:count,label:i=>i===8?'8 · Carry':'Count '+i,seek(i){
+      playing=false;count=i;document.getElementById('playBtn').textContent='Play';
+    }`],
+  ['function bump(delta) {\n      prevN = N;\n      N = (N + delta) % 10000;', `
+    count:71,sampled:true,
+    values:[...Array.from({length:65},(_,i)=>i),99,100,999,1000,9998,9999],
+    get index(){return this.values.indexOf(N)},label(i){return 'Count '+this.values[i]},
+    seek(i){
+      auto=false;autoAcc=0;autoBtn.textContent='Auto';
+      prevN=N;N=this.values[i];
+      flashTimer=1;updateReadout();draw();
+    }`],
   ['let prog = 0; // 0 .. 1 normalized progress through the bolt', `
     count:9,index:Math.round(prog*8),label:i=>'Step '+i,seek(i){
       playing=false;prog=i/8;hold=0;document.getElementById('playBtn').textContent='Play';

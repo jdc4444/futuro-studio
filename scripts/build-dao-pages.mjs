@@ -145,7 +145,7 @@ for (const route of pages) {
     };
     function openCard(n, fromEl)`);
   }
-  if (/\/(41|42|43|44)\/index\.html$/.test(route) && html.includes('function go(n,auto=false)')) {
+  if ((/\/(41|42|43|44)\/index\.html$/.test(route) || route.endsWith('/41-review-before/index.html')) && html.includes('function go(n,auto=false)')) {
     html = html.replace('function go(n,auto=false)', `window.daoFrames = () => ({
       count:chapters.length,index:step,label:i=>chapters[i][0],seek:i=>go(i)
     });
