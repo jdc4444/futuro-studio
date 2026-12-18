@@ -52,6 +52,11 @@ try {
         if(item.href.includes('/archive/cards/')){
           if(folio)await p.setViewportSize({width:385,height:800});
           await p.locator('#page .card,#scale .card').first().waitFor({state:'attached'});
+          if(/draft-(1[789]|2[0-3])-/.test(item.href)){
+            await p.locator('#g-cards button').filter({hasText:/^mixed$/i}).click();
+            const refs=await p.locator('#scale .card').evaluateAll(cards=>cards.map(c=>c.dataset.ref));
+            assert.deepEqual(refs,['day-one/still/0','day-one/still/1','siberia-hills/credits']);
+          }
         }
         if(item.href.includes('/glyphs/reader/'))await p.waitForFunction(()=>window.daoFrames?.()?.count>0);
         if(item.film)await p.waitForFunction(()=>document.querySelector('video')?.readyState>0);
@@ -110,7 +115,9 @@ try {
     }
     await p.close();
   }
-  await Promise.all(Array.from({length:process.argv.includes('--all')?4:2},worker));
+  // WebKit windows share keyboard focus, including the Escape shortcut.
+  const workers=process.argv.includes('--webkit')?1:process.argv.includes('--all')?4:2;
+  await Promise.all(Array.from({length:workers},worker));
   console.log({covers:covers.length,versions:data.length,total,checked,stepped});
   if(errors.length){console.error(errors);process.exitCode=1}
 }finally{await browser.close()}

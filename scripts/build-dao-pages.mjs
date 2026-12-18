@@ -126,6 +126,9 @@ for (const route of pages) {
     function seek(t)`);
   }
   if (route.includes('/archive/cards/')) {
+    // Drafts 17–23 called the block selection "mixed". Both the player
+    // and the separate Frames preview must resolve it in the shared deck.
+    html = html.replaceAll('docOf("mixed")', '(docOf("mixed") ?? docOf("three-blocks"))');
     // A resize can arrive while the deck JSON is in flight, both from
     // viewport changes and when the navigation rail takes its space.
     html = html.replace('function render() {','function render() { if (!state.deck?.length) return;');
