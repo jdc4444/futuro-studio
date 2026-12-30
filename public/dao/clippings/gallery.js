@@ -5,9 +5,11 @@ let library = [], matches = [], shown = 0;
 
 function classify(block) {
   const dense = block.body.replace(/\s/g, '');
-  if (/^[01]+$/.test(dense)) return 'Binary';
+  if (/[01]/.test(dense) && /^[01|…→]+$/.test(dense)) return 'Binary';
   if (/^[.·•●○◉◌◦⦿∘⋅∙⠁-⣿]+$/u.test(dense)) return 'Dots';
-  return block.language && !/^(text|plaintext|plain|txt)$/i.test(block.language) ? 'Code' : 'Text';
+  if (block.language && !/^(text|plaintext|plain|txt)$/i.test(block.language)) return 'Code';
+  // Dot diagrams can include axes, arrows and labels.
+  return /[○●•].*[○●•]/u.test(dense) ? 'Dots' : 'Text';
 }
 function validLibrary(data) {
   if (data?.version !== 1 || !Array.isArray(data.blocks) || !data.blocks.every(b =>
@@ -145,8 +147,10 @@ async function start() {
     if (remote && !disconnect) {
       const link = $('private-link');
       link.href = remote + '/dao/clippings/'; link.hidden = false;
-      location.replace(link.href);
-      return;
+      if (incoming) {
+        location.replace(link.href);
+        return;
+      }
     }
   }
   try { imported = await loadSaved() || []; } catch {}

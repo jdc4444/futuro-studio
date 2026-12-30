@@ -93,7 +93,7 @@ button:disabled {
   cursor: default;
   pointer-events: none;
 }
-button svg {
+button svg, .dock-btn svg {
   width: 18px;
   height: 18px;
   fill: none;
@@ -311,7 +311,7 @@ body.browsing #dao-search::placeholder {
   min-height: 32px;
 }
 
-/* ── Primary 4-Icon Matte Bottom Dock (unburied lower-left grid, zero border/box) ── */
+/* ── Primary bottom dock ── */
 .dock {
   position: fixed;
   z-index: 60;
@@ -326,6 +326,8 @@ body.browsing #dao-search::placeholder {
   background: transparent;
 }
 .dock-btn {
+  display: grid;
+  place-items: center;
   min-width: 56px;
   min-height: 48px;
   color: #b8b9b4;
@@ -342,6 +344,7 @@ body.browsing .dock {
 
 @media (max-width: 650px) {
   .dock {
+    grid-auto-columns: minmax(0, 1fr);
     left: 0;
     right: 0;
     bottom: 0;

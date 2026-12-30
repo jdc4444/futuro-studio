@@ -40,7 +40,6 @@ article{border:1px solid var(--line);border-radius:10px;background:var(--surface
 .copy:hover{color:var(--ink)}
 .copy.copied{color:var(--ok)}
 pre{margin:0;padding:6px 16px 14px;max-height:23rem;overflow:auto;white-space:pre;tab-size:4;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--code-ink)}
-article[data-kind="Text"] pre{white-space:pre-wrap;overflow-wrap:anywhere}
 code{font:inherit}
 footer{border-top:1px solid var(--line-soft);color:var(--mute);padding-block:10px;font-size:.79rem;overflow-wrap:anywhere}
 footer a{text-underline-offset:3px}

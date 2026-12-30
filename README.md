@@ -19,14 +19,14 @@ touching the gate or the wheel handler in `app/pilot/pilot-projects.tsx`.
 
 The code-brackets icon in the Dao dock opens `/dao/clippings/`. Cards preserve the text of each Markdown fence and link to its source when available. Search and the Binary, Dots, Code and Text filters work together. Import merges a Dao clippings JSON file into the current browser. Clear imports removes that copy.
 
-The public starter catalog contains the Way example. Personal catalogs belong outside the Pages checkout. The indexer uses Python 3.14 or later and `markdown-it-py` (4.x). It reads active and archived Codex chats, including compressed rollouts awaiting projection into the history database. For example:
+The public catalog is a reviewed selection of expressions from Dao and Geometry of Nothing. It keeps the original spacing, uses topic labels and omits chat links and personal metadata. Personal catalogs belong outside the Pages checkout. The indexer uses Python 3.14 or later and `markdown-it-py` (4.x). It reads active and archived Codex chats, including compressed rollouts awaiting projection into the history database. For example:
 
 ```sh
 python3 scripts/dao-clippings.py --codex ~/.codex --device MacBook > ~/clippings.json
 python3 scripts/dao-clippings.py --chatgpt ~/Downloads/conversations.json --merge ~/clippings.json > ~/all-clippings.json
 ```
 
-The owner service in `scripts/serve-dao-clippings.py` reads an atomically replaced private catalog and serves it behind Tailscale Serve. It checks the owner identity and device addresses supplied by the private proxy. A personal gallery link can set its HTTPS origin in the URL fragment as `#archive=…`. The browser remembers that choice for later visits from the Dao dock. A paired browser opens the private viewer directly. Disconnect private archive switches it back to the public catalog.
+The owner service in `scripts/serve-dao-clippings.py` reads an atomically replaced private catalog and serves it behind Tailscale Serve. It checks the owner identity and device addresses supplied by the private proxy. A personal gallery link can set its HTTPS origin in the URL fragment as `#archive=…` and open the private viewer. Later visits from the Dao dock open the public gallery with an **Open private archive** link on that paired browser. **Disconnect private archive** in the private viewer removes the pairing.
 
 ## Dao glyph standard
 

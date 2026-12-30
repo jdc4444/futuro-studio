@@ -4,8 +4,1257 @@
     {
       "body": "Way Way Way Way embrace Way embrace embrace Way Way\nWay embrace Way Way embrace embrace embrace Way Way Way\nembrace Way embrace embrace Way Way Way embrace Way Way\nWay Way embrace embrace Way Way embrace embrace embrace embrace\nembrace Way Way embrace embrace embrace embrace embrace embrace Way\nWay embrace Way Way embrace embrace embrace\n",
       "language": "text",
-      "thread": "Only connect!",
-      "role": "Way"
+      "thread": "Only connect!"
+    },
+    {
+      "body": "             ○\n          ╱     ╲\n        ○         ●\n      ╱   ╲     ╱   ╲\n     ○     ●   ●     ○\n",
+      "language": "text",
+      "thread": "One dot, two states"
+    },
+    {
+      "body": "01000010 10100001 11010001 00101000 00111000\n",
+      "language": "text",
+      "thread": "Way · Binary"
+    },
+    {
+      "body": "const shell = Math.floor(word.length / 3);                      // 0, 1, 2... (nested sphere)\nconst xyz   = [2*b0 - 1, 2*b1 - 1, 2*b2 - 1].map(v => v * 2**shell);\n",
+      "language": "javascript",
+      "thread": "Nested spheres"
+    },
+    {
+      "body": "                    1  道生一\n                 ╱     ╲\n               ╱         ╲\n             10 ── +1 ──▶ 11\n           一生二         二生三\n                         ╱   ╲\n                       ⋯       ⋯\n                        三生萬物\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "the Way → one → two → three → all things\n   ↑                                │\n   └──────────── return ────────────┘\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "       1  2  3  4\n01     ●  ○  ○  ○\n10     ○  ●  ○  ○\n11     ○  ○  ●  ○\n00     ○  ○  ○  ●\n",
+      "language": "text",
+      "thread": "Four writes"
+    },
+    {
+      "body": "Way Way embrace one embrace two embrace begets one\nWay one embrace two embrace three embrace begets one three embrace two three embrace embrace\n",
+      "language": "text",
+      "thread": "Way · Two rules · 24 words"
+    },
+    {
+      "body": "Way Way embrace one embrace two embrace begets one\nWay Way one embrace embrace two embrace three embrace begets two three embrace one three embrace embrace\nWay Way one embrace two embrace embrace three embrace all embrace begets all one embrace two embrace\n",
+      "language": "text",
+      "thread": "Way · Rosetta · 43 words"
+    },
+    {
+      "body": "Way Way embrace one embrace two embrace begets one\nWay Way one embrace embrace two embrace three embrace begets one three embrace two three embrace embrace\n",
+      "language": "text",
+      "thread": "Way · Rosetta · 26 words"
+    },
+    {
+      "body": "○ → ● → ○\n",
+      "language": "text",
+      "thread": "One turn"
+    },
+    {
+      "body": "○ | ○○\n○ | ○●\n○ | ●○\n○ | ●●\n● | ○○\n",
+      "language": "text",
+      "thread": "One turn"
+    },
+    {
+      "body": "C (10) •           · D (11)\n       | \\\n       |   \\\nA (00) •─────• B (01)\n",
+      "language": "text",
+      "thread": "Branching"
+    },
+    {
+      "body": "light light light light light light shade shade shade\nlight light light light light light light shade shade shade\nlight light light light shade shade\nlight light light light light shade shade shade\nlight light light shade shade\n",
+      "language": "text",
+      "thread": "Way · Light and shade"
+    },
+    {
+      "body": "1111111100011011100110111001111111000111100111111000111111100011\n1111100011011100111100111111110001111001110011111110001111001110\n0111111100011110011111100011011100111001111111000111100111001110\n0111100111111100011110011100111111100011110011100111111100011110\n0111111000110111001110011111110001111001110011111110001111001111\n1100011110011111110001111001110011111110001111001111110001111001\n1100111111100011110011111100011011100111001111111000110111001101\n1100\n",
+      "language": "text",
+      "thread": "Way · Light and shade"
+    },
+    {
+      "body": "○ → ●                    {○, ●}                  ○ → ●                      [(○ → ● → ○) (○ → ● → ○)] = (○ → ● → ○)\nThe Dao gives rise to one.  One gives rise to two.  Two gives rise to three.  Three gives rise to all things.\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "○────────────────────────────●\n○────────●          ●────────○\n損       益          益       損\nloss    gain        gain    loss\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "             ○\n          ╱     ╲\n        ○         ●\n      ╱   ╲\n     ○     ●\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "others ───────── you ───────── me\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                         ○\n                      ╱     ╲\n                    ○         ●  ← 萬物 / “all things”\n                  ╱   ╲     ╱   ╲         “this teaching, here in me”\n                 ○     ●   ●     ○\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "pulse          0   1   2   3   4\nlower dot      ○   ●   ○   ●   ○\nhigher dot     ○   ○   ●   ●   ○\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "○ → ● → ○ → ● → ○     lower\n○ ──────→ ● ──────→ ○     higher\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "[(○ → ● → ○) (○ → ● → ○)] = (○ → ● → ○)\n          two turns below       one turn above\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "○ ─────────→ ●\nDao gives rise to one\n\n○       →       ●\n      gives     one\n     rise to\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "flowchart TD\n    dao((\"○ 道<br/>the Dao\"))\n    one((\"● 一<br/>one\"))\n    two((\"二<br/>two\"))\n    three((\"三<br/>three\"))\n    all[\"萬物<br/>all things\"]\n\n    dao -->|\"生 · gives rise to\"| one\n    one -->|\"生 · gives rise to\"| two\n    two -->|\"生 · gives rise to\"| three\n    three -->|\"生 · gives rise to\"| all\n\n    all -->|\"負 · carry on their backs\"| yin[\"陰<br/>yin\"]\n    all -->|\"抱 · hold in their arms\"| yang[\"陽<br/>yang\"]\n    yin --- breath[\"沖氣<br/>the blending of breath\"]\n    yang --- breath\n    breath -->|\"以為 · brings about\"| harmony[\"和<br/>harmony\"]\n\n    all -.-> people[\"人<br/>people\"]\n    people -->|\"之所惡 · what they dislike\"| names[\"孤 · 寡 · 不穀<br/>orphaned · bereft · unworthy\"]\n    rulers[\"王公<br/>kings and princes\"] -->|\"而以為稱 · yet take as their own titles\"| names\n\n    names -. \"the high take the low name\" .-> loss[\"損<br/>loss\"]\n    loss -->|\"或損之而益 · a thing may gain through loss\"| gain[\"益<br/>gain\"]\n    gain -->|\"或益之而損 · a thing may lose through gain\"| loss\n\n    people -->|\"人之所教 · what others teach\"| saying[\"強梁者不得其死<br/>The violent do not meet a natural death.\"]\n    speaker((\"我 · 吾<br/>I\"))\n    speaker -->|\"我亦教之 · I too teach this\"| saying\n    saying -->|\"吾將以為教父 · I take this as the foundation of my teaching\"| speaker\n\n    saying -. \"your wider reading of «this»\" .-> dao\n",
+      "language": "mermaid",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "flowchart TD\n    dao((\"○\"))\n    one((\"●\"))\n    dao -->|\"道生一 · The Dao gives rise to one\"| one\n\n    subgraph bit[\"One dot in two states\"]\n        direction LR\n        open((\"○\")) <-->|\"二生三 · Two gives rise to three<br/>the flip itself\"| filled((\"●\"))\n    end\n\n    one -->|\"一生二 · One gives rise to two\"| bit\n\n    subgraph turns[\"Two turns at this scale\"]\n        direction LR\n        first[\"○ → ● → ○\"] ~~~ second[\"○ → ● → ○\"]\n    end\n\n    bit -->|\"三生萬物 · Three gives rise to all things\"| turns\n\n    first -->|\"one flip above\"| out[\"○ → ●\"]\n    second -->|\"one flip above\"| back[\"● → ○\"]\n    out --- whole[\"○ → ● → ○\"]\n    back --- whole\n    whole -->|\"one whole turn at the next scale\"| more[\"…\"]\n",
+      "language": "mermaid",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                      1  The Dao gives rise to one.\n                   ╱     ╲\n                 ╱         ╲\n               10 ── +1 ──▶ 11\n                │            │\n   One gives rise to two.    Two gives rise to three.\n                           ╱   ╲\n                         ⋯       ⋯\n                   Three gives rise to all things.\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "               ○\n         ○           ●\n      ○     ●     ●     ○\n     ○ ●   ● ○   ● ○   ○ ●\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "○ ○\n○ ●\n● ○\n● ●\n○ ○\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                    1\n                 ╱     ╲\n               10 ────→ 11\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "whole count     000    001    010    011    100\nlowest pair      00     01     10     11     00\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "next place     ○      ○      ○      ○      ●\nthis pair     ○○  →  ○●  →  ●○  →  ●●  →  ○○\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "○ → ● → ●○ → ●● → ●○○\n0   1    2     3      4\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                       道\n                     the Dao\n   ┌───────────────────┴───────────────────┐\n   道生一，一生二，二生三，三生萬物。\n\n next place    ○      ○      ○      ○      ●\n this pair    ○○  →  ○●  →  ●○  →  ●●  →  ○○\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "○ ⇄ ●\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                       道\n                     the Dao\n   ┌───────────────────┴───────────────────┐\n       道生一，一生二，二生三，三生萬物。\n\n next place    ○      ○      ○      ○      ●\n this pair    ○○  →  ○●  →  ●○  →  ●●  →  ○○\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "tick 2       1[0]\ntick 4       1[00]\ntick 8       1[000]\ntick 16      1[0000]\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "upper    ○   ○   ●   ●   ○\nlower    ○   ●   ○   ●   ○\ntick     0   1   2   3   4\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "The Way gives rise to one, one to two, two to three, three to all things.\n   ▲                                                               │\n   └────────────────── one whole turn counts as one ────────────────┘\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                   沖氣                 以為和\n               mingle breath      thereby make harmony\n\nnext place       ○ ────────────────────→ ●\n                                         ↑\nthis place       ○ ──────→ ● ──────────→ ○\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                 1                 one\n              ╱     ╲\n      append 0       append 1\n           ╱           ╲\n         10 ─── +1 ───▶ 11\n         two           three\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                         The Dao gives rise to one.\n                                    ○\n                                 ╱     ╲\n                               ╱         ╲\n       One gives rise to two. ○ ────────▶ ● Two gives rise to three.\n                                        ╱   ╲\n                                      ⋯       ⋯\n                             Three gives rise to all things.\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                 ●\n[△]  :=       ╱   ╲\n           [△] ──→ [△]\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                      1\n                 ╱       ╲\n               10 ──────→ 11\n             ╱   ╲       ╱   ╲\n           100 → 101   110 → 111\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "     others teach        I too teach\n            ○             ●\n               ╲       ╱\n                   ○\n                ╱     ╲\n              ○         ●\n            ╱   ╲\n           ○     ●\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "○○  →  ○●  →  ●○  →  ●●  →  ○○\n0      1      2      3      0\n                            ↑\n                          carry\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                       道\n                    the Dao\n  ┌────────────────────┴────────────────────┐\n  道  生  一， 一  生  二， 二  生  三， 三  生  萬物。\n  ○○  →  ○●   →   ●○   →   ●●   →   ○○\n                                     ●\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "The Way gives rise to one, one to two, two to three, three to all things\n   ▲                                                              │\n   └────────────────────────── return ────────────────────────────┘\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "start    ○ | ○○\n1 tick   ○ | ○●\n2 ticks  ○ | ●○\n3 ticks  ○ | ●●\n4 ticks  ● | ○○\n",
+      "language": "text",
+      "thread": "One turn"
+    },
+    {
+      "body": "○ at A  ──one tick──▶  ● at B  ──one tick──▶  ○ at A\n",
+      "language": "text",
+      "thread": "One turn"
+    },
+    {
+      "body": "○ → ● → ○     empty → full → empty\n● → ○ → ●     full → empty → full\n",
+      "language": "text",
+      "thread": "One turn"
+    },
+    {
+      "body": "                   one face\n                 ╱          ╲\n                ○            ●\n              ╱   ╲        ╱   ╲\n             ○     ●      ○     ●\n            00    01     10    11\n             A     B      C   middle\n",
+      "language": "text",
+      "thread": "One turn"
+    },
+    {
+      "body": "00  ── half-flip ──  superposition of 00 and 01  ── half-flip ──  01\n○○                                                               ○●\n",
+      "language": "text",
+      "thread": "One turn"
+    },
+    {
+      "body": "  1111     the last patch fills\n1|0000     one whole surface counted; the next pass begins\n",
+      "language": "text",
+      "thread": "One turn"
+    },
+    {
+      "body": "count    1    10    11    100    101    110    111    1000   …\nword     ∅     0     1     00     01     10     11     000   …\n",
+      "language": "text",
+      "thread": "One turn"
+    },
+    {
+      "body": "              center dot     three small bits\ntick 7            ○                111\ntick 8            ●                000\ntick 9            ●                001\n",
+      "language": "text",
+      "thread": "One turn"
+    },
+    {
+      "body": "distance from seed     8   4   2   1\n\ntick 7                 ○   ●   ●   ●\ntick 8                 ●   ○   ○   ○\ntick 9                 ●   ○   ○   ●\n",
+      "language": "text",
+      "thread": "One turn"
+    },
+    {
+      "body": "count     1    10    11    100    101    110    111    1000    1001\nword      ∅     0     1     00     01     10     11     000     001\n",
+      "language": "text",
+      "thread": "One turn"
+    },
+    {
+      "body": "○ ●\n↓ ↓   one tick\n● ○   HALT\n",
+      "language": "text",
+      "thread": "One turn"
+    },
+    {
+      "body": "verse                             assembly    binary       count in A\nThe Way gives rise to one.        GIVE A 2    010000101    ○  → ●\nOne gives rise to two.            GIVE A 3    010000111    ●  → ●○\nTwo gives rise to three.          GIVE A 4    010001001    ●○ → ●●\nThree gives rise to all things.   GIVE A 1    010000011    ●● → ●○○\n",
+      "language": "text",
+      "thread": "Way · Assembly"
+    },
+    {
+      "body": "TAKE A 699 679    10000110010010100110011000111010011\nGIVE A 786        0100011101000001101\nGIVE B 2          011000101\n",
+      "language": "text",
+      "thread": "Way · Assembly"
+    },
+    {
+      "body": "GIVE A 2    010000101\nHALT        00\n",
+      "language": "text",
+      "thread": "Way · Assembly"
+    },
+    {
+      "body": "● │ every instruction bit of the program that just ran\n",
+      "language": "text",
+      "thread": "Way · Assembly"
+    },
+    {
+      "body": "start       ○ ● ● ○\ncombine     ● ○ ● ○\nresult      ● ● ○ ○\n\nresult      ● ● ○ ○\ncombine     ● ○ ● ○    ← same figure again\nback        ○ ● ● ○\n",
+      "language": "text",
+      "thread": "Way · Assembly"
+    },
+    {
+      "body": "                         pit 1    pit 2      hand\nbefore sowing              ·        ●        ●●\nafter the first seed       ●        ●         ●\nafter the last seed        ●        ●●        ·\npick up from pit 2         ●        ·         ●●\n",
+      "language": "text",
+      "thread": "Seeds and counting"
+    },
+    {
+      "body": "total seeds       pit 1    pit 2    pit 3\n     0              ·        ·        ·\n     1              ●        ·        ·\n     2              ·        ●●       ·\n     3              ●        ●●       ·\n     4              ·        ●        ●●●\n",
+      "language": "text",
+      "thread": "Seeds and counting"
+    },
+    {
+      "body": "beat            1   2   3   4  │  5   6   7   8\nstroke          |   |   |   |  │  |   |   |   |\ncounter         1  10  11 100  │ 101 110 111 1000\nafter first 1   ε   0   1  00  │  01  10  11  000\n",
+      "language": "text",
+      "thread": "Seeds and counting"
+    },
+    {
+      "body": "                    higher dot     three dots\n7                       ○            ● ● ●\n8                       ●            ○ ○ ○\n",
+      "language": "text",
+      "thread": "Seeds and counting"
+    },
+    {
+      "body": "   4      2\n 0100   0010\n",
+      "language": "text",
+      "thread": "Seeds and counting"
+    },
+    {
+      "body": "E runs any encoded machine on its input.     universal\nE reads S and compiles it into E.            self-compiling\nThe rebuilt E can do both again.             the loop closes\n",
+      "language": "text",
+      "thread": "Way · Reconstruction"
+    },
+    {
+      "body": "count  →  the word that count spells  →  \"is this me?\"\n",
+      "language": "text",
+      "thread": "Way · Reconstruction"
+    },
+    {
+      "body": "count     1, 2, 3, 4, 5            (a tally, never read as a word)\npackets   five, prepared by the surrounding JavaScript  →  \"is this me?\"\n",
+      "language": "text",
+      "thread": "Way · Reconstruction"
+    },
+    {
+      "body": "●○●           locates a region\n●○● ○●●       locates a region inside it\n●○● ○●● ●○○   locates a region inside that\n",
+      "language": "text",
+      "thread": "Words and paths"
+    },
+    {
+      "body": "                 start     one tick     two ticks\nnext place         ○           ○            ●\nthis place         ○           ●            ○\n",
+      "language": "text",
+      "thread": "Words and paths"
+    },
+    {
+      "body": "                         child\n                       ○       ●\nparent          ○      3       1\n                ●      1       3\n",
+      "language": "text",
+      "thread": "Words and paths"
+    },
+    {
+      "body": "○ → ○ → ●       3 × 1 = 3 paths\n○ → ● → ●       1 × 3 = 3 paths\n                         6 paths\n",
+      "language": "text",
+      "thread": "Words and paths"
+    },
+    {
+      "body": "             tick 1   tick 2   tick 3   tick 4\nword 01         ●        ○        ○        ○\nword 10         ○        ●        ○        ○\nword 11         ○        ○        ●        ○\nword 00         ○        ○        ○        ●\n",
+      "language": "text",
+      "thread": "Words and paths"
+    },
+    {
+      "body": "abaab + aba = abaababa\n",
+      "language": "text",
+      "thread": "Words and paths"
+    },
+    {
+      "body": "●○○ ───── ●○●\n │  ╲   ╱  │\n │    ×    │\n │  ╱   ╲  │\n●●○ ───── ●●●\n",
+      "language": "text",
+      "thread": "Words and paths"
+    },
+    {
+      "body": "○○○  →  ●○○  →  ●○●  →  ●●●\n         Y       V       H\n",
+      "language": "text",
+      "thread": "Words and paths"
+    },
+    {
+      "body": "○○○    ○○●    ○●○    ●○○    ●○●\n",
+      "language": "text",
+      "thread": "Words and paths"
+    },
+    {
+      "body": "0 → 1 → 2 → 3 → 4\n0 → 1 → 2     → 4\n0 → 1     → 3 → 4\n0     → 2 → 3 → 4\n0     → 2     → 4\n",
+      "language": "text",
+      "thread": "Words and paths"
+    },
+    {
+      "body": "center ──r── face center ──r── · ──r── cube corner\n                         └──── h = 2r ────┘\n",
+      "language": "text",
+      "thread": "Nested spheres"
+    },
+    {
+      "body": "tick       0    1    2    3    4    5    6    7    8\nbits      000  001  010  011  100  101  110  111  000\nh/r        0    0    0    1    0    1    1    2    0\n",
+      "language": "text",
+      "thread": "Nested spheres"
+    },
+    {
+      "body": "point  →  line segment  →  square  →  cube  →  tesseract\n  1            2              4         8          16 dots\n",
+      "language": "text",
+      "thread": "Nested spheres"
+    },
+    {
+      "body": "next place     ○           ●\n                           ↑\nthis place     ○  →  ●  →  ○\n",
+      "language": "text",
+      "thread": "Nested spheres"
+    },
+    {
+      "body": "63  既濟  Already across       64  未濟  Not yet across\n\n        ━━ ━━                        ━━━━━\n        ━━━━━                        ━━ ━━\n        ━━ ━━                        ━━━━━\n        ━━━━━                        ━━ ━━\n        ━━ ━━                        ━━━━━\n        ━━━━━                        ━━ ━━\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "41  Decrease     ●○○  ○●●     Mountain over Lake     Netzach over Chesed\n                      ↕\n42  Increase     ●●○  ○○●     Wind over Thunder      Hod over Gevurah\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "                    form 41             form 42\n                 before   after      before   after\n\nline 6 · top        ○   →   ●           ●       ●\nline 5              ○       ○           ●       ●\nline 4              ○       ○           ●   →   ○\n\nline 3              ●   →   ○           ○       ○\nline 2              ●       ●           ○       ○\nline 1 · bottom     ●       ●           ○   →   ●\n\nhexagram           11      41          12      42\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "             waxing ↓                  waning ↓\n\n 2  Earth    ○○○○○○           1  Heaven   ●●●●●●\n24  Return   ○○○○○●          44           ●●●●●○\n19           ○○○○●●          33           ●●●●○○\n11           ○○○●●●          12           ●●●○○○\n34           ○○●●●●          20           ●●○○○○\n43           ○●●●●●          23           ●○○○○○\n 1  Heaven   ●●●●●●           2  Earth    ○○○○○○\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "             outer   inner\n41 · 損        100     011\n42 · 益        110     001\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "                       outer    inner\n42 · Increase          ●●○      ○○●       110 | 001\n43 · Breakthrough      ○●●      ●●●       011 | 111\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "40 · Release       001 | 010\n      reverse outer, add inward\n41 · Decrease      100 | 011\n      reverse the whole figure\n42 · Increase      110 | 001\n      reverse outer, add inward\n43 · Breakthrough  011 | 111\n      reverse the whole figure\n44 · Encounter     111 | 110\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "                    outer   inner\n41 · Decrease       ●○○     ○●●\n42 · Increase       ●●○     ○○●\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "44 · Encounter      111 | 110\n45 · Gathering      011 | 000\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "        41  損  Decrease                    42  益  Increase\n\n  6           ●                                   ●\n  5           ○  “a tortoise worth ten peng”      ●  ← solid from 2\n  4           ○                                   ○\n  3           ○                                   ○\n  2           ●                                   ○  ← words from 5\n  1           ●                                   ●\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "41  Decrease     Lake    Thunder    Earth    Mountain\n42  Increase             Thunder    Earth    Mountain    Wind\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "place       1   2   3   4   5   6\nhexagram 1  ●   ●   ●   ●   ●   ●\n                                ↑\n                               上九\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "       41 損 Decrease       42 益 Increase\n\n  6      ━━━━━               ━━━━━\n  5      ━━ ━━               ━━━━━\n  4      ━━ ━━               ━━ ━━\n  3      ━━ ━━               ━━ ━━\n  2      ━━━━━               ━━ ━━\n  1      ━━━━━               ━━━━━\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "41  ● ○ ○ ○ ● ●\n42  ● ● ○ ○ ○ ●    turn 41 upside down\n43  ○ ● ● ● ● ●    open line 6, fill lines 3 and 2\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "              upper       lower\n42  Increase   ● ● ○       ○ ○ ●\n                 ↕         fill\n43  Breakthrough ○ ● ●     ● ● ●\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "           1 乾       2 坤       3 屯\n           Qián       Kūn       Zhūn\n\nline 6       ●          ○          ○\n     5       ●          ○          ●\n     4       ●          ○          ○\n\n     3       ●          ○          ○\n     2       ●          ○          ○\n     1       ●          ○          ●\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "                         52 艮 · Mountain      53 漸 · Gradual progress\n\nupper three lines            ● ○ ○        →        ● ● ○\n                             Mountain              Wind\n                             Netzach               Hod\n\nlower three lines            ● ○ ○        →        ● ○ ○\n                             Mountain              Mountain\n                             Netzach               Netzach\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "Chesed     ○ ● ●    Lake\nGevurah    ○ ○ ●    Thunder     middle flips\nTiferet    ● ○ ●    Fire        top flips\nNetzach    ● ○ ○    Mountain    bottom flips\nHod        ● ● ○    Wind        middle flips\nYesod      ○ ● ○    Water       top flips\nMalkhut    ○ ○ ○    Earth       middle flips\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "                 Netzach       Hod\nupper three       ● ○ ○   →   ● ● ○\nlower three       ● ○ ○       ● ○ ○\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "41  損  Decrease       42  益  Increase\n\n    ━━━━━                 ━━━━━\n    ━━ ━━                 ━━━━━\n    ━━ ━━                 ━━ ━━\n    ━━ ━━                 ━━ ━━\n    ━━━━━                 ━━ ━━\n    ━━━━━                 ━━━━━\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "three lose one          one finds a companion\n       ╲                       ╱\n                a pair\n",
+      "language": "text",
+      "thread": "Book of Changes"
+    },
+    {
+      "body": "carry ○    ○○○   ○●●   ●○●   ●●○\ncarry ●    ○○●   ○●○   ●○○   ●●●\n",
+      "language": "text",
+      "thread": "Carry and branching"
+    },
+    {
+      "body": "global tick       0        1        2        3\nparent           ○○●  →   ○●○  →   ●○○  →   ●●●\nfirst child                ○○●  →   ○●○  →   ●○○\nits first child                     ○○●  →   ○●○\n",
+      "language": "text",
+      "thread": "Carry and branching"
+    },
+    {
+      "body": "tick    3       4           5       6            7\nshape   home    first out   home    second out   home\nbits    011     100         101     110          111\n",
+      "language": "text",
+      "thread": "Carry and branching"
+    },
+    {
+      "body": "0   Way                        ->  empty (nothing)\n1   (Way Way)                  ->  one    — AND literally IS True / K:   (1 a b  ->  a)\n2   (Way (Way Way))            ->  two    — AND literally IS S-branch:   (2 a b  ->  (Way b) (a b))\n3   (Way (Way (Way Way)))      ->  three  — AND literally IS False:      (3 a b  ->  b, opposite of 1!)\n4   (Way (Way (Way (Way Way)))) -> count 4 ...\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "Way Way       a b  ──▶  a\nWay (Way a)   b c  ──▶  (a c) (b c)\nWay (Way a b) _ c  ──▶  (c a) b\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "Way ──▶ one ──▶ two ──▶ three ──▶ all_things\n                                      │\n                                      ▼\n                                 all_things: carry(0), embrace(1), blend() ──▶ harmony\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "Way shade                                           = embrace light shade\nWay (embrace shade thing)                           = embrace light thing\nWay (embrace light thing)                           = embrace shade (Way thing)\n\ntitle (embrace light shade)                         = shade\ntitle (embrace shade thing)                         = embrace (title thing) shade\ntitle (embrace light thing)                         = embrace (title thing) light\n\nembrace one thing                                   = thing\nembrace (embrace two thing) others                  = thing\nembrace (embrace (embrace three thing) others) it   = embrace (embrace thing it) (embrace others it)\n\nblend shade                                         = one\nblend (embrace thing shade)                         = embrace (embrace (blend thing) three) two\nblend (embrace thing light)                         = embrace three (embrace two (blend thing))\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "1 -> one                                (Identity)\n2 -> (three two)                        (False / 0)\n3 -> (three (two one))\n4 -> two                                (True / K)\n5 -> (three (two (three two)))\n6 -> (three two)\n7 -> (three (two (three (two one))))\n8 -> three                              (Universal / S)\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "1  11111000  1  1  11111000  1  11100  11111000  11100\n(     S      (  (     S      (    K       S    ))  K  ))\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "Start:   Way\nTick 1:  ((Way ((Way Way) Way)) Way)                                          -> 1\nTick 2:  ((Way Way) ((Way ((Way Way) Way)) Way))                              -> 10\nTick 3:  ((Way ((Way Way) Way)) ((Way ((Way Way) Way)) Way))                  -> 11\nTick 4:  ((Way Way) ((Way Way) ((Way ((Way Way) Way)) Way)))                  -> 100\n...\nTick 8:  ((Way Way) ((Way Way) ((Way Way) ((Way ((Way Way) Way)) Way))))      -> 1000\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "((Way Way) ((Way Way) ((Way Way) ((Way Way) ((Way ((Way Way) Way))\n  ((Way Way) ((Way Way) ((Way Way) ((Way ((Way Way) Way))\n    ((Way ((Way Way) Way)) ((Way ((Way Way) Way))\n      ((Way Way) ((Way Way) ((Way ((Way Way) Way)) Way))))))))))))))\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "((Way Way) ((Way Way) ((Way Way) ((Way Way) ((Way ((Way Way) Way)) Way)))))\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "Way Way y z         ->  y\nWay (Way u) y z     ->  (y z) (u z)\nWay (Way u v) y z   ->  (z u) v\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "K  a  b   ──▶   a\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "S  a  b  c   ──▶   (a c) (b c)\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "(Way Way)  a  b   ──▶   a\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "Way (Way a)  b  c   ──▶   (a c) (b c)\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "Way (Way a b)  _  c   ──▶   (c a) b\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "(((Way (Way ((Way (Way (Way Way))) Way))) ((Way (Way (Way Way))) Way))\n ((Way (Way ((Way Way) (Way (Way ((Way (Way Way)) ((Way Way) ((Way (Way (Way Way))) Way))))))))\n  ((Way (Way ((Way Way) (Way Way))))\n   ((Way (Way ((Way Way) (Way (Way ((Way (Way Way)) ((Way Way) (Way (Way (Way Way))))))))))\n    ((Way (Way ((Way Way) (Way Way))))\n     ((Way (Way ((Way Way) (Way (Way ((Way Way) (Way Way)))))))\n      ((Way (Way ((Way (Way (Way Way))) Way))) ((Way (Way (Way Way))) Way))))))))\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "(Way (Way ((Way (Way ((Way Way) Way))) ((Way (Way ((Way Way) Way))) (Way Way)))))\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "Way  →  (Way Way)  →  (Way (Way Way))  →  (Way (Way (Way Way)))  →  …\n\nWay Way       a b  →  a\nWay (Way a)   b c  →  (a c) (b c)\nWay (Way a b) c d  →  (d a) b\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "a  →  (Way a)\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "one gives rise to embrace Way one\n\nembrace embrace embrace Way Way one two gives rise to one\nembrace embrace embrace Way embrace Way one two three gives rise to embrace embrace one three embrace two three\nembrace embrace embrace Way embrace embrace Way one two three all gives rise to embrace embrace all one two\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "Way\none gives rise to Way one embrace\n\nWay Way embrace one embrace two embrace gives rise to one\nWay Way one embrace embrace two embrace three embrace gives rise to one three embrace two three embrace embrace\nWay Way one embrace two embrace embrace three embrace all embrace gives rise to all one embrace two embrace\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "Way\none begets Way one embrace\n\nWay Way embrace one embrace two embrace begets one\nWay Way one embrace embrace two embrace three embrace begets one three embrace two three embrace embrace\n",
+      "language": "text",
+      "thread": "Way · Rosetta"
+    },
+    {
+      "body": "next scale     ○           ●\n                          ↑\nthis bit       ○  →  ●  →  ○\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "next scale   ○     ○     ●\n                         ↑\nthis bit     ○  →  ●  →  ○\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "count       0   1   2   3   4\nnext scale  ○   ○   ○   ○   ●\ntwo bits    ○○  ○●  ●○  ●●  ○○\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "…●●●  →  …○○○  →  …○○●\nall full    zero      one\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "…●●●  →  …○○○  →  …○○●\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "○ ○ ○\n○ ● ●\n● ○ ●\n● ● ○\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "○○○ → ●○○ → ●●○\neven   odd   even\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "…●●● ──time──▶ …○○○ ──time──▶ …○○●\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "small bit    ○ → ● → ○ → ● → ○\nlarger bit   ○       ●       ○\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "                    ○ → ● → ○          one larger turn\n                     ↗     ↖\nsmaller bit      [○ → ● → ○] [○ → ● → ○]\n                    opens → filled   filled → open\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "n      ○ → ● → ○ → ● → ○\nn+1    ○   →   ●   →   ○\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "          ┌────────── ●\n● ────────┤\n          └───[NOT]── ○\n",
+      "language": "text",
+      "thread": "One dot, two states"
+    },
+    {
+      "body": "○\n[○ ●]\n[[○ ●] [● ○]]\n",
+      "language": "text",
+      "thread": "One dot, two states"
+    },
+    {
+      "body": "                 ○\n            keep/ \\flip\n               ○   ●\n          keep/ \\   \\flip\n             ○   ●   ○\n",
+      "language": "text",
+      "thread": "One dot, two states"
+    },
+    {
+      "body": "                 ○\n             ╱       ╲\n            ○         ●\n          ╱   ╲     ╱   ╲\n         ○     ●   ●     ○\n         └──┬──┘   └──┬──┘\n          [○ ●]     [● ○]\n",
+      "language": "text",
+      "thread": "One dot, two states"
+    },
+    {
+      "body": "  One dot       ○   ⇄   ●\n  One pair   [○ ●]  ⇄  [● ○]\n",
+      "language": "text",
+      "thread": "One dot, two states"
+    },
+    {
+      "body": "○                       ⇄                       ●\n ○ ⇄ ●        ○ ⇄ ●        ○ ⇄ ●        ○ ⇄ ●\n 道生一        一生二        二生三       三生萬物\n",
+      "language": "text",
+      "thread": "One dot, two states"
+    },
+    {
+      "body": "○                       ⇄                       ●\n       ○ ⇄ ●                        ○ ⇄ ●\n    萬物負陰而抱陽                  沖氣以為和\n",
+      "language": "text",
+      "thread": "One dot, two states"
+    },
+    {
+      "body": "          one teaching\n               ○\n            ╱     ╲\n           ○       ●\n       人之所教   我亦教之\n     others teach  I too teach it\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                     ○\n              one teaching\n                 ╱     ╲\n                ○       ●\n         others teach   I too teach it\n\n       “The violent do not meet a natural death.”\n\n                  吾將以為教父\n    I take this as the foundation of my teaching.\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                     ○  this\n                  ╱     ╲\n                 ○       ●\n          others teach   I too teach\n\n       強梁者不得其死\n       The violent do not meet a natural death.\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "      others teach        I too teach\n             ○             ●\n                ╲       ╱\n                    ○\n                 ╱     ╲\n               ○         ●\n             ╱   ╲\n            ○     ●\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "  ○ → ●               ○   ●                 ○ ⇄ ●              [(○ → ● → ○) (○ → ● → ○)] = (○ → ● → ○) …\n   道生一               一生二                 二生三                              三生萬物\nThe Dao gives         One gives             Two gives                       Three gives rise\n rise to one         rise to two          rise to three                       to all things\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                         ○\n                         │ 道生一 · The Dao gives rise to one\n                         ●\n                  一生二 ╱ ╲ 一生二\n                       ╱   ╲\n                      ●     ○          One gives rise to two\n                二生三 ╱ ╲   ╱ ╲ 二生三\n                    ╱   ╲ ╱   ╲\n                   ●     ○     ●       Two gives rise to three\n                  ╱ ╲   ╱ ╲   ╱ ╲\n                 ╱   ╲ ╱   ╲ ╱   ╲\n                ●     ○     ●     ○    三生萬物 · Three gives rise to all things\n               ╱ ╲   ╱ ╲   ╱ ╲   ╱ ╲\n                          ⋮\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "       ●                  ○                  ●\n    0 flips             1 flip             2 flips\n       00              01 or 10               11\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                  1                 one\n               ╱     ╲\n       append 0       append 1\n            ╱           ╲\n          10 ─── +1 ───▶ 11\n          two           three\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "           1\n         ╱   ╲\n       10 ──→ 11\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                      1\n                  ╱       ╲\n                10 ──────→ 11\n              ╱   ╲       ╱   ╲\n            100 → 101   110 → 111\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "               1\n            ╱     ╲       down: append a bit\n          10 ────→ 11     across: flip the last bit\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "       ╭───────▶ 道  Draw this fork.\n       │         │\n       │         │ 道生一 · The Dao gives rise to one.\n       │         1\n       │       ╱   ╲\n       │      ╱     ╲    一生二 · One gives rise to two.\n       │    10 ────▶ 11  二生三 · Two gives rise to three.\n       │     ╰───┬───╯\n       │         │\n       ╰─────────╯ 三生萬物 · Three gives rise to all things.\n                   At each tip, draw this fork again.\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                 ●\n[△]  :=        ╱   ╲\n            [△] ──→ [△]\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "         ○\n       ╱   ╲\n     ⊕0     ⊕1\n     ╱       ╲\n    ○         ●\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "          ○\n       ╱     ╲\n      ○       ●\n    ╱   ╲   ╱   ╲\n   ○     ● ●     ○\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "             ○\n          ╱     ╲\n         ○───────●\n       ╱   ╲   ╱   ╲\n      ○─────● ●─────○\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                  ○\n             ╱         ╲\n            ○           ●\n          ╱   ╲       ╱   ╲\n        ○       ●   ●       ○\n       00      01   10      11\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "       01 ●────────○ 11\n          │        │\n          │        │\n       00 ○────────● 10\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "              ○\n           ╱     ╲\n          ○       ●\n        ╱   ╲   ╱   ╲\n       ○     ● ●     ○\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "              ○                  道生一    The Dao gives rise to one.\n           ╱     ╲               一生二    One gives rise to two.\n         ○─────────●             二生三    Two gives rise to three.\n       ╱   ╲     ╱   ╲\n      ○─────●   ●─────○          三生萬物  Three gives rise to all things.\n     ╱ ╲   ╱ ╲ ╱ ╲   ╱ ╲\n    ·   · ·   · ·   · ·   ·\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                         The Dao gives rise to one.\n                                     ○\n                                  ╱     ╲\n                                ╱         ╲\n        One gives rise to two. ○ ────────▶ ● Two gives rise to three.\n                                         ╱   ╲\n                                       ⋯       ⋯\n                              Three gives rise to all things.\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                ○\n                ●                 The Dao gives rise to one.\n\n              ●   ●\n            ●       ○             One gives rise to two.\n\n            ●───●───○             Two gives rise to three.\n\n          ●   ○   ○   ●\n        ● ○ ○ ●   ○ ● ● ○         Three gives rise to all things.\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "               ○\n               ●\n         ●           ○\n      ●     ○     ○     ●\n     ● ○   ○ ●   ○ ●   ● ○\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "○○  →  ○●  →  ●○  →  ●●  →  ○○\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "                    ○ ───────────────────▶ ●\n          he acts violently        he dies violently\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "          others teach it ─────────────▶ I teach it\n                          [  ○ ──▶ ●  ]\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "            ● ───────────────▶ ○\n     he acts violently     he dies violently\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "○ → ●     stop here\n● → ○     pass one tick to the next place\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "       1 → 10\n      11 → 100\n     111 → 1000\n    1111 → 10000\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "…111111  →  …000000  →  …000001\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "○ → ●     finish the tick\n● → ○     give the next place this same tick\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "tick    0  1  2  3  4  5  6  7\nfours   ○  ○  ○  ○  ●  ●  ●  ●\ntwos    ○  ○  ●  ●  ○  ○  ●  ●\nones    ○  ●  ○  ●  ○  ●  ○  ●\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": " ○   →   ●   →   ●○   →   ●●   →   …\nDao     one      two     three     all things\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "○    →    ●    →    ●○    →    ●●    →    …\nDao       one       two       three       all things\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "…                [    ○              ●    ]\nall things          bear yin      embrace yang\n                 [ their mingled qi makes harmony ]\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "             ○ ──────────────────────▶ ●\nthe names people shun         the names rulers claim\n             “orphaned,” “bereft,” “unworthy”\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "                    ○ ─────────▶ ●\n                diminished      gains\n\n                    ○ ◀───────── ●\n                  loses       increased\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "others teach ───────────── [ ● → ○ ] ───────────── I too teach\n                             acts   dies\n                           violently\n                          [ this whole saying ]\n                       the basis of my teaching\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "○○  →  ○●  →  ●○  →  ●●  →  ○○\n 0      1      2      3      0\n                             ↑\n                           carry\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "                       道\n                     the Dao\n   ┌────────────────────┴────────────────────┐\n   道  生  一， 一  生  二， 二  生  三， 三  生  萬物。\n   ○○  →  ○●   →   ●○   →   ●●   →   ○○\n                                      ●\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "道    ○○ → ○● → ●○ → ●● → ●[○○] → ⋯\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "○  →  ●  →  ●○  →  ●●  →  ●○○\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "tick        0   1   2   3   4\nfours       ○   ○   ○   ○   ●\ntwos        ○   ○   ●   ●   ○\nones        ○   ●   ○   ●   ○\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "0 places                 ()                  1 possibility\n\n1 place               0      1               2 possibilities\n\n2 places           00   01   10   11          4 possibilities\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "whole count       000   001   010   011   100\nlowest pair        00    01    10    11    00\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "See ○        change it to ● and finish.\nSee ●        change it to ○ and do this again one place left.\nSee no place make one ● and finish.\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "start     first     second     third\n 00        01         10         11\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "tick                     0      4      8     12     16\nhigher places            0      1     10     11    100\nlowest pair             00     00     00     00     00\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "                         道\n              道生一，一生二，二生三，三生萬物。\n\n tick            0      1      2      3      4\n next pair      ○○     ○○     ○○     ○○     ○●\n this pair      ○○     ○●     ●○     ●●     ○○\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "next scale     ○           ●\n                           ↑\nthis bit       ○  →  ●  →  ○\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "address   0   1\nstored    ●   ○\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "                 start     one crossing     back home\nthis bit           ○             ●              ○\nnext bit           ○             ○              ●\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "             one whole turn of the slower bit\n                       ╱         ╲\n           one fast turn         one fast turn\n              ○ ● ○                 ○ ● ○\n",
+      "language": "text",
+      "thread": "Carry and scale"
+    },
+    {
+      "body": "1 | 001\n↑   ↑\n    the word you read\nthe bookmark\n",
+      "language": "text",
+      "thread": "Way · Words and instructions"
+    },
+    {
+      "body": "1 | 001\n",
+      "language": "text",
+      "thread": "Way · Words and instructions"
+    },
+    {
+      "body": "0 | 11  →  1 | 00\n",
+      "language": "text",
+      "thread": "Way · Words and instructions"
+    },
+    {
+      "body": "        next place    low place\n\nbefore      ○             ●\n            ↓ GIVE        ↓ TAKE\nafter       ●             ○\n",
+      "language": "text",
+      "thread": "Way · Words and instructions"
+    },
+    {
+      "body": "GIVE A 2\nGIVE A 3\nGIVE A 4\nGIVE A 1\n",
+      "language": "text",
+      "thread": "Way · Words and instructions"
+    },
+    {
+      "body": "count     bookmark │ word\n  1           ●    │         empty word\n  2           ●    │ ○\n  3           ●    │ ●\n  4           ●    │ ○○\n  5           ●    │ ○●\n  6           ●    │ ●○\n  7           ●    │ ●●\n  8           ●    │ ○○○\n",
+      "language": "text",
+      "thread": "Way · Words and instructions"
+    },
+    {
+      "body": "GIVE A 1     010000011\n",
+      "language": "text",
+      "thread": "Way · Words and instructions"
+    },
+    {
+      "body": "○ → ● → ●○ → ●● → ●○○ → …\n",
+      "language": "text",
+      "thread": "Way · Words and instructions"
+    },
+    {
+      "body": "  111    ●●●     seven\n 1000   ●○○○     eight\n",
+      "language": "text",
+      "thread": "Way · Words and instructions"
+    },
+    {
+      "body": "GIVE A 1\n",
+      "language": "text",
+      "thread": "Way · Words and instructions"
+    },
+    {
+      "body": "○○ → ○● → ●○ → ●● → ○○\n",
+      "language": "text",
+      "thread": "Way · Words and instructions"
+    },
+    {
+      "body": "next bit    ○       ●\n                    ↑\nthis bit    ○ → ● → ○\n",
+      "language": "text",
+      "thread": "Way · Words and instructions"
+    },
+    {
+      "body": "道 生 一        the Way gives rise to one\n     一 生 二       one gives rise to two\n          二 生 三      two gives rise to three\n               三 生 萬物   three gives rise to all things\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "others teach → I receive\n               I teach   → …\n",
+      "language": "text",
+      "thread": "The Way · Chapter 42"
+    },
+    {
+      "body": "count     bookmark │ word\n  1           ●    │       empty\n  2           ●    │ ○\n  3           ●    │ ●\n  4           ●    │ ○○    HALT\n",
+      "language": "text",
+      "thread": "Way · Words and instructions"
+    },
+    {
+      "body": "line   assembly       binary\n 1     TAKE B 2 3     101000101000111\n 2     GIVE A 1       010000011\n 3     HALT           00\n",
+      "language": "text",
+      "thread": "Way · Words and instructions"
+    },
+    {
+      "body": "line   assembly       binary\n 1     GIVE B 2       011000101\n 2     GIVE A 3       010000111\n 3     GIVE A 4       010001001\n 4     TAKE B 2 5     101000101001011\n 5     HALT           00\n",
+      "language": "text",
+      "thread": "Way · Words and instructions"
+    },
+    {
+      "body": "A     ○ → ● → ●○ → ●● → ●│○○\n                           └─ HALT\n",
+      "language": "text",
+      "thread": "Way · Words and instructions"
+    },
+    {
+      "body": "                 A       B\nstart            ·       ●●\none transfer     ●       ●\ntwo transfers    ●●      ·\n",
+      "language": "text",
+      "thread": "Way · Words and instructions"
+    },
+    {
+      "body": "                  next scale    first scale\n7                     000           111\n8                     001           000\n",
+      "language": "text",
+      "thread": "Counting in threes"
+    },
+    {
+      "body": "spoken    (before)  ONE    two    three  four   five   six    seven  EIGHT\ndots       ○○○      ○○●    ○●○    ○●●    ●○○    ●○●    ●●○    ●●●    ●│○○○\n",
+      "language": "text",
+      "thread": "Counting in threes"
+    },
+    {
+      "body": "                    seven       eight\nIfrah’s sketch      ||||        ||||\n                    |||         ||||\n\nYour counter        ●●●       → ●○○○\nWord after first ●   ●●       →  ○○○\n",
+      "language": "text",
+      "thread": "Counting in threes"
+    },
+    {
+      "body": "first tetrahedron     1   2   4  [8]\nnext tetrahedron                 [8]  16  32  64\n",
+      "language": "text",
+      "thread": "Counting in threes"
+    },
+    {
+      "body": "A       B       C                Z\n○○○○○   ○○○○●   ○○○●○   …        ●●○○●\n",
+      "language": "text",
+      "thread": "Counting in threes"
+    },
+    {
+      "body": "                center    corner\nbefore GIVE A      ○       111      seven\nafter  GIVE A      ●       000      eight\n",
+      "language": "text",
+      "thread": "Counting in threes"
+    },
+    {
+      "body": "three dots now    ●●●  ●●○  ●○●  ●○○  ○●●  ○●○  ○○●  ○○○\nmiddle dot next    ○    ●    ●    ○    ●    ●    ●    ○\n",
+      "language": "text",
+      "thread": "Counting in threes"
+    },
+    {
+      "body": "second period                         ●\n                                      │\n                                      │  one unit\n                                      │\nfirst period          [ ●  ●  ●  ···  ●  ●  ● ]\n                        the entire quantity reached\n",
+      "language": "text",
+      "thread": "Counting in threes"
+    },
+    {
+      "body": "first order     ● = one ordinary unit\n\n                a myriad of myriads of those units\n                              │\nsecond order                  ● = one hundred million\n",
+      "language": "text",
+      "thread": "Counting in threes"
+    },
+    {
+      "body": "● ● ● ● ● ● ●   →   ●      seven subtle atoms, one fine particle\n● ● ● ● ● ● ●   →   ●      seven fine particles, one small particle\n",
+      "language": "text",
+      "thread": "Counting in threes"
+    },
+    {
+      "body": "x + y + c = z + 2·(next carry)\n",
+      "language": "text",
+      "thread": "Carry and branching"
+    },
+    {
+      "body": "first half     second half\n  ○ ● ●    │     ○ ● ●     passes\n  ● ○ ●    │     ○ ● ●     fails\n",
+      "language": "text",
+      "thread": "Carry and branching"
+    },
+    {
+      "body": "                      first dot\n                  ○               ●\n               ╱     ╲         ╱     ╲\nsecond dot    ○       ●       ○       ●\n              │       │       │       │\nthird dot     ○       ●       ●       ○\n",
+      "language": "text",
+      "thread": "Carry and branching"
+    },
+    {
+      "body": "○ ○ ○   →   ○ ● ●   →   ● ○ ●   →   ● ● ○\n",
+      "language": "text",
+      "thread": "Carry and branching"
+    },
+    {
+      "body": "                         incoming     chosen pair     written here\n\nlast corner of parent       ○            ● ●               ○\n                                         ● + ● = ●○\n                                                 │\n                              carry ● ◀──────────┘  (the ● in ●○)\n\nfirst corner of child       ●            ○ ○               ●\n",
+      "language": "text",
+      "thread": "Carry and branching"
+    },
+    {
+      "body": "global tick       0        1        2        3\n                  │        │        │        │\nparent           ○○●  →   ○●○  →   ●○○  →   ●●●\n                           │        │        │\nfirst child                ○○●  →   ○●○  →   ●○○\n                                    │\nits first child                     ○○●  →   ○●○\n",
+      "language": "text",
+      "thread": "Carry and branching"
+    },
+    {
+      "body": "next place     ○       ○       ●\nthis bit       ○   →   ●   →   ○\n",
+      "language": "text",
+      "thread": "Carry and branching"
+    },
+    {
+      "body": "tick                 0   1   2   3   4    5    6    7\nnew tetrahedra       1   1   2   4   7   13   24   44\n",
+      "language": "text",
+      "thread": "Carry and branching"
+    },
+    {
+      "body": "tick          0  1  2  3  4  5   6   7\nFibonacci     1  1  2  3  5  8  13  21\nTribonacci    1  1  2  4  7 13  24  44\n",
+      "language": "text",
+      "thread": "Carry and branching"
+    },
+    {
+      "body": "○                  1\n●                  1\n● ○                2\n● ○ ●              3\n● ○ ● ● ○          5\n● ○ ● ● ○ ● ○ ●    8\n",
+      "language": "text",
+      "thread": "Carry and branching"
+    },
+    {
+      "body": "0, 1          start here\n0 + 1 = 1     the next term\n1 + 1 = 2\n1 + 2 = 3\n",
+      "language": "text",
+      "thread": "Carry and branching"
+    },
+    {
+      "body": "'use strict';\n\n// Line 2: carry(0), embrace(1), blend() ──▶ harmony\nconst embrace = (a, b) => [a, b];\n\nconst carry = (bits) =>\n  !bits         ? embrace(1, null) :\n  bits[0] === 0 ? embrace(1, bits[1]) :               // 0 -> 1\n                  embrace(0, carry(bits[1]));          // 1 -> 0, carry next\n\nconst I = 'I', K = 'K', S = 'S';\nfunction blend(t) {                                    // one reduction step\n  if (!Array.isArray(t)) return t;\n  const [f, x] = t;\n  if (f === I) return x;\n  if (Array.isArray(f) && f[0] === K) return f[1];\n  if (Array.isArray(f) && Array.isArray(f[0]) && f[0][0] === S)\n    return embrace(embrace(f[0][1], x), embrace(f[1], x));\n  const nf = blend(f);\n  return nf !== f ? embrace(nf, x) : embrace(f, blend(x));\n}\n\nfunction toWord(bits, out = []) {                      // bits after leading 1\n  return !bits ? out.reverse().slice(1) : (out.push(bits[0]), toWord(bits[1], out));\n}\nconst show = (t) => (Array.isArray(t) ? `(${show(t[0])} ${show(t[1])})` : t);\n\nfunction harmony(bits) {\n  const word = toWord(bits);\n  let term = I;\n  for (const b of word)\n    term = b === 0 ? embrace(embrace(term, S), K) : embrace(S, embrace(K, term));\n  for (let i = 0; i < 16; i++) term = blend(term);\n\n  const b0 = bits?.[0] ?? 0, b1 = bits?.[1]?.[0] ?? 0, b2 = bits?.[1]?.[1]?.[0] ?? 0;\n  return { word: word.join(''), program: show(term), parity: (b0 + b1 + b2) % 2 ? 'odd' : 'even' };\n}\n\n// Line 1 ──▶ Line 2:\n// Way ──▶ one ──▶ two ──▶ three ──▶ all_things ──▶ harmony\nconst Way        = ()                => one(null);\nconst one        = (bits)            => two(carry(bits));               // opens 1st bit (1D)\nconst two        = (bits)            => three(carry(bits));             // opens 2nd bit (2D)\nconst three      = (bits)            => all_things(carry(carry(bits))); // opens 3rd bit (3D)\nconst all_things = (bits, limit = 5) =>\n  limit === 0 ? [] : [harmony(bits), ...all_things(carry(bits), limit - 1)];\n\nconsole.log(Way());\n",
+      "language": "javascript",
+      "thread": "Way · JavaScript studies"
+    },
+    {
+      "body": "[\n  { word: '00',  program: 'K',                 parity: 'odd'  },\n  { word: '01',  program: '(S (K (S K)))',     parity: 'even' },\n  { word: '10',  program: '(S K)',             parity: 'even' },\n  { word: '11',  program: '(S (K (S (K I))))', parity: 'odd'  },\n  { word: '000', program: 'S',                 parity: 'even' }\n]\n",
+      "language": "javascript",
+      "thread": "Way · JavaScript studies"
+    },
+    {
+      "body": "Way = (x, limit = 8) => {\n  // 1. Way IS how every step runs (flip; on 1 -> 0 return, call Way on next place):\n  if (x == null) return [1, null];                        // empty -> one\n  if (Array.isArray(x)) return x[0] === 0\n    ? [1, x[1]]                                           // 0 -> 1\n    : [0, Way(x[1])];                                     // 1 -> 0, carry via Way\n\n  // 2. Passed to itself — Way(Way) — Way runs one -> two -> three -> all_things:\n  const one   = x();                                      // Way()      -> 1  (binary 1)\n  const two   = x(one);                                   // Way(one)   -> 2  (binary 10)\n  const three = x(two);                                   // Way(two)   -> 3  (binary 11)\n\n  const all_things = [one, two, three];\n  for (let s = x(three); all_things.length < limit; s = x(s))\n    all_things.push(s);                                   // Way(three) -> 4..∞ (binary 100..)\n\n  return all_things.map(harmony);\n};\n\n// Line 2: carry(0), embrace(1), blend() -> harmony\nconst embrace = (a, b) => [a, b];\nconst I = 'I', K = 'K', S = 'S';\n\nfunction blend(t) {\n  if (!Array.isArray(t)) return t;\n  const [f, x] = t;\n  if (f === I) return x;\n  if (Array.isArray(f) && f[0] === K) return f[1];\n  if (Array.isArray(f) && Array.isArray(f[0]) && f[0][0] === S)\n    return embrace(embrace(f[0][1], x), embrace(f[1], x));\n  const nf = blend(f);\n  return nf !== f ? embrace(nf, x) : embrace(f, blend(x));\n}\n\nfunction toBits(s, out = []) {\n  return !s ? out : (out.push(s[0]), toBits(s[1], out)); // LSB-first\n}\nconst show = (t) => (Array.isArray(t) ? `(${show(t[0])} ${show(t[1])})` : t);\n\nfunction harmony(s) {\n  const lsb = toBits(s);\n  const msb = [...lsb].reverse();\n  const count = parseInt(msb.join(''), 2);\n  const word = msb.slice(1);                              // 1w: bits after leading 1\n\n  let term = I;\n  for (const b of word)\n    term = b === 0 ? embrace(embrace(term, S), K) : embrace(S, embrace(K, term));\n  for (let i = 0; i < 16; i++) term = blend(term);\n\n  const [b0 = 0, b1 = 0, b2 = 0] = lsb;\n  const shell = Math.floor(word.length / 3);              // nested 2x sphere index\n  const scale = 2 ** shell;\n  const xyz = [2 * b0 - 1, 2 * b1 - 1, 2 * b2 - 1].map((v) => v * scale);\n\n  return {\n    count,\n    binary: msb.join(''),\n    word: word.join(''),\n    program: show(term),\n    parity: (b0 + b1 + b2) % 2 ? 'odd' : 'even',\n    shell,\n    xyz,\n  };\n}\n\n// 3. Way runs Way:\nconsole.log(Way(Way));\n",
+      "language": "javascript",
+      "thread": "Way · JavaScript studies"
+    },
+    {
+      "body": "[\n  { count: 1, binary: '1',    word: '',    program: 'I',                 parity: 'odd',  shell: 0, xyz: [  1, -1, -1 ] },\n  { count: 2, binary: '10',   word: '0',   program: '(S K)',             parity: 'odd',  shell: 0, xyz: [ -1,  1, -1 ] },\n  { count: 3, binary: '11',   word: '1',   program: '(S (K I))',         parity: 'even', shell: 0, xyz: [  1,  1, -1 ] },\n  { count: 4, binary: '100',  word: '00',  program: 'K',                 parity: 'odd',  shell: 0, xyz: [ -1, -1,  1 ] },\n  { count: 5, binary: '101',  word: '01',  program: '(S (K (S K)))',     parity: 'even', shell: 0, xyz: [  1, -1,  1 ] },\n  { count: 6, binary: '110',  word: '10',  program: '(S K)',             parity: 'even', shell: 0, xyz: [ -1,  1,  1 ] },\n  { count: 7, binary: '111',  word: '11',  program: '(S (K (S (K I))))', parity: 'odd',  shell: 0, xyz: [  1,  1,  1 ] },\n  { count: 8, binary: '1000', word: '000', program: 'S',                 parity: 'even', shell: 1, xyz: [ -2, -2, -2 ] }\n]\n",
+      "language": "javascript",
+      "thread": "Way · JavaScript studies"
+    },
+    {
+      "body": "'use strict';\n\nconst shade = 0;                                        // ○ (empty / home)\nconst light = 1;                                        // ● (marked)\nconst embrace = (left, right) => ({ left, right });     // pair (hold two together)\n\n// LINE 4: \"So a thing may gain through being diminished, or lose through being increased.\"\nconst thing = (bit) => (bit === shade ? light : shade); // single-bit flip (0 <-> 1)\n\n// LINE 2a: \"All things carry shade and embrace light...\"\nfunction carry(bits) {\n  if (!bits) return embrace(light, null);\n  const flipped = thing(bits.left);                     // increased light -> loses to shade (1 -> 0)\n  return flipped === shade                              // may branch: returned to shade?\n    ? embrace(shade, carry(bits.right))                 // diminished here -> gains at next place\n    : embrace(light, bits.right);\n}\n\n// LINE 3: \"...use them as their titles.\" (1w: read bits after the leading 1)\nfunction toBitsMSB(bits, out = []) {\n  if (!bits) return out.reverse();\n  out.push(bits.left);\n  return toBitsMSB(bits.right, out);\n}\nconst title = (bits) => toBitsMSB(bits).slice(1).join('');\n\n// LINE 2b: \"...blending breath, they make harmony.\"\nconst I = { tag: 'I' }, K = { tag: 'K' }, S = { tag: 'S' };\nfunction decodeTitle(w) {                               // every counted title is a valid program\n  let term = I;\n  for (const ch of w) {\n    term = ch === '0'\n      ? embrace(embrace(term, S), K)                    // shade (0): ((M S) K)\n      : embrace(S, embrace(K, term));                   // light (1): (S (K M))\n  }\n  return term;\n}\nfunction blend(term) {                                  // one combinator execution step\n  if (!term.left) return null;                          // reached natural death (normal form)\n  const f = term.left, x = term.right;\n  if (f.tag === 'I') return x;                          // I x -> x\n  if (f.left && f.left.tag === 'K') return f.right;     // K x y -> x\n  if (f.left && f.left.left && f.left.left.tag === 'S') // S x y z -> (x z)(y z)\n    return embrace(embrace(f.left.right, x), embrace(f.right, x));\n  const nextF = blend(f);\n  if (nextF) return embrace(nextF, x);\n  const nextX = blend(x);\n  return nextX ? embrace(f, nextX) : null;\n}\nfunction harmony(bits) {                                // 3D cross + dual parity pyramids + 2x sphere shells\n  const raw = toBitsMSB(bits).reverse();\n  const b0 = raw[0] || 0, b1 = raw[1] || 0, b2 = raw[2] || 0;\n  const corner = [2 * b0 - 1, 2 * b1 - 1, 2 * b2 - 1];\n  const pyramid = (b0 + b1 + b2) % 2 === 0 ? 'even-pyramid' : 'odd-pyramid';\n  const shellRadius = Math.pow(2, Math.floor(Math.max(0, raw.length - 1) / 3)) * Math.sqrt(3);\n  return { corner, pyramid, shellRadius: Number(shellRadius.toFixed(3)) };\n}\n\n// LINE 1: \"The Way gives rise to one, one gives rise to two,\n//          two gives rise to three, three gives rise to all things.\"\nconst gives_rise_to = (state, nextStage) => nextStage(state);\n\nconst one = (s) => {                                    // 1st bit -> 1D line (tick 1)\n  s.bits = carry(s.bits); s.tick++;\n  s.log.push(`one   [tick ${s.tick}, 1D axis 1] -> title=\"${title(s.bits)}\" (Identity I)`);\n  return gives_rise_to(s, two);\n};\nconst two = (s) => {                                    // 2nd 90° bit -> 2D + cross (tick 2)\n  while (toBitsMSB(s.bits).length < 2) { s.bits = carry(s.bits); s.tick++; }\n  s.log.push(`two   [tick ${s.tick}, 2D axis 2] -> title=\"${title(s.bits)}\" (False / 0)`);\n  return gives_rise_to(s, three);\n};\nconst three = (s) => {                                  // 3rd 90° bit -> 3D cross & √3 sphere (tick 4)\n  while (toBitsMSB(s.bits).length < 3) { s.bits = carry(s.bits); s.tick++; }\n  const h = harmony(s.bits);\n  s.log.push(`three [tick ${s.tick}, 3D axis 3] -> title=\"${title(s.bits)}\" (True / K), ${h.pyramid} @ R=${h.shellRadius}`);\n  return gives_rise_to(s, all_things);\n};\n\n// LINE 1 -> LINE 2 -> LINE 5 -> LINE 6:\nfunction all_things(s) {\n  while (s.generation < 2) {\n    s.bits = carry(s.bits); s.tick++;\n    const w = title(s.bits);\n    const h = harmony(s.bits);\n\n    s.tasks.push({ id: s.tick, title: w, term: decodeTitle(w), steps: 0, natural_death: false });\n\n    // LINE 6: Fairly step every task so \"the violent\" (never-halting loops)\n    //         do not starve tasks that meet a \"natural death\" (halt).\n    for (const task of s.tasks) {\n      if (task.natural_death) continue;\n      const next = blend(task.term);\n      task.steps++;\n      if (next === null) { task.natural_death = true; s.completed++; }\n      else { task.term = next; }\n    }\n\n    if (s.tick === 8) {\n      s.log.push(`all_things [tick 8, 3D carry -> 2x sphere R=${h.shellRadius}] -> title=\"${w}\" (Universal S!)`);\n    }\n\n    // LINE 5: \"What others teach, I too teach.\"\n    if (w === s.foundation.selfTitle(s.generation)) {\n      return teach(s, s.foundation);\n    }\n  }\n  return s;\n}\n\nfunction teach(others, foundation) {                    // generational handoff (seed_k -> seed_{k+1})\n  const I_next = {\n    generation: others.generation + 1,\n    tick: others.tick,\n    bits: others.bits,                                  // inherit live count\n    tasks: others.tasks,                                // inherit unfinished + violent tasks\n    completed: others.completed,\n    foundation,                                         // \"take this as the foundation of my teaching\"\n    log: others.log,\n  };\n  others.bits = null; others.tasks = []; others.retired_to_home = shade; // wipe predecessor to 0\n  I_next.log.push(\n    `teach [tick ${I_next.tick}] -> recognized own title \"${foundation.selfTitle(I_next.generation - 1)}\"; ` +\n    `birthed gen ${I_next.generation}, wiped predecessor to ${others.retired_to_home}, returning to Way`\n  );\n  return Way(I_next);                                   // LINE 6 -> LINE 1: re-enter The Way\n}\n\nfunction Way(state) {\n  return !state.bits ? gives_rise_to(state, one) : all_things(state);\n}\n\n// Run from empty foundation alongside one \"violent\" never-halting loop Ω = (S I I)(S I I)\nconst SII = embrace(embrace(S, I), I);\nconst violent_omega = embrace(SII, SII);\n\nconst foundation = {\n  code: '001',\n  quote: (gen) => '0'.repeat(gen + 2),                  // structural Code + quote(Data)\n  selfTitle(gen) { return this.code + this.quote(gen); }\n};\n\nconst result = Way({\n  generation: 0, tick: 0, bits: null, completed: 0, foundation, log: [],\n  tasks: [{ id: 'violent_Ω', title: 'Ω', term: violent_omega, steps: 0, natural_death: false }],\n});\n\nfor (const line of result.log) console.log(line);\nconsole.log(`done -> final generation=${result.generation}, tick=${result.tick}, natural_deaths=${result.completed}, violent_Ω_steps=${result.tasks[0].steps} (still alive, starved 0 tasks)`);\n",
+      "language": "javascript",
+      "thread": "Way · JavaScript studies"
+    },
+    {
+      "body": "one   [tick 1, 1D axis 1] -> title=\"\" (Identity I)\ntwo   [tick 2, 2D axis 2] -> title=\"0\" (False / 0)\nthree [tick 4, 3D axis 3] -> title=\"00\" (True / K), odd-pyramid @ R=1.732\nall_things [tick 8, 3D carry -> 2x sphere R=3.464] -> title=\"000\" (Universal S!)\nteach [tick 36] -> recognized own title \"00100\"; birthed gen 1, wiped predecessor to 0, returning to Way\nteach [tick 72] -> recognized own title \"001000\"; birthed gen 2, wiped predecessor to 0, returning to Way\ndone -> final generation=2, tick=72, natural_deaths=62, violent_Ω_steps=68 (still alive, starved 0 tasks)\n",
+      "language": "text",
+      "thread": "Way · JavaScript studies"
+    },
+    {
+      "body": "<!doctype html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Dao 42 · The Fourth Corner</title>\n<style>\n  *{box-sizing:border-box}\n  body{margin:0;background:#000;color:#eee;font:14px system-ui,sans-serif}\n  main{width:min(100%,640px);margin:auto;padding:10px 18px 16px}\n  canvas{display:block;width:100%;height:min(65vh,540px);object-fit:contain}\n  input{display:block;width:100%;margin:8px 0 12px;accent-color:#eee;cursor:ew-resize}\n  .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n  button{background:#151515;border:1px solid #444;border-radius:5px;color:#eee;padding:7px 12px;font:inherit;cursor:pointer}\n  button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}\n  output{margin-left:auto;color:#bbb;font:12px ui-monospace,monospace}\n</style>\n<main>\n  <canvas id=\"art\" width=\"720\" height=\"900\" aria-label=\"Dao 42 animation, paused at the triangle-to-square transition\"></canvas>\n  <input id=\"slider\" type=\"range\" min=\"0\" max=\"1181\" step=\"1\" value=\"696\" aria-label=\"Animation timeline in frames\">\n  <div class=\"controls\">\n    <button id=\"play\">Play</button>\n    <button id=\"before\" aria-label=\"Previous frame\" title=\"Previous frame\">−1 frame</button>\n    <button id=\"after\" aria-label=\"Next frame\" title=\"Next frame\">+1 frame</button>\n    <button id=\"jump\" title=\"Return to the start of the transition\">Triangle → square</button>\n    <output id=\"clock\"></output>\n  </div>\n</main>\n<script>\nconst canvas=document.querySelector('#art'), ctx=canvas.getContext('2d');\nconst slider=document.querySelector('#slider'), play=document.querySelector('#play');\nconst clock=document.querySelector('#clock');\nconst fps=60,total=1182,turn=2*Math.PI;\nlet frame=696,playing=false,origin=0,raf=0;\nconst mix=(a,b,u)=>a+(b-a)*u;\nfunction ease(t,a,b){let u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u)}\nfunction blend(p,q,u){return [mix(p[0],q[0],u),mix(p[1],q[1],u)]}\nfunction polygon(n){\n  const phase=({3:0,4:5,5:17,6:-6}[n]??8*Math.sin(n*2.4))*Math.PI/180;\n  const angle=-Math.PI/2+(n%2?0:Math.PI/n)+phase;\n  return Array.from({length:n},(_,i)=>[150*Math.cos(angle+turn*i/n),150*Math.sin(angle+turn*i/n)]);\n}\nfunction center(points){\n  let area=0,x=0,y=0;\n  points.forEach((p,i)=>{const q=points[(i+1)%points.length],k=p[0]*q[1]-q[0]*p[1];\n    area+=k;x+=(p[0]+q[0])*k;y+=(p[1]+q[1])*k});\n  return points.map(p=>[p[0]-x/(3*area),p[1]-y/(3*area)]);\n}\nfunction path(points,close=true){\n  ctx.beginPath();ctx.moveTo(...points[0]);points.slice(1).forEach(p=>ctx.lineTo(...p));\n  if(close)ctx.closePath();\n}\nfunction stroke(points,color='#e8e8e8',width=2.3,close=true){\n  path(points,close);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();\n}\nfunction dot(p,r){\n  if(r<=0)return;\n  ctx.beginPath();ctx.arc(...p,r,0,turn);ctx.fillStyle='#ededed';ctx.fill();\n}\nfunction facets(n,p,w){\n  const cuts={4:[[0,2]],5:[[2,4],[2,0]],6:[[0,2],[2,4],[4,0]]}[n];\n  if(!cuts||w<=0)return;\n  const faces={4:[[0,1,2]],5:[[2,3,4],[2,0,1]],6:[[0,2,4]]}[n];\n  ctx.save();ctx.globalAlpha=w*({4:1,5:.78,6:.62}[n]);\n  for(const f of faces){path(f.map(i=>p[i]));ctx.fillStyle='#0b0b0b';ctx.fill()}\n  for(const [a,b] of cuts)stroke([p[a],p[b]],'#353535',1,false);\n  ctx.restore();\n}\nconst stages=[[4,12.85,13.49],[5,13.98,14.53],[6,14.98,15.35],[7,15.61,15.90],\n  [8,16.08,16.28],[9,16.40,16.57],[10,16.62,16.76],[11,16.80,16.92]];\nlet tick=Math.round(16.92*fps);\nfor(let n=12;n<=64;n++){let next=tick+(n<24?2:1);stages.push([n,tick/fps,next/fps]);tick=next}\nfunction perimeter(a,b,u){\n  if(!u)return a;if(u===1)return b;\n  // Walk both outlines clockwise, merging edges by their outward direction.\n  const edges=[];\n  function add(poly,w){\n    let first=0;\n    poly.forEach((p,i)=>{if(p[1]<poly[first][1]-1e-7||\n      Math.abs(p[1]-poly[first][1])<1e-7&&p[0]<poly[first][0])first=i});\n    for(let j=0;j<poly.length;j++){\n      let p=poly[(first+j)%poly.length],q=poly[(first+j+1)%poly.length];\n      let dx=(q[0]-p[0])*w,dy=(q[1]-p[1])*w;\n      let ang=Math.atan2(dy,dx);if(ang< -1e-9)ang+=turn;\n      edges.push([ang,dx,dy]);\n    }\n    return poly[first].map(v=>v*w);\n  }\n  let p=add(a,1-u),q=add(b,u),x=p[0]+q[0],y=p[1]+q[1];\n  return edges.sort((a,b)=>a[0]-b[0]).map(e=>{const v=[x,y];x+=e[1];y+=e[2];return v});\n}\nconst texture=document.createElement('canvas');texture.width=texture.height=302;\nconst tc=texture.getContext('2d'),pixels=tc.createImageData(302,302);let seed=1024;\nfor(let i=0;i<pixels.data.length;i+=4){\n  seed=(Math.imul(seed,1664525)+1013904223)>>>0;\n  const v=seed/4294967296<.19?148:227+seed%19;\n  pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=v;pixels.data[i+3]=255;\n}\ntc.putImageData(pixels,0,0);\nfunction geometry(t){\n  ctx.save();ctx.translate(360,407);ctx.lineJoin='round';ctx.lineCap='round';\n  if(t<5.1){\n    const r=mix(150,6,ease(t,2.15,5.06));\n    ctx.beginPath();ctx.arc(0,0,r,0,turn);ctx.save();ctx.clip();\n    ctx.globalAlpha=ease(t,.08,1.92);ctx.drawImage(texture,-r,-r,r*2,r*2);ctx.restore();\n    ctx.strokeStyle=`rgba(150,150,150,${1-ease(t,.1,1.3)})`;ctx.lineWidth=1.9;ctx.stroke();\n  }else if(t<8.13){\n    const r=126*ease(t,5.1,7.18);stroke([[-r,0],[r,0]],'#e8e8e8',2.65,false);\n    dot([-r,0],5.6);dot([r,0],5.6);\n  }else if(t<11.6){\n    const u=ease(t,8.13,10.63),p=polygon(3).map((q,i)=>blend([[0,0],[126,0],[-126,0]][i],q,u));\n    stroke(p);p.forEach(q=>dot(q,5.6));\n  }else if(t<12.5){\n    const u=ease(t,11.6,12.5),a=polygon(3),b=polygon(4);\n    const start=[...a,blend(a[2],a[0],.5)];\n    const p=center(start.map((v,i)=>blend(v,b[i],u)));\n    facets(4,p,ease(u,0,1));stroke(p);\n    p.slice(0,3).forEach(q=>dot(q,5.6*(1-ease(t,11.6,11.9))));\n  }else if(t<18.0){\n    const [n,a,b]=stages.find(v=>t<=v[2])??stages[stages.length-1];\n    const u=ease(t,a,b),old=polygon(n),next=polygon(n+1),p=perimeter(old,next,u);\n    ctx.save();path(p);ctx.clip();\n    facets(n,old,1-ease(u,0,.24));facets(n+1,next,ease(u,.77,1));ctx.restore();stroke(p);\n  }else{\n    ctx.beginPath();ctx.arc(0,0,150,0,turn);\n    const v=Math.round(mix(232,150,ease(t,18,19.65)));ctx.strokeStyle=`rgb(${v},${v},${v})`;\n    ctx.lineWidth=2;ctx.stroke();\n  }\n  ctx.restore();\n}\nconst captions=[\n ['道','The Dao'],['道生一','The Dao gives rise to one.'],['一生二','One gives rise to two.'],\n ['二生三','Two gives rise to three.'],['三生萬物','Three gives rise to all things.']\n];\nfunction words(t){\n  const transitions=[[1,2,4.70,5.28],[2,3,8.13,8.63],[3,4,11.60,11.98],[4,0,18.35,19.01]];\n  for(let row=0;row<2;row++){\n    const y=row?750:683;\n    ctx.font=row?'300 39px system-ui,sans-serif':'39px \"Noto Sans CJK TC\",\"PingFang TC\",sans-serif';\n    ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillStyle='#eee';\n    if(t<1.92){\n      const full=captions[1][row],w=ctx.measureText(full).width;\n      const visible=mix(ctx.measureText(captions[0][row]).width,w,ease(t,.30,1.92));\n      ctx.save();ctx.beginPath();ctx.rect(360-visible/2-1,y-29,visible+2,58);ctx.clip();\n      ctx.textAlign='left';ctx.fillText(full,360-visible/2,y);ctx.restore();\n    }else{\n      let index=1,moving=false;\n      for(const [from,to,a,b] of transitions){\n        if(t<a)break;\n        if(t>=b){index=to;continue}\n        const u=ease(t,a,b);ctx.save();ctx.beginPath();ctx.rect(0,y-28,720,56);ctx.clip();\n        ctx.fillText(captions[from][row],360,y-56*u);\n        ctx.fillText(captions[to][row],360,y+56*(1-u));ctx.restore();moving=true;break;\n      }\n      if(!moving)ctx.fillText(captions[index][row],360,y);\n    }\n  }\n}\nfunction draw(){\n  const t=frame/fps;ctx.fillStyle='#000';ctx.fillRect(0,0,720,900);\n  ctx.fillStyle='#aaa';ctx.font='17px system-ui,sans-serif';ctx.textBaseline='middle';\n  ctx.textAlign='left';ctx.fillText('Dao De Jing',32,38);ctx.textAlign='right';ctx.fillText('42',688,38);\n  geometry(t);words(t);slider.value=frame;\n  clock.value=`${t.toFixed(2)} / 19.70 s`;\n  slider.setAttribute('aria-valuetext',`${t.toFixed(2)} seconds`);\n}\nfunction pause(){\n  playing=false;cancelAnimationFrame(raf);play.textContent='Play';\n}\nfunction seek(f){\n  pause();frame=Math.max(0,Math.min(total-1,Math.round(f)));draw();\n}\nfunction run(now){\n  if(!playing)return;\n  frame=Math.floor((now-origin)*fps/1000)%total;draw();raf=requestAnimationFrame(run);\n}\nplay.onclick=()=>{\n  if(playing){pause();return}\n  playing=true;play.textContent='Pause';origin=performance.now()-frame*1000/fps;\n  raf=requestAnimationFrame(run);\n};\nslider.onpointerdown=pause;\nslider.oninput=()=>seek(Number(slider.value));\ndocument.querySelector('#before').onclick=()=>seek(frame-1);\ndocument.querySelector('#after').onclick=()=>seek(frame+1);\ndocument.querySelector('#jump').onclick=()=>seek(696);\ndraw();\n</script>\n</html>\n",
+      "language": "html",
+      "thread": "Dao 42 · The Fourth Corner"
+    },
+    {
+      "body": "<!doctype html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>The word that writes itself</title>\n<style>\n  * { box-sizing: border-box }\n  body { margin: 0; background: white; color: #141414; font: 15px/1.45 Helvetica, Arial, sans-serif }\n  main { max-width: 720px; margin: auto; padding: 24px clamp(16px,5vw,40px) }\n  h1 { font-size: clamp(23px,4vw,32px); letter-spacing: -.045em; font-weight: 500; margin: 0 }\n  p { margin: 6px 0 0 }\n  #space { position: relative; height: clamp(235px,39vh,350px); touch-action: none; cursor: grab; user-select: none }\n  #space:active { cursor: grabbing }\n  .vertex { position: absolute; display: grid; justify-items: center; transform-origin: center }\n  .address { font: 12px/20px monospace; letter-spacing: .08em; color: #666 }\n  .current .address { color: black; text-decoration: underline; text-underline-offset: 3px; font-weight: bold }\n  .pair { display: flex }\n  .bit { border: 0; padding: 0 2px; background: none; width: 27px; height: 30px; cursor: pointer }\n  .bit::after { content: \"\"; display: block; width: 21px; height: 21px; border: 1.5px solid #111; border-radius: 50%; background: #fff }\n  .bit[aria-pressed=\"true\"]::after { background: #111 }\n  .bit:focus-visible, button:focus-visible { outline: 2px solid #555; outline-offset: 3px }\n  .score { display: grid; grid-template-columns: 6.4em 1fr; align-items: baseline; gap: 5px 10px; border-top: 1px solid #ccc; padding-top: 14px }\n  .word { font: clamp(17px,3.8vw,24px)/1.3 monospace; letter-spacing: .035em; white-space: pre }\n  #note { min-height: 2.8em; margin: 10px 0; font-size: 14px }\n  nav { display: flex; gap: 8px; flex-wrap: wrap }\n  nav button { font: inherit; border: 1px solid #999; background: white; color: #111; padding: 6px 14px; border-radius: 4px; cursor: pointer }\n  #step { background: #171717; color: white; border-color: #171717 }\n  details { margin-top: 14px; font-size: 13px; color: #444 }\n  summary { cursor: pointer }\n</style>\n<main>\n  <h1>The word that writes itself</h1>\n  <p>Read the two dots. Write that pair. Go to the address it spells.</p>\n  <div id=\"space\" aria-label=\"Four addresses on a tetrahedron. Drag to rotate.\"></div>\n  <div class=\"score\">\n    <span>Stored word</span><span class=\"word\" id=\"stored\"></span>\n    <span>Written word</span><span class=\"word\" id=\"written\"></span>\n  </div>\n  <p id=\"note\" aria-live=\"polite\"></p>\n  <nav aria-label=\"Playback\">\n    <button id=\"step\">Step</button><button id=\"play\">Play</button><button id=\"reset\">Restore</button>\n  </nav>\n  <details><summary>How to read it</summary>\n    <p>○ means 0. ● means 1. The small numbers are fixed addresses. The underline marks the next address to read. Drag the white space to turn the tetrahedron. Click a dot to change its bit and start a fresh run.</p>\n    <p>In the original arrangement, start at 00. Four steps write the entire stored word and bring you back to 00. Try flipping the left dot at 00. That first pair now writes 11 and sends you straight to 11. One edit changes both the text and the route.</p>\n    <p>The fixed convention is “write the pair and follow it.” The dots supply every destination, including the one that closes the loop. This is a self-reproducing two-bit counter program under that convention. The tetrahedron gives its four addresses distinct places in space.</p>\n  </details>\n</main>\n<script>\n(() => {\n  const el = id => document.getElementById(id);\n  const space = el(\"space\");\n  const original = [1, 2, 3, 0];\n  const corners = [[1,1,1],[-1,-1,1],[-1,1,-1],[1,-1,-1]];\n  const binary = n => n.toString(2).padStart(2,\"0\");\n  const marks = n => binary(n).replaceAll(\"0\",\"○\").replaceAll(\"1\",\"●\");\n  let memory = original.slice(), pc = 0, output = [], timer = null;\n  let yaw = -.36, pitch = .26, drag = null;\n  const nodes = corners.map((_, i) => {\n    const node = document.createElement(\"div\");\n    node.className = \"vertex\";\n    const label = document.createElement(\"span\");\n    label.className = \"address\";\n    label.textContent = binary(i);\n    const pair = document.createElement(\"div\");\n    pair.className = \"pair\";\n    [2, 1].forEach((mask, index) => {\n      const b = document.createElement(\"button\");\n      b.className = \"bit\";\n      b.setAttribute(\"aria-label\", `Flip ${index ? \"right\" : \"left\"} dot at ${binary(i)}`);\n      b.onclick = () => {\n        stop();\n        memory[i] ^= mask;\n        restart(`Changed address ${binary(i)}. Start again at 00.`);\n      };\n      pair.append(b);\n    });\n    node.append(label, pair);\n    space.append(node);\n    return node;\n  });\n  function project() {\n    const w = space.clientWidth, h = space.clientHeight;\n    const unit = Math.min(w * .25, h * .285);\n    corners.forEach(([x,y,z], i) => {\n      const side = x*Math.cos(yaw) + z*Math.sin(yaw);\n      const depth = z*Math.cos(yaw) - x*Math.sin(yaw);\n      const up = y*Math.cos(pitch) - depth*Math.sin(pitch);\n      const front = y*Math.sin(pitch) + depth*Math.cos(pitch);\n      const scale = 5 / (5 - front * .56);\n      const style = nodes[i].style;\n      style.left = (w/2 + side * unit * scale) + \"px\";\n      style.top = (h/2 - up * unit * scale) + \"px\";\n      style.transform = `translate(-50%,-50%) scale(${scale})`;\n      style.zIndex = String(Math.round((front+2)*100));\n    });\n  }\n  function draw() {\n    nodes.forEach((node,i) => {\n      node.classList.toggle(\"current\", pc === i);\n      node.querySelectorAll(\".bit\").forEach((b,j) => {\n        b.setAttribute(\"aria-pressed\", String(Boolean(memory[i] & (2 >> j))));\n      });\n    });\n    el(\"stored\").textContent = memory.map(marks).join(\" \");\n    el(\"written\").textContent = Array.from({length:4}, (_,i) =>\n      i < output.length ? marks(output[i]) : \"··\").join(\" \");\n  }\n  function stop() {\n    clearInterval(timer);\n    timer = null;\n    el(\"play\").textContent = \"Play\";\n  }\n  function restart(message) {\n    pc = 0;\n    output = [];\n    el(\"note\").textContent = message;\n    draw();\n  }\n  function tick() {\n    if (output.length === 4) output = [];\n    const source = pc;\n    const word = memory[source];\n    output.push(word);       // The pair being written …\n    pc = word;               // … is the address executed.\n    let note = `At ${binary(source)}, write ${marks(word)} and go to ${binary(word)}.`;\n    if (output.length === 4) {\n      note += output.every((v,i) => v === memory[i])\n        ? \" The written word matches the stored word.\"\n        : \" The written word differs from the stored word.\";\n      if (pc === 0) note += \" Back at 00.\";\n    }\n    el(\"note\").textContent = note;\n    draw();\n  }\n  el(\"step\").onclick = () => { stop(); tick(); };\n  el(\"play\").onclick = () => {\n    if (timer !== null) { stop(); return; }\n    tick();\n    timer = setInterval(tick, 1250);\n    el(\"play\").textContent = \"Pause\";\n  };\n  el(\"reset\").onclick = () => {\n    stop(); memory = original.slice(); yaw = -.36; pitch = .26;\n    project(); restart(\"Start at 00. Its open and filled dots spell 01. Press Step.\");\n  };\n  space.onpointerdown = e => {\n    if (e.target.closest(\"button\")) return;\n    drag = [e.clientX, e.clientY];\n    space.setPointerCapture(e.pointerId);\n  };\n  space.onpointermove = e => {\n    if (!drag) return;\n    yaw += (e.clientX-drag[0])*.009;\n    pitch = Math.max(-1.45, Math.min(1.45, pitch+(e.clientY-drag[1])*.009));\n    drag = [e.clientX,e.clientY]; project();\n  };\n  space.onpointerup = space.onpointercancel = () => { drag = null; };\n  new ResizeObserver(project).observe(space);\n  project();\n  restart(\"Start at 00. Its open and filled dots spell 01. Press Step.\");\n})();\n</script>\n</html>\n",
+      "language": "html",
+      "thread": "The word that writes itself"
     }
   ]
 }
