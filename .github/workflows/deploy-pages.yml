@@ -36,6 +36,19 @@ jobs:
       - name: Build static site
         run: npm run build
 
+      - name: Mount Small World at /smallworld
+        uses: actions/checkout@v4
+        with:
+          repository: jdc4444/timeplace
+          ref: main
+          path: dist/client/smallworld
+
+      - name: Record Small World revision and strip git metadata
+        run: |
+          echo "Small World revision: $(git -C dist/client/smallworld rev-parse HEAD)"
+          rm -rf dist/client/smallworld/.git dist/client/smallworld/.github dist/client/smallworld/.gitignore dist/client/smallworld/README*
+          du -sh dist/client/smallworld dist/client
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
