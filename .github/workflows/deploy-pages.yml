@@ -3,6 +3,9 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    # Sync latest Small World 16-day forecast.bin 20 minutes after timeplace refreshes (06:50 & 18:50 UTC)
+    - cron: "10 7,19 * * *"
   workflow_dispatch:
 
 permissions:
