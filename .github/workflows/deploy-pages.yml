@@ -52,6 +52,11 @@ jobs:
           rm -rf dist/client/smallworld/.git dist/client/smallworld/.github dist/client/smallworld/.gitignore dist/client/smallworld/README*
           du -sh dist/client/smallworld dist/client
 
+      - name: Add restricted Places UI Kit browser configuration
+        env:
+          PLACES_BROWSER_KEY: ${{ secrets.SMALL_WORLD_PLACES_BROWSER_KEY }}
+        run: |
+          node -e 'const key = process.env.PLACES_BROWSER_KEY; if (!/^AIza[\w-]{35}$/.test(key)) throw Error("Missing browser key"); require("fs").writeFileSync("dist/client/smallworld/places-browser.json", JSON.stringify({browserKey: key}))'
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
