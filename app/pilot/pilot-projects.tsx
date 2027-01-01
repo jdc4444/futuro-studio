@@ -3,15 +3,15 @@
 import {useEffect,useLayoutEffect,useRef,useState,type CSSProperties,type RefObject} from 'react';
 import {playWhenAllowed} from './autoplay';
 import {ResumeEntries} from '../resume-entries';
-import {selectedProjects,type SelectedProject} from '../resume-selection';
+import type {Tile} from '../instruments';
 import {anchoredScroll,createScrollGestureGate,projectExit} from './pilot-navigation';
 
 function Preview({project,scrollRoot,onOpen}:{
-  project:SelectedProject;scrollRoot:RefObject<HTMLDivElement|null>;
+  project:Tile;scrollRoot:RefObject<HTMLDivElement|null>;
   onOpen:()=>void;
 }) {
   const video=useRef<HTMLVideoElement>(null);
-  const button=useRef<HTMLButtonElement>(null);
+  const button=useRef<HTMLElement|null>(null);
   const [ready,setReady]=useState(false);
   useEffect(()=>{
     const film=video.current,stage=button.current;
@@ -51,17 +51,20 @@ function Preview({project,scrollRoot,onOpen}:{
       film.removeAttribute('src');film.load();
     };
   },[project,scrollRoot]);
-  return <button ref={button} className="pilot-preview" type="button" onClick={onOpen}
-    aria-label={`Explore ${project.title}`}
-    style={{'--pilot-preview-scale':Math.max(1,Number(project.media.scale)||1)} as CSSProperties}>
+  const shared={className:'pilot-preview','data-tone':project.tone,'data-veil':Boolean(project.veil),'aria-label':`Explore ${project.title.replace(' — ',' ')}`,
+    style:{'--pilot-preview-scale':Math.max(1,Number(project.media.scale)||1),'--pilot-veil':project.veil??0} as CSSProperties};
+  const content=<>
     <img className="pilot-poster" src={project.media.poster} alt="" aria-hidden="true" draggable={false}/>
     <video ref={video} className="pilot-preview-film" data-ready={ready} poster={project.media.poster}
       muted loop playsInline preload="none" aria-hidden="true" onError={()=>setReady(false)}/>
     <span className="pilot-title">{project.title.split(' — ').map((line,index)=><span key={index}>{line}</span>)}</span>
-  </button>;
+  </>;
+  return project.href
+    ?<a ref={node=>{button.current=node;}} href={project.href} {...shared}>{content}</a>
+    :<button ref={node=>{button.current=node;}} type="button" onClick={onOpen} {...shared}>{content}</button>;
 }
 
-export function PilotProjects({suspended=false,homeRequest=0,onIntroChange,onFootageChange,onOpenChange,onPreviewChange}:{suspended?:boolean;homeRequest?:number;onIntroChange:(visible:boolean)=>void;onFootageChange:(visible:boolean)=>void;onOpenChange:(open:boolean)=>void;onPreviewChange:()=>void}) {
+export function PilotProjects({tiles,start=-1,onIndexChange,suspended=false,homeRequest=0,onIntroChange,onFootageChange,onOpenChange,onPreviewChange}:{tiles:readonly Tile[];start?:number;onIndexChange?:(index:number)=>void;suspended?:boolean;homeRequest?:number;onIntroChange:(visible:boolean)=>void;onFootageChange:(visible:boolean)=>void;onOpenChange:(open:boolean)=>void;onPreviewChange:()=>void}) {
   const scrollRoot=useRef<HTMLDivElement>(null);
   const intro=useRef<HTMLElement>(null);
   const cards=useRef<(HTMLElement|null)[]>([]);
@@ -69,7 +72,7 @@ export function PilotProjects({suspended=false,homeRequest=0,onIntroChange,onFoo
   const end=useRef<HTMLElement>(null);
   const [expanded,setExpanded]=useState<number|null>(null);
   const expandedRef=useRef<number|null>(null);
-  const currentPreview=useRef(-1);
+  const currentPreview=useRef(start);
   const pendingAnchor=useRef<{index:number;enter:boolean}|null>(null);
   const lastScroll=useRef(0);
   const frame=useRef(0);
@@ -82,11 +85,12 @@ export function PilotProjects({suspended=false,homeRequest=0,onIntroChange,onFoo
   const travel=useRef<'preview'|'project'|'home'|'leave'|null>(null);
   const handledHomeRequest=useRef(homeRequest);
   const refresh=useRef(()=>{});
-  const last=selectedProjects.length-1;
+  const last=tiles.length-1;
 
   function selectPreview(index:number){
     if(currentPreview.current!==index)onPreviewChange();
     currentPreview.current=index;
+    onIndexChange?.(index);
   }
 
   function cancelWheelScroll(){
@@ -232,7 +236,12 @@ export function PilotProjects({suspended=false,homeRequest=0,onIntroChange,onFoo
     lastScroll.current=scroller.scrollTop;
   },[expanded,onOpenChange]);
 
+  // A section opens on its first tile, with the wordmark waiting above it.
+  useLayoutEffect(()=>{if(start!==-1)scrollToPreview(start,false,false);},[]);
+
   function open(index:number){
+    const href=tiles[index].href;
+    if(href){window.location.assign(href);return;}
     cancelScroll();gesture.current.release();
     selectPreview(index);
     onIntroChange(false);onFootageChange(false);
@@ -434,7 +443,7 @@ export function PilotProjects({suspended=false,homeRequest=0,onIntroChange,onFoo
       event.preventDefault();returnToPreview();
     }}>
     <section ref={intro} className="pilot-project pilot-intro" aria-label="Futuro"/>
-    {selectedProjects.map((project,index)=><section key={project.route} ref={node=>{cards.current[index]=node;}}
+    {tiles.map((project,index)=><section key={project.route} ref={node=>{cards.current[index]=node;}}
       className="pilot-project" data-project-route={project.route} data-expanded={expanded===index}
       aria-label={project.title} onFocus={event=>{
         if(expandedRef.current===null&&(event.target as HTMLElement).matches(':focus-visible')){

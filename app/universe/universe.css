@@ -1,0 +1,24 @@
+.universe{min-height:100svh;background:#000;color:#fff;color-scheme:dark;font-family:Raleway,"Helvetica Neue",Helvetica,Arial,sans-serif;font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased}
+.universe .futuro-sections{color:#fff}
+.universe-view{position:relative;height:100svh;overflow:hidden}
+.universe-view video{display:block;width:100%;height:100%;object-fit:cover}
+.universe-opening{display:grid;place-items:center}
+.universe-opening video{position:absolute;inset:0}
+/* The picture steps back for the words. */
+.universe-opening::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.universe-opening h1{position:relative;z-index:1;margin:0;padding:0 24px;text-align:center;font:400 clamp(42px,6.1vw,104px)/1.12 'Raleway Dots',Raleway,sans-serif;letter-spacing:-.025em}
+.universe-opening h1 span{display:block}
+.universe-lead{max-width:21em;margin:0 auto;padding:clamp(96px,16vw,220px) 24px;font-size:clamp(24px,3vw,44px);font-weight:400;line-height:1.3;letter-spacing:-.02em;text-align:center;text-wrap:balance}
+.universe-words{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:28px 28px clamp(96px,14vw,200px)}
+.universe-words h2{margin:0;font-size:clamp(22px,2.2vw,32px);font-weight:500;line-height:1.2;letter-spacing:-.02em}
+.universe-words p{max-width:34em;margin:0;font-size:16px;line-height:1.5;color:#bbb}
+.universe-end{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:28px;font-size:13px;line-height:1.5}
+.universe-end p{margin:0}
+.universe-credits{max-width:46em;color:#999}
+.universe-end a{grid-column:1/-1;margin-top:48px;font-size:11px;letter-spacing:.025em;color:#eee;text-decoration:none}
+.universe-end a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){
+ .universe-opening h1{font-size:clamp(42px,13vw,84px)}
+ .universe-view:not(.universe-opening){height:70svh}
+ .universe-words,.universe-end{grid-template-columns:1fr;padding-inline:18px}
+}

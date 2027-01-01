@@ -5,7 +5,8 @@ const nextConfig: NextConfig = {
   // The public GitHub Pages workflow needs HTML files. The separate Studio
   // host retains the dynamic private front door and its state API.
   output: process.env.GITHUB_ACTIONS === 'true' ? 'export' : undefined,
-  trailingSlash: true,
+  // Off for Pages only: see scripts/folder-pages.mjs.
+  trailingSlash: process.env.GITHUB_ACTIONS !== 'true',
 };
 
 export default nextConfig;
