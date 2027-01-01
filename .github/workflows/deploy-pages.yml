@@ -45,6 +45,12 @@ jobs:
           repository: jdc4444/timeplace
           ref: main
           path: dist/client/smallworld
+          fetch-depth: 65 # its releases of the last day are packed too
+
+      # Each Small World release in its own folder, so a browser never mixes old and new files
+      - name: Put the Small World release in its own folder
+        working-directory: dist/client/smallworld
+        run: node .github/pack-release.mjs
 
       - name: Record Small World revision and strip git metadata
         run: |
