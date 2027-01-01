@@ -7,6 +7,7 @@ const projects=applyProjectMediaOverrides(projectData);
 export const projectOrder = new Map([
   '/day-one',
   '/seletar-archive',
+  '/new-york-zurich',
   '/lovb-adidas',
   '/bombas-dream-of-comfort',
   '/celeste-everyday',
