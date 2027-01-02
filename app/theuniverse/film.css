@@ -9,10 +9,11 @@
 .universe-film :is(button,a){display:inline-flex;align-items:center;min-height:44px;cursor:pointer;text-decoration:none;text-underline-offset:.35em;white-space:nowrap}
 .universe-film :is(button,a):hover,.universe-film button[aria-pressed=true]{text-decoration:underline;text-decoration-thickness:1px}
 .universe-film :focus-visible{outline:1px solid currentColor;outline-offset:3px}
-.universe-film :is(.journey,.journey video,.cinema,.cinema video,.film-words,.film-message){position:absolute;inset:0;width:100%;height:100%}
+.universe-film :is(.journey,.cinema,.cinema video,.film-words,.film-message){position:absolute;inset:0;width:100%;height:100%}
 .journey{cursor:grab;user-select:none;touch-action:none}
 .journey:active{cursor:grabbing}
-.journey video{object-fit:cover;pointer-events:none}
+.journey canvas{width:100%;height:100%;touch-action:none;display:block}
+.universe-film .scene-status{position:absolute;inset:45% 0 auto;pointer-events:none;text-align:center}
 .journey::after{content:'';position:absolute;inset:0;background:linear-gradient(#0008,transparent 20%,transparent 76%,#0009);pointer-events:none}
 .universe-film :is(h1,.coming,.launch-film,nav,.gesture,.close-film,.transport){position:absolute;z-index:1;text-shadow:0 1px 6px #0009}
 .universe-film :is(h1,.coming,.close-film){top:calc(var(--edge) - 12px)}
@@ -53,8 +54,6 @@
  .universe-film .film-words{padding-bottom:60px}
 }
 .journey{overflow:hidden}
-.journey .closeup{position:absolute;inset:0;background:center/cover no-repeat;will-change:transform}
-.flight-input{position:absolute;inset:0;opacity:0;pointer-events:none}
 .journey:has(:focus-visible){outline:1px solid white;outline-offset:-6px}
 .universe-film .image-source{position:absolute;bottom:calc(var(--edge) + 40px);right:var(--edge);font-size:12px;text-align:right;text-shadow:0 1px 4px #000}
 .universe-film .image-source a{min-height:24px}
@@ -64,12 +63,6 @@
  .universe-film .image-source{bottom:calc(var(--edge) - 7px);max-width:56%;line-height:1.25}
  .universe-film .image-source a{min-height:18px}
 }
-.universe-film .altitude{position:absolute;left:var(--edge);bottom:calc(var(--edge) + 40px);min-height:24px;text-decoration:underline}
-@media(max-width:650px){
- .universe-film .altitude{bottom:calc(var(--edge) + 88px);left:50%;transform:translateX(-50%)}
- .universe-film:has(.altitude) .gesture{bottom:calc(var(--edge) + 118px)}
-}
-
 @media(max-width:380px){
  .universe-film{--edge:14px;font-size:13px}
  .universe-film nav{gap:4px;font-size:12px}
@@ -78,9 +71,5 @@
 @media(min-width:651px){
  .universe-film .gesture{bottom:calc(var(--edge) + 82px)}
 }
-@media(max-aspect-ratio:3/4){
- .universe-film .journey[data-view="Milky Way"] video{margin:auto;height:min(100%,95vw);mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent)}
-}
-
 .touch-help{display:none}
 @media(pointer:coarse){.touch-help{display:inline}.mouse-help{display:none}}

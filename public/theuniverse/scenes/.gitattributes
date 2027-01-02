@@ -1,0 +1,4 @@
+*.u8 binary
+*.f16 binary
+*.f32 binary
+*.bin binary
