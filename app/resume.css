@@ -114,4 +114,8 @@
 .futuro-resume a{text-decoration-line:underline}
 .futuro-resume .jdc-video-controls button{font-family:'Resume Raleway',Raleway,Arial,sans-serif}
 .futuro-resume .project:first-child{border-top:0}
-.futuro-resume .gallery-longform.is-playing + .gallery-caption { display:none; }
+    @media (min-width:901px) {
+      .futuro-resume .project-gallery.gallery-interview { grid-template-columns:repeat(6,minmax(0,1fr)); }
+      .futuro-resume .gallery-interview > .gallery-frame { grid-column:span 2; }
+      .futuro-resume .gallery-interview > .gallery-frame:nth-child(-n+2) { grid-column:span 3; }
+    }

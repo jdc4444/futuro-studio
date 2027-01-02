@@ -488,10 +488,9 @@ export function mountResume(root, options = {}) {
       video.closest(".gallery-sound-frame")?.classList.remove("gallery-sound-active");
     }
     function muteOtherAudibleMedia(activeVideo) {
-      root.querySelectorAll(".gallery-video, .project-loop, .gallery-longform").forEach(other => {
+      root.querySelectorAll(".gallery-video, .project-loop").forEach(other => {
         if (other === activeVideo) return;
-        if (other.classList.contains("gallery-longform")) other.pause();
-        else if (other.classList.contains("gallery-video")) resetGallerySoundVideo(other);
+        if (other.classList.contains("gallery-video")) resetGallerySoundVideo(other);
         else other.muted = true;
       });
     }
@@ -730,6 +729,10 @@ export function mountResume(root, options = {}) {
             // remains attached. Local full-film caches bypass HLS entirely.
             await loadVideo(video, masterSource);
             await seekToPlaybackStart(video);
+            if (video.dataset.nativeControls === "true") {
+              video.controls = true;
+              controls.hidden = true;
+            }
             if (disposed || !video.isConnected) return;
             await video.play();
           } catch (error) {
@@ -738,6 +741,8 @@ export function mountResume(root, options = {}) {
             // short preview. Restore the preview as a paused poster and expose
             // the full-film button for an explicit retry.
             shell.dataset.playerState = "unavailable";
+            video.controls = false;
+            controls.hidden = false;
             shell.classList.remove("player-active");
             controls.setAttribute("aria-hidden", "true");
             video.muted = true;
@@ -780,10 +785,12 @@ export function mountResume(root, options = {}) {
           updateControls();
         });
         shell.addEventListener("click", event => {
+          if (video.controls) return;
           if (!shell.classList.contains("player-active") || event.target.closest(".jdc-video-controls")) return;
           toggleFromVideoSurface();
         });
         shell.addEventListener("pointerleave", event => {
+          if (video.controls) return;
           if (
             event.pointerType === "touch" ||
             !shell.classList.contains("player-active") ||
@@ -793,6 +800,7 @@ export function mountResume(root, options = {}) {
           updateControls();
         });
         shell.addEventListener("pointerenter", event => {
+          if (video.controls) return;
           if (
             event.pointerType === "touch" ||
             !shell.classList.contains("player-active") ||
@@ -909,13 +917,6 @@ export function mountResume(root, options = {}) {
       videos.forEach(prepareSeamlessLoop);
       bindLeadPlayers();
       bindGallerySoundPlayers();
-      root.querySelectorAll(".gallery-longform").forEach(video => {
-        video.addEventListener("play", () => {
-          muteOtherAudibleMedia(video);
-          video.classList.add("is-playing");
-        });
-        video.addEventListener("pause", () => video.classList.remove("is-playing"));
-      });
       mediaObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => {
           const video = entry.target;
@@ -1003,7 +1004,7 @@ export function mountResume(root, options = {}) {
           ? `${project.title} main video`
           : `${project.title} preview video`;
         const playerMarkup = hasMainVideo ? `<button class="media-play-trigger" type="button" aria-label="${escapeHTML(playerAria)}"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></span></button><div class="jdc-video-controls" aria-hidden="true"><button type="button" data-jdc-play>Play</button><div class="jdc-video-progress" role="slider" tabindex="0" aria-label="Video progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><button type="button" data-jdc-mute>Sound</button></div>` : "";
-        const media = `<div class="project-media${hasMainVideo ? "" : " no-main"}" style="--loop-scale:${loopScale};--project-aspect:${projectAspect};--playback-aspect:${playbackAspect};--playback-fit:${playbackFit};--project-fit:${projectFit};--project-bg:${escapeHTML(projectBackground)}" data-playback-quality="${escapeHTML(project.media.playbackQuality)}"><img class="loop-backdrop" src="${escapeHTML(project.media.poster)}" alt="" aria-hidden="true" draggable="false"><video class="project-loop" muted playsinline preload="none" poster="${escapeHTML(project.media.poster)}" data-src="${escapeHTML(project.media.src)}" data-playback-src="${escapeHTML(project.media.playbackSrc)}" data-playback-type="${escapeHTML(project.media.playbackType)}" data-playback-start="${Number(project.media.playbackStart || 0)}" aria-label="${escapeHTML(videoAria)}"></video>${playerMarkup}</div>`;
+        const media = `<div class="project-media${hasMainVideo ? "" : " no-main"}" style="--loop-scale:${loopScale};--project-aspect:${projectAspect};--playback-aspect:${playbackAspect};--playback-fit:${playbackFit};--project-fit:${projectFit};--project-bg:${escapeHTML(projectBackground)}" data-playback-quality="${escapeHTML(project.media.playbackQuality)}"><img class="loop-backdrop" src="${escapeHTML(project.media.poster)}" alt="" aria-hidden="true" draggable="false"><video class="project-loop" muted playsinline preload="none" poster="${escapeHTML(project.media.poster)}" data-src="${escapeHTML(project.media.src)}" data-native-controls="${Boolean(project.media.nativeControls)}" data-playback-src="${escapeHTML(project.media.playbackSrc)}" data-playback-type="${escapeHTML(project.media.playbackType)}" data-playback-start="${Number(project.media.playbackStart || 0)}" aria-label="${escapeHTML(videoAria)}"></video>${playerMarkup}</div>`;
         const rawGalleryItems = project.gallery.items || [];
         // Stagger the three matching Snow Angels clip types across the
         // four-column rows: original clips 4, 8, and 12 land in columns 4,
@@ -1025,7 +1026,8 @@ export function mountResume(root, options = {}) {
           twoColumnVideoGallery ? "gallery-two-column" : "",
           fourColumnVideoGallery ? "gallery-four-column" : "",
           allGalleryItemsAreVideos && galleryItems.length === 3 ? "gallery-three-items" : "",
-          allGalleryItemsAreVideos && galleryItems.length > 3 && galleryItems.length % 2 === 1 ? "gallery-odd-over-three" : "",
+          project.route === "/alignment-documentary" ? "gallery-interview" : "",
+          project.route !== "/alignment-documentary" && allGalleryItemsAreVideos && galleryItems.length > 3 && galleryItems.length % 2 === 1 ? "gallery-odd-over-three" : "",
         ].filter(Boolean).join(" ") : "";
         const galleryClass = project.gallery.videoCount
           ? `project-gallery${galleryModifiers ? ` ${galleryModifiers}` : ""}`
@@ -1039,9 +1041,6 @@ export function mountResume(root, options = {}) {
             const backdrop = item.poster ? `<img class="loop-backdrop" src="${escapeHTML(item.poster)}" alt="" aria-hidden="true" draggable="false">` : "";
             const mediaLabel = item.label || `${project.title} video ${index + 1}`;
             const caption = item.displayLabel ? `<figcaption class="gallery-caption">${escapeHTML(item.displayLabel)}</figcaption>` : "";
-            if (item.controls) {
-              return `<figure class="gallery-frame" style="${style}"><video class="gallery-longform" controls playsinline preload="none"${poster} src="${escapeHTML(item.src)}" aria-label="${escapeHTML(mediaLabel)}"></video>${caption}</figure>`;
-            }
             const videoIdentity = galleryVideoIdentity(project, item);
             const hasAudio = item.hasAudio === true;
             const mediaId = videoIdentity?.id || galleryMediaId(project, item);
