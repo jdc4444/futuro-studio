@@ -236,8 +236,26 @@ export function PilotProjects({tiles,start=-1,onIndexChange,suspended=false,home
     lastScroll.current=scroller.scrollTop;
   },[expanded,onOpenChange]);
 
-  // A section opens on its first tile, with the wordmark waiting above it.
-  useLayoutEffect(()=>{if(start!==-1)scrollToPreview(start,false,false);},[]);
+  // The static build makes one shareable address for each public film.
+  useLayoutEffect(()=>{
+    const slug=location.pathname.match(/^\/moving-image(\/[a-z0-9-]+)\/?$/)?.[1];
+    const index=tiles.findIndex(tile=>!tile.href&&tile.route===slug);
+    if(index>=0)open(index);
+    else if(start!==-1)scrollToPreview(start,false,false);
+  },[]);
+
+  const sharedFilm=useRef(false);
+  useEffect(()=>{
+    if(expanded===null&&!sharedFilm.current)return;
+    const url=new URL(location.href);
+    if(!/^\/(?:moving-image(?:\/[a-z0-9-]+)?\/?)?$/.test(url.pathname))return;
+    const path=expanded===null?(start===-1?'/':'/moving-image/'):'/moving-image'+tiles[expanded].route+'/';
+    sharedFilm.current=expanded!==null;
+    if(url.pathname!==path){
+      url.pathname=path;
+      history.replaceState(history.state,'',url);
+    }
+  },[expanded,start,tiles]);
 
   function open(index:number){
     const href=tiles[index].href;
