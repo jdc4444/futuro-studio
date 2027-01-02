@@ -152,7 +152,7 @@ export function Previews({open,playing}:{open:()=>void;playing:boolean}){
  return <>
   <header id="top">
    <h1><a href={instruments}>The Universe by Futuro</a></h1>
-   <a className="coming" href={details}>Interactive version coming soon</a>
+   <a href="#about">About ↓</a>
   </header>
   <section className="feature" aria-label="The film">
    <Loop paused={index>=0||playing}/>
@@ -160,6 +160,13 @@ export function Previews({open,playing}:{open:()=>void;playing:boolean}){
     <button type="submit"><span>Play film <time dateTime="PT3M34S">3:34</time></span></button>
    </form>
    <a href="#explore">Explore ↓</a>
+  </section>
+  <section className="universe-about" id="about" aria-label="About The Universe">
+   <p>An attempt to recreate the entire known universe, from its beginning to now, in one continuous three-dimensional world.</p>
+   <p>Move freely through space and time. Fly into the Milky Way, through the rings of Saturn, down to the dunes of Mars. Watch a hurricane form from space, then see it from the ground. Rewind to the formation of the solar system, or a Tuesday in the Jurassic.</p>
+   <p>Built from observations, simulations and, where the data runs out, our best estimates.</p>
+   <p>The film follows one path through it.</p>
+   <a href={details}>Interactive version coming soon.</a>
   </section>
   <section className="destinations" id="explore" aria-label="Interactive scenes">
    {scenes.map((name,i)=>
