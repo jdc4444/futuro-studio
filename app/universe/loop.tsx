@@ -18,6 +18,7 @@ export function Loop({name,eager=false}:{name:string;eager?:boolean}){
   reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
   return()=>{near.disconnect();seen.disconnect();reduced.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync);film.pause();};
  },[]);
- return <video ref={video} src={`/instruments/media/${name}.mp4`} poster={`/instruments/media/${name}.jpg`}
+ const src=name==='approach'?'/theuniverse/approach':'/instruments/media/'+name;
+ return <video ref={video} src={src+'.mp4'} poster={src+'.jpg'}
   muted loop playsInline preload={eager?'auto':'none'} aria-hidden="true"/>;
 }

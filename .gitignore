@@ -37,7 +37,3 @@ next-env.d.ts
 /outputs/
 /\.sites/
 /work/
-
-# Reassembled for dev and production by scripts/universe-film.mjs
-/public/theuniverse/film.mp4
-/public/theuniverse/film.mp4.tmp

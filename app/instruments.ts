@@ -16,7 +16,7 @@ const loop=(name:string)=>({src:`/instruments/media/${name}.mp4`,poster:`/instru
 // The software side, in order. Names follow futuro-brand/AGENTS.md: apps are signed "by Futuro".
 export const instruments:Tile[]=[
   {route:'/the-world',title:'The World — by Futuro',media:loop('the-world'),href:'/theworld/',tone:'light'},
-  {route:'/the-universe',title:'The Universe — by Futuro',media:loop('the-universe'),href:'/universe/',veil:.42},
+  {route:'/the-universe',title:'The Universe — by Futuro',media:loop('the-universe'),href:'/theuniverse/',veil:.42},
 ];
 
 export const tilesOf=(section?:Section):readonly Tile[]=>section==='instruments'?instruments:selectedProjects as readonly Tile[];
