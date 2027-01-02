@@ -1,5 +1,4 @@
 'use client';
-import {reels,sceneAt,reelFor,shotStart,clearShot,type Reel} from './reels';
 import {flight} from './flight';
 import {useLayoutEffect,useEffect,useRef,useState,useSyncExternalStore} from 'react';
 
@@ -59,7 +58,7 @@ function Preview({index,orbit}:{index:number;orbit:boolean}){
  },[index,attempt,orbit]);
  return <>
   <div className="journey" data-view={scenes[index]} data-phase={phase}>
-   {phase==='error'&&!orbit&&<Loop scene={index} paused={false}/>}
+   {phase==='error'&&!orbit&&<Loop name={slug(index)} paused={false}/>}
    <canvas key={attempt} ref={ref} tabIndex={0} aria-label={scenes[index]+' in 3D. Drag to rotate and scroll or pinch to travel.'}
     onPointerDown={()=>setHint(false)} onKeyDown={()=>setHint(false)} onWheel={()=>setHint(false)}/>
   </div>
@@ -100,21 +99,10 @@ function Explorer({index,close,select}:{index:number;close:()=>void;select:(i:nu
  </dialog>;
 }
 
-function Loop({paused,reel,scene,onScene}:{
- paused:boolean;reel?:Reel;scene?:number;onScene?:(i:number)=>void
-}){
- const source=scene===undefined?reel:reelFor(scene);
- const start=scene===undefined?0:shotStart(scene);
+function Loop({paused,name}:{paused:boolean;name?:string}){
  const ref=useRef<HTMLVideoElement>(null);
  useEffect(()=>{
   const el=ref.current!;
-  if(reel&&!el.hasAttribute('src')){
-   const phone=matchMedia('(max-width:650px)').matches;
-   const base='/theuniverse/gallery/'+reel.file+(phone?'-phone':'');
-   el.dataset.clip=base+'.mp4';
-   el.poster=base+'.jpg';
-   el.closest('a')?.toggleAttribute('data-portrait',phone);
-  }
   if(paused){
    if(!el.hasAttribute('data-carry'))el.pause();
    return;
@@ -123,11 +111,7 @@ function Loop({paused,reel,scene,onScene}:{
   let visible=false;
   function sync(){
    if(visible&&!motion.matches&&!document.hidden){
-    if(!el.hasAttribute('src')){
-     el.src=el.dataset.clip!;
-     if(start)el.currentTime=start;
-    }
-    if(scene!==undefined&&el.currentTime>=start+clearShot-.25)return;
+    if(!el.hasAttribute('src'))el.src=el.dataset.clip!;
     void el.play().catch(()=>{});
    }
    else el.pause();
@@ -141,40 +125,10 @@ function Loop({paused,reel,scene,onScene}:{
    document.removeEventListener('visibilitychange',sync);
    motion.removeEventListener('change',sync);
   };
- },[paused,start,scene,reel]);
- const path=source?'/theuniverse/gallery/'+source.file:'/theuniverse/cover';
- const poster=scene===undefined?path:'/theuniverse/gallery/'+slug(scene);
- return <video muted loop={scene===undefined} playsInline aria-hidden="true" ref={ref} preload="none"
-  onTimeUpdate={({currentTarget:v})=>{
-   if(reel)onScene?.(sceneAt(reel,v.currentTime));
-   if(scene!==undefined&&v.currentTime>=start+clearShot-.25)v.pause();
-  }}
-  data-clip={path+'.mp4'} poster={poster+'.jpg?v=2'}/>;
-}
-
-function GalleryReel({reel,paused,select}:{reel:Reel;paused:boolean;select:(i:number)=>void}){
- const [active,setActive]=useState(reel.start);
- function link(i:number){
-  return {
-   href:'?scene='+slug(i),
-   onClick:(event:React.MouseEvent<HTMLAnchorElement>)=>{
-    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-    event.preventDefault();
-    select(i);
-   }
-  };
- }
- return <div className="gallery-reel" data-reel={reel.file}>
-  <a className="destination-image" {...link(active)} aria-label={'Explore '+scenes[active]}>
-   <Loop reel={reel} paused={paused} onScene={setActive}/>
-  </a>
-  <div className="reel-links">
-   {scenes.slice(reel.start,reel.start+reel.count).map((name,n)=>{
-    const i=n+reel.start;
-    return <a key={name} {...link(i)} aria-current={active===i?'true':undefined}>{name} ↗</a>;
-   })}
-  </div>
- </div>;
+ },[paused]);
+ const path=name?'/theuniverse/gallery/'+name+'-flight':'/theuniverse/cover';
+ return <video muted loop playsInline aria-hidden="true" ref={ref} preload="none"
+  data-clip={path+'.mp4'} poster={path+'.jpg?v=2'}/>;
 }
 
 export function Previews({open,playing}:{open:()=>void;playing:boolean}){
@@ -208,7 +162,15 @@ export function Previews({open,playing}:{open:()=>void;playing:boolean}){
    <a href="#explore">Explore ↓</a>
   </section>
   <section className="destinations" id="explore" aria-label="Interactive scenes">
-   {reels.map(reel=><GalleryReel key={reel.file} reel={reel} paused={index>=0||playing} select={select}/>)}
+   {scenes.map((name,i)=>
+    <a key={name} href={'?scene='+slug(i)} onClick={event=>{
+     if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+     event.preventDefault();select(i);
+    }}>
+     <span className="destination-image"><Loop name={slug(i)} paused={index>=0||playing}/></span>
+     <span>{name}<span aria-hidden="true"> ↗</span></span>
+    </a>
+   )}
   </section>
   <footer>
    <a href="https://futuro.studio/">Futuro</a>
