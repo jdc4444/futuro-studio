@@ -44,8 +44,9 @@ function Preview({index,orbit}:{index:number;orbit:boolean}){
    if(!canvas.isConnected)canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
   };
   const lost=(e:Event)=>{e.preventDefault();fail();};
+  canvas.addEventListener('sceneexit',stop,{once:true,signal:ctrl.signal});
   canvas.addEventListener('webglcontextlost',lost,{signal:ctrl.signal});
-  const path=new URL('/theuniverse/scenes/'+(orbit?'mars-orbit':slug(index))+'.js?v=2',location.href).href;
+  const path=new URL('/theuniverse/scenes/'+(orbit?'mars-orbit':slug(index))+'.js?v=3',location.href).href;
   import(/* @vite-ignore */ path).then(async module=>{
    if(ctrl.signal.aborted)return;
    dispose=await module.mount(canvas,ctrl.signal);

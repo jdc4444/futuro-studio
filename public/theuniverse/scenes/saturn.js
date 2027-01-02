@@ -59,7 +59,9 @@ export async function mount(canvas,signal){
   if(!gl)throw Error('WebGL 2 required');
   const events=new AbortController(),options={signal:events.signal};
   const old=canvas.style.touchAction;
-  let raf=0, observer, timer,disposed=false;
+  let raf=0, observer, timer,disposed=false, pending=null;
+  const info=gl.getExtension('WEBGL_debug_renderer_info');
+  const software=info&&/swiftshader|llvmpipe|software/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
   function dispose(){
     if(disposed)return;
     disposed=true;
@@ -91,7 +93,7 @@ export async function mount(canvas,signal){
     let w=0,h=0,textures=[];
     function resize(){
       const x=canvas.clientWidth||1,y=canvas.clientHeight||1;
-      const budget=matchMedia("(pointer:coarse)").matches ? 1350000 : 2600000;
+      const budget=software ? 290000 : matchMedia("(pointer:coarse)").matches ? 1350000 : 2600000;
       const scale=Math.min(window.devicePixelRatio||1,Math.sqrt(budget/(x*y)),2560/Math.max(x,y));
       const W=Math.max(2,2*Math.round(x*scale/2)),H=Math.max(2,2*Math.round(y*scale/2));
       if(w===W&&h===H)return;
@@ -115,6 +117,16 @@ export async function mount(canvas,signal){
     }
     function draw(rest){
       if(disposed||gl.isContextLost())return;
+      // Keep at most one expensive ring pass in flight. Coalesce input while
+      // the previous frame is still rendering, keeping navigation responsive.
+      if(pending){
+        const status=gl.clientWaitSync(pending,0,0);
+        if(status===gl.TIMEOUT_EXPIRED){
+          if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw(rest)});
+          return;
+        }
+        gl.deleteSync(pending);pending=null;
+      }
       resize();
       const c=Math.cos(yaw),s=Math.sin(yaw),v=Math.sin(pitch),u=Math.cos(pitch);
       const dirs=[[-s,c,0],[-c*v,-s*v,u],[-c*u,-s*u,-v]];
@@ -126,6 +138,8 @@ export async function mount(canvas,signal){
       model.loom.give(compositor,{light:textures[0],through:textures[1],eye:eye.map(x=>x/radius),sun,
         rays:new Float32Array(dirs.flat()),lens:[fov*w/h,fov]});
       gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      pending=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+      gl.flush();
     }
     function update(){
       if(disposed)return;
@@ -176,10 +190,15 @@ export async function mount(canvas,signal){
       e.preventDefault();
       update();
     },options);
-    observer=new ResizeObserver(()=>{if(!disposed)update()});
+    let lastWidth=canvas.clientWidth,lastHeight=canvas.clientHeight;
+    observer=new ResizeObserver(()=>{
+      if(disposed||(lastWidth===canvas.clientWidth&&lastHeight===canvas.clientHeight))return;
+      lastWidth=canvas.clientWidth;lastHeight=canvas.clientHeight;
+      update();
+    });
     observer.observe(canvas);
-    draw(false);
-    drift(canvas,signal,(t,dt,dx,dy)=>{
+    draw(!!software);
+    if(!software)drift(canvas,signal,(t,dt,dx,dy)=>{
       yaw+=.015*dt*Math.cos(t*.073)+.12*dx;
       pitch+=.002*dt*Math.cos(t*.106)+.07*dy;
       draw(false);

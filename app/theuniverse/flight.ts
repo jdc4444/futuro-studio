@@ -19,12 +19,13 @@ export function flight(panel:HTMLDialogElement,index:number,enter:boolean){
   if(sceneAt(reel,film.currentTime)!==index)
    film.currentTime=startTime;
  }
- let frame=0,delay=0,leaving=false,active=false;
+ let frame=0,delay=0,deadline=0,leaving=false,active=false;
  const whole=():Box=>[0,0,panel.clientWidth,panel.clientHeight];
  const place=(b:Box)=>{
   film.style.cssText='position:fixed;inset:0 auto auto 0;transform:translate('+b[0]+'px,'+b[1]+'px);width:'+b[2]+'px;height:'+b[3]+'px;z-index:10;pointer-events:none';
  };
  function clear(){
+  clearTimeout(deadline);
   cancelAnimationFrame(frame);clearTimeout(delay);
   delete panel.dataset.flight;
   film.removeAttribute('style');
@@ -78,6 +79,15 @@ export function flight(panel:HTMLDialogElement,index:number,enter:boolean){
    if(leaving)return;
    leaving=true;
    if(calm()){clear();done();return;}
+   // A busy 3D renderer can starve animation frames. Navigation must still finish.
+   let finished=false;
+   const finish=()=>{
+    if(finished)return;
+    finished=true;
+    clearTimeout(deadline);clearTimeout(delay);cancelAnimationFrame(frame);
+    done();
+   };
+   deadline=window.setTimeout(finish,1100);
    const midway=active&&panel.dataset.flight==='enter';
    cancelAnimationFrame(frame);clearTimeout(delay);
    const target=rect(shot);
@@ -89,7 +99,10 @@ export function flight(panel:HTMLDialogElement,index:number,enter:boolean){
    panel.dataset.flight='leave';
    cue();
    void film.play().catch(()=>{});
-   delay=window.setTimeout(()=>fly(start,()=>rect(shot),700,done),midway?0:180);
+   delay=window.setTimeout(()=>{
+    panel.querySelector('canvas')?.dispatchEvent(new Event('sceneexit'));
+    fly(start,()=>rect(shot),700,finish);
+   },midway?0:180);
   }
  };
 }
