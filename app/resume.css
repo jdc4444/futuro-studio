@@ -114,3 +114,4 @@
 .futuro-resume a{text-decoration-line:underline}
 .futuro-resume .jdc-video-controls button{font-family:'Resume Raleway',Raleway,Arial,sans-serif}
 .futuro-resume .project:first-child{border-top:0}
+.futuro-resume .gallery-longform.is-playing + .gallery-caption { display:none; }

@@ -488,9 +488,10 @@ export function mountResume(root, options = {}) {
       video.closest(".gallery-sound-frame")?.classList.remove("gallery-sound-active");
     }
     function muteOtherAudibleMedia(activeVideo) {
-      root.querySelectorAll(".gallery-video, .project-loop").forEach(other => {
+      root.querySelectorAll(".gallery-video, .project-loop, .gallery-longform").forEach(other => {
         if (other === activeVideo) return;
-        if (other.classList.contains("gallery-video")) resetGallerySoundVideo(other);
+        if (other.classList.contains("gallery-longform")) other.pause();
+        else if (other.classList.contains("gallery-video")) resetGallerySoundVideo(other);
         else other.muted = true;
       });
     }
@@ -908,6 +909,13 @@ export function mountResume(root, options = {}) {
       videos.forEach(prepareSeamlessLoop);
       bindLeadPlayers();
       bindGallerySoundPlayers();
+      root.querySelectorAll(".gallery-longform").forEach(video => {
+        video.addEventListener("play", () => {
+          muteOtherAudibleMedia(video);
+          video.classList.add("is-playing");
+        });
+        video.addEventListener("pause", () => video.classList.remove("is-playing"));
+      });
       mediaObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => {
           const video = entry.target;
@@ -1031,6 +1039,9 @@ export function mountResume(root, options = {}) {
             const backdrop = item.poster ? `<img class="loop-backdrop" src="${escapeHTML(item.poster)}" alt="" aria-hidden="true" draggable="false">` : "";
             const mediaLabel = item.label || `${project.title} video ${index + 1}`;
             const caption = item.displayLabel ? `<figcaption class="gallery-caption">${escapeHTML(item.displayLabel)}</figcaption>` : "";
+            if (item.controls) {
+              return `<figure class="gallery-frame" style="${style}"><video class="gallery-longform" controls playsinline preload="none"${poster} src="${escapeHTML(item.src)}" aria-label="${escapeHTML(mediaLabel)}"></video>${caption}</figure>`;
+            }
             const videoIdentity = galleryVideoIdentity(project, item);
             const hasAudio = item.hasAudio === true;
             const mediaId = videoIdentity?.id || galleryMediaId(project, item);
