@@ -6,7 +6,9 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "predev": "node scripts/universe-film.mjs",
     "dev": "vinext dev",
+    "prebuild": "node scripts/universe-film.mjs",
     "build": "vinext build && node scripts/folder-pages.mjs && node scripts/build-dao-pages.mjs",
     "start": "wrangler dev --config dist/server/wrangler.json",
     "lint": "oxlint",

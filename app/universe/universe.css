@@ -22,3 +22,5 @@
  .universe-view:not(.universe-opening){height:70svh}
  .universe-words,.universe-end{grid-template-columns:1fr;padding-inline:18px}
 }
+.universe-intro{position:relative;z-index:1;text-align:center}
+.universe-intro a{display:inline-block;margin-top:22px;padding:12px;font-size:16px;text-decoration:underline;text-underline-offset:5px}

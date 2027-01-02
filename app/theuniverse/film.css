@@ -1,0 +1,19 @@
+.universe-film{position:relative;display:grid;place-items:center;height:100svh;height:100dvh;background:#000;color:#fff;font:400 14px Raleway,Helvetica,Arial,sans-serif;font-variant-numeric:lining-nums tabular-nums}
+.universe-film video{display:block;width:100%;height:min(100dvh,max(56.25vw,320px));object-fit:contain}
+.universe-film video::cue{font-family:Raleway,Helvetica,Arial,sans-serif;color:#fff;background-color:rgba(0,0,0,.66);text-shadow:0 1px 3px #000}
+.film-cover{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#0005,#0008,#0006),url(/instruments/media/the-universe.jpg) center/cover}
+.film-cover button{display:grid;justify-items:center;gap:clamp(20px,4vh,44px);padding:24px 12px;cursor:pointer}
+.film-title{font:400 clamp(42px,8vw,136px)/1.1 'Raleway Dots',Raleway,sans-serif;letter-spacing:-.03em}
+.film-play{display:flex;align-items:center;gap:10px;font-size:16px;line-height:1.5}
+.film-play svg{width:13px}
+.film-play span{color:#ddd;font-size:14px}
+.film-cover button:hover .film-play,.film-cover a:hover{text-decoration:underline;text-underline-offset:5px}
+.film-about,.film-fallback,.film-transcript{position:absolute;padding:14px;right:clamp(4px,2vw,24px);top:12px}
+.film-fallback{top:auto;bottom:12px}
+.film-transcript{left:4px;right:auto;background:#000c}
+.universe-film :focus-visible{outline:2px solid white;outline-offset:-4px}
+.film-cover[hidden]{display:none}
+@media(max-width:650px){
+ .film-title{font:300 12vw/1.1 Raleway,Helvetica,Arial,sans-serif;letter-spacing:-.045em;text-shadow:0 1px 12px #000}
+ .film-cover{background-image:linear-gradient(#0004,#000a,#0005),url(/instruments/media/the-universe.jpg)}
+}

@@ -11,6 +11,8 @@ export const metadata:Metadata={
  openGraph:{title:'The Universe by Futuro',images:['https://futuro.studio/instruments/media/the-universe.jpg']},
 };
 
+const film='/theuniverse/';
+
 // Each view is the instrument itself, recorded. The words are its own captions, shortened.
 const views=[
  {name:'matter',title:'All the matter around us.',text:'200 million light-years across. Our own neighborhood, grown by gravity from ripples in the first light.'},
@@ -23,7 +25,10 @@ export default function Universe(){
   <SectionNav current="instruments"/>
   <section className="universe-view universe-opening">
    <Loop name="the-universe" eager/>
-   <h1><span>The Universe</span><span>by Futuro</span></h1>
+   <div className="universe-intro">
+    <h1><span>The Universe</span><span>by Futuro</span></h1>
+    <a href={film}>Watch the film · 5:19</a>
+   </div>
   </section>
   <p className="universe-lead">One space and one clock, from the first moment to the ground under you. You choose where to stand and when.</p>
   {views.map(view=><section key={view.name}>
