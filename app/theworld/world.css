@@ -1,0 +1,16 @@
+.world-study{background:#f7f8fa;color:#141519;color-scheme:light;font-family:Raleway,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.world-study .futuro-sections{color:#141519}
+.world-study header{position:relative;isolation:isolate;height:100svh;min-height:440px;display:grid;place-items:center;overflow:hidden}
+.world-study video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.world-study header:before{content:'';position:absolute;inset:0;background:linear-gradient(#fff8,#fff6 55%,#fff1);z-index:-1}
+.world-study h1{margin:0;text-align:center;font:400 clamp(48px,6.1vw,104px)/1.08 'Raleway Dots',Raleway,sans-serif;letter-spacing:-.025em}
+.world-study h1 span{display:block}
+.world-study a{color:inherit;text-underline-offset:5px}
+.world-study header a{position:absolute;bottom:max(38px,8svh);background:#17181a;color:white;border-radius:50px;padding:16px 25px;text-decoration:none;font-size:16px}
+.world-study header a:hover{background:#383b44}
+.world-study section{padding:clamp(72px,12vw,176px) 6vw;display:grid;grid-template-columns:1fr 1fr;gap:6vw}
+.world-study h2{margin:0;font:400 clamp(32px,4vw,70px)/1.08 Raleway,sans-serif;letter-spacing:-.035em;text-wrap:balance}
+.world-study section div{max-width:34em;font-size:clamp(17px,1.5vw,24px);line-height:1.5}
+.world-study p{margin:0 0 1.25em}
+.world-study footer{display:flex;justify-content:space-between;padding:28px;font-size:12px}
+@media(max-width:720px){.world-study section{grid-template-columns:1fr;gap:36px}.world-study h1{font-size:13vw}.world-study footer{padding:20px}}
