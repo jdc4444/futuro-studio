@@ -1,5 +1,6 @@
 'use client';
-import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
+import {flight} from './flight';
+import {useLayoutEffect,useEffect,useRef,useState,useSyncExternalStore} from 'react';
 
 const scenes=['Milky Way','Carina','Mars','Jupiter','Saturn'];
 const slug=(index:number)=>scenes[index].toLowerCase().replace(' ','');
@@ -56,26 +57,36 @@ function Preview({index,orbit}:{index:number;orbit:boolean}){
  },[index,attempt,orbit]);
  return <>
   <div className="journey" data-view={scenes[index]} data-phase={phase}>
+   {phase==='error'&&!orbit&&<Loop name={slug(index)} paused={false}/>}
    <canvas key={attempt} ref={ref} tabIndex={0} aria-label={scenes[index]+' in 3D. Drag to rotate and scroll or pinch to travel.'}
     onPointerDown={()=>setHint(false)} onKeyDown={()=>setHint(false)} onWheel={()=>setHint(false)}/>
   </div>
   {phase==='ready'&&hint&&<p className="gesture">{index===2&&!orbit?'Drag to look around':'Drag to rotate'} · <span className="touch-help">Pinch</span><span className="mouse-help">Scroll</span> to travel</p>}
-  {phase!=='ready'&&<output className="scene-status">{phase==='loading'?'Loading '+scenes[index]+'…':'3D unavailable. Select the scene to retry.'}</output>}
+  {phase!=='ready'&&<output className="scene-status">{phase==='loading'?'Loading '+scenes[index]+'…':(orbit?'3D unavailable. Select the scene to retry.':'Video preview · Select the scene to retry 3D.')}</output>}
  </>;
 }
 function Explorer({index,close,select}:{index:number;close:()=>void;select:(i:number)=>void}){
  const panel=useRef<HTMLDialogElement>(null);
+ const current=useRef<ReturnType<typeof flight>|null>(null);
+ const initial=useRef(true);
  const [orbit,setOrbit]=useState(false);
  const [revision,reset]=useState(0);
- useEffect(()=>{
+ useLayoutEffect(()=>{
   const el=panel.current!;
   el.showModal();
   return ()=>el.close();
  },[]);
- return <dialog className="scene-panel" ref={panel} aria-label={scenes[index]} onCancel={e=>{e.preventDefault();close();}}>
+ useLayoutEffect(()=>{
+  const animator=flight(panel.current!,index,initial.current&&history.state?.fromGallery);
+  const ready=requestAnimationFrame(()=>{initial.current=false;});
+  current.current=animator;
+  return ()=>{cancelAnimationFrame(ready);animator.clear();};
+ },[index]);
+ function leave(){current.current?.leave(close);}
+ return <dialog className="scene-panel" ref={panel} aria-label={scenes[index]} onCancel={e=>{e.preventDefault();leave();}}>
   <Preview key={index+'-'+revision+orbit} index={index} orbit={index===2&&orbit}/>
   {index===2&&<button className="mars-view" onClick={()=>setOrbit(!orbit)}>{orbit?'Explore dunes':'View from orbit'}</button>}
-  <button className="back-gallery" onClick={close}>Close</button>
+  <button className="back-gallery" onClick={leave}>Close</button>
   <nav aria-label="Switch scenes">{scenes.map((s,i)=>
    <button key={s} onClick={()=>{setOrbit(false);if(i===index)reset(v=>v+1);else select(i);}} aria-pressed={i===index}>{s}</button>
   )}</nav>
@@ -87,15 +98,21 @@ function Explorer({index,close,select}:{index:number;close:()=>void;select:(i:nu
  </dialog>;
 }
 
-function Opening({paused}:{paused:boolean}){
+function Loop({paused,name}:{paused:boolean;name?:string}){
  const ref=useRef<HTMLVideoElement>(null);
  useEffect(()=>{
   const el=ref.current!;
-  if(paused){el.pause();return;}
+  if(paused){
+   if(!el.hasAttribute('data-carry'))el.pause();
+   return;
+  }
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let visible=false;
   function sync(){
-   if(visible&&!motion.matches&&!document.hidden)void el.play().catch(()=>{});
+   if(visible&&!motion.matches&&!document.hidden){
+    if(!el.hasAttribute('src'))el.src=el.dataset.clip!;
+    void el.play().catch(()=>{});
+   }
    else el.pause();
   }
   const seen=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();});
@@ -103,13 +120,14 @@ function Opening({paused}:{paused:boolean}){
   document.addEventListener('visibilitychange',sync);
   motion.addEventListener('change',sync);
   return ()=>{
-   seen.disconnect();el.pause();
+   seen.disconnect();if(!el.hasAttribute('data-carry'))el.pause();
    document.removeEventListener('visibilitychange',sync);
    motion.removeEventListener('change',sync);
   };
  },[paused]);
+ const path=name?'/theuniverse/gallery/'+name:'/theuniverse/cover';
  return <video muted loop playsInline aria-hidden="true" ref={ref} preload="none"
-  src="/instruments/media/the-universe.mp4" poster="/instruments/media/the-universe.jpg"/>;
+  data-clip={path+'.mp4'} poster={path+'.jpg?v=2'}/>;
 }
 
 export function Previews({open,playing}:{open:()=>void;playing:boolean}){
@@ -136,7 +154,7 @@ export function Previews({open,playing}:{open:()=>void;playing:boolean}){
    <a className="coming" href={details}>Interactive version coming soon</a>
   </header>
   <section className="feature" aria-label="The film">
-   <Opening paused={index>=0||playing}/>
+   <Loop paused={index>=0||playing}/>
    <form className="launch-film" action="/theuniverse/home.mp4" onSubmit={e=>{e.preventDefault();open();}}>
     <button type="submit"><span>Play film <time dateTime="PT3M34S">3:34</time></span></button>
    </form>
@@ -148,7 +166,7 @@ export function Previews({open,playing}:{open:()=>void;playing:boolean}){
      if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
      event.preventDefault();select(i);
     }}>
-     <span className="destination-image" style={{backgroundImage:'url(/theuniverse/gallery/'+slug(i)+'.jpg?v=2)'}}/>
+     <span className="destination-image"><Loop name={slug(i)} paused={index>=0||playing}/></span>
      <span>{name}<span aria-hidden="true"> ↗</span></span>
     </a>
    )}

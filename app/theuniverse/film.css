@@ -96,3 +96,13 @@ html:has(.universe-film dialog[open]){overflow:hidden}
 .touch-help{display:none}
 @media(pointer:coarse){.touch-help{display:inline}.mouse-help{display:none}}
 .universe-film .mars-view{position:absolute;right:var(--edge);top:calc(var(--edge) - 12px);text-shadow:0 1px 6px #000}
+.universe-film .destination-image{position:relative;background:#050505}
+.destination-image video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.universe-film .scene-panel[data-flight]{background:transparent}
+.scene-panel::backdrop{background:transparent}
+.scene-panel[data-flight]>*{transition:opacity .3s ease}
+.scene-panel:is([data-flight=enter],[data-flight=waiting],[data-flight=leave])>*{opacity:0;pointer-events:none}
+.scene-panel[data-flight=waiting] :is(.scene-status,.back-gallery){opacity:1;pointer-events:auto;text-shadow:0 1px 6px #000}
+.scene-panel[data-flight=leave]>*{transition-duration:.17s}
+.journey[data-phase=error] video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.journey[data-phase=error]+.scene-status{top:calc(var(--edge) + 42px);text-shadow:0 1px 6px black}
