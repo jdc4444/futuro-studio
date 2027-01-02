@@ -283,7 +283,7 @@ export async function mount(canvas,signal){
    const offsets=new Float32Array(30);
    function draw(now){
      if(disposed||gl.isContextLost())return;
-     if(document.hidden||document.querySelector("dialog[open]")){
+     if(document.hidden||document.querySelector("dialog[open][data-ui]")){
        previous=now;raf=requestAnimationFrame(draw);return;
      }
      const dt=clamp((now-previous)*.001,0,.1);previous=now;

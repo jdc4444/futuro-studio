@@ -13,6 +13,7 @@ export function Film(){
  const [phase,setPhase]=useState<Phase>('closed');
  const [time,setTime]=useState(0);
  const [caption,setCaption]=useState('');
+ const [shown,setShown]=useState('');
  const [words,setWords]=useState(true);
  const [visible,setVisible]=useState(true);
  const hide=useRef<number>(0);
@@ -57,7 +58,9 @@ export function Film(){
   reveal();
   setTime(0);
   setNotice('');
-  setCaption((video.current?.textTracks[0].cues?.[0] as VTTCue|undefined)?.text||'');
+  const first=(video.current?.textTracks[0].cues?.[0] as VTTCue|undefined)?.text||'';
+  setCaption(first);
+  setShown(first);
   load(matchMedia('(max-width: 720px)').matches?light:hd);
  }
  function stop(){
@@ -68,6 +71,8 @@ export function Film(){
   v.removeAttribute('src');
   v.load();
   window.clearTimeout(hide.current);
+  setCaption('');
+  setShown('');
   setPhase('closed');
  }
  function toggle(){
@@ -89,15 +94,20 @@ export function Film(){
  },[phase,source]);
  useEffect(()=>{
   const t=video.current!.textTracks[0];
-  function update(){setCaption((t.activeCues?.[0] as VTTCue|undefined)?.text||'');}
+  function update(){
+   const next=(t.activeCues?.[0] as VTTCue|undefined)?.text||'';
+   setCaption(next);
+   if(next)setShown(next);
+  }
   t.mode='hidden';
   t.addEventListener('cuechange',update);
   return ()=>{t.removeEventListener('cuechange',update);window.clearTimeout(hide.current);};
  },[]);
  const playing=phase==='playing';
  const controls=visible||!playing;
+ const showWords=!!(words&&caption&&phase!=='loading'&&phase!=='failed');
  return <>
-  <Previews open={open}/>
+  <Previews open={open} playing={phase!=='closed'}/>
   <dialog ref={dialog} aria-label="The Universe film" onClose={stop}
    onPointerMove={reveal} onKeyDown={e=>{
     reveal();
@@ -120,7 +130,7 @@ export function Film(){
     <track kind="captions" label="English" srcLang="en" src="/theuniverse/home.vtt"
      onError={()=>setTrackFailed(true)} onLoad={()=>setTrackFailed(false)}/>
    </video>
-   {words&&caption&&phase!=='loading'&&phase!=='failed'&&<div className="film-words"><p>{caption}</p></div>}
+   <div className="film-words" data-on={showWords} aria-hidden={!showWords}><p>{shown}</p></div>
    <output className="film-message">
     {notice|| (phase==='loading'&&<span>{source===light?'Loading film · 720p':'Loading film…'}</span>)}
     {phase==='failed'&&<><button onClick={toggle}>Try again</button><a download href={light}>Download film</a></>}

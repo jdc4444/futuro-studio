@@ -8,11 +8,12 @@ const details='/universe/';
 
 function subscribe(notify:()=>void){
  window.addEventListener('popstate',notify);
- return ()=>window.removeEventListener('popstate',notify);
+ window.addEventListener('universechange',notify);
+ return ()=>{window.removeEventListener('popstate',notify);window.removeEventListener('universechange',notify);};
 }
 function getIndex(){
  const name=new URLSearchParams(location.search).get('scene');
- return Math.max(0,scenes.findIndex((_,i)=>slug(i)===name));
+ return scenes.findIndex((_,i)=>slug(i)===name);
 }
 function Preview({index}:{index:number}){
  const ref=useRef<HTMLCanvasElement>(null);
@@ -62,29 +63,98 @@ function Preview({index}:{index:number}){
   {phase!=='ready'&&<output className="scene-status">{phase==='loading'?'Loading '+scenes[index]+'…':'3D unavailable. Select the scene to retry.'}</output>}
  </>;
 }
-export function Previews({open}:{open:()=>void}){
- const index=useSyncExternalStore(subscribe,getIndex,()=>null);
+function Explorer({index,close,select}:{index:number;close:()=>void;select:(i:number)=>void}){
+ const panel=useRef<HTMLDialogElement>(null);
  const [revision,reset]=useState(0);
- function select(i:number){
-  reset(v=>v+1);
-  const url=new URL(location.href);
-  url.searchParams.set('scene',slug(i));
-  history.replaceState(history.state,'',url);
- }
- return <>
-  {index!==null&&<Preview key={index+'-'+revision} index={index}/>}
-  <h1><a href={instruments}>The Universe by Futuro</a></h1>
-  <a className="coming" href={details}>Interactive version coming soon</a>
-  <form className="launch-film" action="/theuniverse/home.mp4" onSubmit={e=>{e.preventDefault();open();}}>
-   <button type="submit">Play film <span>3:34</span></button>
-  </form>
-  <nav aria-label="Previews">{scenes.map((s,i)=>
-   <button key={s} onClick={()=>select(i)} aria-pressed={i===index}>{s}</button>
+ useEffect(()=>{
+  const el=panel.current!;
+  el.showModal();
+  return ()=>el.close();
+ },[]);
+ return <dialog className="scene-panel" ref={panel} aria-label={scenes[index]} onCancel={e=>{e.preventDefault();close();}}>
+  <Preview key={index+'-'+revision} index={index}/>
+  <button className="back-gallery" onClick={close}>Close</button>
+  <nav aria-label="Switch scenes">{scenes.map((s,i)=>
+   <button key={s} onClick={()=>i===index?reset(v=>v+1):select(i)} aria-pressed={i===index}>{s}</button>
   )}</nav>
   {index===0&&<p className="image-source"><a href="https://doi.org/10.5281/zenodo.10658339">Dust adapted from Edenhofer et al.</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>}
   {index===1&&<p className="image-source">Carina · simulated gas and dust</p>}
   {index===2&&<p className="image-source">Mars · MOLA, NASA/JPL/GSFC, Ames, USGS · simulated fine relief</p>}
   {index===4&&<p className="image-source">Simulated ring ice · Voyager 2</p>}
   {index===3&&<p className="image-source">Simulated clouds · Hubble OPAL, NASA/ESA/STScI</p>}
+ </dialog>;
+}
+
+function Opening({paused}:{paused:boolean}){
+ const ref=useRef<HTMLVideoElement>(null);
+ useEffect(()=>{
+  const el=ref.current!;
+  if(paused){el.pause();return;}
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let visible=false;
+  function sync(){
+   if(visible&&!motion.matches&&!document.hidden)void el.play().catch(()=>{});
+   else el.pause();
+  }
+  const seen=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();});
+  seen.observe(el);
+  document.addEventListener('visibilitychange',sync);
+  motion.addEventListener('change',sync);
+  return ()=>{
+   seen.disconnect();el.pause();
+   document.removeEventListener('visibilitychange',sync);
+   motion.removeEventListener('change',sync);
+  };
+ },[paused]);
+ return <video muted loop playsInline aria-hidden="true" ref={ref} preload="none"
+  src="/instruments/media/the-universe.mp4" poster="/instruments/media/the-universe.jpg"/>;
+}
+
+export function Previews({open,playing}:{open:()=>void;playing:boolean}){
+ const index=useSyncExternalStore(subscribe,getIndex,()=>-1);
+ function select(i:number){
+  const url=new URL(location.href);
+  url.searchParams.set('scene',slug(i));
+  if(index<0)history.pushState({...history.state,fromGallery:true},'',url);
+  else history.replaceState(history.state,'',url);
+  window.dispatchEvent(new Event('universechange'));
+ }
+ function close(){
+  if(history.state?.fromGallery){history.back();return;}
+  const url=new URL(location.href);
+  url.searchParams.delete('scene');
+  url.hash='explore';
+  history.replaceState(history.state,'',url);
+  window.dispatchEvent(new Event('universechange'));
+  document.getElementById('explore')?.scrollIntoView();
+ }
+ return <>
+  <header id="top">
+   <h1><a href={instruments}>The Universe by Futuro</a></h1>
+   <a className="coming" href={details}>Interactive version coming soon</a>
+  </header>
+  <section className="feature" aria-label="The film">
+   <Opening paused={index>=0||playing}/>
+   <form className="launch-film" action="/theuniverse/home.mp4" onSubmit={e=>{e.preventDefault();open();}}>
+    <button type="submit"><span>Play film <time dateTime="PT3M34S">3:34</time></span></button>
+   </form>
+   <a href="#explore">Explore ↓</a>
+  </section>
+  <section className="destinations" id="explore" aria-label="Interactive scenes">
+   {scenes.map((name,i)=>
+    <a key={name} href={'?scene='+slug(i)} onClick={event=>{
+     if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+     event.preventDefault();select(i);
+    }}>
+     <span className="destination-image" style={{backgroundImage:'url(/theuniverse/gallery/'+slug(i)+'.jpg)'}}/>
+     <span>{name}<span aria-hidden="true"> ↗</span></span>
+    </a>
+   )}
+  </section>
+  <footer>
+   <a href="https://futuro.studio/">Futuro</a>
+   <a href="#top">Back to top ↑</a>
+  </footer>
+  {index>=0&&<Explorer index={index} close={close} select={select}/>}
  </>;
 }
