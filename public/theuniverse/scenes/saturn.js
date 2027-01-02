@@ -1,3 +1,4 @@
+import {drift} from './drift.js';
 // Frozen instant in the B ring. Each fragment has an orbital address in the
 // Atlas model. Only the optical depth profile comes from an occultation.
 import {makePieces, boost, SHADERS} from './saturn-engine.js';
@@ -178,6 +179,11 @@ export async function mount(canvas,signal){
     observer=new ResizeObserver(()=>{if(!disposed)update()});
     observer.observe(canvas);
     draw(false);
+    drift(canvas,signal,(t,dt,dx,dy)=>{
+      yaw+=.015*dt*Math.cos(t*.073)+.12*dx;
+      pitch+=.002*dt*Math.cos(t*.106)+.07*dy;
+      draw(false);
+    },update);
     if(gl.isContextLost())throw Error("Ring graphics unavailable");
     return dispose;
   }catch(e){dispose();throw e}

@@ -95,3 +95,4 @@ html:has(.universe-film dialog[open]){overflow:hidden}
 }
 .touch-help{display:none}
 @media(pointer:coarse){.touch-help{display:inline}.mouse-help{display:none}}
+.universe-film .mars-view{position:absolute;right:var(--edge);top:calc(var(--edge) - 12px);text-shadow:0 1px 6px #000}

@@ -15,7 +15,7 @@ function getIndex(){
  const name=new URLSearchParams(location.search).get('scene');
  return scenes.findIndex((_,i)=>slug(i)===name);
 }
-function Preview({index}:{index:number}){
+function Preview({index,orbit}:{index:number;orbit:boolean}){
  const ref=useRef<HTMLCanvasElement>(null);
  const [attempt,retry]=useState(0);
  const [phase,setPhase]=useState('loading');
@@ -43,7 +43,7 @@ function Preview({index}:{index:number}){
   };
   const lost=(e:Event)=>{e.preventDefault();fail();};
   canvas.addEventListener('webglcontextlost',lost,{signal:ctrl.signal});
-  const path=new URL('/theuniverse/scenes/'+slug(index)+'.js',location.href).href;
+  const path=new URL('/theuniverse/scenes/'+(orbit?'mars-orbit':slug(index))+'.js?v=2',location.href).href;
   import(/* @vite-ignore */ path).then(async module=>{
    if(ctrl.signal.aborted)return;
    dispose=await module.mount(canvas,ctrl.signal);
@@ -53,18 +53,19 @@ function Preview({index}:{index:number}){
    if(!ctrl.signal.aborted){console.error(error);fail();}
   });
   return stop;
- },[index,attempt]);
+ },[index,attempt,orbit]);
  return <>
   <div className="journey" data-view={scenes[index]} data-phase={phase}>
    <canvas key={attempt} ref={ref} tabIndex={0} aria-label={scenes[index]+' in 3D. Drag to rotate and scroll or pinch to travel.'}
     onPointerDown={()=>setHint(false)} onKeyDown={()=>setHint(false)} onWheel={()=>setHint(false)}/>
   </div>
-  {phase==='ready'&&hint&&<p className="gesture">Drag to rotate · <span className="touch-help">Pinch</span><span className="mouse-help">Scroll</span> to travel</p>}
+  {phase==='ready'&&hint&&<p className="gesture">{index===2&&!orbit?'Drag to look around':'Drag to rotate'} · <span className="touch-help">Pinch</span><span className="mouse-help">Scroll</span> to travel</p>}
   {phase!=='ready'&&<output className="scene-status">{phase==='loading'?'Loading '+scenes[index]+'…':'3D unavailable. Select the scene to retry.'}</output>}
  </>;
 }
 function Explorer({index,close,select}:{index:number;close:()=>void;select:(i:number)=>void}){
  const panel=useRef<HTMLDialogElement>(null);
+ const [orbit,setOrbit]=useState(false);
  const [revision,reset]=useState(0);
  useEffect(()=>{
   const el=panel.current!;
@@ -72,14 +73,15 @@ function Explorer({index,close,select}:{index:number;close:()=>void;select:(i:nu
   return ()=>el.close();
  },[]);
  return <dialog className="scene-panel" ref={panel} aria-label={scenes[index]} onCancel={e=>{e.preventDefault();close();}}>
-  <Preview key={index+'-'+revision} index={index}/>
+  <Preview key={index+'-'+revision+orbit} index={index} orbit={index===2&&orbit}/>
+  {index===2&&<button className="mars-view" onClick={()=>setOrbit(!orbit)}>{orbit?'Explore dunes':'View from orbit'}</button>}
   <button className="back-gallery" onClick={close}>Close</button>
   <nav aria-label="Switch scenes">{scenes.map((s,i)=>
-   <button key={s} onClick={()=>i===index?reset(v=>v+1):select(i)} aria-pressed={i===index}>{s}</button>
+   <button key={s} onClick={()=>{setOrbit(false);if(i===index)reset(v=>v+1);else select(i);}} aria-pressed={i===index}>{s}</button>
   )}</nav>
   {index===0&&<p className="image-source"><a href="https://doi.org/10.5281/zenodo.10658339">Dust adapted from Edenhofer et al.</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>}
   {index===1&&<p className="image-source">Carina · simulated gas and dust</p>}
-  {index===2&&<p className="image-source">Mars · MOLA, NASA/JPL/GSFC, Ames, USGS · simulated fine relief</p>}
+  {index===2&&<p className="image-source">{orbit?'Mars · MOLA, NASA/JPL/GSFC, Ames, USGS · simulated fine relief':'Mars · Simulated dunes'}</p>}
   {index===4&&<p className="image-source">Simulated ring ice · Voyager 2</p>}
   {index===3&&<p className="image-source">Simulated clouds · Hubble OPAL, NASA/ESA/STScI</p>}
  </dialog>;
@@ -146,7 +148,7 @@ export function Previews({open,playing}:{open:()=>void;playing:boolean}){
      if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
      event.preventDefault();select(i);
     }}>
-     <span className="destination-image" style={{backgroundImage:'url(/theuniverse/gallery/'+slug(i)+'.jpg)'}}/>
+     <span className="destination-image" style={{backgroundImage:'url(/theuniverse/gallery/'+slug(i)+'.jpg?v=2)'}}/>
      <span>{name}<span aria-hidden="true"> ↗</span></span>
     </a>
    )}

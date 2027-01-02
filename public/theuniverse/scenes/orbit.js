@@ -1,3 +1,4 @@
+import {drift} from './drift.js';
 // The eye moves in world units. Each shader handles its own optical depth.
 export async function asset(name,signal){
  const res=await fetch(new URL(name,import.meta.url),{signal});
@@ -27,7 +28,7 @@ export function orbit(canvas,signal,setup,draw){
   if(signal.aborted)return;
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(!w||!h)return;
-  const ratio=Math.min(devicePixelRatio,Math.sqrt((fine?860000:198000)/(w*h)));
+  const ratio=Math.min(devicePixelRatio,Math.sqrt((fine==='drift'?660000:fine?1400000:225000)/(w*h)));
   const width=Math.round(w*ratio),height=Math.round(h*ratio);
   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
   const s=Math.sin(lon),c=Math.cos(lon),a=Math.sin(lat),b=Math.cos(lat);
@@ -69,5 +70,11 @@ export function orbit(canvas,signal,setup,draw){
  });
  const observer=new ResizeObserver(refresh);observer.observe(canvas);
  render(false);refresh();
+ drift(canvas,signal,(t,dt,dx,dy)=>{
+  const scale=rate(alt);
+  lon+=(.062*dx+.007*dt)*scale;
+  lat+=(.036*dy+.0012*dt*Math.cos(.19*t))*scale;
+  render('drift');
+ },refresh);
  return ()=>{cancelAnimationFrame(frame);clearTimeout(timer);observer.disconnect();};
 }

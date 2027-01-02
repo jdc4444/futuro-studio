@@ -1,3 +1,4 @@
+import {drift} from './drift.js';
 // Carina, an illustrative volume in model coordinates. No survey imagery.
 // The 160³ RG8 grid stores sqrt(dust density / 9) and direct illumination.
 // Tilted turbulent fronts and tapered pillars were sampled in 3D. Integrating
@@ -179,7 +180,7 @@ export async function mount(canvas,signal){
  function render(moving){
   if(disposed)return;
   const rect=canvas.getBoundingClientRect();
-  const ratio=Math.min(devicePixelRatio,Math.sqrt((moving?280000:1650000)/Math.max(1,rect.width*rect.height)));
+  const ratio=Math.min(devicePixelRatio,Math.sqrt((moving==='drift'?730000:moving?280000:1650000)/Math.max(1,rect.width*rect.height)));
   const width=Math.max(1,Math.round(rect.width*ratio)),height=Math.max(1,Math.round(rect.height*ratio));
   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
   gl.viewport(0,0,width,height);
@@ -208,7 +209,7 @@ export async function mount(canvas,signal){
   gl.disableVertexAttribArray(0);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   prepare(gas);
-  gl.uniform1i(gl.getUniformLocation(gas,'steps'),moving?54:164);
+  gl.uniform1i(gl.getUniformLocation(gas,'steps'),moving==='drift'?91:moving?54:164);
   gl.drawArrays(gl.TRIANGLES,0,3);
  }
  function update(){
@@ -252,5 +253,11 @@ export async function mount(canvas,signal){
  }
  signal.addEventListener('abort',dispose,{once:true});
  render(true);
+ drift(canvas,signal,(t,dt,dx,dy)=>{
+  yaw+=.010*dt*Math.cos(t*.069)+.17*dx;
+  pitch+=.002*dt*Math.cos(t*.12)+.09*dy;
+  radius-=.011*dt*Math.cos(t*.045);
+  render('drift');
+ },update);
  return dispose;
 }

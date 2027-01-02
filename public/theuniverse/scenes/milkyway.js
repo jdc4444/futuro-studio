@@ -67,7 +67,7 @@ export async function mount(canvas,signal){
   const focal=2*Math.min(1,Math.pow(w/h,.62));
   gl.uniform1f(u.uFov,focal);
   gl.uniform1f(u.uMeter,-7.8);
-  gl.uniform1f(u.uShare,fine?1.85:.5);
+  gl.uniform1f(u.uShare,fine==='drift'?1.25:fine?1.85:.5);
   gl.drawArrays(gl.TRIANGLES,0,3);
   stars(basis,eye,w,h,focal);
  });
